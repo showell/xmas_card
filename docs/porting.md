@@ -150,11 +150,19 @@ today's; the timeline grew 5.5 s this round (cut at 161.5).
   (`needles`); the dash back full frame (152.2, a pan); soft shadows under
   the pets; the cat's paws as single mitts.
 
-Still rough: the close-up's tree is flat green bands behind the sprig
-(the tree's tiers have no texture up close); the stuck purple covers his
-eye on his head; "CLINK!" sits over the orange ornament in the side shot;
-the shards are small in the two-shot (about 30 px), and the blue one is
-hidden behind his leg; the needle twigs poke past the tree's silhouette
-when she sits at its edge. tools/ gained nothing; scratch tools for
-probing world points are easy to rebuild (Indoors exports ORN, onTree,
-standFor, toWorld for them).
+After the cold review (89b4675 to 3435499): peeled ornaments stay in his
+far hand; the caption is on a white card; the pull creeps for 1.5 s
+from 93.45, accelerating, its branch bending toward him and springing
+back, his chest panel in frame; snaps at 94.95, 95.5, 96.0 with a glance
+down at each, the purple on his brow (Robot spot "brow"); one CLINK!
+style; the thumbs-up aimed at the dog (the tsk camera from 72.75); the
+yard dog's head-tilt insert at 17.7 and a gallop bolt at 23.85 (Pets.dog
+"gallop"), clipped to the door opening as he goes in; needled boughs
+all over the tree up close (`BOUGHS`); bigger shards at the dog's paws.
+
+Still rough: the purple on his brow doesn't turn with his head's tilt
+(Robot.spot ignores headTilt); CLINK! can still touch the red ornament
+in the side shot; the gallop's gathered pose is stiff; up close the
+boughs poke past the tree's outline (it reads as a fir, but it's busy).
+Scratch tools for probing world points are easy to rebuild (Indoors
+exports ORN, onTree, standFor, toWorld for them).
