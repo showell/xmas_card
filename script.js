@@ -78,10 +78,10 @@ const CARD = {
     { start: 33.8, name: "at the door, wide again", pos: [9.0, 1.6, 11.0], at: [12.4, 0.8, 14.6], fov: 66 },
     { start: 36.8, name: "back on his feet", pos: [9.5, 1.9, 7.0], at: [10.6, 0.9, 12.8], fov: 66 },
     { start: 37.4, name: "the netting, close", pos: [8.9, 0.9, 9.0], at: [8.5, 0.1, 10.8], fov: 50 },
-    { start: 38.0, name: "him and the stuck tree", pos: [10.6, 1.4, 11.6], at: [12.4, 1.0, 14.2], fov: 54 },
+    { start: 38.0, name: "him and the stuck tree", pos: [9.6, 1.4, 11.2], at: [12.3, 1.0, 13.4], fov: 56 },
     { start: 38.6, name: "the netting, again", pos: [8.9, 0.9, 9.0], at: [8.5, 0.1, 10.8], fov: 50 },
-    { start: 39.0, name: "the idea", pos: [10.4, 1.5, 11.6], at: [12.4, 1.3, 14.2], fov: 60 },
-    { start: 40.1, name: "hand to face, pushing in", pos: [10.4, 1.5, 11.6], at: [12.5, 1.3, 14.0], fov: 60, camTo: { fov: 38 } },
+    { start: 39.0, name: "the idea", pos: [9.6, 1.4, 11.2], at: [12.2, 1.4, 13.0], fov: 62 },
+    { start: 40.1, name: "hand to face, pushing in", pos: [9.6, 1.4, 11.2], at: [12.1, 1.2, 12.5], fov: 56, camTo: { fov: 34 } },
     // After the cut: still the old side-on drawing, not yet in the world.
     { start: 42.1, name: "after the cut (side-on, not ported)", view: "side", cam: { x: 1770, zoom: 1.3, backdrop: "yard" } },
   ],
