@@ -153,7 +153,7 @@ const CARD = {
       { name: "kitchen", pos: [10.9, 1.45, 21.6], at: [8.6, 0.9, 24.2], fov: 72, rect: [0, 0, 478, 540] },
       { name: "living room", pos: [16.3, 1.15, 21.4], at: [17.85, 0.95, 24.0], fov: 40, rect: [482, 0, 478, 540] },
     ] },
-    { start: 147.2, name: "footsteps: the hall | the living room", panes: [
+    { start: 146.7, name: "footsteps: the hall | the living room", panes: [
       { name: "the hall", pos: [12.6, 1.6, 16.5], at: [12.6, 1.0, 24.0], fov: 60, rect: [0, 0, 478, 540] },
       { name: "living room", pos: [15.6, 1.3, 20.4], at: [16.0, 0.8, 23.6], fov: 60, rect: [482, 0, 478, 540] },
     ] },

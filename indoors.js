@@ -591,7 +591,7 @@ const Indoors = (() => {
     const kt = K.knocks, last = kt.length - 1, spots = KNOCKED.map((i) => knockSpot(tree, i));
     const LAND = onTree(tree, 0.1, ORN[KNOCKED[0]].ang - 0.25, 0.85).q, TOP = onTree(tree, 0.74, ACAT, 0.8).q;
     const hopTo = (a, b, u0, arc) => [M.lerp(a[0], b[0], u0), M.lerp(a[1], b[1], u0) + arc * Math.sin(Math.PI * u0), M.lerp(a[2], b[2], u0)];
-    const climbEnd = K.climb + 3.0, DASH0 = [17.55, 0, 24.6];
+    const climbEnd = K.climb + 3.0, DASH0 = [17.5, 0, 22.75], DASH1 = [15.0, 0, 23.0];
     // Off the chair, a bounding run, then the leap: gathered, the hind legs
     // drive, a high arc, and it lands low on the trunk, grabs on, and swings
     // up onto it to climb.
@@ -603,11 +603,12 @@ const Indoors = (() => {
       w = hopTo([CHAIR[0], 0.45, CHAIR[1]], FLOOR0, M.smooth(v), 0.15); pose = "leap"; u = 0.3 + 0.65 * v; dir = norm2(sub2(xz(FLOOR0), CHAIR));
     } else if (t < K.pounce) {
       const v = p(K.leapUp + 0.45, K.pounce);
-      w = hopTo(FLOOR0, RUN1, v, 0); w[1] = 0.05 * Math.abs(Math.sin(t * 3.2 * Math.PI)); pose = "leap"; u = 0.2 + 0.6 * ((t * 3.2) % 1); dir = norm2(sub2(xz(RUN1), xz(FLOOR0)));
-      if (t > K.pounce - 0.25) u = 0.6 * (1 - p(K.pounce - 0.25, K.pounce)); // gathering for the leap
+      // A gallop, three strides, timed to be gathered at the pounce; up off
+      // the floor when stretched out.
+      u = 3 * v; w = hopTo(FLOOR0, RUN1, v, 0); w[1] = 0.06 * (0.5 - 0.5 * Math.cos(2 * Math.PI * u)); pose = "gallop"; dir = norm2(sub2(xz(RUN1), xz(FLOOR0)));
     } else if (t < K.pounce + LEAP) {
       u = p(K.pounce, K.pounce + LEAP);
-      w = hopTo(RUN1, LAND, M.smooth(M.clamp((u - 0.15) / 0.75, 0, 1)), 1.0); pose = "leap"; dir = leapDir;
+      w = hopTo(RUN1, LAND, M.smooth(M.clamp((u - 0.25) / 0.67, 0, 1)), 1.0); pose = "leap"; dir = leapDir;
     } else if (t < K.climb) {
       const g = M.smooth(p(K.pounce + LEAP, K.climb));
       w = LAND; pose = "leap"; u = 1; to = "reachUp"; k = g; rot = -1.1 * g; dir = norm2([M.lerp(leapDir[0], SIDE[0], g), M.lerp(leapDir[1], SIDE[1], g)]);
@@ -638,15 +639,20 @@ const Indoors = (() => {
       const v = p(kt[last] + 0.7, kt[last] + 1.3);
       w = hopTo(spots[last].w, TOP, M.smooth(v), 0.15); pose = v < 1 ? "leap" : "sit"; u = v; nod = v < 1 ? 0 : 0.35;
     } else if (t < K.catDown + 0.5) {
-      // Down the far side of the tree, so the dash runs behind the dog.
-      u = p(K.catDown, K.catDown + 0.5); const b = DASH0;
-      w = hopTo(TOP, b, u, 0.3); pose = "leap"; dir = norm2(sub2(CHAIR, S2));
+      // Down the near side of the tree, onto the clear floor in front of
+      // the dog.
+      u = p(K.catDown, K.catDown + 0.5);
+      w = hopTo(TOP, DASH0, u, 0.3); pose = "leap"; dir = norm2(sub2(xz(DASH0), xz(TOP)));
     } else if (t < K.catDown + 1.7) {
-      // The dash back: bounding, then up onto the armchair.
-      const v = M.smooth(p(K.catDown + 0.5, K.catDown + 1.7)), a = DASH0, b = [CHAIR[0], 0.45, CHAIR[1]];
-      const hop = M.clamp((v - 0.78) / 0.22, 0, 1);
-      w = [M.lerp(a[0], b[0], v), hop > 0 ? M.lerp(0, 0.45, hop) + 0.3 * Math.sin(Math.PI * hop) : 0, M.lerp(a[2], b[2], v)];
-      pose = "leap"; u = hop > 0 ? hop : 0.2 + 0.6 * ((t * 3.2) % 1); dir = norm2(sub2(CHAIR, S2));
+      // The dash back: a gallop across the floor in front of him, then a
+      // spring up onto the armchair.
+      const b = [CHAIR[0], 0.45, CHAIR[1]];
+      if (t < K.catDown + 1.35) {
+        const v = p(K.catDown + 0.5, K.catDown + 1.35);
+        u = 3 * v; w = hopTo(DASH0, DASH1, v, 0); w[1] = 0.06 * (0.5 - 0.5 * Math.cos(2 * Math.PI * u)); pose = "gallop"; dir = norm2(sub2(xz(DASH1), xz(DASH0)));
+      } else {
+        u = p(K.catDown + 1.35, K.catDown + 1.7); w = hopTo(DASH1, b, M.smooth(u), 0.3); pose = "leap"; dir = norm2(sub2(CHAIR, xz(DASH1)));
+      }
     } else {
       // The fake nap: down it settles, smug, eyes shut. The tail tip lifts,
       // slowly, deliberately, and goes down; then one eye opens to a slit,
