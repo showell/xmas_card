@@ -181,6 +181,7 @@ const Robot = {
     const blink = pose.mood === "cross" && Math.sin(pose.time * 20) > 0, flicker = pose.mood === "aha" && Math.sin(pose.time * 30) > 0;
     ctx.fillStyle = blink ? "#ff3030" : pose.mood === "cross" ? "#902020" : flicker ? "#fff6a0" : "#f2c230";
     ctx.beginPath(); ctx.arc(-4 - 12 * droop, -S.headH - 12 + 12 * droop, pose.mood === "aha" ? 4.5 : 3, 0, 7); ctx.fill();
+    if (flicker) { ctx.fillStyle = "rgba(255,240,120,0.5)"; ctx.beginPath(); ctx.arc(-4, -S.headH - 12, 9, 0, 7); ctx.fill(); }
     // The eye, on the side he faces; a brow that slants down when he strains.
     // Fogged by oven steam, the eye goes grey and blind.
     ctx.fillStyle = pose.fog ? `rgb(${255 - 70 * pose.fog},${255 - 70 * pose.fog},${255 - 65 * pose.fog})` : "#fff";
