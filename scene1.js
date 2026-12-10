@@ -699,6 +699,7 @@ const Scene1 = {
       const dh = s.story < CARD.scene1.push ? Math.max(cam.depth(line.at(s.heap.x, G)), depth + 0.02) : cam.depth(line.at(s.heap.x, G));
       if (Th) prims.push({ d: dh, at: line.at(s.heap.x, G), draw: (ctx) => { ctx.save(); use(ctx, Th); Scene1.netting(ctx, s.heap); ctx.restore(); } });
     }
+    Scene1.dogFigure(prims, cam, s.story, s.t);
     // He's in the cab until it stops and he gets out.
     if (!Tr || s.story < CARD.scene1.parked + 0.3) return;
     // He's one figure, at the depth of his middle.
@@ -732,6 +733,46 @@ const Scene1 = {
         ctx.font = s.say.big ? "bold 34px sans-serif" : s.say.mid ? "bold italic 26px sans-serif" : "italic 18px sans-serif";
         ctx.fillStyle = s.say.big ? "#c0392b" : "#333"; ctx.textAlign = "center"; ctx.fillText(s.say.text, x, y); ctx.textAlign = "left";
       }
+    } });
+  },
+
+  // The dog, outdoors: out of the open front door while the tree is
+  // carried across the lawn, to sit at a safe distance and watch (a sniff,
+  // a head tilt); when the tree springs open he bolts back inside. In
+  // the house he isn't drawn (indoors.js has him from there). A point on
+  // the lawn and the way he faces, drawn flat like the pets indoors.
+  dogAt(t) {
+    const K = CARD.scene1, M = Motion, SPOT = [11.3, 13.3], DOORIN = [12.6, 16.8], DOOROUT = [12.6, 15.2], TREE = [9.0, 10.9];
+    const out = K.carry + 0.5, sat = out + 1.6, bolt = K.spring + 0.25, gone = bolt + 1.2;
+    if (t < out || t > gone) return null;
+    const seg = (a, b, u) => [M.lerp(a[0], b[0], u), M.lerp(a[1], b[1], u)];
+    const dirTo = (a, b) => { const v = [b[0] - a[0], b[1] - a[1]], n = Math.hypot(v[0], v[1]) || 1; return [v[0] / n, v[1] / n]; };
+    if (t < sat) {
+      const u = M.progress(t, out, sat), a = u < 0.35 ? DOORIN : DOOROUT, b = u < 0.35 ? DOOROUT : SPOT, k = u < 0.35 ? u / 0.35 : (u - 0.35) / 0.65;
+      return { p: seg(a, b, k), dir: dirTo(a, b), opts: { pose: "trot", u: t * 2.6, wag: 0.4 } };
+    }
+    if (t < K.spring) {
+      // Watching: a sniff toward it, then a curious head tilt, then sat.
+      const sniff = Math.max(0, Math.sin(Math.PI * M.progress(t, sat, sat + 0.8))), tilt = 0.35 * Math.max(0, Math.sin(Math.PI * M.progress(t, sat + 1.4, sat + 2.6)));
+      return { p: SPOT, dir: dirTo(SPOT, TREE), opts: { pose: t < sat + 0.9 ? "stand" : "sit", tilt: 0.45 * sniff + tilt + 0.05 * Math.sin(t * 6) * sniff, wag: t > sat + 3 ? 0.2 : 0 } };
+    }
+    if (t < bolt) return { p: SPOT, dir: dirTo(SPOT, TREE), opts: { pose: "stand", worried: 1 } };
+    // The bolt: back to the door and in, fast.
+    const u = M.progress(t, bolt, gone), a = u < 0.6 ? SPOT : DOOROUT, b = u < 0.6 ? DOOROUT : DOORIN, k = u < 0.6 ? u / 0.6 : (u - 0.6) / 0.4;
+    return { p: seg(a, b, k), dir: dirTo(a, b), opts: { pose: "trot", u: t * 4.5, worried: 1 } };
+  },
+  dogFigure(prims, cam, story, t) {
+    const d = Scene1.dogAt(story);
+    if (!d || d.p[1] > World.DOOR.z + 0.1) return;
+    const G = GROUND, line = { at: (px, py) => [d.p[0] + (d.dir[0] * (px - 1000)) / 100, (G - py) / 100, d.p[1] + (d.dir[1] * (px - 1000)) / 100], dir: [d.dir[0], 0, d.dir[1]] };
+    const Tr = World.stageTransform(cam, line, 1000, true);
+    if (!Tr) return;
+    const at = [d.p[0], 0.3, d.p[1]];
+    prims.push({ d: cam.depth(at), at, draw: (ctx) => {
+      ctx.save(); ctx.setTransform(Tr.a, Tr.b, Tr.c, Tr.d, Tr.e, Tr.f);
+      Scene1.shadow(ctx, 1000, 32);
+      Pets.dog(ctx, 1000, G, t, d.opts);
+      ctx.restore();
     } });
   },
 

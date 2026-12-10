@@ -79,6 +79,9 @@ const CARD = {
     { start: 16.2, name: "close on the unwrapping, again", pos: [9.9, 1.3, 7.6], at: [8.5, 0.5, 10.8], fov: 60 },
     { start: 18.7, name: "the scissors, closer", pos: [10.3, 1.0, 9.1], at: [9.3, 0.65, 11.1], fov: 54 },
     { start: 20.3, name: "close on the unwrapping, last", pos: [9.9, 1.3, 7.6], at: [8.5, 0.5, 10.8], fov: 60 },
+    // The dog bolts back in at the door.
+    { start: 23.9, name: "the dog bolts", pos: [10.2, 1.1, 11.0], at: [12.3, 0.45, 15.4], fov: 52 },
+    { start: 24.75, name: "back on his feet, close", pos: [9.9, 1.3, 7.6], at: [8.5, 0.5, 10.8], fov: 60 },
     { start: 25.7, name: "the door revealed", pos: [9.6, 2.2, 3.0], at: [11.2, 1.0, 12.5], fov: 58 },
     { start: 28.6, name: "at the door", pos: [9.0, 1.6, 11.0], at: [12.4, 0.8, 14.6], fov: 66 },
     { start: 30.0, name: "the shoves, from the side", pos: [9.6, 1.2, 15.0], at: [12.6, 0.8, 15.4], fov: 60 },
