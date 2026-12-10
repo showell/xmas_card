@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The pets' poses</title>
+<!-- Every pose of the cat and the dog, large, on the living room's floor
+     colour: for judging their drawing apart from the story. tools/poses.mjs
+     renders it to a PNG; it opens in a browser as it is. -->
+<style> body { margin: 0; background: #222; } canvas { display: block; } </style>
+</head>
+<body>
+<canvas id="c" width="1600" height="1440"></canvas>
+<script src="../motion.js"></script>
+<script src="../pets.js"></script>
+<script>
+"use strict";
+const ctx = document.getElementById("c").getContext("2d");
+const T = 3.1;
+const cells = [
+  ["dog stand", (c) => Pets.dog(c, 0, 0, T, { pose: "stand" })],
+  ["dog stand, worried", (c) => Pets.dog(c, 0, 0, T, { pose: "stand", worried: 1, tilt: 0.3 })],
+  ["dog trot 0", (c) => Pets.dog(c, 0, 0, T, { pose: "trot", u: 0 })],
+  ["dog trot 0.25", (c) => Pets.dog(c, 0, 0, T, { pose: "trot", u: 0.25, wag: 0.6 })],
+  ["dog sit", (c) => Pets.dog(c, 0, 0, T, { pose: "sit", wag: 0.4 })],
+  ["dog lying, head up", (c) => Pets.dog(c, 0, 0, T, { pose: "lying", up: 1 })],
+  ["dog asleep", (c) => Pets.dog(c, 0, 0, T, { pose: "sleep" })],
+  ["dog sit, worried", (c) => Pets.dog(c, 0, 0, T, { pose: "sit", worried: 1, hook: "#f2c230" })],
+  ["cat stand", (c) => Pets.cat(c, 0, 0, T, { pose: "stand", facing: 1 })],
+  ["cat walk 0.3", (c) => Pets.cat(c, 0, 0, T, { pose: "walk", u: 0.3, facing: 1 })],
+  ["cat sit", (c) => Pets.cat(c, 0, 0, T, { pose: "sit", facing: 1 })],
+  ["cat crouch", (c) => Pets.cat(c, 0, 0, T, { pose: "crouch", facing: 1 })],
+  ["cat stretch", (c) => Pets.cat(c, 0, 0, T, { pose: "stretch", facing: 1 })],
+  ["cat sit, paw up", (c) => Pets.cat(c, 0, 0, T, { pose: "sit", paw: 1, nod: -0.3, facing: 1 })],
+  ["cat sit, swipe", (c) => Pets.cat(c, 0, 0, T, { pose: "sit", paw: 1, swipe: 1, facing: 1 })],
+  ["cat curled", (c) => Pets.cat(c, 0, 0, T, { pose: "curled", facing: 1 })],
+  ["cat leap 0.1", (c) => Pets.cat(c, 0, 0, T, { pose: "leap", u: 0.1, facing: 1 })],
+  ["cat leap 0.22 push", (c) => Pets.cat(c, 0, 0, T, { pose: "leap", u: 0.22, facing: 1 })],
+  ["cat leap 0.55 air", (c) => Pets.cat(c, 0, 0, T, { pose: "leap", u: 0.55, facing: 1 })],
+  ["cat leap 0.9 land", (c) => Pets.cat(c, 0, 0, T, { pose: "leap", u: 0.9, facing: 1 })],
+  ["cat climb 0", (c) => Pets.cat(c, 0, 0, T, { pose: "climb", u: 0, facing: 1, rot: -1.1 })],
+  ["cat climb 0.5", (c) => Pets.cat(c, 0, 0, T, { pose: "climb", u: 0.5, facing: 1, rot: -1.1 })],
+  ["cat curled, smug slit", (c) => Pets.cat(c, 0, 0, T, { pose: "curled", smug: 1, eye: 0.15, flick: 1, look: 0.6, facing: 1 })],
+  ["cat curled, smug shut", (c) => Pets.cat(c, 0, 0, T, { pose: "curled", smug: 1, eye: 0, facing: 1 })],
+];
+const W = 400, H = 240;
+ctx.fillStyle = "#9c6038"; ctx.fillRect(0, 0, 1600, 1440);
+cells.forEach(([name, draw], i) => {
+  const x = (i % 4) * W, y = Math.floor(i / 4) * H;
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, W, H); ctx.clip();
+  ctx.fillStyle = i % 2 ? "#a3683f" : "#9c6038"; ctx.fillRect(x, y, W, H);
+  ctx.fillStyle = "#e9dcc3"; ctx.fillRect(x, y, W, H * 0.45);
+  const dog = name.startsWith("dog"), k = dog ? 2.6 : 4.2;
+  ctx.translate(x + W / 2, y + H - 22); ctx.scale(k, k);
+  draw(ctx);
+  ctx.restore();
+  ctx.fillStyle = "#000"; ctx.font = "bold 15px sans-serif"; ctx.fillText(name, x + 8, y + 18);
+});
+</script>
+</body>
+</html>
