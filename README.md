@@ -19,8 +19,8 @@ a strip of the story's beats; the arrow keys step a tenth of a second.
 - `robot.js`, `tree.js`, `pets.js`, `room.js`: the characters and the set.
 - `motion.js`: easing, reaching, walking and a seeded random.
 - `placeholder.js`: the cards that stand in for beats not drawn yet.
-- `world.js`: scene 1's 3D world (the street, the houses, the truck), its
-  cameras and its painter; `docs/porting.md` is the handoff for porting
+- `world.js`: the 3D world (the street, the houses, the truck, the rooms
+  inside his house), its cameras and its painter; `docs/porting.md` is the handoff for porting
   scenes 2 to 6 into it.
 - `tools/`: `frames.mjs` renders chosen moments to PNG with headless
   Chromium; `sheet.mjs` makes contact sheets; `pops.mjs` finds jumps;

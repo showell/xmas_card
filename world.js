@@ -32,6 +32,98 @@ const World = (() => {
 
   const DOOR = { x0: 12.1, x1: 13.1, z: 16, h: 2.1 };
 
+  // Inside his house, the ground floor, as data. Rooms tile the house's
+  // footprint (x 6 to 20, z 16 to 26), each a box of walls CEIL high. From
+  // the front door a hall runs north through the house; the living room is
+  // east of it, through a wide arch by the front door; the kitchen is west
+  // of it at the back, through its own door, so nothing in the living room
+  // can be seen from the kitchen. From above, north up:
+  //
+  //   z 26 +-------------------+------+-----------------------+
+  //        | kitchen  [counter, oven] |  living room  [tree]  |
+  //        | [fridge]   [table]  door |  [armchair]           |
+  //   20.5 +-------------------+ hall |      [rug] [fireplace]|
+  //        | study (shut)     door    arch        [shelf]     |
+  //   z 16 +-------------------+-door-+-----------------------+
+  //       x 6                11.6   13.6                     20
+  const CEIL = 2.6;
+  const INSIDE = {
+    ceiling: CEIL,
+    rooms: [
+      { name: "study", x0: 6.0, x1: 11.6, z0: 16, z1: 20.5, floor: "#9a7a58", wall: "#ddd5c2" },
+      { name: "kitchen", x0: 6.0, x1: 11.6, z0: 20.5, z1: 26, floor: "tiles", wall: "#d6eadf" },
+      { name: "hall", x0: 11.6, x1: 13.6, z0: 16, z1: 26, floor: "#946640", wall: "#efe2c4" },
+      { name: "living room", x0: 13.6, x1: 20, z0: 16, z1: 26, floor: "#a0683a", wall: "#f3e3c3" },
+    ],
+    // Openings through a wall (the line x = or z =, the span a to b along
+    // it, the height): what joins the rooms, and the front door.
+    openings: [
+      { name: "front door", z: 16, a: DOOR.x0, b: DOOR.x1, h: DOOR.h },
+      { name: "the arch", x: 13.6, a: 16.6, b: 19.0, h: 2.3 },
+      { name: "kitchen door", x: 11.6, a: 22.6, b: 23.6, h: 2.1 },
+    ],
+    // Painted on the walls: windows (where the outside's are, and two at
+    // the back) and the study's door, shut.
+    windows: [
+      { z: 16, a: 14.0, b: 15.4, y0: 1.0, y1: 2.2 },
+      { z: 16, a: 7.2, b: 8.6, y0: 1.0, y1: 2.2 },
+      { z: 26, a: 16.4, b: 18.6, y0: 0.9, y1: 2.2 },
+      { z: 26, a: 9.0, b: 10.2, y0: 1.2, y1: 2.1 },
+    ],
+    shut: [{ x: 11.6, a: 17.4, b: 18.3, h: 2.1 }],
+    // Rugs on the floor: the hall's runner, the dog's rug.
+    rugs: [
+      { name: "runner", x0: 12.2, x1: 13.0, z0: 16.6, z1: 25.2, color: "#8a2f2a" },
+      { name: "the dog's rug", cx: 16.4, cz: 20.6, rx: 0.65, rz: 0.45, color: "#4f7aa6" },
+    ],
+    // The tree's place: the stand, by the back window, in the corner.
+    treeSpot: [18.4, 0, 24.2],
+    // Furniture: each piece one figure for the painter, made of boxes.
+    furniture: [
+      { name: "armchair", room: "living room", parts: [
+        box("seat", 13.8, 14.7, 23.7, 24.7, 0, 0.45, "#8e3b46", { top: "#a3485a" }),
+        box("back", 13.65, 13.85, 23.6, 24.8, 0, 1.05, "#8e3b46", { top: "#a3485a" }),
+        box("south arm", 13.8, 14.7, 23.55, 23.75, 0, 0.65, "#7d323c", { top: "#a3485a" }),
+        box("north arm", 13.8, 14.7, 24.65, 24.85, 0, 0.65, "#7d323c", { top: "#a3485a" }),
+      ] },
+      { name: "side table", room: "living room", parts: [
+        box("table", 13.7, 14.2, 22.9, 23.4, 0, 0.6, "#6b4423", { top: "#7d5430" }),
+        box("lamp", 13.85, 14.05, 23.05, 23.25, 0.6, 1.0, "#e9d9a8", { top: "#fff4c8" }),
+      ] },
+      { name: "bookshelf", room: "living room", books: true, parts: [
+        box("shelf", 19.62, 20.0, 17.6, 18.9, 0, 1.8, "#7a4a2a", { top: "#8c5a34" }),
+      ] },
+      { name: "fireplace", room: "living room", parts: [
+        box("hearth", 19.5, 20.0, 20.6, 22.2, 0, 1.0, "#b0573f", { top: "#c26a50" }),
+        box("mantel", 19.4, 20.0, 20.5, 22.3, 1.0, 1.1, "#f0e8d8"),
+        box("firebox", 19.49, 19.5, 21.05, 21.75, 0.05, 0.65, "#2a1d15"),
+      ] },
+      { name: "front door, open", room: "hall", panel: true, parts: [] },
+      { name: "counter", room: "kitchen", parts: [
+        box("west counter", 6.0, 7.9, 25.35, 26.0, 0, 0.9, "#f2f2ee", { top: "#9aa3ab" }),
+        box("east counter", 8.7, 11.0, 25.35, 26.0, 0, 0.9, "#f2f2ee", { top: "#9aa3ab" }),
+      ] },
+      { name: "oven", room: "kitchen", parts: [
+        box("range", 7.9, 8.7, 25.3, 26.0, 0, 0.92, "#3d4650", { top: "#22282e" }),
+        box("oven window", 8.05, 8.55, 25.29, 25.3, 0.25, 0.6, "#e6a046"),
+      ] },
+      { name: "fridge", room: "kitchen", parts: [
+        box("fridge", 6.0, 6.75, 21.0, 21.8, 0, 1.9, "#f4f6f8", { top: "#e2e6ea" }),
+      ] },
+      { name: "kitchen table", room: "kitchen", parts: [
+        box("top", 8.3, 9.7, 22.3, 23.3, 0.7, 0.78, "#a87a4a", { top: "#c08c58" }),
+        box("leg", 8.9, 9.1, 22.7, 22.9, 0, 0.7, "#7d5430"),
+      ] },
+      { name: "desk", room: "study", parts: [
+        box("desk", 6.2, 7.6, 18.6, 19.4, 0, 0.75, "#6b4423", { top: "#7d5430" }),
+      ] },
+    ],
+  };
+  const roomAt = (x, z) => INSIDE.rooms.find((r) => x >= r.x0 && x < r.x1 && z >= r.z0 && z < r.z1) || null;
+  // A shot is drawn as the inside when its camera is in a room, below the
+  // ceiling, or it's a cutaway (the roof and upstairs off, a doll's house).
+  const interiorShot = (shot) => !!shot.cutaway || (!!roomAt(shot.pos[0], shot.pos[2]) && shot.pos[1] < CEIL);
+
   // Everything that stands, as data.
   const houses = [
     house("his house", 6.0, 20, 16, 26, 5.5, "#e8d6b0", "south"),
@@ -293,7 +385,7 @@ const World = (() => {
   // the rest have sprung. Branches can't go under the ground or the truck's
   // bed floor; at the front door they press flat on the wall around the
   // opening, and the part that gets through squeezes to the opening.
-  function treeFigures(prims, cam, base, tip, { net = 0, open = 1, depth = null, behind = prims } = {}) {
+  function treeFigures(prims, cam, base, tip, { net = 0, open = 1, depth = null, behind = prims, at = null } = {}) {
     const ax = [tip[0] - base[0], tip[1] - base[1], tip[2] - base[2]], len = Math.hypot(...ax);
     if (len < 1e-3) return;
     const a = ax.map((v) => v / len);
@@ -378,15 +470,15 @@ const World = (() => {
         }
       } });
     }
-    const group = (parts, d) => {
-      parts.sort((p, q) => q.d - p.d);
-      prims.push({ d, draw: (ctx) => { for (const part of parts) part.draw(ctx); } });
-    };
+    // `at`, the world point the tree's figure is at (the room it's in,
+    // indoors), is its middle unless given; the part through the doorway
+    // is at its own middle.
     const mid = [(base[0] + tip[0]) / 2, (base[1] + tip[1]) / 2, (base[2] + tip[2]) / 2];
-    group(outside, depth == null ? cam.depth(mid) : depth);
+    outside.sort((p, q) => q.d - p.d);
+    prims.push({ d: depth == null ? cam.depth(mid) : depth, at: at || mid, draw: (ctx) => { for (const part of outside) part.draw(ctx); } });
     if (inside.length) {
       inside.sort((p, q) => q.d - p.d);
-      behind.push({ d: inside.reduce((s, p) => s + p.d, 0) / inside.length, draw: (ctx) => { for (const part of inside) part.draw(ctx); } });
+      behind.push({ d: inside.reduce((s, p) => s + p.d, 0) / inside.length, at: centre(inside.map((p) => p.c)), draw: (ctx) => { for (const part of inside) part.draw(ctx); } });
     }
   }
 
@@ -417,8 +509,223 @@ const World = (() => {
     return { a, b, c, d, e: o.x - a * px - c * G, f: o.y - b * px - d * G, scale: tall / 100 };
   }
 
+  // The inside, painted room by room. A room is convex, so its own inner
+  // faces never hide one another: it's drawn as its ceiling, floor and
+  // walls (each wall's room side only, with what's painted on it), then its
+  // furniture and figures far to near. The rooms go far to near (the
+  // camera's own room last), so a room seen through an opening is painted
+  // first and the wall round the opening over it. A figure belongs to the
+  // room its `at` (a world point) is in; without one, the camera's room.
+  const wallsOf = (r) => [
+    { axis: "z", at: r.z0, a0: r.x0, a1: r.x1, n: [0, 0, 1] },
+    { axis: "z", at: r.z1, a0: r.x0, a1: r.x1, n: [0, 0, -1] },
+    { axis: "x", at: r.x0, a0: r.z0, a1: r.z1, n: [1, 0, 0] },
+    { axis: "x", at: r.x1, a0: r.z0, a1: r.z1, n: [-1, 0, 0] },
+  ];
+  const onWall = (w, o) => o[w.axis] === w.at && o.b > w.a0 && o.a < w.a1;
+  // A point on a wall, `a` along it, `inset` metres out into the room.
+  const wallPt = (w, a, y, inset = 0) => (w.axis === "z" ? [a, y, w.at + w.n[2] * inset] : [w.at + w.n[0] * inset, y, a]);
+  const quadOn = (w, a, b, y0, y1, inset = 0) => [wallPt(w, a, y0, inset), wallPt(w, b, y0, inset), wallPt(w, b, y1, inset), wallPt(w, a, y1, inset)];
+  const sees = (cam, p, n) => (cam.C[0] - p[0]) * n[0] + (cam.C[1] - p[1]) * n[1] + (cam.C[2] - p[2]) * n[2] > 0;
+  // A line in the world, clipped at the near plane.
+  function segment(ctx, cam, p, q) {
+    let a = cam.view(p), b = cam.view(q);
+    if (a[2] <= cam.near && b[2] <= cam.near) return;
+    if (a[2] <= cam.near || b[2] <= cam.near) {
+      const k = (cam.near - a[2]) / (b[2] - a[2]), m = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, cam.near];
+      if (a[2] <= cam.near) a = m; else b = m;
+    }
+    const s = cam.screen(a), e = cam.screen(b);
+    ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(e.x, e.y); ctx.stroke();
+  }
+  // How far the camera is from the nearest point of a room (0 inside it).
+  const roomDistance = (cam, r) => Math.hypot(cam.C[0] - Motion.clamp(cam.C[0], r.x0, r.x1), cam.C[1] - Motion.clamp(cam.C[1], 0, CEIL), cam.C[2] - Motion.clamp(cam.C[2], r.z0, r.z1));
+
+  // A room's surfaces, as draws in order, under its furniture and figures.
+  // In a cutaway, the top of each far wall is a dark cap (half the wall's
+  // thickness, on this side).
+  function roomLayer(cam, r) {
+    const under = [];
+    const poly = (list, pts, fill, stroke) => list.push((ctx) => { const sp = screenPoly(cam, pts); if (sp) fillPoly(ctx, sp, fill, stroke); });
+    const { x0, x1, z0, z1 } = r;
+    if (cam.C[1] < CEIL) poly(under, [[x0, CEIL, z0], [x1, CEIL, z0], [x1, CEIL, z1], [x0, CEIL, z1]], "#fbf6ea", "#fbf6ea");
+    if (r.floor === "tiles") {
+      for (let i = 0; x0 + i * 0.5 < x1 - 1e-6; i++) for (let j = 0; z0 + j * 0.5 < z1 - 1e-6; j++) {
+        const xa = x0 + i * 0.5, za = z0 + j * 0.5, xb = Math.min(x1, xa + 0.5), zb = Math.min(z1, za + 0.5), c = (i + j) % 2 ? "#b9c6cc" : "#eeeae2";
+        poly(under, [[xa, 0, za], [xb, 0, za], [xb, 0, zb], [xa, 0, zb]], c, c);
+      }
+    } else {
+      poly(under, [[x0, 0, z0], [x1, 0, z0], [x1, 0, z1], [x0, 0, z1]], r.floor);
+      // Floorboards, running north and south.
+      under.push((ctx) => { ctx.strokeStyle = "rgba(60,30,10,0.22)"; ctx.lineWidth = 1; for (let x = x0 + 0.2; x < x1 - 0.05; x += 0.2) segment(ctx, cam, [x, 0, z0], [x, 0, z1]); });
+    }
+    for (const g of INSIDE.rugs) {
+      const oval = g.cx != null;
+      if (roomAt(oval ? g.cx : (g.x0 + g.x1) / 2, oval ? g.cz : (g.z0 + g.z1) / 2) !== r) continue;
+      const pts = oval ? Array.from({ length: 24 }, (_, k) => [g.cx + g.rx * Math.cos((k * Math.PI) / 12), 0.01, g.cz + g.rz * Math.sin((k * Math.PI) / 12)])
+        : [[g.x0, 0.01, g.z0], [g.x1, 0.01, g.z0], [g.x1, 0.01, g.z1], [g.x0, 0.01, g.z1]];
+      poly(under, pts, g.color, "rgba(0,0,0,0.25)");
+    }
+    for (const w of wallsOf(r)) {
+      const cap = [wallPt(w, w.a0, CEIL), wallPt(w, w.a1, CEIL), wallPt(w, w.a1, CEIL, 0.07), wallPt(w, w.a0, CEIL, 0.07)];
+      // A near wall, cut away: only its line along the floor.
+      if (!sees(cam, wallPt(w, w.a0, 0), w.n)) { if (cam.C[1] > CEIL) poly(under, [wallPt(w, w.a0, 0.015), wallPt(w, w.a1, 0.015), wallPt(w, w.a1, 0.015, 0.07), wallPt(w, w.a0, 0.015, 0.07)], "#5a4a3c"); continue; }
+      const holes = INSIDE.openings.filter((o) => onWall(w, o)).sort((p, q) => p.a - q.a);
+      const fill = w.axis === "x" ? shade(r.wall) : r.wall;
+      const piece = (a, b, y0, y1) => { if (b - a > 1e-6 && y1 - y0 > 1e-6) poly(under, quadOn(w, a, b, y0, y1), fill, fill); };
+      let a = w.a0;
+      for (const o of holes) { piece(a, o.a, 0, CEIL); piece(o.a, o.b, o.h, CEIL); a = o.b; }
+      piece(a, w.a1, 0, CEIL);
+      // The skirting board, and white trim round each opening.
+      a = w.a0;
+      for (const o of holes) { if (o.a > a) poly(under, quadOn(w, a, o.a, 0, 0.1, 0.005), "#fffaf0", "#d8ccb0"); a = o.b; }
+      if (w.a1 > a) poly(under, quadOn(w, a, w.a1, 0, 0.1, 0.005), "#fffaf0", "#d8ccb0");
+      for (const o of holes) {
+        for (const q of [quadOn(w, o.a - 0.08, o.a, 0, o.h + 0.08, 0.01), quadOn(w, o.b, o.b + 0.08, 0, o.h + 0.08, 0.01), quadOn(w, o.a - 0.08, o.b + 0.08, o.h, o.h + 0.08, 0.01)]) poly(under, q, "#fffaf0", "#c8bfae");
+      }
+      // Windows: the snowy garden beyond, a white frame and bars, a sill.
+      for (const v of INSIDE.windows.filter((v) => onWall(w, v))) {
+        const mid = (v.a + v.b) / 2, ym = (v.y0 + v.y1) / 2;
+        poly(under, quadOn(w, v.a, v.b, v.y0, v.y1, 0.01), "#a9cbe8");
+        poly(under, quadOn(w, v.a, v.b, v.y0, v.y0 + 0.3 * (v.y1 - v.y0), 0.011), "#f3f6f9");
+        for (const q of [quadOn(w, v.a - 0.06, v.a, v.y0, v.y1, 0.012), quadOn(w, v.b, v.b + 0.06, v.y0, v.y1, 0.012), quadOn(w, v.a - 0.06, v.b + 0.06, v.y1, v.y1 + 0.06, 0.012),
+          quadOn(w, mid - 0.025, mid + 0.025, v.y0, v.y1, 0.012), quadOn(w, v.a, v.b, ym - 0.025, ym + 0.025, 0.012)]) poly(under, q, "#fffaf0");
+        poly(under, quadOn(w, v.a - 0.1, v.b + 0.1, v.y0 - 0.06, v.y0, 0.03), "#fffaf0", "#c8bfae");
+      }
+      // A shut door: the panel, its trim, a knob.
+      for (const d of INSIDE.shut.filter((d) => onWall(w, d))) {
+        poly(under, quadOn(w, d.a, d.b, 0, d.h, 0.01), "#a0683a", "#6b4423");
+        for (const q of [quadOn(w, d.a - 0.07, d.a, 0, d.h + 0.07, 0.012), quadOn(w, d.b, d.b + 0.07, 0, d.h + 0.07, 0.012), quadOn(w, d.a - 0.07, d.b + 0.07, d.h, d.h + 0.07, 0.012)]) poly(under, q, "#fffaf0", "#c8bfae");
+        const knob = w.axis === "x" ? (w.n[0] > 0 ? d.a + 0.12 : d.b - 0.12) : d.a + 0.12;
+        poly(under, quadOn(w, knob - 0.04, knob + 0.04, 0.98, 1.06, 0.03), "#e2b33c");
+      }
+      if (cam.C[1] > CEIL) poly(under, cap, "#5a4a3c");
+    }
+    return under;
+  }
+
+  // A piece of furniture as one figure: its boxes drawn far to near.
+  function furniturePrim(cam, f) {
+    if (f.panel) {
+      // The front door, swung in 70 degrees on its east hinge.
+      const { x1, h, z } = DOOR, a = (70 * Math.PI) / 180, px = x1 - Math.cos(a) * 0.95, pz = z + Math.sin(a) * 0.95;
+      const pts = [[x1, 0, z + 0.02], [px, 0, pz], [px, h - 0.05, pz], [x1, h - 0.05, z + 0.02]];
+      return { d: cam.depth(centre(pts)), draw: (ctx) => { const sp = screenPoly(cam, pts); if (sp) fillPoly(ctx, sp, "#7a3b2a", "#4a2418"); } };
+    }
+    const mid = (b) => [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, (b.z0 + b.z1) / 2];
+    const parts = f.parts.map((b) => { const faces = []; boxFaces(faces, cam, b); faces.sort((p, q) => q.d - p.d); return { d: cam.depth(mid(b)), faces }; });
+    parts.sort((p, q) => q.d - p.d);
+    const lo = (k) => Math.min(...f.parts.map((b) => b[k])), hi = (k) => Math.max(...f.parts.map((b) => b[k]));
+    return { d: cam.depth([(lo("x0") + hi("x1")) / 2, (lo("y0") + hi("y1")) / 2, (lo("z0") + hi("z1")) / 2]), draw: (ctx) => {
+      for (const p of parts) for (const fc of p.faces) fc.draw(ctx);
+      if (f.books && cam.C[0] < f.parts[0].x0) {
+        // Book spines on the shelf's open (west) side, three rows.
+        const b = f.parts[0], colors = ["#c0392b", "#2e6da4", "#3c8d4a", "#d4a017", "#8e44ad"];
+        for (let row = 0; row < 3; row++) for (let i = 0; i < 10; i++) {
+          const z = b.z0 + 0.08 + i * 0.112, y = 0.15 + row * 0.55;
+          const sp = screenPoly(cam, [[b.x0 - 0.01, y, z], [b.x0 - 0.01, y, z + 0.09], [b.x0 - 0.01, y + 0.4 - 0.08 * ((i * 7 + row) % 3), z + 0.09], [b.x0 - 0.01, y + 0.4 - 0.08 * ((i * 7 + row) % 3), z]]);
+          if (sp) fillPoly(ctx, sp, colors[(i + row * 2) % 5]);
+        }
+      }
+      if (f.name === "fireplace" && cam.C[0] < f.parts[0].x0) {
+        // Two stockings hung from the mantel.
+        for (const z of [20.85, 21.95]) {
+          const sp = screenPoly(cam, [[19.38, 1.0, z - 0.1], [19.38, 1.0, z + 0.1], [19.38, 0.62, z + 0.1], [19.38, 0.55, z + 0.25], [19.38, 0.48, z + 0.22], [19.38, 0.55, z - 0.1]]);
+          if (sp) fillPoly(ctx, sp, "#c0392b", "#7d1f16");
+          const cuff = screenPoly(cam, [[19.37, 1.0, z - 0.11], [19.37, 1.0, z + 0.11], [19.37, 0.9, z + 0.11], [19.37, 0.9, z - 0.11]]);
+          if (cuff) fillPoly(ctx, cuff, "#fffaf0");
+        }
+      }
+    } };
+  }
+
+  // An inside shot: outdoors beyond the house (seen through the windows'
+  // places, the front door, and around a cutaway), the rooms, then
+  // anything outdoors nearer than the house.
+  function renderInside(ctx, s, cam, figure) {
+    const out = [];
+    for (const [x, z] of trees) fir(out, cam, x, z);
+    for (const h of houses) if (h.name !== "his house") houseFaces(out, cam, h);
+    for (const b of boxes) boxFaces(out, cam, b);
+    const tp = truckPose(s.story);
+    for (const b of truckParts) boxFaces(out, cam, b, tp);
+    for (const [x, z] of truckWheels) wheel(out, cam, tp, x, z);
+    const figs = [];
+    figure(figs, cam, figs);
+    const home = cam.C[1] < CEIL ? roomAt(cam.C[0], cam.C[2]) : null;
+    const things = new Map(INSIDE.rooms.map((r) => [r, []])), loose = [];
+    for (const f of INSIDE.furniture) things.get(INSIDE.rooms.find((r) => r.name === f.room)).push(furniturePrim(cam, f));
+    // A figure at a point outdoors is drawn with the outdoors.
+    for (const p of figs) {
+      const r = p.at ? roomAt(p.at[0], p.at[2]) : home;
+      if (r) things.get(r).push(p); else if (p.at) out.push(p); else loose.push(p);
+    }
+    const house = { x0: 6, x1: 20, z0: 16, z1: 26 }, near = roomDistance(cam, house);
+    out.sort((p, q) => q.d - p.d);
+    for (const p of out) if (p.d >= near) p.draw(ctx);
+    const order = INSIDE.rooms.slice().sort((a, b) => roomDistance(cam, b) - roomDistance(cam, a));
+    for (const r of order) {
+      const list = things.get(r);
+      for (const f of roomLayer(cam, r)) f(ctx);
+      list.sort((p, q) => q.d - p.d);
+      for (const p of list) p.draw(ctx);
+    }
+    loose.sort((p, q) => q.d - p.d);
+    for (const p of loose) p.draw(ctx);
+    for (const p of out) if (p.d < near) p.draw(ctx);
+  }
+
+  // The plan of the ground floor, for the map in an inside shot: rooms,
+  // walls with their openings, windows, furniture, the figure, and the
+  // inside shots' cameras with their view cones (the current one bold).
+  function drawPlan(ctx, W, H, shots, current, fig) {
+    const k = 34, P = (x, z) => ({ x: W / 2 + (x - 13) * k, y: 20 + (27 - z) * k });
+    const rect = (x0, z0, x1, z1, fill, stroke) => { const a = P(x0, z1), b = P(x1, z0); ctx.fillStyle = fill; ctx.fillRect(a.x, a.y, b.x - a.x, b.y - a.y); if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y); } };
+    ctx.fillStyle = "#f3f6f9"; ctx.fillRect(0, 0, W, H);
+    rect(12.1, 13, 13.1, 16, "#d2d8dd");
+    for (const r of INSIDE.rooms) rect(r.x0, r.z0, r.x1, r.z1, r.floor === "tiles" ? "#dcdcd4" : r.floor);
+    for (const g of INSIDE.rugs) {
+      ctx.fillStyle = g.color;
+      if (g.cx != null) { const c = P(g.cx, g.cz); ctx.beginPath(); ctx.ellipse(c.x, c.y, g.rx * k, g.rz * k, 0, 0, 7); ctx.fill(); } else rect(g.x0, g.z0, g.x1, g.z1, g.color);
+    }
+    for (const f of INSIDE.furniture) for (const b of f.parts) rect(b.x0, b.z0, b.x1, b.z1, b.top || b.color, "#333");
+    const ts = P(INSIDE.treeSpot[0], INSIDE.treeSpot[2]);
+    ctx.strokeStyle = "#2f7a3a"; ctx.setLineDash([5, 4]); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ts.x, ts.y, 1.0 * k, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    // Walls, gaps at the openings; windows blue; the shut door brown.
+    for (const r of INSIDE.rooms) for (const w of wallsOf(r)) {
+      let a = w.a0;
+      const line = (a, b, color, width) => { const p = P(...(w.axis === "z" ? [a, w.at] : [w.at, a])), q = P(...(w.axis === "z" ? [b, w.at] : [w.at, b])); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); };
+      for (const o of INSIDE.openings.filter((o) => onWall(w, o)).sort((p, q) => p.a - q.a)) { line(a, o.a, "#333", 5); a = o.b; }
+      line(a, w.a1, "#333", 5);
+      for (const v of INSIDE.windows.filter((v) => onWall(w, v))) line(v.a, v.b, "#6fa8dc", 5);
+      for (const d of INSIDE.shut.filter((d) => onWall(w, d))) line(d.a, d.b, "#a0683a", 5);
+    }
+    ctx.fillStyle = "#222"; ctx.font = "bold 13px sans-serif";
+    for (const r of INSIDE.rooms) { const c = P(r.x0 + 0.2, r.z0 + 0.35); ctx.fillText(r.name, c.x, c.y); }
+    ctx.font = "11px sans-serif";
+    for (const o of INSIDE.openings) { const c = o.z != null ? P((o.a + o.b) / 2 - 0.5, o.z - 0.35) : P(o.x + 0.1, (o.a + o.b) / 2); ctx.fillText(o.name, c.x, c.y); }
+    for (const f of INSIDE.furniture) if (f.parts.length) { const b = f.parts[0], c = P(b.x0, b.z0 - 0.3); ctx.fillText(f.name, c.x, c.y); }
+    if (fig) {
+      ctx.strokeStyle = "#2f7a3a"; ctx.lineWidth = 4;
+      const b = P(fig.base[0], fig.base[2]), t = P(fig.tip[0], fig.tip[2]);
+      ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(t.x, t.y); ctx.stroke();
+      ctx.fillStyle = "#4f6378"; const rp = P(fig.robot[0], fig.robot[2]); ctx.beginPath(); ctx.arc(rp.x, rp.y, 6, 0, 7); ctx.fill();
+    }
+    shots.forEach((sh, i) => {
+      if (!sh.pos || !interiorShot(sh)) return;
+      const c = P(sh.pos[0], sh.pos[2]), d = [sh.at[0] - sh.pos[0], sh.at[2] - sh.pos[2]];
+      const half = (sh.fov * Math.PI) / 360, ang = Math.atan2(d[1], d[0]), L = 5;
+      ctx.strokeStyle = sh === current ? "#c0392b" : "#888"; ctx.lineWidth = sh === current ? 2.5 : 1;
+      ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(c.x + Math.cos(ang - half) * L * k, c.y - Math.sin(ang - half) * L * k);
+      ctx.moveTo(c.x, c.y); ctx.lineTo(c.x + Math.cos(ang + half) * L * k, c.y - Math.sin(ang + half) * L * k); ctx.stroke();
+      ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.arc(c.x, c.y, 4, 0, 7); ctx.fill();
+      ctx.font = "12px sans-serif"; ctx.fillText(`${i + 1} ${sh.name}${sh.cutaway ? " (cutaway, " + sh.pos[1] + " m up)" : ""}`, c.x + 6, c.y - 6);
+    });
+    ctx.fillStyle = "#222"; ctx.font = "bold 14px sans-serif"; ctx.fillText("map (M): the ground floor, north up, 1 m = " + k + " px", 14, H - 14);
+  }
+
   return {
-    DOOR, houses, boxes, treeFigures, inTruck, doorDepth,
+    DOOR, CEIL, INSIDE, houses, boxes, treeFigures, inTruck, doorDepth, roomAt, interiorShot,
 
     render(ctx, s, shot, W, H, figure) {
       const cam = camera(shot, W, H);
@@ -430,6 +737,7 @@ const World = (() => {
         const sp = screenPoly(cam, g.pts.map(([x, z]) => [x, 0, z]));
         if (sp) fillPoly(ctx, sp, g.color);
       }
+      if (interiorShot(shot)) { renderInside(ctx, s, cam, figure); return cam; }
       // Two layers, each sorted far to near: the buildings (houses, garage,
       // hedges, firs, the doorway's inside and frame, and any part of the
       // tree that's got inside), then everything out in front of them (the
@@ -455,13 +763,17 @@ const World = (() => {
 
     // The map: the world from above, every object, the figure, and each
     // shot's camera with its view cone (the current one bold).
+    // In an inside shot, the plan of the ground floor instead.
     drawMap(ctx, s, W, H, shots, current, figureAt) {
+      if (current && current.pos && interiorShot(current)) return drawPlan(ctx, W, H, shots, current, figureAt);
       const k = 11, ox = W / 2 - 10 * k, oz = H / 2 + 5 * k;
       const P = (x, z) => ({ x: ox + x * k, y: oz - z * k });
       ctx.fillStyle = "#f3f6f9"; ctx.fillRect(0, 0, W, H);
       const rect = (x0, z0, x1, z1, fill, stroke) => { const a = P(x0, z1), b = P(x1, z0); ctx.fillStyle = fill; ctx.fillRect(a.x, a.y, b.x - a.x, b.y - a.y); if (stroke) { ctx.strokeStyle = stroke; ctx.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y); } };
       for (const g of ground.slice(1)) { const xs = g.pts.map((p) => p[0]), zs = g.pts.map((p) => p[1]); rect(Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs), g.color); }
       for (const h of houses) rect(h.x0, h.z0, h.x1, h.z1, h.wall, "#555");
+      // His house's rooms, faintly.
+      for (const r of INSIDE.rooms) rect(r.x0, r.z0, r.x1, r.z1, "rgba(0,0,0,0)", "rgba(0,0,0,0.25)");
       for (const b of boxes) rect(b.x0, b.z0, b.x1, b.z1, b.color, "#555");
       const tp = truckPose(s.story);
       rect(tp.x - 0.9, tp.z - 2.2, tp.x + 0.9, tp.z + 2.2, "#c0392b", "#555");

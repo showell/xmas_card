@@ -543,7 +543,8 @@ const Scene1 = {
     if (Scene1.showMap) World.drawMap(ctx, s, W, H, CARD.shots, shot, Scene1.placed(s));
     else if (shot.view === "side") Scene1.drawSide(ctx, s, cam, W, H);
     else World.render(ctx, s, live, W, H, (prims, c, behind) => Scene1.figure(prims, c, s, behind));
-    if (!Scene1.showMap) Scene1.snowfall(ctx, s.t, W, H);
+    // No snow falls indoors.
+    if (!Scene1.showMap && !(live.pos && World.interiorShot(live))) Scene1.snowfall(ctx, s.t, W, H);
   },
 
   // The top-down map, set by the player (?map, or the M key).
@@ -635,7 +636,7 @@ const Scene1 = {
     if (s.story >= CARD.scene1.pullOut && s.story < CARD.scene1.hoist) depth = Math.max(depth, cam.depth([4.0, 0.75, 11.5]) + 0.05);
     // The knot at the tip, while the netting is on.
     if (s.net > 0.95 && s.story >= CARD.scene1.setDown && s.story < CARD.scene1.spring) {
-      prims.push({ d: cam.depth(tt) - 0.2, draw: (ctx) => {
+      prims.push({ d: cam.depth(tt) - 0.2, at: tt, draw: (ctx) => {
         const q = cam.project(tt); if (!q) return;
         const r = Math.max(3, (cam.F * 0.06) / cam.view(tt)[2]);
         ctx.fillStyle = "#f5f0e1"; ctx.strokeStyle = "#b8ad8e"; ctx.lineWidth = 1.5;
@@ -643,17 +644,17 @@ const Scene1 = {
         ctx.beginPath(); ctx.ellipse(q.x + r * 1.4, q.y - r * 0.6, r * 0.9, r * 0.5, -0.5, 0, 7); ctx.ellipse(q.x + r * 1.3, q.y + r * 0.8, r * 0.8, r * 0.45, 0.5, 0, 7); ctx.stroke();
       } });
     }
-    World.treeFigures(prims, cam, tb, tt, { net: s.net, open: s.open, depth, behind });
+    World.treeFigures(prims, cam, tb, tt, { net: s.net, open: s.open, depth, behind, at: me });
     if (s.heap) {
       const Th = World.stageTransform(cam, line, s.heap.x);
       // Under the sprung tree, the heap draws first.
       const dh = s.story < CARD.scene1.push ? Math.max(cam.depth(line.at(s.heap.x, G)), depth + 0.02) : cam.depth(line.at(s.heap.x, G));
-      if (Th) prims.push({ d: dh, draw: (ctx) => { ctx.save(); use(ctx, Th); Scene1.netting(ctx, s.heap); ctx.restore(); } });
+      if (Th) prims.push({ d: dh, at: line.at(s.heap.x, G), draw: (ctx) => { ctx.save(); use(ctx, Th); Scene1.netting(ctx, s.heap); ctx.restore(); } });
     }
     // He's in the cab until it stops and he gets out.
     if (!Tr || s.story < CARD.scene1.parked + 0.3) return;
     // He's one figure, at the depth of his middle.
-    prims.push({ d: cam.depth(rline.at(s.pose.x, G - 60)), draw: (ctx) => {
+    prims.push({ d: cam.depth(rline.at(s.pose.x, G - 60)), at: rline.at(s.pose.x, G - 60), draw: (ctx) => {
       ctx.save(); use(ctx, Tr);
       // Lying, the shadow is under his torso, and long.
       if (Math.abs(s.pose.tilt) > 0.5) Scene1.shadow(ctx, Robot.localToWorld(s.pose, G, { x: 0, y: -s.pose.hip - 30 }).x, 75);

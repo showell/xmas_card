@@ -32,6 +32,32 @@ scene 1 works and what to watch for when you port the rest.
   It sorts as one figure (pass `depth`), just behind him, so he's always on
   one side of it.
 
+## The inside (`world.js`, `World.INSIDE`)
+
+- **Rooms as data.** The ground floor of his house: rooms that tile its
+  footprint (the hall, the living room, the kitchen, the study), each a
+  box of walls `CEIL` (2.6 m) high; openings between them (the front door,
+  the arch, the kitchen door); windows and the study's shut door painted on
+  the walls; rugs; furniture, each piece a few boxes; the tree's spot. The
+  plan is drawn at the top of the INSIDE data, and the map (M) shows it in
+  any inside shot.
+- **An inside shot** is one whose camera is in a room below the ceiling,
+  or one marked `cutaway: true` (the roof and upstairs off, a doll's house
+  from above). His house's outside is not drawn in either.
+- **The painter goes room by room.** A room is convex, so its own walls
+  never hide each other: each room is its ceiling, floor and walls (the
+  room side only), then its furniture and figures far to near. Rooms go far
+  to near, the camera's own room last, so a room seen through an opening
+  is painted first and the wall round the opening over it. Outdoors beyond
+  the house is painted before the rooms (it shows through the front door
+  and round a cutaway), outdoors nearer than the house after them.
+- **A figure says where it is**: a prim's `at`, a world point, puts it in
+  the room that holds that point (or outdoors); one without `at` goes in
+  the camera's room. A figure in a doorway belongs to one room or the
+  other, so keep him short of the opening's plane when the wall beside it
+  is in view.
+- No snow falls in an inside shot.
+
 ## The story in the world (`scene1.js`)
 
 - **Moves are written side on**, in pixels along a story line (100 to the
