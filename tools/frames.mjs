@@ -1,14 +1,14 @@
 // frames.mjs loads the card in headless Chromium and saves the frame at
-// each second given, as frames/<name>.png, the name given before a colon or
+// each second given, as <out folder>/<name>.png, the name given before a colon or
 // else the second. It fails on any console error or uncaught exception. The
 // browser is roc-apps' tools/chromium.mjs.
 //
-//   node tools/frames.mjs <card folder> [<name>:]<second>...
+//   node tools/frames.mjs <card folder> <out folder> [<name>:]<second>...
 import { withBrowser, tab, load, shot, evaluate } from "/home/steve/showell_repos/roc-apps/tools/chromium.mjs";
 
-const [dir, ...seconds] = process.argv.slice(2);
-if (!dir || !seconds.length) {
-  console.error("usage: frames.mjs <card folder> <second>...");
+const [dir, outDir, ...seconds] = process.argv.slice(2);
+if (!dir || !outDir || !seconds.length) {
+  console.error("usage: frames.mjs <card folder> <out folder> [<name>:]<second>...");
   process.exit(2);
 }
 
@@ -20,7 +20,7 @@ await withBrowser(async (link) => {
     const [label, s] = arg.includes(":") ? arg.split(":") : [null, arg];
     const title = await evaluate(page, `showAt(${Number(s)})`);
     await evaluate(page, "new Promise((done) => requestAnimationFrame(() => done(1)))");
-    const out = `${dir}/frames/${label || Number(s).toFixed(1).padStart(4, "0") + "s"}.png`;
+    const out = `${outDir}/${label || Number(s).toFixed(1).padStart(4, "0") + "s"}.png`;
     await shot(page, out);
     console.log(`${out}: ${title}`);
   }

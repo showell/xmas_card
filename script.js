@@ -60,6 +60,10 @@ const CARD = {
     letGo2: 33.2, lean2: 33.6, toShelf: 34.6, book: 35.6, toStand: 36.0,
     wedge: 37.4, admire: 38.4, lean3: 39.0, facepalm: 40.4, end: 41,
   },
+  // The cut being shown: the timeline ends at `end` (the first doorway
+  // attempt), holds the last frame `hold` seconds, then shows a "to be
+  // continued" card for `card` seconds. Remove it to play the whole story.
+  cut: { end: 14.0, hold: 1.5, card: 2.5 },
   // Scene 3's keyframes are written from 34 s; it starts this much later.
   scene3Shift: 7,
 
