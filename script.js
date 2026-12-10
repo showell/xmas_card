@@ -111,7 +111,7 @@ const CARD = {
     { start: 68.4, name: "standing it up", pos: [18.5, 1.7, 17.4], at: [17.6, 1.0, 23.4], fov: 66 },
     // Always blamed: the tree leans at the dog, who scoots; he wags a finger
     // at the dog, whose ears droop; then he sees it was the tree.
-    { start: 73.75, name: "tsk tsk: at the dog", pos: [16.75, 1.2, 19.8], at: [16.6, 0.6, 23.0], fov: 72 },
+    { start: 72.75, name: "tsk tsk: at the dog", pos: [16.75, 1.2, 19.8], at: [16.6, 0.6, 23.0], fov: 72 },
     { start: 75.15, name: "standing it up, again", pos: [18.5, 1.7, 17.4], at: [17.6, 1.0, 23.4], fov: 66 },
     { start: 77.5, name: "to the bookshelf", pos: [14.2, 1.6, 19.5], at: [19.0, 0.9, 20.5], fov: 72 },
     { start: 80.1, name: "the wedge", pos: [17.9, 0.9, 21.7], at: [18.2, 0.35, 24.0], fov: 62 },

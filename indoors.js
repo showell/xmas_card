@@ -221,12 +221,14 @@ const Indoors = (() => {
       // Done: he turns to show the dog, thumbs up, his back to the tree. It
       // leans at the dog, who scoots off his rug; he sees only the dog
       // bolting, and wags a finger at him.
-      const toDog = norm2(sub2(DOG_SCOOT, F0)), k = M.clamp((t - K.showDog) / 0.25, 0, 1);
+      const toDog = norm2(sub2(s.dog.p, F0)), k = M.clamp((t - K.showDog) / 0.25, 0, 1);
       he = stand(t, F0, k < 0.5 ? d : toDog, { smile: t < K.lean1 + 0.5 });
       he.pose.turn = Math.max(0.45, Math.abs(Math.cos(Math.PI * k)));
       if (t < K.lean1 + 0.5) {
+        // Arm out at the dog, thumb up: look, done. The dog looks back, wagging.
         const w = M.smooth(p(K.showDog + 0.2, K.showDog + 0.45));
-        he.pose.hands[1] = { local: true, x: M.lerp(-6, 24, w), y: M.lerp(-30, -he.pose.hip - 40, w) }; he.pose.thumb = w > 0.6;
+        he.pose.hands[1] = { local: true, x: M.lerp(-6, 36, w), y: M.lerp(-30, -he.pose.hip - 30, w) }; he.pose.thumb = w > 0.6;
+        s.dogLook = [F0[0], 1.0, F0[1]]; if (!trotting) s.dog.opts.wag = 0.7 * w;
       } else if (t < K.wag) {
         he.pose.mood = "puzzled"; he.pose.headTilt = -0.15;
       } else {
