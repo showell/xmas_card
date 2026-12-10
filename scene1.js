@@ -147,7 +147,9 @@ const Scene1 = {
       s.base = { x: 1012, y: Scene1.lyingY(s.open) };
       pose.facing = -1;
       const fall = M.smooth(p(K.spring, K.sit)), up = M.smooth(p(K.getUp, K.toTrunk));
-      pose.x = M.lerp(1100, 1170, M.easeOut(p(K.spring, K.sit)));
+      // Bowled back a metre into the snow.
+      pose.x = M.lerp(1100, 1200, M.easeOut(p(K.spring, K.sit)));
+      if (t > K.sit - 0.1 && t < K.sit + 0.6) s.springs.push({ t: K.sit - 0.1, x: 1215 });
       pose.hip = M.lerp(M.lerp(38, 12, fall), 52, up); pose.lean = M.lerp(M.lerp(0.35, -0.3, fall), 0, up) + (t > K.getUp ? 0.5 * Math.sin(up * Math.PI) : 0);
       // Thrown off his feet, then legs drawn back under him to stand.
       const air = Math.sin(Math.PI * Math.min(1, p(K.spring, K.sit) / 0.7)) * 12, tuck = Math.sin(up * Math.PI) * 10;
@@ -163,7 +165,7 @@ const Scene1 = {
       // A scramble round to the trunk end, turning to face the house.
       pose.facing = u >= 0.75 ? 1 : -1;
       pose.turn = Math.max(0.45, Math.abs(Math.cos(Math.PI * M.clamp((u - 0.65) / 0.2, 0, 1))));
-      pose.x = M.lerp(1170, 972, M.smooth(Math.min(1, u / 0.75))); walking(pose.x, 32, 9);
+      pose.x = M.lerp(1200, 972, M.smooth(Math.min(1, u / 0.75))); walking(pose.x, 32, 9);
       const lift = M.smooth(p(K.push - 0.25, K.push));
       s.base = { x: 1012, y: M.lerp(Scene1.lyingY(s.open), Scene1.holdY, lift) };
       s.level = 1 - 0.25 * lift;
@@ -174,22 +176,33 @@ const Scene1 = {
       Scene1.doorway(t, pose, walking, s);
       both({ x: s.base.x - 12, y: s.base.y });
     } else if (t < K.realize) {
-      // The branches fling it back at him; down it drops.
+      // The branches fling it back at him: it drops, and he goes over flat
+      // on his back in the snow, stars, then gets up.
       s.net = 0; s.open = 1; s.level = false;
-      const u = p(K.bounce, K.realize);
+      const u = p(K.bounce, K.bounce + 0.6);
       s.base = { x: M.lerp(1886, 1680, M.easeOut(u)), y: M.lerp(Scene1.holdY, Scene1.lyingY(1), M.easeIn(u)) };
-      pose.x = M.lerp(1842, 1620, M.easeOut(u)); walking(pose.x, 18, 8); pose.lean = M.lerp(-0.35, 0, u); pose.mood = "cross"; pose.steam = 1;
+      const fly = M.easeOut(p(K.bounce, K.bounce + 0.45)), up = M.smooth(p(K.realize - 0.45, K.realize));
+      pose.x = M.lerp(1842, 1620, fly); pose.mood = "cross"; pose.steam = 0.6;
+      pose.tilt = -1.35 * M.easeIn(Math.min(1, fly * 1.2)) * (1 - up);
+      pose.hip = M.lerp(52, 30, Math.min(1, fly * 1.5)) * (1 - up) + 52 * up;
+      pose.feet = [{ dx: M.lerp(-7, 18, fly) * (1 - up) - 7 * up, lift: Math.sin(Math.PI * Math.min(1, fly)) * 10 }, { dx: M.lerp(7, 30, fly) * (1 - up) + 7 * up, lift: Math.sin(Math.PI * Math.min(1, fly)) * 10 }];
+      // Arms flung up as he goes over, back down to his sides as he gets up.
+      pose.hands = [{ local: true, x: M.lerp(-10, 0, up), y: M.lerp(-150, -pose.hip + 6, up) }, { local: true, x: M.lerp(4, 6, up), y: M.lerp(-150, -pose.hip + 6, up) }];
+      s.stars = t > K.bounce + 0.4 && t < K.realize - 0.3;
+      if (t > K.bounce + 0.4 && t < K.bounce + 0.9) s.springs.push({ t: K.bounce + 0.4, x: 1600 });
     } else if (t < K.fetch) {
-      // He looks at the netting on the lawn, at the tree, at the netting...
+      // The penny drops, slowly: he looks back at the netting on the lawn,
+      // at the tree, at the netting again. "!" Hand to face, held.
       s.net = 0; s.open = 1; s.level = false; s.base = { x: 1680, y: Scene1.lyingY(1) };
       pose.x = 1620;
-      pose.facing = t > K.realize + 0.2 && t < K.realize + 0.7 ? -1 : 1;
-      // Turning to look and back: narrow through each turn.
-      pose.turn = Math.max(0.45, Math.min(1, Math.min(Math.abs(t - K.realize - 0.2), Math.abs(t - K.realize - 0.7)) / 0.1));
+      const r = t - K.realize, turns = [0.2, 0.8, 1.3];
+      pose.facing = (r > 0.2 && r < 0.8) || (r > 1.3 && r < 1.75) ? -1 : 1;
+      // Narrow through each turn.
+      pose.turn = Math.max(0.45, Math.min(1, Math.min(...turns.map((x) => Math.abs(r - x)), Math.abs(r - 1.75)) / 0.1));
       pose.headTilt = pose.facing < 0 ? 0.3 : 0;
-      if (t > K.realize + 0.9) pose.bang = t < K.realize + 1.4;
-      if (t > K.realize + 1.15) {
-        const u = M.smooth(p(K.realize + 1.15, K.realize + 1.4));
+      if (r > 1.8) pose.bang = r < 2.3;
+      if (r > 2.0) {
+        const u = M.smooth(p(K.realize + 2.0, K.realize + 2.3));
         pose.hands = [null, { local: true, x: M.lerp(6, 22, u), y: -pose.hip + M.lerp(8, -58, u) }];
         pose.headTilt = 0.25 * u; pose.mood = "cross";
       }
@@ -284,7 +297,8 @@ const Scene1 = {
   // start of the unwrapping), eased between, so nothing pops; tugs, shakes
   // and the strain's tremble ride on top.
   unwrap(t, pose, s) {
-    const K = CARD.scene1, M = Motion, G = GROUND, u = t - K.snip;
+    // The keys are written over 15 s; the unwrapping plays them faster.
+    const K = CARD.scene1, M = Motion, G = GROUND, u = ((t - K.snip) * 15) / (K.spring - K.snip);
     const k = M.keyed(Scene1.unwrapKeys, u);
     pose.x = k.x; pose.facing = k.dirn === "R" ? 1 : -1; pose.turn = k.turn; pose.hip = k.hip; pose.lean = k.lean; pose.headTilt = k.headTilt;
     pose.mood = k.mood; pose.steam = k.steam;
@@ -316,7 +330,7 @@ const Scene1 = {
     if (u > 7.2 && u < 8.0) pose.headTilt += Math.sin((u - 7.2) * 30) * 0.25 * (1 - (u - 7.2) / 0.8);
     // The tools: scissors that don't cut (and bend), tossed; then shears.
     if (u > 8.4 && u < 10.7) s.tool = { kind: u > 10.2 ? "bent" : "scissors", at: Robot.handAt(pose, G, 1), open: Math.abs(Math.sin(u * 9)), facing: pose.facing };
-    if (u > 8.9 && u < 10.2 && Math.sin(u * 9) > 0.9) s.say = { text: "snip?", x: pose.x + 50, y: G - 150 };
+    if (u > 8.9 && u < 10.2 && Math.sin(u * 9) > 0.5) s.say = { text: "snip?", x: pose.x + 55, y: G - 135, mid: true };
     if (u > 12.1 && u < 12.8) s.say = { text: "Shears!", x: pose.x, y: G - 130 };
     if (u >= 10.7 && u < 11.8) {
       const f = (u - 10.7) / 1.1;
@@ -347,28 +361,28 @@ const Scene1 = {
       { t: 0.5, x: 1130, hip: 40, lean: 0.4, near: on(1150), far: on(1136) },
       { t: 1.0, x: 1160, hip: 40, lean: 0.42, near: on(1186), far: on(1172) },
       { t: 1.4, ...atKnot },
-      { t: 2.6, ...atKnot, mood: "strain", steam: 0.3 },
+      { t: 2.6, ...atKnot, mood: "strain", steam: 0 },
       // Snagged on his fingers: the netting stretched from the knot to his
       // hand; he shakes it, the other hand picks it off.
-      { t: 3.1, ...atKnot, near: { x: 1190, y: G - 36 }, far: on(1196), mood: "cross" },
-      { t: 4.6, ...atKnot, near: { x: 1190, y: G - 36 }, far: on(1196) },
-      { t: 4.9, ...atKnot, near: { x: 1191, y: G - 34 }, far: { x: 1192, y: G - 32 } },
+      { t: 3.1, x: 1168, hip: 50, lean: 0.1, near: { x: 1186, y: G - 104 }, far: { x: 1176, y: G - 84 }, mood: "strain" },
+      { t: 4.6, x: 1168, hip: 50, lean: 0.1, near: { x: 1186, y: G - 104 }, far: { x: 1176, y: G - 84 } },
+      { t: 4.9, x: 1168, hip: 50, lean: 0.1, near: { x: 1186, y: G - 102 }, far: { x: 1185, y: G - 100 } },
       { t: 5.3, ...atKnot, mood: "calm", steam: 0 },
       // Down close to peer at the knot, hands on it; up: the antenna caught.
       { t: 6.0, x: 1172, hip: 44, lean: 0.9, headTilt: 0.2, near: knot, far: on(1190) },
       { t: 6.4, hip: 48, lean: 0.5, headTilt: 0.1, mood: "strain" },
       { t: 6.8, hip: 44, lean: 0.8, headTilt: 0.3 },
-      { t: 7.2, hip: 46, lean: 0.1, headTilt: -0.2, mood: "cross" },
+      { t: 7.2, hip: 46, lean: 0.1, headTilt: -0.2, mood: "strain" },
       { t: 7.5, hip: 44, lean: 0.3, headTilt: 0 },
       // A wipe of the brow with one hand; the other stays on the netting.
       { t: 7.8, near: { x: 1186, y: G - 108 } },
-      { t: 8.1, near: { x: 1166, y: G - 106 }, steam: 0.3 },
+      { t: 8.1, near: { x: 1166, y: G - 106 }, steam: 0 },
       { t: 8.4, ...atKnot },
       // Scissors at the knot: snip, snip, nothing; they bend; he stares,
       // and over the shoulder they go, his other hand never letting go.
-      { t: 8.9, ...atKnot, mood: "strain" },
-      { t: 10.2, ...atKnot },
-      { t: 10.5, ...atKnot, near: { x: 1190, y: G - 88 }, far: on(1196), headTilt: 0.2, mood: "cross" },
+      { t: 8.9, ...atKnot, hip: 34, lean: 0.55, mood: "strain" },
+      { t: 10.2, ...atKnot, hip: 34, lean: 0.55 },
+      { t: 10.5, ...atKnot, near: { x: 1190, y: G - 88 }, far: on(1196), headTilt: 0.2, mood: "strain", steam: 0.6 },
       { t: 10.7, near: { x: 1150, y: G - 118 }, headTilt: 0 },
       { t: 10.95, near: knot },
       // Back to picking at the knot with his fingers, fuming.
@@ -376,7 +390,7 @@ const Scene1 = {
       { t: 12.0, steam: 0.6 },
       // Off for the pruning shears, out of the picture, and back at a run.
       { t: 12.1, ...up(1168) },
-      { t: 12.9, ...up(1490), steam: 0.3, mood: "calm" },
+      { t: 12.9, ...up(1400), steam: 0.3, mood: "calm" },
       { t: 13.05, turn: 0.45 },
       { t: 13.1, dirn: "L" },
       { t: 13.15, turn: 1 },
@@ -400,8 +414,10 @@ const Scene1 = {
     } else if (t < K.recoil) {
       // Three shoves, legs braced, each a little harder.
       const u = M.progress(t, K.shove, K.recoil);
-      const shove = Math.pow(Math.max(0, Math.sin(u * 3 * Math.PI)), 2) * (0.6 + u * 0.6);
-      bx = jam + 10 * shove; pose.x = jam - 40;
+      // Each a distinct push and stop: drive in, hold, ease back.
+      const k = Math.min(2, Math.floor(u * 3)), v = u * 3 - k;
+      const shove = (v < 0.3 ? M.smooth(v / 0.3) : v < 0.6 ? 1 : 1 - M.smooth((v - 0.6) / 0.4)) * (0.6 + 0.25 * k);
+      bx = jam + 12 * shove; pose.x = jam - 40;
       pose.lean = 0.35 + 0.2 * shove; pose.hip = 46; pose.mood = "strain"; pose.steam = 0.3 + 0.4 * u;
       pose.feet = [{ dx: -34, lift: 0 }, { dx: 6, lift: 0 }];
     } else if (t < K.fume) {
@@ -518,6 +534,8 @@ const Scene1 = {
     let depth;
     if (s.story < CARD.scene1.pullOut) depth = cam.depth(World.inTruck(s.story, [3.1, 0.7, 12.6])) - 1.2;
     else depth = cam.depth(me) + (s.robotBehind ? -0.05 : 0.05);
+    // Sliding out of the bed, it lies behind the bed's near wall.
+    if (s.story >= CARD.scene1.pullOut && s.story < CARD.scene1.hoist) depth = Math.max(depth, cam.depth([4.0, 0.75, 11.5]) + 0.05);
     // The knot at the tip, while the netting is on.
     if (s.net > 0.95 && s.story >= CARD.scene1.setDown && s.story < CARD.scene1.spring) {
       prims.push({ d: cam.depth(tt) - 0.2, draw: (ctx) => {
@@ -549,7 +567,7 @@ const Scene1 = {
       ctx.restore();
       if (s.say) {
         const x = Tr.a * s.say.x + Tr.c * s.say.y + Tr.e, y = Tr.b * s.say.x + Tr.d * s.say.y + Tr.f;
-        ctx.font = s.say.big ? "bold 34px sans-serif" : "italic 18px sans-serif";
+        ctx.font = s.say.big ? "bold 34px sans-serif" : s.say.mid ? "bold italic 26px sans-serif" : "italic 18px sans-serif";
         ctx.fillStyle = s.say.big ? "#c0392b" : "#333"; ctx.textAlign = "center"; ctx.fillText(s.say.text, x, y); ctx.textAlign = "left";
       }
     } });
@@ -624,7 +642,7 @@ const Scene1 = {
     if (s.whistle) Scene1.notes(ctx, t, s.pose);
     ctx.restore();
     if (s.say) {
-      ctx.font = s.say.big ? "bold 34px sans-serif" : "italic 18px sans-serif";
+      ctx.font = s.say.big ? "bold 34px sans-serif" : s.say.mid ? "bold italic 26px sans-serif" : "italic 18px sans-serif";
       ctx.fillStyle = s.say.big ? "#c0392b" : "#333";
       ctx.textAlign = "center";
       ctx.fillText(s.say.text, W / 2 + (s.say.x - cam.x) * z * flip, GY + (s.say.y - G) * z);
@@ -694,7 +712,7 @@ const Scene1 = {
       }
     } else {
       // The blades point the way he faces (onto the knot).
-      ctx.translate(tl.at.x, tl.at.y); ctx.rotate(tl.spin || 0); ctx.scale(tl.facing === 1 ? -1 : 1, 1);
+      ctx.translate(tl.at.x, tl.at.y); ctx.rotate(tl.spin || 0); ctx.scale(tl.facing === 1 ? -2.2 : 2.2, 2.2);
       ctx.strokeStyle = "#9aa3ab"; ctx.lineWidth = 2.5;
       const droop = tl.kind === "bent" ? 0.9 : 0;
       for (const sgn of [-1, 1]) {
@@ -741,7 +759,7 @@ const Scene1 = {
 
   // Music notes over his head while things are going well.
   notes(ctx, t, pose) {
-    ctx.fillStyle = "#355"; ctx.font = "18px sans-serif";
+    ctx.fillStyle = "#123"; ctx.font = "bold 28px sans-serif";
     for (let i = 0; i < 2; i++) {
       const age = (t * 0.9 + i / 2) % 1;
       ctx.globalAlpha = 1 - age;

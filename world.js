@@ -241,13 +241,13 @@ const World = (() => {
       ctx.fillStyle = "#d33"; ctx.beginPath(); ctx.arc(p.x, p.y + r, Math.max(1.5, r * 0.25), 0, 7); ctx.fill();
     });
     prims.push({ d: cam.depth([(x0 + x1) / 2, 1, z + 3]), draw: (ctx) => { for (const f of hall) f(ctx); } });
-    // The frame, jambs to the ground and the head, as one figure at the
-    // doorway's depth, a little far: part of the wall, so he and the
-    // branches pressed on it draw in front.
+    // The frame, jambs to the ground and the head, as one figure on the
+    // wall, sorted like the windows (well in front of the wall it's on);
+    // it's in the buildings' layer, so he and the tree still draw over it.
     const frame = [];
     for (const [xa, xb] of [[x0 - 0.1, x0], [x1, x1 + 0.1]]) frame.push([[xa, 0, z - 0.03], [xb, 0, z - 0.03], [xb, h + 0.1, z - 0.03], [xa, h + 0.1, z - 0.03]]);
     frame.push([[x0 - 0.1, h, z - 0.03], [x1 + 0.1, h, z - 0.03], [x1 + 0.1, h + 0.12, z - 0.03], [x0 - 0.1, h + 0.12, z - 0.03]]);
-    prims.push({ d: doorDepth(cam) + 0.15, draw: (ctx) => { for (const pts of frame) { const sp = screenPoly(cam, pts); if (sp) fillPoly(ctx, sp, "#fffaf0", "#c8bfae"); } } });
+    prims.push({ d: doorDepth(cam) - 1.0, draw: (ctx) => { for (const pts of frame) { const sp = screenPoly(cam, pts); if (sp) fillPoly(ctx, sp, "#fffaf0", "#c8bfae"); } } });
   }
   // How far the doorway is from the camera, at its middle.
   const doorDepth = (cam) => cam.depth([(DOOR.x0 + DOOR.x1) / 2, 1.05, DOOR.z]);
@@ -343,6 +343,12 @@ const World = (() => {
       const A = rims[i], B = rims[i + 1], f = (i + 0.5) / N, netted = f < net;
       const c = [(A.c[0] + B.c[0]) / 2, (A.c[1] + B.c[1]) / 2, (A.c[2] + B.c[2]) / 2];
       const through = A.inside && B.inside;
+      // A tier with one rim through the doorway and one not stays outside:
+      // its inside rim is pulled back to the wall face, not left deep in the
+      // hall, so it never lands on the wall beside the frame.
+      if (!through && (A.inside || B.inside)) {
+        for (const R of [A, B]) if (R.inside) R.pts = R.pts.map((q) => [q[0], q[1], Math.min(q[2], DOOR.z - 0.03)]);
+      }
       (through ? inside : outside).push({ d: cam.depth(c), c, draw: (ctx) => {
         const sp = A.pts.concat(B.pts).map(cam.project);
         if (sp.some((p) => !p)) return;

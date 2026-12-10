@@ -73,7 +73,7 @@ const Robot = {
 
   turnScale: (pose) => Math.max(0.45, pose.turn == null ? 1 : pose.turn),
   // Falling forward, his front would sink into the floor; this keeps him on it.
-  lyingLift: (pose) => 18 * Math.sin(pose.tilt),
+  lyingLift: (pose) => 18 * Math.abs(Math.sin(pose.tilt)),
 
   frame(ctx, pose, ground) {
     ctx.translate(pose.x, ground - Robot.lyingLift(pose));
@@ -147,8 +147,8 @@ const Robot = {
     if (pose.bang) {
       // The penny drops: a "!" over his head.
       const p = Robot.localToWorld(pose, ground, { x: J.neck.x + J.up.x * 52, y: J.neck.y + J.up.y * 52 });
-      ctx.fillStyle = "#e8b923"; ctx.strokeStyle = "#7a5a10"; ctx.lineWidth = 2; ctx.font = "bold 34px sans-serif";
-      ctx.strokeText("!", p.x - 5, p.y); ctx.fillText("!", p.x - 5, p.y);
+      ctx.fillStyle = "#e8b923"; ctx.strokeStyle = "#7a5a10"; ctx.lineWidth = 2; ctx.font = "bold 64px sans-serif";
+      ctx.strokeText("!", p.x - 9, p.y); ctx.fillText("!", p.x - 9, p.y);
     }
   },
 
