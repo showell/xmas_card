@@ -21,6 +21,7 @@
   // The scenes the rough cut draws; every other beat shows its placeholder.
   const DRAWN = { 1: Scene1, 2: Scene2, 3: Scene3, 4: Scene4 };
   let t = 0, playing = true, last = null;
+  let debug = new URLSearchParams(location.search).has("debug");
 
   function render() {
     const story = CUT ? Math.min(t, CUT.end) : t;
@@ -33,10 +34,13 @@
       scene.draw(ctx, s, W, H);
     } else Placeholder.draw(ctx, story, beat, W, H);
     if (CUT && t > CUT.end + CUT.hold) toBeContinued(Motion.progress(t, CUT.end + CUT.hold, CUT.end + CUT.hold + 0.6));
-    // The beat's title in the corner, for the rough cut.
-    ctx.fillStyle = "rgba(20,30,45,0.7)"; ctx.fillRect(10, 10, 360, 30);
-    ctx.fillStyle = "#fff"; ctx.font = "15px sans-serif";
-    ctx.fillText(`${t.toFixed(1)} s  ·  ${beat.title}`, 20, 30);
+    // The second and the beat's title in the corner, only with ?debug in
+    // the address or after pressing D.
+    if (debug) {
+      ctx.fillStyle = "rgba(20,30,45,0.7)"; ctx.fillRect(10, 10, 360, 30);
+      ctx.fillStyle = "#fff"; ctx.font = "15px sans-serif";
+      ctx.fillText(`${t.toFixed(1)} s  ·  ${beat.title}`, 20, 30);
+    }
     slider.value = t;
     clock.textContent = `${t.toFixed(1)} / ${LENGTH.toFixed(1)} s`;
     for (const el of strip.children) el.classList.toggle("on", el.beat === beat);
@@ -80,6 +84,7 @@
   }
   addEventListener("keydown", (e) => {
     if (e.code === "Space") { playing = !playing; e.preventDefault(); }
+    if (e.code === "KeyD") { debug = !debug; render(); }
     if (e.code === "ArrowLeft") { playing = false; seek(t - 0.1); }
     if (e.code === "ArrowRight") { playing = false; seek(t + 0.1); }
   });

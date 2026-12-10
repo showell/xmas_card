@@ -57,6 +57,26 @@ const CARD = {
     shove: 28.6, recoil: 29.6, fume: 30.1, backUp: 30.8, charge: 31.1, strain: 31.7, bounce: 32.2,
     realize: 32.8, fetch: 34.4, rebag: 35.6, slide: 38.6, snipInside: 40.6, springInside: 41.2, end: 42.6,
   },
+  // The layout, from above (north up; the house faces south onto the street):
+  //
+  //        trees, the side yard's hedge
+  //    +--------+-----------------------------+
+  //    | garage |   house front      [door]   |   z = 13 (the door at x 15 m)
+  //    +--------+-----------------------------+
+  //    |drive-  |  lawn:  unwrap spot           |
+  //    | way    |  (x 7-9 m, z 8.5)   front path|
+  //    | [truck]|                       |       |
+  //    ==========================================  pavement, z = 0
+  //    -----------------  street  ---------------
+  //       the neighbour's upstairs window (camera 1, looking north)
+  //
+  // East is to the right whenever the camera looks north: the window shot,
+  // the lawn shot, and the two door shots (on the lawn west of the door,
+  // looking north-east at the facade on a slant, the yard's hedge behind).
+  // The close-up looks the other way, south toward the street (so the door
+  // is behind the camera): it's mirrored, east on the left, the houses
+  // across the street behind him.
+  //
   // Scene 1's camera: each shot from its start second until the next. A
   // "street" shot is drawn in perspective from a camera at x (metres along
   // the street), z (metres from the house's side of the street, negative
@@ -64,11 +84,11 @@ const CARD = {
   // at screen y `horizon`. A "side" shot looks at the action side on,
   // centred on world x (pixels), zoomed by `zoom`.
   shots: [
-    { start: 0, name: "the neighbour's upstairs window", view: "street", cam: { x: 8.5, z: -14, h: 6.5, f: 700, horizon: 40 } },
+    { start: 0, name: "the neighbour's upstairs window", view: "street", cam: { x: 5.5, z: -14, h: 6.5, f: 960, horizon: -40 }, camTo: { x: 5.0, f: 1180, horizon: -90 } },
     { start: 5.2, name: "across the lawn", view: "street", cam: { x: 6.6, z: 1.5, h: 1.9, f: 620, horizon: 160 } },
-    { start: 8.0, name: "close on the unwrapping", view: "side", cam: { x: 850, zoom: 1.75 } },
-    { start: 24.3, name: "the door revealed", view: "side", cam: { x: 1180, zoom: 0.82 } },
-    { start: 28.4, name: "at the door", view: "side", cam: { x: 1470, zoom: 1.3 } },
+    { start: 8.0, name: "close on the unwrapping", view: "side", cam: { x: 850, zoom: 1.75, mirror: true, backdrop: "street" } },
+    { start: 24.3, name: "the door revealed", view: "side", cam: { x: 1180, zoom: 0.82, backdrop: "yard" } },
+    { start: 28.4, name: "at the door", view: "side", cam: { x: 1470, zoom: 1.3, backdrop: "yard" } },
   ],
   scene2: {
     start: 42.6, crouch: 43.5, raise: 44.0, letGo: 46.0, lean1: 46.6, push: 47.8,

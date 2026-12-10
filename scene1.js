@@ -164,10 +164,11 @@ const Scene1 = {
       pose.x = M.lerp(870, 672, M.smooth(Math.min(1, u / 0.75))); walking(pose.x, 32, 9);
       const lift = M.smooth(p(K.push - 0.25, K.push));
       s.base = { x: 712, y: M.lerp(Scene1.lyingY(s.open), Scene1.holdY, lift) };
-      s.level = 1 - lift;
+      s.level = 1 - 0.25 * lift;
       reachFor({ x: 700, y: s.base.y }, (u - 0.7) / 0.15);
     } else if (t < K.bounce) {
-      s.net = 0; s.open = 1; s.level = false;
+      // Held nearly level, the whole tree shows: branches both sides.
+      s.net = 0; s.open = 1; s.level = 0.75;
       Scene1.doorway(t, pose, walking, s);
       both({ x: s.base.x - 12, y: s.base.y });
     } else if (t < K.realize) {
@@ -290,12 +291,12 @@ const Scene1 = {
     s.base = { x: 712, y: Scene1.lyingY(Tree.wrapped) };
     // Three tugs at the knot: he leans back, the tree drags after him.
     const tug = u > 1.4 && u < 2.6 ? Math.pow(Math.max(0, Math.sin(((u - 1.4) / 1.2) * 3 * Math.PI)), 2) : 0;
-    near.x += 16 * tug; far.x += 16 * tug; pose.lean -= 0.45 * tug; s.base.x += 7 * tug;
-    if (tug > 0.6) s.say = { text: "tug!", x: pose.x + 10, y: G - 150 };
+    near.x -= 16 * tug; far.x -= 16 * tug; pose.lean -= 0.45 * tug; s.base.x -= 7 * tug;
+    if (tug > 0.6) s.say = { text: "tug!", x: pose.x - 10, y: G - 150 };
     // The netting caught on his fingers: he shakes his hand.
     if (u > 3.4 && u < 4.6) near.x += Math.sin(u * 40) * 9;
     // Strain on the shears.
-    if (u > 14.1 && u < 14.5) { near.x += Math.sin(u * 70) * 2; far.x += Math.sin(u * 70) * 2; }
+    if (u > 14.3 && u < 14.5) { near.x += Math.sin(u * 70) * 2; far.x += Math.sin(u * 70) * 2; }
     pose.hands = [far, near];
     const tipAt = { x: s.base.x + Tree.length, y: s.base.y };
     // A strand of netting from the tip to his hand, then to his antenna.
@@ -309,13 +310,15 @@ const Scene1 = {
     if (u > 7.2 && u < 8.0) pose.headTilt += Math.sin((u - 7.2) * 30) * 0.25 * (1 - (u - 7.2) / 0.8);
     // The tools: scissors that don't cut (and bend), tossed; then shears.
     if (u > 8.4 && u < 10.7) s.tool = { kind: u > 10.2 ? "bent" : "scissors", at: Robot.handAt(pose, G, 1), open: Math.abs(Math.sin(u * 9)) };
-    if (u > 8.9 && u < 10.2 && Math.sin(u * 9) > 0.9) s.say = { text: "snip?", x: pose.x - 20, y: G - 90 };
+    if (u > 8.9 && u < 10.2 && Math.sin(u * 9) > 0.9) s.say = { text: "snip?", x: pose.x + 20, y: G - 90 };
     if (u >= 10.7 && u < 11.8) {
       const f = (u - 10.7) / 1.1;
-      s.tool = { kind: "bent", at: { x: pose.x + 40 + 420 * f, y: G - 140 - 160 * f + 300 * f * f }, spin: f * 12 };
+      s.tool = { kind: "bent", at: { x: pose.x - 40 - 420 * f, y: G - 140 - 160 * f + 300 * f * f }, spin: f * 12 };
     }
-    if (u > 12.7) s.tool = { kind: "shears", a: Robot.handAt(pose, G, 0), b: Robot.handAt(pose, G, 1), facing: pose.facing, open: u > 13.6 && u < 14.5 ? 0.5 : u >= 14.5 ? 0 : 0.2 };
-    if (u > 14.5) s.say = { text: "SNIP!", x: pose.x - 70, y: G - 120, big: true };
+    // He's behind the bundle with the shears, so it hides his knees.
+    if (u > 13.9) s.robotBehind = true;
+    if (u > 13.0) s.tool = { kind: "shears", a: Robot.handAt(pose, G, 0), b: Robot.handAt(pose, G, 1), facing: pose.facing, open: u > 14.0 && u < 14.5 ? 0.5 : u >= 14.5 ? 0 : 0.2 };
+    if (u > 14.5) s.say = { text: "SNIP!", x: pose.x - 40, y: G - 120, big: true };
     if (u > 14.5) s.base.y += Math.sin(u * 60) * 1.5; // a shiver before it goes
   },
 
@@ -323,54 +326,52 @@ const Scene1 = {
   // (x), which way he faces, how low (hip) and bent (lean) he is, and where
   // his near and far hands are, in the world.
   unwrapKeys: (() => {
+    // He works from the bundle's trunk side, facing the knot at its tip, so
+    // he never turns his back on it; he only turns to go for the shears.
     const G = GROUND, knot = { x: 905, y: G - 20 };
-    const rest = (x) => ({ x: x + 2, y: G - 44 });
-    const atKnot = { x: 940, hip: 40, lean: 0.45, near: knot, far: { x: knot.x + 4, y: knot.y - 5 } };
-    const up = (x, more = {}) => ({ x, hip: 52, lean: 0, near: rest(x), far: rest(x + 4), ...more });
+    const rest = (x) => ({ x: x - 2, y: G - 44 });
+    const atKnot = { x: 868, hip: 40, lean: 0.45, near: knot, far: { x: knot.x - 4, y: knot.y - 5 } };
+    const up = (x, more = {}) => ({ x, hip: 52, lean: 0, near: rest(x), far: rest(x - 4), ...more });
     return Motion.keys([
-      // From where he set the bundle down, round to the knot at its tip.
+      // From where he set the bundle down, along to the knot at its tip.
       { t: 0, x: 800, hip: 38, lean: 0.35, near: { x: 800, y: G - 14 }, far: { x: 804, y: G - 18 }, dirn: "R", turn: 1, headTilt: 0, mood: "calm", steam: 0 },
-      { t: 0.35, ...up(800) },
-      { t: 0.95, ...up(940) },
-      { t: 1.0, turn: 0.45 },
-      { t: 1.05, dirn: "L" },
-      { t: 1.15, turn: 1 },
+      { t: 0.4, ...up(810) },
+      { t: 1.0, ...up(868) },
       { t: 1.4, ...atKnot },
       { t: 2.6, ...atKnot, mood: "strain", steam: 0.3 },
       // Snagged on his fingers: he holds the hand up, shakes it, picks it off.
-      { t: 3.1, ...up(940, { near: { x: 915, y: G - 84 } }), mood: "cross" },
-      { t: 4.6, ...up(940, { near: { x: 915, y: G - 84 } }) },
-      { t: 4.9, ...up(940, { near: { x: 914, y: G - 82 }, far: { x: 916, y: G - 86 } }) },
-      { t: 5.3, ...up(940), mood: "calm", steam: 0 },
+      { t: 3.1, ...up(868, { near: { x: 892, y: G - 84 } }), mood: "cross" },
+      { t: 4.6, ...up(868, { near: { x: 892, y: G - 84 } }) },
+      { t: 4.9, ...up(868, { near: { x: 893, y: G - 82 }, far: { x: 891, y: G - 86 } }) },
+      { t: 5.3, ...up(868), mood: "calm", steam: 0 },
       // Down close to peer at the knot, and up: caught by the antenna.
-      { t: 6.0, x: 935, hip: 44, lean: 0.9, headTilt: 0.2, near: rest(935), far: rest(939) },
+      { t: 6.0, x: 872, hip: 44, lean: 0.9, headTilt: 0.2, near: rest(872), far: rest(868) },
       { t: 6.4, hip: 48, lean: 0.5, headTilt: 0.1, mood: "strain" },
       { t: 6.8, hip: 44, lean: 0.8, headTilt: 0.3 },
       { t: 7.2, hip: 52, lean: -0.15, headTilt: -0.2, mood: "cross" },
       { t: 7.5, lean: 0, headTilt: 0 },
       // A wipe of the brow.
-      { t: 7.8, near: { x: 920, y: G - 124 } },
-      { t: 8.1, near: { x: 940, y: G - 122 }, steam: 0.3 },
-      { t: 8.4, near: rest(935) },
+      { t: 7.8, near: { x: 884, y: G - 124 } },
+      { t: 8.1, near: { x: 862, y: G - 122 }, steam: 0.3 },
+      { t: 8.4, near: rest(868) },
       // Scissors: snip, snip, nothing; they bend; over the shoulder they go.
       { t: 8.9, ...atKnot, mood: "strain" },
       { t: 10.2, ...atKnot },
-      { t: 10.5, ...up(940, { near: { x: 918, y: G - 104 } }), headTilt: 0.2, mood: "cross" },
-      { t: 10.7, near: { x: 952, y: G - 150 }, headTilt: 0 },
-      { t: 10.95, near: rest(940) },
+      { t: 10.5, ...up(868, { near: { x: 890, y: G - 104 } }), headTilt: 0.2, mood: "cross" },
+      { t: 10.7, near: { x: 852, y: G - 150 }, headTilt: 0 },
+      { t: 10.95, near: rest(868) },
       // Hands on hips, fuming.
-      { t: 11.3, near: { x: 930, y: G - 64 }, far: { x: 950, y: G - 64 }, steam: 0.8 },
+      { t: 11.3, near: { x: 876, y: G - 64 }, far: { x: 860, y: G - 64 }, steam: 0.8 },
       { t: 12.0, steam: 0.6 },
-      // Off for the pruning shears, and back.
-      { t: 12.1, ...up(940), turn: 1 },
-      { t: 12.15, turn: 0.45 },
-      { t: 12.2, dirn: "R" },
-      { t: 12.3, turn: 1 },
-      { t: 12.8, ...up(1150) },
-      { t: 12.85, dirn: "L", steam: 0.3, mood: "calm" },
-      { t: 13.8, ...up(800, { near: { x: 772, y: G - 52 }, far: { x: 780, y: G - 60 } }) },
-      // Down to the middle of the bundle, shears in, everything he has.
-      { t: 14.1, x: 800, hip: 38, lean: 0.35, near: { x: 776, y: G - 36 }, far: { x: 784, y: G - 44 }, mood: "strain", steam: 1 },
+      // Off for the pruning shears, out of the picture, and back at a run.
+      { t: 12.1, ...up(868) },
+      { t: 12.9, ...up(1190), steam: 0.3, mood: "calm" },
+      { t: 13.05, turn: 0.45 },
+      { t: 13.1, dirn: "L" },
+      { t: 13.15, turn: 1 },
+      { t: 14.0, ...up(800, { near: { x: 772, y: G - 52 }, far: { x: 780, y: G - 60 } }) },
+      // Down behind the middle of the bundle, shears in, everything he has.
+      { t: 14.3, x: 800, hip: 38, lean: 0.35, near: { x: 776, y: G - 36 }, far: { x: 784, y: G - 44 }, mood: "strain", steam: 1 },
       { t: 15.0, x: 800, hip: 38, lean: 0.35, near: { x: 778, y: G - 34 }, far: { x: 786, y: G - 42 } },
     ]);
   })(),
@@ -430,64 +431,134 @@ const Scene1 = {
 
   draw(ctx, s, W, H) {
     const shot = Scene1.shotAt(s.story);
-    if (shot.view === "street") Street.draw(ctx, s, shot.cam, W, H);
-    else Scene1.drawSide(ctx, s, shot.cam, W, H);
+    let cam = shot.cam;
+    // A slow push-in over the shot, when it has one.
+    if (shot.camTo) {
+      const next = CARD.shots[CARD.shots.indexOf(shot) + 1];
+      const u = Motion.smooth(Motion.progress(s.story, shot.start, next ? next.start : shot.start + 5));
+      cam = { ...cam };
+      for (const k of Object.keys(shot.camTo)) cam[k] = Motion.lerp(shot.cam[k], shot.camTo[k], u);
+    }
+    if (shot.view === "street") Street.draw(ctx, s, cam, W, H);
+    else Scene1.drawSide(ctx, s, cam, W, H);
     Scene1.snowfall(ctx, s.t, W, H);
   },
 
   // A side-on shot: the ground runs back to a horizon (higher the closer
-  // the camera), houses across the street sit small along it, and the action
-  // stands on the ground line, zoomed about the camera's x.
+  // the camera), and the action stands on the ground line, zoomed about the
+  // camera's x. `mirror` turns the camera round (looking from the house
+  // toward the street, east on the left), so the picture flips; words stay
+  // readable. Behind: the houses across the street ("street"), or the side
+  // yard's hedge and trees ("yard").
   drawSide(ctx, s, cam, W, H) {
-    const K = CARD.scene1, t = s.t, G = GROUND, z = cam.zoom, GY = 470;
+    const K = CARD.scene1, t = s.t, G = GROUND, z = cam.zoom, GY = 470, flip = cam.mirror ? -1 : 1;
     const horizon = GY - 170 * z;
     const sky = ctx.createLinearGradient(0, 0, 0, horizon);
     sky.addColorStop(0, "#9cc3e6"); sky.addColorStop(1, "#e3eef7");
     ctx.fillStyle = sky; ctx.fillRect(0, 0, W, horizon);
-    // Houses across the street, far off: small, pale, sliding slowly.
-    const far = 0.45 * Math.sqrt(z), drift = -cam.x * 0.12 * z;
-    for (let i = -2; i < 9; i++) {
-      const x = ((i * 190 + drift) % 1710 + 1710) % 1710 - 200, w = 120 * far, h = 70 * far;
-      ctx.fillStyle = ["#c9b9a6", "#b8c4cf", "#d6c2b0"][((i % 3) + 3) % 3];
-      ctx.fillRect(x, horizon - h, w, h);
-      ctx.fillStyle = "#8c7a6a"; ctx.beginPath(); ctx.moveTo(x - 6 * far, horizon - h); ctx.lineTo(x + w / 2, horizon - h - 45 * far); ctx.lineTo(x + w + 6 * far, horizon - h); ctx.fill();
-      ctx.fillStyle = "#f6f8fa"; ctx.fillRect(x - 4 * far, horizon - h - 4 * far, w + 8 * far, 5 * far);
+    const far = 0.45 * Math.sqrt(z), drift = -cam.x * 0.12 * z * flip;
+    if (cam.backdrop === "street") {
+      for (let i = -2; i < 9; i++) {
+        const x = ((i * 190 + drift) % 1710 + 1710) % 1710 - 200, w = 120 * far, h = 70 * far;
+        ctx.fillStyle = ["#c9b9a6", "#b8c4cf", "#d6c2b0"][((i % 3) + 3) % 3];
+        ctx.fillRect(x, horizon - h, w, h);
+        ctx.fillStyle = "#8c7a6a"; ctx.beginPath(); ctx.moveTo(x - 6 * far, horizon - h); ctx.lineTo(x + w / 2, horizon - h - 45 * far); ctx.lineTo(x + w + 6 * far, horizon - h); ctx.fill();
+        ctx.fillStyle = "#f6f8fa"; ctx.fillRect(x - 4 * far, horizon - h - 4 * far, w + 8 * far, 5 * far);
+      }
+      ctx.fillStyle = "#9aa3ab"; ctx.fillRect(0, horizon, W, 14 * z);
+    } else {
+      for (let i = -2; i < 14; i++) {
+        const x = ((i * 120 + drift) % 1800 + 1800) % 1800 - 150, h = (110 + 40 * Motion.random(61, i)) * far;
+        ctx.fillStyle = "#5f8a6a"; ctx.beginPath(); ctx.moveTo(x - h * 0.3, horizon); ctx.lineTo(x, horizon - h); ctx.lineTo(x + h * 0.3, horizon); ctx.fill();
+      }
+      ctx.fillStyle = "#4f7a55"; ctx.fillRect(0, horizon - 26 * far, W, 26 * far + 2);
+      ctx.fillStyle = "#f7f9fb"; ctx.fillRect(0, horizon - 28 * far, W, 6 * far);
     }
-    // The street, then the snowy lawn coming toward us.
-    ctx.fillStyle = "#9aa3ab"; ctx.fillRect(0, horizon, W, 14 * z);
-    const lawn = ctx.createLinearGradient(0, horizon + 14 * z, 0, H);
+    const lawnTop = horizon + (cam.backdrop === "street" ? 14 * z : 0);
+    const lawn = ctx.createLinearGradient(0, lawnTop, 0, H);
     lawn.addColorStop(0, "#dfe7ee"); lawn.addColorStop(1, "#fbfcfd");
-    ctx.fillStyle = lawn; ctx.fillRect(0, horizon + 14 * z, W, H);
+    ctx.fillStyle = lawn; ctx.fillRect(0, lawnTop, W, H);
     ctx.save();
-    ctx.translate(W / 2, GY); ctx.scale(z, z); ctx.translate(-cam.x, -G);
+    ctx.translate(W / 2, GY); ctx.scale(z * flip, z); ctx.translate(-cam.x, -G);
+    const inside = s.story >= K.slide;
     Scene1.truckBody(ctx);
-    Scene1.room(ctx, s);
+    if (inside) Scene1.room(ctx, s);
     if (s.heap) Scene1.netting(ctx, s.heap);
+    // The dark hall through the doorway, behind whatever goes in.
+    if (!inside) { ctx.fillStyle = "#2a1d15"; ctx.fillRect(Scene1.door.x - 8, Scene1.door.top - 10, 60, GROUND - Scene1.door.top + 10); }
     Scene1.shadow(ctx, s.pose.x, 34);
     Scene1.shadow(ctx, (s.base.x + s.tip.x) / 2, Math.abs(s.tip.x - s.base.x) / 2 + 10);
     // Order: his far limbs, the tree (on his far side), his body, his near
-    // arm gripping over it, then the door frame over the tree where it
-    // passes through the wall.
-    Robot.drawBack(ctx, s.pose, G);
+    // arm gripping over it; or all of him first when he's behind the tree.
     const scene = { floorAt: Scene1.floorAt, door: s.story > K.push ? Scene1.door : null, net: s.net, open: s.open };
-    const squash = Tree.draw(ctx, s.base, s.tip, scene);
-    Robot.drawBody(ctx, s.pose, G);
-    Robot.drawFront(ctx, s.pose, G);
+    let squash;
+    if (s.robotBehind) {
+      Robot.draw(ctx, s.pose, G);
+      if (s.tool) Scene1.tool(ctx, s.tool);
+      squash = Tree.draw(ctx, s.base, s.tip, scene);
+    } else {
+      Robot.drawBack(ctx, s.pose, G);
+      squash = Tree.draw(ctx, s.base, s.tip, scene);
+      Robot.drawBody(ctx, s.pose, G);
+      Robot.drawFront(ctx, s.pose, G);
+      if (s.tool) Scene1.tool(ctx, s.tool);
+    }
     if (s.netInHand) Scene1.netting(ctx, Robot.handAt(s.pose, G, 1));
     if (s.strand) { ctx.strokeStyle = "#f5f0e1"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(s.strand[0].x, s.strand[0].y); ctx.lineTo(s.strand[1].x, s.strand[1].y); ctx.stroke(); }
-    if (s.tool) Scene1.tool(ctx, s.tool);
     Scene1.truckSide(ctx);
-    Scene1.wall(ctx);
+    if (inside) Scene1.wall(ctx); else Scene1.facade(ctx);
     Scene1.needles(ctx, t, squash);
     for (const sp of s.springs) Scene1.puff(ctx, s.story - sp.t, sp.x);
     if (s.stars) Scene1.stars(ctx, t, s.pose);
     if (s.whistle) Scene1.notes(ctx, t, s.pose);
-    if (s.say) {
-      ctx.font = s.say.big ? "bold 34px sans-serif" : "italic 16px sans-serif";
-      ctx.fillStyle = s.say.big ? "#c0392b" : "#333";
-      ctx.fillText(s.say.text, s.say.x, s.say.y);
-    }
     ctx.restore();
+    if (s.say) {
+      ctx.font = s.say.big ? "bold 34px sans-serif" : "italic 18px sans-serif";
+      ctx.fillStyle = s.say.big ? "#c0392b" : "#333";
+      ctx.textAlign = "center";
+      ctx.fillText(s.say.text, W / 2 + (s.say.x - cam.x) * z * flip, GY + (s.say.y - G) * z);
+      ctx.textAlign = "left";
+    }
+  },
+
+  // The front of the house at the door, seen at a slant from the lawn: the
+  // facade recedes to the right; the door is near its corner, framed to the
+  // ground, its panel swung in with the wreath on it, the hall dark beyond,
+  // a step in front. Drawn over the tree, with the doorway left open, so the
+  // tree shows outside the house and through the doorway, never through
+  // the wall.
+  facade(ctx) {
+    const D = Scene1.door, G = GROUND;
+    const near = D.x - 10, farEnd = near + 900;
+    const top = (x) => G - 300 + ((x - near) / 900) * 60;
+    const door = { x0: D.x - 8, x1: D.x + 44 };
+    const doorTop = (x) => D.top + ((x - near) / 900) * 22;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(near, G); ctx.lineTo(near, top(near)); ctx.lineTo(farEnd, top(farEnd)); ctx.lineTo(farEnd, G); ctx.closePath();
+    ctx.moveTo(door.x0, G); ctx.lineTo(door.x1, G); ctx.lineTo(door.x1, doorTop(door.x1)); ctx.lineTo(door.x0, doorTop(door.x0)); ctx.closePath();
+    ctx.fillStyle = "#e8d6b0"; ctx.fill("evenodd");
+    ctx.clip("evenodd");
+    ctx.strokeStyle = "#d4c196"; ctx.lineWidth = 2;
+    for (let y = 0; y < 300; y += 16) { ctx.beginPath(); ctx.moveTo(near, G - y); ctx.lineTo(farEnd, G - y * 0.8); ctx.stroke(); }
+    ctx.restore();
+    // The corner board, the roof edge, a window further along.
+    ctx.fillStyle = "#cbb68c"; ctx.fillRect(near - 6, top(near), 8, G - top(near));
+    ctx.fillStyle = "#7a4a2a"; ctx.beginPath(); ctx.moveTo(near - 30, top(near) + 2); ctx.lineTo(farEnd, top(farEnd) + 2); ctx.lineTo(farEnd, top(farEnd) - 40); ctx.lineTo(near - 20, top(near) - 50); ctx.fill();
+    ctx.fillStyle = "#f7f9fb"; ctx.beginPath(); ctx.moveTo(near - 30, top(near) - 46); ctx.lineTo(farEnd, top(farEnd) - 38); ctx.lineTo(farEnd, top(farEnd) - 46); ctx.lineTo(near - 20, top(near) - 56); ctx.fill();
+    ctx.fillStyle = "#9cc3e6"; ctx.strokeStyle = "#fffaf0"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(D.x + 110, G - 170); ctx.lineTo(D.x + 170, G - 166); ctx.lineTo(D.x + 170, G - 106); ctx.lineTo(D.x + 110, G - 108); ctx.closePath(); ctx.fill(); ctx.stroke();
+    // The doorway: dark hall behind, the panel swung in against the far
+    // jamb with the wreath on it, the frame down to the ground, the step.
+    ctx.fillStyle = "#7a3b2a"; ctx.beginPath();
+    ctx.moveTo(door.x1 - 4, doorTop(door.x1)); ctx.lineTo(door.x1 + 26, doorTop(door.x1) - 10); ctx.lineTo(door.x1 + 26, G - 6); ctx.lineTo(door.x1 - 4, G); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#2f7a3a"; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(door.x1 + 12, doorTop(door.x1) + 30, 7, 11, 0, 0, 7); ctx.stroke();
+    ctx.fillStyle = "#d33"; ctx.beginPath(); ctx.arc(door.x1 + 12, doorTop(door.x1) + 42, 3, 0, 7); ctx.fill();
+    ctx.fillStyle = "#fffaf0";
+    ctx.fillRect(door.x0 - 6, doorTop(door.x0) - 6, 7, G - doorTop(door.x0) + 6);
+    ctx.fillRect(door.x1 - 2, doorTop(door.x1) - 6, 6, G - doorTop(door.x1) + 6);
+    ctx.beginPath(); ctx.moveTo(door.x0 - 8, doorTop(door.x0) - 8); ctx.lineTo(door.x1 + 6, doorTop(door.x1) - 8); ctx.lineTo(door.x1 + 6, doorTop(door.x1) - 1); ctx.lineTo(door.x0 - 8, doorTop(door.x0) - 1); ctx.fill();
+    ctx.fillStyle = "#b9b3a8"; ctx.fillRect(door.x0 - 26, G - 7, door.x1 - door.x0 + 40, 7);
   },
 
   // A soft shadow on the ground, centred at x.

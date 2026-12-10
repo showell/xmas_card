@@ -49,6 +49,7 @@ const Street = {
 
     // The garage and the house front, the roof's gable, windows, the door
     // with its wreath, bushes with snow on them.
+    side(4.6, 0, 3, 12, 13, "#cbb98f", "#8c7650");
     front(-1, 4.6, 0, 3, 12, "#d9cbb2", "#8c7650");
     front(-0.6, 4.2, 0, 2.4, 11.99, "#efe6d4", "#8c7650");
     for (let y = 0.6; y < 2.4; y += 0.6) poly([P(-0.6, y, 11.98), P(4.2, y, 11.98)], "none", "#b8ab92");
@@ -75,7 +76,15 @@ const Street = {
     // near side; he walks along that near side, so then he's drawn last.
     const T = this.truck;
     Street.truckFar(T, flat, front, side);
-    const nearSide = s.z < T.z0;
+    // In the bed, the bundle lies above the side walls' tops, so from up
+    // at the window we see it over the near wall.
+    const nearSide = s.z < T.z0, inBed = s.story < CARD.scene1.pullOut;
+    if (inBed) {
+      Street.truckNear(ctx, T, P, flat, front, side, cam);
+      Street.action(ctx, s, cam, W, H, false, "tree");
+      Street.action(ctx, s, cam, W, H, false, "robot");
+      return;
+    }
     if (!nearSide) Street.action(ctx, s, cam, W, H, true);
     else Street.action(ctx, s, cam, W, H, false, "tree");
     Street.truckNear(ctx, T, P, flat, front, side, cam);
@@ -86,7 +95,7 @@ const Street = {
     flat(T.x0 - 0.7, T.x1, T.z0, T.z1, 0.45, "#3a3a3a");
     // The bed: its floor and the inside of its far wall.
     flat(T.cab, T.x1, T.z0, T.z1, 0.55, "#7d241a");
-    front(T.cab, T.x1, 0.55, 1.1, T.z1, "#962d22", "#7d1f16");
+    front(T.cab, T.x1, 0.55, 0.95, T.z1, "#962d22", "#7d1f16");
     // Cab: its top and its tailgate-side end (we look from that side and above).
     side(T.cab, 0.5, 1.9, T.z0, T.z1, "#b0352a", "#7d1f16");
     flat(T.x0, T.cab, T.z0, T.z1, 1.9, "#d04a3c", "#7d1f16");
@@ -98,8 +107,8 @@ const Street = {
     front(T.x0 - 0.7, T.x0, 0.45, 1.15, T.z0, "#c0392b", "#7d1f16");
     front(T.x0, T.cab, 0.45, 1.9, T.z0, "#c0392b", "#7d1f16");
     front(T.x0 + 0.12, T.cab - 0.1, 1.2, 1.8, T.z0 - 0.01, "#bfe0f5");
-    front(T.cab, T.x1, 0.45, 1.1, T.z0, "#c0392b", "#7d1f16");
-    flat(T.cab, T.x1, T.z0, T.z0 + 0.12, 1.1, "#d04a3c");
+    front(T.cab, T.x1, 0.45, 0.95, T.z0, "#c0392b", "#7d1f16");
+    flat(T.cab, T.x1, T.z0, T.z0 + 0.12, 0.95, "#d04a3c");
     flat(T.x1, T.x1 + 0.45, T.z0, T.z1, 0.5, "#a83024", "#7d1f16");
     for (const x of [T.x0 + 0.1, T.x1 - 0.6]) {
       const c = P(x, 0.4, T.z0 - 0.02), r = (cam.f * 0.4) / (T.z0 - cam.z);
