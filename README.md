@@ -1,0 +1,34 @@
+# xmas_card
+
+An animated Christmas e-card: a short cartoon drawn on a canvas in plain
+JavaScript. A robot buys a Christmas tree, and nothing goes quite to plan.
+
+## Running it
+
+Open `index.html` in a browser. There is no build step and nothing to
+install. The player has play and pause, a slider to scrub the timeline, and
+a strip of the story's beats; the arrow keys step a tenth of a second.
+
+## What is here
+
+- `script.js`: the story as data, a table of timed beats. `script.md` is the
+  same story in prose.
+- `player.js`: the timeline, the controls and the frame loop.
+- `scene1.js`, `scene2.js`, ...: one file per scene, drawing a frame for a
+  given time.
+- `robot.js`, `tree.js`, `pets.js`, `room.js`: the characters and the set.
+- `motion.js`: easing, reaching, walking and a seeded random.
+- `placeholder.js`: the cards that stand in for beats not drawn yet.
+- `tools/frames.mjs`: renders chosen moments to PNG with headless Chromium.
+
+## Status (2026-12-10)
+
+A rough cut. The early scenes are drawn; later beats are placeholder cards.
+
+## Authorship
+
+The code is written by AI coding agents (Claude), with human supervision.
+
+## License
+
+The Universal Permissive License (UPL), Version 1.0; see [LICENSE](LICENSE).

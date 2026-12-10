@@ -1,0 +1,224 @@
+// The robot man, side on. A pose says where he stands and how he holds
+// himself; this module works out the joints and draws him. Lengths are
+// pixels, measured up from his feet.
+//
+// A pose: x (between the feet, on the ground), facing (+1 right, -1 left),
+// turn (0..1, how side-on he is, narrow mid-turn), hip (hip height), lean
+// (radians, forward positive, bending at the hip), feet ([far, near], each
+// { dx, lift } forward of x), hands ([far, near], each a world point, or a
+// point in his own frame as { local: true, x, y }, or null to hang), tilt
+// (radians, the whole body falling forward about the feet), steam (0..1),
+// mood ("calm", "strain" or "cross"), time (seconds, for steam and blinks).
+"use strict";
+
+const Robot = {
+  size: { thigh: 27, shin: 27, torso: 46, width: 32, neck: 5, headW: 30, headH: 26, upper: 26, fore: 26 },
+  paint: "#9fb3c8", trim: "#4f6378", dark: "#7a8da3",
+
+  // The joints, in his own frame: x forward, y down, origin between his feet.
+  joints(pose, ground) {
+    const S = Robot.size;
+    const hip = { x: -pose.lean * 20, y: -pose.hip }; // leaning in, the hips go back to balance
+    const up = { x: Math.sin(pose.lean), y: -Math.cos(pose.lean) };
+    const shoulder = { x: hip.x + up.x * (S.torso - 8), y: hip.y + up.y * (S.torso - 8) };
+    const neck = { x: hip.x + up.x * (S.torso + S.neck), y: hip.y + up.y * (S.torso + S.neck) };
+    const legs = pose.feet.map((f) => {
+      const foot = { x: f.dx, y: -f.lift };
+      return { foot, ...Motion.reach(hip, foot, S.thigh, S.shin, -1) };
+    });
+    const arms = pose.hands.map((h, i) => {
+      let target;
+      if (!h) {
+        const swing = pose.armSwing ? pose.armSwing * (i === 0 ? 1 : -1) : 0;
+        target = { x: shoulder.x + swing * 14, y: shoulder.y + 48 };
+      } else if (h.local) {
+        target = { x: h.x, y: h.y };
+      } else {
+        target = Robot.toLocal(pose, ground, h);
+      }
+      return Motion.reach(shoulder, target, S.upper, S.fore, 1);
+    });
+    return { hip, up, shoulder, neck, legs, arms };
+  },
+
+  // A world point in his own frame.
+  toLocal(pose, ground, p) {
+    const lift = Robot.lyingLift(pose);
+    const lx = (p.x - pose.x) * pose.facing / Robot.turnScale(pose);
+    const ly = p.y - ground + lift;
+    const c = Math.cos(pose.tilt), s = Math.sin(pose.tilt);
+    return { x: lx * c + ly * s, y: -lx * s + ly * c };
+  },
+
+  // A point in his own frame, in the world.
+  localToWorld(pose, ground, p) {
+    const c = Math.cos(pose.tilt), s = Math.sin(pose.tilt);
+    return { x: pose.x + pose.facing * Robot.turnScale(pose) * (p.x * c - p.y * s), y: ground - Robot.lyingLift(pose) + p.x * s + p.y * c };
+  },
+
+  // Where his hand `i` (0 far, 1 near) is, in the world.
+  handAt(pose, ground, i) {
+    return Robot.localToWorld(pose, ground, Robot.joints(pose, ground).arms[i].end);
+  },
+
+  // Spots on his body an ornament can stick to, in the world: "chest",
+  // "head", "belly" and "back".
+  spot(pose, ground, name) {
+    const J = Robot.joints(pose, ground);
+    const fwd = { x: Math.cos(pose.lean), y: Math.sin(pose.lean) };
+    const at = (base, up, out) => ({ x: base.x + J.up.x * up + fwd.x * out, y: base.y + J.up.y * up + fwd.y * out });
+    const local = { chest: at(J.hip, 30, 17), belly: at(J.hip, 12, 17), back: at(J.hip, 26, -17), head: at(J.neck, 14, 16) }[name];
+    return Robot.localToWorld(pose, ground, local);
+  },
+
+  turnScale: (pose) => Math.max(0.45, pose.turn == null ? 1 : pose.turn),
+  // Falling forward, his front would sink into the floor; this keeps him on it.
+  lyingLift: (pose) => 18 * Math.sin(pose.tilt),
+
+  frame(ctx, pose, ground) {
+    ctx.translate(pose.x, ground - Robot.lyingLift(pose));
+    ctx.scale(pose.facing * Robot.turnScale(pose), 1);
+    ctx.rotate(pose.tilt);
+  },
+
+  limb(ctx, a, j, b, color, width) {
+    ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(j.x, j.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.fillStyle = Robot.trim;
+    ctx.beginPath(); ctx.arc(j.x, j.y, width * 0.55, 0, 7); ctx.fill();
+  },
+
+  foot(ctx, p, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(p.x - 6, p.y - 6, 17, 7);
+  },
+
+  // The far leg and far arm, behind the body and behind anything he carries.
+  drawBack(ctx, pose, ground) {
+    const J = Robot.joints(pose, ground);
+    ctx.save(); Robot.frame(ctx, pose, ground);
+    const leg = J.legs[0];
+    Robot.limb(ctx, J.hip, leg.joint, leg.end, pose.dark || Robot.dark, 9);
+    Robot.foot(ctx, leg.end, Robot.trim);
+    const arm = J.arms[0];
+    Robot.limb(ctx, J.shoulder, arm.joint, arm.end, pose.dark || Robot.dark, 8);
+    Robot.hand(ctx, arm.end, pose);
+    ctx.restore();
+  },
+
+  // The body, head and near leg: after the far limbs, before a carried load.
+  drawBody(ctx, pose, ground) {
+    const S = Robot.size;
+    const J = Robot.joints(pose, ground);
+    ctx.save(); Robot.frame(ctx, pose, ground);
+    const leg = J.legs[1];
+    // Torso: a box tilted with the lean, a chest panel and a belt.
+    ctx.save();
+    ctx.translate(J.hip.x, J.hip.y); ctx.rotate(pose.lean);
+    ctx.fillStyle = (pose.paint || Robot.paint); ctx.strokeStyle = Robot.trim; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(-S.width / 2, -S.torso, S.width, S.torso + 4, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = Robot.trim; ctx.fillRect(-S.width / 2, -4, S.width, 6);
+    ctx.fillStyle = "#d9e4ee"; ctx.fillRect(2, -S.torso + 10, 10, 14);
+    if (pose.wife) {
+      // Her apron, with a heart on it.
+      ctx.fillStyle = "#fffaf0"; ctx.fillRect(-2, -S.torso + 14, S.width / 2 + 3, S.torso - 6);
+      ctx.fillStyle = "#d63a2f"; ctx.beginPath(); ctx.arc(7, -S.torso + 26, 3, 0, 7); ctx.arc(12, -S.torso + 26, 3, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(4.2, -S.torso + 27); ctx.lineTo(9.5, -S.torso + 33); ctx.lineTo(14.8, -S.torso + 27); ctx.fill();
+    }
+    ctx.fillStyle = pose.mood === "cross" ? "#e04848" : "#5fc96a";
+    ctx.beginPath(); ctx.arc(7, -S.torso + 30, 2.5, 0, 7); ctx.fill();
+    ctx.restore();
+    Robot.head(ctx, pose, J);
+    Robot.limb(ctx, J.hip, leg.joint, leg.end, (pose.paint || Robot.paint), 10);
+    ctx.strokeStyle = Robot.trim; ctx.lineWidth = 1.5;
+    Robot.foot(ctx, leg.end, Robot.trim);
+    ctx.restore();
+  },
+
+  // The near arm, drawn last so a hand grips over what it holds.
+  drawFront(ctx, pose, ground) {
+    const J = Robot.joints(pose, ground);
+    ctx.save(); Robot.frame(ctx, pose, ground);
+    const arm = J.arms[1];
+    Robot.limb(ctx, J.shoulder, arm.joint, arm.end, (pose.paint || Robot.paint), 9);
+    Robot.hand(ctx, arm.end, pose);
+    ctx.restore();
+    Robot.steam(ctx, pose, ground, J);
+    if (pose.bang) {
+      // The penny drops: a "!" over his head.
+      const p = Robot.localToWorld(pose, ground, { x: J.neck.x + J.up.x * 52, y: J.neck.y + J.up.y * 52 });
+      ctx.fillStyle = "#e8b923"; ctx.strokeStyle = "#7a5a10"; ctx.lineWidth = 2; ctx.font = "bold 34px sans-serif";
+      ctx.strokeText("!", p.x - 5, p.y); ctx.fillText("!", p.x - 5, p.y);
+    }
+  },
+
+  draw(ctx, pose, ground) {
+    Robot.drawBack(ctx, pose, ground);
+    Robot.drawBody(ctx, pose, ground);
+    Robot.drawFront(ctx, pose, ground);
+  },
+
+  // A hand, or an oven mitt if he has them on.
+  hand(ctx, p, pose) {
+    ctx.fillStyle = pose.mitts ? "#d63a2f" : Robot.trim;
+    ctx.beginPath();
+    if (pose.mitts) ctx.roundRect(p.x - 7, p.y - 8, 14, 16, 6); else ctx.arc(p.x, p.y, 5, 0, 7);
+    ctx.fill();
+  },
+
+  head(ctx, pose, J) {
+    const S = Robot.size;
+    ctx.save();
+    ctx.translate(J.neck.x, J.neck.y);
+    ctx.rotate(pose.lean * 0.5 + (pose.headTilt || 0));
+    ctx.fillStyle = Robot.trim; ctx.fillRect(-4, 0, 8, S.neck + 2);
+    ctx.fillStyle = (pose.paint || Robot.paint); ctx.strokeStyle = Robot.trim; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(-S.headW / 2, -S.headH, S.headW, S.headH, pose.wife ? 12 : 5); ctx.fill(); ctx.stroke();
+    // Antenna, its light red when he's cross.
+    ctx.beginPath(); ctx.moveTo(-2, -S.headH); ctx.lineTo(-4, -S.headH - 10); ctx.stroke();
+    const blink = pose.mood === "cross" && Math.sin(pose.time * 20) > 0;
+    ctx.fillStyle = blink ? "#ff3030" : pose.mood === "cross" ? "#902020" : "#f2c230";
+    ctx.beginPath(); ctx.arc(-4, -S.headH - 12, 3, 0, 7); ctx.fill();
+    // The eye, on the side he faces; a brow that slants down when he strains.
+    // Fogged by oven steam, the eye goes grey and blind.
+    ctx.fillStyle = pose.fog ? `rgb(${255 - 70 * pose.fog},${255 - 70 * pose.fog},${255 - 65 * pose.fog})` : "#fff";
+    ctx.beginPath(); ctx.arc(7, -14, 6, 0, 7); ctx.fill();
+    ctx.strokeStyle = Robot.trim; ctx.lineWidth = 1.5; ctx.stroke();
+    const squint = pose.mood === "calm" ? 0 : 1;
+    ctx.fillStyle = `rgba(28,36,48,${1 - (pose.fog || 0)})`; ctx.beginPath(); ctx.arc(9, -14 + squint, 3, 0, 7); ctx.fill();
+    if (pose.wife) {
+      // Her glasses, and a smile.
+      ctx.strokeStyle = "#2b2b2b"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.arc(8, -14, 8, 0, 7); ctx.moveTo(0, -15); ctx.lineTo(-10, -17); ctx.stroke();
+      ctx.beginPath(); ctx.arc(8, -7, 4, 0.2, Math.PI - 0.2); ctx.stroke();
+    }
+    if (squint) {
+      ctx.strokeStyle = "#1c2430"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(1, -23); ctx.lineTo(14, -19); ctx.stroke();
+    }
+    // Mouth: a grille, gritted when he strains.
+    ctx.strokeStyle = Robot.trim; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    if (pose.wife) { /* her smile is drawn with her glasses */ }
+    else if (pose.mood === "strain") { for (let i = 0; i < 4; i++) { ctx.moveTo(2 + i * 3, -7); ctx.lineTo(2 + i * 3, -3); } ctx.moveTo(1, -5); ctx.lineTo(13, -5); }
+    else { ctx.moveTo(3, -5); ctx.lineTo(12, -5); }
+    ctx.stroke();
+    ctx.restore();
+  },
+
+  // Puffs of steam rising off his head, more of them the crosser he is.
+  steam(ctx, pose, ground, J) {
+    if (!pose.steam) return;
+    const top = { x: J.neck.x + J.up.x * 30, y: J.neck.y + J.up.y * 30 };
+    const c = Math.cos(pose.tilt), s = Math.sin(pose.tilt);
+    const wx = pose.x + pose.facing * Robot.turnScale(pose) * (top.x * c - top.y * s);
+    const wy = ground - Robot.lyingLift(pose) + top.x * s + top.y * c;
+    const n = Math.round(pose.steam * 6);
+    for (let i = 0; i < n; i++) {
+      const age = (pose.time * 1.6 + i / n) % 1;
+      const drift = (Motion.random(3, i) - 0.5) * 30 * age;
+      ctx.fillStyle = `rgba(235,240,245,${0.85 * (1 - age)})`;
+      ctx.beginPath(); ctx.arc(wx + drift, wy - 6 - age * 45, 4 + age * 9, 0, 7); ctx.fill();
+    }
+  },
+};

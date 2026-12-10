@@ -1,0 +1,419 @@
+// Scene 1, the doorway: the tree comes home wrapped tight in netting, easy
+// to carry. On the lawn he cuts it free and it springs open, knocking him
+// into the snow. Then it won't go through the door, however he shoves. The
+// penny drops: he wrestles the netting back on, the bundle slides in with
+// ease, and he cuts it free again inside. `Scene1.at(t)` works out where
+// everything is at second `t` from the move times in CARD.scene1;
+// `Scene1.draw` paints it. World coordinates are pixels, the ground at
+// GROUND; the camera pans along x.
+"use strict";
+
+const GROUND = 470;
+
+const Scene1 = {
+  truck: { x: 20, cab: 110, tailgate: 330, bedFloor: GROUND - 50, bedTop: GROUND - 82 },
+  door: { x: 1150, top: GROUND - 118, wall: 16 },
+  houseEnd: 1760,
+  holdY: GROUND - 92, // the trunk's height while he pushes it
+  jam: 1118, // where the base is when the open tree sticks in the door
+  grip: 88, // how far up the bundle from its base he shoulders it, its balance point
+
+  // Where the tree rests: the truck's bed over the bed, the ground elsewhere.
+  floorAt(x) {
+    const T = Scene1.truck;
+    return x > T.cab && x < T.tailgate ? T.bedFloor : GROUND;
+  },
+
+  // The branches springing open from the netting, `u` seconds after the cut:
+  // they overshoot and wobble before they settle.
+  spring(u) {
+    return 1 - (1 - Tree.wrapped) * Math.exp(-4 * u) * Math.cos(11 * u);
+  },
+  // How high the trunk sits off the ground with the tree lying down, its
+  // branches `open` wide.
+  lyingY(open) {
+    return GROUND - Motion.lerp(20, 58, Motion.clamp((open - Tree.wrapped) / (1 - Tree.wrapped), 0, 1.15));
+  },
+
+  at(t) {
+    const K = CARD.scene1, M = Motion, G = GROUND;
+    const pose = { x: 60, facing: 1, turn: 1, hip: 52, lean: 0, feet: [{ dx: -7, lift: 0 }, { dx: 7, lift: 0 }],
+      hands: [null, null], tilt: 0, steam: 0, mood: "calm", time: t };
+    const s = { t, pose, base: { x: 125, y: G - 70 }, level: true, net: 1, open: 1, heap: null, netInHand: false, whistle: false, stars: false, snip: false, twitch: 0, springs: [] };
+    const walking = (x, stride = 24, lift = 6) => { const w = M.walkFeet(x, stride, lift); pose.feet = w.feet; pose.hip += w.bob; };
+    const p = (a, b) => M.progress(t, a, b);
+    const both = (h) => { pose.hands = [{ x: h.x + 4, y: h.y - 4 }, h]; };
+    const heapAt = { x: 712 + 96, y: G - 3 };
+    if (t >= K.spring) { s.heap = heapAt; s.springs.push({ t: K.spring, x: 712 + 98 }); }
+    if (t >= K.fetch + 0.75) s.heap = null;
+
+    if (t < K.walk) {
+      // Just out of the cab.
+    } else if (t < K.turn) {
+      pose.x = M.lerp(60, 360, M.smooth(p(K.walk, K.turn))); walking(pose.x);
+      pose.armSwing = Math.sin((pose.x / 24) * Math.PI);
+    } else if (t < K.reach) {
+      const u = p(K.turn, K.reach);
+      pose.x = 360; pose.facing = u < 0.5 ? 1 : -1; pose.turn = Math.abs(Math.cos(Math.PI * u));
+    } else if (t < K.pullOut) {
+      // Leaning in to take the bundle by its tip end.
+      const u = M.smooth(p(K.reach, K.pullOut));
+      pose.x = 360; pose.facing = -1; pose.hip = M.lerp(52, 46, u); pose.lean = M.lerp(0, 0.3, u);
+      if (u > 0.3) both({ x: 305, y: G - 68 });
+    } else if (t < K.hoist) {
+      // Sliding it out of the bed, walking backwards: it's light, wrapped.
+      pose.facing = -1; pose.x = M.lerp(360, 560, M.smooth(p(K.pullOut, K.hoist))); walking(pose.x, 20, 5);
+      pose.lean = -0.05;
+      s.base = { x: pose.x - 45 - 180, y: G - 70 };
+      both({ x: pose.x - 45, y: G - 68 });
+    } else if (t < K.turnRight) {
+      // Hands slide to its middle and up it goes onto his shoulder: a dip
+      // at the knees, then up.
+      const u = M.smooth(p(K.hoist, K.turnRight));
+      pose.facing = -1; pose.x = M.lerp(560, 520, u); pose.hip = 52 - Math.sin(u * Math.PI) * 8;
+      s.base = { x: M.lerp(335, 520 - Scene1.grip, u), y: M.lerp(G - 70, G - 104, u) };
+      both({ x: s.base.x + Scene1.grip, y: s.base.y + 7 });
+    } else if (t < K.carry) {
+      const u = p(K.turnRight, K.carry);
+      pose.x = 520; pose.facing = u < 0.5 ? -1 : 1; pose.turn = Math.abs(Math.cos(Math.PI * u));
+      s.base = { x: 520 - Scene1.grip, y: G - 104 };
+      both({ x: 520, y: G - 97 });
+    } else if (t < K.setDown) {
+      // Off across the lawn, bouncing, whistling.
+      pose.x = M.lerp(520, 800, M.smooth(p(K.carry, K.setDown))); walking(pose.x, 26, 9);
+      s.base = { x: pose.x - Scene1.grip, y: G - 104 + pose.feet[0].lift * 0.5 };
+      pose.hands = [null, { x: pose.x + 4, y: s.base.y + 7 }]; pose.armSwing = Math.sin((pose.x / 26) * Math.PI);
+      s.whistle = true;
+    } else if (t < K.snip) {
+      // Down onto the lawn.
+      const u = M.smooth(p(K.setDown, K.snip));
+      pose.x = 800; pose.hip = M.lerp(52, 38, u); pose.lean = M.lerp(0, 0.35, u);
+      pose.feet = [{ dx: -14, lift: 0 }, { dx: 10, lift: 0 }];
+      s.base = { x: 712, y: M.lerp(G - 104, Scene1.lyingY(Tree.wrapped), u) };
+      both({ x: s.base.x + Scene1.grip, y: s.base.y + 6 });
+    } else if (t < K.spring) {
+      // Snip, snip.
+      pose.x = 800; pose.hip = 38; pose.lean = 0.35; pose.feet = [{ dx: -14, lift: 0 }, { dx: 10, lift: 0 }];
+      s.base = { x: 712, y: Scene1.lyingY(Tree.wrapped) };
+      pose.hands = [{ x: 798, y: G - 30 }, { x: 806 + Math.sin(t * 30) * 4, y: G - 26 }];
+      s.snip = true;
+    } else if (t < K.toTrunk) {
+      // The tree bursts open and bowls him over: up in the air, then sitting
+      // in the snow, seeing stars, then back on his feet.
+      s.net = 0; s.open = Scene1.spring(t - K.spring);
+      s.base = { x: 712, y: Scene1.lyingY(s.open) };
+      const fall = M.smooth(p(K.spring, K.sit)), up = M.smooth(p(K.getUp, K.toTrunk));
+      pose.x = M.lerp(800, 900, M.easeOut(p(K.spring, K.sit)));
+      pose.hip = M.lerp(M.lerp(38, 12, fall), 52, up); pose.lean = M.lerp(M.lerp(0.35, -0.3, fall), 0, up) + (t > K.getUp ? 0.5 * Math.sin(up * Math.PI) : 0);
+      pose.feet = [{ dx: M.lerp(M.lerp(-14, 26, fall), -7, up), lift: 0 }, { dx: M.lerp(M.lerp(10, 36, fall), 7, up), lift: 0 }];
+      pose.hands = t < K.sit ? [{ local: true, x: 4, y: -150 }, { local: true, x: 14, y: -150 }] : t < K.getUp ? [{ local: true, x: -22, y: -6 }, { local: true, x: -18, y: -6 }] : [null, null];
+      s.stars = t > K.sit && t < K.getUp + 0.2;
+    } else if (t < K.push) {
+      // Round to the trunk end and up with it.
+      s.net = 0; s.open = Scene1.spring(t - K.spring);
+      const u = p(K.toTrunk, K.push);
+      pose.facing = u < 0.75 ? -1 : 1; pose.x = M.lerp(900, 672, M.smooth(Math.min(1, u / 0.75))); walking(pose.x);
+      const lift = M.smooth(p(K.push - 0.25, K.push));
+      s.base = { x: 712, y: M.lerp(Scene1.lyingY(s.open), Scene1.holdY, lift) };
+      s.level = false;
+      if (u > 0.75) both({ x: 700, y: s.base.y });
+    } else if (t < K.bounce) {
+      s.net = 0; s.open = 1; s.level = false;
+      Scene1.doorway(t, pose, walking, s);
+      both({ x: s.base.x - 12, y: s.base.y });
+    } else if (t < K.realize) {
+      // The branches fling it back at him; down it drops.
+      s.net = 0; s.open = 1; s.level = false;
+      const u = p(K.bounce, K.realize);
+      s.base = { x: M.lerp(1136, 930, M.easeOut(u)), y: M.lerp(Scene1.holdY, Scene1.lyingY(1), M.easeIn(u)) };
+      pose.x = M.lerp(1092, 870, M.easeOut(u)); walking(pose.x, 18, 8); pose.lean = M.lerp(-0.35, 0, u); pose.mood = "cross"; pose.steam = 1;
+    } else if (t < K.fetch) {
+      // He looks at the netting on the lawn, at the tree, at the netting...
+      s.net = 0; s.open = 1; s.level = false; s.base = { x: 930, y: Scene1.lyingY(1) };
+      pose.x = 870;
+      pose.facing = t > K.realize + 0.2 && t < K.realize + 0.7 ? -1 : 1;
+      pose.headTilt = pose.facing < 0 ? 0.3 : 0;
+      if (t > K.realize + 0.9) pose.bang = t < K.realize + 1.4;
+      if (t > K.realize + 1.15) {
+        const u = M.smooth(p(K.realize + 1.15, K.realize + 1.4));
+        pose.hands = [null, { local: true, x: M.lerp(16, 22, u), y: -pose.hip - M.lerp(20, 58, u) }];
+        pose.headTilt = 0.25 * u; pose.mood = "cross";
+      }
+    } else if (t < K.rebag) {
+      // Back for the netting.
+      s.net = 0; s.open = 1; s.level = false; s.base = { x: 930, y: Scene1.lyingY(1) };
+      if (t < K.fetch + 0.45) { pose.facing = -1; pose.x = M.lerp(870, 840, M.smooth(p(K.fetch, K.fetch + 0.45))); walking(pose.x); }
+      else if (t < K.fetch + 0.75) {
+        const u = M.smooth(p(K.fetch + 0.45, K.fetch + 0.6));
+        pose.facing = -1; pose.x = 840; pose.hip = M.lerp(52, 36, u); pose.lean = M.lerp(0, 0.6, u);
+        pose.feet = [{ dx: -14, lift: 0 }, { dx: 10, lift: 0 }];
+        both({ x: heapAt.x + 4, y: G - 8 });
+      } else {
+        pose.facing = 1; pose.x = M.lerp(840, 905, M.smooth(p(K.fetch + 0.75, K.rebag))); walking(pose.x);
+        s.netInHand = true; pose.hands = [null, { local: true, x: 24, y: -64 }];
+      }
+    } else if (t < K.slide) {
+      // Frustration on frustration: working the netting back on from the
+      // trunk up, squeezing the branches in, and one tier bursts back out.
+      const c = t < K.rebag + 1.2 ? 0.45 * M.smooth(p(K.rebag, K.rebag + 1.2))
+        : t < K.rebag + 1.45 ? M.lerp(0.45, 0.2, M.easeOut(p(K.rebag + 1.2, K.rebag + 1.45)))
+        : M.lerp(0.2, 1, M.smooth(p(K.rebag + 1.45, K.slide - 0.2)));
+      s.net = c; s.open = 1; s.level = false;
+      s.base = { x: 930, y: M.lerp(Scene1.lyingY(1), Scene1.lyingY(Tree.wrapped), c) };
+      const front = s.base.x + c * Tree.length * 0.97;
+      pose.x = Math.min(front + 22, 1122); pose.hip = 40; pose.lean = 0.45; pose.mood = "strain"; pose.steam = M.clamp((t - K.rebag) / 2.5, 0, 1);
+      pose.feet = [{ dx: -16, lift: 0 }, { dx: 10, lift: 0 }];
+      const burst = p(K.rebag + 1.2, K.rebag + 1.6);
+      if (burst > 0 && burst < 1) { pose.lean = 0.45 - 0.7 * Math.sin(burst * Math.PI); s.springs.push({ t: K.rebag + 1.2, x: front }); }
+      pose.hands = [{ x: front, y: s.base.y - 14 }, { x: front + 2, y: s.base.y + 6 }];
+    } else if (t < K.snipInside) {
+      // In it slides, easy as you like; he ducks under the lintel after it.
+      s.net = 1; s.level = false;
+      const u = p(K.slide, K.snipInside);
+      if (u < 0.35) {
+        pose.facing = u < 0.25 ? -1 : 1; pose.x = M.lerp(1122, 890, M.smooth(u / 0.3)); walking(pose.x, 28, 6);
+        s.base = { x: 930, y: M.lerp(Scene1.lyingY(Tree.wrapped), Scene1.holdY, M.smooth((u - 0.25) / 0.1)) };
+        if (u > 0.25) both({ x: 918, y: s.base.y });
+      } else {
+        s.base = { x: M.lerp(930, 1270, M.smooth((u - 0.35) / 0.65)), y: Scene1.holdY };
+        pose.x = s.base.x - 40; walking(pose.x);
+        const duck = Math.exp(-Math.pow((pose.x + 15 - Scene1.door.x) / 40, 2));
+        pose.lean = 0.1 + 0.55 * duck; pose.hip -= 6 * duck;
+        both({ x: s.base.x - 12, y: s.base.y });
+        s.whistle = true;
+      }
+    } else if (t < K.springInside) {
+      s.net = 1; s.level = false;
+      const u = M.smooth(p(K.snipInside, K.snipInside + 0.3));
+      s.base = { x: 1270, y: M.lerp(Scene1.holdY, Scene1.lyingY(Tree.wrapped), u) };
+      pose.x = 1230; pose.hip = M.lerp(52, 38, u); pose.lean = 0.35 * u;
+      pose.feet = [{ dx: -14, lift: 0 }, { dx: 10, lift: 0 }];
+      pose.hands = [{ x: 1300, y: G - 30 }, { x: 1308 + Math.sin(t * 30) * 4, y: G - 26 }];
+      s.snip = t > K.snipInside + 0.3;
+    } else {
+      // Open it springs, indoors this time; he hops clear, and the cat's ear
+      // twitches in its sleep.
+      s.net = 0; s.open = Scene1.spring(t - K.springInside); s.level = false;
+      s.springs.push({ t: K.springInside, x: 1370 });
+      s.heap = { x: 1366, y: G - 3 };
+      s.base = { x: 1270, y: Scene1.lyingY(s.open) };
+      const hop = p(K.springInside, K.springInside + 0.45);
+      pose.x = M.lerp(1230, 1195, M.easeOut(hop)); pose.lean = M.lerp(-0.3, 0, hop);
+      pose.hip = 52 + Math.sin(hop * Math.PI) * 10;
+      pose.feet = [{ dx: -7, lift: Math.sin(hop * Math.PI) * 6 }, { dx: 7, lift: Math.sin(hop * Math.PI) * 6 }];
+      s.twitch = M.progress(t, K.springInside + 0.1, K.springInside + 0.2) * (1 - M.progress(t, K.springInside + 0.6, K.springInside + 0.8));
+      if (t > K.springInside + 0.7) {
+        const r = M.smooth(p(K.springInside + 0.7, K.springInside + 1.1));
+        pose.hands = [null, { local: true, x: M.lerp(4, 20, r), y: -pose.hip - M.lerp(0, 66, r) }];
+      }
+    }
+
+    s.tip = s.level
+      ? { x: s.base.x + Tree.length, y: s.base.y }
+      : Tree.tipResting(s.base, 1, Scene1.floorAt);
+    s.cam = M.clamp(pose.x - 420, 0, 800);
+    return s;
+  },
+
+  // The doorway fight, from the push to the last strain: the jam, three
+  // shoves, the spring-back, the fume, the charge.
+  doorway(t, pose, walking, s) {
+    const K = CARD.scene1, M = Motion, jam = Scene1.jam;
+    pose.facing = 1;
+    let bx;
+    if (t < K.shove) {
+      bx = M.lerp(712, jam, M.smooth(M.progress(t, K.push, K.shove)));
+      pose.x = bx - 40; pose.lean = 0.12; walking(pose.x, 24, 6);
+      if (t > K.shove - 0.5) pose.mood = "strain";
+    } else if (t < K.recoil) {
+      // Three shoves, legs braced, each a little harder.
+      const u = M.progress(t, K.shove, K.recoil);
+      const shove = Math.pow(Math.max(0, Math.sin(u * 3 * Math.PI)), 2) * (0.6 + u * 0.6);
+      bx = jam + 10 * shove; pose.x = jam - 40;
+      pose.lean = 0.35 + 0.2 * shove; pose.hip = 46; pose.mood = "strain"; pose.steam = 0.3 + 0.4 * u;
+      pose.feet = [{ dx: -34, lift: 0 }, { dx: 6, lift: 0 }];
+    } else if (t < K.fume) {
+      // The branches spring back and shove him off the step.
+      const u = M.progress(t, K.recoil, K.fume);
+      bx = M.lerp(jam + 10, 1060, M.easeOutBack(u)); pose.x = bx - 40;
+      pose.lean = M.lerp(-0.3, 0, u); pose.mood = "cross"; pose.steam = 0.6;
+      walking(pose.x, 18, 8);
+    } else if (t < K.backUp) {
+      // Fuming: steam, a red light and a stomp.
+      const u = M.progress(t, K.fume, K.backUp);
+      bx = 1060; pose.x = 1020; pose.mood = "cross"; pose.steam = 1;
+      pose.feet = [{ dx: -8, lift: 0 }, { dx: 8, lift: Math.max(0, Math.sin(u * 4 * Math.PI)) * 14 }];
+      pose.hip = 52 - Math.max(0, Math.sin(u * 4 * Math.PI)) * 3;
+    } else if (t < K.charge) {
+      bx = M.lerp(1060, 1020, M.smooth(M.progress(t, K.backUp, K.charge)));
+      pose.x = bx - 40; pose.mood = "cross"; pose.steam = 0.7; walking(pose.x, 20, 6);
+    } else if (t < K.strain) {
+      // The charge: head down, gathering speed.
+      bx = M.lerp(1020, 1132, M.easeIn(M.progress(t, K.charge, K.strain)));
+      pose.x = bx - 40; pose.lean = 0.5; pose.hip = 48; pose.mood = "cross"; pose.steam = 0.6;
+      walking(pose.x, 34, 10);
+    } else {
+      // Everything he has: braced, trembling.
+      bx = 1132 + 4 * M.progress(t, K.strain, K.bounce) + Math.sin(t * 80) * 1.5;
+      pose.x = 1092; pose.lean = 0.6; pose.hip = 44; pose.mood = "strain"; pose.steam = 1;
+      pose.feet = [{ dx: -42, lift: 0 }, { dx: 2, lift: 0 }];
+    }
+    s.base = { x: bx, y: Scene1.holdY };
+  },
+
+  draw(ctx, s, W, H) {
+    const K = CARD.scene1, t = s.t;
+    ctx.save();
+    ctx.translate(-s.cam, 0);
+    Scene1.backdrop(ctx, s, W, H);
+    Scene1.truckBody(ctx);
+    Scene1.room(ctx, s);
+    if (s.heap) Scene1.netting(ctx, s.heap);
+    // Order: his far limbs, the tree (on his far side), his body, his near
+    // arm gripping over it, then the door frame over the tree where it
+    // passes through the wall.
+    Robot.drawBack(ctx, s.pose, GROUND);
+    const scene = { floorAt: Scene1.floorAt, door: t > K.push ? Scene1.door : null, net: s.net, open: s.open };
+    const squash = Tree.draw(ctx, s.base, s.tip, scene);
+    Robot.drawBody(ctx, s.pose, GROUND);
+    Robot.drawFront(ctx, s.pose, GROUND);
+    if (s.netInHand) Scene1.netting(ctx, Robot.handAt(s.pose, GROUND, 1));
+    Scene1.truckSide(ctx);
+    Scene1.wall(ctx);
+    Scene1.needles(ctx, t, squash);
+    for (const sp of s.springs) Scene1.puff(ctx, t - sp.t, sp.x);
+    if (s.stars) Scene1.stars(ctx, t, s.pose);
+    if (s.whistle) Scene1.notes(ctx, t, s.pose);
+    if (s.snip) {
+      ctx.fillStyle = "#333"; ctx.font = "italic 16px sans-serif";
+      ctx.fillText("snip", s.pose.x + 6, GROUND - 70 - (t * 20) % 10);
+    }
+    ctx.restore();
+  },
+
+  // The netting, cut off and crumpled in a heap (or bunched in his hand).
+  netting(ctx, at) {
+    ctx.strokeStyle = "rgba(245,240,225,0.95)"; ctx.lineWidth = 1.5;
+    ctx.fillStyle = "rgba(220,214,195,0.6)";
+    ctx.beginPath(); ctx.ellipse(at.x, at.y - 5, 16, 7, 0, 0, 7); ctx.fill();
+    for (let i = 0; i < 7; i++) {
+      const a = Motion.random(31, i) * 6.28, b = Motion.random(32, i) * 6.28;
+      ctx.beginPath(); ctx.moveTo(at.x + 15 * Math.cos(a), at.y - 5 + 7 * Math.sin(a)); ctx.lineTo(at.x + 15 * Math.cos(b), at.y - 5 + 7 * Math.sin(b)); ctx.stroke();
+    }
+  },
+
+  // A puff of snow and needles thrown off when the branches burst open, `dt`
+  // seconds after.
+  puff(ctx, dt, x) {
+    if (dt < 0 || dt > 0.7) return;
+    for (let i = 0; i < 14; i++) {
+      const a = Motion.random(41, i) * Math.PI - Math.PI, r = 30 + dt * (90 + Motion.random(42, i) * 80);
+      ctx.fillStyle = `rgba(255,255,255,${0.9 * (1 - dt / 0.7)})`;
+      ctx.beginPath(); ctx.arc(x + Math.cos(a) * r * 1.3, GROUND - 40 + Math.sin(a) * r * 0.6, 5 + dt * 10, 0, 7); ctx.fill();
+    }
+  },
+
+  // Music notes over his head while things are going well.
+  notes(ctx, t, pose) {
+    ctx.fillStyle = "#355"; ctx.font = "18px sans-serif";
+    for (let i = 0; i < 2; i++) {
+      const age = (t * 0.9 + i / 2) % 1;
+      ctx.globalAlpha = 1 - age;
+      ctx.fillText(i ? "♫" : "♪", pose.x + 10 + age * 20 + i * 8, GROUND - 150 - age * 40);
+    }
+    ctx.globalAlpha = 1;
+  },
+
+  backdrop(ctx, s, W, H) {
+    const sky = ctx.createLinearGradient(0, 0, 0, GROUND);
+    sky.addColorStop(0, "#9cc3e6"); sky.addColorStop(1, "#e3eef7");
+    ctx.fillStyle = sky; ctx.fillRect(s.cam, 0, W, GROUND);
+    ctx.fillStyle = "#f4f7fa"; ctx.fillRect(s.cam, GROUND, W, H - GROUND);
+    ctx.fillStyle = "#cfd8e0"; ctx.fillRect(s.cam, GROUND + 4, W, 3);
+    // Snow falling, the same flakes at the same second however you scrub.
+    ctx.fillStyle = "#fff";
+    for (let i = 0; i < 70; i++) {
+      const x = Motion.random(1, i) * 1900, speed = 20 + Motion.random(2, i) * 25;
+      const y = (Motion.random(4, i) * GROUND + s.t * speed) % GROUND;
+      ctx.beginPath(); ctx.arc(x + Math.sin(s.t + i) * 6, y, 1.5 + Motion.random(5, i) * 1.5, 0, 7); ctx.fill();
+    }
+  },
+
+  truckBody(ctx) {
+    const T = Scene1.truck, G = GROUND;
+    ctx.fillStyle = "#c0392b"; ctx.strokeStyle = "#7d1f16"; ctx.lineWidth = 2;
+    // Cab, facing left, with its hood.
+    ctx.beginPath();
+    ctx.moveTo(T.x, G - 30); ctx.lineTo(T.x, G - 72); ctx.lineTo(T.x + 38, G - 78); ctx.lineTo(T.x + 52, G - 125);
+    ctx.lineTo(T.cab, G - 125); ctx.lineTo(T.cab, G - 30); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#bfe0f5"; ctx.beginPath();
+    ctx.moveTo(T.x + 58, G - 118); ctx.lineTo(T.cab - 8, G - 118); ctx.lineTo(T.cab - 8, G - 84); ctx.lineTo(T.x + 46, G - 84); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#ffe9a0"; ctx.fillRect(T.x - 2, G - 66, 6, 10);
+    // The bed's floor and far wall, behind the tree.
+    ctx.fillStyle = "#962d22"; ctx.fillRect(T.cab, T.bedTop, T.tailgate - T.cab, T.bedFloor - T.bedTop);
+    ctx.fillStyle = "#555"; ctx.fillRect(T.cab, T.bedFloor, T.tailgate - T.cab, 20);
+  },
+
+  // The near side of the bed and the wheels, in front of the tree.
+  truckSide(ctx) {
+    const T = Scene1.truck, G = GROUND;
+    ctx.fillStyle = "#c0392b"; ctx.strokeStyle = "#7d1f16"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.rect(T.cab, G - 70, T.tailgate - T.cab, 40); ctx.fill(); ctx.stroke();
+    for (const wx of [T.x + 55, T.tailgate - 55]) {
+      ctx.fillStyle = "#222"; ctx.beginPath(); ctx.arc(wx, G - 24, 24, 0, 7); ctx.fill();
+      ctx.fillStyle = "#aaa"; ctx.beginPath(); ctx.arc(wx, G - 24, 10, 0, 7); ctx.fill();
+    }
+  },
+
+  // The house, cut away: the room behind the front wall, the cat asleep on
+  // the armchair and the dog on its rug, who looks up when the tree comes in.
+  room(ctx, s) {
+    const D = Scene1.door, G = GROUND, x0 = D.x + D.wall / 2;
+    ctx.fillStyle = "#f3e3c3"; ctx.fillRect(x0, G - 300, Scene1.houseEnd - x0, 300);
+    ctx.fillStyle = "#a0683a"; ctx.fillRect(x0, G, Scene1.houseEnd - x0, 70);
+    ctx.fillStyle = "#7a4a2a"; ctx.beginPath();
+    ctx.moveTo(D.x - 60, G - 300); ctx.lineTo((D.x + Scene1.houseEnd) / 2, G - 400); ctx.lineTo(Scene1.houseEnd + 60, G - 300); ctx.closePath(); ctx.fill();
+    Pets.armchairWithCat(ctx, 1530, G, s.t, { twitch: s.twitch });
+    // The dog on its rug lifts its head and wags as the tree comes in.
+    const up = Motion.smooth(Motion.progress(s.t, CARD.scene1.slide + 1, CARD.scene1.slide + 1.6));
+    Pets.dog(ctx, 1650, G, s.t, { pose: "lying", up, wag: up });
+  },
+
+  // The front wall around the doorway, and a wreath over it.
+  wall(ctx) {
+    const D = Scene1.door, G = GROUND;
+    ctx.fillStyle = "#c9b48f"; ctx.strokeStyle = "#8c7650"; ctx.lineWidth = 2;
+    ctx.fillRect(D.x - D.wall / 2, G - 300, D.wall, 300 - (G - D.top) ); ctx.strokeRect(D.x - D.wall / 2, G - 300, D.wall, 300 - (G - D.top));
+    ctx.fillStyle = "#7a5a32"; ctx.fillRect(D.x - D.wall / 2 - 4, D.top - 6, D.wall + 8, 8);
+    ctx.strokeStyle = "#2f7a3a"; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(D.x - 30, D.top - 40, 14, 0, 7); ctx.stroke();
+    ctx.fillStyle = "#d33"; ctx.beginPath(); ctx.arc(D.x - 30, D.top - 27, 4, 0, 7); ctx.fill();
+  },
+
+  // Needles knocked loose while the door squashes the tree.
+  needles(ctx, t, squash) {
+    const D = Scene1.door;
+    if (squash <= 2) return;
+    ctx.strokeStyle = "#2b6b33"; ctx.lineWidth = 2;
+    for (let i = 0; i < 6; i++) {
+      const age = (t * 1.3 + i / 6) % 1, x = D.x - 14 - Motion.random(7, i) * 20, y = D.top + age * (GROUND - D.top), a = t * 5 + i;
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 6 * Math.cos(a), y + 6 * Math.sin(a)); ctx.stroke();
+    }
+  },
+
+  // Dazed stars circling over his head.
+  stars(ctx, t, pose) {
+    const head = Robot.localToWorld(pose, GROUND, { x: 0, y: -pose.hip - 60 });
+    ctx.fillStyle = "#f2c230";
+    for (let i = 0; i < 3; i++) {
+      const a = t * 4 + (i * 2 * Math.PI) / 3;
+      const x = head.x + Math.cos(a) * 22, y = head.y - 30 + Math.sin(a) * 7;
+      ctx.beginPath();
+      for (let k = 0; k < 10; k++) {
+        const r = k % 2 ? 2.5 : 6, b = (k * Math.PI) / 5 - Math.PI / 2;
+        ctx.lineTo(x + r * Math.cos(b), y + r * Math.sin(b));
+      }
+      ctx.closePath(); ctx.fill();
+    }
+  },
+};

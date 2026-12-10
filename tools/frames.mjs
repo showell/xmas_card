@@ -1,0 +1,32 @@
+// frames.mjs loads the card in headless Chromium and saves the frame at
+// each second given, as frames/<name>.png, the name given before a colon or
+// else the second. It fails on any console error or uncaught exception. The
+// browser is roc-apps' tools/chromium.mjs.
+//
+//   node tools/frames.mjs <card folder> [<name>:]<second>...
+import { withBrowser, tab, load, shot, evaluate } from "/home/steve/showell_repos/roc-apps/tools/chromium.mjs";
+
+const [dir, ...seconds] = process.argv.slice(2);
+if (!dir || !seconds.length) {
+  console.error("usage: frames.mjs <card folder> <second>...");
+  process.exit(2);
+}
+
+let errors = [];
+await withBrowser(async (link) => {
+  const page = await tab(link, { width: 960, height: 540 });
+  await load(link, page, `file://${dir}/index.html`);
+  for (const arg of seconds) {
+    const [label, s] = arg.includes(":") ? arg.split(":") : [null, arg];
+    const title = await evaluate(page, `showAt(${Number(s)})`);
+    await evaluate(page, "new Promise((done) => requestAnimationFrame(() => done(1)))");
+    const out = `${dir}/frames/${label || Number(s).toFixed(1).padStart(4, "0") + "s"}.png`;
+    await shot(page, out);
+    console.log(`${out}: ${title}`);
+  }
+  errors = [...page.thrown, ...page.said.filter((x) => x.level === "error").map((x) => x.text)];
+});
+if (errors.length) {
+  console.error(`frames: page errors: ${errors.join(" | ")}`);
+  process.exit(1);
+}
