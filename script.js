@@ -37,13 +37,13 @@ const CARD = {
       see: "He leans in close: clink, clink, clink, three ornaments leap onto his chest. He peels them off, and gets it." },
     { start: 92.4, end: 99.4, scene: 3, drawn: true, title: "Arm's length",
       see: "He hangs them leaning away at arm's length, and they stay. Proud, he turns away; one leaps onto his back. He doesn't notice." },
-    { start: 99.4, end: 103.4, scene: 4, drawn: false, title: "The call",
+    { start: 99.4, end: 103.4, scene: 4, drawn: true, title: "The call",
       see: "From the kitchen: 'Dear! The turkey!' He sets the empty box on the side table by the armchair; the cat's eye opens a slit." },
-    { start: 103.4, end: 110.4, scene: 4, drawn: false, title: "Through the house",
+    { start: 103.4, end: 110.4, scene: 4, drawn: true, title: "Through the house",
       see: "The roof off: out through the arch, up the hall, in at the kitchen door; his wife at the oven. The cat's head lifts." },
-    { start: 110.4, end: 146.0, scene: 4, drawn: false, title: "Split screen",
+    { start: 110.4, end: 146.0, scene: 4, drawn: true, title: "Split screen",
       see: "Kitchen | living room: mitts, steam fogging his eye, a turkey that won't budge | the cat climbs the tree and bats the ornaments off; the dog watches, worried. Side by side, a box in a box, a swap." },
-    { start: 146.0, end: 151.0, scene: 4, drawn: false, title: "The fake nap",
+    { start: 146.0, end: 151.0, scene: 4, drawn: true, title: "The fake nap",
       see: "Footsteps: the cat dashes back to the armchair, one eye cracked. The dog stands among the wreckage, a hook on his ear." },
     { start: 151.0, end: 159.0, scene: 5, drawn: false, title: "The lecture",
       see: "He comes back, sees the damage, and lectures the dog sternly, finger wagging. Ears droop. (The ornament still on his back.)" },
@@ -111,6 +111,32 @@ const CARD = {
     { start: 92.4, name: "arm's length", pos: [15.0, 1.25, 19.3], at: [18.0, 0.85, 23.6], fov: 66 },
     { start: 97.9, name: "clink, on his back", pos: [19.3, 1.2, 23.0], at: [16.4, 0.9, 23.2], fov: 44 },
     { start: 98.7, name: "off to the box", pos: [15.0, 1.25, 19.3], at: [18.0, 0.85, 23.6], fov: 66 },
+    // The turkey: the call, the walk through the house (a cutaway, the
+    // roof off, craning toward the kitchen), then the split screen.
+    { start: 99.4, name: "the call", pos: [16.4, 1.4, 19.0], at: [15.4, 0.9, 23.4], fov: 70 },
+    { start: 102.2, name: "through the house (cutaway)", cutaway: true, pos: [13.6, 12, 8.6], at: [13.0, 0, 21.6], fov: 60, camTo: { pos: [10.6, 9.0, 14.6], at: [10.8, 0, 23.0], fov: 56 } },
+    { start: 110.4, name: "split: kitchen | living room", under: { cutaway: true, pos: [10.6, 9.0, 14.6], at: [10.8, 0, 23.0], fov: 56 }, panes: [
+      { name: "kitchen", pos: [10.4, 1.4, 22.4], at: [8.5, 0.8, 25.0], fov: 60, rect: [-478, 0, 478, 540], rectTo: [0, 0, 478, 540], rectFor: 0.7 },
+      { name: "living room", pos: [15.4, 1.5, 18.6], at: [16.1, 0.9, 23.6], fov: 66, rect: [960, 0, 478, 540], rectTo: [482, 0, 478, 540], rectFor: 0.7 },
+    ] },
+    { start: 122.4, name: "box in a box: the living room, the kitchen inset", panes: [
+      { name: "living room", pos: [15.4, 1.5, 18.6], at: [16.2, 1.0, 23.6], fov: 64, rect: [0, 0, 960, 540] },
+      { name: "kitchen inset", pos: [10.2, 1.3, 22.4], at: [8.2, 0.7, 24.6], fov: 58, rect: [24, 24, 0, 0], rectTo: [24, 24, 320, 180], rectFor: 0.5 },
+    ] },
+    { start: 129.4, name: "the swap: the kitchen, the living room inset", panes: [
+      { name: "kitchen", pos: [10.6, 1.4, 21.9], at: [8.4, 0.8, 24.4], fov: 64, rect: [0, 0, 960, 540] },
+      { name: "living room inset", pos: [15.4, 1.5, 18.6], at: [16.2, 1.0, 23.6], fov: 64, rect: [936, 24, 0, 0], rectTo: [616, 24, 320, 180], rectFor: 0.5 },
+    ] },
+    { start: 136.4, name: "side by side, pushing in", panes: [
+      { name: "kitchen", pos: [11.0, 1.5, 21.4], at: [9.2, 0.9, 24.8], fov: 62, camTo: { pos: [10.5, 1.4, 22.6], fov: 50 }, camFor: 5.6, rect: [0, 0, 478, 540] },
+      { name: "living room", pos: [15.0, 1.4, 19.6], at: [17.6, 1.4, 24.0], fov: 66, camTo: { pos: [16.0, 1.4, 21.0], fov: 50 }, camFor: 5.6, rect: [482, 0, 478, 540] },
+    ] },
+    { start: 142.0, name: "footsteps: the hall | the living room", panes: [
+      { name: "the hall", pos: [12.6, 1.6, 16.5], at: [12.6, 1.0, 24.0], fov: 60, rect: [0, 0, 478, 540] },
+      { name: "living room", pos: [15.4, 1.5, 18.6], at: [16.1, 0.9, 23.6], fov: 66, rect: [482, 0, 478, 540] },
+    ] },
+    { start: 146.0, name: "the fake nap", pos: [15.0, 1.4, 19.6], at: [16.0, 0.8, 23.8], fov: 66, camTo: { pos: [14.9, 1.1, 22.0], at: [14.25, 0.6, 24.2], fov: 44 }, camFor: 2.4 },
+    { start: 148.6, name: "the dog in the wreckage", pos: [15.6, 0.9, 20.6], at: [17.0, 0.5, 22.8], fov: 52 },
   ],
   // Indoors (indoors.js): the second each move starts, from the door
   // swinging shut behind him to the fake nap.
@@ -119,13 +145,15 @@ const CARD = {
     stand: 67.0, raise: 68.0, upright: 70.0, letGo: 70.7, lean1: 71.2, push: 72.0, letGo2: 72.6, lean2: 72.9, glare: 73.6,
     books: 74.0, shelf: 75.6, back: 76.2, wedge: 77.6, admire: 78.2, lean3: 79.0, facepalm: 79.8, book2: 80.4, holds: 81.0, tiptoe: 81.4,
     decorate: 82.4, hang: [83.4, 84.6, 85.8, 87.0, 88.2], magnetic: 89.4, leap: 90.0, peel: 90.6, getsIt: 91.6,
-    arms: 92.4, armHang: [92.6, 93.3, 94.0, 94.7, 95.4, 96.1], admire2: 96.8, turnAway: 97.6, onBack: 98.0, call: 99.4,
+    arms: 92.4, armHang: [92.6, 93.3, 94.0, 94.7, 95.4, 96.1], admire2: 96.8, turnAway: 97.6, onBack: 98.0,
+    call: 99.4, setBox: 101.8, goes: 102.4, atOven: 109.4, split: 110.4, ovenOpen: 115.6, steam: 116.0, leapUp: 116.0, climb: 116.6,
+    heave: 122.4, clang: 131.0, wipe: 133.4, toCounter: 136.4, proud: 137.8, leaves: 142.2, catDown: 142.8, fakeNap: 146.0,
   },
   // The cut being shown: the timeline ends at `end` (inside the last
   // drawn beat), holds the last frame
   // `hold` seconds, then shows a "to be continued" card for `card`
   // seconds. Remove it to play the whole story.
-  cut: { end: 99.3, hold: 1.5, card: 2.5 },
+  cut: { end: 150.8, hold: 1.5, card: 2.5 },
 
 };
 

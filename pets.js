@@ -61,8 +61,9 @@ const Pets = {
   // (facing right, head turned to `look`, a world point, if given). `wag`
   // 0..1 is how hard the tail goes; `worried` knits its brow and drops its
   // ears and tail.
-  // `rug` draws his rug under him, lying.
-  dog(ctx, x, ground, t, { pose = "lying", up = 0, look = null, wag = 0, worried = 0, rug = true } = {}) {
+  // `rug` draws his rug under him, lying; `hook`, a colour, hangs an
+  // ornament from his ear.
+  dog(ctx, x, ground, t, { pose = "lying", up = 0, look = null, wag = 0, worried = 0, rug = true, hook = null } = {}) {
     const G = ground, fur = "#c79a5b", ear = "#8a6330";
     ctx.fillStyle = fur;
     let hx, hy, tail;
@@ -91,6 +92,10 @@ const Pets = {
       ctx.beginPath(); ctx.moveTo(0, -7 + 2 * worried); ctx.lineTo(8, -9 - 2 * worried); ctx.stroke();
     }
     ctx.fillStyle = ear; ctx.beginPath(); ctx.ellipse(-6, 2 + 4 * worried, 5, 10, -0.3 + 0.5 * worried, 0, 7); ctx.fill();
+    if (hook) {
+      ctx.strokeStyle = "#c9b458"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-5, 10 + 4 * worried); ctx.lineTo(-5, 16 + 4 * worried); ctx.stroke();
+      ctx.fillStyle = hook; ctx.beginPath(); ctx.arc(-5, 21 + 4 * worried, 5, 0, 7); ctx.fill();
+    }
     ctx.restore();
     const w = wag * Math.sin(t * 18) * 0.6;
     ctx.strokeStyle = fur; ctx.lineWidth = 5; ctx.lineCap = "round";

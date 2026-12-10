@@ -92,11 +92,11 @@ west) stays shut. The map (M) shows the plan in any inside shot.
 
 ## Scene 4: the turkey
 
-17. **1:39.4 to 1:43.4, the call.** From the kitchen, a bubble through the
+17. **1:39.4 to 1:42.2, the call.** From the kitchen, a bubble through the
     arch: "Dear! The turkey!" He sets the empty ornament box on the side
     table by the armchair; as he goes, the cat's eye opens a slit.
-18. **1:43.4 to 1:50.4, through the house.** The cutaway, the roof off,
-    from high in the south: out through the arch, up the hall, in at the
+18. **1:42.2 to 1:50.4, through the house.** The cutaway, the roof off,
+    from high in the south, from the moment he puts the box down: out through the arch, up the hall, in at the
     kitchen door; his wife at the oven. The camera cranes down; the living
     room is still in the frame, and the cat's head lifts.
 19. **1:50.4 to 2:26.0, split screen.** The heart of the idea; it breathes.

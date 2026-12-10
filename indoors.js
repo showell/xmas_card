@@ -92,6 +92,10 @@ const Indoors = (() => {
     const lying = add2(B, d, -0.35); // where its base ends up
     const mid = add2(lying, d, -0.95), Q = add2(mid, perp, 0.55);
     let he, tree;
+    if (t >= K.call) {
+      afterCall(t, K, s);
+      return s;
+    }
     if (t < K.dragEnd) {
       he = walk(t, K.start, K.dragEnd, A, B, { stride: 30, lift: 8 });
       he.pose.lean = 0.2; he.pose.hands = [{ local: true, x: -30, y: -40 }, { local: true, x: -24, y: -36 }]; he.pose.armSwing = 0;
@@ -372,6 +376,206 @@ const Indoors = (() => {
     return he;
   }
 
+  // A walk along a path of floor points, between seconds t0 and t1, easing
+  // in and out at its ends; he narrows through each corner.
+  function pathWalk(t, t0, t1, pts, { stride = 28, lift = 7 } = {}) {
+    const lens = pts.slice(1).map((q, i) => len2(sub2(q, pts[i]))), total = lens.reduce((a, b) => a + b, 0);
+    const dist = total * M.smooth(M.progress(t, t0, t1));
+    let k = 0, before = 0;
+    while (k < lens.length - 1 && before + lens[k] < dist) { before += lens[k]; k++; }
+    const dir = norm2(sub2(pts[k + 1], pts[k])), p = add2(pts[k], dir, dist - before);
+    const a = actor(p, dir, dist), pose = newPose(t, a.X0);
+    if (t > t0 && t < t1) stepFeet(pose, stride, lift);
+    const toCorner = Math.min(k > 0 ? dist - before : 9, k < lens.length - 1 ? before + lens[k] - dist : 9);
+    if (toCorner < 0.3) pose.turn = Math.max(0.45, toCorner / 0.3);
+    return { a, pose };
+  }
+
+  // From the turkey call to the fake nap: the box to the side table, the
+  // walk through the house, the kitchen (mitts, steam, the turkey that won't
+  // budge, CLANG, the counter) and, meanwhile, the cat on the tree.
+  const TABLE = [13.95, 23.15], TABLESPOT = [14.65, 23.0];
+  const TO_KITCHEN = [TABLESPOT, [14.3, 18.4], [12.6, 18.2], [12.6, 23.1], [11.0, 23.1], [8.4, 24.5]];
+  const OVEN_SPOT = [8.4, 24.5], WIFE0 = [7.3, 24.4], STAGGER = [8.6, 23.3], COUNTER_SPOT = [10.0, 24.75];
+  const BACK = [[10.0, 24.75], [11.0, 23.1], [12.6, 23.1], [12.6, 18.4], [13.9, 18.0]];
+  const IN_OVEN = [8.3, 0.42, 25.2], ON_COUNTER = [10.0, 0.97, 25.65];
+  const WIFE = { paint: "#a9d8c8", trim: "#4a7a6a", dark: "#86b5a5", wife: true };
+  const FALLS = [123.5, 126.5, 130.0, 130.8, 131.6, 132.4, 133.2, 139.5]; // the cat knocks each off
+  function afterCall(t, K, s) {
+    const p = (a, b) => M.progress(t, a, b), bump = (c, w) => Math.max(0, 1 - Math.abs(t - c) / w);
+    const tree = { base: [S[0], 0.3, S[2]], axis: [0, 1, 0], net: 0, open: 1, orns: [] };
+    s.tree = tree; s.books = 2; s.shards = []; s.falls = [];
+    // The tree sways while the cat climbs, and wobbles at the top.
+    const sway = (t > K.climb && t < K.climb + 4 ? 0.035 * Math.sin(t * 7) : 0) + (t > FALLS[7] && t < FALLS[7] + 1.6 ? 0.07 * Math.sin((t - FALLS[7]) * 9) * (1 - (t - FALLS[7]) / 1.6) : 0);
+    tree.axis = upAxis(sway, [1, 0]);
+    // He: the box to the table, off to the kitchen, and the turkey.
+    let he, wife;
+    const ornOnBack = { kind: "orn", c: ORN[7].c, spot: "back" };
+    if (t < K.call + 0.4) {
+      he = stand(t, [17.0, 21.95], [0, -1], { hip: M.lerp(40, 52, M.smooth(p(K.call, K.call + 0.4))), lean: 0.5 * (1 - M.smooth(p(K.call, K.call + 0.4))) });
+      he.pose.hands = [{ local: true, x: 24, y: -40 - 30 * p(K.call, K.call + 0.4) }, { local: true, x: 28, y: -38 - 30 * p(K.call, K.call + 0.4) }];
+      s.box = { p: toWorld(he.a, Robot.handAt(he.pose, G, 1)), y: 0 }; s.box = { p: [s.box.p[0], s.box.p[2]], y: Math.max(0, s.box.p[1] - 0.08) };
+    } else if (t < K.setBox) {
+      he = walk(t, K.call + 0.4, K.setBox, [17.0, 21.95], TABLESPOT, { turnFrom: [0, -1] });
+      he.pose.hands = [{ local: true, x: 24, y: -70 }, { local: true, x: 28, y: -68 }]; he.pose.armSwing = 0;
+      const b = toWorld(he.a, Robot.handAt(he.pose, G, 1)); s.box = { p: [b[0], b[2]], y: b[1] - 0.08 };
+    } else if (t < K.goes) {
+      he = stand(t, TABLESPOT, sub2(TABLE, TABLESPOT));
+      const u = M.smooth(p(K.setBox, K.setBox + 0.4));
+      s.box = { p: lerp2(add2(TABLESPOT, norm2(sub2(TABLE, TABLESPOT)), 0.3), TABLE, u), y: M.lerp(0.62, 0.6, u) };
+      if (u < 1) he.pose.hands = [toPx(he.a, [s.box.p[0], s.box.y + 0.1, s.box.p[1]]), toPx(he.a, [s.box.p[0], s.box.y + 0.12, s.box.p[1]])];
+    } else if (t < K.atOven) {
+      he = pathWalk(t, K.goes, K.atOven, TO_KITCHEN);
+    }
+    if (t >= K.setBox) s.box = { p: TABLE, y: 0.6 };
+    if (t < K.atOven) {
+      if (t < K.call + 2.4) s.say.push({ text: "Dear! The turkey!", screen: true });
+      wife = t < K.atOven - 1 ? stand(t, OVEN_SPOT, [0, 1], WIFE) : walk(t, K.atOven - 1, K.atOven - 0.2, OVEN_SPOT, WIFE0, { face: [1, 0] });
+      Object.assign(wife.pose, WIFE);
+    } else {
+      ({ he, wife } = kitchen(t, K, s, p, bump));
+    }
+    he.items = (he.items || []).concat([ornOnBack]);
+    s.he = he; s.wife = wife;
+    // The cat: a slit of an eye as he goes; awake when he's gone; the
+    // stretch; up the tree; batting them off; the footsteps; the dash back.
+    s.cat = cat(t, K, tree);
+    // The ornaments: on the tree until the cat knocks each off; then
+    // falling, then in pieces on the floor (the last onto the dog's ear).
+    const on = [0, 1, 2, 3, 4, 5, 6, 8];
+    const dogHead = [DOG_SIT[0] + 0.15, 0.6, DOG_SIT[1] + 0.1];
+    on.forEach((i, k) => {
+      const tf = FALLS[k], o = onTree(tree, ORN[i].f, ORN[i].ang, 0.92);
+      if (t < tf) { tree.orns.push(i); return; }
+      const out = norm2([o.q[0] - o.c[0], o.q[2] - o.c[2]]), last = k === on.length - 1;
+      const land = last ? dogHead : [o.q[0] + out[0] * 0.35, 0.03, o.q[2] + out[1] * 0.35];
+      const f = M.clamp((t - tf) / 0.45, 0, 1);
+      if (f < 1) s.falls.push({ w: [0, 1, 2].map((j) => M.lerp(o.q[j], land[j], j === 1 ? M.easeIn(f) : f)), c: ORN[i].c });
+      else if (!last) s.shards.push({ w: land, c: ORN[i].c });
+      if (f >= 1 && t < tf + 0.8 && k < 2) s.say.push({ text: "tink!", w: [land[0], 0.3, land[2]] });
+    });
+    // The dog: sat watching, worried; he flinches at each one that falls;
+    // the last lands on his ear and hangs there. Then among the wreckage.
+    const flinch = FALLS.reduce((a, tf) => Math.max(a, bump(tf + 0.45, 0.3)), 0);
+    const toWreck = M.smooth(p(K.fakeNap - 1.6, K.fakeNap - 0.6));
+    s.dog = { kind: "dog", p: lerp2(add2(DOG_SIT, norm2(sub2(DOG_SIT, S2)), 0.12 * flinch), [17.0, 22.75], toWreck), y: 0, dir: norm2(sub2(S2, DOG_SIT)),
+      opts: { pose: "sitting", worried: t > K.climb ? 1 : 0, hook: t > FALLS[7] + 0.45 ? ORN[8].c : null } };
+    s.dogLook = s.cat.w;
+  }
+
+  function kitchen(t, K, s, p, bump) {
+    let he, wife;
+    const S0 = K.split;
+    // Arrived: she points him at the oven; the mitts; ready.
+    if (t < K.ovenOpen) {
+      he = stand(t, OVEN_SPOT, [0, 1]);
+      if (t > S0 + 0.8 && t < S0 + 1.8) he.pose.hands = [{ local: true, x: 18, y: -82 }, { local: true, x: 22, y: -78 + 6 * Math.sin(t * 20) }];
+      he.pose.mitts = t > S0 + 1.3;
+      if (t > S0 + 1.8) { he.pose.hands = [{ local: true, x: 26, y: -72 + 4 * Math.sin(t * 14) }, { local: true, x: 26, y: -72 - 4 * Math.sin(t * 14) }]; he.pose.smile = true; }
+    } else if (t < K.steam + 0.3) {
+      he = stand(t, OVEN_SPOT, [0, 1], { mitts: true });
+      const u = M.smooth(p(K.ovenOpen, K.ovenOpen + 0.3));
+      he.pose.hip = M.lerp(52, 40, u); he.pose.lean = 0.7 * u;
+      he.pose.hands = [null, toPx(he.a, [8.5, M.lerp(0.75, 0.4, M.smooth(p(K.ovenOpen + 0.2, K.steam))), 25.2])];
+    } else if (t < K.heave) {
+      // Fogged: straight up, blind, groping about.
+      const g = t > K.steam + 1 ? Math.sin((t - K.steam - 1) * 2.4) * 0.22 : 0;
+      he = stand(t, [OVEN_SPOT[0] + g, OVEN_SPOT[1] - 0.15], [0, 1], { mitts: true, mood: "puzzled" });
+      he.pose.hands = [{ local: true, x: 34 + 10 * Math.sin(t * 6), y: -90 + 14 * Math.sin(t * 9) }, { local: true, x: 38 - 10 * Math.sin(t * 7), y: -84 - 12 * Math.sin(t * 8) }];
+      if (t > K.heave - 0.9) { const u = M.smooth(p(K.heave - 0.9, K.heave)); he.pose.hip = M.lerp(52, 42, u); he.pose.lean = 0.5 * u; he.pose.hands = [toPx(he.a, IN_OVEN), toPx(he.a, [IN_OVEN[0] + 0.1, IN_OVEN[1], IN_OVEN[2]])]; }
+    } else if (t < K.clang) {
+      // Heave: he pulls, it doesn't budge.
+      const tug = Math.max(0, Math.sin((t - K.heave) * 5));
+      he = stand(t, [OVEN_SPOT[0], OVEN_SPOT[1] - 0.15 - 0.06 * tug], [0, 1], { mitts: true, mood: "strain", steam: 0.6, hip: 42 - 3 * tug, lean: 0.35 - 0.3 * tug });
+      he.pose.feet = [{ dx: -24, lift: 0 }, { dx: 10, lift: 0 }];
+      he.pose.hands = [toPx(he.a, IN_OVEN), toPx(he.a, [IN_OVEN[0] + 0.1, IN_OVEN[1], IN_OVEN[2]])];
+      if (t > K.clang - 1.4) s.say.push({ text: "Hnnngh!", w: [OVEN_SPOT[0], 1.75, OVEN_SPOT[1]] });
+    } else if (t < K.wipe) {
+      // CLANG: out it comes, and he staggers back with it.
+      he = walk(t, K.clang, K.clang + 2, [OVEN_SPOT[0], OVEN_SPOT[1] - 0.15], STAGGER, { face: [0, 1], stride: 20, lift: 5 });
+      he.pose.mitts = true; he.pose.mood = "strain"; he.pose.lean = -0.25 + 0.1 * Math.sin(t * 9);
+      he.pose.hands = [{ local: true, x: 22, y: -58 }, { local: true, x: 26, y: -56 }]; he.pose.armSwing = 0;
+      he.items = [{ kind: "turkey" }];
+      if (t < K.clang + 0.8) s.say.push({ text: "CLANG!", w: [8.3, 1.2, 25.0], big: true });
+    } else if (t < K.toCounter) {
+      he = stand(t, STAGGER, [0, 1], { mitts: true, mood: t > K.wipe + 1.4 ? "calm" : "puzzled" });
+      he.pose.hands = [{ local: true, x: 22, y: -58 }, { local: true, x: 26, y: -56 }]; he.items = [{ kind: "turkey" }];
+      he.pose.smile = t > K.wipe + 1.7;
+    } else if (t < K.proud) {
+      he = walk(t, K.toCounter, K.toCounter + 1, STAGGER, COUNTER_SPOT, { face: null });
+      if (t > K.toCounter + 0.9) he.a.dir = [0, 1];
+      he.pose.mitts = true; he.pose.hands = [{ local: true, x: 22, y: -58 }, { local: true, x: 26, y: -56 }]; he.pose.armSwing = 0;
+      if (t < K.toCounter + 1.0) he.items = [{ kind: "turkey" }];
+      else { he.a.dir = [0, 1]; const u = M.smooth(p(K.toCounter + 1.0, K.proud)); he.pose.hands = [toPx(he.a, ON_COUNTER), toPx(he.a, ON_COUNTER)]; s.turkey = ON_COUNTER; if (u < 0.6) he.items = [{ kind: "turkey" }], s.turkey = null; }
+      if (t > K.proud - 0.2) s.say.push({ text: "thump", w: [ON_COUNTER[0], 1.2, ON_COUNTER[2]] });
+    } else if (t < K.leaves) {
+      he = stand(t, COUNTER_SPOT, [0, 1], { mitts: true, smile: true }); hipsHands(he.pose); s.turkey = ON_COUNTER;
+    } else {
+      he = pathWalk(t, K.leaves, K.fakeNap + 4.4, BACK, { stride: 24, lift: 6 });
+      s.turkey = ON_COUNTER;
+      if (Math.sin(t * 6) > 0.3) s.say.push({ text: "clank", w: [he.a.p[0], 1.7, he.a.p[1]] });
+    }
+    if (t >= K.heave - 0.9 && t < K.clang) s.turkey = IN_OVEN;
+    if (t >= K.ovenOpen && t < K.heave - 0.9) s.turkey = IN_OVEN;
+    // His eye fogs in the steam, until she wipes it.
+    he.pose.fog = M.smooth(p(K.steam + 0.3, K.steam + 0.8)) * (1 - M.smooth(p(K.wipe + 1.0, K.wipe + 1.6)));
+    s.ovenDoor = M.smooth(p(K.ovenOpen + 0.2, K.steam)) * (1 - M.smooth(p(K.toCounter, K.toCounter + 0.6)));
+    s.steamFrom = t > K.steam && t < K.heave + 2 ? K.steam : null;
+    if (t > K.steam && t < K.steam + 1) s.say.push({ text: "hssss!", w: [8.3, 1.0, 25.0] });
+    // She: points at the oven, watches, hands on hips; wipes his eye; claps.
+    if (t < K.wipe - 0.4) {
+      wife = stand(t, WIFE0, [1, 0], WIFE);
+      if (t > S0 + 0.2 && t < S0 + 1.6) wife.pose.hands = [null, toPx(wife.a, [8.3, 0.6, 25.3])];
+      else if (t > K.heave) hipsHands(wife.pose);
+    } else if (t < K.wipe) {
+      wife = walk(t, K.wipe - 0.4, K.wipe, WIFE0, [7.75, 23.3], { face: [1, 0] });
+    } else {
+      wife = stand(t, [7.75, 23.3], [1, 0], WIFE);
+      if (t < K.wipe + 1.6) { wife.pose.hands = [null, toPx(wife.a, [STAGGER[0] + 0.05 + 0.04 * Math.sin(t * 16), 1.22, STAGGER[1] + 0.1])]; wife.items = [{ kind: "towel" }]; }
+      if (t < K.wipe + 1.6 && t > K.wipe + 0.2) s.say.push({ text: "squeak squeak", w: [STAGGER[0], 1.7, STAGGER[1]] });
+      if (t > K.proud && t < K.leaves) { const c = Math.sin(t * 14) * 4; wife.pose.hands = [{ local: true, x: 22 + c, y: -80 }, { local: true, x: 22 - c, y: -80 }]; wife.pose.smile = true; }
+    }
+    Object.assign(wife.pose, WIFE);
+    return { he, wife };
+  }
+
+  // Where the cat is: a world point `w` for the dog to look at, and how
+  // it's drawn.
+  function cat(t, K, tree) {
+    const p = (a, b) => M.progress(t, a, b), ACAT = A0 + 0.35;
+    const at = (f) => onTree(tree, f, ACAT, 0.8).q;
+    const onChair = { kind: "cat", p: CHAIR, y: 0.45, dir: [1, 0], bias: 0.3, opts: { pose: "curled" }, w: [CHAIR[0], 0.55, CHAIR[1]] };
+    if (t < K.split + 1.1) { onChair.opts.eye = t > K.goes + 0.2 ? 0.3 : 0; if (t > K.atOven - 2) onChair.opts.eye = 1; return onChair; }
+    if (t < K.leapUp) {
+      onChair.opts.eye = 1;
+      if (t > K.split + 2.6 && t < K.split + 4.2) onChair.opts.pose = "stretch";
+      else if (t >= K.split + 4.2) onChair.opts.pose = "sit";
+      return onChair;
+    }
+    let w, pose = "sit", dir = norm2(sub2(S2, CHAIR));
+    let f = t < K.climb ? 0.2 : M.lerp(0.2, 0.55, M.smooth(p(K.climb, K.climb + 3.4)));
+    if (t > FALLS[7] - 3.5) f = M.lerp(0.55, 0.82, M.smooth(p(FALLS[7] - 3.5, FALLS[7] - 2.2)));
+    if (t < K.climb) {
+      const u = p(K.leapUp, K.climb), a = [CHAIR[0], 0.5, CHAIR[1]], b = at(0.2);
+      w = [M.lerp(a[0], b[0], u), M.lerp(a[1], b[1], u) + 0.6 * Math.sin(Math.PI * u), M.lerp(a[2], b[2], u)]; pose = "leap";
+    } else if (t < K.catDown) {
+      w = at(f);
+    } else if (t < K.catDown + 0.5) {
+      const u = p(K.catDown, K.catDown + 0.5), a = at(f), b = [17.0, 0, 22.9];
+      w = [M.lerp(a[0], b[0], u), M.lerp(a[1], b[1], u) + 0.3 * Math.sin(Math.PI * u), M.lerp(a[2], b[2], u)]; pose = "leap"; dir = norm2(sub2(CHAIR, S2));
+    } else if (t < K.catDown + 1.7) {
+      const u = M.smooth(p(K.catDown + 0.5, K.catDown + 1.7)), a = [17.0, 0, 22.9], b = [CHAIR[0], 0.45, CHAIR[1]];
+      w = [M.lerp(a[0], b[0], u), u > 0.8 ? M.lerp(0, 0.45, (u - 0.8) / 0.2) + 0.25 * Math.sin(Math.PI * (u - 0.8) / 0.2) : 0, M.lerp(a[2], b[2], u)]; pose = "leap"; dir = norm2(sub2(CHAIR, S2));
+    } else {
+      // Back on the armchair, curled, as if it had never moved; one eye cracked.
+      onChair.opts.eye = t > K.fakeNap + 0.4 ? 0.3 : 0;
+      return onChair;
+    }
+    const paw = FALLS.reduce((a, tf) => Math.max(a, Math.max(0, 1 - Math.abs(t - tf + 0.1) / 0.25)), 0);
+    const eye = 1, twitch = t > K.catDown - 0.6 && t < K.catDown ? 1 : 0;
+    return { kind: "cat", p: [w[0], w[2]], y: w[1], dir, bias: 0.9, opts: { pose, eye, paw, twitch }, w };
+  }
+
   // ---- Drawing ----
 
   // An ornament: a shiny ball and its cap, `r` pixels.
@@ -379,6 +583,22 @@ const Indoors = (() => {
     ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
     ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.beginPath(); ctx.arc(x - r * 0.35, y - r * 0.35, r * 0.3, 0, 7); ctx.fill();
     ctx.fillStyle = "#c9b458"; ctx.fillRect(x - r * 0.3, y - r * 1.2, r * 0.6, r * 0.35);
+  }
+
+  // The roast turkey on its pan, `r` pixels across the middle.
+  function turkey(ctx, x, y, r) {
+    ctx.fillStyle = "#8a9299"; ctx.beginPath(); ctx.ellipse(x, y + r * 0.45, r * 1.25, r * 0.3, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "#b8692e"; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.62, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = "rgba(255,220,160,0.5)"; ctx.beginPath(); ctx.ellipse(x - r * 0.3, y - r * 0.25, r * 0.4, r * 0.18, -0.3, 0, 7); ctx.fill();
+    ctx.strokeStyle = "#a0571f"; ctx.lineWidth = Math.max(2, r * 0.28); ctx.lineCap = "round";
+    for (const sg of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + sg * r * 0.5, y - r * 0.1); ctx.lineTo(x + sg * r * 1.05, y - r * 0.55); ctx.stroke(); ctx.fillStyle = "#fffaf0"; ctx.beginPath(); ctx.arc(x + sg * r * 1.1, y - r * 0.6, r * 0.16, 0, 7); ctx.fill(); }
+  }
+  // A broken ornament on the floor: two curved shards.
+  function shards(ctx, x, y, r, c) {
+    ctx.fillStyle = c;
+    ctx.beginPath(); ctx.ellipse(x - r * 0.6, y, r * 0.7, r * 0.35, 0.3, Math.PI, 2 * Math.PI); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x + r * 0.7, y + r * 0.1, r * 0.55, r * 0.3, -0.4, 0, Math.PI); ctx.fill();
+    ctx.fillStyle = "#c9b458"; ctx.fillRect(x + r * 1.2, y - r * 0.2, r * 0.4, r * 0.25);
   }
 
   function robotPrim(prims, cam, he, s) {
@@ -393,6 +613,10 @@ const Indoors = (() => {
         if (it.kind === "orn") {
           const q = it.spot ? Robot.spot(pose, G, it.spot) : Robot.handAt(pose, G, it.hand);
           ball(ctx, q.x, q.y + (it.hand != null ? 8 : 0), 7, it.c);
+        } else if (it.kind === "turkey") {
+          const q = Robot.handAt(pose, G, 1); turkey(ctx, q.x - 4, q.y - 6, 20);
+        } else if (it.kind === "towel") {
+          const q = Robot.handAt(pose, G, 1); ctx.fillStyle = "#f4f4f4"; ctx.fillRect(q.x - 6, q.y - 4, 12, 18); ctx.strokeStyle = "#c0392b"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(q.x - 6, q.y + 10); ctx.lineTo(q.x + 6, q.y + 10); ctx.stroke();
         } else if (it.kind === "books") {
           const q = Robot.handAt(pose, G, 1);
           for (let k = 0; k < it.n; k++) { ctx.fillStyle = ["#2e6da4", "#3c8d4a"][k]; ctx.fillRect(q.x - 14, q.y - 4 - k * 7, 28, 7); ctx.strokeStyle = "#fff"; ctx.lineWidth = 1; ctx.strokeRect(q.x - 14, q.y - 4 - k * 7, 28, 7); }
@@ -443,8 +667,38 @@ const Indoors = (() => {
     prims.push({ ...World.thing(cam, parts), at: [x, y + 0.1, z] });
   }
 
+  // Kitchen things: the turkey, the oven door (hinged at the bottom), steam.
+  function kitchenPrims(prims, cam, s) {
+    if (s.turkey) {
+      const w = s.turkey;
+      prims.push({ d: cam.depth(w) - 0.15, at: [w[0], w[1], Math.min(w[2], 25.2)], draw: (ctx) => { const q = cam.project(w); if (q) turkey(ctx, q.x, q.y, (cam.F * 0.2) / cam.view(w)[2]); } });
+    }
+    const a = (s.ovenDoor || 0) * Math.PI / 2, top = [0.1 + 0.68 * Math.cos(a), 25.28 - 0.68 * Math.sin(a)];
+    const door = [[8.0, 0.1, 25.28], [8.6, 0.1, 25.28], [8.6, top[0], top[1]], [8.0, top[0], top[1]]];
+    const dc = [8.3, (0.1 + top[0]) / 2, (25.28 + top[1]) / 2];
+    prims.push({ d: cam.depth(dc) - 0.05, at: [8.3, 0.4, 25.0], draw: (ctx) => {
+      const sp = door.map((p) => cam.project(p)); if (sp.some((q) => !q)) return;
+      ctx.fillStyle = "#3d4650"; ctx.strokeStyle = "#22282e"; ctx.lineWidth = 2; ctx.beginPath(); sp.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.closePath(); ctx.fill(); ctx.stroke();
+      if (a < 0.3) { const m = cam.project([8.3, 0.45, 25.27]); if (m) { ctx.fillStyle = "#e6a046"; ctx.fillRect(m.x - 10, m.y - 6, 20, 12); } }
+    } });
+    if (s.steamFrom != null) {
+      const age0 = s.t - s.steamFrom;
+      prims.push({ d: cam.depth([8.3, 1.0, 25.0]) - 1, at: [8.3, 1.0, 24.9], draw: (ctx) => {
+        for (let i = 0; i < 12; i++) {
+          const age = (age0 * 0.7 + i / 12) % 1, w = [8.3 + (Motion.random(51, i) - 0.5) * 0.5 + age * 0.2, 0.5 + age * 1.6, 25.0 - age * 0.6];
+          const q = cam.project(w); if (!q) continue;
+          ctx.fillStyle = `rgba(255,255,255,${0.75 * (1 - age) * Math.min(1, age0 * 2)})`; ctx.beginPath(); ctx.arc(q.x, q.y, (cam.F * (0.12 + age * 0.25)) / cam.view(w)[2], 0, 7); ctx.fill();
+        }
+      } });
+    }
+  }
+
   function figures(prims, cam, s) {
     robotPrim(prims, cam, s.he, s);
+    if (s.wife) robotPrim(prims, cam, s.wife, s);
+    kitchenPrims(prims, cam, s);
+    for (const f of s.falls || []) prims.push({ d: cam.depth(f.w) - 0.3, at: f.w, draw: (ctx) => { const q = cam.project(f.w); if (q) ball(ctx, q.x, q.y, Math.max(3, (cam.F * 0.06) / cam.view(f.w)[2]), f.c); } });
+    for (const f of s.shards || []) prims.push({ d: cam.depth(f.w) + 0.3, at: f.w, draw: (ctx) => { const q = cam.project(f.w); if (q) shards(ctx, q.x, q.y, Math.max(3, (cam.F * 0.06) / cam.view(f.w)[2]), f.c); } });
     treePrim(prims, cam, s);
     petPrim(prims, cam, s.cat, s);
     petPrim(prims, cam, s.dog, s);
@@ -460,6 +714,14 @@ const Indoors = (() => {
     const cam = World.render(ctx, s, shot, W, H, (prims, c) => figures(prims, c, s));
     ctx.textAlign = "center";
     for (const say of s.say) {
+      if (say.screen) {
+        // A call from off screen: a bubble in the top corner.
+        ctx.fillStyle = "#fff"; ctx.strokeStyle = "#333"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(170, 60, 150, 38, 0, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(40, 80); ctx.lineTo(4, 100); ctx.lineTo(60, 88); ctx.fill();
+        ctx.font = "bold italic 24px sans-serif"; ctx.fillStyle = "#333"; ctx.fillText(say.text, 170, 68);
+        continue;
+      }
       const q = cam.project(say.w); if (!q) continue;
       ctx.font = say.big ? "bold 34px sans-serif" : "bold italic 22px sans-serif";
       ctx.fillStyle = say.big ? "#c0392b" : "#333"; ctx.fillText(say.text, q.x, q.y);
@@ -467,15 +729,38 @@ const Indoors = (() => {
     ctx.textAlign = "left";
   }
 
+  // One canvas per pane size, reused frame to frame.
+  const canvases = {};
+  const paneCanvas = (w, h) => {
+    const k = w + "x" + h;
+    if (!canvases[k]) { canvases[k] = document.createElement("canvas"); canvases[k].width = w; canvases[k].height = h; }
+    return canvases[k];
+  };
+
   return {
     at,
     draw(ctx, s, W, H) {
       const shot = Scene1.shotAt(s.story);
       if (Scene1.showMap) {
         const T = s.tree, tip = [0, 1, 2].map((k) => T.base[k] + T.axis[k] * Tree.length / 100);
-        return World.drawMap(ctx, s, W, H, CARD.shots, shot, { robot: [s.he.a.p[0], 0, s.he.a.p[1]], base: T.base, tip });
+        const flat = CARD.shots.flatMap((sh) => (sh.panes ? sh.panes.map((p) => ({ ...p, name: sh.name + ": " + p.name })) : [sh]));
+        return World.drawMap(ctx, s, W, H, flat, shot.panes ? flat.find((f) => f.name.startsWith(shot.name)) : shot, { robot: [s.he.a.p[0], 0, s.he.a.p[1]], base: T.base, tip });
       }
-      paint(ctx, s, Scene1.eased(shot, s.story), W, H);
+      if (!shot.panes) return paint(ctx, s, Scene1.eased(shot, s.story), W, H);
+      // A split screen: under it (if given) the shot it comes from, then
+      // each pane, its rect easing from `rect` to `rectTo` over `rectFor`
+      // seconds, its camera easing toward its own camTo over `camFor`.
+      if (shot.under) paint(ctx, s, shot.under, W, H);
+      else { ctx.fillStyle = "#111822"; ctx.fillRect(0, 0, W, H); }
+      for (const pane of shot.panes) {
+        const u = Motion.smooth(Motion.progress(s.story, shot.start, shot.start + (pane.rectFor || 1)));
+        const r = (pane.rectTo || pane.rect).map((v, i) => Math.round(Motion.lerp(pane.rect[i], v, pane.rectTo ? u : 1)));
+        if (r[2] < 2 || r[3] < 2) continue;
+        const c = paneCanvas(r[2], r[3]);
+        paint(c.getContext("2d"), s, Scene1.eased({ ...pane, start: shot.start }, s.story, [pane]), r[2], r[3]);
+        ctx.drawImage(c, r[0], r[1]);
+        ctx.strokeStyle = "#fffaf0"; ctx.lineWidth = 4; ctx.strokeRect(r[0], r[1], r[2], r[3]);
+      }
     },
   };
 })();

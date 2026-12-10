@@ -58,6 +58,19 @@ what to watch for in the scenes still to come.
   is in view.
 - No snow falls in an inside shot.
 
+## Indoors (`indoors.js`)
+
+- **Actors on the floor plan.** Everyone indoors is a point on the floor,
+  the way he faces, and a pixel x that grows with how far he has walked
+  (`actor`, `walk`, `pathWalk`, `stand`), drawn flat like scene 1. A world
+  point he reaches for goes into his plane's pixels with `toPx`.
+- **Moves are code per phase**, timed by CARD.indoors; the tree (`onTree`,
+  the ornaments `ORN`), the pets (Pets drawn flat), the kitchen things.
+- **A split screen** is a shot with `panes`: each pane a camera and a rect
+  (easing from `rect` to `rectTo` over `rectFor`), painted into its own
+  canvas; `under` is a shot painted beneath (the cutaway the panes slide
+  in over). Box in a box is a full pane and a small one.
+
 ## The story in the world (`scene1.js`)
 
 - **Moves are written side on**, in pixels along a story line (100 to the
