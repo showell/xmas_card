@@ -404,7 +404,7 @@ const Indoors = (() => {
         he.pose.hands = [null, { x: M.lerp(sp.x, sp.x + 30, Math.max(0, v - 0.5) * 2), y: sp.y }];
       }
       // He gets it: a tap on his chest, the penny drops, a look at us.
-      if (t > K.getsIt) { he.pose.bang = t < K.getsIt + 0.5; he.pose.mood = "aha"; he.pose.headTilt = 0; s.say.push({ text: "...magnetic.", w: [he.a.p[0] - he.a.dir[0] * 0.3, 1.2, he.a.p[1] - he.a.dir[1] * 0.3] }); }
+      if (t > K.getsIt) { he.pose.bang = t < K.getsIt + 0.5; he.pose.mood = "aha"; he.pose.headTilt = 0; s.say.push({ text: "...magnetic.", box: true, w: [he.a.p[0] - he.a.dir[0] * 0.25, 1.3, he.a.p[1] - he.a.dir[1] * 0.25] }); }
     } else if (t < K.admire2) {
       const order = [0, 2, 3, 6, 7, 8], k = Math.min(5, Math.floor((t - K.armHang[0]) / 0.7));
       if (t < K.armHang[0]) { he = stand(t, standFor(tree, 5, 0.3).p, standFor(tree, 5, 0.3).face); }
@@ -478,7 +478,15 @@ const Indoors = (() => {
     // The dog's head follows the ornament in his hand (or the last hung).
     if (holding) s.dogLook = toWorld(he.a, Robot.handAt(he.pose, G, 1));
     else if (lookAt) s.dogLook = lookAt;
-    if (t >= K.peel && t < K.arms) he.items.push({ kind: "orn", c: "#c0392b", hand: 0 });
+    // Each one he peels off goes into his far hand, held up in front of
+    // him (one ball per ornament, never one on him and one in hand).
+    if (t >= K.peel && t < K.arms) {
+      const held = stuck.filter((i, k) => t >= K.peel + 0.33 * k + 0.16);
+      if (held.length) {
+        he.pose.hands[0] = { local: true, x: 16, y: -he.pose.hip - 22 };
+        held.forEach((i, k) => he.items.push({ kind: "orn", c: ORN[i].c, hand: 0, off: [(k - 1) * 9, -k * 4] }));
+      }
+    }
     // The impact: a white flash on the cut to him, and the frame shakes at
     // each snap.
     s.flash = t >= K.snaps[0] + SNAP_FLY ? 1 - M.clamp((t - K.snaps[0] - SNAP_FLY) / 0.1, 0, 1) : 0;
@@ -877,7 +885,8 @@ const Indoors = (() => {
       for (const it of he.items || []) {
         if (it.kind === "orn") {
           const q = it.spot ? Robot.spot(pose, G, it.spot) : Robot.handAt(pose, G, it.hand);
-          ball(ctx, q.x, q.y + (it.hand != null ? 8 : 0), 7, it.c);
+          const o = it.off || [0, 0];
+          ball(ctx, q.x + o[0], q.y + o[1] + (it.hand != null ? 8 : 0), 7, it.c);
         } else if (it.kind === "turkey") {
           const q = Robot.handAt(pose, G, 1); turkey(ctx, q.x - 4, q.y - 6, 20);
         } else if (it.kind === "towel") {
@@ -1041,7 +1050,13 @@ const Indoors = (() => {
         continue;
       }
       const q = cam.project(say.w); if (!q) continue;
-      ctx.font = say.big ? "bold 34px sans-serif" : "bold italic 22px sans-serif";
+      ctx.font = say.big ? "bold 34px sans-serif" : say.box ? "bold italic 28px sans-serif" : "bold italic 22px sans-serif";
+      if (say.box) {
+        // A caption: on a white card, so nothing behind it cuts the letters.
+        const w = ctx.measureText(say.text).width + 20;
+        ctx.fillStyle = "rgba(255,255,255,0.92)"; ctx.strokeStyle = "#333"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(q.x - w / 2, q.y - 28, w, 38, 10); ctx.fill(); ctx.stroke();
+      }
       ctx.fillStyle = say.big ? "#c0392b" : "#333"; ctx.fillText(say.text, q.x, q.y);
     }
     ctx.textAlign = "left";
