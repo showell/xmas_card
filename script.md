@@ -51,7 +51,7 @@ the current cut, the rest are the plan. There is no cap on the length now: Steve
 ## Scene 2: inside, and the stand
 
 11. **1:02.6 to 1:07.0, inside.** The first look inside, the living room:
-    he comes in through the arch dragging the bundle by its trunk to the
+    he backs in through the arch, dragging the bundle by its trunk to the
     corner, whistling; snip; it springs open, and this time he hops clear: a
     smug thumbs-up. On the armchair the cat's ear twitches; on his rug the
     dog lifts his head.
@@ -106,23 +106,26 @@ west) stays shut. The map (M) shows the plan in any inside shot.
     b. *1:55.4 to 2:02.4, steam.* The oven door drops: steam fogs his eye;
        blind, he gropes | the cat climbs the tree, which sways; the dog
        sits up, ears up.
-    c. *2:02.4 to 2:09.4, box in a box.* The living room fills the frame,
-       the kitchen a small box in its corner: the cat bats the first
-       ornament off; it bounces on the floor; the dog flinches | in the
-       box, he heaves on the turkey and it doesn't budge.
-    d. *2:09.4 to 2:16.4, the swap.* The kitchen fills the frame, the
-       living room the box: "Hnnngh!", CLANG, the turkey comes out and he
-       staggers; she wipes his eye with a towel | in the box, ornaments
-       rain off the tree one by one.
-    e. *2:16.4 to 2:22.0, side by side.* Both halves push in: the turkey
-       thumps onto the counter, he's proud | the cat on the top tier bats
-       the last one off; the top of the tree wobbles.
-    f. *2:22.0 to 2:26.0, footsteps.* He heads out of the kitchen; the
-       left half becomes the hall, his footsteps, clank, clank | the cat's
-       ears prick; it leaps down and dashes for the armchair.
+    c. *2:02.4 to 2:07.4, box in a box.* The living room fills the frame
+       (the kitchen shrinks into a small box in its corner): the cat bats
+       the first two ornaments off; they bounce on the floor; the dog
+       flinches | in the box, he heaves on the turkey and it doesn't budge.
+    d. *2:07.4 to 2:14.4, the swap.* The living room shrinks into the box,
+       showing the kitchen full size: "Hnnngh!", CLANG, the turkey comes out
+       and he staggers; she wipes his eye with a towel | in the box, the
+       cat on the tree.
+    e. *2:14.4 to 2:23.8, side by side.* Both halves push in: the turkey
+       thumps onto the counter, he's proud | the ornaments rain off the
+       tree one by one, the cat climbs to the top, and the last one lands
+       on the dog's ear. His footsteps start; the cat's ears prick; it leaps
+       down and dashes for the armchair.
+    f. *2:23.8 to 2:26.0, footsteps.* The left half becomes the hall: he
+       comes out of the kitchen door, clank, clank | the cat hops onto the
+       armchair and curls up.
 20. **2:26.0 to 2:31.0, the fake nap.** Full frame, the living room: the
-    cat curled on the armchair, one eye cracked; the dog stands among the
-    broken ornaments, a hook on his ear.
+    cat settles smugly on the armchair, curled, one eye cracked, the tip of
+    its tail flicking; the dog stands among the broken ornaments, an
+    ornament hanging from his ear, his head tilted.
 
 ## Scene 5: the verdict
 

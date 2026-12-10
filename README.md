@@ -17,7 +17,8 @@ a strip of the story's beats; the arrow keys step a tenth of a second.
 - `scene1.js`: the outdoors, from the truck to the tree going in at the
   door; `indoors.js`: everything in the house after that. Each works out
   a frame for a given second and draws it.
-- `robot.js`, `tree.js`, `pets.js`: the characters.
+- `robot.js`, `tree.js`, `pets.js`: the characters (the pets are a dark
+  grey cat and a brown dog, drawn from skeletons that pose and blend).
 - `motion.js`: easing, reaching, walking and a seeded random.
 - `placeholder.js`: the cards that stand in for beats not drawn yet.
 - `world.js`: the 3D world (the street, the houses, the truck, the rooms

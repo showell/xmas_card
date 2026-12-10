@@ -73,9 +73,9 @@ const World = (() => {
     shut: [{ x: 11.6, a: 17.4, b: 18.3, h: 2.1 }],
     // Pictures on the walls: a frame and its picture's two colours.
     pictures: [
-      { x: 13.6, a: 23.7, b: 24.7, y0: 1.45, y1: 2.05, c: ["#6fa8dc", "#3c8d4a"] },
-      { z: 16, a: 16.0, b: 17.4, y0: 1.3, y1: 2.0, c: ["#f2c230", "#c0392b"] },
-      { x: 11.6, a: 20.2, b: 20.9, y0: 1.4, y1: 1.9, c: ["#8e44ad", "#f3e3c3"] },
+      { room: "living room", x: 13.6, a: 23.7, b: 24.7, y0: 1.45, y1: 2.05, c: ["#6fa8dc", "#3c8d4a"] },
+      { room: "living room", z: 16, a: 16.0, b: 17.4, y0: 1.3, y1: 2.0, c: ["#f2c230", "#c0392b"] },
+      { room: "hall", x: 11.6, a: 20.2, b: 20.9, y0: 1.4, y1: 1.9, c: ["#8e44ad", "#f3e3c3"] },
     ],
     // Rugs on the floor: the hall's runner, the dog's rug.
     rugs: [
@@ -532,7 +532,10 @@ const World = (() => {
     const wide = Math.hypot(ax, ay);
     const look = faceDir || (line.dirAt ? line.dirAt(px) : line.dir);
     const sign = look[0] * cam.r[0] + look[2] * cam.r[2] >= 0 ? 1 : -1;
-    if (keepWide && wide < 0.6 * tall) {
+    // How wide he'd be across his own height (seen from above or coming at
+    // the camera, the plane goes thin however long its line looks).
+    const perp = Math.abs(ax * cy - ay * cx) / (tall || 1);
+    if (keepWide && perp < 0.6 * tall) {
       // Seen nearly end on: kept wide, facing the way the line (or his
       // look) runs on screen.
       ax = sign * 0.6 * tall; ay = 0;
@@ -625,7 +628,7 @@ const World = (() => {
         poly(under, quadOn(w, v.a - 0.1, v.b + 0.1, v.y0 - 0.06, v.y0, 0.03), "#fffaf0", "#c8bfae");
       }
       // Pictures: a frame, a sky and a hill.
-      for (const v of (INSIDE.pictures || []).filter((v) => onWall(w, v))) {
+      for (const v of INSIDE.pictures.filter((v) => onWall(w, v) && v.room === r.name)) {
         poly(under, quadOn(w, v.a - 0.05, v.b + 0.05, v.y0 - 0.05, v.y1 + 0.05, 0.01), "#6b4423");
         poly(under, quadOn(w, v.a, v.b, v.y0, v.y1, 0.012), v.c[0]);
         poly(under, quadOn(w, v.a, v.b, v.y0, (v.y0 + v.y1) / 2, 0.014), v.c[1]);
@@ -701,7 +704,19 @@ const World = (() => {
     const house = { x0: 6, x1: 20, z0: 16, z1: 26 }, near = roomDistance(cam, house);
     out.sort((p, q) => q.d - p.d);
     for (const p of out) if (p.d >= near) p.draw(ctx);
+    // Far to near; but of two rooms sharing a wall, the one on the camera's
+    // side of it is painted later, whatever their distances.
     const order = INSIDE.rooms.slice().sort((a, b) => roomDistance(cam, b) - roomDistance(cam, a));
+    const later = (a, b) => {
+      // +1 if a must paint after b, -1 before, 0 if they share no wall.
+      const zo = a.z0 < b.z1 && b.z0 < a.z1, xo = a.x0 < b.x1 && b.x0 < a.x1;
+      if (zo && a.x1 === b.x0) return cam.C[0] < a.x1 ? 1 : -1;
+      if (zo && b.x1 === a.x0) return cam.C[0] > a.x0 ? 1 : -1;
+      if (xo && a.z1 === b.z0) return cam.C[2] < a.z1 ? 1 : -1;
+      if (xo && b.z1 === a.z0) return cam.C[2] > a.z0 ? 1 : -1;
+      return 0;
+    };
+    for (let pass = 0; pass < order.length; pass++) for (let i = 0; i + 1 < order.length; i++) if (later(order[i], order[i + 1]) > 0) [order[i], order[i + 1]] = [order[i + 1], order[i]];
     for (const r of order) {
       const list = things.get(r);
       for (const f of roomLayer(cam, r)) f(ctx);

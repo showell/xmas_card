@@ -375,8 +375,8 @@ const Scene1 = {
       s.net = 1; s.level = false;
       const u = p(K.slide, K.end);
       if (u < 0.2) {
-        pose.facing = u < 0.1 ? -1 : 1; pose.turn = Math.max(0.45, Math.abs(Math.cos(Math.PI * M.clamp(u / 0.1, 0, 1)))); pose.x = M.lerp(1708, 1640, M.smooth(u / 0.1)); walking(pose.x, 28, 6);
-        s.base = { x: 1680, y: M.lerp(Scene1.lyingY(Tree.wrapped), Scene1.holdY, M.smooth((u - 0.1) / 0.1)) };
+        pose.facing = u < 0.1 ? -1 : 1; pose.turn = Math.max(0.45, Math.abs(Math.cos(Math.PI * M.clamp(u / 0.1, 0, 1)))); pose.x = M.lerp(1708, 1640, M.smooth(Math.min(1, u / 0.1))); walking(pose.x, 28, 6);
+        s.base = { x: 1680, y: M.lerp(Scene1.lyingY(Tree.wrapped), Scene1.holdY, M.smooth(M.clamp((u - 0.1) / 0.1, 0, 1))) };
         if (u > 0.1) both({ x: 1668, y: s.base.y });
       } else {
         s.base = { x: M.lerp(1680, 2020, M.smooth((u - 0.2) / 0.65)), y: Scene1.holdY };
@@ -690,7 +690,9 @@ const Scene1 = {
         ctx.beginPath(); ctx.ellipse(q.x + r * 1.4, q.y - r * 0.6, r * 0.9, r * 0.5, -0.5, 0, 7); ctx.ellipse(q.x + r * 1.3, q.y + r * 0.8, r * 0.8, r * 0.45, 0.5, 0, 7); ctx.stroke();
       } });
     }
-    World.treeFigures(prims, cam, tb, tt, { net: s.net, netTip: s.netTip || 0, open: s.open, depth, behind, at: me });
+    // All the way in at the door, it's with the inside of the house, behind the front wall.
+    const treeIn = tb[2] > World.DOOR.z + 0.3 && tt[2] > World.DOOR.z + 0.3;
+    World.treeFigures(treeIn ? behind : prims, cam, tb, tt, { net: s.net, netTip: s.netTip || 0, open: s.open, depth, behind, at: me });
     if (s.heap) {
       const Th = World.stageTransform(cam, line, s.heap.x);
       // Under the sprung tree, the heap draws first.

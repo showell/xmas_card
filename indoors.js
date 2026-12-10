@@ -86,7 +86,7 @@ const Indoors = (() => {
     const K = CARD.indoors, p = (a, b) => M.progress(t, a, b);
     const s = { t, story: t, say: [], flying: [], books: 0, box: { p: BOX, y: 0 } };
     s.cat = { kind: "cat", p: CHAIR, y: 0.45, dir: [1, 0], bias: 0.3, opts: { pose: "curled" } };
-    s.dog = { kind: "dog", p: DOG_RUG, y: 0, dir: norm2(sub2(DOG_RUG, S2)), opts: { pose: "lying" } };
+    s.dog = { kind: "dog", p: DOG_RUG, y: 0, dir: norm2(sub2(S2, DOG_RUG)), opts: { pose: "sleep" } };
     // The drag in: from the arch to the corner, the bundle trailing.
     const A = [14.6, 18.6], B = [18.65, 24.45], d = norm2(sub2(B, A)), perp = [d[1], -d[0]];
     const lying = add2(B, d, -0.35); // where its base ends up
@@ -97,8 +97,9 @@ const Indoors = (() => {
       return s;
     }
     if (t < K.dragEnd) {
-      he = walk(t, K.start, K.dragEnd, A, B, { stride: 30, lift: 8 });
-      he.pose.lean = 0.2; he.pose.hands = [{ local: true, x: -30, y: -40 }, { local: true, x: -24, y: -36 }]; he.pose.armSwing = 0;
+      // Backing in, facing the trunk, pulling it by the trunk.
+      he = walk(t, K.start, K.dragEnd, A, B, { face: [-d[0], -d[1]], stride: 24, lift: 6 });
+      he.pose.lean = 0.25; he.pose.hands = [{ local: true, x: 30, y: -42 }, { local: true, x: 34, y: -38 }]; he.pose.armSwing = 0;
       he.whistle = true;
       const b = add2(he.a.p, d, -0.35);
       tree = { base: [b[0], 0.42, b[1]], axis: [-d[0] * 0.99, -0.12, -d[1] * 0.99], net: 1, open: 1 };
@@ -106,7 +107,7 @@ const Indoors = (() => {
       const open = t < K.spring ? Tree.wrapped : Scene1.spring(t - K.spring), y = (G - Scene1.lyingY(open)) / 100;
       tree = { base: [lying[0], y, lying[1]], axis: [-d[0], -0.05, -d[1]], net: t < K.spring ? 1 : 0, open: t < K.spring ? 1 : open };
       if (t < K.snip - 0.15) {
-        he = walk(t, K.dragEnd, K.snip - 0.15, B, Q, { face: [-perp[0], -perp[1]], turnFrom: d });
+        he = walk(t, K.dragEnd, K.snip - 0.15, B, Q, { face: [-perp[0], -perp[1]], turnFrom: [-d[0], -d[1]] });
       } else if (t < K.spring) {
         he = stand(t, Q, [-perp[0], -perp[1]]);
         const u = M.smooth(p(K.snip - 0.15, K.snip));
@@ -126,7 +127,7 @@ const Indoors = (() => {
       }
       s.cat.opts.twitch = p(K.spring + 0.1, K.spring + 0.2) * (1 - p(K.spring + 0.6, K.spring + 0.8));
       const up = M.smooth(p(K.spring + 0.2, K.spring + 0.6));
-      s.dog.opts = { pose: "lying", up, wag: up };
+      s.dog.opts = up > 0 ? { pose: "lying", up, wag: up, tilt: 0.25 * up } : { pose: "sleep" };
     } else {
       ({ he, tree } = standing(t, K, s, { lying, d, perp, Q }));
     }
@@ -156,7 +157,9 @@ const Indoors = (() => {
     // The dog scoots off his rug when it leans at him.
     const scoot = M.smooth(p(K.lean1 + 0.3, K.lean1 + 1.0));
     s.dog.p = lerp2(DOG_RUG, DOG_SCOOT, scoot);
-    s.dog.opts = { pose: "lying", up: 1, worried: t > K.lean1 && t < K.decorate ? 1 : 0 };
+    const trotting = scoot > 0.02 && scoot < 0.98;
+    s.dog.dir = trotting ? norm2(sub2(DOG_SCOOT, DOG_RUG)) : norm2(sub2(S2, s.dog.p));
+    s.dog.opts = trotting ? { pose: "trot", u: t * 2.6, worried: 1 } : { pose: "lying", up: 1, worried: t > K.lean1 && t < K.decorate ? 1 : 0, tilt: t > K.lean2 && t < K.books ? 0.3 : 0 };
     let he;
     const T0 = add2(lying, d, -2.2), F0 = add2(S2, d, -1.0);
     if (t < K.raise) {
@@ -266,7 +269,9 @@ const Indoors = (() => {
     const NEAR = [17.4, 21.85]; // by the box
     // The dog comes over and sits by the box, watching.
     const sit = M.smooth(p(K.decorate, K.decorate + 1.0));
-    s.dog = { kind: "dog", p: lerp2(DOG_SCOOT, DOG_SIT, sit), y: 0, dir: norm2(sub2(S2, DOG_SIT)), opts: { pose: sit < 0.5 ? "lying" : "sitting", up: 1, wag: 0.4 } };
+    const going = sit > 0.02 && sit < 0.98;
+    s.dog = { kind: "dog", p: lerp2(DOG_SCOOT, DOG_SIT, sit), y: 0, dir: going ? norm2(sub2(DOG_SIT, DOG_SCOOT)) : norm2(sub2(S2, DOG_SIT)),
+      opts: going ? { pose: "trot", u: t * 2.6, wag: 0.6 } : sit < 0.5 ? { pose: "lying", up: 1 } : { pose: "sit", wag: 0.4, tilt: 0.25 * Math.sin(t * 1.7) } };
     // Each ornament: hung (on the tree from `on`), flying, stuck on him, in hand.
     const hang = {}; // i -> second it goes on the tree
     K.hang.forEach((h, k) => { hang[k] = h + 0.95; });
@@ -316,7 +321,8 @@ const Indoors = (() => {
         const sp = Robot.spot(he.pose, G, spots[k]);
         he.pose.hands = [null, { x: M.lerp(sp.x, sp.x + 30, Math.max(0, v - 0.5) * 2), y: sp.y }];
       }
-      if (t > K.getsIt) { he.pose.bang = t < K.getsIt + 0.5; he.pose.mood = "aha"; he.pose.headTilt = 0; }
+      // He gets it: a tap on his chest, the penny drops, a look at us.
+      if (t > K.getsIt) { he.pose.bang = t < K.getsIt + 0.5; he.pose.mood = "aha"; he.pose.headTilt = 0; s.say.push({ text: "...magnetic.", w: [he.a.p[0], 1.75, he.a.p[1]] }); }
     } else if (t < K.admire2) {
       const order = [0, 2, 3, 6, 7, 8], k = Math.min(5, Math.floor((t - K.armHang[0]) / 0.7));
       if (t < K.armHang[0]) { he = stand(t, standFor(tree, 5, 0.3).p, standFor(tree, 5, 0.3).face); }
@@ -400,7 +406,7 @@ const Indoors = (() => {
   const BACK = [[10.0, 24.75], [11.0, 23.1], [12.6, 23.1], [12.6, 18.4], [13.9, 18.0]];
   const IN_OVEN = [8.3, 0.42, 25.2], ON_COUNTER = [10.0, 0.97, 25.65];
   const WIFE = { paint: "#a9d8c8", trim: "#4a7a6a", dark: "#86b5a5", wife: true };
-  const FALLS = [123.5, 126.5, 130.0, 130.8, 131.6, 132.4, 133.2, 139.5]; // the cat knocks each off
+  const FALLS = [123.5, 126.0, 134.9, 135.5, 136.1, 138.3, 139.0, 140.0]; // the cat knocks each off
   function afterCall(t, K, s) {
     const p = (a, b) => M.progress(t, a, b), bump = (c, w) => Math.max(0, 1 - Math.abs(t - c) / w);
     const tree = { base: [S[0], 0.3, S[2]], axis: [0, 1, 0], net: 0, open: 1, orns: [] };
@@ -417,8 +423,9 @@ const Indoors = (() => {
       s.box = { p: toWorld(he.a, Robot.handAt(he.pose, G, 1)), y: 0 }; s.box = { p: [s.box.p[0], s.box.p[2]], y: Math.max(0, s.box.p[1] - 0.08) };
     } else if (t < K.setBox) {
       he = walk(t, K.call + 0.4, K.setBox, [17.0, 21.95], TABLESPOT, { turnFrom: [0, -1] });
-      he.pose.hands = [{ local: true, x: 24, y: -70 }, { local: true, x: 28, y: -68 }]; he.pose.armSwing = 0;
-      const b = toWorld(he.a, Robot.handAt(he.pose, G, 1)); s.box = { p: [b[0], b[2]], y: b[1] - 0.08 };
+      he.pose.hands = [{ local: true, x: 26, y: -66 }, { local: true, x: 26, y: -66 }]; he.pose.armSwing = 0;
+      // The box between his hands.
+      const b = toWorld(he.a, { x: he.a.X0 + 26 + 18, y: G - 60 }); s.box = { p: [b[0], b[2]], y: b[1] - 0.1 };
     } else if (t < K.goes) {
       he = stand(t, TABLESPOT, sub2(TABLE, TABLESPOT));
       const u = M.smooth(p(K.setBox, K.setBox + 0.4));
@@ -458,8 +465,9 @@ const Indoors = (() => {
     // the last lands on his ear and hangs there. Then among the wreckage.
     const flinch = FALLS.reduce((a, tf) => Math.max(a, bump(tf + 0.45, 0.3)), 0);
     const toWreck = M.smooth(p(K.fakeNap - 1.6, K.fakeNap - 0.6));
-    s.dog = { kind: "dog", p: lerp2(add2(DOG_SIT, norm2(sub2(DOG_SIT, S2)), 0.12 * flinch), [17.0, 22.75], toWreck), y: 0, dir: norm2(sub2(S2, DOG_SIT)),
-      opts: { pose: "sitting", worried: t > K.climb ? 1 : 0, hook: t > FALLS[7] + 0.45 ? ORN[8].c : null } };
+    const wreck = [17.0, 22.75], moving = toWreck > 0.02 && toWreck < 0.98;
+    s.dog = { kind: "dog", p: lerp2(add2(DOG_SIT, norm2(sub2(DOG_SIT, S2)), 0.12 * flinch), wreck, toWreck), y: 0, dir: moving ? norm2(sub2(wreck, DOG_SIT)) : norm2(sub2(S2, DOG_SIT)),
+      opts: { pose: moving ? "trot" : toWreck >= 0.98 ? "stand" : "sit", u: t * 2.6, worried: t > K.climb ? 1 : 0, tilt: toWreck >= 0.98 ? 0.3 : 0, hook: t > FALLS[7] + 0.45 ? ORN[8].c : null } };
     s.dogLook = s.cat.w;
   }
 
@@ -540,40 +548,55 @@ const Indoors = (() => {
   }
 
   // Where the cat is: a world point `w` for the dog to look at, and how
-  // it's drawn.
+  // it's drawn. Asleep on the armchair; a slit of an eye as he goes; awake
+  // when he's gone, a long stretch, sat up, a crouch and a wiggle, a leap
+  // to the tree, a climb, claws in; batting them off; ears up at his
+  // footsteps; a leap down, a dash, a hop onto the armchair, and a smug
+  // settle into the fake nap: one eye cracked, the tail tip flicking.
   function cat(t, K, tree) {
     const p = (a, b) => M.progress(t, a, b), ACAT = A0 + 0.35;
     const at = (f) => onTree(tree, f, ACAT, 0.8).q;
-    const onChair = { kind: "cat", p: CHAIR, y: 0.45, dir: [1, 0], bias: 0.3, opts: { pose: "curled" }, w: [CHAIR[0], 0.55, CHAIR[1]] };
-    if (t < K.split + 1.1) { onChair.opts.eye = t > K.goes + 0.2 ? 0.3 : 0; if (t > K.atOven - 2) onChair.opts.eye = 1; return onChair; }
+    const toTree = norm2(sub2(S2, CHAIR));
+    const onChair = (opts) => ({ kind: "cat", p: CHAIR, y: 0.45, dir: [1, 0], bias: 0.3, opts, w: [CHAIR[0], 0.55, CHAIR[1]] });
+    if (t < K.split + 1.1) return onChair({ pose: "curled", eye: t > K.atOven - 2 ? 1 : t > K.goes + 0.2 ? 0.3 : 0 });
     if (t < K.leapUp) {
-      onChair.opts.eye = 1;
-      if (t > K.split + 2.6 && t < K.split + 4.2) onChair.opts.pose = "stretch";
-      else if (t >= K.split + 4.2) onChair.opts.pose = "sit";
-      return onChair;
+      const s0 = K.split + 2.6;
+      if (t < s0) return onChair({ pose: "curled", eye: 1 });
+      if (t < s0 + 1.6) { const u = p(s0, s0 + 1.6); return onChair({ pose: "stand", to: "stretch", k: Math.sin(Math.PI * Math.min(1, u * 1.3)), eye: 1 }); }
+      if (t < K.leapUp - 0.9) return onChair({ pose: "sit", eye: 1 });
+      // Turned to the tree, crouched, the wiggle.
+      const c = onChair({ pose: "sit", to: "crouch", k: M.smooth(p(K.leapUp - 0.9, K.leapUp - 0.5)), eye: 1 });
+      c.dir = toTree; return c;
     }
-    let w, pose = "sit", dir = norm2(sub2(S2, CHAIR));
+    let w, pose = "sit", dir = toTree, rot = 0, u = 0;
     let f = t < K.climb ? 0.2 : M.lerp(0.2, 0.55, M.smooth(p(K.climb, K.climb + 3.4)));
     if (t > FALLS[7] - 3.5) f = M.lerp(0.55, 0.82, M.smooth(p(FALLS[7] - 3.5, FALLS[7] - 2.2)));
+    const climbing = (t > K.climb && t < K.climb + 3.4) || (t > FALLS[7] - 3.5 && t < FALLS[7] - 2.2);
     if (t < K.climb) {
-      const u = p(K.leapUp, K.climb), a = [CHAIR[0], 0.5, CHAIR[1]], b = at(0.2);
+      u = p(K.leapUp, K.climb); const a = [CHAIR[0], 0.45, CHAIR[1]], b = at(0.2);
       w = [M.lerp(a[0], b[0], u), M.lerp(a[1], b[1], u) + 0.6 * Math.sin(Math.PI * u), M.lerp(a[2], b[2], u)]; pose = "leap";
     } else if (t < K.catDown) {
       w = at(f);
+      if (climbing) { pose = "climb"; rot = -1.1; u = t * 2.2; }
     } else if (t < K.catDown + 0.5) {
-      const u = p(K.catDown, K.catDown + 0.5), a = at(f), b = [17.0, 0, 22.9];
+      u = p(K.catDown, K.catDown + 0.5); const a = at(f), b = [17.0, 0, 22.9];
       w = [M.lerp(a[0], b[0], u), M.lerp(a[1], b[1], u) + 0.3 * Math.sin(Math.PI * u), M.lerp(a[2], b[2], u)]; pose = "leap"; dir = norm2(sub2(CHAIR, S2));
     } else if (t < K.catDown + 1.7) {
-      const u = M.smooth(p(K.catDown + 0.5, K.catDown + 1.7)), a = [17.0, 0, 22.9], b = [CHAIR[0], 0.45, CHAIR[1]];
-      w = [M.lerp(a[0], b[0], u), u > 0.8 ? M.lerp(0, 0.45, (u - 0.8) / 0.2) + 0.25 * Math.sin(Math.PI * (u - 0.8) / 0.2) : 0, M.lerp(a[2], b[2], u)]; pose = "leap"; dir = norm2(sub2(CHAIR, S2));
+      // The dash back: bounding, then up onto the armchair.
+      const v = M.smooth(p(K.catDown + 0.5, K.catDown + 1.7)), a = [17.0, 0, 22.9], b = [CHAIR[0], 0.45, CHAIR[1]];
+      const hop = M.clamp((v - 0.78) / 0.22, 0, 1);
+      w = [M.lerp(a[0], b[0], v), hop > 0 ? M.lerp(0, 0.45, hop) + 0.3 * Math.sin(Math.PI * hop) : 0, M.lerp(a[2], b[2], v)];
+      pose = "leap"; u = hop > 0 ? hop : 0.2 + 0.6 * ((t * 3.2) % 1); dir = norm2(sub2(CHAIR, S2));
     } else {
-      // Back on the armchair, curled, as if it had never moved; one eye cracked.
-      onChair.opts.eye = t > K.fakeNap + 0.4 ? 0.3 : 0;
-      return onChair;
+      // The fake nap: down it settles, smug; one eye cracks open; the tail
+      // tip flicks.
+      const since = t - (K.catDown + 1.7);
+      return onChair({ pose: "curled", smug: M.smooth(M.clamp(since / 0.6, 0, 1)), eye: t > K.fakeNap + 0.4 ? 0.35 : 0,
+        flick: Math.pow(Math.max(0, Math.sin(t * 4.2)), 6), look: 0.6 });
     }
     const paw = FALLS.reduce((a, tf) => Math.max(a, Math.max(0, 1 - Math.abs(t - tf + 0.1) / 0.25)), 0);
-    const eye = 1, twitch = t > K.catDown - 0.6 && t < K.catDown ? 1 : 0;
-    return { kind: "cat", p: [w[0], w[2]], y: w[1], dir, bias: 0.9, opts: { pose, eye, paw, twitch }, w };
+    const twitch = t > K.catDown - 0.6 && t < K.catDown ? 1 : 0;
+    return { kind: "cat", p: [w[0], w[2]], y: w[1], dir, bias: 0.9, opts: { pose, eye: 1, paw: pose === "sit" ? paw : 0, twitch, u, rot }, w };
   }
 
   // ---- Drawing ----
@@ -628,16 +651,16 @@ const Indoors = (() => {
   }
 
   function petPrim(prims, cam, pet, s) {
-    const a = actor(pet.p, pet.kind === "dog" && pet.opts.pose === "lying" ? [-pet.dir[0], -pet.dir[1]] : pet.dir);
+    const a = actor(pet.p, pet.dir);
     const Tr = World.stageTransform(cam, lineOf(a), a.X0, true);
     if (!Tr) return;
     const at = [pet.p[0], pet.y + 0.2, pet.p[1]];
     const opts = { ...pet.opts };
-    if (pet.kind === "dog" && s.dogLook && opts.pose === "sitting") opts.look = toPx(a, s.dogLook);
+    if (pet.kind === "dog" && s.dogLook && opts.pose !== "sleep") opts.look = toPx(a, s.dogLook);
     prims.push({ d: cam.depth(at) - (pet.bias || 0), at, draw: (ctx) => {
       ctx.save(); ctx.setTransform(Tr.a, Tr.b, Tr.c, Tr.d, Tr.e, Tr.f);
       if (pet.kind === "cat") Pets.cat(ctx, a.X0, G - pet.y * 100, s.t, { facing: 1, ...opts });
-      else Pets.dog(ctx, a.X0, G - pet.y * 100, s.t, { rug: false, ...opts });
+      else Pets.dog(ctx, a.X0, G - pet.y * 100, s.t, opts);
       ctx.restore();
     } });
   }
