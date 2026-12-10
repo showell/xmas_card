@@ -30,7 +30,7 @@ const World = (() => {
   const box = (name, x0, x1, z0, z1, y0, y1, color, more = {}) => ({ name, x0, x1, z0, z1, y0, y1, color, ...more });
   const house = (name, x0, x1, z0, z1, h, wall, facing) => ({ name, x0, x1, z0, z1, h, wall, facing });
 
-  const DOOR = { x0: 10.38, x1: 11.38, z: 16, h: 2.1 };
+  const DOOR = { x0: 14.18, x1: 15.18, z: 16, h: 2.1 };
 
   // Everything that stands, as data.
   const houses = [
@@ -46,24 +46,46 @@ const World = (() => {
     box("garage", 1.0, 6.0, 16, 23, 0, 3.0, "#d9cbb2", { top: "#f7f9fb" }),
     box("west hedge", -0.45, 0.45, 5.6, 24, 0, 1.3, "#4f7a55", { top: "#e9f0ea" }),
     box("east hedge", 21.55, 22.45, 5.6, 24, 0, 1.3, "#4f7a55", { top: "#e9f0ea" }),
-    box("front step", 10.22, 11.54, 15.75, 16, 0, 0.15, "#b9b3a8"),
-    // The truck, nose north into the driveway, tailgate to the street.
-    box("truck chassis", 2.25, 3.95, 10.4, 14.8, 0.25, 0.45, "#333"),
-    box("hood", 2.2, 4.0, 14.0, 14.8, 0.45, 1.15, "#c0392b", { top: "#d04a3c" }),
-    box("cab", 2.2, 4.0, 12.6, 14.0, 0.45, 1.9, "#c0392b", { top: "#d04a3c", window: true }),
-    box("bed floor", 2.2, 4.0, 10.4, 12.6, 0.45, 0.55, "#7d241a", { top: "#7d241a" }),
-    box("bed west wall", 2.2, 2.32, 10.4, 12.6, 0.55, 0.95, "#c0392b", { top: "#d04a3c" }),
-    box("bed east wall", 3.88, 4.0, 10.4, 12.6, 0.55, 0.95, "#c0392b", { top: "#d04a3c" }),
-    box("bed front wall", 2.2, 4.0, 12.48, 12.6, 0.55, 0.95, "#a83024", { top: "#d04a3c" }),
+    box("front step", 14.02, 15.34, 15.75, 16, 0, 0.15, "#b9b3a8"),
   ];
-  const wheels = [[2.15, 10.95], [4.05, 10.95], [2.15, 13.9], [4.05, 13.9]];
+  // The truck, in its own frame (metres from its middle, nose toward +z);
+  // parked nose first up his driveway at PARKED, tailgate to the street.
+  const PARKED = { x: 3.1, z: 12.6, heading: 0 };
+  const truckParts = [
+    box("truck chassis", -0.85, 0.85, -2.2, 2.2, 0.25, 0.45, "#333"),
+    box("hood", -0.9, 0.9, 1.4, 2.2, 0.45, 1.15, "#c0392b", { top: "#d04a3c" }),
+    box("cab", -0.9, 0.9, 0, 1.4, 0.45, 1.9, "#c0392b", { top: "#d04a3c", window: true }),
+    box("bed floor", -0.9, 0.9, -2.2, 0, 0.45, 0.55, "#7d241a", { top: "#7d241a" }),
+    box("bed west wall", -0.9, -0.78, -2.2, 0, 0.55, 0.95, "#c0392b", { top: "#d04a3c" }),
+    box("bed east wall", 0.78, 0.9, -2.2, 0, 0.55, 0.95, "#c0392b", { top: "#d04a3c" }),
+    box("bed front wall", -0.9, 0.9, -0.12, 0, 0.55, 0.95, "#a83024", { top: "#d04a3c" }),
+  ];
+  const truckWheels = [[-0.95, -1.65], [0.95, -1.65], [-0.95, 1.3], [0.95, 1.3]];
+  // Where the truck is at a story second: driving in off the street from
+  // the east, swinging nose first into the driveway, stopping at PARKED.
+  function truckPose(story) {
+    const end = CARD.scene1.parked;
+    if (story >= end) return PARKED;
+    const u = Motion.easeOut(Math.max(0, story) / end);
+    const P = [[17, -1.8], [6.5, -1.8], [3.1, 1.5], [PARKED.x, PARKED.z]];
+    const b = (i) => { const w = [(1 - u) ** 3, 3 * u * (1 - u) ** 2, 3 * u * u * (1 - u), u ** 3]; return w.reduce((a, wi, k) => a + wi * P[k][i], 0); };
+    const d = (i) => 3 * (1 - u) ** 2 * (P[1][i] - P[0][i]) + 6 * u * (1 - u) * (P[2][i] - P[1][i]) + 3 * u * u * (P[3][i] - P[2][i]);
+    return { x: b(0), z: b(1), heading: Math.atan2(d(0), d(1)) };
+  }
+  const truckPoint = (pose, lx, y, lz) => [pose.x + lx * Math.cos(pose.heading) + lz * Math.sin(pose.heading), y, pose.z - lx * Math.sin(pose.heading) + lz * Math.cos(pose.heading)];
+  // A world point riding in the truck: where a point of the parked truck is
+  // at this second.
+  function inTruck(story, p) {
+    const pose = truckPose(story), lx = p[0] - PARKED.x, lz = p[2] - PARKED.z;
+    return truckPoint(pose, lx, p[1], lz);
+  }
   const ground = [
     { pts: [[-80, -60], [90, -60], [90, 60], [-80, 60]], color: "#f3f6f9" },
     { pts: [[-80, -4], [90, -4], [90, 4], [-80, 4]], color: "#9aa3ab" },
     { pts: [[-80, 4], [90, 4], [90, 5.6], [-80, 5.6]], color: "#d7dde2" },
     { pts: [[-80, -5.6], [90, -5.6], [90, -4], [-80, -4]], color: "#d7dde2" },
     { pts: [[1.6, 5.6], [4.6, 5.6], [4.6, 16], [1.6, 16]], color: "#c9d0d6" },
-    { pts: [[10.38, 5.6], [11.38, 5.6], [11.38, 16], [10.38, 16]], color: "#d2d8dd" },
+    { pts: [[14.18, 5.6], [15.18, 5.6], [15.18, 16], [14.18, 16]], color: "#d2d8dd" },
     { pts: [[-14, 5.6], [-11, 5.6], [-11, 16], [-14, 16]], color: "#c9d0d6" },
     { pts: [[30, 5.6], [33, 5.6], [33, 16], [30, 16]], color: "#c9d0d6" },
     { pts: [[2, -5.6], [5, -5.6], [5, -16], [2, -16]], color: "#c9d0d6" },
@@ -122,16 +144,21 @@ const World = (() => {
     prims.push({ d: cam.depth(c) - bias, draw: (ctx) => { const sp = screenPoly(cam, pts); if (sp) fillPoly(ctx, sp, fill, stroke); } });
   }
 
-  function boxFaces(prims, cam, b) {
+  // A box's faces; `pose` places a box given in the truck's own frame.
+  function boxFaces(prims, cam, b, pose) {
     const { x0, x1, z0, z1, y0, y1 } = b, edge = "rgba(0,0,0,0.25)";
-    face(prims, cam, [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]], [0, 0, -1], b.color, edge);
-    face(prims, cam, [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [0, 0, 1], b.color, edge);
-    face(prims, cam, [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], [-1, 0, 0], shade(b.color), edge);
-    face(prims, cam, [[x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [x1, y1, z0]], [1, 0, 0], shade(b.color), edge);
-    face(prims, cam, [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], [0, 1, 0], b.top || b.color, edge);
+    const P = pose ? (x, y, z) => truckPoint(pose, x, y, z) : (x, y, z) => [x, y, z];
+    const N = pose ? (nx, ny, nz) => [nx * Math.cos(pose.heading) + nz * Math.sin(pose.heading), ny, -nx * Math.sin(pose.heading) + nz * Math.cos(pose.heading)] : (nx, ny, nz) => [nx, ny, nz];
+    const q = (pts, n, fill, stroke, bias) => face(prims, cam, pts.map(([x, y, z]) => P(x, y, z)), N(...n), fill, stroke, bias);
+    q([[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]], [0, 0, -1], b.color, edge);
+    q([[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [0, 0, 1], b.color, edge);
+    q([[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], [-1, 0, 0], shade(b.color), edge);
+    q([[x1, y0, z0], [x1, y0, z1], [x1, y1, z1], [x1, y1, z0]], [1, 0, 0], shade(b.color), edge);
+    q([[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], [0, 1, 0], b.top || b.color, edge);
     if (b.window) {
-      face(prims, cam, [[x0 + 0.15, 1.2, z0 - 0.01], [x1 - 0.15, 1.2, z0 - 0.01], [x1 - 0.15, 1.8, z0 - 0.01], [x0 + 0.15, 1.8, z0 - 0.01]], [0, 0, -1], "#bfe0f5", null, 0.3);
-      for (const x of [x0 - 0.01, x1 + 0.01]) face(prims, cam, [[x, 1.2, z0 + 0.15], [x, 1.2, z1 - 0.5], [x, 1.8, z1 - 0.5], [x, 1.8, z0 + 0.15]], [x < x0 ? -1 : 1, 0, 0], "#bfe0f5", null, 0.3);
+      q([[x0 + 0.15, 1.2, z0 - 0.01], [x1 - 0.15, 1.2, z0 - 0.01], [x1 - 0.15, 1.8, z0 - 0.01], [x0 + 0.15, 1.8, z0 - 0.01]], [0, 0, -1], "#bfe0f5", null, 0.3);
+      q([[x0 + 0.15, 1.2, z1 + 0.01], [x1 - 0.15, 1.2, z1 + 0.01], [x1 - 0.15, 1.8, z1 + 0.01], [x0 + 0.15, 1.8, z1 + 0.01]], [0, 0, 1], "#bfe0f5", null, 0.3);
+      for (const x of [x0 - 0.01, x1 + 0.01]) q([[x, 1.2, z0 + 0.15], [x, 1.2, z1 - 0.5], [x, 1.8, z1 - 0.5], [x, 1.8, z0 + 0.15]], [x < x0 ? -1 : 1, 0, 0], "#bfe0f5", null, 0.3);
     }
   }
   function shade(hex) {
@@ -155,7 +182,11 @@ const World = (() => {
         face(prims, cam, [[DOOR.x0, DOOR.h, front], [DOOR.x1, DOOR.h, front], [DOOR.x1, h.h, front], [DOOR.x0, h.h, front]], [0, 0, out], h.wall, null);
         continue;
       }
-      face(prims, cam, [[xa, 0, front], [xb, 0, front], [xb, h.h, front], [xa, h.h, front]], [0, 0, out], h.wall, null);
+      // Metre squares, so a figure in front sorts against the wall at its height.
+      for (let y = 0; y < h.h - 1e-6; y += 1) {
+        const yb = Math.min(h.h, y + 1);
+        face(prims, cam, [[xa, y, front], [xb, y, front], [xb, yb, front], [xa, yb, front]], [0, 0, out], h.wall, null);
+      }
     }
     const back = h.facing === "south" ? h.z1 : h.z0;
     for (const [x, nx] of [[h.x0, -1], [h.x1, 1]]) {
@@ -173,7 +204,7 @@ const World = (() => {
     for (let x = h.x0 + 1.2; x + 1.4 < h.x1; x += 6.8) if (!isHis || Math.abs(x + 0.7 - (DOOR.x0 + DOOR.x1) / 2) > 1.4) wins.push([x, 1.0]);
     for (const [x, y] of wins) {
       const z = front + out * 0.02;
-      face(prims, cam, [[x, y, z], [x + 1.4, y, z], [x + 1.4, y + 1.2, z], [x, y + 1.2, z]], [0, 0, out], "#9cc3e6", "#fffaf0", 0.4);
+      face(prims, cam, [[x, y, z], [x + 1.4, y, z], [x + 1.4, y + 1.2, z], [x, y + 1.2, z]], [0, 0, out], "#9cc3e6", "#fffaf0", 1.0);
     }
     if (h.name === "the neighbour's house (camera 1)") return;
     if (isHis) doorFaces(prims, cam, front);
@@ -196,8 +227,11 @@ const World = (() => {
       ctx.fillStyle = "#d33"; ctx.beginPath(); ctx.arc(p.x, p.y + r, Math.max(1.5, r * 0.25), 0, 7); ctx.fill();
     } });
     // The frame: jambs to the ground and the head, standing proud.
-    for (const [xa, xb] of [[x0 - 0.1, x0], [x1, x1 + 0.1]]) face(prims, cam, [[xa, 0, z - 0.03], [xb, 0, z - 0.03], [xb, h + 0.1, z - 0.03], [xa, h + 0.1, z - 0.03]], [0, 0, -1], "#fffaf0", "#c8bfae", 0.5);
-    face(prims, cam, [[x0 - 0.1, h, z - 0.03], [x1 + 0.1, h, z - 0.03], [x1 + 0.1, h + 0.12, z - 0.03], [x0 - 0.1, h + 0.12, z - 0.03]], [0, 0, -1], "#fffaf0", "#c8bfae", 0.5);
+    // In metre pieces, like the wall, so he sorts in front of them.
+    for (const [xa, xb] of [[x0 - 0.1, x0], [x1, x1 + 0.1]]) {
+      for (let y = 0; y < h + 0.1; y += 1) face(prims, cam, [[xa, y, z - 0.03], [xb, y, z - 0.03], [xb, Math.min(h + 0.1, y + 1), z - 0.03], [xa, Math.min(h + 0.1, y + 1), z - 0.03]], [0, 0, -1], "#fffaf0", "#c8bfae", 0.02);
+    }
+    face(prims, cam, [[x0 - 0.1, h, z - 0.03], [x1 + 0.1, h, z - 0.03], [x1 + 0.1, h + 0.12, z - 0.03], [x0 - 0.1, h + 0.12, z - 0.03]], [0, 0, -1], "#fffaf0", "#c8bfae", 0.02);
   }
 
   // A sprite standing at a world point: a snowy fir far behind the houses.
@@ -210,15 +244,94 @@ const World = (() => {
     } });
   }
 
-  function wheel(prims, cam, x, z) {
-    const c = [x, 0.4, z];
-    prims.push({ d: cam.depth(c) - 0.05, draw: (ctx) => {
+  function wheel(prims, cam, pose, lx, lz) {
+    const c = truckPoint(pose, lx, 0.4, lz);
+    // The wheels stand outside the body, so they sort a little nearer.
+    const out = truckPoint(pose, lx + (lx < 0 ? -0.3 : 0.3), 0.4, lz);
+    prims.push({ d: cam.depth(out), draw: (ctx) => {
       const p = cam.project(c); if (!p) return;
       const r = (cam.F * 0.4) / cam.view(c)[2];
       const side = Math.abs(cam.f[0]);
       ctx.fillStyle = "#222"; ctx.beginPath(); ctx.ellipse(p.x, p.y, Math.max(r * 0.35, r * side), r, 0, 0, 7); ctx.fill();
       ctx.fillStyle = "#aaa"; ctx.beginPath(); ctx.ellipse(p.x, p.y, Math.max(r * 0.15, r * side * 0.4), r * 0.4, 0, 0, 7); ctx.fill();
     } });
+  }
+
+  // Convex hull of screen points (monotone chain).
+  function hull(pts) {
+    const p = pts.slice().sort((a, b) => a.x - b.x || a.y - b.y);
+    const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+    const lower = [], upper = [];
+    for (const q of p) { while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], q) <= 0) lower.pop(); lower.push(q); }
+    for (let i = p.length - 1; i >= 0; i--) { const q = p[i]; while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], q) <= 0) upper.pop(); upper.push(q); }
+    return lower.slice(0, -1).concat(upper.slice(0, -1));
+  }
+
+  // The tree in volume, from base to tip (world points): a cone of tiers,
+  // each tier a short frustum whose rims are circles square to the trunk,
+  // drawn as the outline of its two rims seen from the camera, so it reads
+  // end on, side on and between. Each tier is its own figure for the
+  // painter. The netting pulls the covered tiers in tight; `open` is how far
+  // the rest have sprung. Branches can't go under the ground or the truck's
+  // bed floor; at the front door they press flat on the wall around the
+  // opening, and the part that gets through squeezes to the opening.
+  function treeFigures(prims, cam, base, tip, { net = 0, open = 1 } = {}) {
+    const ax = [tip[0] - base[0], tip[1] - base[1], tip[2] - base[2]], len = Math.hypot(...ax);
+    if (len < 1e-3) return;
+    const a = ax.map((v) => v / len);
+    let p1 = [a[2], 0, -a[0]]; const n1 = Math.hypot(...p1);
+    p1 = n1 < 1e-3 ? [1, 0, 0] : p1.map((v) => v / n1);
+    const p2 = [a[1] * p1[2] - a[2] * p1[1], a[2] * p1[0] - a[0] * p1[2], a[0] * p1[1] - a[1] * p1[0]];
+    const floorAt = (x, z) => (x > 2.2 && x < 4.0 && z > 10.4 && z < 12.6 ? 0.57 : 0.02);
+    const N = 14, K = 14;
+    const rim = (f) => {
+      const c = [base[0] + ax[0] * f, base[1] + ax[1] * f, base[2] + ax[2] * f];
+      const spread = f < net ? Tree.wrapped : open;
+      const r = (Tree.halfWidth(Math.min(f, 0.999)) / 100) * 1.35 * spread;
+      const inside = c[2] >= DOOR.z && c[0] > DOOR.x0 - 1.5 && c[0] < DOOR.x1 + 1.5;
+      const pts = [];
+      for (let k = 0; k < K; k++) {
+        const t = (k / K) * Math.PI * 2;
+        const q = [c[0] + (p1[0] * Math.cos(t) + p2[0] * Math.sin(t)) * r, c[1] + (p1[1] * Math.cos(t) + p2[1] * Math.sin(t)) * r, c[2] + (p1[2] * Math.cos(t) + p2[2] * Math.sin(t)) * r];
+        q[1] = Math.max(q[1], floorAt(q[0], q[2]));
+        if (inside) {
+          q[0] = Math.min(Math.max(q[0], DOOR.x0 + 0.05), DOOR.x1 - 0.05);
+          q[1] = Math.min(q[1], DOOR.h - 0.05);
+        } else if (q[2] > DOOR.z - 0.03 && c[0] > DOOR.x0 - 2 && c[0] < DOOR.x1 + 2) {
+          const through = q[0] > DOOR.x0 + 0.05 && q[0] < DOOR.x1 - 0.05 && q[1] < DOOR.h - 0.05;
+          if (!through) q[2] = DOOR.z - 0.03;
+        }
+        pts.push(q);
+      }
+      return { c, pts };
+    };
+    const rims = [];
+    for (let i = 0; i <= N; i++) rims.push(rim(i / N));
+    // The trunk's stub.
+    const butt = [base[0] - a[0] * 0.2, base[1] - a[1] * 0.2, base[2] - a[2] * 0.2];
+    prims.push({ d: cam.depth(butt), draw: (ctx) => {
+      const p = cam.project(butt), q = cam.project(base); if (!p || !q) return;
+      ctx.strokeStyle = "#6b4423"; ctx.lineWidth = Math.max(3, (cam.F * 0.1) / cam.view(base)[2]); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+    } });
+    for (let i = 0; i < N; i++) {
+      const A = rims[i], B = rims[i + 1], f = (i + 0.5) / N, netted = f < net;
+      const c = [(A.c[0] + B.c[0]) / 2, (A.c[1] + B.c[1]) / 2, (A.c[2] + B.c[2]) / 2];
+      prims.push({ d: cam.depth(c), draw: (ctx) => {
+        const sp = A.pts.concat(B.pts).map(cam.project);
+        if (sp.some((p) => !p)) return;
+        const h = hull(sp);
+        fillPoly(ctx, h, i % 2 ? "#2f7a3a" : "#2b7035", "#1d5226");
+        if (netted) {
+          ctx.strokeStyle = "rgba(245,240,225,0.9)"; ctx.lineWidth = 1.4;
+          for (let k = 0; k < K; k++) {
+            const q = A.pts[k], toCam = [cam.C[0] - q[0], cam.C[1] - q[1], cam.C[2] - q[2]], out = [q[0] - A.c[0], q[1] - A.c[1], q[2] - A.c[2]];
+            if (toCam[0] * out[0] + toCam[1] * out[1] + toCam[2] * out[2] <= 0) continue;
+            const s0 = sp[k], s1 = sp[K + ((k + 3) % K)], s2 = sp[K + ((k - 3 + K) % K)];
+            ctx.beginPath(); ctx.moveTo(s0.x, s0.y); ctx.lineTo(s1.x, s1.y); ctx.moveTo(s0.x, s0.y); ctx.lineTo(s2.x, s2.y); ctx.stroke();
+          }
+        }
+      } });
+    }
   }
 
   // The stage-plane drawing (the robot, the tree) at a point of a story
@@ -244,7 +357,7 @@ const World = (() => {
   }
 
   return {
-    DOOR, houses, boxes,
+    DOOR, houses, boxes, treeFigures, inTruck,
 
     render(ctx, s, shot, W, H, figure) {
       const cam = camera(shot, W, H);
@@ -260,7 +373,9 @@ const World = (() => {
       for (const [x, z] of trees) fir(prims, cam, x, z);
       for (const h of houses) houseFaces(prims, cam, h);
       for (const b of boxes) boxFaces(prims, cam, b);
-      for (const [x, z] of wheels) wheel(prims, cam, x, z);
+      const tp = truckPose(s.story);
+      for (const b of truckParts) boxFaces(prims, cam, b, tp);
+      for (const [x, z] of truckWheels) wheel(prims, cam, tp, x, z);
       figure(prims, cam);
       prims.sort((p, q) => q.d - p.d);
       for (const p of prims) p.draw(ctx);
@@ -279,6 +394,8 @@ const World = (() => {
       for (const g of ground.slice(1)) { const xs = g.pts.map((p) => p[0]), zs = g.pts.map((p) => p[1]); rect(Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs), g.color); }
       for (const h of houses) rect(h.x0, h.z0, h.x1, h.z1, h.wall, "#555");
       for (const b of boxes) rect(b.x0, b.z0, b.x1, b.z1, b.color, "#555");
+      const tp = truckPose(s.story);
+      rect(tp.x - 0.9, tp.z - 2.2, tp.x + 0.9, tp.z + 2.2, "#c0392b", "#555");
       rect(DOOR.x0, DOOR.z - 0.2, DOOR.x1, DOOR.z + 0.2, "#2a1d15");
       ctx.fillStyle = "#222"; ctx.font = "11px sans-serif";
       for (const h of houses) { const c = P(h.x0 + 0.3, (h.z0 + h.z1) / 2); ctx.fillText(h.name, c.x, c.y); }
