@@ -94,13 +94,16 @@ const Pets = (() => {
   }
   function limb(ctx, pts, ws, fill, line, lw) { if (line) capsules(ctx, pts, ws, lw, line); capsules(ctx, pts, ws, 0, fill); }
   // A paw: a small oval ahead of the leg's end, lying flat unless the leg
-  // above it is steep and tipped.
-  function paw(ctx, from, at, len, ht, fill, line, lw) {
+  // above it is steep and tipped. `mitt` (`w`, the leg's width there): one
+  // rounded mitt grown out of the leg, the seam between them filled over,
+  // so it doesn't read as a second oval (a hoof).
+  function paw(ctx, from, at, len, ht, fill, line, lw, mitt = 0) {
     let a = Math.atan2(at.y - from.y, at.x - from.x) - Math.PI / 2;
     if (Math.abs(a) > 0.9) a = 0;
-    const c = add(at, turn(pt(len * 0.28, -ht * 0.35), a));
+    const c = add(at, turn(pt(len * (mitt ? 0.18 : 0.28), -ht * (mitt ? 0.42 : 0.35)), a));
     ctx.beginPath(); ctx.ellipse(c.x, c.y, len / 2, ht / 2, a, 0, 7);
     ctx.fillStyle = fill; ctx.fill(); if (line) { ctx.strokeStyle = line; ctx.lineWidth = lw; ctx.stroke(); }
+    if (mitt) { ctx.beginPath(); ctx.arc(at.x, at.y, mitt * 0.5, 0, 7); ctx.fill(); }
   }
   // A tail: a cubic curve, tapering from w0 to a third of it.
   function tail(ctx, [p0, c1, c2, p3], w0, fill, line, lw) {
@@ -144,11 +147,11 @@ const Pets = (() => {
       const fr = add(P.S, D.fRoot), hr = add(P.H, D.hRoot);
       // Hind: the gaskin and foot first, then the thigh over its top.
       limb(ctx, [P.knee[i], P.hock[i], P.hind[i]], [D.w.knee, D.w.hock, D.w.foot], fill, C.line, D.lw);
-      paw(ctx, P.hock[i], P.hind[i], D.paw[0], D.paw[1], fill, C.line, D.lw);
+      paw(ctx, P.hock[i], P.hind[i], D.paw[0], D.paw[1], fill, C.line, D.lw, D.mitt ? D.w.foot : 0);
       blob(ctx, [[hr, D.w.thigh], [P.knee[i], D.w.knee / 2 + 0.6]], fill, C.line, D.lw);
       return () => {
         limb(ctx, [fr, P.elbow[i], P.wrist[i], P.front[i]], [D.w.arm, D.w.elbow, D.w.wrist, D.w.foot], fill, C.line, D.lw);
-        paw(ctx, P.wrist[i], P.front[i], D.paw[0], D.paw[1], fill, C.line, D.lw);
+        paw(ctx, P.wrist[i], P.front[i], D.paw[0], D.paw[1], fill, C.line, D.lw, D.mitt ? D.w.foot : 0);
       };
     };
     legs(0, C.far)();
@@ -163,7 +166,7 @@ const Pets = (() => {
 
   // ---- The cat ----
   const CAT_D = { fRoot: pt(1, 3), hRoot: pt(1, 1.5), arm: [7.5, 8], pastern: pt(0.6, 2.6), thigh: [8.5, 7.5], deep: 0.95, tuck: 0.72,
-    nape: pt(-5, -3), throat: pt(1, 5), lw: 0.55, paw: [3.6, 2.2],
+    nape: pt(-5, -3), throat: pt(1, 5), lw: 0.55, paw: [4.2, 2.9], mitt: true,
     w: { arm: 4.8, elbow: 3.4, wrist: 2.2, foot: 2.1, thigh: 6.8, knee: 3.4, hock: 2.2, tail: 3.8 } };
   // A pose: hips H and shoulders S (radii rH, rS), the head and its turn
   // (`nod`, radians, chin down positive), paws [far, near] front and hind,
