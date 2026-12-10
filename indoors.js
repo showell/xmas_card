@@ -892,6 +892,26 @@ const Indoors = (() => {
     } });
   }
 
+  // A branch's edge of needles, in a figure's own plane (centimetres):
+  // across x-28..x+20, from just under the foot line `gy` up to about 9 cm.
+  function needles(ctx, x, gy) {
+    // Two fir twigs, from behind her toward the tree, needles both sides.
+    const rnd = (k) => Motion.random(37, k);
+    ctx.lineCap = "round";
+    [[-20, 2.5, 6, 0.5], [-4, 3.5, 15, 1.5]].forEach(([x0, y0, x1, y1], j) => {
+      const ax = x + x0, ay = gy + y0, bx = x + x1, by = gy + y1, L = Math.hypot(bx - ax, by - ay), dx = (bx - ax) / L, dy = (by - ay) / L;
+      for (let s = 0; s <= L; s += 1.3) {
+        const px = ax + dx * s, py = ay + dy * s, len = (4.5 + 2.5 * rnd(j * 40 + s)) * (1 - 0.35 * (s / L));
+        for (const side of [-1, 1]) {
+          const ang = side * (0.95 + 0.3 * rnd(j * 50 + s + side)) - (side < 0 ? 0.25 : 0), nx = dx * Math.cos(ang) - dy * Math.sin(ang), ny = dx * Math.sin(ang) + dy * Math.cos(ang);
+          ctx.strokeStyle = (Math.round(s / 1.3) + side + j) % 3 ? "#1f5a29" : "#3f8f4a"; ctx.lineWidth = 0.8;
+          ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + nx * len, py + ny * len); ctx.stroke();
+        }
+      }
+      ctx.strokeStyle = "#5a3b1e"; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+    });
+  }
+
   function petPrim(prims, cam, pet, s) {
     const a = actor(pet.p, pet.dir);
     const Tr = World.stageTransform(cam, lineOf(a), a.X0, true);
@@ -914,6 +934,9 @@ const Indoors = (() => {
       }
       if (pet.kind === "cat") Pets.cat(ctx, a.X0, G - pet.y * 100, s.t, { facing: 1, ...opts });
       else Pets.dog(ctx, a.X0, G - pet.y * 100, s.t, opts);
+      // Up in the tree (not on the trunk), a row of needles in front of her
+      // feet and haunch, so she sits in the branches, not pasted on them.
+      if (pet.kind === "cat" && (pet.bias || 0) > 0.5 && opts.pose !== "climb") needles(ctx, a.X0, G - pet.y * 100);
       ctx.restore();
     } });
   }
