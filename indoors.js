@@ -331,6 +331,10 @@ const Indoors = (() => {
   // leans it toward a world point on him, stretches the string a little,
   // and trembles it.
   const HANG = 0.11;
+  // More branches with sprigs, between the ornaments' own, so a close view
+  // of the tree reads as needles all over, not flat green bands.
+  const BOUGHS = [];
+  for (let r = 0; r < 8; r++) for (let k = 0; k < 9; k++) BOUGHS.push([0.1 + r * 0.09, (k + (r % 2) * 0.5) * 0.7]);
   function hangAt(T, i, pull, t) {
     const o = onTree(T, ORN[i].f, ORN[i].ang, 0.92), top0 = [o.q[0], o.q[1] + HANG, o.q[2]];
     if (!pull) return { o, top: top0, c: o.q, bend: 0 };
@@ -607,7 +611,7 @@ const Indoors = (() => {
       else if (!last) {
         // Some pieces skitter across the floor to where the dog will sit.
         const to = SKITTER[i], g = to ? M.easeOut(M.clamp((t - tf - 0.45) / 0.35, 0, 1)) : 0;
-        s.shards.push({ w: to ? [M.lerp(land[0], to[0], g), 0.03, M.lerp(land[2], to[1], g)] : land, c: ORN[i].c, i });
+        s.shards.push({ w: to ? [M.lerp(land[0], to[0], g), 0.03, M.lerp(land[2], to[1], g)] : land, c: ORN[i].c, i, big: !!to });
       }
       if (f >= 1 && t < tf + 0.8 && k < 2) s.say.push({ text: "tink!", w: [land[0], 0.3, land[2]] });
     });
@@ -973,7 +977,8 @@ const Indoors = (() => {
     const facing = ({ o }) => (o.q[0] - o.c[0]) * (cam.C[0] - o.q[0]) + (o.q[1] - o.c[1]) * (cam.C[1] - o.q[1]) + (o.q[2] - o.c[2]) * (cam.C[2] - o.q[2]) > 0;
     const balls = (T.orns || []).map((i) => ({ ...hangAt(T, i, T.pull && T.pull[i], s.t), color: ORN[i].c })).filter(facing);
     // The branches the ornaments hang from (there whether or not one hangs).
-    const hooks = ORN.map((_, i) => ({ ...hangAt(T, i, T.pull && T.pull[i], s.t), i })).filter(facing);
+    const hooks = ORN.map((_, i) => ({ ...hangAt(T, i, T.pull && T.pull[i], s.t), i })).filter(facing)
+      .concat(BOUGHS.map(([f, ang], k) => { const o = onTree(T, f, ang, 0.95); return { o, top: [o.q[0], o.q[1] + HANG, o.q[2]], c: o.q, i: 20 + k }; }).filter(facing));
     prims.push({ d: main.d, at: [T.base[0], 0.8, T.base[2]], draw: (ctx) => {
       for (const part of list) part.draw(ctx);
       for (const h of hooks) { const top = cam.project(h.top), r = (cam.F * 0.06) / cam.view(h.c)[2]; if (top && r > 12) {
@@ -1030,7 +1035,7 @@ const Indoors = (() => {
     if (s.wife) robotPrim(prims, cam, s.wife, s);
     kitchenPrims(prims, cam, s);
     for (const f of s.falls || []) prims.push({ d: cam.depth(f.w) - 0.3, at: f.w, draw: (ctx) => { const q = cam.project(f.w); if (q) ball(ctx, q.x, q.y, Math.max(3, (cam.F * 0.06) / cam.view(f.w)[2]), f.c); } });
-    for (const f of s.shards || []) prims.push({ d: cam.depth(f.w) + 0.3, at: f.w, draw: (ctx) => { const q = cam.project(f.w); if (q) shards(ctx, q.x, q.y, Math.max(3, (cam.F * 0.075) / cam.view(f.w)[2]), f.c, f.i); } });
+    for (const f of s.shards || []) prims.push({ d: cam.depth(f.w) + 0.3, at: f.w, draw: (ctx) => { const q = cam.project(f.w); if (q) shards(ctx, q.x, q.y, Math.max(3, (cam.F * (f.big ? 0.12 : 0.075)) / cam.view(f.w)[2]), f.c, f.i); } });
     treePrim(prims, cam, s);
     petPrim(prims, cam, s.cat, s);
     petPrim(prims, cam, s.dog, s);
