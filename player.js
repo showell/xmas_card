@@ -2,7 +2,7 @@
 // script's beats to jump between. Each frame asks the beat on screen and
 // hands the second to its scene. When the script names a cut, the timeline
 // ends there: the last frame holds (snow still falling, steam still rising),
-// then a "to be continued" card. It starts playing on load. `showAt(t)`
+// then a "to be continued" card (`?full` plays past it). It starts playing on load. `showAt(t)`
 // pauses on second `t`, for the frame tool.
 "use strict";
 
@@ -14,12 +14,13 @@
   const button = document.getElementById("play");
   const clock = document.getElementById("clock");
   const strip = document.getElementById("beats");
-  const CUT = CARD.cut;
+  // `?full` in the address plays the whole story, past the cut.
+  const CUT = new URLSearchParams(location.search).has("full") ? null : CARD.cut;
   const LENGTH = CUT ? CUT.end + CUT.hold + CUT.card : CARD.length;
   slider.max = LENGTH;
 
   // The scenes the rough cut draws; every other beat shows its placeholder.
-  const DRAWN = { 1: Scene1, 2: Scene2, 3: Scene3, 4: Scene4 };
+  const DRAWN = { 1: Scene1, 2: Indoors, 3: Indoors, 4: Indoors };
   let t = 0, playing = true, last = null;
   let debug = new URLSearchParams(location.search).has("debug");
   Scene1.showMap = new URLSearchParams(location.search).has("map");

@@ -71,10 +71,17 @@ const World = (() => {
       { z: 26, a: 9.0, b: 10.2, y0: 1.2, y1: 2.1 },
     ],
     shut: [{ x: 11.6, a: 17.4, b: 18.3, h: 2.1 }],
+    // Pictures on the walls: a frame and its picture's two colours.
+    pictures: [
+      { x: 13.6, a: 23.7, b: 24.7, y0: 1.45, y1: 2.05, c: ["#6fa8dc", "#3c8d4a"] },
+      { z: 16, a: 16.0, b: 17.4, y0: 1.3, y1: 2.0, c: ["#f2c230", "#c0392b"] },
+      { x: 11.6, a: 20.2, b: 20.9, y0: 1.4, y1: 1.9, c: ["#8e44ad", "#f3e3c3"] },
+    ],
     // Rugs on the floor: the hall's runner, the dog's rug.
     rugs: [
       { name: "runner", x0: 12.2, x1: 13.0, z0: 16.6, z1: 25.2, color: "#8a2f2a" },
-      { name: "the dog's rug", cx: 16.4, cz: 20.6, rx: 0.65, rz: 0.45, color: "#4f7aa6" },
+      { name: "the dog's rug", cx: 16.1, cz: 23.2, rx: 0.65, rz: 0.45, color: "#4f7aa6" },
+      { name: "the tree skirt", cx: 18.4, cz: 24.2, rx: 0.7, rz: 0.7, color: "#b8322a" },
     ],
     // The tree's place: the stand, by the back window, in the corner.
     treeSpot: [18.4, 0, 24.2],
@@ -85,6 +92,18 @@ const World = (() => {
         box("back", 13.65, 13.85, 23.6, 24.8, 0, 1.05, "#8e3b46", { top: "#a3485a" }),
         box("south arm", 13.8, 14.7, 23.55, 23.75, 0, 0.65, "#7d323c", { top: "#a3485a" }),
         box("north arm", 13.8, 14.7, 24.65, 24.85, 0, 0.65, "#7d323c", { top: "#a3485a" }),
+        box("cushion", 13.86, 14.06, 24.3, 24.6, 0.45, 0.8, "#e9c46a", { top: "#f0d48a" }),
+      ] },
+      { name: "sofa", room: "living room", parts: [
+        box("sofa seat", 15.6, 17.8, 16.2, 16.95, 0, 0.42, "#4f6f8f", { top: "#5d7fa1" }),
+        box("sofa back", 15.6, 17.8, 16.0, 16.25, 0, 0.9, "#4f6f8f", { top: "#5d7fa1" }),
+        box("sofa west arm", 15.45, 15.65, 16.0, 16.95, 0, 0.6, "#45627f", { top: "#5d7fa1" }),
+        box("sofa east arm", 17.75, 17.95, 16.0, 16.95, 0, 0.6, "#45627f", { top: "#5d7fa1" }),
+      ] },
+      { name: "floor lamp", room: "living room", parts: [
+        box("lamp foot", 13.75, 14.05, 25.3, 25.6, 0, 0.04, "#333"),
+        box("lamp pole", 13.88, 13.92, 25.43, 25.47, 0, 1.5, "#444"),
+        box("lamp shade", 13.72, 14.08, 25.27, 25.63, 1.5, 1.8, "#f4e2a8", { top: "#fff4c8" }),
       ] },
       { name: "side table", room: "living room", parts: [
         box("table", 13.7, 14.2, 22.9, 23.4, 0, 0.6, "#6b4423", { top: "#7d5430" }),
@@ -119,6 +138,11 @@ const World = (() => {
       ] },
     ],
   };
+  // The front door stands open 70 degrees until he's in with the tree; then
+  // it swings shut (CARD.indoors.doorShut). `now` is the story second being
+  // drawn.
+  let now = 0;
+  const doorAngle = () => ((70 * Math.PI) / 180) * (1 - Motion.smooth(Motion.progress(now, CARD.indoors.doorShut, CARD.indoors.doorShut + 0.5)));
   const roomAt = (x, z) => INSIDE.rooms.find((r) => x >= r.x0 && x < r.x1 && z >= r.z0 && z < r.z1) || null;
   // A shot is drawn as the inside when its camera is in a room, below the
   // ceiling, or it's a cutaway (the roof and upstairs off, a doll's house).
@@ -323,15 +347,20 @@ const World = (() => {
     flatFace([[x0, 0, z + 1], [x1, 0, z + 1], [x1, h, z + 1], [x0, h, z + 1]], "#2a1d15");
     flatFace([[x0, 0, z], [x0, 0, z + 1], [x0, h, z + 1], [x0, h, z]], "#3a2a1e");
     flatFace([[x1, 0, z], [x1, 0, z + 1], [x1, h, z + 1], [x1, h, z]], "#3a2a1e");
-    const a = (70 * Math.PI) / 180, px = x1 - Math.cos(a) * 0.95, pz = z + Math.sin(a) * 0.95;
-    flatFace([[x1, 0, z + 0.02], [px, 0, pz], [px, h - 0.05, pz], [x1, h - 0.05, z + 0.02]], "#7a3b2a", "#4a2418");
+    const a = doorAngle(), px = x1 - Math.cos(a) * 0.95, pz = z + Math.sin(a) * 0.95;
+    // Nearly shut, the panel is part of the front wall: it hides the hall.
+    const panel = [[x1, 0, z + 0.02], [px, 0, pz], [px, h - 0.05, pz], [x1, h - 0.05, z + 0.02]];
+    if (a > 0.35) flatFace(panel, "#7a3b2a", "#4a2418");
+    const shutPanel = a > 0.35 ? null : (ctx) => { const sp = screenPoly(cam, panel); if (sp) fillPoly(ctx, sp, "#7a3b2a", "#4a2418"); };
     const w = [(x1 + px) / 2, 1.5, (z + pz) / 2];
-    hall.push((ctx) => {
+    const wreath = (ctx) => {
       const p = cam.project(w); if (!p) return;
       const r = (cam.F * 0.2) / cam.view(w)[2];
       ctx.strokeStyle = "#2f7a3a"; ctx.lineWidth = Math.max(2, r * 0.5); ctx.beginPath(); ctx.ellipse(p.x, p.y, r * 0.6, r, 0, 0, 7); ctx.stroke();
       ctx.fillStyle = "#d33"; ctx.beginPath(); ctx.arc(p.x, p.y + r, Math.max(1.5, r * 0.25), 0, 7); ctx.fill();
-    });
+    };
+    if (shutPanel) prims.push({ d: doorDepth(cam) - 0.5, draw: (ctx) => { shutPanel(ctx); wreath(ctx); } });
+    else hall.push(wreath);
     prims.push({ d: cam.depth([(x0 + x1) / 2, 1, z + 3]), draw: (ctx) => { for (const f of hall) f(ctx); } });
     // The frame, jambs to the ground and the head, as one figure on the
     // wall, sorted like the windows (well in front of the wall it's on);
@@ -385,7 +414,10 @@ const World = (() => {
   // the rest have sprung. Branches can't go under the ground or the truck's
   // bed floor; at the front door they press flat on the wall around the
   // opening, and the part that gets through squeezes to the opening.
-  function treeFigures(prims, cam, base, tip, { net = 0, open = 1, depth = null, behind = prims, at = null } = {}) {
+  // `netTip`, netting on from the tip end instead: the fraction covered.
+  // `door` false: no front door to squeeze through (indoors).
+  function treeFigures(prims, cam, base, tip, { net = 0, netTip = 0, open = 1, depth = null, behind = prims, at = null, door = true } = {}) {
+    const wrapped = (f) => f < net || f > 1 - netTip;
     const ax = [tip[0] - base[0], tip[1] - base[1], tip[2] - base[2]], len = Math.hypot(...ax);
     if (len < 1e-3) return;
     const a = ax.map((v) => v / len);
@@ -396,11 +428,11 @@ const World = (() => {
     const N = 14, K = 14;
     const rim = (f) => {
       const c = [base[0] + ax[0] * f, base[1] + ax[1] * f, base[2] + ax[2] * f];
-      const spread = f < net ? Tree.wrapped : open;
+      const spread = wrapped(f) ? Tree.wrapped : open;
       const r = (Tree.halfWidth(Math.min(f, 0.999)) / 100) * 1.35 * spread;
       // A tier goes through the doorway only if it fits; a wide one stops
       // at the wall, bunched against it, however hard he pushes.
-      const nearDoor = c[0] > DOOR.x0 - 1.5 && c[0] < DOOR.x1 + 1.5;
+      const nearDoor = door && c[0] > DOOR.x0 - 1.5 && c[0] < DOOR.x1 + 1.5;
       const fits = r <= 0.62;
       // The wider the tier, the further back from the wall it bunches, so
       // the jammed tiers stack along the trunk instead of lying in one plane.
@@ -414,7 +446,7 @@ const World = (() => {
         if (inside) {
           q[0] = Math.min(Math.max(q[0], DOOR.x0 + 0.05), DOOR.x1 - 0.05);
           q[1] = Math.min(q[1], DOOR.h - 0.05);
-        } else if (q[2] > DOOR.z - 0.03 && c[0] > DOOR.x0 - 2 && c[0] < DOOR.x1 + 2) {
+        } else if (door && q[2] > DOOR.z - 0.03 && c[0] > DOOR.x0 - 2 && c[0] < DOOR.x1 + 2) {
           const through = q[0] > DOOR.x0 + 0.05 && q[0] < DOOR.x1 - 0.05 && q[1] < DOOR.h - 0.05;
           if (!through) q[2] = DOOR.z - 0.03;
         }
@@ -434,7 +466,7 @@ const World = (() => {
       ctx.strokeStyle = "#6b4423"; ctx.lineWidth = Math.max(3, (cam.F * 0.1) / cam.view(base)[2]); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
     } });
     for (let i = 0; i < N; i++) {
-      const A = rims[i], B = rims[i + 1], f = (i + 0.5) / N, netted = f < net;
+      const A = rims[i], B = rims[i + 1], f = (i + 0.5) / N, netted = wrapped(f);
       const c = [(A.c[0] + B.c[0]) / 2, (A.c[1] + B.c[1]) / 2, (A.c[2] + B.c[2]) / 2];
       const through = A.inside && B.inside;
       // A tier with one rim through the doorway and one not stays outside:
@@ -592,6 +624,12 @@ const World = (() => {
           quadOn(w, mid - 0.025, mid + 0.025, v.y0, v.y1, 0.012), quadOn(w, v.a, v.b, ym - 0.025, ym + 0.025, 0.012)]) poly(under, q, "#fffaf0");
         poly(under, quadOn(w, v.a - 0.1, v.b + 0.1, v.y0 - 0.06, v.y0, 0.03), "#fffaf0", "#c8bfae");
       }
+      // Pictures: a frame, a sky and a hill.
+      for (const v of (INSIDE.pictures || []).filter((v) => onWall(w, v))) {
+        poly(under, quadOn(w, v.a - 0.05, v.b + 0.05, v.y0 - 0.05, v.y1 + 0.05, 0.01), "#6b4423");
+        poly(under, quadOn(w, v.a, v.b, v.y0, v.y1, 0.012), v.c[0]);
+        poly(under, quadOn(w, v.a, v.b, v.y0, (v.y0 + v.y1) / 2, 0.014), v.c[1]);
+      }
       // A shut door: the panel, its trim, a knob.
       for (const d of INSIDE.shut.filter((d) => onWall(w, d))) {
         poly(under, quadOn(w, d.a, d.b, 0, d.h, 0.01), "#a0683a", "#6b4423");
@@ -608,7 +646,7 @@ const World = (() => {
   function furniturePrim(cam, f) {
     if (f.panel) {
       // The front door, swung in 70 degrees on its east hinge.
-      const { x1, h, z } = DOOR, a = (70 * Math.PI) / 180, px = x1 - Math.cos(a) * 0.95, pz = z + Math.sin(a) * 0.95;
+      const { x1, h, z } = DOOR, a = doorAngle(), px = x1 - Math.cos(a) * 0.95, pz = z + Math.sin(a) * 0.95;
       const pts = [[x1, 0, z + 0.02], [px, 0, pz], [px, h - 0.05, pz], [x1, h - 0.05, z + 0.02]];
       return { d: cam.depth(centre(pts)), draw: (ctx) => { const sp = screenPoly(cam, pts); if (sp) fillPoly(ctx, sp, "#7a3b2a", "#4a2418"); } };
     }
@@ -725,9 +763,12 @@ const World = (() => {
   }
 
   return {
-    DOOR, CEIL, INSIDE, houses, boxes, treeFigures, inTruck, doorDepth, roomAt, interiorShot,
+    DOOR, CEIL, INSIDE, houses, boxes, treeFigures, inTruck, doorDepth, roomAt, interiorShot, box,
+    // A thing made of boxes (`box`), as one figure for the painter.
+    thing: (cam, parts) => furniturePrim(cam, { name: "thing", parts }),
 
     render(ctx, s, shot, W, H, figure) {
+      now = s.story;
       const cam = camera(shot, W, H);
       // Sky, then the ground (all of it lies flat, under everything).
       const sky = ctx.createLinearGradient(0, 0, 0, H);

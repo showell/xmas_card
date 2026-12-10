@@ -1,9 +1,9 @@
 # Porting scenes 2 to 6 into the world: a handoff
 
 Scene 1 (the truck, the netting, the doorway, the penny drop, the re-bag)
-is drawn in one 3D world. Scenes 2 to 6 are still the old side-on drawings
-(`scene2.js`, `scene3.js`, `scene4.js`, the placeholders). This note says how
-scene 1 works and what to watch for when you port the rest.
+is drawn in one 3D world, and so is the inside of the house (`indoors.js`).
+The old side-on drawings are gone. This note says how the world works and
+what to watch for in the scenes still to come.
 
 ## The world (`world.js`)
 

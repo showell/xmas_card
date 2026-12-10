@@ -1,6 +1,7 @@
 // frames.mjs loads the card in headless Chromium and saves the frame at
 // each second given, as <out folder>/<name>.png, the name given before a colon or
-// else the second. It fails on any console error or uncaught exception. The
+// else the second. It plays the whole story (`index.html?full`), so it
+// renders seconds past CARD.cut too; up to the cut the frames are the same. It fails on any console error or uncaught exception. The
 // browser is roc-apps' tools/chromium.mjs.
 //
 //   node tools/frames.mjs <card folder> <out folder> [<name>:]<second>...
@@ -15,7 +16,7 @@ if (!dir || !outDir || !seconds.length) {
 let errors = [];
 await withBrowser(async (link) => {
   const page = await tab(link, { width: 960, height: 540 });
-  await load(link, page, `file://${dir}/index.html`);
+  await load(link, page, `file://${dir}/index.html?full`);
   for (const arg of seconds) {
     const [label, s] = arg.includes(":") ? arg.split(":") : [null, arg];
     await evaluate(page, `Scene1.showMap = ${String(label && label.includes("map"))}`);

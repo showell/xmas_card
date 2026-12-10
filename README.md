@@ -14,9 +14,10 @@ a strip of the story's beats; the arrow keys step a tenth of a second.
 - `script.js`: the story as data, a table of timed beats. `script.md` is the
   same story in prose.
 - `player.js`: the timeline, the controls and the frame loop.
-- `scene1.js`, `scene2.js`, ...: one file per scene, drawing a frame for a
-  given time.
-- `robot.js`, `tree.js`, `pets.js`, `room.js`: the characters and the set.
+- `scene1.js`: the outdoors, from the truck to the tree going in at the
+  door; `indoors.js`: everything in the house after that. Each works out
+  a frame for a given second and draws it.
+- `robot.js`, `tree.js`, `pets.js`: the characters.
 - `motion.js`: easing, reaching, walking and a seeded random.
 - `placeholder.js`: the cards that stand in for beats not drawn yet.
 - `world.js`: the 3D world (the street, the houses, the truck, the rooms
@@ -28,9 +29,9 @@ a strip of the story's beats; the arrow keys step a tenth of a second.
 
 ## Status (2026-12-10)
 
-Scene 1 is drawn in the 3D world and plays as the current cut (to 53.4 s,
-then "to be continued"); scenes 2 to 4 are older side-on drawings; the
-rest are placeholder cards.
+Drawn in the 3D world, scene 1 through decorating (to 1:39), and that's
+the current cut, then "to be continued"; `?full` plays on past it, with
+placeholder cards for the beats not drawn yet.
 
 ## Authorship
 
