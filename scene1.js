@@ -154,6 +154,8 @@ const Scene1 = {
       pose.feet = [{ dx: M.lerp(M.lerp(-14, 26, fall), -7, up), lift: air + tuck }, { dx: M.lerp(M.lerp(10, 36, fall), 7, up), lift: air + tuck * 0.6 }];
       pose.hands = t < K.sit ? [{ local: true, x: 4, y: -150 }, { local: true, x: 14, y: -150 }] : t < K.getUp ? [{ local: true, x: -22, y: -6 }, { local: true, x: -18, y: -6 }] : [null, null];
       s.stars = t > K.sit && t < K.getUp + 0.2;
+      // Sitting in the snow, he looks up at the huge tree, slowly.
+      if (t > K.sit + 0.6 && t < K.toTrunk) pose.headTilt = -0.35 * Motion.smooth(Math.min(1, (t - K.sit - 0.6) / 0.5)) * (1 - Motion.smooth(p(K.getUp + 0.3, K.toTrunk)));
     } else if (t < K.push) {
       // Round to the trunk end and up with it.
       s.net = 0; s.open = Scene1.spring(t - K.spring);
@@ -182,11 +184,13 @@ const Scene1 = {
       s.net = 0; s.open = 1; s.level = false; s.base = { x: 1680, y: Scene1.lyingY(1) };
       pose.x = 1620;
       pose.facing = t > K.realize + 0.2 && t < K.realize + 0.7 ? -1 : 1;
+      // Turning to look and back: narrow through each turn.
+      pose.turn = Math.max(0.45, Math.min(1, Math.min(Math.abs(t - K.realize - 0.2), Math.abs(t - K.realize - 0.7)) / 0.1));
       pose.headTilt = pose.facing < 0 ? 0.3 : 0;
       if (t > K.realize + 0.9) pose.bang = t < K.realize + 1.4;
       if (t > K.realize + 1.15) {
         const u = M.smooth(p(K.realize + 1.15, K.realize + 1.4));
-        pose.hands = [null, { local: true, x: M.lerp(16, 22, u), y: -pose.hip - M.lerp(20, 58, u) }];
+        pose.hands = [null, { local: true, x: M.lerp(6, 22, u), y: -pose.hip + M.lerp(8, -58, u) }];
         pose.headTilt = 0.25 * u; pose.mood = "cross";
       }
     } else if (t < K.rebag) {
@@ -291,7 +295,7 @@ const Scene1 = {
     s.base = { x: 1012, y: Scene1.lyingY(Tree.wrapped) };
     // Three tugs at the knot: he leans back, the tree drags after him.
     const tug = u > 1.4 && u < 2.6 ? Math.pow(Math.max(0, Math.sin(((u - 1.4) / 1.2) * 3 * Math.PI)), 2) : 0;
-    near.x -= 16 * tug; far.x -= 16 * tug; pose.lean -= 0.45 * tug; s.base.x -= 7 * tug;
+    near.x -= 30 * tug; far.x -= 30 * tug; pose.lean -= 0.45 * tug; s.base.x -= 30 * tug;
     if (tug > 0.6) s.say = { text: "tug!", x: pose.x - 10, y: G - 150 };
     // The netting caught on his fingers: he shakes his hand.
     if (u > 3.4 && u < 4.6) near.x += Math.sin(u * 40) * 9;
@@ -313,7 +317,7 @@ const Scene1 = {
     // The tools: scissors that don't cut (and bend), tossed; then shears.
     if (u > 8.4 && u < 10.7) s.tool = { kind: u > 10.2 ? "bent" : "scissors", at: Robot.handAt(pose, G, 1), open: Math.abs(Math.sin(u * 9)), facing: pose.facing };
     if (u > 8.9 && u < 10.2 && Math.sin(u * 9) > 0.9) s.say = { text: "snip?", x: pose.x + 50, y: G - 150 };
-    if (u > 12.1 && u < 12.8) s.say = { text: "Shears!", x: pose.x, y: G - 165 };
+    if (u > 12.1 && u < 12.8) s.say = { text: "Shears!", x: pose.x, y: G - 130 };
     if (u >= 10.7 && u < 11.8) {
       const f = (u - 10.7) / 1.1;
       s.tool = { kind: "bent", at: { x: pose.x - 40 - 420 * f, y: G - 140 - 160 * f + 300 * f * f }, spin: f * 12 };
@@ -448,7 +452,7 @@ const Scene1 = {
     }
     if (Scene1.showMap) World.drawMap(ctx, s, W, H, CARD.shots, shot, Scene1.placed(s));
     else if (shot.view === "side") Scene1.drawSide(ctx, s, cam, W, H);
-    else World.render(ctx, s, shot, W, H, (prims, c) => Scene1.figure(prims, c, s));
+    else World.render(ctx, s, shot, W, H, (prims, c, behind) => Scene1.figure(prims, c, s, behind));
     if (!Scene1.showMap) Scene1.snowfall(ctx, s.t, W, H);
   },
 
@@ -497,7 +501,7 @@ const Scene1 = {
   // lies in the truck bed it's a figure of its own; once he has it, he and
   // it are one figure (his arms go round it). At the door, the part of the
   // tree past the doorway is a figure of its own, inside the house.
-  figure(prims, cam, s) {
+  figure(prims, cam, s, behind) {
     const G = GROUND, line = Scene1.lineAt(s.story), rline = Scene1.robotLine(s.story, s.pose.x);
     const Tr = World.stageTransform(cam, rline, s.pose.x);
     const use = (ctx, T) => ctx.setTransform(T.a, T.b, T.c, T.d, T.e, T.f);
@@ -514,7 +518,17 @@ const Scene1 = {
     let depth;
     if (s.story < CARD.scene1.pullOut) depth = cam.depth(World.inTruck(s.story, [3.1, 0.7, 12.6])) - 1.2;
     else depth = cam.depth(me) + (s.robotBehind ? -0.05 : 0.05);
-    World.treeFigures(prims, cam, tb, tt, { net: s.net, open: s.open, depth });
+    // The knot at the tip, while the netting is on.
+    if (s.net > 0.95 && s.story >= CARD.scene1.setDown && s.story < CARD.scene1.spring) {
+      prims.push({ d: cam.depth(tt) - 0.2, draw: (ctx) => {
+        const q = cam.project(tt); if (!q) return;
+        const r = Math.max(3, (cam.F * 0.06) / cam.view(tt)[2]);
+        ctx.fillStyle = "#f5f0e1"; ctx.strokeStyle = "#b8ad8e"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(q.x + r * 1.4, q.y - r * 0.6, r * 0.9, r * 0.5, -0.5, 0, 7); ctx.ellipse(q.x + r * 1.3, q.y + r * 0.8, r * 0.8, r * 0.45, 0.5, 0, 7); ctx.stroke();
+      } });
+    }
+    World.treeFigures(prims, cam, tb, tt, { net: s.net, open: s.open, depth, behind });
     if (s.heap) {
       const Th = World.stageTransform(cam, line, s.heap.x);
       if (Th) prims.push({ d: cam.depth(line.at(s.heap.x, G)), draw: (ctx) => { ctx.save(); use(ctx, Th); Scene1.netting(ctx, s.heap); ctx.restore(); } });
@@ -528,7 +542,7 @@ const Scene1 = {
       Robot.draw(ctx, s.pose, G);
       if (s.tool) Scene1.tool(ctx, s.tool);
       if (s.netInHand) Scene1.netting(ctx, Robot.handAt(s.pose, G, 1));
-      if (s.strand) { ctx.strokeStyle = "#f5f0e1"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(s.strand[0].x, s.strand[0].y); ctx.lineTo(s.strand[1].x, s.strand[1].y); ctx.stroke(); }
+      if (s.strand) Scene1.strandOf(ctx, s.strand);
       for (const sp of s.springs) Scene1.puff(ctx, s.story - sp.t, sp.x);
       if (s.stars) Scene1.stars(ctx, s.t, s.pose);
       if (s.whistle) Scene1.notes(ctx, s.t, s.pose);
@@ -601,7 +615,7 @@ const Scene1 = {
       if (s.tool) Scene1.tool(ctx, s.tool);
     }
     if (s.netInHand) Scene1.netting(ctx, Robot.handAt(s.pose, G, 1));
-    if (s.strand) { ctx.strokeStyle = "#f5f0e1"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(s.strand[0].x, s.strand[0].y); ctx.lineTo(s.strand[1].x, s.strand[1].y); ctx.stroke(); }
+    if (s.strand) Scene1.strandOf(ctx, s.strand);
     Scene1.truckSide(ctx);
     if (inside) Scene1.wall(ctx); else Scene1.facade(ctx);
     Scene1.needles(ctx, t, squash);
@@ -695,13 +709,23 @@ const Scene1 = {
 
   // The netting, cut off and crumpled in a heap (or bunched in his hand).
   netting(ctx, at) {
+    // A green heap of mesh, its twine criss-crossed white.
+    ctx.fillStyle = "#3f7a46"; ctx.strokeStyle = "#1d5226"; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(at.x, at.y - 9, 34, 13, 0, Math.PI, 0); ctx.lineTo(at.x + 34, at.y - 2); ctx.lineTo(at.x - 34, at.y - 2); ctx.closePath(); ctx.fill(); ctx.stroke();
     ctx.strokeStyle = "rgba(245,240,225,0.95)"; ctx.lineWidth = 1.5;
-    ctx.fillStyle = "rgba(220,214,195,0.6)";
-    ctx.beginPath(); ctx.ellipse(at.x, at.y - 5, 16, 7, 0, 0, 7); ctx.fill();
-    for (let i = 0; i < 7; i++) {
-      const a = Motion.random(31, i) * 6.28, b = Motion.random(32, i) * 6.28;
-      ctx.beginPath(); ctx.moveTo(at.x + 15 * Math.cos(a), at.y - 5 + 7 * Math.sin(a)); ctx.lineTo(at.x + 15 * Math.cos(b), at.y - 5 + 7 * Math.sin(b)); ctx.stroke();
+    for (let i = -3; i <= 3; i++) {
+      ctx.beginPath(); ctx.moveTo(at.x + i * 10 - 12, at.y - 2); ctx.lineTo(at.x + i * 10 + 6, at.y - 20 + Math.abs(i) * 2.5); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(at.x + i * 10 + 12, at.y - 2); ctx.lineTo(at.x + i * 10 - 6, at.y - 20 + Math.abs(i) * 2.5); ctx.stroke();
     }
+  },
+
+  // A strand of netting pulled out from the bundle: a thick green mesh band.
+  strandOf(ctx, [a, b]) {
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#2f6b37"; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    ctx.strokeStyle = "rgba(245,240,225,0.95)"; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(a.x, a.y - 2); ctx.lineTo(b.x, b.y - 2); ctx.moveTo(a.x, a.y + 2); ctx.lineTo(b.x, b.y + 2); ctx.stroke();
+    ctx.setLineDash([]);
   },
 
   // A puff of snow and needles thrown off when the branches burst open, `dt`

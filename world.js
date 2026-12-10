@@ -177,9 +177,16 @@ const World = (() => {
       const xa = x, xb = Math.min(h.x1, x + 1);
       if (isHis && xb > DOOR.x0 && xa < DOOR.x1) {
         // The column with the doorway: wall beside it and above it only.
-        if (xa < DOOR.x0) face(prims, cam, [[xa, 0, front], [DOOR.x0, 0, front], [DOOR.x0, h.h, front], [xa, h.h, front]], [0, 0, out], h.wall, null);
-        if (xb > DOOR.x1) face(prims, cam, [[DOOR.x1, 0, front], [xb, 0, front], [xb, h.h, front], [DOOR.x1, h.h, front]], [0, 0, out], h.wall, null);
-        face(prims, cam, [[DOOR.x0, DOOR.h, front], [DOOR.x1, DOOR.h, front], [DOOR.x1, h.h, front], [DOOR.x0, h.h, front]], [0, 0, out], h.wall, null);
+        // In metre rows too, like the rest of the wall.
+        const rows = (x0, x1, y0) => {
+          for (let y = y0; y < h.h - 1e-6; y = Math.min(h.h, Math.floor(y) + 1)) {
+            const yb = Math.min(h.h, Math.floor(y) + 1);
+            face(prims, cam, [[x0, y, front], [x1, y, front], [x1, yb, front], [x0, yb, front]], [0, 0, out], h.wall, null);
+          }
+        };
+        if (xa < DOOR.x0) rows(xa, DOOR.x0, 0);
+        if (xb > DOOR.x1) rows(DOOR.x1, xb, 0);
+        rows(DOOR.x0, DOOR.x1, DOOR.h);
         continue;
       }
       // Metre squares, so a figure in front sorts against the wall at its height.
@@ -215,28 +222,35 @@ const World = (() => {
     // The inside of the house, dark, seen only through the doorway: a wide
     // back wall well in (so nothing beyond the house shows through), and
     // the hall a metre in.
-    face(prims, cam, [[x0 - 4, 0, z + 3], [x1 + 4, 0, z + 3], [x1 + 4, 4.5, z + 3], [x0 - 4, 4.5, z + 3]], null, "#1f1610", null);
-    face(prims, cam, [[x0, 0, z + 1], [x1, 0, z + 1], [x1, h, z + 1], [x0, h, z + 1]], null, "#2a1d15", null);
-    face(prims, cam, [[x0, 0, z], [x0, 0, z + 1], [x0, h, z + 1], [x0, h, z]], null, "#3a2a1e", null);
-    face(prims, cam, [[x1, 0, z], [x1, 0, z + 1], [x1, h, z + 1], [x1, h, z]], null, "#3a2a1e", null);
-    // The panel, swung in 70 degrees on its east hinge, the wreath on it.
+    // The inside, as one far layer: a wide back wall well in (so nothing
+    // beyond the house shows through), the hall a metre in, its sides, and
+    // the panel swung in 70 degrees on its east hinge with the wreath on it.
+    const hall = [];
+    const flatFace = (pts, fill, stroke) => hall.push((ctx) => { const sp = screenPoly(cam, pts); if (sp) fillPoly(ctx, sp, fill, stroke); });
+    flatFace([[x0 - 4, 0, z + 3], [x1 + 4, 0, z + 3], [x1 + 4, 4.5, z + 3], [x0 - 4, 4.5, z + 3]], "#1f1610");
+    flatFace([[x0, 0, z + 1], [x1, 0, z + 1], [x1, h, z + 1], [x0, h, z + 1]], "#2a1d15");
+    flatFace([[x0, 0, z], [x0, 0, z + 1], [x0, h, z + 1], [x0, h, z]], "#3a2a1e");
+    flatFace([[x1, 0, z], [x1, 0, z + 1], [x1, h, z + 1], [x1, h, z]], "#3a2a1e");
     const a = (70 * Math.PI) / 180, px = x1 - Math.cos(a) * 0.95, pz = z + Math.sin(a) * 0.95;
-    face(prims, cam, [[x1, 0, z + 0.02], [px, 0, pz], [px, h - 0.05, pz], [x1, h - 0.05, z + 0.02]], null, "#7a3b2a", "#4a2418", -0.1);
+    flatFace([[x1, 0, z + 0.02], [px, 0, pz], [px, h - 0.05, pz], [x1, h - 0.05, z + 0.02]], "#7a3b2a", "#4a2418");
     const w = [(x1 + px) / 2, 1.5, (z + pz) / 2];
-    prims.push({ d: cam.depth(w) - 0.2, draw: (ctx) => {
+    hall.push((ctx) => {
       const p = cam.project(w); if (!p) return;
       const r = (cam.F * 0.2) / cam.view(w)[2];
       ctx.strokeStyle = "#2f7a3a"; ctx.lineWidth = Math.max(2, r * 0.5); ctx.beginPath(); ctx.ellipse(p.x, p.y, r * 0.6, r, 0, 0, 7); ctx.stroke();
       ctx.fillStyle = "#d33"; ctx.beginPath(); ctx.arc(p.x, p.y + r, Math.max(1.5, r * 0.25), 0, 7); ctx.fill();
-    } });
-    // The frame: jambs to the ground and the head, standing proud.
-    // In metre pieces, like the wall, sorted as part of the wall (a little
-    // far), so he and the branches pressed on it draw in front.
-    for (const [xa, xb] of [[x0 - 0.1, x0], [x1, x1 + 0.1]]) {
-      for (let y = 0; y < h + 0.1; y += 1) face(prims, cam, [[xa, y, z - 0.03], [xb, y, z - 0.03], [xb, Math.min(h + 0.1, y + 1), z - 0.03], [xa, Math.min(h + 0.1, y + 1), z - 0.03]], [0, 0, -1], "#fffaf0", "#c8bfae", -0.15);
-    }
-    face(prims, cam, [[x0 - 0.1, h, z - 0.03], [x1 + 0.1, h, z - 0.03], [x1 + 0.1, h + 0.12, z - 0.03], [x0 - 0.1, h + 0.12, z - 0.03]], [0, 0, -1], "#fffaf0", "#c8bfae", -0.15);
+    });
+    prims.push({ d: cam.depth([(x0 + x1) / 2, 1, z + 3]), draw: (ctx) => { for (const f of hall) f(ctx); } });
+    // The frame, jambs to the ground and the head, as one figure at the
+    // doorway's depth, a little far: part of the wall, so he and the
+    // branches pressed on it draw in front.
+    const frame = [];
+    for (const [xa, xb] of [[x0 - 0.1, x0], [x1, x1 + 0.1]]) frame.push([[xa, 0, z - 0.03], [xb, 0, z - 0.03], [xb, h + 0.1, z - 0.03], [xa, h + 0.1, z - 0.03]]);
+    frame.push([[x0 - 0.1, h, z - 0.03], [x1 + 0.1, h, z - 0.03], [x1 + 0.1, h + 0.12, z - 0.03], [x0 - 0.1, h + 0.12, z - 0.03]]);
+    prims.push({ d: doorDepth(cam) + 0.15, draw: (ctx) => { for (const pts of frame) { const sp = screenPoly(cam, pts); if (sp) fillPoly(ctx, sp, "#fffaf0", "#c8bfae"); } } });
   }
+  // How far the doorway is from the camera, at its middle.
+  const doorDepth = (cam) => cam.depth([(DOOR.x0 + DOOR.x1) / 2, 1.05, DOOR.z]);
 
   // A sprite standing at a world point: a snowy fir far behind the houses.
   function fir(prims, cam, x, z) {
@@ -279,7 +293,7 @@ const World = (() => {
   // the rest have sprung. Branches can't go under the ground or the truck's
   // bed floor; at the front door they press flat on the wall around the
   // opening, and the part that gets through squeezes to the opening.
-  function treeFigures(prims, cam, base, tip, { net = 0, open = 1, depth = null } = {}) {
+  function treeFigures(prims, cam, base, tip, { net = 0, open = 1, depth = null, behind = prims } = {}) {
     const ax = [tip[0] - base[0], tip[1] - base[1], tip[2] - base[2]], len = Math.hypot(...ax);
     if (len < 1e-3) return;
     const a = ax.map((v) => v / len);
@@ -292,7 +306,12 @@ const World = (() => {
       const c = [base[0] + ax[0] * f, base[1] + ax[1] * f, base[2] + ax[2] * f];
       const spread = f < net ? Tree.wrapped : open;
       const r = (Tree.halfWidth(Math.min(f, 0.999)) / 100) * 1.35 * spread;
-      const inside = c[2] >= DOOR.z && c[0] > DOOR.x0 - 1.5 && c[0] < DOOR.x1 + 1.5;
+      // A tier goes through the doorway only if it fits; a wide one stops
+      // at the wall, bunched against it, however hard he pushes.
+      const nearDoor = c[0] > DOOR.x0 - 1.5 && c[0] < DOOR.x1 + 1.5;
+      const fits = r <= 0.62;
+      if (nearDoor && !fits && c[2] > DOOR.z - 0.06) c[2] = DOOR.z - 0.06;
+      const inside = nearDoor && fits && c[2] >= DOOR.z;
       const pts = [];
       for (let k = 0; k < K; k++) {
         const t = (k / K) * Math.PI * 2;
@@ -307,7 +326,7 @@ const World = (() => {
         }
         pts.push(q);
       }
-      return { c, pts };
+      return { c, pts, inside, r };
     };
     const rims = [];
     for (let i = 0; i <= N; i++) rims.push(rim(i / N));
@@ -323,12 +342,23 @@ const World = (() => {
     for (let i = 0; i < N; i++) {
       const A = rims[i], B = rims[i + 1], f = (i + 0.5) / N, netted = f < net;
       const c = [(A.c[0] + B.c[0]) / 2, (A.c[1] + B.c[1]) / 2, (A.c[2] + B.c[2]) / 2];
-      const through = c[2] >= DOOR.z && c[0] > DOOR.x0 - 1.5 && c[0] < DOOR.x1 + 1.5;
+      const through = A.inside && B.inside;
       (through ? inside : outside).push({ d: cam.depth(c), c, draw: (ctx) => {
         const sp = A.pts.concat(B.pts).map(cam.project);
         if (sp.some((p) => !p)) return;
         const h = hull(sp);
         fillPoly(ctx, h, i % 2 ? "#2f7a3a" : "#2b7035", "#1d5226");
+        // Branch tips: spikes out from the wider rim, so it reads as a fir
+        // from any side, not a smooth cone.
+        if (!netted) {
+          const R = A.r >= B.r ? 0 : K, cx = sp.slice(R, R + K).reduce((s, p) => s + p.x, 0) / K, cy = sp.slice(R, R + K).reduce((s, p) => s + p.y, 0) / K;
+          ctx.fillStyle = "#26662f";
+          for (let k = 0; k < K; k++) {
+            const q = sp[R + k], dx = q.x - cx, dy = q.y - cy, n = Math.hypot(dx, dy) || 1, len = Math.min(18, n * 0.22);
+            const tx = -dy / n, ty = dx / n, w = len * 0.45;
+            ctx.beginPath(); ctx.moveTo(q.x + tx * w, q.y + ty * w); ctx.lineTo(q.x + (dx / n) * len, q.y + (dy / n) * len); ctx.lineTo(q.x - tx * w, q.y - ty * w); ctx.fill();
+          }
+        }
         if (netted) {
           ctx.strokeStyle = "rgba(245,240,225,0.9)"; ctx.lineWidth = 1.4;
           for (let k = 0; k < K; k++) {
@@ -346,7 +376,10 @@ const World = (() => {
     };
     const mid = [(base[0] + tip[0]) / 2, (base[1] + tip[1]) / 2, (base[2] + tip[2]) / 2];
     group(outside, depth == null ? cam.depth(mid) : depth);
-    if (inside.length) group(inside, inside.reduce((s, p) => s + p.d, 0) / inside.length);
+    if (inside.length) {
+      inside.sort((p, q) => q.d - p.d);
+      behind.push({ d: inside.reduce((s, p) => s + p.d, 0) / inside.length, draw: (ctx) => { for (const part of inside) part.draw(ctx); } });
+    }
   }
 
   // The stage-plane drawing (the robot, the tree) at a point of a story
@@ -364,8 +397,8 @@ const World = (() => {
     const cx = ey.x - o.x, cy = ey.y - o.y, tall = Math.hypot(cx, cy);
     const wide = Math.hypot(ax, ay);
     if (keepWide && wide < 0.6 * tall) {
-      const dir = line.dirAt ? line.dirAt(px) : line.dir;
-      const sign = dir[0] * cam.r[0] + dir[2] * cam.r[2] >= 0 ? 1 : -1;
+      // One facing per line (its first leg's direction), so he never flips.
+      const sign = line.dir[0] * cam.r[0] + line.dir[2] * cam.r[2] >= 0 ? 1 : -1;
       ax = sign * 0.6 * tall; ay = 0;
     }
     const a = ax / 100, b = ay / 100, c = -cx / 100, d = -cy / 100;
@@ -373,7 +406,7 @@ const World = (() => {
   }
 
   return {
-    DOOR, houses, boxes, treeFigures, inTruck,
+    DOOR, houses, boxes, treeFigures, inTruck, doorDepth,
 
     render(ctx, s, shot, W, H, figure) {
       const cam = camera(shot, W, H);
@@ -385,16 +418,24 @@ const World = (() => {
         const sp = screenPoly(cam, g.pts.map(([x, z]) => [x, 0, z]));
         if (sp) fillPoly(ctx, sp, g.color);
       }
-      const prims = [];
-      for (const [x, z] of trees) fir(prims, cam, x, z);
-      for (const h of houses) houseFaces(prims, cam, h);
-      for (const b of boxes) boxFaces(prims, cam, b);
+      // Two layers, each sorted far to near: the buildings (houses, garage,
+      // hedges, firs, the doorway's inside and frame, and any part of the
+      // tree that's got inside), then everything out in front of them (the
+      // truck, the front step, him, the tree, the netting). The action is
+      // always in front of the house fronts, so nothing out there is ever
+      // painted over by a wall, however the two sort by distance.
+      const back = [], front = [];
+      for (const [x, z] of trees) fir(back, cam, x, z);
+      for (const h of houses) houseFaces(back, cam, h);
+      for (const b of boxes) boxFaces(b.name === "front step" ? front : back, cam, b);
       const tp = truckPose(s.story);
-      for (const b of truckParts) boxFaces(prims, cam, b, tp);
-      for (const [x, z] of truckWheels) wheel(prims, cam, tp, x, z);
-      figure(prims, cam);
-      prims.sort((p, q) => q.d - p.d);
-      for (const p of prims) p.draw(ctx);
+      for (const b of truckParts) boxFaces(front, cam, b, tp);
+      for (const [x, z] of truckWheels) wheel(front, cam, tp, x, z);
+      figure(front, cam, back);
+      for (const layer of [back, front]) {
+        layer.sort((p, q) => q.d - p.d);
+        for (const p of layer) p.draw(ctx);
+      }
       return cam;
     },
 
