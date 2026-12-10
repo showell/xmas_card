@@ -142,9 +142,9 @@ const CARD = {
       { name: "living room", pos: [16.4, 1.15, 21.3], at: [17.9, 0.8, 24.0], fov: 50, rect: [0, 0, 960, 540] },
       { name: "kitchen inset", pos: [10.6, 1.4, 21.9], at: [8.4, 0.8, 24.4], fov: 64, rect: [0, 0, 960, 540], rectTo: [24, 24, 320, 180], rectFor: 0.6 },
     ] },
-    { start: 134.4, name: "side by side, pushing in", under: { pos: [16.4, 1.15, 21.3], at: [17.9, 0.8, 24.0], fov: 50 }, panes: [
-      { name: "living room", pos: [16.3, 1.15, 21.4], at: [17.85, 0.95, 24.0], fov: 44, camTo: { fov: 38 }, camFor: 6.0, rect: [0, 0, 960, 540], rectTo: [482, 0, 478, 540], rectFor: 0.6 },
-      { name: "kitchen", pos: [11.0, 1.5, 21.4], at: [8.8, 0.9, 24.7], fov: 62, camTo: { pos: [10.8, 1.45, 21.9], fov: 56 }, camFor: 5.0, rect: [24, 24, 320, 180], rectTo: [0, 0, 478, 540], rectFor: 0.6 },
+    { start: 134.4, name: "side by side, pushing in", panes: [
+      { name: "living room", pos: [16.3, 1.15, 21.4], at: [17.85, 0.95, 24.0], fov: 44, camTo: { fov: 38 }, camFor: 6.0, rect: [482, 0, 478, 540] },
+      { name: "kitchen", pos: [11.0, 1.5, 21.4], at: [8.8, 0.9, 24.7], fov: 62, camTo: { pos: [10.8, 1.45, 21.9], fov: 56 }, camFor: 5.0, rect: [0, 0, 478, 540] },
     ] },
     // The last one drops onto the dog's ear: close on him, then back out
     // to the cat on the treetop.

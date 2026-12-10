@@ -376,7 +376,7 @@ const Pets = (() => {
       ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(3.6, -2.6, 2.4, 2.2, 0, 0, 7); ctx.fill();
       ctx.fillStyle = "#2a1a0c"; ctx.beginPath(); ctx.arc(4.4, -2.4, 1.6, 0, 7); ctx.fill();
     }
-    if (worried) { ctx.strokeStyle = DOG.dark; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(1, -6 + 1.5 * worried); ctx.lineTo(7, -7.5 - 1.5 * worried); ctx.stroke(); }
+    if (worried) { ctx.strokeStyle = DOG.dark; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(1.5, -5 + 1.0 * worried); ctx.lineTo(5.5, -6.5 - 0.6 * worried); ctx.stroke(); } // inside the skull's outline
     // The floppy ear, hanging from the back of the skull; it swings back when worried.
     ctx.save(); ctx.translate(-4, -3.5); ctx.rotate(0.25 + 0.5 * worried + Math.sin(t * 3) * 0.04);
     ctx.fillStyle = DOG.ear; ctx.beginPath(); ctx.moveTo(-1.5, 0); ctx.quadraticCurveTo(-6.5, 8, -3, 14); ctx.quadraticCurveTo(3, 12.5, 2.5, 0.5); ctx.closePath(); ctx.fill();

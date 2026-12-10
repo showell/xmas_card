@@ -116,3 +116,44 @@ what to watch for in the scenes still to come.
 - Depth by centroid alone fails for long or large things: split them, sort
   the tree by his depth, give stuck-on details a bias.
 - A facing flip between moves pops: narrow him (`turn`) through it.
+
+## Handoff: the pets lane, round 4 (left open)
+
+Done in this lane (see git log): the pets' anatomy (pets.js; `tools/poses.mjs`
+draws every pose large, judge poses there first); the cat's mischief as
+data (`CARD.indoors.knocks`, the order `KNOCKED` in indoors.js); the leap,
+gallop and climb; the fake nap and the two-shot ending at 156.0; the dog
+out in the yard in scene 1 (`Scene1.dogAt`, `dogFigure`, the 23.9 bolt shot).
+
+Still to do, from the owner and the round 4 review:
+- **The magnetic gag (89.4-92.4), the owner's direction: three snaps,
+  escalating.** First an extreme close-up on one ornament on its branch
+  (hook and string filling the frame, his metal body entering the edge):
+  it trembles, tilts toward him, the string leans, slowly; a beat; then
+  SNAP across in a few frames (a whip-pan or a cut to his body, a small
+  shake). A second, quicker; a third, quickest, as the rule lands; then his
+  reactions as they are and the "gets it" beat. The close-up must agree
+  with the world: the same ornament (indoors.js `decorating`, the stuck
+  ones are ORN 0, 2, 3 flying to "chest", "belly", "head"), the same side of
+  the tree, him on the side it flies toward. Keep it short.
+- **The two-shot ear (152-156) and at 142-143:** the ear and the green
+  bauble read as a beanie with a bobble, and as a collar tag. Hang the ear
+  down the side of the head, as in the close-ups (dogHead's ear origin and
+  rotation with `worried`), and the bauble from its tip on a short string.
+- **Blame staging (152-156):** a few shards between his front paws (move
+  some shard landings in afterCall, or the wreck spot); shards as angular
+  glass with a metal cap and a glint (indoors.js `shards`); the cat at
+  least 120 px in the two-shot with the dog in frame.
+- **125-138:** a row of needles drawn over the cat's feet and haunch, so
+  she sits in the tree, not pasted on the cone.
+- **The dash back (146.7-148):** the cat is ~30 px and the hall pane is
+  empty; give the dash the full frame or a closer living-room camera.
+- **Shadows:** a soft dark ellipse under each pet (indoors.js `petPrim`;
+  the yard dog already has one).
+- **The cat's paws:** double ovals read as hooves; one rounded mitt each.
+- **Loyal, loved, always blamed (owner):** proposed beats, not built:
+  (1) as he comes in with the bundle (62.6-65), a fond scratch on the dog's
+  head on the way past, the tail thumping; (2) the tree leaning at the dog
+  (71.2), he wags a finger at the innocent dog, whose ears droop, before he
+  sees it was the tree. Each is a few seconds of `indoors.js` and sets up
+  the final blame.
