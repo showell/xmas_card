@@ -513,6 +513,15 @@ const Indoors = (() => {
   // The ornaments the cat knocks off, in order (CARD.indoors.knocks says
   // when each leaves its branch); the last lands on the dog's ear.
   const KNOCKED = [6, 5, 0, 2, 8, 3, 1, 4];
+  // Where the dog sits among the wreckage at the end, side on to the
+  // closing two-shot (near enough the armchair that the cat on it reads in
+  // the same shot), and the pieces of three that skitter there: between
+  // his front paws, under his chest, by his haunch.
+  const WRECK = [16.6, 23.3], WRECK_FACE = [0.76, 0.65];
+  const SKITTER = (() => {
+    const P = add2(WRECK, WRECK_FACE, 0.17), n = [WRECK_FACE[1], -WRECK_FACE[0]];
+    return { 5: add2(add2(P, WRECK_FACE, 0.04), n, 0.08), 2: add2(add2(P, WRECK_FACE, -0.14), n, 0.12), 3: add2(add2(WRECK, WRECK_FACE, -0.3), n, 0.14) };
+  })();
   // Where the cat sits to knock ornament i off: on the branch beside it
   // and below it, a paw's reach to the left of it as the living room's
   // cameras see the tree (SIDE is their right), facing it, side on to
@@ -573,7 +582,11 @@ const Indoors = (() => {
       const land = last ? dogHead : [o.q[0] + out[0] * 0.35, 0.03, o.q[2] + out[1] * 0.35];
       const f = M.clamp((t - tf) / 0.45, 0, 1);
       if (f < 1) s.falls.push({ w: [0, 1, 2].map((j) => M.lerp(o.q[j], land[j], j === 1 ? M.easeIn(f) : f)), c: ORN[i].c });
-      else if (!last) s.shards.push({ w: land, c: ORN[i].c });
+      else if (!last) {
+        // Some pieces skitter across the floor to where the dog will sit.
+        const to = SKITTER[i], g = to ? M.easeOut(M.clamp((t - tf - 0.45) / 0.35, 0, 1)) : 0;
+        s.shards.push({ w: to ? [M.lerp(land[0], to[0], g), 0.03, M.lerp(land[2], to[1], g)] : land, c: ORN[i].c, i });
+      }
       if (f >= 1 && t < tf + 0.8 && k < 2) s.say.push({ text: "tink!", w: [land[0], 0.3, land[2]] });
     });
     // The dog: sat watching, worried; he flinches at each one that falls;
@@ -581,13 +594,13 @@ const Indoors = (() => {
     const flinch = K.knocks.reduce((a, tf) => Math.max(a, bump(tf + 0.45, 0.3)), 0);
     // He goes over to watch the tree while the house is quiet (in the cutaway).
     const toWatch = M.smooth(p(K.call + 0.1, K.call + 1.4)), toWreck = M.smooth(p(K.fakeNap - 1.6, K.fakeNap - 0.6));
-    const wreck = [17.2, 23.0], moving = (toWatch > 0.02 && toWatch < 0.98) || (toWreck > 0.02 && toWreck < 0.98);
+    const wreck = WRECK, moving = (toWatch > 0.02 && toWatch < 0.98) || (toWreck > 0.02 && toWreck < 0.98);
     const from = toWatch < 0.98 ? DOG_SIT : DOG_WATCH, to = toWatch < 0.98 ? DOG_WATCH : wreck, k = toWatch < 0.98 ? toWatch : toWreck;
-    const atWreck = toWreck >= 0.98, WRECK_FACE = [0.7, 0.71]; // among it, side on to the closing two-shot
+    const atWreck = toWreck >= 0.98;
     s.dog = { kind: "dog", p: lerp2(add2(from, norm2(sub2(from, S2)), 0.12 * flinch), to, k), y: 0, dir: moving ? norm2(sub2(to, from)) : atWreck ? WRECK_FACE : norm2(sub2(S2, from)),
       opts: { pose: moving ? "trot" : "sit", u: t * 2.6, worried: t > K.climb ? 1 : 0, tilt: atWreck ? 0.1 + 0.5 * M.smooth(p(K.fakeNap + 5.5, K.fakeNap + 6.3)) : 0, hook: t > KL + 0.45 ? ORN[KNOCKED[KNOCKED.length - 1]].c : null } };
     // He looks up at the cat, until he's among the wreckage: then down at it.
-    s.dogLook = toWreck > 0.98 ? [17.8, 0.03, 23.5] : s.cat.w;
+    s.dogLook = toWreck > 0.98 ? [SKITTER[5][0], 0.03, SKITTER[5][1]] : s.cat.w;
   }
 
   function kitchen(t, K, s, p, bump) {
@@ -829,12 +842,28 @@ const Indoors = (() => {
     ctx.strokeStyle = "#a0571f"; ctx.lineWidth = Math.max(2, r * 0.28); ctx.lineCap = "round";
     for (const sg of [-1, 1]) { ctx.beginPath(); ctx.moveTo(x + sg * r * 0.5, y - r * 0.1); ctx.lineTo(x + sg * r * 1.05, y - r * 0.55); ctx.stroke(); ctx.fillStyle = "#fffaf0"; ctx.beginPath(); ctx.arc(x + sg * r * 1.1, y - r * 0.6, r * 0.16, 0, 7); ctx.fill(); }
   }
-  // A broken ornament on the floor: two curved shards.
-  function shards(ctx, x, y, r, c) {
-    ctx.fillStyle = c;
-    ctx.beginPath(); ctx.ellipse(x - r * 0.6, y, r * 0.7, r * 0.35, 0.3, Math.PI, 2 * Math.PI); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(x + r * 0.7, y + r * 0.1, r * 0.55, r * 0.3, -0.4, 0, Math.PI); ctx.fill();
-    ctx.fillStyle = "#c9b458"; ctx.fillRect(x + r * 1.2, y - r * 0.2, r * 0.4, r * 0.25);
+  // A broken ornament on the floor: angular pieces of thin coloured glass,
+  // flattened on the floor, each with a pale edge and a glint, and the
+  // metal cap lying askew with its wire loop. `seed` varies the pieces.
+  function shards(ctx, x, y, r, c, seed = 0) {
+    const rnd = (k) => Motion.random(91 + seed, k);
+    const pieces = [[-1.0, 0.05, 0.75], [0.15, -0.1, 0.6], [0.9, 0.15, 0.5], [-0.35, 0.3, 0.35]];
+    ctx.lineJoin = "round";
+    pieces.forEach(([px, py, s], j) => {
+      const cx = x + px * r, cy = y + py * r * 0.5, n = 3 + (j % 2), a0 = rnd(j) * 6;
+      const pts = Array.from({ length: n }, (_, k) => { const a = a0 + (k / n) * Math.PI * 2 + (rnd(j * 9 + k) - 0.5) * 0.9, d = s * r * (0.6 + 0.5 * rnd(j * 7 + k)); return [cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.45]; });
+      ctx.fillStyle = c; ctx.strokeStyle = "rgba(255,255,255,0.55)"; ctx.lineWidth = Math.max(0.8, r * 0.06);
+      ctx.beginPath(); pts.forEach((q, k) => (k ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // The glint: a bright sliver along one edge.
+      ctx.strokeStyle = "rgba(255,255,255,0.9)"; ctx.lineWidth = Math.max(1, r * 0.09); ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(M.lerp(pts[0][0], pts[1][0], 0.25), M.lerp(pts[0][1], pts[1][1], 0.25)); ctx.lineTo(M.lerp(pts[0][0], pts[1][0], 0.7), M.lerp(pts[0][1], pts[1][1], 0.7)); ctx.stroke();
+    });
+    // The cap, on its side, and its wire loop.
+    ctx.save(); ctx.translate(x + r * 0.45, y - r * 0.12); ctx.rotate(0.5 + rnd(30));
+    ctx.fillStyle = "#c9b458"; ctx.strokeStyle = "#8a7a3a"; ctx.lineWidth = Math.max(0.6, r * 0.05);
+    ctx.fillRect(-r * 0.28, -r * 0.16, r * 0.56, r * 0.32); ctx.strokeRect(-r * 0.28, -r * 0.16, r * 0.56, r * 0.32);
+    ctx.beginPath(); ctx.arc(r * 0.4, 0, r * 0.13, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+    ctx.restore();
   }
 
   function robotPrim(prims, cam, he, s) {
@@ -937,7 +966,7 @@ const Indoors = (() => {
     if (s.wife) robotPrim(prims, cam, s.wife, s);
     kitchenPrims(prims, cam, s);
     for (const f of s.falls || []) prims.push({ d: cam.depth(f.w) - 0.3, at: f.w, draw: (ctx) => { const q = cam.project(f.w); if (q) ball(ctx, q.x, q.y, Math.max(3, (cam.F * 0.06) / cam.view(f.w)[2]), f.c); } });
-    for (const f of s.shards || []) prims.push({ d: cam.depth(f.w) + 0.3, at: f.w, draw: (ctx) => { const q = cam.project(f.w); if (q) shards(ctx, q.x, q.y, Math.max(3, (cam.F * 0.06) / cam.view(f.w)[2]), f.c); } });
+    for (const f of s.shards || []) prims.push({ d: cam.depth(f.w) + 0.3, at: f.w, draw: (ctx) => { const q = cam.project(f.w); if (q) shards(ctx, q.x, q.y, Math.max(3, (cam.F * 0.075) / cam.view(f.w)[2]), f.c, f.i); } });
     treePrim(prims, cam, s);
     petPrim(prims, cam, s.cat, s);
     petPrim(prims, cam, s.dog, s);

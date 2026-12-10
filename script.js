@@ -175,9 +175,9 @@ const CARD = {
     { start: 154.9, name: "the fake nap", pos: [15.0, 1.4, 19.6], at: [16.0, 0.8, 23.8], fov: 66, camTo: { pos: [14.75, 0.95, 23.0], at: [14.3, 0.62, 24.2], fov: 40 }, camFor: 2.2 },
     // The two-shot the cut ends on: the dog in the wreckage in front, the
     // smug cat on the armchair behind.
-    { start: 157.5, name: "the dog in the wreckage, the cat behind", pos: [19.5, 1.0, 21.2], at: [16.2, 0.4, 23.95], fov: 42 },
+    { start: 157.5, name: "the dog in the wreckage, the cat behind", pos: [19.0, 0.65, 20.6], at: [16.08, 0.29, 23.33], fov: 24 },
     { start: 158.8, name: "the cat's slit eye, once more", pos: [14.75, 0.95, 23.0], at: [14.3, 0.62, 24.2], fov: 40 },
-    { start: 160.3, name: "the dog in the wreckage, the cat behind, again", pos: [19.5, 1.0, 21.2], at: [16.2, 0.4, 23.95], fov: 42 },
+    { start: 160.3, name: "the dog in the wreckage, the cat behind, again", pos: [19.0, 0.65, 20.6], at: [16.08, 0.29, 23.33], fov: 24 },
   ],
   // Indoors (indoors.js): the second each move starts, from the door
   // swinging shut behind him to the fake nap.
