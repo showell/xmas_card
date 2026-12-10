@@ -154,6 +154,9 @@ const Scene1 = {
       // Thrown off his feet, then legs drawn back under him to stand.
       const air = Math.sin(Math.PI * Math.min(1, p(K.spring, K.sit) / 0.7)) * 12, tuck = Math.sin(up * Math.PI) * 10;
       pose.feet = [{ dx: M.lerp(M.lerp(-14, 26, fall), -7, up), lift: air + tuck }, { dx: M.lerp(M.lerp(10, 36, fall), 7, up), lift: air + tuck * 0.6 }];
+      // A real arc through the air on the way back.
+      const arc = Math.sin(Math.PI * M.clamp(p(K.spring, K.sit), 0, 1)) * 28;
+      pose.hip += arc; pose.feet = pose.feet.map((f) => ({ dx: f.dx, lift: f.lift + arc }));
       pose.hands = t < K.sit ? [{ local: true, x: 4, y: -150 }, { local: true, x: 14, y: -150 }] : t < K.getUp ? [{ local: true, x: -22, y: -6 }, { local: true, x: -18, y: -6 }] : [null, null];
       s.stars = t > K.sit && t < K.getUp + 0.2;
       // Sitting in the snow, he looks up at the huge tree, slowly.
@@ -177,32 +180,38 @@ const Scene1 = {
       both({ x: s.base.x - 12, y: s.base.y });
     } else if (t < K.realize) {
       // The branches fling it back at him: it drops, and he goes over flat
-      // on his back in the snow, stars, then gets up.
+      // on his back in the snow, well clear of it: stars, held. Then he sits
+      // up, and gets to his feet.
       s.net = 0; s.open = 1; s.level = false;
       const u = p(K.bounce, K.bounce + 0.6);
       s.base = { x: M.lerp(1886, 1680, M.easeOut(u)), y: M.lerp(Scene1.holdY, Scene1.lyingY(1), M.easeIn(u)) };
-      const fly = M.easeOut(p(K.bounce, K.bounce + 0.45)), up = M.smooth(p(K.realize - 0.45, K.realize));
-      pose.x = M.lerp(1842, 1620, fly); pose.mood = "cross"; pose.steam = 0.6;
-      pose.tilt = -1.35 * M.easeIn(Math.min(1, fly * 1.2)) * (1 - up);
-      pose.hip = M.lerp(52, 30, Math.min(1, fly * 1.5)) * (1 - up) + 52 * up;
-      pose.feet = [{ dx: M.lerp(-7, 18, fly) * (1 - up) - 7 * up, lift: Math.sin(Math.PI * Math.min(1, fly)) * 10 }, { dx: M.lerp(7, 30, fly) * (1 - up) + 7 * up, lift: Math.sin(Math.PI * Math.min(1, fly)) * 10 }];
-      // Arms flung up as he goes over, back down to his sides as he gets up.
-      pose.hands = [{ local: true, x: M.lerp(-10, 0, up), y: M.lerp(-150, -pose.hip + 6, up) }, { local: true, x: M.lerp(4, 6, up), y: M.lerp(-150, -pose.hip + 6, up) }];
-      s.stars = t > K.bounce + 0.4 && t < K.realize - 0.3;
-      if (t > K.bounce + 0.4 && t < K.bounce + 0.9) s.springs.push({ t: K.bounce + 0.4, x: 1600 });
+      const fly = M.easeOut(p(K.bounce, K.bounce + 0.45));
+      const sit = M.smooth(p(K.realize - 0.8, K.realize - 0.4)), stand = M.smooth(p(K.realize - 0.4, K.realize));
+      pose.x = M.lerp(1842, 1500, fly); pose.mood = "cross"; pose.steam = 0.6 * (1 - stand);
+      // Flat on his back, then up to sitting, then standing.
+      pose.tilt = M.lerp(M.lerp(-1.35 * M.easeIn(Math.min(1, fly * 1.2)), -0.15, sit), 0, stand);
+      pose.hip = M.lerp(M.lerp(M.lerp(52, 30, Math.min(1, fly * 1.5)), 14, sit), 52, stand);
+      const lift = Math.sin(Math.PI * Math.min(1, fly)) * 10 + Math.sin(stand * Math.PI) * 8;
+      pose.feet = [{ dx: M.lerp(M.lerp(-7, 18, fly), -7, stand), lift }, { dx: M.lerp(M.lerp(7, 30, fly), 7, stand), lift }];
+      pose.lean = 0.5 * Math.sin(stand * Math.PI);
+      pose.hands = [{ local: true, x: M.lerp(M.lerp(-10, -22, sit), 0, stand), y: M.lerp(M.lerp(-150, -6, sit), -pose.hip + 6, stand) }, { local: true, x: M.lerp(M.lerp(4, -18, sit), 6, stand), y: M.lerp(M.lerp(-150, -6, sit), -pose.hip + 6, stand) }];
+      s.stars = t > K.bounce + 0.45 && t < K.realize - 0.6;
+      if (t > K.bounce + 0.4 && t < K.bounce + 0.9) s.springs.push({ t: K.bounce + 0.4, x: 1460 });
     } else if (t < K.fetch) {
-      // The penny drops, slowly: he looks back at the netting on the lawn,
-      // at the tree, at the netting again. "!" Hand to face, held.
+      // The penny drops, slowly, over cuts: he looks back at the netting on
+      // the lawn, at the stuck tree, at the netting again; the idea (the
+      // narrow bundle sliding in); a big "!"; hand to face, held.
       s.net = 0; s.open = 1; s.level = false; s.base = { x: 1680, y: Scene1.lyingY(1) };
-      pose.x = 1620;
-      const r = t - K.realize, turns = [0.2, 0.8, 1.3];
-      pose.facing = (r > 0.2 && r < 0.8) || (r > 1.3 && r < 1.75) ? -1 : 1;
+      pose.x = 1500;
+      const r = t - K.realize, flips = [0, 0.6, 1.2, 1.6];
+      pose.facing = (r < 0.6) || (r > 1.2 && r < 1.6) ? -1 : 1;
       // Narrow through each turn.
-      pose.turn = Math.max(0.45, Math.min(1, Math.min(...turns.map((x) => Math.abs(r - x)), Math.abs(r - 1.75)) / 0.1));
-      pose.headTilt = pose.facing < 0 ? 0.3 : 0;
-      if (r > 1.8) pose.bang = r < 2.3;
-      if (r > 2.0) {
-        const u = M.smooth(p(K.realize + 2.0, K.realize + 2.3));
+      pose.turn = Math.max(0.45, Math.min(1, Math.min(...flips.slice(1).map((x) => Math.abs(r - x))) / 0.1));
+      pose.headTilt = pose.facing < 0 ? 0.2 : -0.1;
+      if (r > 1.6 && r < 2.5) s.idea = (r - 1.6) / 0.9;
+      if (r > 2.4) pose.bang = r < 2.9;
+      if (r > 2.8) {
+        const u = M.smooth(p(K.realize + 2.8, K.realize + 3.1));
         pose.hands = [null, { local: true, x: M.lerp(6, 22, u), y: -pose.hip + M.lerp(8, -58, u) }];
         pose.headTilt = 0.25 * u; pose.mood = "cross";
       }
@@ -364,15 +373,15 @@ const Scene1 = {
       { t: 2.6, ...atKnot, mood: "strain", steam: 0 },
       // Snagged on his fingers: the netting stretched from the knot to his
       // hand; he shakes it, the other hand picks it off.
-      { t: 3.1, x: 1168, hip: 50, lean: 0.1, near: { x: 1186, y: G - 104 }, far: { x: 1176, y: G - 84 }, mood: "strain" },
+      { t: 3.1, x: 1168, hip: 50, lean: 0.1, near: { x: 1186, y: G - 104 }, far: { x: 1176, y: G - 84 }, mood: "puzzled" },
       { t: 4.6, x: 1168, hip: 50, lean: 0.1, near: { x: 1186, y: G - 104 }, far: { x: 1176, y: G - 84 } },
       { t: 4.9, x: 1168, hip: 50, lean: 0.1, near: { x: 1186, y: G - 102 }, far: { x: 1185, y: G - 100 } },
-      { t: 5.3, ...atKnot, mood: "calm", steam: 0 },
+      { t: 5.3, ...atKnot, mood: "puzzled", steam: 0 },
       // Down close to peer at the knot, hands on it; up: the antenna caught.
       { t: 6.0, x: 1172, hip: 44, lean: 0.9, headTilt: 0.2, near: knot, far: on(1190) },
-      { t: 6.4, hip: 48, lean: 0.5, headTilt: 0.1, mood: "strain" },
+      { t: 6.4, hip: 48, lean: 0.5, headTilt: 0.1, mood: "puzzled" },
       { t: 6.8, hip: 44, lean: 0.8, headTilt: 0.3 },
-      { t: 7.2, hip: 46, lean: 0.1, headTilt: -0.2, mood: "strain" },
+      { t: 7.2, hip: 46, lean: 0.1, headTilt: -0.2, mood: "puzzled" },
       { t: 7.5, hip: 44, lean: 0.3, headTilt: 0 },
       // A wipe of the brow with one hand; the other stays on the netting.
       { t: 7.8, near: { x: 1186, y: G - 108 } },
@@ -380,9 +389,10 @@ const Scene1 = {
       { t: 8.4, ...atKnot },
       // Scissors at the knot: snip, snip, nothing; they bend; he stares,
       // and over the shoulder they go, his other hand never letting go.
-      { t: 8.9, ...atKnot, hip: 34, lean: 0.55, mood: "strain" },
+      { t: 8.9, ...atKnot, hip: 34, lean: 0.55, mood: "puzzled" },
+      { t: 10.0, mood: "strain" },
       { t: 10.2, ...atKnot, hip: 34, lean: 0.55 },
-      { t: 10.5, ...atKnot, near: { x: 1190, y: G - 88 }, far: on(1196), headTilt: 0.2, mood: "strain", steam: 0.6 },
+      { t: 10.5, ...atKnot, near: { x: 1212, y: G - 66 }, far: on(1196), headTilt: 0.2, mood: "strain", steam: 0.6 },
       { t: 10.7, near: { x: 1150, y: G - 118 }, headTilt: 0 },
       { t: 10.95, near: knot },
       // Back to picking at the knot with his fingers, fuming.
@@ -458,17 +468,19 @@ const Scene1 = {
 
   draw(ctx, s, W, H) {
     const shot = Scene1.shotAt(s.story);
-    let cam = shot.cam;
-    // A slow push-in over the shot, when it has one.
+    // A slow push-in over the shot, when it has one: the camera's fields
+    // (a side shot's `cam`, a world shot's own) eased toward camTo's.
+    let cam = shot.cam, live = shot;
     if (shot.camTo) {
       const next = CARD.shots[CARD.shots.indexOf(shot) + 1];
       const u = Motion.smooth(Motion.progress(s.story, shot.start, next ? next.start : shot.start + 5));
-      cam = { ...cam };
-      for (const k of Object.keys(shot.camTo)) cam[k] = Motion.lerp(shot.cam[k], shot.camTo[k], u);
+      const base = shot.view === "side" ? shot.cam : shot, eased = { ...base };
+      for (const k of Object.keys(shot.camTo)) eased[k] = Motion.lerp(base[k], shot.camTo[k], u);
+      if (shot.view === "side") cam = eased; else live = eased;
     }
     if (Scene1.showMap) World.drawMap(ctx, s, W, H, CARD.shots, shot, Scene1.placed(s));
     else if (shot.view === "side") Scene1.drawSide(ctx, s, cam, W, H);
-    else World.render(ctx, s, shot, W, H, (prims, c, behind) => Scene1.figure(prims, c, s, behind));
+    else World.render(ctx, s, live, W, H, (prims, c, behind) => Scene1.figure(prims, c, s, behind));
     if (!Scene1.showMap) Scene1.snowfall(ctx, s.t, W, H);
   },
 
@@ -549,7 +561,9 @@ const Scene1 = {
     World.treeFigures(prims, cam, tb, tt, { net: s.net, open: s.open, depth, behind });
     if (s.heap) {
       const Th = World.stageTransform(cam, line, s.heap.x);
-      if (Th) prims.push({ d: cam.depth(line.at(s.heap.x, G)), draw: (ctx) => { ctx.save(); use(ctx, Th); Scene1.netting(ctx, s.heap); ctx.restore(); } });
+      // Under the sprung tree, the heap draws first.
+      const dh = s.story < CARD.scene1.push ? Math.max(cam.depth(line.at(s.heap.x, G)), depth + 0.02) : cam.depth(line.at(s.heap.x, G));
+      if (Th) prims.push({ d: dh, draw: (ctx) => { ctx.save(); use(ctx, Th); Scene1.netting(ctx, s.heap); ctx.restore(); } });
     }
     // He's in the cab until it stops and he gets out.
     if (!Tr || s.story < CARD.scene1.parked + 0.3) return;
@@ -565,6 +579,10 @@ const Scene1 = {
       if (s.stars) Scene1.stars(ctx, s.t, s.pose);
       if (s.whistle) Scene1.notes(ctx, s.t, s.pose);
       ctx.restore();
+      if (s.idea != null) {
+        const hx = s.pose.x, hy = GROUND - 170;
+        Scene1.idea(ctx, Tr.a * hx + Tr.c * hy + Tr.e, Tr.b * hx + Tr.d * hy + Tr.f, s.idea);
+      }
       if (s.say) {
         const x = Tr.a * s.say.x + Tr.c * s.say.y + Tr.e, y = Tr.b * s.say.x + Tr.d * s.say.y + Tr.f;
         ctx.font = s.say.big ? "bold 34px sans-serif" : s.say.mid ? "bold italic 26px sans-serif" : "italic 18px sans-serif";
@@ -727,14 +745,39 @@ const Scene1 = {
 
   // The netting, cut off and crumpled in a heap (or bunched in his hand).
   netting(ctx, at) {
-    // A green heap of mesh, its twine criss-crossed white.
-    ctx.fillStyle = "#3f7a46"; ctx.strokeStyle = "#1d5226"; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.ellipse(at.x, at.y - 9, 34, 13, 0, Math.PI, 0); ctx.lineTo(at.x + 34, at.y - 2); ctx.lineTo(at.x - 34, at.y - 2); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = "rgba(245,240,225,0.95)"; ctx.lineWidth = 1.5;
-    for (let i = -3; i <= 3; i++) {
-      ctx.beginPath(); ctx.moveTo(at.x + i * 10 - 12, at.y - 2); ctx.lineTo(at.x + i * 10 + 6, at.y - 20 + Math.abs(i) * 2.5); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(at.x + i * 10 + 12, at.y - 2); ctx.lineTo(at.x + i * 10 - 6, at.y - 20 + Math.abs(i) * 2.5); ctx.stroke();
+    // Crumpled empty netting: loops and tangles of cream twine, nothing
+    // inside, a shadow under it.
+    ctx.fillStyle = "rgba(60,80,100,0.15)"; ctx.beginPath(); ctx.ellipse(at.x, at.y, 40, 6, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = "#efe6cc"; ctx.lineWidth = 2; ctx.lineJoin = "round";
+    for (let i = 0; i < 9; i++) {
+      const cx = at.x + (Motion.random(33, i) - 0.5) * 56, cy = at.y - 6 - Motion.random(34, i) * 12;
+      const rx = 8 + Motion.random(35, i) * 12, ry = 4 + Motion.random(36, i) * 6;
+      ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, (Motion.random(37, i) - 0.5) * 1.2, 0, 7); ctx.stroke();
     }
+    ctx.strokeStyle = "#d8cba6"; ctx.lineWidth = 1.2;
+    for (let i = 0; i < 10; i++) {
+      const x0 = at.x + (Motion.random(38, i) - 0.5) * 60, x1 = x0 + (Motion.random(39, i) - 0.5) * 30;
+      ctx.beginPath(); ctx.moveTo(x0, at.y - 2); ctx.lineTo(x1, at.y - 12 - Motion.random(40, i) * 10); ctx.stroke();
+    }
+  },
+
+  // The idea, in a thought bubble over his head at (x, y) on screen: the
+  // narrow netted bundle sliding through the door with room to spare.
+  // `u` 0..1 runs the bundle in.
+  idea(ctx, x, y, u) {
+    const R = 70, cx = x, cy = y - R - 30;
+    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#8aa0b4"; ctx.lineWidth = 2;
+    for (const [dx, dy, r] of [[-10, 52, 6], [-4, 38, 9]]) { ctx.beginPath(); ctx.arc(x + dx, y - dy + 30, r, 0, 7); ctx.fill(); ctx.stroke(); }
+    ctx.beginPath(); ctx.ellipse(cx, cy, R * 1.05, R * 0.75, 0, 0, 7); ctx.fill(); ctx.stroke();
+    // The door, and the bundle going in.
+    ctx.fillStyle = "#e8d6b0"; ctx.fillRect(cx - 50, cy - 38, 100, 76);
+    ctx.fillStyle = "#2a1d15"; ctx.fillRect(cx + 14, cy - 28, 22, 62);
+    ctx.save(); ctx.beginPath(); ctx.rect(cx - 60, cy - 40, 74, 80); ctx.rect(cx + 14, cy - 28, 22, 62); ctx.clip();
+    const bx = cx - 70 + u * 70;
+    ctx.fillStyle = "#2f7a3a"; ctx.beginPath(); ctx.moveTo(bx - 40, cy + 4); ctx.lineTo(bx + 30, cy - 2); ctx.lineTo(bx + 30, cy + 10); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#f5f0e1"; ctx.lineWidth = 1;
+    for (let i = -36; i < 28; i += 7) { ctx.beginPath(); ctx.moveTo(bx + i, cy); ctx.lineTo(bx + i + 6, cy + 8); ctx.stroke(); }
+    ctx.restore();
   },
 
   // A strand of netting pulled out from the bundle: a thick green mesh band.

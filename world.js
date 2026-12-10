@@ -310,7 +310,9 @@ const World = (() => {
       // at the wall, bunched against it, however hard he pushes.
       const nearDoor = c[0] > DOOR.x0 - 1.5 && c[0] < DOOR.x1 + 1.5;
       const fits = r <= 0.62;
-      if (nearDoor && !fits && c[2] > DOOR.z - 0.06) c[2] = DOOR.z - 0.06;
+      // The wider the tier, the further back from the wall it bunches, so
+      // the jammed tiers stack along the trunk instead of lying in one plane.
+      if (nearDoor && !fits) c[2] = Math.min(c[2], DOOR.z - 0.06 - 0.4 * (r - 0.62));
       const inside = nearDoor && fits && c[2] >= DOOR.z;
       const pts = [];
       for (let k = 0; k < K; k++) {
@@ -403,8 +405,9 @@ const World = (() => {
     const cx = ey.x - o.x, cy = ey.y - o.y, tall = Math.hypot(cx, cy);
     const wide = Math.hypot(ax, ay);
     if (keepWide && wide < 0.6 * tall) {
-      // One facing per line (its first leg's direction), so he never flips.
-      const sign = line.dir[0] * cam.r[0] + line.dir[2] * cam.r[2] >= 0 ? 1 : -1;
+      // Which way the line runs at his point, so his facing follows it.
+      const d = line.dirAt ? line.dirAt(px) : line.dir;
+      const sign = d[0] * cam.r[0] + d[2] * cam.r[2] >= 0 ? 1 : -1;
       ax = sign * 0.6 * tall; ay = 0;
     }
     const a = ax / 100, b = ay / 100, c = -cx / 100, d = -cy / 100;

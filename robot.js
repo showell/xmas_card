@@ -184,7 +184,7 @@ const Robot = {
     ctx.fillStyle = pose.fog ? `rgb(${255 - 70 * pose.fog},${255 - 70 * pose.fog},${255 - 65 * pose.fog})` : "#fff";
     ctx.beginPath(); ctx.arc(7, -14, 6, 0, 7); ctx.fill();
     ctx.strokeStyle = Robot.trim; ctx.lineWidth = 1.5; ctx.stroke();
-    const squint = pose.mood === "calm" ? 0 : 1;
+    const squint = pose.mood === "strain" || pose.mood === "cross" ? 1 : 0;
     ctx.fillStyle = `rgba(28,36,48,${1 - (pose.fog || 0)})`; ctx.beginPath(); ctx.arc(9, -14 + squint, 3, 0, 7); ctx.fill();
     if (pose.wife) {
       // Her glasses, and a smile.
@@ -195,6 +195,10 @@ const Robot = {
     if (squint) {
       ctx.strokeStyle = "#1c2430"; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.moveTo(1, -23); ctx.lineTo(14, -19); ctx.stroke();
+    } else if (pose.mood === "puzzled") {
+      // Puzzled: the brow goes up.
+      ctx.strokeStyle = "#1c2430"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(1, -23); ctx.quadraticCurveTo(8, -29, 14, -25); ctx.stroke();
     }
     // Mouth: a grille, gritted when he strains.
     ctx.strokeStyle = Robot.trim; ctx.lineWidth = 1.5;
