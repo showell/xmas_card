@@ -360,13 +360,21 @@ const Pets = (() => {
       front: [pt(40, 0), pt(37, 0)], wrist: [pt(34, -1.8), pt(31, -1.8)], elbow: [pt(14, -3.5), pt(11, -3.5)],
       hind: [pt(-2, 0), pt(-5, 0)], hock: [pt(-18, -1.8), pt(-21, -1.8)], knee: [pt(-2, -6), pt(-5, -6)],
       tail: [pt(-29, -6), pt(-38, -2), pt(-46, -1), pt(-54, -2)], ears: 0 },
+    // The gallop (a bolt): gathered, all four feet together under him, and
+    // stretched out flat, front legs reaching, hind legs driving back.
+    gallopIn: { H: pt(-15, -38), S: pt(15, -39), rH: 11.5, rS: 13, head: pt(37, -50), nod: 0.15,
+      front: [pt(2, -3), pt(6, 0)], hind: [pt(10, 0), pt(6, -3)], hock: [pt(-6, -13), pt(-10, -10)],
+      tail: [pt(-25, -40), pt(-37, -42), pt(-48, -44), pt(-58, -47)], ears: 0 },
+    gallopOut: { H: pt(-22, -40), S: pt(20, -40), rH: 11, rS: 12.5, head: pt(45, -48), nod: 0.25,
+      front: [pt(50, -8), pt(46, -2)], hind: [pt(-52, -8), pt(-48, -2)], hock: [pt(-40, -16), pt(-36, -11)],
+      tail: [pt(-32, -42), pt(-44, -44), pt(-55, -45), pt(-66, -47)], ears: 0 },
     sleep: { H: pt(-18, -11), S: pt(14, -12), rH: 12, rS: 12, head: pt(34, -12), nod: 0.25,
       front: [pt(40, 0), pt(37, 0)], wrist: [pt(34, -1.8), pt(31, -1.8)], elbow: [pt(14, -3.5), pt(11, -3.5)],
       hind: [pt(-2, 0), pt(-5, 0)], hock: [pt(-18, -1.8), pt(-21, -1.8)], knee: [pt(-2, -6), pt(-5, -6)],
       tail: [pt(-29, -6), pt(-38, -2), pt(-46, 1), pt(-54, -1)], ears: 0 },
   };
 
-  function dogHead(ctx, c, nod, eyeShut, worried, hook, t) {
+  function dogHead(ctx, c, nod, eyeShut, worried, hook, t, flying = 0) {
     const lw = DOG_D.lw;
     ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(nod);
     // Skull and a long muzzle, a black nose, a brow when worried.
@@ -383,7 +391,7 @@ const Pets = (() => {
     // The floppy ear, hanging down the side of the head from behind the eye,
     // by its weight whichever way the head turns (so it never lies flat
     // back like a cap); worried, it swings back a little, still hanging.
-    ctx.save(); ctx.translate(-3.6, -2.2); ctx.rotate(0.3 + 0.25 * worried - 0.85 * nod + Math.sin(t * 3) * 0.04);
+    ctx.save(); ctx.translate(-3.6, -2.2); ctx.rotate(0.3 + 0.25 * worried - 0.85 * nod + 1.0 * flying + Math.sin(t * (flying ? 30 : 3)) * (flying ? 0.12 : 0.04));
     ctx.fillStyle = DOG.ear; ctx.beginPath(); ctx.moveTo(-1.5, 0); ctx.quadraticCurveTo(-6.5, 8, -3, 14); ctx.quadraticCurveTo(3, 12.5, 2.5, 0.5); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = DOG.line; ctx.lineWidth = DOG_D.lw; ctx.stroke();
     // The ornament hooked on the ear's tip hangs straight down, however
@@ -404,7 +412,8 @@ const Pets = (() => {
     ctx.restore();
   }
 
-  // The dog. Options: `pose` stand, trot (with `u` its phase), sit, lying
+  // The dog. Options: `pose` stand, trot or gallop (with `u` its phase; a
+  // gallop flies the ears back), sit, lying
   // (head up by `up` 0..1, else resting on his paws), sleep; `look` a point
   // (same pixels) the head turns to; `tilt` a head tilt (radians);
   // `wag` 0..1; `thump` 0..1, the tail beating on the floor; `worried` 0..1
@@ -423,7 +432,8 @@ const Pets = (() => {
       const b = 1.5 * Math.abs(Math.sin(2 * Math.PI * u));
       P.H = pt(P.H.x, P.H.y - b); P.S = pt(P.S.x, P.S.y - b); P.head = pt(P.head.x, P.head.y - b);
       P = full(P, D);
-    } else if (pose === "lying") P = mix(full(DOG_POSES.sleep, D), full(DOG_POSES.lie, D), up);
+    } else if (pose === "gallop") P = mix(full(DOG_POSES.gallopIn, D), full(DOG_POSES.gallopOut, D), 0.5 - 0.5 * Math.cos(2 * Math.PI * u));
+    else if (pose === "lying") P = mix(full(DOG_POSES.sleep, D), full(DOG_POSES.lie, D), up);
     else P = full(DOG_POSES[pose] || DOG_POSES.sit, D);
     // The tail: wagging; tucked down when worried, if it isn't on the floor.
     const free = pose === "stand" || pose === "trot" ? 1 : 0;
@@ -440,7 +450,7 @@ const Pets = (() => {
     // The head turns toward `look`, and tilts.
     let nod = P.nod + tilt;
     if (look && pose !== "sleep") nod += M.clamp(Math.atan2(look.y - (ground + P.head.y), (look.x - x) * facing - P.head.x), -0.9, 0.7) * 0.8;
-    dogHead(ctx, P.head, nod, pose === "sleep", worried, hook, t);
+    dogHead(ctx, P.head, nod, pose === "sleep", worried, hook, t, pose === "gallop" ? 1 : 0);
     ctx.restore();
     if (pose === "sleep") { ctx.fillStyle = "#99a"; ctx.font = "10px sans-serif"; ctx.fillText("z", x + 20 * facing, ground - 30 - (t * 6) % 10); }
   }

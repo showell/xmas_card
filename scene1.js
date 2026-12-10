@@ -743,7 +743,7 @@ const Scene1 = {
   // the lawn and the way he faces, drawn flat like the pets indoors.
   dogAt(t) {
     const K = CARD.scene1, M = Motion, SPOT = [11.3, 13.3], DOORIN = [12.6, 16.8], DOOROUT = [12.6, 15.2], TREE = [9.0, 10.9];
-    const out = K.carry + 0.5, sat = out + 1.6, bolt = K.spring + 0.25, gone = bolt + 1.2;
+    const out = K.carry + 0.5, sat = out + 1.6, bolt = K.spring + 0.75, gone = bolt + 0.6;
     if (t < out || t > gone) return null;
     const seg = (a, b, u) => [M.lerp(a[0], b[0], u), M.lerp(a[1], b[1], u)];
     const dirTo = (a, b) => { const v = [b[0] - a[0], b[1] - a[1]], n = Math.hypot(v[0], v[1]) || 1; return [v[0] / n, v[1] / n]; };
@@ -753,13 +753,15 @@ const Scene1 = {
     }
     if (t < K.spring) {
       // Watching: a sniff toward it, then a curious head tilt, then sat.
-      const sniff = Math.max(0, Math.sin(Math.PI * M.progress(t, sat, sat + 0.8))), tilt = 0.35 * Math.max(0, Math.sin(Math.PI * M.progress(t, sat + 1.4, sat + 2.6)));
+      // (and a second tilt, close, at 17.8, while the unwrapping goes badly).
+      const bump = (a, b) => Math.max(0, Math.sin(Math.PI * M.progress(t, a, b)));
+      const sniff = bump(sat, sat + 0.8), tilt = 0.35 * bump(sat + 1.4, sat + 2.6) + 0.45 * bump(17.75, 18.5);
       return { p: SPOT, dir: dirTo(SPOT, TREE), opts: { pose: t < sat + 0.9 ? "stand" : "sit", tilt: 0.45 * sniff + tilt + 0.05 * Math.sin(t * 6) * sniff, wag: t > sat + 3 ? 0.2 : 0 } };
     }
     if (t < bolt) return { p: SPOT, dir: dirTo(SPOT, TREE), opts: { pose: "stand", worried: 1 } };
-    // The bolt: back to the door and in, fast.
+    // The bolt: a flat-out gallop back to the door and in, ears flying.
     const u = M.progress(t, bolt, gone), a = u < 0.6 ? SPOT : DOOROUT, b = u < 0.6 ? DOOROUT : DOORIN, k = u < 0.6 ? u / 0.6 : (u - 0.6) / 0.4;
-    return { p: seg(a, b, k), dir: dirTo(a, b), opts: { pose: "trot", u: t * 4.5, worried: 1 } };
+    return { p: seg(a, b, k), dir: dirTo(a, b), opts: { pose: "gallop", u: t * 3.4, worried: 1 } };
   },
   dogFigure(prims, cam, story, t) {
     const d = Scene1.dogAt(story);
@@ -768,11 +770,17 @@ const Scene1 = {
     const Tr = World.stageTransform(cam, line, 1000, true);
     if (!Tr) return;
     const at = [d.p[0], 0.3, d.p[1]];
+    // Going in at the door, the part of him past the wall's plane shows only
+    // through the opening, so the jamb and the dark hall take him in stages.
+    const D = World.DOOR, wallX = d.dir[1] > 0.3 ? 1000 + ((D.z - d.p[1]) / d.dir[1]) * 100 : null;
+    const hole = [[D.x0, 0, D.z], [D.x1, 0, D.z], [D.x1, D.h, D.z], [D.x0, D.h, D.z]].map((q) => cam.project(q));
     prims.push({ d: cam.depth(at), at, draw: (ctx) => {
-      ctx.save(); ctx.setTransform(Tr.a, Tr.b, Tr.c, Tr.d, Tr.e, Tr.f);
-      Scene1.shadow(ctx, 1000, 32);
-      Pets.dog(ctx, 1000, G, t, d.opts);
-      ctx.restore();
+      const body = () => { ctx.save(); ctx.setTransform(Tr.a, Tr.b, Tr.c, Tr.d, Tr.e, Tr.f); Scene1.shadow(ctx, 1000, 32); Pets.dog(ctx, 1000, G, t, d.opts); ctx.restore(); };
+      const half = (inside) => { ctx.save(); ctx.setTransform(Tr.a, Tr.b, Tr.c, Tr.d, Tr.e, Tr.f); ctx.beginPath(); if (inside) ctx.rect(wallX, -1e4, 1e5, 3e4); else ctx.rect(wallX - 1e5, -1e4, 1e5, 3e4); ctx.restore(); };
+      if (wallX == null || wallX > 1100 || hole.some((q) => !q)) return body();
+      ctx.save(); half(false); ctx.clip(); body(); ctx.restore();
+      ctx.save(); ctx.beginPath(); hole.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.closePath(); ctx.clip();
+      half(true); ctx.clip(); body(); ctx.fillStyle = "rgba(20,15,10,0.35)"; ctx.fillRect(-1e4, -1e4, 3e4, 3e4); ctx.restore();
     } });
   },
 
