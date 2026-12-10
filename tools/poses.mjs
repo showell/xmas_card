@@ -12,7 +12,7 @@ if (!dir || !out) {
 }
 let errors = [];
 await withBrowser(async (link) => {
-  const page = await tab(link, { width: 1600, height: 1440 });
+  const page = await tab(link, { width: 1600, height: 1680 });
   await load(link, page, `file://${dir}/tools/poses.html`);
   await shot(page, out);
   errors = [...page.thrown, ...page.said.filter((x) => x.level === "error").map((x) => x.text)];

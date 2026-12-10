@@ -9,7 +9,7 @@
 <style> body { margin: 0; background: #222; } canvas { display: block; } </style>
 </head>
 <body>
-<canvas id="c" width="1600" height="1440"></canvas>
+<canvas id="c" width="1600" height="1680"></canvas>
 <script src="../motion.js"></script>
 <script src="../pets.js"></script>
 <script>
@@ -37,13 +37,17 @@ const cells = [
   ["cat leap 0.22 push", (c) => Pets.cat(c, 0, 0, T, { pose: "leap", u: 0.22, facing: 1 })],
   ["cat leap 0.55 air", (c) => Pets.cat(c, 0, 0, T, { pose: "leap", u: 0.55, facing: 1 })],
   ["cat leap 0.9 land", (c) => Pets.cat(c, 0, 0, T, { pose: "leap", u: 0.9, facing: 1 })],
+  ["cat gallop 0", (c) => Pets.cat(c, 0, 0, T, { pose: "gallop", u: 0, facing: 1 })],
+  ["cat gallop 0.5", (c) => Pets.cat(c, 0, 0, T, { pose: "gallop", u: 0.5, facing: 1 })],
+  ["cat leap 0.35 push", (c) => Pets.cat(c, 0, 0, T, { pose: "leap", u: 0.35, facing: 1 })],
+  ["cat leap 0.78 reach", (c) => Pets.cat(c, 0, 0, T, { pose: "leap", u: 0.78, facing: 1 })],
   ["cat climb 0", (c) => Pets.cat(c, 0, 0, T, { pose: "climb", u: 0, facing: 1, rot: -1.1 })],
   ["cat climb 0.5", (c) => Pets.cat(c, 0, 0, T, { pose: "climb", u: 0.5, facing: 1, rot: -1.1 })],
   ["cat curled, smug slit", (c) => Pets.cat(c, 0, 0, T, { pose: "curled", smug: 1, eye: 0.15, flick: 1, look: 0.6, facing: 1 })],
   ["cat curled, smug shut", (c) => Pets.cat(c, 0, 0, T, { pose: "curled", smug: 1, eye: 0, facing: 1 })],
 ];
 const W = 400, H = 240;
-ctx.fillStyle = "#9c6038"; ctx.fillRect(0, 0, 1600, 1440);
+ctx.fillStyle = "#9c6038"; ctx.fillRect(0, 0, 1600, 1680);
 cells.forEach(([name, draw], i) => {
   const x = (i % 4) * W, y = Math.floor(i / 4) * H;
   ctx.save(); ctx.beginPath(); ctx.rect(x, y, W, H); ctx.clip();
