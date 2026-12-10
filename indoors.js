@@ -81,6 +81,10 @@ const Indoors = (() => {
   const DOG_WATCH = [16.9, 23.7]; // where he sits while the cat is at the tree
   const CHAIR = [14.25, 24.2]; // the cat's armchair, the seat 0.45 up
   const L = norm2(sub2(DOG_RUG, S2)); // the way the tree first leans: at the dog
+  // The sleeping dog's head (on his rug, facing the corner), and where he
+  // stops on the way in to scratch it.
+  const DOG_HEAD = (() => { const f = norm2(sub2(S2, DOG_RUG)); return [DOG_RUG[0] + f[0] * 0.34, 0.13, DOG_RUG[1] + f[1] * 0.34]; })();
+  const PAST_DOG = [DOG_HEAD[0] + 0.38, DOG_HEAD[2] - 0.08];
 
   // Where everything is at second t.
   function at(t) {
@@ -98,12 +102,37 @@ const Indoors = (() => {
       return s;
     }
     if (t < K.dragEnd) {
-      // Backing in, facing the trunk, pulling it by the trunk.
-      he = walk(t, K.start, K.dragEnd, A, B, { face: [-d[0], -d[1]], stride: 24, lift: 6 });
-      he.pose.lean = 0.25; he.pose.hands = [{ local: true, x: 30, y: -42 }, { local: true, x: 34, y: -38 }]; he.pose.armSwing = 0;
+      // Backing in, facing the trunk, pulling it by the trunk; a stop on the
+      // way past the sleeping dog for a fond scratch on his head.
+      const [s0, s1] = K.scratch, d1 = norm2(sub2(PAST_DOG, A)), d2 = norm2(sub2(B, PAST_DOG));
+      const pulling = (w) => { w.pose.lean = 0.25; w.pose.hands = [{ local: true, x: 30, y: -42 }, { local: true, x: 34, y: -38 }]; w.pose.armSwing = 0; };
+      let dt = d1;
+      if (t < s0) { he = walk(t, K.start, s0, A, PAST_DOG, { face: [-d1[0], -d1[1]], stride: 24, lift: 6 }); pulling(he); }
+      else if (t < s1) {
+        // He turns to the dog, bends, and scratches his head.
+        const toDog = norm2(sub2([DOG_HEAD[0], DOG_HEAD[2]], PAST_DOG)), k = M.clamp((t - s0) / 0.25, 0, 1), back = M.clamp((s1 - t) / 0.25, 0, 1);
+        he = stand(t, PAST_DOG, k < 0.5 ? [-d1[0], -d1[1]] : back < 0.5 ? [-d2[0], -d2[1]] : toDog, { smile: true });
+        he.pose.turn = Math.max(0.45, Math.min(Math.abs(Math.cos(Math.PI * k)), Math.abs(Math.cos(Math.PI * back))));
+        const bend = M.smooth(p(s0 + 0.15, s0 + 0.45)) * (1 - M.smooth(p(s1 - 0.35, s1 - 0.1)));
+        he.pose.hip = M.lerp(52, 28, bend); he.pose.lean = 0.55 * bend;
+        if (bend > 0.3) he.pose.feet = [{ dx: -18, lift: 0 }, { dx: 12, lift: 0 }];
+        if (k >= 0.5 && back >= 0.5) {
+          const sc = 0.035 * Math.sin(t * 26) * M.smooth(p(s0 + 0.4, s0 + 0.5));
+          const H = [DOG_HEAD[0] + toDog[0] * sc, M.lerp(0.6, DOG_HEAD[1] + 0.09, bend), DOG_HEAD[2] + toDog[1] * sc];
+          he.pose.hands = [{ local: true, x: 8, y: -46 }, toPx(he.a, H)];
+        } else pulling(he);
+      } else {
+        he = walk(t, s1, K.dragEnd, PAST_DOG, B, { face: [-d2[0], -d2[1]], stride: 24, lift: 6 }); pulling(he);
+        // The bundle keeps trailing back along the way in (clear of the
+        // dog), easing onto the line it lies on in the corner.
+        dt = norm2(lerp2(d1, d, M.smooth(p(s1, K.dragEnd))));
+      }
       he.whistle = true;
-      const b = add2(he.a.p, d, -0.35);
-      tree = { base: [b[0], 0.42, b[1]], axis: [-d[0] * 0.99, -0.12, -d[1] * 0.99], net: 1, open: 1 };
+      const b = add2(he.a.p, dt, -0.35);
+      if (t >= s0 && t < s1) { const b1 = add2(PAST_DOG, d1, -0.35); b[0] = b1[0]; b[1] = b1[1]; }
+      tree = { base: [b[0], 0.42, b[1]], axis: [-dt[0] * 0.99, -0.12, -dt[1] * 0.99], net: 1, open: 1 };
+      // Asleep, his tail thumps on the floor while he's scratched.
+      s.dog.opts.thump = M.smooth(p(s0 + 0.5, s0 + 0.7)) * (1 - M.smooth(p(s1 + 0.1, s1 + 0.4)));
     } else if (t < K.stand) {
       const open = t < K.spring ? Tree.wrapped : Scene1.spring(t - K.spring), y = (G - Scene1.lyingY(open)) / 100;
       tree = { base: [lying[0], y, lying[1]], axis: [-d[0], -0.05, -d[1]], net: t < K.spring ? 1 : 0, open: t < K.spring ? 1 : open };
@@ -142,7 +171,7 @@ const Indoors = (() => {
     // How the tree leans: at the dog, pushed back, at him again; the book
     // puts it right, then it leans the other way; the second book holds.
     let lean = 0;
-    if (t >= K.lean1) lean = 0.36 * M.smooth(p(K.lean1, K.push));
+    if (t >= K.lean1) lean = 0.36 * M.smooth(p(K.lean1, K.lean1 + 0.8));
     if (t >= K.push) lean = 0.36 * (1 - M.smooth(p(K.push, K.letGo2)));
     if (t >= K.lean2) lean = 0.36 * M.easeIn(p(K.lean2, K.glare));
     if (t >= K.wedge) lean = 0.36 * (1 - M.smooth(p(K.wedge + 0.1, K.wedge + 0.4)));
@@ -161,6 +190,9 @@ const Indoors = (() => {
     const trotting = scoot > 0.02 && scoot < 0.98;
     s.dog.dir = trotting ? norm2(sub2(DOG_SCOOT, DOG_RUG)) : norm2(sub2(S2, s.dog.p));
     s.dog.opts = trotting ? { pose: "trot", u: t * 2.6, worried: 1 } : { pose: "lying", up: 1, worried: t > K.lean1 && t < K.decorate ? 1 : 0, tilt: t > K.lean2 && t < K.books ? 0.3 : 0 };
+    // Wagged at, he hangs his head, ears back, until it's plain it was the tree.
+    const shame = M.smooth(p(K.wag + 0.3, K.wag + 0.7)) * (1 - M.smooth(p(K.sees + 0.3, K.sees + 0.8)));
+    if (shame > 0 && !trotting) { s.dog.opts.tilt = 0.45 * shame; s.dog.opts.worried = 1; }
     let he;
     const T0 = add2(lying, d, -2.2), F0 = add2(S2, d, -1.0);
     if (t < K.raise) {
@@ -182,13 +214,36 @@ const Indoors = (() => {
       const tr = Math.sin(t * 40) * 0.02;
       handsTo(he, [S[0] + tr, 0.32, S[2]], [S[0], 0.28 + tr, S[2]]);
       tree.depthBehind = true;
-    } else if (t < K.lean1) {
-      he = walk(t, K.letGo, K.lean1, add2(S2, d, -0.55), F0, { face: d });
+    } else if (t < K.showDog) {
+      he = walk(t, K.letGo, K.showDog, add2(S2, d, -0.55), F0, { face: d });
       he.pose.hip = M.lerp(30, 52, M.smooth(p(K.letGo, K.letGo + 0.3))); he.pose.smile = true;
+    } else if (t < K.sees) {
+      // Done: he turns to show the dog, thumbs up, his back to the tree. It
+      // leans at the dog, who scoots off his rug; he sees only the dog
+      // bolting, and wags a finger at him.
+      const toDog = norm2(sub2(DOG_SCOOT, F0)), k = M.clamp((t - K.showDog) / 0.25, 0, 1);
+      he = stand(t, F0, k < 0.5 ? d : toDog, { smile: t < K.lean1 + 0.5 });
+      he.pose.turn = Math.max(0.45, Math.abs(Math.cos(Math.PI * k)));
+      if (t < K.lean1 + 0.5) {
+        const w = M.smooth(p(K.showDog + 0.2, K.showDog + 0.45));
+        he.pose.hands[1] = { local: true, x: M.lerp(-6, 24, w), y: M.lerp(-30, -he.pose.hip - 40, w) }; he.pose.thumb = w > 0.6;
+      } else if (t < K.wag) {
+        he.pose.mood = "puzzled"; he.pose.headTilt = -0.15;
+      } else {
+        he.pose.mood = "cross"; hipsHands(he.pose);
+        const u = M.smooth(p(K.wag, K.wag + 0.2));
+        he.pose.hands[1] = { local: true, x: M.lerp(-6, 26, u), y: M.lerp(-he.pose.hip - 2, -he.pose.hip - 46, u) };
+        he.pose.finger = u > 0.6 ? 0.45 * Math.sin((t - K.wag) * 16) : null;
+        if (t > K.wag + 0.25 && t < K.sees - 0.2) s.say.push({ text: "tsk tsk!", w: [F0[0] + toDog[0] * 0.5, 1.2, F0[1] + toDog[1] * 0.5] });
+      }
     } else if (t < K.push) {
-      he = stand(t, F0, d, { mood: "puzzled" });
-      const u = M.smooth(p(K.lean1 + 0.2, K.lean1 + 0.4));
+      // Then he turns, and sees it was the tree.
+      const toDog = norm2(sub2(DOG_SCOOT, F0)), k = M.clamp((t - K.sees) / 0.25, 0, 1);
+      he = stand(t, F0, k < 0.5 ? toDog : d, { mood: "puzzled" });
+      he.pose.turn = Math.max(0.45, Math.abs(Math.cos(Math.PI * k)));
+      const u = M.smooth(p(K.sees + 0.2, K.sees + 0.35));
       he.pose.hands = [{ local: true, x: 10, y: -50 - 70 * u }, { local: true, x: 16, y: -50 - 70 * u }];
+      he.pose.bang = t > K.sees + 0.2;
     } else if (t < K.letGo2) {
       he = walk(t, K.push, K.push + 0.25, F0, add2(S2, d, -0.7), { face: d });
       he.pose.mood = "strain"; he.pose.lean = 0.3;

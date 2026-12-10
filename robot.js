@@ -155,6 +155,11 @@ const Robot = {
     const arm = J.arms[1];
     Robot.limb(ctx, J.shoulder, arm.joint, arm.end, (pose.paint || Robot.paint), 9);
     Robot.hand(ctx, arm.end, pose);
+    // A finger up, wagging (`finger`, its tilt in radians), for a telling-off.
+    if (pose.finger != null) {
+      ctx.save(); ctx.translate(arm.end.x, arm.end.y); ctx.rotate(pose.finger);
+      ctx.fillStyle = Robot.trim; ctx.beginPath(); ctx.roundRect(-2, -15, 4.5, 13, 2.2); ctx.fill(); ctx.restore();
+    }
     ctx.restore();
     Robot.steam(ctx, pose, ground, J);
     if (pose.bang) {

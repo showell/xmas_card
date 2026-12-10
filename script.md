@@ -50,9 +50,11 @@ the current cut, the rest are the plan. There is no cap on the length now: Steve
     shut behind him.
 ## Scene 2: inside, and the stand
 
-11. **1:02.6 to 1:07.0, inside.** The first look inside, the living room:
+11. **1:02.6 to 1:08.4, inside.** The first look inside, the living room:
     he backs in through the arch, dragging the bundle by its trunk to the
-    corner, whistling; snip; it springs open, and this time he hops clear: a
+    corner, whistling. On the way past the dog asleep on his rug he stops,
+    turns, crouches and gives him a fond scratch on the head; still asleep,
+    the dog's tail thumps on the floor. On to the corner; snip; it springs open, and this time he hops clear: a
     smug thumbs-up. On the armchair the cat's ear twitches; on his rug the
     dog lifts his head.
 
@@ -66,69 +68,72 @@ the middle. The kitchen is west of the hall at the back, through its own
 door, so nothing in the living room can be seen from it. The study (front,
 west) stays shut. The map (M) shows the plan in any inside shot.
 
-12. **1:07.0 to 1:14.0, standing it up.** The red stand in the corner. He
+12. **1:08.4 to 1:17.5, standing it up.** The red stand in the corner. He
     walks the tree up hand over hand and drops the trunk in; kneels to
-    tighten the screws. He lets go: it leans, toward the dog, who scoots
-    off his rug. He pushes it back, lets go: it leans again.
-13. **1:14.0 to 1:22.4, the books.** To the bookshelf for two books; he
+    tighten the screws. He lets go, backs off, and turns to show the dog,
+    thumbs up, his back to the tree: behind him it leans, at the dog, who
+    scoots off his rug. He sees only the dog bolting, and wags a finger at
+    him, "tsk tsk!"; the dog's head hangs, ears back. Then he turns, and
+    sees it was the tree: "!". He pushes it back, lets go: it leans again.
+13. **1:17.5 to 1:25.9, the books.** To the bookshelf for two books; he
     kneels and wedges it under the stand's foot: upright! He steps back,
     hands on hips; it leans slowly the other way. Hand to face. A second
     book: it stays. He backs away on tiptoe, not trusting it.
 
 ## Scene 3: decorating
 
-14. **1:22.4 to 1:29.4, decorating.** The box of ornaments on the floor.
+14. **1:25.9 to 1:32.9, decorating.** The box of ornaments on the floor.
     He crouches for the low branches (knees bent, back flat, the way a
     robot crouches) and goes up on tiptoe for the high ones; the dog, sat
     by the box, follows each ornament with his head like a ball; the cat
     naps on the armchair.
-15. **1:29.4 to 1:34.4, magnetic.** He leans in close to hang one. Close
+15. **1:32.9 to 1:37.9, magnetic.** He leans in close to hang one. Close
     on the red ornament on its branch, his metal shoulder at the edge of
     the frame: it trembles, leans toward him on its string, holds there;
     SNAP, it flies onto his chest (a flash, the frame shakes, CLINK!). From
     the side: the purple one leans and snaps onto his head, quicker; the
     blue onto his belly, quickest. He looks down at them, peels them off,
     and gets it.
-16. **1:34.4 to 1:41.4, arm's length.** He hangs the rest leaning away at
+16. **1:37.9 to 1:44.9, arm's length.** He hangs the rest leaning away at
     full stretch, one foot off the floor; they stay. Proud, he steps back
     to admire. As he turns away, one ornament leaps onto his back (a close
     insert: clink); he doesn't notice.
 
 ## Scene 4: the turkey
 
-17. **1:41.4 to 1:44.2, the call.** From the kitchen, a bubble through the
+17. **1:44.9 to 1:47.7, the call.** From the kitchen, a bubble through the
     arch: "Dear! The turkey!" He sets the empty ornament box on the side
     table by the armchair; as he goes, the cat's eye opens a slit.
-18. **1:44.2 to 1:52.4, through the house.** The cutaway, the roof off,
+18. **1:47.7 to 1:55.9, through the house.** The cutaway, the roof off,
     from high in the south, from the moment he puts the box down: out through the arch, up the hall, in at the
     kitchen door; his wife at the oven. The camera cranes down; the living
     room is still in the frame, and the cat's head lifts.
-19. **1:52.4 to 2:31.4, split screen.** The heart of the idea; it breathes.
-    a. *1:52.4 to 1:57.4, the split.* The cutaway slides apart into two:
+19. **1:55.9 to 2:34.9, split screen.** The heart of the idea; it breathes.
+    a. *1:55.9 to 2:00.9, the split.* The cutaway slides apart into two:
        kitchen | living room. She points at the oven; he pulls the mitts on
        | the cat opens one eye toward the arch, and stretches.
-    b. *1:57.4 to 2:04.4, steam.* The oven door drops: steam fogs his eye;
+    b. *2:00.9 to 2:07.9, steam.* The oven door drops: steam fogs his eye;
        blind, he gropes | the cat hops off the armchair, bounds across behind
        the dog, leaps onto the tree low down, and climbs; the dog watches.
-    c. *2:04.4 to 2:09.4, box in a box.* The living room fills the frame
+    c. *2:07.9 to 2:12.9, box in a box.* The living room fills the frame
        (the kitchen shrinks into a small box in its corner): the cat sits by
        an ornament, eyes it, paw up, swipe, and it drops and smashes; then a
        second; the dog flinches | in the box, he heaves on the turkey and it
        doesn't budge.
-    d. *2:09.4 to 2:16.4, the swap.* The living room shrinks into the box,
+    d. *2:12.9 to 2:19.9, the swap.* The living room shrinks into the box,
        showing the kitchen full size: he heaves and heaves, "hnngh" | in the
        box, the cat on the tree.
-    e. *2:16.4 to 2:29.2, side by side.* The ornaments go one by one, each
+    e. *2:19.9 to 2:32.7, side by side.* The ornaments go one by one, each
        from under the cat's paw | he heaves, a foot up on the oven,
        "Hnnngh!", CLANG, the turkey comes out and he staggers; the last
        ornament drops onto the dog's ear (close on him). She wipes his eye
        with a towel; the turkey thumps onto the counter, he's proud | the cat
        on the treetop. His footsteps start; the cat's ears prick; it leaps
        down and dashes behind the dog for the armchair.
-    f. *2:29.2 to 2:31.4, footsteps.* The left half becomes the hall: he
+    f. *2:32.7 to 2:34.9, footsteps.* The left half becomes the hall: he
        comes out of the kitchen door, clank, clank | the cat hops onto the
        armchair and curls up.
-20. **2:31.4 to 2:38.4, the fake nap.** Close on the armchair: the cat
+20. **2:34.9 to 2:41.9, the fake nap.** Close on the armchair: the cat
     settles smugly, curled, eyes shut; the tip of its tail lifts, slowly;
     one eye opens to a slit, watching, and shuts again. The cut ends on the
     two of them: the dog sitting among the broken ornaments in front, worried,
@@ -138,23 +143,23 @@ west) stays shut. The map (M) shows the plan in any inside shot.
 
 ## Scene 5: the verdict
 
-21. **2:38.4 to 2:46.4, the lecture.** He comes in through the arch and
+21. **2:41.9 to 2:49.9, the lecture.** He comes in through the arch and
     stops dead; steam. He turns on the dog and lectures him, finger
     wagging; the dog's ears and tail droop. (The ornament is still on his
     back, in view.)
-22. **2:46.4 to 2:51.4, she knows.** She comes in behind him and takes it
+22. **2:49.9 to 2:54.9, she knows.** She comes in behind him and takes it
     in: the dog, the cat's cracked eye. She didn't see it, but she knows.
     She catches his wagging arm.
-23. **2:51.4 to 2:56.4, the cat bolts.** She turns to the armchair; the
+23. **2:54.9 to 2:59.9, the cat bolts.** She turns to the armchair; the
     cat's eye snaps open; it bolts out through the arch and away down the
     hall.
-24. **2:56.4 to 3:02.4, first slice.** She brings in the turkey; the first
+24. **2:59.9 to 3:05.9, first slice.** She brings in the turkey; the first
     slice goes to the dog, and a pet; his tail goes wild. He pats the dog
     too, sheepish.
 
 ## Scene 6: the photo
 
-25. **3:02.4 to 3:11.4, the family photo.** The tree redone. She has the
+25. **3:05.9 to 3:14.9, the family photo.** The tree redone. She has the
     star, and puts it on his antenna: he's the second tree, the ornament
     still on his back. By the tree: him, her, the dog with his slice, the
     cat peeking round the arch. A flash; the frame freezes as a photo.

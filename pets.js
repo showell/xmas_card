@@ -398,9 +398,10 @@ const Pets = (() => {
   // The dog. Options: `pose` stand, trot (with `u` its phase), sit, lying
   // (head up by `up` 0..1, else resting on his paws), sleep; `look` a point
   // (same pixels) the head turns to; `tilt` a head tilt (radians);
-  // `wag` 0..1; `worried` 0..1 knits the brow, drops the ears and tucks the
-  // tail; `hook`, a colour, an ornament hanging from his ear.
-  function dog(ctx, x, ground, t, { pose = "lying", up = 0, look = null, wag = 0, worried = 0, hook = null, u = 0, tilt = 0, facing = 1 } = {}) {
+  // `wag` 0..1; `thump` 0..1, the tail beating on the floor; `worried` 0..1
+  // knits the brow, drops the ears and tucks the tail; `hook`, a colour, an
+  // ornament hanging from his ear.
+  function dog(ctx, x, ground, t, { pose = "lying", up = 0, look = null, wag = 0, worried = 0, hook = null, u = 0, tilt = 0, facing = 1, thump = 0 } = {}) {
     ctx.save(); ctx.translate(x, ground); ctx.scale(facing, 1);
     const D = DOG_D;
     let P;
@@ -417,8 +418,9 @@ const Pets = (() => {
     else P = full(DOG_POSES[pose] || DOG_POSES.sit, D);
     // The tail: wagging; tucked down when worried, if it isn't on the floor.
     const free = pose === "stand" || pose === "trot" ? 1 : 0;
-    const w = wag * Math.sin(t * 18), tl = P.tail.map((q, i) => {
-      const a = P.tail[0], dx = q.x - a.x, dy = q.y - a.y, ang = (w * 0.45 - worried * 0.55 * free) * (i / 3), c = Math.cos(ang), s = Math.sin(ang);
+    // `thump`: lying, the tail lifts off the floor and drops back, a beat.
+    const w = wag * Math.sin(t * 18), th = thump * 0.55 * Math.abs(Math.sin(t * 9)), tl = P.tail.map((q, i) => {
+      const a = P.tail[0], dx = q.x - a.x, dy = q.y - a.y, ang = (w * 0.45 + th - worried * 0.55 * free) * (i / 3), c = Math.cos(ang), s = Math.sin(ang);
       return pt(a.x + dx * c - dy * s, a.y + dx * s + dy * c);
     });
     const { near } = bodyAndLegs(ctx, P, D, DOG, tl);
