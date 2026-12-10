@@ -477,14 +477,14 @@ const Indoors = (() => {
     // the last lands on his ear and hangs there. Then among the wreckage.
     const flinch = K.knocks.reduce((a, tf) => Math.max(a, bump(tf + 0.45, 0.3)), 0);
     // He goes over to watch the tree while the house is quiet (in the cutaway).
-    const toWatch = M.smooth(p(K.goes + 1.5, K.goes + 3.0)), toWreck = M.smooth(p(K.fakeNap - 1.6, K.fakeNap - 0.6));
-    const wreck = [17.1, 23.45], moving = (toWatch > 0.02 && toWatch < 0.98) || (toWreck > 0.02 && toWreck < 0.98);
+    const toWatch = M.smooth(p(K.call + 0.1, K.call + 1.4)), toWreck = M.smooth(p(K.fakeNap - 1.6, K.fakeNap - 0.6));
+    const wreck = [17.2, 23.0], moving = (toWatch > 0.02 && toWatch < 0.98) || (toWreck > 0.02 && toWreck < 0.98);
     const from = toWatch < 0.98 ? DOG_SIT : DOG_WATCH, to = toWatch < 0.98 ? DOG_WATCH : wreck, k = toWatch < 0.98 ? toWatch : toWreck;
     const atWreck = toWreck >= 0.98, WRECK_FACE = [0.7, 0.71]; // among it, side on to the closing two-shot
     s.dog = { kind: "dog", p: lerp2(add2(from, norm2(sub2(from, S2)), 0.12 * flinch), to, k), y: 0, dir: moving ? norm2(sub2(to, from)) : atWreck ? WRECK_FACE : norm2(sub2(S2, from)),
-      opts: { pose: moving ? "trot" : toWreck >= 0.98 ? "stand" : "sit", u: t * 2.6, worried: t > K.climb ? 1 : 0, tilt: toWreck >= 0.98 ? 0.3 : 0, hook: t > KL + 0.45 ? ORN[KNOCKED[KNOCKED.length - 1]].c : null } };
+      opts: { pose: moving ? "trot" : "sit", u: t * 2.6, worried: t > K.climb ? 1 : 0, tilt: atWreck ? 0.1 + 0.5 * M.smooth(p(K.fakeNap + 5.5, K.fakeNap + 6.3)) : 0, hook: t > KL + 0.45 ? ORN[KNOCKED[KNOCKED.length - 1]].c : null } };
     // He looks up at the cat, until he's among the wreckage: then down at it.
-    s.dogLook = toWreck > 0.98 ? [17.4, 0.05, 23.9] : s.cat.w;
+    s.dogLook = toWreck > 0.98 ? [17.8, 0.03, 23.5] : s.cat.w;
   }
 
   function kitchen(t, K, s, p, bump) {
@@ -658,8 +658,10 @@ const Indoors = (() => {
       // slowly, deliberately, and goes down; then one eye opens to a slit,
       // watching, and shuts again; later the tail lifts once more.
       const since = t - (K.catDown + 1.7), F = K.fakeNap, rise = (a, b) => M.smooth(p(a, b));
-      const lift = rise(F + 0.3, F + 1.0) * (1 - rise(F + 1.2, F + 1.8)) + rise(F + 3.4, F + 4.1) * (1 - rise(F + 4.6, F + 5.2));
-      const eye = 0.15 * rise(F + 1.3, F + 1.45) * (1 - rise(F + 2.1, F + 2.25));
+      // Close on it again (153.3): the slit once more, watching us; then,
+      // back in the two-shot, the tail lifts as the cut ends.
+      const lift = rise(F + 0.3, F + 1.0) * (1 - rise(F + 1.2, F + 1.8)) + rise(F + 5.6, F + 6.3) * (1 - rise(F + 7.0, F + 7.6));
+      const eye = 0.15 * (rise(F + 1.3, F + 1.45) * (1 - rise(F + 2.1, F + 2.25)) + rise(F + 4.2, F + 4.35) * (1 - rise(F + 5.1, F + 5.25)));
       return onChair({ pose: "curled", smug: M.smooth(M.clamp(since / 0.6, 0, 1)), eye, flick: lift, look: 0.6 });
     }
     const twitch = t > K.catDown - 0.6 && t < K.catDown ? 1 : 0;

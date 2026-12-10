@@ -124,31 +124,33 @@ west) stays shut. The map (M) shows the plan in any inside shot.
     f. *2:27.2 to 2:29.4, footsteps.* The left half becomes the hall: he
        comes out of the kitchen door, clank, clank | the cat hops onto the
        armchair and curls up.
-20. **2:29.4 to 2:34.4, the fake nap.** Close on the armchair: the cat
+20. **2:29.4 to 2:36.4, the fake nap.** Close on the armchair: the cat
     settles smugly, curled, eyes shut; the tip of its tail lifts, slowly;
     one eye opens to a slit, watching, and shuts again. The cut ends on the
-    two of them: the dog among the broken ornaments in front, an ornament
-    hanging from his ear; the smug cat on the armchair behind.
+    two of them: the dog sitting among the broken ornaments in front, worried,
+    an ornament hanging from his ear; the smug cat on the armchair behind.
+    Close on the cat once more: the slit eye, watching us. Back to the two:
+    the dog's head sinks.
 
 ## Scene 5: the verdict
 
-21. **2:34.4 to 2:42.4, the lecture.** He comes in through the arch and
+21. **2:36.4 to 2:44.4, the lecture.** He comes in through the arch and
     stops dead; steam. He turns on the dog and lectures him, finger
     wagging; the dog's ears and tail droop. (The ornament is still on his
     back, in view.)
-22. **2:42.4 to 2:47.4, she knows.** She comes in behind him and takes it
+22. **2:44.4 to 2:49.4, she knows.** She comes in behind him and takes it
     in: the dog, the cat's cracked eye. She didn't see it, but she knows.
     She catches his wagging arm.
-23. **2:47.4 to 2:52.4, the cat bolts.** She turns to the armchair; the
+23. **2:49.4 to 2:54.4, the cat bolts.** She turns to the armchair; the
     cat's eye snaps open; it bolts out through the arch and away down the
     hall.
-24. **2:52.4 to 2:58.4, first slice.** She brings in the turkey; the first
+24. **2:54.4 to 3:00.4, first slice.** She brings in the turkey; the first
     slice goes to the dog, and a pet; his tail goes wild. He pats the dog
     too, sheepish.
 
 ## Scene 6: the photo
 
-25. **2:58.4 to 3:07.4, the family photo.** The tree redone. She has the
+25. **3:00.4 to 3:09.4, the family photo.** The tree redone. She has the
     star, and puts it on his antenna: he's the second tree, the ornament
     still on his back. By the tree: him, her, the dog with his slice, the
     cat peeking round the arch. A flash; the frame freezes as a photo.

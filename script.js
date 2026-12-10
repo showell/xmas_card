@@ -43,17 +43,17 @@ const CARD = {
       see: "The roof off: out through the arch, up the hall, in at the kitchen door; his wife at the oven. The cat's head lifts." },
     { start: 110.4, end: 149.4, scene: 4, drawn: true, title: "Split screen",
       see: "Kitchen | living room: mitts, steam fogging his eye, a turkey that won't budge | the cat climbs the tree and bats the ornaments off; the dog watches, worried. Side by side, a box in a box, a swap." },
-    { start: 149.4, end: 154.4, scene: 4, drawn: true, title: "The fake nap",
+    { start: 149.4, end: 156.4, scene: 4, drawn: true, title: "The fake nap",
       see: "Footsteps: the cat dashes back to the armchair, one eye cracked. The dog stands among the wreckage, a hook on his ear." },
-    { start: 154.4, end: 162.4, scene: 5, drawn: false, title: "The lecture",
+    { start: 156.4, end: 164.4, scene: 5, drawn: false, title: "The lecture",
       see: "He comes back, sees the damage, and lectures the dog sternly, finger wagging. Ears droop. (The ornament still on his back.)" },
-    { start: 162.4, end: 167.4, scene: 5, drawn: false, title: "She knows",
+    { start: 164.4, end: 169.4, scene: 5, drawn: false, title: "She knows",
       see: "The wife walks in. She didn't see it, but she knows. She catches his wagging arm to stop the lecture." },
-    { start: 167.4, end: 172.4, scene: 5, drawn: false, title: "The cat bolts",
+    { start: 169.4, end: 174.4, scene: 5, drawn: false, title: "The cat bolts",
       see: "She turns to the cat. The cat knows she's on to it: it leaps off the armchair and escapes from the room." },
-    { start: 172.4, end: 178.4, scene: 5, drawn: false, title: "First slice",
+    { start: 174.4, end: 180.4, scene: 5, drawn: false, title: "First slice",
       see: "She gives the dog the turkey's first slice and pets him lovingly. His tail goes wild." },
-    { start: 178.4, end: 187.4, scene: 6, drawn: false, title: "Family photo",
+    { start: 180.4, end: 189.4, scene: 6, drawn: false, title: "Family photo",
       see: "She puts the star on his antenna: he's the second tree. The family photo, ornaments and all. Merry Christmas." },
   ],
 
@@ -105,7 +105,7 @@ const CARD = {
     { start: 67.0, name: "standing it up", pos: [18.5, 1.7, 17.4], at: [17.6, 1.0, 23.4], fov: 66 },
     { start: 74.0, name: "to the bookshelf", pos: [14.2, 1.6, 19.5], at: [19.0, 0.9, 20.5], fov: 72 },
     { start: 76.6, name: "the wedge", pos: [17.9, 0.9, 21.7], at: [18.2, 0.35, 24.0], fov: 62 },
-    { start: 78.2, name: "it leans the other way", pos: [16.0, 1.5, 19.4], at: [18.2, 1.0, 23.8], fov: 64 },
+    { start: 78.2, name: "it leans the other way", pos: [16.0, 1.5, 19.4], at: [18.4, 1.0, 23.8], fov: 60 },
     { start: 82.4, name: "decorating", pos: [15.0, 1.25, 19.3], at: [18.0, 0.85, 23.6], fov: 66 },
     { start: 89.9, name: "magnetic, close", pos: [16.6, 1.3, 21.4], at: [18.0, 1.0, 23.4], fov: 50 },
     { start: 92.4, name: "arm's length", pos: [15.0, 1.25, 19.3], at: [18.0, 0.85, 23.6], fov: 66 },
@@ -161,6 +161,8 @@ const CARD = {
     // The two-shot the cut ends on: the dog in the wreckage in front, the
     // smug cat on the armchair behind.
     { start: 152.0, name: "the dog in the wreckage, the cat behind", pos: [19.5, 1.0, 21.2], at: [16.2, 0.4, 23.95], fov: 42 },
+    { start: 153.3, name: "the cat's slit eye, once more", pos: [14.75, 0.95, 23.0], at: [14.3, 0.62, 24.2], fov: 40 },
+    { start: 154.8, name: "the dog in the wreckage, the cat behind, again", pos: [19.5, 1.0, 21.2], at: [16.2, 0.4, 23.95], fov: 42 },
   ],
   // Indoors (indoors.js): the second each move starts, from the door
   // swinging shut behind him to the fake nap.
@@ -178,7 +180,7 @@ const CARD = {
   // drawn beat), holds the last frame
   // `hold` seconds, then shows a "to be continued" card for `card`
   // seconds. Remove it to play the whole story.
-  cut: { end: 154.2, hold: 1.5, card: 2.5 },
+  cut: { end: 156.0, hold: 1.5, card: 2.5 },
 
 };
 
