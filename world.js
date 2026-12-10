@@ -397,19 +397,22 @@ const World = (() => {
   // never thins to a sliver; which way he faces follows the line's
   // direction on screen. The tree takes the plane as it is, so seen end on
   // it is short.
-  function stageTransform(cam, line, px, keepWide = true) {
+  // `faceDir`, a world direction, if given, decides which way +px (his
+  // facing) points on screen, whatever the line does: he looks that way.
+  function stageTransform(cam, line, px, keepWide = true, faceDir = null) {
     const G = GROUND;
     const o = cam.project(line.at(px, G)), ex = cam.project(line.at(px + 100, G)), ey = cam.project(line.at(px, G - 100));
     if (!o || !ex || !ey) return null;
     let ax = ex.x - o.x, ay = ex.y - o.y;
     const cx = ey.x - o.x, cy = ey.y - o.y, tall = Math.hypot(cx, cy);
     const wide = Math.hypot(ax, ay);
+    const look = faceDir || (line.dirAt ? line.dirAt(px) : line.dir);
+    const sign = look[0] * cam.r[0] + look[2] * cam.r[2] >= 0 ? 1 : -1;
     if (keepWide && wide < 0.6 * tall) {
-      // Which way the line runs at his point, so his facing follows it.
-      const d = line.dirAt ? line.dirAt(px) : line.dir;
-      const sign = d[0] * cam.r[0] + d[2] * cam.r[2] >= 0 ? 1 : -1;
+      // Seen nearly end on: kept wide, facing the way the line (or his
+      // look) runs on screen.
       ax = sign * 0.6 * tall; ay = 0;
-    }
+    } else if (faceDir && Math.sign(ax) !== sign) { ax = -ax; ay = -ay; }
     const a = ax / 100, b = ay / 100, c = -cx / 100, d = -cy / 100;
     return { a, b, c, d, e: o.x - a * px - c * G, f: o.y - b * px - d * G, scale: tall / 100 };
   }

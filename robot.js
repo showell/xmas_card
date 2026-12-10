@@ -174,11 +174,13 @@ const Robot = {
     ctx.fillStyle = Robot.trim; ctx.fillRect(-4, 0, 8, S.neck + 2);
     ctx.fillStyle = (pose.paint || Robot.paint); ctx.strokeStyle = Robot.trim; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.roundRect(-S.headW / 2, -S.headH, S.headW, S.headH, pose.wife ? 12 : 5); ctx.fill(); ctx.stroke();
-    // Antenna, its light red when he's cross.
-    ctx.beginPath(); ctx.moveTo(-2, -S.headH); ctx.lineTo(-4, -S.headH - 10); ctx.stroke();
-    const blink = pose.mood === "cross" && Math.sin(pose.time * 20) > 0;
-    ctx.fillStyle = blink ? "#ff3030" : pose.mood === "cross" ? "#902020" : "#f2c230";
-    ctx.beginPath(); ctx.arc(-4, -S.headH - 12, 3, 0, 7); ctx.fill();
+    // Antenna: it droops when he's glum; its light red when he's cross,
+    // flickering bright yellow on an idea.
+    const droop = pose.droop || 0;
+    ctx.beginPath(); ctx.moveTo(-2, -S.headH); ctx.quadraticCurveTo(-4 - 4 * droop, -S.headH - 10 + 4 * droop, -4 - 12 * droop, -S.headH - 12 + 12 * droop); ctx.stroke();
+    const blink = pose.mood === "cross" && Math.sin(pose.time * 20) > 0, flicker = pose.mood === "aha" && Math.sin(pose.time * 30) > 0;
+    ctx.fillStyle = blink ? "#ff3030" : pose.mood === "cross" ? "#902020" : flicker ? "#fff6a0" : "#f2c230";
+    ctx.beginPath(); ctx.arc(-4 - 12 * droop, -S.headH - 12 + 12 * droop, pose.mood === "aha" ? 4.5 : 3, 0, 7); ctx.fill();
     // The eye, on the side he faces; a brow that slants down when he strains.
     // Fogged by oven steam, the eye goes grey and blind.
     ctx.fillStyle = pose.fog ? `rgb(${255 - 70 * pose.fog},${255 - 70 * pose.fog},${255 - 65 * pose.fog})` : "#fff";
@@ -192,7 +194,16 @@ const Robot = {
       ctx.beginPath(); ctx.arc(8, -14, 8, 0, 7); ctx.moveTo(0, -15); ctx.lineTo(-10, -17); ctx.stroke();
       ctx.beginPath(); ctx.arc(8, -7, 4, 0.2, Math.PI - 0.2); ctx.stroke();
     }
-    if (squint) {
+    if (pose.mood === "aha") {
+      // Aha: the eye wide, the brow high.
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(7, -14, 8, 0, 7); ctx.fill(); ctx.strokeStyle = Robot.trim; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = "#1c2430"; ctx.beginPath(); ctx.arc(8, -14, 2.2, 0, 7); ctx.fill();
+      ctx.strokeStyle = "#1c2430"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(0, -25); ctx.quadraticCurveTo(8, -31, 15, -26); ctx.stroke();
+    } else if (pose.mood === "glum") {
+      // Glum: the lid half down, the brow flat.
+      ctx.fillStyle = (pose.paint || Robot.paint); ctx.fillRect(0, -21, 15, 7);
+      ctx.strokeStyle = "#1c2430"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(14, -14); ctx.stroke();
+    } else if (squint) {
       ctx.strokeStyle = "#1c2430"; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.moveTo(1, -23); ctx.lineTo(14, -19); ctx.stroke();
     } else if (pose.mood === "puzzled") {
