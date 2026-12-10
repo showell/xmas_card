@@ -588,11 +588,28 @@ const Indoors = (() => {
     const LAND = onTree(tree, 0.1, ORN[KNOCKED[0]].ang - 0.25, 0.85).q, TOP = onTree(tree, 0.74, ACAT, 0.8).q;
     const hopTo = (a, b, u0, arc) => [M.lerp(a[0], b[0], u0), M.lerp(a[1], b[1], u0) + arc * Math.sin(Math.PI * u0), M.lerp(a[2], b[2], u0)];
     const climbEnd = K.climb + 3.0;
-    if (t < K.climb) {
-      u = p(K.leapUp, K.climb); w = hopTo([CHAIR[0], 0.45, CHAIR[1]], LAND, u, 0.6); pose = "leap";
+    // Off the chair, a bounding run, then the leap: gathered, the hind legs
+    // drive, a high arc, and it lands low on the trunk, grabs on, and swings
+    // up onto it to climb.
+    const FLOOR0 = [14.95, 0, 24.35], RUN1 = [16.45, 0, 24.45], LEAP = 0.9;
+    const xz = (q) => [q[0], q[2]], leapDir = norm2(sub2(xz(LAND), xz(RUN1)));
+    let to = null, k = 0;
+    if (t < K.leapUp + 0.45) {
+      const v = p(K.leapUp, K.leapUp + 0.45);
+      w = hopTo([CHAIR[0], 0.45, CHAIR[1]], FLOOR0, M.smooth(v), 0.15); pose = "leap"; u = 0.3 + 0.65 * v; dir = norm2(sub2(xz(FLOOR0), CHAIR));
+    } else if (t < K.pounce) {
+      const v = p(K.leapUp + 0.45, K.pounce);
+      w = hopTo(FLOOR0, RUN1, v, 0); w[1] = 0.05 * Math.abs(Math.sin(t * 3.2 * Math.PI)); pose = "leap"; u = 0.2 + 0.6 * ((t * 3.2) % 1); dir = norm2(sub2(xz(RUN1), xz(FLOOR0)));
+      if (t > K.pounce - 0.25) u = 0.6 * (1 - p(K.pounce - 0.25, K.pounce)); // gathering for the leap
+    } else if (t < K.pounce + LEAP) {
+      u = p(K.pounce, K.pounce + LEAP);
+      w = hopTo(RUN1, LAND, M.smooth(M.clamp((u - 0.15) / 0.75, 0, 1)), 1.0); pose = "leap"; dir = leapDir;
+    } else if (t < K.climb) {
+      const g = M.smooth(p(K.pounce + LEAP, K.climb));
+      w = LAND; pose = "leap"; u = 1; to = "reachUp"; k = g; rot = -1.1 * g; dir = norm2([M.lerp(leapDir[0], SIDE[0], g), M.lerp(leapDir[1], SIDE[1], g)]);
     } else if (t < climbEnd) {
       // Up the trunk to the first ornament, in bounds.
-      w = hopTo(LAND, spots[0].w, M.smooth(p(K.climb, climbEnd)), 0); pose = "climb"; rot = -1.1; u = (t - K.climb) * 1.6; dir = spots[0].dir;
+      w = hopTo(LAND, spots[0].w, M.smooth(p(K.climb, climbEnd)), 0); pose = "climb"; rot = -1.1; u = (t - K.climb) * 1.4; dir = spots[0].dir;
     } else if (t < kt[last] + 0.7) {
       // Ornament by ornament: a hop along the branches to sit beside the
       // next; the head turns to it; the paw goes up and is held; the swipe,
@@ -633,7 +650,7 @@ const Indoors = (() => {
         flick: Math.pow(Math.max(0, Math.sin(t * 4.2)), 6), look: 0.6 });
     }
     const twitch = t > K.catDown - 0.6 && t < K.catDown ? 1 : 0;
-    return { kind: "cat", p: [w[0], w[2]], y: w[1], dir, bias: 0.9, opts: { pose, eye: 1, paw, swipe, nod, twitch, u, rot }, w };
+    return { kind: "cat", p: [w[0], w[2]], y: w[1], dir, bias: 0.9, opts: { pose, eye: 1, paw, swipe, nod, twitch, u, rot, to, k }, w };
   }
 
   // ---- Drawing ----

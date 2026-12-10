@@ -124,7 +124,7 @@ const CARD = {
     ] },
     { start: 115.4, name: "steam | the leap and the climb", panes: [
       { name: "kitchen", pos: [10.4, 1.4, 22.4], at: [8.5, 0.8, 25.0], fov: 60, rect: [0, 0, 478, 540] },
-      { name: "living room: the chair to the tree", pos: [15.6, 1.2, 21.6], at: [14.6, 0.6, 24.0], fov: 52, camTo: { pos: [16.3, 1.3, 20.9], at: [17.6, 1.0, 23.6] }, camFor: 1.6, rect: [482, 0, 478, 540] },
+      { name: "living room: the chair to the tree", pos: [15.6, 1.2, 21.6], at: [14.6, 0.6, 24.0], fov: 52, camTo: { pos: [16.1, 1.2, 21.3], at: [17.25, 0.75, 24.1], fov: 40 }, camFor: 1.6, rect: [482, 0, 478, 540] },
     ] },
     { start: 122.4, name: "box in a box: the living room, the kitchen inset", panes: [
       { name: "living room", pos: [16.4, 1.15, 21.3], at: [17.9, 0.8, 24.0], fov: 50, rect: [0, 0, 960, 540] },
@@ -153,7 +153,7 @@ const CARD = {
     books: 74.0, shelf: 75.6, back: 76.2, wedge: 77.6, admire: 78.2, lean3: 79.0, facepalm: 79.8, book2: 80.4, holds: 81.0, tiptoe: 81.4,
     decorate: 82.4, hang: [83.4, 84.6, 85.8, 87.0, 88.2], magnetic: 89.4, leap: 90.0, peel: 90.6, getsIt: 91.6,
     arms: 92.4, armHang: [92.6, 93.3, 94.0, 94.7, 95.4, 96.1], admire2: 96.8, turnAway: 97.6, onBack: 98.0,
-    call: 99.4, setBox: 101.8, goes: 102.4, atOven: 109.4, split: 110.4, ovenOpen: 115.6, steam: 116.0, leapUp: 116.0, climb: 116.6,
+    call: 99.4, setBox: 101.8, goes: 102.4, atOven: 109.4, split: 110.4, ovenOpen: 115.6, steam: 116.0, leapUp: 115.5, pounce: 116.9, climb: 118.1,
     knocks: [123.6, 125.6, 135.6, 136.9, 138.2, 139.5, 140.8],
     heave: 122.4, clang: 129.0, wipe: 131.4, toCounter: 134.4, proud: 135.8, leaves: 142.2, catDown: 142.8, fakeNap: 146.0,
   },
