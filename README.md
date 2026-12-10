@@ -30,7 +30,7 @@ a strip of the story's beats; the arrow keys step a tenth of a second.
 
 ## Status (2026-12-10)
 
-Drawn in the 3D world, scene 1 through the fake nap (to 2:31), and that's
+Drawn in the 3D world, scene 1 through the fake nap (to 2:34), and that's
 the current cut, then "to be continued"; `?full` plays on past it, with
 placeholder cards for the beats not drawn yet.
 

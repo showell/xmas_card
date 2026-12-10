@@ -511,8 +511,11 @@ const Indoors = (() => {
     } else if (t < K.clang) {
       // Heave: he pulls, it doesn't budge.
       const tug = Math.max(0, Math.sin((t - K.heave) * 5));
-      he = stand(t, [OVEN_SPOT[0], OVEN_SPOT[1] - 0.15 - 0.06 * tug], [0, 1], { mitts: true, mood: "strain", steam: 0.6, hip: 42 - 3 * tug, lean: 0.35 - 0.3 * tug });
-      he.pose.feet = [{ dx: -24, lift: 0 }, { dx: 10, lift: 0 }];
+      // It builds: more steam, a grunt on each big tug, and at the end a
+      // foot up against the oven for the last heaves.
+      he = stand(t, [OVEN_SPOT[0], OVEN_SPOT[1] - 0.15 - 0.06 * tug], [0, 1], { mitts: true, mood: "strain", steam: M.lerp(0.4, 1, p(K.heave, K.clang)), hip: 42 - 3 * tug, lean: 0.35 - 0.3 * tug });
+      he.pose.feet = t > K.clang - 4 ? [{ dx: -24, lift: 0 }, { dx: 24, lift: 22 }] : [{ dx: -24, lift: 0 }, { dx: 10, lift: 0 }];
+      if (tug > 0.9 && t > K.heave + 2 && t < K.clang - 1.4) s.say.push({ text: "hnngh", w: [OVEN_SPOT[0], 1.7, OVEN_SPOT[1]] });
       he.pose.hands = [toPx(he.a, IN_OVEN), toPx(he.a, [IN_OVEN[0] + 0.1, IN_OVEN[1], IN_OVEN[2]])];
       if (t > K.clang - 1.4) s.say.push({ text: "Hnnngh!", w: [OVEN_SPOT[0], 1.75, OVEN_SPOT[1]] });
     } else if (t < K.wipe) {
@@ -589,7 +592,7 @@ const Indoors = (() => {
     const kt = K.knocks, last = kt.length - 1, spots = KNOCKED.map((i) => knockSpot(tree, i));
     const LAND = onTree(tree, 0.1, ORN[KNOCKED[0]].ang - 0.25, 0.85).q, TOP = onTree(tree, 0.74, ACAT, 0.8).q;
     const hopTo = (a, b, u0, arc) => [M.lerp(a[0], b[0], u0), M.lerp(a[1], b[1], u0) + arc * Math.sin(Math.PI * u0), M.lerp(a[2], b[2], u0)];
-    const climbEnd = K.climb + 3.0;
+    const climbEnd = K.climb + 3.0, DASH0 = [17.55, 0, 24.6];
     // Off the chair, a bounding run, then the leap: gathered, the hind legs
     // drive, a high arc, and it lands low on the trunk, grabs on, and swings
     // up onto it to climb.
@@ -636,11 +639,12 @@ const Indoors = (() => {
       const v = p(kt[last] + 0.7, kt[last] + 1.3);
       w = hopTo(spots[last].w, TOP, M.smooth(v), 0.15); pose = v < 1 ? "leap" : "sit"; u = v; nod = v < 1 ? 0 : 0.35;
     } else if (t < K.catDown + 0.5) {
-      u = p(K.catDown, K.catDown + 0.5); const b = [17.0, 0, 22.9];
+      // Down the far side of the tree, so the dash runs behind the dog.
+      u = p(K.catDown, K.catDown + 0.5); const b = DASH0;
       w = hopTo(TOP, b, u, 0.3); pose = "leap"; dir = norm2(sub2(CHAIR, S2));
     } else if (t < K.catDown + 1.7) {
       // The dash back: bounding, then up onto the armchair.
-      const v = M.smooth(p(K.catDown + 0.5, K.catDown + 1.7)), a = [17.0, 0, 22.9], b = [CHAIR[0], 0.45, CHAIR[1]];
+      const v = M.smooth(p(K.catDown + 0.5, K.catDown + 1.7)), a = DASH0, b = [CHAIR[0], 0.45, CHAIR[1]];
       const hop = M.clamp((v - 0.78) / 0.22, 0, 1);
       w = [M.lerp(a[0], b[0], v), hop > 0 ? M.lerp(0, 0.45, hop) + 0.3 * Math.sin(Math.PI * hop) : 0, M.lerp(a[2], b[2], v)];
       pose = "leap"; u = hop > 0 ? hop : 0.2 + 0.6 * ((t * 3.2) % 1); dir = norm2(sub2(CHAIR, S2));
@@ -654,7 +658,10 @@ const Indoors = (() => {
       return onChair({ pose: "curled", smug: M.smooth(M.clamp(since / 0.6, 0, 1)), eye, flick: lift, look: 0.6 });
     }
     const twitch = t > K.catDown - 0.6 && t < K.catDown ? 1 : 0;
-    return { kind: "cat", p: [w[0], w[2]], y: w[1], dir, bias: 0.9, opts: { pose, eye: 1, paw, swipe, nod, twitch, u, rot, to, k }, w };
+    // On the tree it sorts in front of it; on the floor it sorts by depth,
+    // so the dash goes behind the dog.
+    const onFloor = t < K.pounce || t > K.catDown + 0.3;
+    return { kind: "cat", p: [w[0], w[2]], y: w[1], dir, bias: onFloor ? 0 : 0.9, opts: { pose, eye: 1, paw, swipe, nod, twitch, u, rot, to, k }, w };
   }
 
   // ---- Drawing ----
