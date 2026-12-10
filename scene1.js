@@ -439,9 +439,108 @@ const Scene1 = {
       cam = { ...cam };
       for (const k of Object.keys(shot.camTo)) cam[k] = Motion.lerp(shot.cam[k], shot.camTo[k], u);
     }
-    if (shot.view === "street") Street.draw(ctx, s, cam, W, H);
-    else Scene1.drawSide(ctx, s, cam, W, H);
-    Scene1.snowfall(ctx, s.t, W, H);
+    if (Scene1.showMap) World.drawMap(ctx, s, W, H, CARD.shots, shot, Scene1.placed(s));
+    else if (shot.view === "side") Scene1.drawSide(ctx, s, cam, W, H);
+    else World.render(ctx, s, shot, W, H, (prims, c) => Scene1.figure(prims, c, s));
+    if (!Scene1.showMap) Scene1.snowfall(ctx, s.t, W, H);
+  },
+
+  // The top-down map, set by the player (?map, or the M key).
+  showMap: false,
+
+  // The story's lines laid into the world (world.js): pixels along a line,
+  // 100 to the metre, and pixels up from GROUND. The driveway line runs
+  // south down the truck's middle, so the bed is where the bundle lies;
+  // from the turn with the bundle on, the line runs from where he stands to
+  // the front door, which is at pixel 1600.
+  lines: (() => {
+    const G = GROUND, at0 = (px, py) => [3.1, (G - py) / 100, 12.6 - (px - 110) / 100];
+    const H = at0(520, G), D = [World.DOOR.x0 + 0.5, 0, World.DOOR.z];
+    // Pixel 1600 lands on the door: the line is stretched that little to fit.
+    const len = Math.hypot(D[0] - H[0], D[2] - H[2]), dir = [(D[0] - H[0]) / len, 0, (D[2] - H[2]) / len], k = len / 10.8;
+    return {
+      driveway: { at: at0, dir: [0, 0, -1] },
+      toDoor: { at: (px, py) => [H[0] + (dir[0] * (px - 520) * k) / 100, (G - py) / 100, H[2] + (dir[2] * (px - 520) * k) / 100], dir },
+    };
+  })(),
+  lineAt(story) {
+    return story < CARD.scene1.turnRight ? Scene1.lines.driveway : Scene1.lines.toDoor;
+  },
+  // Walking down the truck's side to the tailgate, he's 1.3 m west of the
+  // driveway line, by the driver's door, until he steps round behind it.
+  robotLine(story, px) {
+    const line = Scene1.lineAt(story);
+    if (line !== Scene1.lines.driveway) return line;
+    const off = px < 330 ? -1.3 : px < 360 ? -1.3 * (1 - (px - 330) / 30) : 0;
+    return { at: (x, y) => { const p = line.at(x, y); return [p[0] + off, p[1], p[2]]; }, dir: line.dir };
+  },
+  // Where the robot and the tree are in the world, for the map.
+  placed(s) {
+    const line = Scene1.lineAt(s.story), G = GROUND;
+    return { robot: Scene1.robotLine(s.story, s.pose.x).at(s.pose.x, G), base: line.at(s.base.x, G), tip: line.at(s.tip.x, G) };
+  },
+
+  // The robot, the tree, the netting and the effects as the painter's
+  // figures: each drawn in its line's plane at its depth. While the bundle
+  // lies in the truck bed it's a figure of its own; once he has it, he and
+  // it are one figure (his arms go round it). At the door, the part of the
+  // tree past the doorway is a figure of its own, inside the house.
+  figure(prims, cam, s) {
+    const K = CARD.scene1, G = GROUND, line = Scene1.lineAt(s.story), rline = Scene1.robotLine(s.story, s.pose.x);
+    const Tr = World.stageTransform(cam, rline, s.pose.x), Tt0 = World.stageTransform(cam, rline, s.pose.x, false);
+    const mid = (s.base.x + s.tip.x) / 2;
+    const scene = { floorAt: Scene1.floorAt, door: s.story > K.push ? Scene1.door : null, net: s.net, open: s.open };
+    const doorPx = Scene1.door.x, atDoor = s.story > K.push && Math.max(s.tip.x, s.base.x) > doorPx;
+    const use = (ctx, T) => ctx.setTransform(T.a, T.b, T.c, T.d, T.e, T.f);
+    const treeOutside = (ctx) => {
+      if (Tt0) use(ctx, Tt0);
+      if (atDoor) { ctx.beginPath(); ctx.rect(-1e4, -1e4, doorPx + 1e4, 2e4); ctx.clip(); }
+      Tree.draw(ctx, s.base, s.tip, scene);
+    };
+    const robotDepth = cam.depth(rline.at(s.pose.x, G - 60));
+    const together = s.story >= K.pullOut;
+    if (!together) {
+      const Tt = World.stageTransform(cam, line, mid);
+      if (Tt) prims.push({ d: cam.depth(line.at(mid, G - 70)) - 0.3, draw: (ctx) => { ctx.save(); use(ctx, Tt); Tree.draw(ctx, s.base, s.tip, scene); ctx.restore(); } });
+    }
+    if (atDoor && Tr) {
+      prims.push({ d: cam.depth(line.at(doorPx + 70, G - 60)), draw: (ctx) => {
+        ctx.save(); use(ctx, Tt0 || Tr); ctx.beginPath(); ctx.rect(doorPx, -1e4, 1e4, 2e4); ctx.clip(); Tree.draw(ctx, s.base, s.tip, scene); ctx.restore();
+      } });
+    }
+    if (s.heap) {
+      const Th = World.stageTransform(cam, line, s.heap.x);
+      if (Th) prims.push({ d: cam.depth(line.at(s.heap.x, G)), draw: (ctx) => { ctx.save(); use(ctx, Th); Scene1.netting(ctx, s.heap); ctx.restore(); } });
+    }
+    if (!Tr) return;
+    prims.push({ d: together ? Math.min(robotDepth, cam.depth(line.at(mid, G - 40))) : robotDepth, draw: (ctx) => {
+      ctx.save(); use(ctx, Tr);
+      Scene1.shadow(ctx, s.pose.x, 30);
+      if (!together) Robot.draw(ctx, s.pose, G);
+      else if (s.robotBehind) {
+        Robot.draw(ctx, s.pose, G);
+        if (s.tool) Scene1.tool(ctx, s.tool);
+        ctx.save(); treeOutside(ctx); ctx.restore();
+      } else {
+        Robot.drawBack(ctx, s.pose, G);
+        ctx.save(); treeOutside(ctx); ctx.restore();
+        Robot.drawBody(ctx, s.pose, G);
+        Robot.drawFront(ctx, s.pose, G);
+        if (s.tool) Scene1.tool(ctx, s.tool);
+      }
+      if (s.netInHand) Scene1.netting(ctx, Robot.handAt(s.pose, G, 1));
+      if (s.strand) { ctx.strokeStyle = "#f5f0e1"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(s.strand[0].x, s.strand[0].y); ctx.lineTo(s.strand[1].x, s.strand[1].y); ctx.stroke(); }
+      if (atDoor) Scene1.needles(ctx, s.t, 3);
+      for (const sp of s.springs) Scene1.puff(ctx, s.story - sp.t, sp.x);
+      if (s.stars) Scene1.stars(ctx, s.t, s.pose);
+      if (s.whistle) Scene1.notes(ctx, s.t, s.pose);
+      ctx.restore();
+      if (s.say) {
+        const x = Tr.a * s.say.x + Tr.c * s.say.y + Tr.e, y = Tr.b * s.say.x + Tr.d * s.say.y + Tr.f;
+        ctx.font = s.say.big ? "bold 34px sans-serif" : "italic 18px sans-serif";
+        ctx.fillStyle = s.say.big ? "#c0392b" : "#333"; ctx.textAlign = "center"; ctx.fillText(s.say.text, x, y); ctx.textAlign = "left";
+      }
+    } });
   },
 
   // A side-on shot: the ground runs back to a horizon (higher the closer

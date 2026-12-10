@@ -22,6 +22,7 @@
   const DRAWN = { 1: Scene1, 2: Scene2, 3: Scene3, 4: Scene4 };
   let t = 0, playing = true, last = null;
   let debug = new URLSearchParams(location.search).has("debug");
+  Scene1.showMap = new URLSearchParams(location.search).has("map");
 
   function render() {
     const story = CUT ? Math.min(t, CUT.end) : t;
@@ -85,6 +86,7 @@
   addEventListener("keydown", (e) => {
     if (e.code === "Space") { playing = !playing; e.preventDefault(); }
     if (e.code === "KeyD") { debug = !debug; render(); }
+    if (e.code === "KeyM") { Scene1.showMap = !Scene1.showMap; render(); }
     if (e.code === "ArrowLeft") { playing = false; seek(t - 0.1); }
     if (e.code === "ArrowRight") { playing = false; seek(t + 0.1); }
   });

@@ -57,38 +57,18 @@ const CARD = {
     shove: 28.6, recoil: 29.6, fume: 30.1, backUp: 30.8, charge: 31.1, strain: 31.7, bounce: 32.2,
     realize: 32.8, fetch: 34.4, rebag: 35.6, slide: 38.6, snipInside: 40.6, springInside: 41.2, end: 42.6,
   },
-  // The layout, from above (north up; the house faces south onto the street):
-  //
-  //        trees, the side yard's hedge
-  //    +--------+-----------------------------+
-  //    | garage |   house front      [door]   |   z = 13 (the door at x 15 m)
-  //    +--------+-----------------------------+
-  //    |drive-  |  lawn:  unwrap spot           |
-  //    | way    |  (x 7-9 m, z 8.5)   front path|
-  //    | [truck]|                       |       |
-  //    ==========================================  pavement, z = 0
-  //    -----------------  street  ---------------
-  //       the neighbour's upstairs window (camera 1, looking north)
-  //
-  // East is to the right whenever the camera looks north: the window shot,
-  // the lawn shot, and the two door shots (on the lawn west of the door,
-  // looking north-east at the facade on a slant, the yard's hedge behind).
-  // The close-up looks the other way, south toward the street (so the door
-  // is behind the camera): it's mirrored, east on the left, the houses
-  // across the street behind him.
-  //
-  // Scene 1's camera: each shot from its start second until the next. A
-  // "street" shot is drawn in perspective from a camera at x (metres along
-  // the street), z (metres from the house's side of the street, negative
-  // across it), h (metres up), with focal length f (pixels) and the horizon
-  // at screen y `horizon`. A "side" shot looks at the action side on,
-  // centred on world x (pixels), zoomed by `zoom`.
+  // Scene 1's cameras: each shot from its start second until the next: a
+  // position and a point it looks at, in world.js's metres (x east, y up, z
+  // north), and a field of view in degrees. The layout is the map at the
+  // top of world.js (press M or add ?map to see it with the cameras).
   shots: [
-    { start: 0, name: "the neighbour's upstairs window", view: "street", cam: { x: 5.5, z: -14, h: 6.5, f: 960, horizon: -40 }, camTo: { x: 5.0, f: 1180, horizon: -90 } },
-    { start: 5.2, name: "across the lawn", view: "street", cam: { x: 6.6, z: 1.5, h: 1.9, f: 620, horizon: 160 } },
-    { start: 8.0, name: "close on the unwrapping", view: "side", cam: { x: 850, zoom: 1.75, mirror: true, backdrop: "street" } },
-    { start: 24.3, name: "the door revealed", view: "side", cam: { x: 1180, zoom: 0.82, backdrop: "yard" } },
-    { start: 28.4, name: "at the door", view: "side", cam: { x: 1470, zoom: 1.3, backdrop: "yard" } },
+    { start: 0, name: "the neighbour's upstairs window", pos: [4.0, 5.6, -15.8], at: [4.8, 1.4, 12.5], fov: 34 },
+    { start: 5.2, name: "across the lawn", pos: [8.6, 1.7, 4.9], at: [4.0, 0.8, 9.6], fov: 58 },
+    { start: 8.0, name: "close on the unwrapping", pos: [7.5, 1.3, 8.1], at: [5.2, 0.5, 10.5], fov: 52 },
+    { start: 24.3, name: "the door revealed", pos: [13.6, 1.8, 7.3], at: [7.2, 1.0, 12.6], fov: 62 },
+    { start: 28.4, name: "at the door", pos: [13.2, 1.5, 11.9], at: [10.2, 0.9, 15.3], fov: 56 },
+    // After the cut: still the old side-on drawing, not yet in the world.
+    { start: 32.2, name: "after the cut (side-on, not ported)", view: "side", cam: { x: 1470, zoom: 1.3, backdrop: "yard" } },
   ],
   scene2: {
     start: 42.6, crouch: 43.5, raise: 44.0, letGo: 46.0, lean1: 46.6, push: 47.8,

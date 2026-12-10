@@ -18,6 +18,7 @@ await withBrowser(async (link) => {
   await load(link, page, `file://${dir}/index.html`);
   for (const arg of seconds) {
     const [label, s] = arg.includes(":") ? arg.split(":") : [null, arg];
+    await evaluate(page, `Scene1.showMap = ${String(label && label.includes("map"))}`);
     const title = await evaluate(page, `showAt(${Number(s)})`);
     await evaluate(page, "new Promise((done) => requestAnimationFrame(() => done(1)))");
     const out = `${outDir}/${label || Number(s).toFixed(1).padStart(4, "0") + "s"}.png`;
