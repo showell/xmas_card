@@ -142,8 +142,10 @@ const CARD = {
       { name: "the hall", pos: [12.6, 1.6, 16.5], at: [12.6, 1.0, 24.0], fov: 60, rect: [0, 0, 478, 540] },
       { name: "living room", pos: [15.6, 1.3, 20.4], at: [16.0, 0.8, 23.6], fov: 60, rect: [482, 0, 478, 540] },
     ] },
-    { start: 146.0, name: "the fake nap", pos: [15.0, 1.4, 19.6], at: [16.0, 0.8, 23.8], fov: 66, camTo: { pos: [14.9, 1.1, 22.0], at: [14.25, 0.6, 24.2], fov: 44 }, camFor: 2.4 },
-    { start: 148.6, name: "the dog in the wreckage", pos: [15.6, 0.9, 20.6], at: [17.0, 0.5, 22.8], fov: 52 },
+    { start: 146.0, name: "the fake nap", pos: [15.0, 1.4, 19.6], at: [16.0, 0.8, 23.8], fov: 66, camTo: { pos: [14.75, 0.95, 23.0], at: [14.3, 0.62, 24.2], fov: 40 }, camFor: 2.2 },
+    // The two-shot the cut ends on: the dog in the wreckage in front, the
+    // smug cat on the armchair behind.
+    { start: 148.6, name: "the dog in the wreckage, the cat behind", pos: [19.5, 1.0, 21.2], at: [16.2, 0.4, 23.95], fov: 42 },
   ],
   // Indoors (indoors.js): the second each move starts, from the door
   // swinging shut behind him to the fake nap.

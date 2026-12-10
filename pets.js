@@ -249,11 +249,14 @@ const Pets = (() => {
     if (eye > 0.06) {
       ctx.save(); ctx.beginPath(); ctx.ellipse(ex, ey, 2.4, 1.9, 0, 0, 7); ctx.clip();
       ctx.fillStyle = CAT.eye; ctx.fillRect(ex - 3, ey - 3, 6, 6);
-      ctx.fillStyle = "#111"; ctx.fillRect(ex - 0.4 + look, ey - 1.8, 0.9, 3.6);
-      ctx.fillStyle = CAT.fur; ctx.fillRect(ex - 3, ey - 3, 6, 1.2 + 3.8 * (1 - eye));
+      // Nearly shut, the slit is drawn a little wider than true, and its
+      // lines thin, so a watching sliver of green-gold reads at any size.
+      const open = eye < 0.5 ? 0.12 + eye * 1.4 : eye, lid = ey - 3 + 1.2 + 3.8 * (1 - open), thin = eye < 0.5 ? 0.35 : 0.7;
+      ctx.fillStyle = "#111"; ctx.fillRect(ex - 0.35 + look, ey - 1.8, eye < 0.5 ? 0.6 : 0.9, 3.6);
+      ctx.fillStyle = CAT.fur; ctx.fillRect(ex - 3, ey - 3, 6, lid - (ey - 3));
       ctx.restore();
-      ctx.strokeStyle = "#1d2024"; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(ex - 2.4, ey - 1.9 + 3.8 * (1 - eye) * 0.9); ctx.lineTo(ex + 2.4, ey - 1.9 + 3.8 * (1 - eye) * 0.9); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(ex, ey, 2.4, 1.9, 0, 0, Math.PI); ctx.stroke();
+      ctx.strokeStyle = "#1d2024"; ctx.lineWidth = thin + 0.2; ctx.beginPath(); ctx.moveTo(ex - 2.4, lid); ctx.quadraticCurveTo(ex, lid - 0.5, ex + 2.4, lid); ctx.stroke();
+      ctx.lineWidth = thin; ctx.beginPath(); ctx.ellipse(ex, ey, 2.4, 1.9, 0, 0.15, Math.PI - 0.15); ctx.stroke();
     } else {
       ctx.strokeStyle = "#1d2024"; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.arc(ex, ey - 1.2, 2.2, 0.3, Math.PI - 0.3); ctx.stroke();
     }
@@ -327,7 +330,7 @@ const Pets = (() => {
   const DOG_POSES = {
     stand: { H: pt(-20, -40), S: pt(16, -41), rH: 11.5, rS: 13.5, head: pt(37, -61), nod: 0,
       front: [pt(20, 0), pt(16, 0)], hind: [pt(-20, 0), pt(-24, 0)], hock: [pt(-25, -10), pt(-29, -10)],
-      tail: [pt(-30, -45), pt(-41, -46), pt(-46, -38), pt(-47, -28)], ears: 0 },
+      tail: [pt(-30, -44), pt(-40, -42), pt(-45, -34), pt(-46, -25)], ears: 0 },
     // Sitting: the haunch a big round mass on the floor, the hock tucked
     // under it and the hind foot flat forward; the front legs straight down.
     sit: { H: pt(-10, -13), S: pt(10, -41), rH: 13, rS: 12, head: pt(19, -62), nod: 0,
@@ -361,12 +364,17 @@ const Pets = (() => {
     // The floppy ear, hanging from the back of the skull; it swings back when worried.
     ctx.save(); ctx.translate(-3, -6); ctx.rotate(0.25 + 0.5 * worried + Math.sin(t * 3) * 0.04);
     ctx.fillStyle = DOG.ear; ctx.beginPath(); ctx.moveTo(-3, 0); ctx.quadraticCurveTo(-7, 9, -3, 15); ctx.quadraticCurveTo(3, 13, 4, 1); ctx.closePath(); ctx.fill();
-    if (hook) {
-      ctx.strokeStyle = "#c9b458"; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(-2, 14); ctx.lineTo(-2, 18); ctx.stroke();
-      ctx.fillStyle = hook; ctx.beginPath(); ctx.arc(-2, 22, 3.6, 0, 7); ctx.fill();
-      ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.beginPath(); ctx.arc(-3.2, 20.8, 1.1, 0, 7); ctx.fill();
-    }
+    // The ornament hooked on the ear's tip hangs straight down, however
+    // the ear and head are turned.
+    const tip = hook ? ctx.getTransform().transformPoint(new DOMPoint(-2.5, 14)) : null;
     ctx.restore();
+    if (hook) {
+      ctx.save(); const m = ctx.getTransform(), q = m.inverse().transformPoint(tip); ctx.translate(q.x, q.y); ctx.rotate(-nod);
+      ctx.strokeStyle = "#c9b458"; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 4); ctx.stroke();
+      ctx.fillStyle = hook; ctx.beginPath(); ctx.arc(0, 8, 3.6, 0, 7); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.beginPath(); ctx.arc(-1.2, 6.8, 1.1, 0, 7); ctx.fill();
+      ctx.restore();
+    }
     ctx.restore();
   }
 

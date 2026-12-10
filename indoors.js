@@ -479,11 +479,13 @@ const Indoors = (() => {
     const flinch = K.knocks.reduce((a, tf) => Math.max(a, bump(tf + 0.45, 0.3)), 0);
     // He goes over to watch the tree while the house is quiet (in the cutaway).
     const toWatch = M.smooth(p(K.goes + 1.5, K.goes + 3.0)), toWreck = M.smooth(p(K.fakeNap - 1.6, K.fakeNap - 0.6));
-    const wreck = [17.0, 22.75], moving = (toWatch > 0.02 && toWatch < 0.98) || (toWreck > 0.02 && toWreck < 0.98);
+    const wreck = [17.1, 23.45], moving = (toWatch > 0.02 && toWatch < 0.98) || (toWreck > 0.02 && toWreck < 0.98);
     const from = toWatch < 0.98 ? DOG_SIT : DOG_WATCH, to = toWatch < 0.98 ? DOG_WATCH : wreck, k = toWatch < 0.98 ? toWatch : toWreck;
-    s.dog = { kind: "dog", p: lerp2(add2(from, norm2(sub2(from, S2)), 0.12 * flinch), to, k), y: 0, dir: moving ? norm2(sub2(to, from)) : norm2(sub2(S2, from)),
+    const atWreck = toWreck >= 0.98, WRECK_FACE = [0.7, 0.71]; // among it, side on to the closing two-shot
+    s.dog = { kind: "dog", p: lerp2(add2(from, norm2(sub2(from, S2)), 0.12 * flinch), to, k), y: 0, dir: moving ? norm2(sub2(to, from)) : atWreck ? WRECK_FACE : norm2(sub2(S2, from)),
       opts: { pose: moving ? "trot" : toWreck >= 0.98 ? "stand" : "sit", u: t * 2.6, worried: t > K.climb ? 1 : 0, tilt: toWreck >= 0.98 ? 0.3 : 0, hook: t > KL + 0.45 ? ORN[KNOCKED[KNOCKED.length - 1]].c : null } };
-    s.dogLook = s.cat.w;
+    // He looks up at the cat, until he's among the wreckage: then down at it.
+    s.dogLook = toWreck > 0.98 ? [17.4, 0.05, 23.9] : s.cat.w;
   }
 
   function kitchen(t, K, s, p, bump) {
@@ -643,11 +645,13 @@ const Indoors = (() => {
       w = [M.lerp(a[0], b[0], v), hop > 0 ? M.lerp(0, 0.45, hop) + 0.3 * Math.sin(Math.PI * hop) : 0, M.lerp(a[2], b[2], v)];
       pose = "leap"; u = hop > 0 ? hop : 0.2 + 0.6 * ((t * 3.2) % 1); dir = norm2(sub2(CHAIR, S2));
     } else {
-      // The fake nap: down it settles, smug; one eye cracks open; the tail
-      // tip flicks.
-      const since = t - (K.catDown + 1.7);
-      return onChair({ pose: "curled", smug: M.smooth(M.clamp(since / 0.6, 0, 1)), eye: t > K.fakeNap + 0.4 ? 0.35 : 0,
-        flick: Math.pow(Math.max(0, Math.sin(t * 4.2)), 6), look: 0.6 });
+      // The fake nap: down it settles, smug, eyes shut. The tail tip lifts,
+      // slowly, deliberately, and goes down; then one eye opens to a slit,
+      // watching, and shuts again; later the tail lifts once more.
+      const since = t - (K.catDown + 1.7), F = K.fakeNap, rise = (a, b) => M.smooth(p(a, b));
+      const lift = rise(F + 0.3, F + 1.0) * (1 - rise(F + 1.2, F + 1.8)) + rise(F + 3.4, F + 4.1) * (1 - rise(F + 4.6, F + 5.2));
+      const eye = 0.15 * rise(F + 1.3, F + 1.45) * (1 - rise(F + 2.1, F + 2.25));
+      return onChair({ pose: "curled", smug: M.smooth(M.clamp(since / 0.6, 0, 1)), eye, flick: lift, look: 0.6 });
     }
     const twitch = t > K.catDown - 0.6 && t < K.catDown ? 1 : 0;
     return { kind: "cat", p: [w[0], w[2]], y: w[1], dir, bias: 0.9, opts: { pose, eye: 1, paw, swipe, nod, twitch, u, rot, to, k }, w };
