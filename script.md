@@ -129,15 +129,18 @@ west) stays shut. The map (M) shows the plan in any inside shot.
        ornament drops onto the dog's ear (close on him). She wipes his eye
        with a towel; the turkey thumps onto the counter, he's proud | the cat
        on the treetop. His footsteps start; the cat's ears prick; it leaps
-       down and dashes behind the dog for the armchair.
-    f. *2:32.7 to 2:34.9, footsteps.* The left half becomes the hall: he
-       comes out of the kitchen door, clank, clank | the cat hops onto the
-       armchair and curls up.
+       down.
+    f. *2:32.2 to 2:34.9, the dash and footsteps.* Full frame, low, panning
+       with her: the cat gallops across the floor in front of the dog and
+       springs onto the armchair. Then split again, the hall | the living
+       room: he comes out of the kitchen door, clank, clank | the cat
+       curls up.
 20. **2:34.9 to 2:41.9, the fake nap.** Close on the armchair: the cat
     settles smugly, curled, eyes shut; the tip of its tail lifts, slowly;
     one eye opens to a slit, watching, and shuts again. The cut ends on the
-    two of them: the dog sitting among the broken ornaments in front, worried,
-    an ornament hanging from his ear; the smug cat on the armchair behind.
+    two of them, low from the corner: the dog sitting on his rug in front,
+    worried, glass shards between his paws, an ornament hanging from his
+    ear on its hook; the smug cat on the armchair behind.
     Close on the cat once more: the slit eye, watching us. Back to the two:
     the dog's head sinks.
 
