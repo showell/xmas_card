@@ -323,19 +323,23 @@ const Indoors = (() => {
   // chest, in close-up; the purple by his head; the blue by his belly), how
   // long each feels the pull first (slow, quicker, quickest), and the
   // snap's flight, a few frames.
-  const SNAP = [0, 3, 2], PULL = [1.15, 0.4, 0.18], SNAP_FLY = 0.06;
+  const SNAP = [0, 3, 2], PULL = [1.5, 0.45, 0.32], SNAP_FLY = 0.06;
   // An ornament hanging on its branch: the hook on the branch `top`, the
   // string down to the ball's centre `c`. A `pull` (from the magnetic gag)
   // leans it toward a world point on him, stretches the string a little,
   // and trembles it.
   const HANG = 0.11;
   function hangAt(T, i, pull, t) {
-    const o = onTree(T, ORN[i].f, ORN[i].ang, 0.92), top = [o.q[0], o.q[1] + HANG, o.q[2]];
-    if (!pull) return { o, top, c: o.q };
+    const o = onTree(T, ORN[i].f, ORN[i].ang, 0.92), top0 = [o.q[0], o.q[1] + HANG, o.q[2]];
+    if (!pull) return { o, top: top0, c: o.q, bend: 0 };
+    // The branch bends toward him with the pull (`bend`, after the snap).
+    const v0 = [0, 1, 2].map((k) => pull.to[k] - top0[k]), n0 = Math.hypot(...v0) || 1, bend = pull.bend != null ? pull.bend : pull.lean;
+    const top = [0, 1, 2].map((k) => top0[k] + (v0[k] / n0) * 0.06 * bend);
+    if (pull.bend != null) return { o, top, c: o.q, bend, to: pull.to };
     const v = [0, 1, 2].map((k) => pull.to[k] - top[k]), n = Math.hypot(...v) || 1;
     const d = [0, 1, 2].map((k) => M.lerp(k === 1 ? -1 : 0, v[k] / n, pull.lean)), dn = Math.hypot(...d) || 1, L = HANG * (1 + 0.35 * pull.lean);
     const j = (k) => pull.shake * Math.sin(t * (61 + 17 * k) + k * 2.1);
-    return { o, top, c: [0, 1, 2].map((k) => top[k] + (d[k] / dn) * L + j(k)) };
+    return { o, top, c: [0, 1, 2].map((k) => top[k] + (d[k] / dn) * L + j(k)), bend, to: pull.to };
   }
 
   // Decorating, the magnetic gag, arm's length, the one on his back.
@@ -352,7 +356,7 @@ const Indoors = (() => {
     K.hang.forEach((h, k) => { hang[k] = h + 0.95; });
     hang[5] = K.magnetic + 0.6;
     const rehang = { 0: K.armHang[0] + 0.55, 2: K.armHang[1] + 0.55, 3: K.armHang[2] + 0.55, 6: K.armHang[3] + 0.55, 7: K.armHang[4] + 0.55, 8: K.armHang[5] + 0.55 };
-    const stuck = [0, 2, 3], spots = ["chest", "belly", "head"];
+    const stuck = [0, 2, 3], spots = ["chest", "belly", "brow"];
     let he, holding = null, lookAt = null;
     const cycle = (i, h0, gap, dur, style) => {
       // From the box (or the last spot) to ornament i's spot, a reach, hung.
@@ -397,7 +401,9 @@ const Indoors = (() => {
       const jolt = K.snaps.reduce((a, s0) => Math.max(a, t >= s0 ? 1 - M.clamp((t - s0) / 0.2, 0, 1) : 0), 0);
       he.pose.hip = 52 - 4 * jolt;
       he.pose.headTilt = j0 < 0.35 ? -0.35 * (1 - j0 / 0.35) : 0; // knocked back
-      if (t > K.snaps[2] + 0.15) he.pose.headTilt = 0.45 * M.smooth(p(K.snaps[2] + 0.15, K.snaps[2] + 0.35));
+      // A glance down at each one as it lands; after the third, he stays looking.
+      K.snaps.slice(1).forEach((s0) => { if (t > s0 + 0.08 && t < s0 + 0.45) he.pose.headTilt = 0.4 * Math.sin(Math.PI * M.clamp((t - s0 - 0.08) / 0.37, 0, 1)); });
+      if (t > K.snaps[2] + 0.25) he.pose.headTilt = Math.max(he.pose.headTilt, 0.45 * M.smooth(p(K.snaps[2] + 0.25, K.snaps[2] + 0.4)));
       if (t > K.peel) {
         const k = Math.min(2, Math.floor((t - K.peel) / 0.33)), v = ((t - K.peel) % 0.33) / 0.33;
         const sp = Robot.spot(he.pose, G, spots[k]);
@@ -448,10 +454,16 @@ const Indoors = (() => {
         // The pull: a tremble, then a lean toward him on its string, held.
         if (snapAt != null && t >= snapAt - PULL[n]) {
           const u = (t - (snapAt - PULL[n])) / PULL[n];
-          tree.pull[i] = { to: toWorld(he.a, Robot.spot(he.pose, G, spots[k])), lean: 0.5 * M.smooth(M.clamp((u - 0.35) / 0.35, 0, 1)) + 0.06 * Math.max(0, u - 0.7) / 0.3,
-            shake: 0.003 + 0.005 * u };
+          // It creeps: barely at first, then faster and faster, the
+          // tremble growing with it, right up to the snap.
+          tree.pull[i] = { to: toWorld(he.a, Robot.spot(he.pose, G, spots[k])), lean: 0.62 * Math.pow(u, 2.4), shake: 0.0025 + 0.007 * u * u };
         }
         continue;
+      }
+      if (snapAt != null && t >= snapAt && t < snapAt + 0.7) {
+        // The branch, bent toward him, springs back and wobbles.
+        const e = t - snapAt;
+        tree.pull[i] = { to: toWorld(he.a, Robot.spot(he.pose, G, spots[k])), lean: 0, shake: 0, bend: 0.62 * Math.cos(e * 22) * Math.exp(-e * 6) };
       }
       if (snapAt != null && t >= snapAt && t < peelAt) {
         const f = M.clamp((t - snapAt) / SNAP_FLY, 0, 1);
@@ -462,7 +474,7 @@ const Indoors = (() => {
         if (f >= 1 && t < snapAt + (n ? 0.45 : 0.7)) {
           // The word between him and the branch it came from.
           const to = toWorld(he.a, Robot.spot(he.pose, G, spots[k])), o = onTree(tree, ORN[i].f, ORN[i].ang, 0.92).q;
-          s.say.push({ text: n ? "clink!" : "CLINK!", big: !n, w: [M.lerp(to[0], o[0], 0.6), to[1] + 0.12, M.lerp(to[2], o[2], 0.6)] });
+          s.say.push({ text: "CLINK!", clink: true, w: [M.lerp(to[0], o[0], 0.9), to[1] + 0.14, M.lerp(to[2], o[2], 0.9)] });
         }
         continue;
       }
@@ -470,7 +482,7 @@ const Indoors = (() => {
         const f = M.clamp((t - K.onBack) / 0.3, 0, 1);
         if (f < 1) s.flying.push({ i, from: onTree(tree, ORN[i].f, ORN[i].ang, 0.95).q, spot: "back", f });
         else he.items.push({ kind: "orn", c: ORN[i].c, spot: "back" });
-        if (f > 0.9 && t < K.onBack + 0.8) s.say.push({ text: "clink", w: [he.a.p[0], 1.1, he.a.p[1]] });
+        if (f > 0.9 && t < K.onBack + 0.8) s.say.push({ text: "CLINK!", clink: true, w: [he.a.p[0], 1.1, he.a.p[1]] });
         continue;
       }
       if (holding && holding.i === i) he.items.push({ kind: "orn", c: ORN[i].c, hand: 1 });
@@ -959,10 +971,17 @@ const Indoors = (() => {
     const facing = ({ o }) => (o.q[0] - o.c[0]) * (cam.C[0] - o.q[0]) + (o.q[1] - o.c[1]) * (cam.C[1] - o.q[1]) + (o.q[2] - o.c[2]) * (cam.C[2] - o.q[2]) > 0;
     const balls = (T.orns || []).map((i) => ({ ...hangAt(T, i, T.pull && T.pull[i], s.t), color: ORN[i].c })).filter(facing);
     // The branches the ornaments hang from (there whether or not one hangs).
-    const hooks = ORN.map((_, i) => ({ ...hangAt(T, i, null, s.t), i })).filter(facing);
+    const hooks = ORN.map((_, i) => ({ ...hangAt(T, i, T.pull && T.pull[i], s.t), i })).filter(facing);
     prims.push({ d: main.d, at: [T.base[0], 0.8, T.base[2]], draw: (ctx) => {
       for (const part of list) part.draw(ctx);
-      for (const h of hooks) { const top = cam.project(h.top), r = (cam.F * 0.06) / cam.view(h.c)[2]; if (top && r > 12) { ctx.globalAlpha = Math.min(1, (r - 12) / 6); sprig(ctx, top, r, h.i); ctx.globalAlpha = 1; } }
+      for (const h of hooks) { const top = cam.project(h.top), r = (cam.F * 0.06) / cam.view(h.c)[2]; if (top && r > 12) {
+        ctx.globalAlpha = Math.min(1, (r - 12) / 6);
+        // Bent toward him: the sprig turns about its hook, the way he is.
+        let tilt = 0;
+        if (h.bend) { const qt = cam.project(h.to); if (qt) tilt = 0.45 * h.bend * Math.sign(qt.x - top.x); }
+        ctx.save(); ctx.translate(top.x, top.y); ctx.rotate(tilt); ctx.translate(-top.x, -top.y);
+        sprig(ctx, top, r, h.i); ctx.restore(); ctx.globalAlpha = 1;
+      } }
       for (const h of balls) { const q = cam.project(h.c), top = cam.project(h.top); if (q && top) hung(ctx, q, top, Math.max(2.5, (cam.F * 0.06) / cam.view(h.c)[2]), h.color); }
     } });
     // The stand, and the books under its feet.
@@ -1050,7 +1069,9 @@ const Indoors = (() => {
         continue;
       }
       const q = cam.project(say.w); if (!q) continue;
-      ctx.font = say.big ? "bold 34px sans-serif" : say.box ? "bold italic 28px sans-serif" : "bold italic 22px sans-serif";
+      ctx.font = say.big ? "bold 34px sans-serif" : say.box ? "bold italic 28px sans-serif" : say.clink ? "bold 30px sans-serif" : "bold italic 22px sans-serif";
+      // Every CLINK! the same: dark, on a white outline, whatever is behind.
+      if (say.clink) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 5; ctx.lineJoin = "round"; ctx.strokeText(say.text, q.x, q.y); }
       if (say.box) {
         // A caption: on a white card, so nothing behind it cuts the letters.
         const w = ctx.measureText(say.text).width + 20;
