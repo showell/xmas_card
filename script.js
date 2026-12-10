@@ -134,9 +134,14 @@ const CARD = {
       { name: "kitchen", pos: [10.6, 1.4, 21.9], at: [8.4, 0.8, 24.4], fov: 64, rect: [0, 0, 960, 540] },
       { name: "living room inset", pos: [16.4, 1.15, 21.3], at: [17.9, 0.8, 24.0], fov: 50, rect: [0, 0, 960, 540], rectTo: [616, 24, 320, 180], rectFor: 0.6 },
     ] },
-    { start: 134.4, name: "side by side, pushing in", under: { pos: [11.0, 1.5, 21.4], at: [9.2, 0.9, 24.8], fov: 62 }, panes: [
-      { name: "kitchen", pos: [11.0, 1.5, 21.4], at: [8.8, 0.9, 24.7], fov: 62, camTo: { pos: [10.8, 1.45, 21.9], fov: 56 }, camFor: 5.0, rect: [0, 0, 960, 540], rectTo: [0, 0, 478, 540], rectFor: 0.6 },
-      { name: "living room", pos: [16.3, 1.15, 21.4], at: [17.85, 0.95, 24.0], fov: 44, camTo: { fov: 38 }, camFor: 6.0, rect: [616, 24, 320, 180], rectTo: [482, 0, 478, 540], rectFor: 0.6 },
+    // Back to the living room for two more, the kitchen in the box again.
+    { start: 130.0, name: "the swap back: the living room, the kitchen inset", panes: [
+      { name: "living room", pos: [16.4, 1.15, 21.3], at: [17.9, 0.8, 24.0], fov: 50, rect: [0, 0, 960, 540] },
+      { name: "kitchen inset", pos: [10.6, 1.4, 21.9], at: [8.4, 0.8, 24.4], fov: 64, rect: [0, 0, 960, 540], rectTo: [24, 24, 320, 180], rectFor: 0.6 },
+    ] },
+    { start: 134.4, name: "side by side, pushing in", under: { pos: [16.4, 1.15, 21.3], at: [17.9, 0.8, 24.0], fov: 50 }, panes: [
+      { name: "living room", pos: [16.3, 1.15, 21.4], at: [17.85, 0.95, 24.0], fov: 44, camTo: { fov: 38 }, camFor: 6.0, rect: [0, 0, 960, 540], rectTo: [482, 0, 478, 540], rectFor: 0.6 },
+      { name: "kitchen", pos: [11.0, 1.5, 21.4], at: [8.8, 0.9, 24.7], fov: 62, camTo: { pos: [10.8, 1.45, 21.9], fov: 56 }, camFor: 5.0, rect: [24, 24, 320, 180], rectTo: [0, 0, 478, 540], rectFor: 0.6 },
     ] },
     // The last one drops onto the dog's ear: close on him, then back out
     // to the cat on the treetop.
@@ -166,7 +171,7 @@ const CARD = {
     decorate: 82.4, hang: [83.4, 84.6, 85.8, 87.0, 88.2], magnetic: 89.4, leap: 90.0, peel: 90.6, getsIt: 91.6,
     arms: 92.4, armHang: [92.6, 93.3, 94.0, 94.7, 95.4, 96.1], admire2: 96.8, turnAway: 97.6, onBack: 98.0,
     call: 99.4, setBox: 101.8, goes: 102.4, atOven: 109.4, split: 110.4, ovenOpen: 115.6, steam: 116.0, leapUp: 115.5, pounce: 116.9, climb: 118.1,
-    knocks: [123.6, 125.6, 135.6, 136.9, 138.2, 139.5, 140.8],
+    knocks: [123.6, 125.6, 131.0, 132.6, 136.0, 137.6, 139.0, 140.8],
     heave: 122.4, clang: 139.9, wipe: 142.0, toCounter: 143.7, proud: 144.9, leaves: 145.6, catDown: 146.2, fakeNap: 149.4,
   },
   // The cut being shown: the timeline ends at `end` (inside the last

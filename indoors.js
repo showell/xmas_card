@@ -408,9 +408,8 @@ const Indoors = (() => {
   const IN_OVEN = [8.3, 0.42, 25.2], ON_COUNTER = [10.0, 0.97, 25.65];
   const WIFE = { paint: "#a9d8c8", trim: "#4a7a6a", dark: "#86b5a5", wife: true };
   // The ornaments the cat knocks off, in order (CARD.indoors.knocks says
-  // when each leaves its branch); the last lands on the dog's ear. The
-  // yellow one high up stays on the tree.
-  const KNOCKED = [6, 5, 0, 2, 8, 3, 4];
+  // when each leaves its branch); the last lands on the dog's ear.
+  const KNOCKED = [6, 5, 0, 2, 8, 3, 1, 4];
   // Where the cat sits to knock ornament i off: on the branch beside it
   // and below it, a paw's reach to the left of it as the living room's
   // cameras see the tree (SIDE is their right), facing it, side on to
