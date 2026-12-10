@@ -65,7 +65,7 @@ const CARD = {
     { start: 0, name: "the neighbour's upstairs window", pos: [4.0, 5.6, -15.8], at: [4.8, 1.4, 12.5], fov: 34 },
     { start: 5.2, name: "across the lawn", pos: [8.6, 1.7, 4.9], at: [4.0, 0.8, 9.6], fov: 58 },
     { start: 8.0, name: "close on the unwrapping", pos: [7.5, 1.3, 8.1], at: [5.2, 0.5, 10.5], fov: 52 },
-    { start: 24.3, name: "the door revealed", pos: [13.6, 1.8, 7.3], at: [7.2, 1.0, 12.6], fov: 62 },
+    { start: 24.3, name: "the door revealed", pos: [13.6, 1.8, 7.3], at: [7.9, 1.0, 13.0], fov: 70 },
     { start: 28.4, name: "at the door", pos: [13.2, 1.5, 11.9], at: [10.2, 0.9, 15.3], fov: 56 },
     // After the cut: still the old side-on drawing, not yet in the world.
     { start: 32.2, name: "after the cut (side-on, not ported)", view: "side", cam: { x: 1470, zoom: 1.3, backdrop: "yard" } },

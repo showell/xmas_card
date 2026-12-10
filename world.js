@@ -272,7 +272,7 @@ const World = (() => {
     // The map: the world from above, every object, the figure, and each
     // shot's camera with its view cone (the current one bold).
     drawMap(ctx, s, W, H, shots, current, figureAt) {
-      const k = 13, ox = W / 2 - 10 * k, oz = H / 2 + 6 * k;
+      const k = 11, ox = W / 2 - 10 * k, oz = H / 2 + 5 * k;
       const P = (x, z) => ({ x: ox + x * k, y: oz - z * k });
       ctx.fillStyle = "#f3f6f9"; ctx.fillRect(0, 0, W, H);
       const rect = (x0, z0, x1, z1, fill, stroke) => { const a = P(x0, z1), b = P(x1, z0); ctx.fillStyle = fill; ctx.fillRect(a.x, a.y, b.x - a.x, b.y - a.y); if (stroke) { ctx.strokeStyle = stroke; ctx.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y); } };
