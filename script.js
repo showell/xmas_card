@@ -85,7 +85,8 @@ const CARD = {
     { start: 42.4, name: "aha", pos: [10.0, 1.6, 9.0], at: [12.8, 1.5, 12.6], fov: 66, camTo: { pos: [11.9, 1.3, 10.8], at: [13.3, 0.95, 12.3], fov: 48 } },
     { start: 43.4, name: "hand to face, held", pos: [11.9, 1.3, 10.8], at: [13.3, 0.95, 12.3], fov: 48 },
     { start: 45.0, name: "scooping up the netting", pos: [10.9, 1.3, 8.4], at: [8.7, 0.5, 10.9], fov: 56 },
-    { start: 45.8, name: "re-bagging, side on", pos: [8.4, 1.3, 14.4], at: [12.4, 0.6, 13.2], fov: 74 },
+    { start: 45.8, name: "re-bagging, side on", pos: [8.4, 1.3, 14.4], at: [12.4, 0.6, 14.0], fov: 74 },
+    { start: 52.2, name: "bagged, close", pos: [10.6, 1.1, 14.2], at: [12.1, 0.0, 12.65], fov: 64 },
     // After the cut: still the old side-on drawing, not yet in the world.
     { start: 53.5, name: "after the cut (side-on, not ported)", view: "side", cam: { x: 1770, zoom: 1.3, backdrop: "yard" } },
   ],

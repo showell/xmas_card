@@ -230,6 +230,8 @@ const Scene1 = {
         else { s.netInHand = true; const w = M.smooth(p(K.fetch + 0.45, K.fetch + 0.8)); pose.hip = M.lerp(36, 52, w); pose.lean = M.lerp(0.6, 0, w); pose.hands = [null, { local: true, x: M.lerp(30, 24, w), y: M.lerp(-20, -64, w) }]; }
       } else {
         pose.facing = 1; pose.x = M.lerp(1580, 1750, M.smooth(p(K.fetch + 0.8, K.rebag))); walking(pose.x, 32, 9); pose.mood = "cross";
+        // Narrowing as he turns to the tree at the end.
+        pose.turn = Math.max(0.45, Math.min(1, (K.rebag - t) / 0.3));
         // He arrives at a dash: a puff of snow kicked up behind him.
         s.springs.push({ t: K.fetch + 0.8, x: 1500 });
         s.netInHand = true; pose.hands = [null, { local: true, x: 24, y: -64 }];
@@ -254,7 +256,7 @@ const Scene1 = {
       s.net = c; s.open = open;
       s.base = { x: 1680, y: M.lerp(Scene1.lyingY(1), Scene1.lyingY(Tree.wrapped), c) };
       const front = s.base.x + c * Tree.length * 0.97, hugX = Math.min(Math.max(s.base.x + 0.66 * Tree.length * 0.97, s.base.x + 40), 1840);
-      pose.facing = -1; pose.turn = Math.max(0.45, Math.min(1, r / 0.2));
+      pose.facing = -1; pose.turn = Math.max(0.45, Math.min(1, r / 0.3));
       pose.x = Math.min(Math.max(front, s.base.x + 40), 1840) + 30; walking(pose.x, 22, 6);
       const hug = () => { pose.hip = 44; pose.lean = 0.3; pose.hands = [{ x: pose.x - 28, y: s.base.y - 46 }, { x: pose.x - 34, y: s.base.y + 6 }]; };
       if (r < R) {
@@ -264,33 +266,38 @@ const Scene1 = {
           // Almost! Up a little, a smile, and a thumbs-up to us; then still.
           const w = M.smooth(M.clamp((r - 2.0) / 0.25, 0, 1));
           pose.mood = "calm"; pose.steam = 0; pose.smile = true; pose.lean = M.lerp(0.3, 0.1, w); pose.hip = M.lerp(44, 50, w);
-          pose.hands[1] = { x: M.lerp(pose.x - 34, pose.x - 10, w), y: M.lerp(s.base.y + 6, G - 120, w) };
+          // His arm out to the side, toward us, thumb up, face clear.
+          pose.hands[1] = { local: true, x: M.lerp(-6, -34, w), y: M.lerp(-30, -pose.hip - 46, w) }; pose.thumb = w > 0.6;
         }
       } else if (r < 7.2) {
         const v = r - R;
-        // The burst shoves him back a stumble, feet off the ground.
-        const shove = M.easeOut(M.clamp(v / 0.4, 0, 1));
-        pose.x = hugX + 30 - 300 * shove;
+        // The burst throws him back through the air in an arc, tilted back,
+        // and he lands in two staggering steps, clear of the tree.
+        const fly = M.clamp(v / 0.5, 0, 1), stag = M.smooth(M.clamp((v - 0.5) / 0.35, 0, 1));
+        pose.x = hugX + 30 - 230 * M.easeOut(fly) - 70 * stag;
         s.springs.push({ t: K.rebag + R, x: hugX });
-        if (v < 0.4) {
-          const air = Math.sin(Math.PI * shove) * 14;
-          pose.feet = pose.feet.map((f) => ({ dx: f.dx, lift: f.lift + air })); pose.lean = -0.35 * Math.sin(Math.PI * shove);
-        }
+        if (v < 0.5) {
+          const air = Math.sin(Math.PI * fly) * 70;
+          pose.hip += air; pose.feet = pose.feet.map((f) => ({ dx: f.dx, lift: f.lift + air })); pose.tilt = -0.4 * Math.sin(Math.PI * fly);
+        } else if (v < 0.85) walking(pose.x, 26, 8);
         if (v < 0.6) s.say = { text: "SPROING!", x: s.base.x + 60, y: G - 160, big: true };
         // The netting's flight from the tree to him, then bagged.
         s.bagged = M.clamp((r - F) / 0.35, 0, 1);
         s.bagFrom = { top: { x: s.base.x + 0.33 * Tree.length, y: G - 90 }, bot: { x: s.base.x + 0.1 * Tree.length, y: G - 20 } };
         pose.hands = [{ local: true, x: -6, y: -pose.hip + 12 }, { local: true, x: 8, y: -pose.hip + 12 }];
         pose.mood = v > 0.8 ? "glum" : "puzzled";
-        // Two stiff hops, then over like a log.
-        for (const h0 of [0.9, 1.35]) {
-          const hop = Math.max(0, Math.sin(Math.PI * M.clamp((v - h0) / 0.25, 0, 1)));
-          pose.hip += 10 * hop; pose.feet = pose.feet.map((f) => ({ dx: f.dx * 0.3, lift: f.lift + 10 * hop }));
+        // Two stiff hops (a squash on each landing), then over like a log:
+        // a thump, a puff of snow, a small bounce, and stillness.
+        if (v > 0.85) pose.feet = pose.feet.map((f) => ({ dx: f.dx * 0.3, lift: f.lift }));
+        for (const h0 of [0.95, 1.45]) {
+          const q = (v - h0) / 0.3, hop = q > 0 && q < 1 ? Math.sin(Math.PI * q) : 0, squash = q >= 1 && q < 1.4 ? Math.sin(Math.PI * (q - 1) / 0.4) : 0;
+          pose.hip += 28 * hop - 8 * squash; pose.feet = pose.feet.map((f) => ({ dx: f.dx, lift: f.lift + 28 * hop }));
         }
-        if (v > 0.8) pose.feet = pose.feet.map((f) => ({ dx: f.dx * 0.3, lift: f.lift }));
-        const fall = M.easeIn(M.clamp((v - 1.8) / 0.4, 0, 1));
-        pose.tilt = (-Math.PI / 2) * fall;
-        pose.blink = (v > 2.7 && v < 2.82) || (v > 3.3 && v < 3.42);
+        const fall = M.easeIn(M.clamp((v - 2.0) / 0.4, 0, 1)), bounce = v > 2.4 && v < 2.65 ? Math.sin(Math.PI * (v - 2.4) / 0.25) : 0;
+        pose.tilt = (-Math.PI / 2) * fall + 0.12 * bounce;
+        if (v > 2.4 && v < 3.0) s.springs.push({ t: K.rebag + R + 2.4, x: pose.x + 40 });
+        // He blinks, even while the cut holds on him: by the clock.
+        pose.blink = v > 2.9 && (pose.time % 1.3) < 0.25;
       } else {
         s.bagged = 0;
         hug(); pose.mood = "strain"; pose.steam = 0.6;
@@ -864,6 +871,7 @@ const Scene1 = {
   // still flying from `from` (the tree's netted middle, {top, bot}) onto
   // him, on an arc.
   bag(ctx, pose, u, from) {
+    if (u >= 1) return Scene1.bagOn(ctx, pose);
     const G = GROUND, M = Motion, J = Robot.joints(pose, G), w = (p) => Robot.localToWorld(pose, G, p);
     const fwd = { x: Math.cos(pose.lean), y: Math.sin(pose.lean) };
     const at = (b, up, out) => w({ x: b.x + J.up.x * up + fwd.x * out, y: b.y + J.up.y * up + fwd.y * out });
@@ -906,16 +914,61 @@ const Scene1 = {
     ctx.fillStyle = "#efe6cc"; ctx.beginPath(); ctx.arc(t.x, t.y - 3, 4, 0, 7); ctx.fill();
   },
 
+  // The netting on him: the outline of all of him side on (antenna tip,
+  // head, torso, legs to his ankles) plus a margin, cinched at the
+  // antenna and the ankles, in the tree's dark mesh, with a window at his
+  // face where only a few fine strands cross.
+  bagOn(ctx, pose) {
+    const G = GROUND, S = Robot.size, J = Robot.joints(pose, G), w = (p) => Robot.localToWorld(pose, G, p);
+    const up = J.up, side = { x: -up.y, y: up.x };
+    const pt = (b, a, o) => w({ x: b.x + up.x * a + side.x * o, y: b.y + up.y * a + side.y * o });
+    const pts = [
+      pt(J.neck, S.headH + 16, 0), // the antenna
+      pt(J.neck, S.headH, -S.headW / 2 - 6), pt(J.neck, S.headH, S.headW / 2 + 6),
+      pt(J.hip, S.torso, -S.width / 2 - 7), pt(J.hip, S.torso, S.width / 2 + 7),
+      pt(J.hip, 0, -S.width / 2 - 7), pt(J.hip, 0, S.width / 2 + 7),
+      w(J.legs[0].joint), w(J.legs[1].joint), w(J.legs[0].end), w(J.legs[1].end),
+    ];
+    const cx = pts.reduce((a, p) => a + p.x, 0) / pts.length, cy = pts.reduce((a, p) => a + p.y, 0) / pts.length;
+    const out = pts.map((p) => { const dx = p.x - cx, dy = p.y - cy, n = Math.hypot(dx, dy) || 1; return { x: p.x + (dx / n) * 6, y: p.y + (dy / n) * 6 }; });
+    const sorted = out.slice().sort((a, b) => a.x - b.x || a.y - b.y);
+    const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+    const lo = [], hi = [];
+    for (const q of sorted) { while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+    for (let i = sorted.length - 1; i >= 0; i--) { const q = sorted[i]; while (hi.length >= 2 && cross(hi[hi.length - 2], hi[hi.length - 1], q) <= 0) hi.pop(); hi.push(q); }
+    const hull = lo.slice(0, -1).concat(hi.slice(0, -1));
+    const hc = w({ x: J.neck.x + up.x * 14 + Math.cos(pose.lean) * 16, y: J.neck.y + up.y * 14 + Math.sin(pose.lean) * 16 });
+    const xs = hull.map((p) => p.x), ys = hull.map((p) => p.y);
+    const x0 = Math.min(...xs) - 10, x1 = Math.max(...xs) + 10, y0 = Math.min(...ys) - 10, y1 = Math.max(...ys) + 10, h = y1 - y0;
+    const mesh = (color, width, step) => {
+      ctx.strokeStyle = color; ctx.lineWidth = width;
+      for (let x = x0 - h; x < x1 + h; x += step) { ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x + h, y1); ctx.moveTo(x + h, y0); ctx.lineTo(x, y1); ctx.stroke(); }
+    };
+    ctx.save();
+    ctx.beginPath(); hull.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.closePath();
+    ctx.ellipse(hc.x, hc.y, 13, 12, 0, 0, 7);
+    ctx.fillStyle = "rgba(29,82,38,0.2)"; ctx.fill("evenodd");
+    ctx.clip("evenodd");
+    mesh("#1d5226", 1.8, 11);
+    mesh("#efe6cc", 1.0, 22);
+    ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.ellipse(hc.x, hc.y, 13, 12, 0, 0, 7); ctx.clip();
+    ctx.globalAlpha = 0.6; mesh("#efe6cc", 0.8, 14); ctx.restore();
+    // The cinches: knots of twine at the antenna and the ankles.
+    ctx.fillStyle = "#efe6cc";
+    for (const p of [out[0], { x: (out[9].x + out[10].x) / 2, y: (out[9].y + out[10].y) / 2 }]) { ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, 7); ctx.fill(); }
+  },
+
   // The idea, in a big thought bubble above him (at x, y on screen, kept
   // on screen): first the open tree going at the doorway and bumping the
   // frame, then the wrapped bundle, netting criss-crossed, sliding right
   // through. `u` 0..1 runs the two.
   idea(ctx, x, y, u, flip = false) {
     const W = 960, rx = 215, ry = 145;
-    const cx = Math.min(W - rx - 20, Math.max(rx + 20, x - 60)), cy = Math.max(ry + 16, y - ry - 70);
+    const cx = Math.min(W - rx - 20, Math.max(rx + 20, x - 60)), cy = Math.max(ry + 16, y - ry - 110);
     const M_lerp = Motion.lerp;
     ctx.save();
-    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#8aa0b4"; ctx.lineWidth = 3;
+    ctx.fillStyle = "#f4f8fc"; ctx.strokeStyle = "#5f7890"; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, 7); ctx.fill(); ctx.stroke();
     // The trail: from his head to the bubble's nearest edge, on top of it.
     const ang = Math.atan2(y - 10 - cy, x - cx), ex = cx + Math.cos(ang) * rx, ey = cy + Math.sin(ang) * ry;
@@ -927,13 +980,21 @@ const Scene1 = {
     // The house front and its door, the doorway dark.
     const g = cy + 70, dx = cx + 60;
     ctx.fillStyle = "#eef3f7"; ctx.fillRect(cx - rx, g, rx * 2, ry);
-    ctx.fillStyle = "#e8d6b0"; ctx.fillRect(cx - rx, cy - ry, rx * 2, g - cy + ry);
+    ctx.fillStyle = "#e3ecf4"; ctx.fillRect(cx - rx, cy - ry, rx * 2, g - cy + ry);
     ctx.fillStyle = "#2a1d15"; ctx.fillRect(dx - 18, g - 90, 36, 90);
     ctx.fillStyle = "#fffaf0"; ctx.fillRect(dx - 24, g - 96, 6, 96); ctx.fillRect(dx + 18, g - 96, 6, 96); ctx.fillRect(dx - 24, g - 96, 48, 6);
     const tri = (tipX, half, len, netted) => {
       ctx.fillStyle = "#2f7a3a"; ctx.strokeStyle = "#1d5226"; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(tipX, g - 45); ctx.lineTo(tipX - len, g - 45 - half); ctx.lineTo(tipX - len, g - 45 + half); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle = "#6b4423"; ctx.fillRect(tipX - len - 14, g - 49, 14, 8);
+      if (!netted) {
+        // Branch tips along both sides, like the real tree.
+        ctx.fillStyle = "#26662f";
+        for (let i = 10; i < len; i += 14) {
+          const hh = half * (i / len);
+          for (const sg of [-1, 1]) { ctx.beginPath(); ctx.moveTo(tipX - i - 5, g - 45 + sg * hh); ctx.lineTo(tipX - i, g - 45 + sg * (hh + 10)); ctx.lineTo(tipX - i + 5, g - 45 + sg * hh); ctx.fill(); }
+        }
+      }
       if (netted) {
         ctx.strokeStyle = "#f5f0e1"; ctx.lineWidth = 1.2;
         for (let i = 6; i < len; i += 9) { const h = half * (i / len); ctx.beginPath(); ctx.moveTo(tipX - i, g - 45 - h); ctx.lineTo(tipX - i - 9, g - 45 + h); ctx.moveTo(tipX - i, g - 45 + h); ctx.lineTo(tipX - i - 9, g - 45 - h); ctx.stroke(); }
@@ -951,7 +1012,7 @@ const Scene1 = {
       tri(dx - 120 + 300 * v, 14, 120, true);
     }
     // Inside the house, past the door, it's out of sight.
-    ctx.fillStyle = "#e8d6b0"; ctx.fillRect(dx + 24, cy - ry, cx + rx - dx, g - cy + ry);
+    ctx.fillStyle = "#e3ecf4"; ctx.fillRect(dx + 24, cy - ry, cx + rx - dx, g - cy + ry);
     ctx.restore();
     if (bumpAt) { ctx.fillStyle = "#c0392b"; ctx.font = "bold 22px sans-serif"; ctx.textAlign = "center"; ctx.fillText("bump!", bumpAt.x, bumpAt.y); ctx.textAlign = "left"; }
   },

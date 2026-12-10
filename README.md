@@ -19,11 +19,18 @@ a strip of the story's beats; the arrow keys step a tenth of a second.
 - `robot.js`, `tree.js`, `pets.js`, `room.js`: the characters and the set.
 - `motion.js`: easing, reaching, walking and a seeded random.
 - `placeholder.js`: the cards that stand in for beats not drawn yet.
-- `tools/frames.mjs`: renders chosen moments to PNG with headless Chromium.
+- `world.js`: scene 1's 3D world (the street, the houses, the truck), its
+  cameras and its painter; `docs/porting.md` is the handoff for porting
+  scenes 2 to 6 into it.
+- `tools/`: `frames.mjs` renders chosen moments to PNG with headless
+  Chromium; `sheet.mjs` makes contact sheets; `pops.mjs` finds jumps;
+  `cutcheck.mjs` checks the cut's held frame is drawn in the world.
 
 ## Status (2026-12-10)
 
-A rough cut. The early scenes are drawn; later beats are placeholder cards.
+Scene 1 is drawn in the 3D world and plays as the current cut (to 53.4 s,
+then "to be continued"); scenes 2 to 4 are older side-on drawings; the
+rest are placeholder cards.
 
 ## Authorship
 

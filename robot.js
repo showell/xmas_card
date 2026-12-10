@@ -177,6 +177,8 @@ const Robot = {
     ctx.beginPath();
     if (pose.mitts) ctx.roundRect(p.x - 7, p.y - 8, 14, 16, 6); else ctx.arc(p.x, p.y, pose.palm ? 9 : 5, 0, 7);
     ctx.fill();
+    // A thumb up, when he gives one.
+    if (pose.thumb) { ctx.fillRect(p.x - 2, p.y - 12, 4, 9); }
   },
 
   head(ctx, pose, J) {
