@@ -51,7 +51,7 @@ const CARD = {
   // nothing else knows when things happen.
   scene1: {
     walk: 0.4, turn: 2.0, reach: 2.4, pullOut: 3.0, hoist: 4.6, turnRight: 5.2, carry: 5.6,
-    setDown: 7.4, snip: 8.0, spring: 8.6, sit: 9.1, getUp: 9.8, toTrunk: 10.3, push: 11.0,
+    setDown: 7.4, snip: 8.0, spring: 8.6, sit: 9.1, getUp: 9.5, toTrunk: 9.9, push: 11.0,
     shove: 13.0, recoil: 14.0, fume: 14.5, backUp: 15.2, charge: 15.5, strain: 16.1, bounce: 16.6,
     realize: 17.2, fetch: 18.8, rebag: 20.0, slide: 23.0, snipInside: 25.0, springInside: 25.6, end: 27,
   },

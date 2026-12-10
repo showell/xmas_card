@@ -35,14 +35,56 @@ const Scene1 = {
     return GROUND - Motion.lerp(20, 58, Motion.clamp((open - Tree.wrapped) / (1 - Tree.wrapped), 0, 1.15));
   },
 
+  // Where everything is at second `t`, with the jumps at the move
+  // boundaries smoothed away. Each move is written on its own (`moment`), so
+  // where one move ends and the next begins there can be a jump: a foot in a
+  // new place, a hand that switches from hanging to holding. For BLEND
+  // seconds after each boundary, the jump is added back and faded out, so
+  // nothing pops and the motion carries on at its own pace; a foot that has
+  // to shift steps (lifts) rather than sliding.
   at(t) {
+    const K = CARD.scene1, BLEND = 0.3, G = GROUND, L = Motion.lerp;
+    const cur = Scene1.moment(t);
+    let b = null;
+    for (const k of Object.values(K)) if (k > 0 && t >= k && t < k + BLEND && (b === null || k > b)) b = k;
+    if (b === null) return cur;
+    const before = Scene1.moment(b - 1e-4), after = Scene1.moment(b);
+    const P = before.pose, A = after.pose, C = cur.pose;
+    if (P.facing !== A.facing) return cur;
+    const fade = 1 - Motion.smooth((t - b) / BLEND);
+    const step = Math.sin(fade * Math.PI);
+    const hands = [0, 1].map((i) => {
+      const p = Robot.handAt(P, G, i), a = Robot.handAt(A, G, i), c = Robot.handAt(C, G, i);
+      return { x: c.x + (p.x - a.x) * fade, y: c.y + (p.y - a.y) * fade };
+    });
+    for (const f of ["x", "hip", "lean", "tilt", "headTilt"]) C[f] = (C[f] || 0) + ((P[f] || 0) - (A[f] || 0)) * fade;
+    C.feet = C.feet.map((f, i) => {
+      const jump = P.feet[i].dx - A.feet[i].dx;
+      return { dx: f.dx + jump * fade, lift: f.lift + (P.feet[i].lift - A.feet[i].lift) * fade + (Math.abs(jump) > 3 ? step * Math.min(8, Math.abs(jump) / 3) : 0) };
+    });
+    C.hands = hands;
+    const shift = (c, p, a) => ({ x: c.x + (p.x - a.x) * fade, y: c.y + (p.y - a.y) * fade });
+    cur.base = shift(cur.base, before.base, after.base);
+    cur.tip = shift(cur.tip, before.tip, after.tip);
+    cur.cam = cur.cam + (before.cam - after.cam) * fade;
+    return cur;
+  },
+
+  moment(t) {
     const K = CARD.scene1, M = Motion, G = GROUND;
     const pose = { x: 60, facing: 1, turn: 1, hip: 52, lean: 0, feet: [{ dx: -7, lift: 0 }, { dx: 7, lift: 0 }],
       hands: [null, null], tilt: 0, steam: 0, mood: "calm", time: t };
     const s = { t, pose, base: { x: 125, y: G - 70 }, level: true, net: 1, open: 1, heap: null, netInHand: false, whistle: false, stars: false, snip: false, twitch: 0, springs: [] };
-    const walking = (x, stride = 24, lift = 6) => { const w = M.walkFeet(x, stride, lift); pose.feet = w.feet; pose.hip += w.bob; };
+    const walking = (x, stride = 24, lift = 6) => { const w = M.walkFeet(x, stride, lift, pose.facing); pose.feet = w.feet; pose.hip += w.bob; };
     const p = (a, b) => M.progress(t, a, b);
     const both = (h) => { pose.hands = [{ x: h.x + 4, y: h.y - 4 }, h]; };
+    // Hands moving from hanging at his sides to `target`, `w` of the way.
+    const reachFor = (target, w) => {
+      if (w <= 0) return;
+      const e = M.smooth(Math.min(1, w));
+      const rest = [0, 1].map((i) => Robot.handAt({ ...pose, hands: [null, null] }, G, i));
+      pose.hands = rest.map((r, i) => ({ x: M.lerp(r.x, target.x + (i ? 0 : 4), e), y: M.lerp(r.y, target.y - (i ? 0 : 4), e) }));
+    };
     const heapAt = { x: 712 + 96, y: G - 3 };
     if (t >= K.spring) { s.heap = heapAt; s.springs.push({ t: K.spring, x: 712 + 98 }); }
     if (t >= K.fetch + 0.75) s.heap = null;
@@ -59,7 +101,7 @@ const Scene1 = {
       // Leaning in to take the bundle by its tip end.
       const u = M.smooth(p(K.reach, K.pullOut));
       pose.x = 360; pose.facing = -1; pose.hip = M.lerp(52, 46, u); pose.lean = M.lerp(0, 0.3, u);
-      if (u > 0.3) both({ x: 305, y: G - 68 });
+      reachFor({ x: 305, y: G - 68 }, p(K.reach, K.pullOut) * 1.4);
     } else if (t < K.hoist) {
       // Sliding it out of the bed, walking backwards: it's light, wrapped.
       pose.facing = -1; pose.x = M.lerp(360, 560, M.smooth(p(K.pullOut, K.hoist))); walking(pose.x, 20, 5);
@@ -67,11 +109,16 @@ const Scene1 = {
       s.base = { x: pose.x - 45 - 180, y: G - 70 };
       both({ x: pose.x - 45, y: G - 68 });
     } else if (t < K.turnRight) {
-      // Hands slide to its middle and up it goes onto his shoulder: a dip
-      // at the knees, then up.
-      const u = M.smooth(p(K.hoist, K.turnRight));
-      pose.facing = -1; pose.x = M.lerp(560, 520, u); pose.hip = 52 - Math.sin(u * Math.PI) * 8;
-      s.base = { x: M.lerp(335, 520 - Scene1.grip, u), y: M.lerp(G - 70, G - 104, u) };
+      // Hands slide to its middle and up it goes onto his shoulder: first a
+      // dip at the knees (the wind-up), then the lift, which overshoots a
+      // little and settles as he steps in under it.
+      const u = p(K.hoist, K.turnRight);
+      const dip = M.smooth(Math.min(1, u / 0.35)), r = Math.max(0, (u - 0.35) / 0.65);
+      const rise = 1 - Math.pow(1 - r, 3) + 0.1 * Math.sin(Math.PI * r);
+      pose.facing = -1; pose.x = M.lerp(560, 520, M.smooth(r));
+      pose.hip = 52 - 10 * Math.max(0, dip - Math.min(1, rise * 1.3)); pose.lean = 0.15 * dip * (1 - r);
+      walking(pose.x, 20, 5);
+      s.base = { x: M.lerp(335, 520 - Scene1.grip, M.smooth(r)), y: M.lerp(G - 70, G - 104, rise) };
       both({ x: s.base.x + Scene1.grip, y: s.base.y + 7 });
     } else if (t < K.carry) {
       const u = p(K.turnRight, K.carry);
@@ -103,20 +150,25 @@ const Scene1 = {
       s.net = 0; s.open = Scene1.spring(t - K.spring);
       s.base = { x: 712, y: Scene1.lyingY(s.open) };
       const fall = M.smooth(p(K.spring, K.sit)), up = M.smooth(p(K.getUp, K.toTrunk));
-      pose.x = M.lerp(800, 900, M.easeOut(p(K.spring, K.sit)));
+      pose.x = M.lerp(800, 870, M.easeOut(p(K.spring, K.sit)));
       pose.hip = M.lerp(M.lerp(38, 12, fall), 52, up); pose.lean = M.lerp(M.lerp(0.35, -0.3, fall), 0, up) + (t > K.getUp ? 0.5 * Math.sin(up * Math.PI) : 0);
-      pose.feet = [{ dx: M.lerp(M.lerp(-14, 26, fall), -7, up), lift: 0 }, { dx: M.lerp(M.lerp(10, 36, fall), 7, up), lift: 0 }];
+      // Thrown off his feet, then legs drawn back under him to stand.
+      const air = Math.sin(Math.PI * Math.min(1, p(K.spring, K.sit) / 0.7)) * 12, tuck = Math.sin(up * Math.PI) * 10;
+      pose.feet = [{ dx: M.lerp(M.lerp(-14, 26, fall), -7, up), lift: air + tuck }, { dx: M.lerp(M.lerp(10, 36, fall), 7, up), lift: air + tuck * 0.6 }];
       pose.hands = t < K.sit ? [{ local: true, x: 4, y: -150 }, { local: true, x: 14, y: -150 }] : t < K.getUp ? [{ local: true, x: -22, y: -6 }, { local: true, x: -18, y: -6 }] : [null, null];
       s.stars = t > K.sit && t < K.getUp + 0.2;
     } else if (t < K.push) {
       // Round to the trunk end and up with it.
       s.net = 0; s.open = Scene1.spring(t - K.spring);
       const u = p(K.toTrunk, K.push);
-      pose.facing = u < 0.75 ? -1 : 1; pose.x = M.lerp(900, 672, M.smooth(Math.min(1, u / 0.75))); walking(pose.x);
+      // A scramble round to the trunk end, turning to face the house.
+      pose.facing = u < 0.08 || u >= 0.75 ? 1 : -1;
+      pose.turn = Math.max(0.45, Math.min(Math.abs(Math.cos(Math.PI * M.clamp(u / 0.16, 0, 1))), Math.abs(Math.cos(Math.PI * M.clamp((u - 0.65) / 0.2, 0, 1)))));
+      pose.x = M.lerp(870, 672, M.smooth(Math.min(1, u / 0.75))); walking(pose.x, 32, 9);
       const lift = M.smooth(p(K.push - 0.25, K.push));
       s.base = { x: 712, y: M.lerp(Scene1.lyingY(s.open), Scene1.holdY, lift) };
-      s.level = false;
-      if (u > 0.75) both({ x: 700, y: s.base.y });
+      s.level = 1 - lift;
+      reachFor({ x: 700, y: s.base.y }, (u - 0.7) / 0.15);
     } else if (t < K.bounce) {
       s.net = 0; s.open = 1; s.level = false;
       Scene1.doorway(t, pose, walking, s);
@@ -208,9 +260,12 @@ const Scene1 = {
       }
     }
 
-    s.tip = s.level
-      ? { x: s.base.x + Tree.length, y: s.base.y }
-      : Tree.tipResting(s.base, 1, Scene1.floorAt);
+    // `level` 1 holds the tree horizontal, 0 lets its tip rest on the
+    // ground; between, it's being lifted from one to the other.
+    const level = s.level === true ? 1 : s.level === false ? 0 : s.level;
+    const flat = { x: s.base.x + Tree.length, y: s.base.y };
+    const resting = level < 1 ? Tree.tipResting(s.base, 1, Scene1.floorAt) : flat;
+    s.tip = { x: M.lerp(resting.x, flat.x, level), y: M.lerp(resting.y, flat.y, level) };
     s.cam = M.clamp(pose.x - 420, 0, 800);
     return s;
   },

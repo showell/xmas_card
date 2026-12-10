@@ -60,14 +60,20 @@ const Motion = {
     return { ...keys[keys.length - 1] };
   },
 
-  // Where the feet are for a body at `x`, so the feet keep pace with the
-  // ground: a stride of `stride` pixels, the swinging foot lifted `lift`.
-  walkFeet(x, stride = 26, lift = 7) {
-    const p = (x / stride) * Math.PI;
-    const s = Math.sin(p), c = Math.cos(p);
-    return {
-      feet: [{ dx: (s * stride) / 2, lift: Math.max(0, c) * lift }, { dx: (-s * stride) / 2, lift: Math.max(0, -c) * lift }],
-      bob: -2 * Math.abs(c),
-    };
+  // Where the feet are for a body at `x` facing `facing`, a stride of
+  // `stride` pixels, the swinging foot lifted `lift`. Each foot stands
+  // planted while the body passes a stride over it (so it never slides,
+  // whatever the speed, forwards or backwards), then swings a stride ahead.
+  // The hips sit lowest with the feet apart.
+  walkFeet(x, stride = 26, lift = 7, facing = 1) {
+    const along = (x * facing) / (2 * stride);
+    const feet = [0, 0.5].map((offset) => {
+      const c = (((along + offset) % 1) + 1) % 1;
+      if (c < 0.5) return { dx: stride / 2 - (c / 0.5) * stride, lift: 0 };
+      const u = (c - 0.5) / 0.5;
+      return { dx: -stride / 2 + Motion.smooth(u) * stride, lift: Math.sin(u * Math.PI) * lift };
+    });
+    const c0 = ((along % 1) + 1) % 1;
+    return { feet, bob: -2.5 * Math.abs(Math.cos(c0 * 2 * Math.PI)) };
   },
 };
