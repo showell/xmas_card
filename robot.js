@@ -175,7 +175,7 @@ const Robot = {
   hand(ctx, p, pose) {
     ctx.fillStyle = pose.mitts ? "#d63a2f" : Robot.trim;
     ctx.beginPath();
-    if (pose.mitts) ctx.roundRect(p.x - 7, p.y - 8, 14, 16, 6); else ctx.arc(p.x, p.y, 5, 0, 7);
+    if (pose.mitts) ctx.roundRect(p.x - 7, p.y - 8, 14, 16, 6); else ctx.arc(p.x, p.y, pose.palm ? 9 : 5, 0, 7);
     ctx.fill();
   },
 
@@ -208,7 +208,11 @@ const Robot = {
       ctx.beginPath(); ctx.arc(8, -14, 8, 0, 7); ctx.moveTo(0, -15); ctx.lineTo(-10, -17); ctx.stroke();
       ctx.beginPath(); ctx.arc(8, -7, 4, 0.2, Math.PI - 0.2); ctx.stroke();
     }
-    if (pose.mood === "aha") {
+    if (pose.blink) {
+      // A blink: the lid down over the eye.
+      ctx.fillStyle = (pose.paint || Robot.paint); ctx.beginPath(); ctx.arc(7, -14, 7, 0, 7); ctx.fill();
+      ctx.strokeStyle = "#1c2430"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(1, -14); ctx.lineTo(13, -14); ctx.stroke();
+    } else if (pose.mood === "aha") {
       // Aha: the eye wide, the brow high.
       ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(7, -14, 8, 0, 7); ctx.fill(); ctx.strokeStyle = Robot.trim; ctx.lineWidth = 1.5; ctx.stroke();
       ctx.fillStyle = "#1c2430"; ctx.beginPath(); ctx.arc(8, -14, 2.2, 0, 7); ctx.fill();
