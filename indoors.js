@@ -899,8 +899,19 @@ const Indoors = (() => {
     const at = [pet.p[0], pet.y + 0.2, pet.p[1]];
     const opts = { ...pet.opts };
     if (pet.kind === "dog" && s.dogLook && opts.pose !== "sleep") opts.look = toPx(a, s.dogLook);
+    // A soft dark shadow under it, on the floor or the armchair's seat,
+    // fading as it leaps clear; none while it climbs the tree.
+    const base = pet.y >= 0.4 && len2(sub2(pet.p, CHAIR)) < 0.35 ? 0.45 : 0, up = pet.y - base;
+    const shade = (pet.bias || 0) > 0.5 ? 0 : 0.3 * M.clamp(1 - up / 0.8, 0, 1);
+    const rx = pet.kind === "dog" ? (opts.pose === "sleep" || opts.pose === "lying" ? 46 : 36) : opts.pose === "curled" ? 22 : 24;
     prims.push({ d: cam.depth(at) - (pet.bias || 0), at, draw: (ctx) => {
       ctx.save(); ctx.setTransform(Tr.a, Tr.b, Tr.c, Tr.d, Tr.e, Tr.f);
+      if (shade > 0.01) {
+        const gy = G - base * 100 + 1, g = ctx.createRadialGradient(a.X0, gy, 0, a.X0, gy, rx);
+        g.addColorStop(0, `rgba(40,25,12,${shade})`); g.addColorStop(0.6, `rgba(40,25,12,${shade * 0.7})`); g.addColorStop(1, "rgba(40,25,12,0)");
+        ctx.save(); ctx.translate(a.X0, gy); ctx.scale(1, 0.16); ctx.translate(-a.X0, -gy);
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(a.X0, gy, rx * (1 - 0.3 * M.clamp(up / 0.8, 0, 1)), 0, 7); ctx.fill(); ctx.restore();
+      }
       if (pet.kind === "cat") Pets.cat(ctx, a.X0, G - pet.y * 100, s.t, { facing: 1, ...opts });
       else Pets.dog(ctx, a.X0, G - pet.y * 100, s.t, opts);
       ctx.restore();
