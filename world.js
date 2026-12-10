@@ -30,7 +30,7 @@ const World = (() => {
   const box = (name, x0, x1, z0, z1, y0, y1, color, more = {}) => ({ name, x0, x1, z0, z1, y0, y1, color, ...more });
   const house = (name, x0, x1, z0, z1, h, wall, facing) => ({ name, x0, x1, z0, z1, h, wall, facing });
 
-  const DOOR = { x0: 14.18, x1: 15.18, z: 16, h: 2.1 };
+  const DOOR = { x0: 12.1, x1: 13.1, z: 16, h: 2.1 };
 
   // Everything that stands, as data.
   const houses = [
@@ -46,7 +46,7 @@ const World = (() => {
     box("garage", 1.0, 6.0, 16, 23, 0, 3.0, "#d9cbb2", { top: "#f7f9fb" }),
     box("west hedge", -0.45, 0.45, 5.6, 24, 0, 1.3, "#4f7a55", { top: "#e9f0ea" }),
     box("east hedge", 21.55, 22.45, 5.6, 24, 0, 1.3, "#4f7a55", { top: "#e9f0ea" }),
-    box("front step", 14.02, 15.34, 15.75, 16, 0, 0.15, "#b9b3a8"),
+    box("front step", 11.94, 13.26, 15.75, 16, 0, 0.15, "#b9b3a8"),
   ];
   // The truck, in its own frame (metres from its middle, nose toward +z);
   // parked nose first up his driveway at PARKED, tailgate to the street.
@@ -85,7 +85,7 @@ const World = (() => {
     { pts: [[-80, 4], [90, 4], [90, 5.6], [-80, 5.6]], color: "#d7dde2" },
     { pts: [[-80, -5.6], [90, -5.6], [90, -4], [-80, -4]], color: "#d7dde2" },
     { pts: [[1.6, 5.6], [4.6, 5.6], [4.6, 16], [1.6, 16]], color: "#c9d0d6" },
-    { pts: [[14.18, 5.6], [15.18, 5.6], [15.18, 16], [14.18, 16]], color: "#d2d8dd" },
+    { pts: [[12.1, 5.6], [13.1, 5.6], [13.1, 16], [12.1, 16]], color: "#d2d8dd" },
     { pts: [[-14, 5.6], [-11, 5.6], [-11, 16], [-14, 16]], color: "#c9d0d6" },
     { pts: [[30, 5.6], [33, 5.6], [33, 16], [30, 16]], color: "#c9d0d6" },
     { pts: [[2, -5.6], [5, -5.6], [5, -16], [2, -16]], color: "#c9d0d6" },
@@ -212,7 +212,10 @@ const World = (() => {
 
   function doorFaces(prims, cam, front) {
     const { x0, x1, h } = DOOR, z = front;
-    // The hall: dark, a metre in.
+    // The inside of the house, dark, seen only through the doorway: a wide
+    // back wall well in (so nothing beyond the house shows through), and
+    // the hall a metre in.
+    face(prims, cam, [[x0 - 4, 0, z + 3], [x1 + 4, 0, z + 3], [x1 + 4, 4.5, z + 3], [x0 - 4, 4.5, z + 3]], null, "#1f1610", null);
     face(prims, cam, [[x0, 0, z + 1], [x1, 0, z + 1], [x1, h, z + 1], [x0, h, z + 1]], null, "#2a1d15", null);
     face(prims, cam, [[x0, 0, z], [x0, 0, z + 1], [x0, h, z + 1], [x0, h, z]], null, "#3a2a1e", null);
     face(prims, cam, [[x1, 0, z], [x1, 0, z + 1], [x1, h, z + 1], [x1, h, z]], null, "#3a2a1e", null);
@@ -227,11 +230,12 @@ const World = (() => {
       ctx.fillStyle = "#d33"; ctx.beginPath(); ctx.arc(p.x, p.y + r, Math.max(1.5, r * 0.25), 0, 7); ctx.fill();
     } });
     // The frame: jambs to the ground and the head, standing proud.
-    // In metre pieces, like the wall, so he sorts in front of them.
+    // In metre pieces, like the wall, sorted as part of the wall (a little
+    // far), so he and the branches pressed on it draw in front.
     for (const [xa, xb] of [[x0 - 0.1, x0], [x1, x1 + 0.1]]) {
-      for (let y = 0; y < h + 0.1; y += 1) face(prims, cam, [[xa, y, z - 0.03], [xb, y, z - 0.03], [xb, Math.min(h + 0.1, y + 1), z - 0.03], [xa, Math.min(h + 0.1, y + 1), z - 0.03]], [0, 0, -1], "#fffaf0", "#c8bfae", 0.02);
+      for (let y = 0; y < h + 0.1; y += 1) face(prims, cam, [[xa, y, z - 0.03], [xb, y, z - 0.03], [xb, Math.min(h + 0.1, y + 1), z - 0.03], [xa, Math.min(h + 0.1, y + 1), z - 0.03]], [0, 0, -1], "#fffaf0", "#c8bfae", -0.15);
     }
-    face(prims, cam, [[x0 - 0.1, h, z - 0.03], [x1 + 0.1, h, z - 0.03], [x1 + 0.1, h + 0.12, z - 0.03], [x0 - 0.1, h + 0.12, z - 0.03]], [0, 0, -1], "#fffaf0", "#c8bfae", 0.02);
+    face(prims, cam, [[x0 - 0.1, h, z - 0.03], [x1 + 0.1, h, z - 0.03], [x1 + 0.1, h + 0.12, z - 0.03], [x0 - 0.1, h + 0.12, z - 0.03]], [0, 0, -1], "#fffaf0", "#c8bfae", -0.15);
   }
 
   // A sprite standing at a world point: a snowy fir far behind the houses.
@@ -275,7 +279,7 @@ const World = (() => {
   // the rest have sprung. Branches can't go under the ground or the truck's
   // bed floor; at the front door they press flat on the wall around the
   // opening, and the part that gets through squeezes to the opening.
-  function treeFigures(prims, cam, base, tip, { net = 0, open = 1 } = {}) {
+  function treeFigures(prims, cam, base, tip, { net = 0, open = 1, depth = null } = {}) {
     const ax = [tip[0] - base[0], tip[1] - base[1], tip[2] - base[2]], len = Math.hypot(...ax);
     if (len < 1e-3) return;
     const a = ax.map((v) => v / len);
@@ -307,16 +311,20 @@ const World = (() => {
     };
     const rims = [];
     for (let i = 0; i <= N; i++) rims.push(rim(i / N));
-    // The trunk's stub.
+    // The tree is one figure for the painter (its tiers drawn far to near
+    // within it), at `depth` if given, else at its middle; only the part
+    // through the doorway is a figure of its own, inside the house.
+    const outside = [], inside = [];
     const butt = [base[0] - a[0] * 0.2, base[1] - a[1] * 0.2, base[2] - a[2] * 0.2];
-    prims.push({ d: cam.depth(butt), draw: (ctx) => {
+    outside.push({ d: cam.depth(butt), draw: (ctx) => {
       const p = cam.project(butt), q = cam.project(base); if (!p || !q) return;
       ctx.strokeStyle = "#6b4423"; ctx.lineWidth = Math.max(3, (cam.F * 0.1) / cam.view(base)[2]); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
     } });
     for (let i = 0; i < N; i++) {
       const A = rims[i], B = rims[i + 1], f = (i + 0.5) / N, netted = f < net;
       const c = [(A.c[0] + B.c[0]) / 2, (A.c[1] + B.c[1]) / 2, (A.c[2] + B.c[2]) / 2];
-      prims.push({ d: cam.depth(c), draw: (ctx) => {
+      const through = c[2] >= DOOR.z && c[0] > DOOR.x0 - 1.5 && c[0] < DOOR.x1 + 1.5;
+      (through ? inside : outside).push({ d: cam.depth(c), c, draw: (ctx) => {
         const sp = A.pts.concat(B.pts).map(cam.project);
         if (sp.some((p) => !p)) return;
         const h = hull(sp);
@@ -332,6 +340,13 @@ const World = (() => {
         }
       } });
     }
+    const group = (parts, d) => {
+      parts.sort((p, q) => q.d - p.d);
+      prims.push({ d, draw: (ctx) => { for (const part of parts) part.draw(ctx); } });
+    };
+    const mid = [(base[0] + tip[0]) / 2, (base[1] + tip[1]) / 2, (base[2] + tip[2]) / 2];
+    group(outside, depth == null ? cam.depth(mid) : depth);
+    if (inside.length) group(inside, inside.reduce((s, p) => s + p.d, 0) / inside.length);
   }
 
   // The stage-plane drawing (the robot, the tree) at a point of a story
@@ -349,7 +364,8 @@ const World = (() => {
     const cx = ey.x - o.x, cy = ey.y - o.y, tall = Math.hypot(cx, cy);
     const wide = Math.hypot(ax, ay);
     if (keepWide && wide < 0.6 * tall) {
-      const sign = line.dir[0] * cam.r[0] + line.dir[2] * cam.r[2] >= 0 ? 1 : -1;
+      const dir = line.dirAt ? line.dirAt(px) : line.dir;
+      const sign = dir[0] * cam.r[0] + dir[2] * cam.r[2] >= 0 ? 1 : -1;
       ax = sign * 0.6 * tall; ay = 0;
     }
     const a = ax / 100, b = ay / 100, c = -cx / 100, d = -cy / 100;

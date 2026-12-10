@@ -15,7 +15,7 @@ const Scene1 = {
   door: { x: 1900, top: GROUND - 118, wall: 16 },
   houseEnd: 2510,
   holdY: GROUND - 92, // the trunk's height while he pushes it
-  jam: 1790, // where the base is when the open tree sticks: its wide tiers pressed on the wall round the door
+  jam: 1885, // where the base is when the open tree sticks: its wide tiers right at the wall round the door
   grip: 88, // how far up the bundle from its base he shoulders it, its balance point
 
   // Where the tree rests: the truck's bed over the bed, the ground elsewhere.
@@ -311,8 +311,9 @@ const Scene1 = {
     }
     if (u > 7.2 && u < 8.0) pose.headTilt += Math.sin((u - 7.2) * 30) * 0.25 * (1 - (u - 7.2) / 0.8);
     // The tools: scissors that don't cut (and bend), tossed; then shears.
-    if (u > 8.4 && u < 10.7) s.tool = { kind: u > 10.2 ? "bent" : "scissors", at: Robot.handAt(pose, G, 1), open: Math.abs(Math.sin(u * 9)) };
-    if (u > 8.9 && u < 10.2 && Math.sin(u * 9) > 0.9) s.say = { text: "snip?", x: pose.x + 20, y: G - 90 };
+    if (u > 8.4 && u < 10.7) s.tool = { kind: u > 10.2 ? "bent" : "scissors", at: Robot.handAt(pose, G, 1), open: Math.abs(Math.sin(u * 9)), facing: pose.facing };
+    if (u > 8.9 && u < 10.2 && Math.sin(u * 9) > 0.9) s.say = { text: "snip?", x: pose.x + 50, y: G - 150 };
+    if (u > 12.1 && u < 12.8) s.say = { text: "Shears!", x: pose.x, y: G - 165 };
     if (u >= 10.7 && u < 11.8) {
       const f = (u - 10.7) / 1.1;
       s.tool = { kind: "bent", at: { x: pose.x - 40 - 420 * f, y: G - 140 - 160 * f + 300 * f * f }, spin: f * 12 };
@@ -334,36 +335,39 @@ const Scene1 = {
     const rest = (x) => ({ x: x - 2, y: G - 44 });
     const atKnot = { x: 1168, hip: 40, lean: 0.45, near: knot, far: { x: knot.x - 4, y: knot.y - 5 } };
     const up = (x, more = {}) => ({ x, hip: 52, lean: 0, near: rest(x), far: rest(x - 4), ...more });
+    const on = (x, y = G - 22) => ({ x, y }); // a hand on the netting at x
     return Motion.keys([
-      // From where he set the bundle down, along to the knot at its tip.
+      // From where he set the bundle down, working his hands along the
+      // netting to the knot at its tip, crouched beside it all the way.
       { t: 0, x: 1100, hip: 38, lean: 0.35, near: { x: 1100, y: G - 14 }, far: { x: 1104, y: G - 18 }, dirn: "R", turn: 1, headTilt: 0, mood: "calm", steam: 0 },
-      { t: 0.4, ...up(1110) },
-      { t: 1.0, ...up(1168) },
+      { t: 0.5, x: 1130, hip: 40, lean: 0.4, near: on(1150), far: on(1136) },
+      { t: 1.0, x: 1160, hip: 40, lean: 0.42, near: on(1186), far: on(1172) },
       { t: 1.4, ...atKnot },
       { t: 2.6, ...atKnot, mood: "strain", steam: 0.3 },
-      // Snagged on his fingers: still crouched at the knot, the netting
-      // stretched from it to his hand; he shakes the hand, picks it off.
-      { t: 3.1, ...atKnot, near: { x: 1176, y: G - 58 }, mood: "cross" },
-      { t: 4.6, ...atKnot, near: { x: 1176, y: G - 58 } },
-      { t: 4.9, ...atKnot, near: { x: 1178, y: G - 56 }, far: { x: 1180, y: G - 60 } },
+      // Snagged on his fingers: the netting stretched from the knot to his
+      // hand; he shakes it, the other hand picks it off.
+      { t: 3.1, ...atKnot, near: { x: 1190, y: G - 36 }, far: on(1196), mood: "cross" },
+      { t: 4.6, ...atKnot, near: { x: 1190, y: G - 36 }, far: on(1196) },
+      { t: 4.9, ...atKnot, near: { x: 1191, y: G - 34 }, far: { x: 1192, y: G - 32 } },
       { t: 5.3, ...atKnot, mood: "calm", steam: 0 },
-      // Down close to peer at the knot, and up: caught by the antenna.
-      { t: 6.0, x: 1172, hip: 44, lean: 0.9, headTilt: 0.2, near: rest(1172), far: rest(1168) },
+      // Down close to peer at the knot, hands on it; up: the antenna caught.
+      { t: 6.0, x: 1172, hip: 44, lean: 0.9, headTilt: 0.2, near: knot, far: on(1190) },
       { t: 6.4, hip: 48, lean: 0.5, headTilt: 0.1, mood: "strain" },
       { t: 6.8, hip: 44, lean: 0.8, headTilt: 0.3 },
-      { t: 7.2, hip: 52, lean: -0.15, headTilt: -0.2, mood: "cross" },
-      { t: 7.5, lean: 0, headTilt: 0 },
-      // A wipe of the brow.
-      { t: 7.8, near: { x: 1184, y: G - 124 } },
-      { t: 8.1, near: { x: 1162, y: G - 122 }, steam: 0.3 },
-      { t: 8.4, near: rest(1168) },
-      // Scissors: snip, snip, nothing; they bend; over the shoulder they go.
+      { t: 7.2, hip: 46, lean: 0.1, headTilt: -0.2, mood: "cross" },
+      { t: 7.5, hip: 44, lean: 0.3, headTilt: 0 },
+      // A wipe of the brow with one hand; the other stays on the netting.
+      { t: 7.8, near: { x: 1186, y: G - 108 } },
+      { t: 8.1, near: { x: 1166, y: G - 106 }, steam: 0.3 },
+      { t: 8.4, ...atKnot },
+      // Scissors at the knot: snip, snip, nothing; they bend; he stares,
+      // and over the shoulder they go, his other hand never letting go.
       { t: 8.9, ...atKnot, mood: "strain" },
       { t: 10.2, ...atKnot },
-      { t: 10.5, ...up(1168, { near: { x: 1190, y: G - 104 } }), headTilt: 0.2, mood: "cross" },
-      { t: 10.7, near: { x: 1152, y: G - 150 }, headTilt: 0 },
-      { t: 10.95, near: rest(1168) },
-      // Back down to pick at the knot with his fingers, fuming.
+      { t: 10.5, ...atKnot, near: { x: 1190, y: G - 88 }, far: on(1196), headTilt: 0.2, mood: "cross" },
+      { t: 10.7, near: { x: 1150, y: G - 118 }, headTilt: 0 },
+      { t: 10.95, near: knot },
+      // Back to picking at the knot with his fingers, fuming.
       { t: 11.3, ...atKnot, steam: 0.8, mood: "strain" },
       { t: 12.0, steam: 0.6 },
       // Off for the pruning shears, out of the picture, and back at a run.
@@ -454,16 +458,21 @@ const Scene1 = {
   // The story's lines laid into the world (world.js): pixels along a line,
   // 100 to the metre, and pixels up from GROUND. The driveway line runs
   // south down the truck's middle, so the bed is where the bundle lies;
-  // from the turn with the bundle on, the line runs from where he stands to
-  // the front door, which is at pixel 1900.
+  // from the turn with the bundle on, the line runs in two legs: across the
+  // lawn to a point on the front path 3.5 m straight out from the door
+  // (pixel 1550), then straight at the door (pixel 1900), square to the
+  // wall, so the tree goes at the doorway head on.
   lines: (() => {
     const G = GROUND, at0 = (px, py) => [3.1, (G - py) / 100, 12.6 - (px - 110) / 100];
-    const H = at0(520, G), D = [World.DOOR.x0 + 0.5, 0, World.DOOR.z];
-    // Pixel 1900 lands on the door: the line is stretched that little to fit.
-    const len = Math.hypot(D[0] - H[0], D[2] - H[2]), dir = [(D[0] - H[0]) / len, 0, (D[2] - H[2]) / len], k = len / 13.8;
+    const H = at0(520, G), Q = [(World.DOOR.x0 + World.DOOR.x1) / 2, 0, World.DOOR.z - 3.5];
+    // Leg one is stretched (by a hair) so pixel 1550 lands on Q.
+    const len = Math.hypot(Q[0] - H[0], Q[2] - H[2]), dir1 = [(Q[0] - H[0]) / len, 0, (Q[2] - H[2]) / len], k = len / 10.3;
+    const at = (px, py) => px <= 1550
+      ? [H[0] + (dir1[0] * (px - 520) * k) / 100, (G - py) / 100, H[2] + (dir1[2] * (px - 520) * k) / 100]
+      : [Q[0], (G - py) / 100, Q[2] + (px - 1550) / 100];
     return {
       driveway: { at: at0, dir: [0, 0, -1] },
-      toDoor: { at: (px, py) => [H[0] + (dir[0] * (px - 520) * k) / 100, (G - py) / 100, H[2] + (dir[2] * (px - 520) * k) / 100], dir },
+      toDoor: { at, dir: dir1, dirAt: (px) => (px <= 1550 ? dir1 : [0, 0, 1]) },
     };
   })(),
   lineAt(story) {
@@ -496,7 +505,16 @@ const Scene1 = {
     // Until the truck has parked, the bundle rides in its bed.
     let tb = line.at(s.base.x, s.base.y), tt = line.at(s.tip.x, s.tip.y);
     if (s.story < CARD.scene1.parked) { tb = World.inTruck(s.story, tb); tt = World.inTruck(s.story, tt); }
-    World.treeFigures(prims, cam, tb, tt, { net: s.net, open: s.open });
+    // Sorted as one: in the truck, just ahead of the truck's middle (over the
+    // bed's floor and walls); otherwise just behind him (or just in front,
+    // when he's down behind it with the shears), so he's always on one side
+    // of it, and it sorts against everything else where he is: at the door,
+    // in front of the frame its branches press on.
+    const me = rline.at(s.pose.x, G - 60);
+    let depth;
+    if (s.story < CARD.scene1.pullOut) depth = cam.depth(World.inTruck(s.story, [3.1, 0.7, 12.6])) - 1.2;
+    else depth = cam.depth(me) + (s.robotBehind ? -0.05 : 0.05);
+    World.treeFigures(prims, cam, tb, tt, { net: s.net, open: s.open, depth });
     if (s.heap) {
       const Th = World.stageTransform(cam, line, s.heap.x);
       if (Th) prims.push({ d: cam.depth(line.at(s.heap.x, G)), draw: (ctx) => { ctx.save(); use(ctx, Th); Scene1.netting(ctx, s.heap); ctx.restore(); } });
@@ -661,7 +679,8 @@ const Scene1 = {
         ctx.lineTo(pivot.x + 20 * tl.facing, pivot.y + 6 + sgn * 9 * tl.open); ctx.stroke();
       }
     } else {
-      ctx.translate(tl.at.x, tl.at.y); ctx.rotate(tl.spin || 0);
+      // The blades point the way he faces (onto the knot).
+      ctx.translate(tl.at.x, tl.at.y); ctx.rotate(tl.spin || 0); ctx.scale(tl.facing === 1 ? -1 : 1, 1);
       ctx.strokeStyle = "#9aa3ab"; ctx.lineWidth = 2.5;
       const droop = tl.kind === "bent" ? 0.9 : 0;
       for (const sgn of [-1, 1]) {

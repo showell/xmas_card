@@ -63,10 +63,10 @@ const CARD = {
   // top of world.js (press M or add ?map to see it with the cameras).
   shots: [
     { start: 0, name: "the neighbour's upstairs window", pos: [6.0, 5.6, -15.8], at: [7.5, 1.2, 12.0], fov: 46 },
-    { start: 8.7, name: "across the lawn", pos: [9.0, 1.7, 4.0], at: [5.2, 0.8, 9.9], fov: 60 },
-    { start: 13.1, name: "close on the unwrapping", pos: [9.8, 1.3, 8.9], at: [8.0, 0.5, 11.7], fov: 60 },
-    { start: 29.4, name: "the door revealed", pos: [15.7, 1.8, 7.2], at: [11.0, 1.0, 13.6], fov: 70 },
-    { start: 33.5, name: "at the door", pos: [16.4, 1.5, 11.5], at: [14.2, 0.9, 15.4], fov: 56 },
+    { start: 8.7, name: "across the lawn", pos: [8.9, 1.7, 2.2], at: [6.0, 0.8, 9.7], fov: 62 },
+    { start: 13.1, name: "close on the unwrapping", pos: [9.9, 1.3, 7.6], at: [8.5, 0.5, 10.8], fov: 60 },
+    { start: 29.4, name: "the door revealed", pos: [9.0, 2.2, 3.0], at: [10.4, 1.0, 12.5], fov: 66 },
+    { start: 33.5, name: "at the door", pos: [10.0, 1.5, 12.6], at: [12.6, 1.0, 15.6], fov: 58 },
     // After the cut: still the old side-on drawing, not yet in the world.
     { start: 37.3, name: "after the cut (side-on, not ported)", view: "side", cam: { x: 1770, zoom: 1.3, backdrop: "yard" } },
   ],
