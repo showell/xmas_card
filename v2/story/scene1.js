@@ -61,7 +61,7 @@ Story.scenes[1] = {
       length: 0.6 },
 
     { id: "1.6a", name: "his wife shivers in the open doorway", actor: "wife", after: "1.6",
-      of: "1.6", does: "shivers",
+      because: "front door: open", does: "shivers",
 
       length: 0.5 },
 

@@ -14,6 +14,7 @@
 //     until: { with: "1.11" },      // a path or watch ends when 1.11 starts ({ after: id }: ends)
 //     changes: ["netting: tight on the tree -> heap", { change: "...", at: "start" | "#pull2" }],
 //     reason: "hasty: ...",         // a choice | answers: "1.10" (a reply) | of: "1.20" (a consequence)
+//                                   // | because: "front door: open" (a consequence of a state held at its start)
 //     story: true, seen, heard, offscreen, optional, orElse,
 //     problem: "the knot", solves: "the knot",
 //     attempts: "the knot",         // a try at a problem; one that doesn't solve it is a failure
@@ -29,7 +30,7 @@
 
 const Events = (() => {
   const FIELDS = ["id", "name", "actor", "at", "after", "with", "plus", "law", "args", "length", "fixed", "path", "from", "parts", "until",
-    "changes", "reason", "answers", "of", "story", "seen", "heard", "offscreen", "optional", "orElse", "layer", "line", "problem", "solves", "attempts", "does", "acts", "scene"];
+    "changes", "reason", "answers", "of", "because", "story", "seen", "heard", "offscreen", "optional", "orElse", "layer", "line", "problem", "solves", "attempts", "does", "acts", "scene"];
   const PART_FIELDS = ["law", "args", "length", "path"];
   const LAYERS = ["body", "head", "face", "voice"];
   // A plus over this many story seconds is hand timing, and warns.
@@ -54,7 +55,7 @@ const Events = (() => {
 
   // The kind an actor event declares: "choice", "reply" or "consequence".
   function kindOf(e) {
-    return e.reason != null ? "choice" : e.answers != null ? "reply" : e.of != null ? "consequence" : null;
+    return e.reason != null ? "choice" : e.answers != null ? "reply" : e.of != null || e.because != null ? "consequence" : null;
   }
 
   // All the scenes' events, in scene and file order, each with its scene.

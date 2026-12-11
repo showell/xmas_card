@@ -69,11 +69,24 @@ export function check(g, { cut = [] } = {}) {
     return ids;
   };
   for (const e of events) {
-    const declared = ["reason", "answers", "of"].filter((k) => e[k] != null);
+    const declared = ["reason", "answers", "of", "because"].filter((k) => e[k] != null);
     const ch = Story.characters[e.actor];
     if (!ch) {
-      if (declared.length !== 1 || declared[0] !== "of") { error("kinds", e.id, `is a prop's event, so it must be a consequence (of), not ${declared.join(" and ") || "nothing"}`); continue; }
-    } else if (declared.length !== 1) { error("kinds", e.id, declared.length ? `declares ${declared.length} kinds (${declared.join(", ")}); it needs exactly one` : "declares no kind (reason, answers or of)"); continue; }
+      if (declared.length !== 1 || !["of", "because"].includes(declared[0])) { error("kinds", e.id, `is a prop's event, so it must be a consequence (of or because), not ${declared.join(" and ") || "nothing"}`); continue; }
+    } else if (declared.length !== 1) { error("kinds", e.id, declared.length ? `declares ${declared.length} kinds (${declared.join(", ")}); it needs exactly one` : "declares no kind (reason, answers, of or because)"); continue; }
+    if (e.because != null) {
+      // A consequence of a state held at the event's start ("front door: open").
+      let held = null;
+      try { held = Machines.parseChange(e.because); } catch (x) { /* reported below */ }
+      if (!held || held.states.length !== 1) error("kinds", e.id, `is because "${e.because}"; a held state is "<machine>: <state>"`);
+      else if (!solved.machines.has(held.machine)) error("kinds", e.id, `is because "${e.because}", but there is no machine "${held.machine}"`);
+      else {
+        const now = Events.stateAt(solved, held.machine, e.start);
+        if (now !== held.states[0]) error("kinds", e.id, `is because "${e.because}", but ${held.machine} is "${now}" at its start (${e.start.toFixed(2)})`);
+      }
+      if (ch && !Story.involuntary.includes(e.does)) error("kinds", e.id, `is a consequence (because ${e.because}), so it must be an involuntary act (does: ${Story.involuntary.join(", ")}), not ${e.does == null ? "nothing" : `"${e.does}"`}; a choice needs a reason`);
+      continue;
+    }
     if (e.reason != null) {
       const m = /^([a-z]+): \S/.exec(e.reason);
       if (!m) error("kinds", e.id, `has reason "${e.reason}"; a reason is "<trait>: <a few words>"`);

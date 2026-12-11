@@ -280,7 +280,7 @@ divided by his tempo unless `fixed`), **changes**, **kind** (plus `story`,
 | 1.4 | robot gets out | robot | after 1.1 +0.1 | w 0.9 | robot place: in the cab -> outdoors | choice: hasty: out before the engine's settled |
 | 1.5 | dog trots out | dog | after 1.3a | trot, `hall` -> `path` | dog place: in the hall -> outdoors | choice: friendly: out to meet him; story |
 | 1.6 | wife waves to him | wife | with 1.5 +0.3 | w 0.6 | | choice: wise: a wave across the lawn |
-| 1.6a | wife shivers | wife | after 1.6 | w 0.5 | | consequence of 1.3a (the cold air) |
+| 1.6a | wife shivers | wife | after 1.6 | w 0.5 | | consequence of the open door (because: "front door: open") |
 | 1.7 | wife shuts the door | wife | after 1.6a | w 0.2 | | choice: sensible: it's snowing |
 | 1.7a | front door swings shut | front door | after 1.7 | swing 0.45 | front door: open -> shut | consequence of 1.7; story |
 | 1.7b | wife goes back to her cooking | wife | after 1.7a | walk, `hall` -> `kitchen door` -> `fridge` | wife place: in the hall -> in the kitchen; wife: at the door -> cooking | choice: sensible: dinner; offscreen (behind the shut door) |
@@ -354,9 +354,9 @@ roasting.
 | 2.24 | robot topples over | robot | after 2.23 | fall, like a log | robot body: tangled -> lying; mood: hasty -> frustrated | consequence of 2.23; story |
 | 2.25 | robot blinks | robot | after 2.24 | w 0.8 | | consequence of 2.24 |
 | 2.26 | robot wriggles free | robot | after 2.25 | w 2.2 (inches along; the bag rides up and off; a kick) | netting: on him -> heap; robot body: lying -> sitting -> standing | choice: resourceful: inch by inch; solves: tangled in the netting; story |
-| 2.27 | robot glares at the tree | robot | after 2.26 | w 1.0, steam | mood: frustrated -> resourceful | choice: resourceful: looks at it properly this time |
+| 2.27 | robot studies the tree | robot | after 2.26 | w 1.0, steam | mood: frustrated -> resourceful | choice: resourceful: looks at it properly this time |
 | 2.28 | robot bags it from the tip | robot | after 2.27 | w 3.0 (from the tip toward the trunk, the branches folding flat) | netting: heap -> on the tree, from the tip; tree: lying open -> lying bagged | choice: resourceful: the branches fold flat that way; solves: the open tree won't fit the door; story |
-| 2.29 | robot ties the knot | robot | after 2.28 | w 1.2 (a knot, dusted hands, a suspicious glance: it holds) | mood: resourceful -> hasty | choice: hasty |
+| 2.29 | robot ties the knot | robot | after 2.28 | w 1.2 (a quick knot, dusted hands) | mood: resourceful -> hasty | choice: hasty |
 | 2.29a | robot pockets the shears | robot | after 2.29 | walk 1 m, crouch, w 0.6 | shears: on the lawn -> in his hatch | choice: resourceful: he'll need them inside |
 | 2.30 | robot carries it in | robot | after 2.29a | carry, `bag spot` -> door -> `hall` (ducks the lintel) | tree: lying bagged -> carried bagged; robot place: outdoors -> in the hall | choice: hasty: the brisk stride again; story (the easy slide through: the payoff) |
 | 2.31 | robot heels the door | robot | after 2.30 | w 0.4 | | choice: hasty: arms full, a heel kick rather than set it down |
@@ -734,9 +734,9 @@ and wrestles the netting on from the base. A thumbs-up. SPROING. The dog
 bolts in through the open door. The netting drops over the husband,
 cinched. Two stiff hops; over he goes like a log.
 
-*The smart way.* He wriggles free, glares, and starts again from the tip.
-The branches fold flat as the netting slides down. A knot; a suspicious
-glance: it holds. He picks up the shears.
+*The smart way.* He wriggles free, studies the tree, and starts again from
+the tip. The branches fold flat as the netting slides down. A quick knot,
+a dust of the hands. He picks up the shears.
 
 *In with ease.* He shoulders it and strides; it slides through the door. A
 heel kick: the door swings shut on the snow.

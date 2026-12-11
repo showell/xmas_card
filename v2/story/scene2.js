@@ -178,7 +178,7 @@ Story.scenes[2] = {
 
       length: 2.2 },
 
-    { id: "2.27", name: "he glares at the tree", actor: "robot", after: "2.26",
+    { id: "2.27", name: "he studies the tree", actor: "robot", after: "2.26",
       reason: "resourceful: looks at it properly this time",
       changes: ["robot mood: frustrated -> resourceful"],
 
@@ -193,7 +193,7 @@ Story.scenes[2] = {
       law: "seq", parts: [{ law: "walk", path: ["bag tip"] }, { length: 3.0 }] },
 
     { id: "2.29", name: "he ties the knot and dusts his hands", actor: "robot", after: "2.28",
-      reason: "hasty: done, and a suspicious glance: it holds",
+      reason: "hasty: a quick knot, a dust of the hands, done",
       changes: ["robot mood: resourceful -> hasty"],
 
       length: 1.2 },

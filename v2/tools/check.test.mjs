@@ -91,7 +91,7 @@ plant("a reply to its own actor", /^kinds: 1\.11 answers 1\.9, its own actor's e
 plant("a reply to a later event", /^kinds: 1\.1[14] answers 1\.13, which starts later/,
   (S) => { ev(S, "1.11").answers = "1.13"; }, (S) => { ev(S, "1.13").length = 2.0; });
 plant("a consequence of another character", /^kinds: 1\.6a is of 1\.5, another character's event/,
-  (S) => { ev(S, "1.6a").of = "1.5"; }, (S) => { ev(S, "1.6a").length = 0.6; });
+  (S) => { delete ev(S, "1.6a").because; ev(S, "1.6a").of = "1.5"; }, (S) => { ev(S, "1.6a").length = 0.6; });
 plant("a prop's choice", /^kinds: 1\.29 is a prop's event, so it must be a consequence/,
   (S) => { delete ev(S, "1.29").of; ev(S, "1.29").reason = "hasty: pop"; }, (S) => { ev(S, "1.29").plus = 0.2; });
 plant("a cause outside the anchor chain", /^kinds: 1\.6 answers 1\.5, which isn't in its anchor chain/,
@@ -118,6 +118,11 @@ plant("frustration long after its setback (review T2)", /^kinds: 2\.32 is of 1\.
   (S) => { S.scenes[2].events.push({ id: "2.32", name: "he blinks", actor: "robot", after: "2.31a", of: "2.31", does: "blinks", length: 0.5, layer: "face" }); });
 plant("the cause window: over 3 s refused, under accepted", /^kinds: 1\.34 is of 1\.29, which ended [\d.]+ s before it starts/,
   (S) => { ev(S, "1.33").length = 4.0; }, (S) => { ev(S, "1.33").length = 3.5; });
+
+plant("a cause that is a held state, not held (review S4)", /^kinds: 1\.6a is because "front door: shut", but front door is "open" at its start/,
+  (S) => { ev(S, "1.6a").because = "front door: shut"; }, (S) => { ev(S, "1.6a").because = "truck: parked"; });
+plant("a held-state cause naming no machine", /^kinds: 1\.6a is because "snow: falling", but there is no machine "snow"/,
+  (S) => { ev(S, "1.6a").because = "snow: falling"; }, (S) => { ev(S, "1.6a").because = "wife doing: at the door"; });
 
 // moves and guards
 plant("an illegal move", /^moves: 1\.24 scissors: bent -> in the hatch isn't an allowed move/,
