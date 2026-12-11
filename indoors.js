@@ -81,6 +81,14 @@ const Indoors = (() => {
   // box; and where the ornament that jumps out of it comes to rest, by the
   // dog's paws, and its colour.
   const BUMP = [17.22, 21.81], STRAY_C = "#e0b020";
+  // The knocked-out ornament: out of the box in an arc, then rolling to rest.
+  function strayAt(t, K) {
+    if (t < K.bump) return null;
+    const e = t - K.bump, REST = add2(DOG_RUG, norm2(sub2(S2, DOG_RUG)), 0.52), mid = lerp2(BOX, REST, 0.3);
+    if (e < 0.35) { const u = e / 0.35, q = lerp2(BOX, mid, u); return [q[0], M.lerp(0.2, 0.06, u) + 0.3 * Math.sin(Math.PI * u), q[1]]; }
+    const q = lerp2(mid, REST, M.easeOut(M.clamp((e - 0.35) / 0.9, 0, 1)));
+    return [q[0], 0.06, q[1]];
+  }
   const DOG_RUG = [16.1, 23.2], DOG_SCOOT = [15.3, 22.4], DOG_SIT = [16.5, 22.2];
   const DOG_WATCH = [16.9, 23.7]; // where he sits while the cat is at the tree
   const CHAIR = [14.25, 24.2]; // the cat's armchair, the seat 0.45 up
@@ -103,6 +111,8 @@ const Indoors = (() => {
     let he, tree;
     if (t >= K.call) {
       afterCall(t, K, s);
+      const w = strayAt(t, K);
+      if (w) s.falls.push({ w, c: STRAY_C });
       return s;
     }
     if (t < K.dragEnd) {
@@ -169,20 +179,14 @@ const Indoors = (() => {
     }
     s.he = he; s.tree = tree;
     // The ornament box: open, the ornaments not yet taken showing in it. A
-    // knock jolts it, and one jumps out and rolls to the dog's paws (where it
-    // stays till the decorating, when it's back in the box, out of sight).
+    // knock jolts it, and one jumps out and rolls to the dog's paws, where
+    // it stays (`strayAt`).
     const taken = [0, 1, 2, 3, 4].map((k) => K.hang[k] + 0.3).concat([K.magnetic + 0.19], K.armHang.slice(3));
     s.box.inside = ORN.map((o, i) => (t < taken[i] ? o.c : null)).filter((c) => c);
-    if (t < K.bump || t >= K.decorate) s.box.inside.push(STRAY_C);
+    if (t < K.bump) s.box.inside.push(STRAY_C);
     s.box.y = t >= K.bump ? 0.035 * Math.max(0, Math.sin(Math.PI * M.clamp((t - K.bump) / 0.18, 0, 1))) : 0;
-    if (t >= K.bump && t < K.decorate) {
-      const e = t - K.bump, REST = add2(DOG_RUG, norm2(sub2(S2, DOG_RUG)), 0.52), mid = lerp2(BOX, REST, 0.3);
-      let w;
-      if (e < 0.35) { const u = e / 0.35, q = lerp2(BOX, mid, u); w = [q[0], M.lerp(0.2, 0.06, u) + 0.3 * Math.sin(Math.PI * u), q[1]]; }
-      else { const q = lerp2(mid, REST, M.easeOut(M.clamp((e - 0.35) / 0.9, 0, 1))); w = [q[0], 0.06, q[1]]; }
-      s.falls = [{ w, c: STRAY_C }];
-      if (t < K.wag) s.dogLook = w;
-    }
+    const w = strayAt(t, K);
+    if (w) { s.falls = [{ w, c: STRAY_C }]; if (t < K.wag) s.dogLook = w; }
     return s;
   }
 
@@ -576,7 +580,7 @@ const Indoors = (() => {
   const OVEN_SPOT = [8.4, 24.5], WIFE0 = [7.3, 24.4], STAGGER = [8.6, 23.3], COUNTER_SPOT = [10.0, 24.75];
   const BACK = [[10.0, 24.75], [11.0, 23.1], [12.6, 23.1], [12.6, 18.4], [13.9, 18.0], [15.0, 19.6]];
   // A camera following a walker along a path, low and from behind: on the
-  // path 1.8 m back, never before its start (so it goes round the corners
+  // path 2.3 m back, never before its start (so it goes round the corners
   // after him and never through a wall behind it), a little to
   // one side, looking past him.
   function followCam(pts, at) {
@@ -593,9 +597,9 @@ const Indoors = (() => {
       for (const sg of segs) { if (d <= sg.L) return add2(sg.a, norm2(sub2(sg.b, sg.a)), d); d -= sg.L; }
       const sg = segs[segs.length - 1]; return add2(sg.b, norm2(sub2(sg.b, sg.a)), d);
     };
-    const c = pointAt(Math.max(0, best.d - 1.8)), ahead = pointAt(best.d + 1.2), f = norm2(sub2(ahead, c)), right = [-f[1], f[0]];
+    const c = pointAt(Math.max(0, best.d - 2.3)), ahead = pointAt(best.d + 1.2), f = norm2(sub2(ahead, c)), right = [-f[1], f[0]];
     const pos = add2(c, right, 0.3);
-    return { pos: [pos[0], 0.45, pos[1]], at: [ahead[0], 0.8, ahead[1]] };
+    return { pos: [pos[0], 0.45, pos[1]], at: [ahead[0], 1.05, ahead[1]] };
   }
   const IN_OVEN = [8.3, 0.42, 25.2], ON_COUNTER = [10.0, 0.97, 25.65];
   const WIFE = { paint: "#a9d8c8", trim: "#4a7a6a", dark: "#86b5a5", wife: true };
@@ -693,7 +697,10 @@ const Indoors = (() => {
     // The turkey smell: the oven opens, and he lifts his nose and sniffs
     // toward the kitchen, ears up, for a couple of seconds.
     const sn = M.smooth(p(K.sniff, K.sniff + 0.35)) * (1 - M.smooth(p(K.sniff + 1.9, K.sniff + 2.3)));
-    if (sn > 0) { s.dog.opts.tilt = -0.28 * sn + 0.05 * sn * Math.sin(t * 13); s.dog.opts.worried = 0; }
+    if (sn > 0) {
+      s.dog.opts.tilt = -0.45 * sn + 0.09 * sn * Math.sin(t * 15); s.dog.opts.worried = 0;
+      if (t > K.sniff + 0.4 && t < K.sniff + 1.9) s.say.push({ text: "sniff sniff", w: [s.dog.p[0] - 0.45, 0.95, s.dog.p[1]] });
+    }
   }
 
   function kitchen(t, K, s, p, bump) {
@@ -750,7 +757,7 @@ const Indoors = (() => {
       // Back to the living room, simmering: steam, cross, stiff-armed,
       // fists; the camera follows low behind him (`s.follow`).
       he = pathWalk(t, K.leaves, K.backIn, BACK, { stride: 24, lift: 6 });
-      he.pose.mood = "cross"; he.pose.steam = 0.7; he.pose.armSwing = 0.3; he.pose.lean = 0.08;
+      he.pose.mood = "cross"; he.pose.steam = 0.7; he.pose.armSwing = 0.3; he.pose.lean = 0.08; he.pose.fromBehind = true;
       s.turkey = ON_COUNTER;
       if (Math.sin(t * 6) > 0.3) s.say.push({ text: "clank", w: [he.a.p[0], 1.7, he.a.p[1]] });
       s.follow = followCam(BACK, he.a.p);
@@ -976,9 +983,28 @@ const Indoors = (() => {
   }
 
   function robotPrim(prims, cam, he, s) {
-    const a = he.a, pose = he.pose, Tr = World.stageTransform(cam, lineOf(a), a.X0, true);
+    const a = he.a, pose = he.pose, at = [a.p[0], 0.6, a.p[1]];
+    // Where a move allows it (`pose.fromBehind`: walking, hands free) and
+    // the camera is behind him: drawn from behind, square on to the camera,
+    // sized by his height there. Elsewhere he keeps his side view, so a gag
+    // done with his hands is never lost and he never flips mid-shot.
+    const toCam = norm2([cam.C[0] - a.p[0], cam.C[2] - a.p[1]]);
+    if (pose.fromBehind && a.dir[0] * toCam[0] + a.dir[1] * toCam[1] < -0.3) {
+      const foot = cam.project([a.p[0], 0, a.p[1]]), head = cam.project([a.p[0], 1, a.p[1]]);
+      if (!foot || !head) return;
+      const k = (foot.y - head.y) / 100;
+      prims.push({ d: cam.depth(at), at, draw: (ctx) => {
+        ctx.save(); ctx.setTransform(k, 0, 0, k, foot.x, foot.y);
+        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 30); g.addColorStop(0, "rgba(40,25,12,0.3)"); g.addColorStop(1, "rgba(40,25,12,0)");
+        ctx.save(); ctx.scale(1, 0.25); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 30, 0, 7); ctx.fill(); ctx.restore();
+        const spots = Robot.backView(ctx, pose);
+        for (const it of he.items || []) if (it.kind === "orn" && it.spot === "back") ball(ctx, spots.back.x, spots.back.y, 7, it.c);
+        ctx.restore();
+      } });
+      return;
+    }
+    const Tr = World.stageTransform(cam, lineOf(a), a.X0, true);
     if (!Tr) return;
-    const at = [a.p[0], 0.6, a.p[1]];
     prims.push({ d: cam.depth(at), at, draw: (ctx) => {
       ctx.save(); ctx.setTransform(Tr.a, Tr.b, Tr.c, Tr.d, Tr.e, Tr.f);
       Scene1.shadow(ctx, pose.x, 30);

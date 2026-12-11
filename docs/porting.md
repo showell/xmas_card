@@ -363,3 +363,13 @@ The kitchen events after the mischief moved +6 s (CLANG at 156.8) so they
 play after the fade; the cat's dash, the fake nap and the end moved with
 them. The flat figure, followed from behind, still shows his front (he is
 drawn facing the camera's side); it reads as him walking up the hall.
+
+Round 3 fixes: he is drawn from behind (`Robot.backView`, square on to
+the camera: the back of his head, the antenna, a vented back panel with
+the ornament on it, fists, steam) wherever a move sets `pose.fromBehind`
+(the walk home) and the camera is behind him; elsewhere he keeps his side
+view, so no hand gag is lost and he never flips mid-shot. His hand pinches
+the panel's slider. The knocked-out ornament stays by the dog's rug to the
+end, among the wreckage. The arm's-length hangs: two shown, then a cut and
+a `skip` (CARD.holds) to the last. The dog's sniff is a bigger lift with
+"sniff sniff". script.md's times are the movie's now.

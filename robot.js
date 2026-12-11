@@ -132,7 +132,7 @@ const Robot = {
   // Where his far hand takes the slider: just above its knob, so the bars
   // and the light stay in view.
   dialGrip(pose, ground) {
-    return Robot.panelPoint(Robot.joints(pose, ground).arms[1], 1 + 6 * pose.dial, 6.5);
+    return Robot.panelPoint(Robot.joints(pose, ground).arms[1], 1 + 6 * pose.dial, 8.5);
   },
   dialPanel(ctx, arm, dial) {
     const P = (a, o) => Robot.panelPoint(arm, a, o);
@@ -191,7 +191,15 @@ const Robot = {
     Robot.hand(ctx, arm.end, pose);
     // The magnetism panel on this forearm, and the far hand at its slider,
     // drawn over it (the far arm itself stays behind).
-    if (pose.dial != null) { Robot.dialPanel(ctx, arm, pose.dial); Robot.hand(ctx, J.arms[0].end, pose); }
+    if (pose.dial != null) {
+      // Pinching the slider's knob: finger and thumb down on either side of
+      // it, the hand just above.
+      Robot.dialPanel(ctx, arm, pose.dial);
+      const h = J.arms[0].end;
+      ctx.strokeStyle = Robot.trim; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+      for (const side of [-1.6, 1.6]) { const f = Robot.panelPoint(arm, 1 + 6 * pose.dial + side, 2.6); ctx.beginPath(); ctx.moveTo(h.x, h.y); ctx.lineTo(f.x, f.y); ctx.stroke(); }
+      Robot.hand(ctx, h, pose);
+    }
     // A finger up, wagging (`finger`, its tilt in radians), for a telling-off.
     if (pose.finger != null) {
       ctx.save(); ctx.translate(arm.end.x, arm.end.y); ctx.rotate(pose.finger);
@@ -282,6 +290,54 @@ const Robot = {
     else { ctx.moveTo(3, -5); ctx.lineTo(12, -5); }
     ctx.stroke();
     ctx.restore();
+  },
+
+  // Seen from behind (the camera behind his facing): drawn square on to
+  // the camera, origin between his feet, y up negative. No face: the back
+  // of his head and its antenna, his back panel, both arms hanging, fists,
+  // the legs stepping (from `feet`), and steam off his head.
+  backView(ctx, pose) {
+    const S = Robot.size, hip = pose.hip, top = -hip - S.torso, headTop = top - S.neck - S.headH, paint = pose.paint || Robot.paint;
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    pose.feet.forEach((f, i) => {
+      const x = i ? 8 : -8, lift = f.lift;
+      ctx.strokeStyle = i ? paint : Robot.dark; ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.moveTo(x, -hip); ctx.lineTo(x * 1.1, -hip / 2 - lift * 0.6); ctx.lineTo(x, -lift - 3); ctx.stroke();
+      ctx.fillStyle = Robot.trim; ctx.fillRect(x - 7, -lift - 6, 14, 7);
+    });
+    // The arms, hanging, swinging a little with the stride (seen end on).
+    const swing = Motion.clamp(((pose.feet[1].lift || 0) - (pose.feet[0].lift || 0)) / 7, -1, 1);
+    for (const side of [-1, 1]) {
+      const sh = { x: side * 18, y: top + 8 }, hand = { x: side * 22, y: top + 50 - 5 * swing * side };
+      ctx.strokeStyle = side < 0 ? Robot.dark : paint; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.moveTo(sh.x, sh.y); ctx.lineTo(side * 21, top + 30); ctx.lineTo(hand.x, hand.y); ctx.stroke();
+      ctx.fillStyle = Robot.trim; ctx.beginPath(); ctx.arc(hand.x, hand.y, 5.5, 0, 7); ctx.fill();
+    }
+    // The torso from behind: a back panel with vents, the belt.
+    ctx.fillStyle = paint; ctx.strokeStyle = Robot.trim; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(-S.width / 2, top, S.width, S.torso + 4, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = Robot.dark; ctx.fillRect(-9, top + 8, 18, 22);
+    ctx.strokeStyle = Robot.trim; ctx.lineWidth = 1.5;
+    for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(-6, top + 12 + k * 5); ctx.lineTo(6, top + 12 + k * 5); ctx.stroke(); }
+    ctx.fillStyle = Robot.trim; ctx.fillRect(-S.width / 2, -hip - 4, S.width, 6);
+    // The back of his head: a plate with two screws, the antenna on top.
+    ctx.fillStyle = Robot.trim; ctx.fillRect(-4, top - S.neck - 1, 8, S.neck + 2);
+    ctx.fillStyle = paint; ctx.strokeStyle = Robot.trim; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(-S.headW / 2, headTop, S.headW, S.headH, 5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = Robot.dark; ctx.fillRect(-8, headTop + 7, 16, 11);
+    ctx.fillStyle = Robot.trim; for (const x of [-5, 5]) { ctx.beginPath(); ctx.arc(x, headTop + 12.5, 1.4, 0, 7); ctx.fill(); }
+    ctx.beginPath(); ctx.moveTo(0, headTop); ctx.lineTo(0, headTop - 12); ctx.stroke();
+    const blink = pose.mood === "cross" && Math.sin(pose.time * 20) > 0;
+    ctx.fillStyle = blink ? "#ff3030" : pose.mood === "cross" ? "#902020" : "#f2c230";
+    ctx.beginPath(); ctx.arc(0, headTop - 12, 3, 0, 7); ctx.fill();
+    // Steam off the top of his head.
+    const n = Math.round((pose.steam || 0) * 6);
+    for (let i = 0; i < n; i++) {
+      const age = (pose.time * 1.6 + i / n) % 1, drift = (Motion.random(3, i) - 0.5) * 30 * age;
+      ctx.fillStyle = `rgba(235,240,245,${0.85 * (1 - age)})`;
+      ctx.beginPath(); ctx.arc(drift, headTop - 6 - age * 45, 4 + age * 9, 0, 7); ctx.fill();
+    }
+    return { back: { x: 4, y: top + 22 } };
   },
 
   // Puffs of steam rising off his head, more of them the crosser he is.

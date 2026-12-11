@@ -123,8 +123,10 @@ const CARD = {
     { start: 96.45, name: "the pull, extreme close", pos: [18.3, 0.74, 22.55], at: [18.1, 0.72, 23.6], fov: 56, camTo: { fov: 44 }, camFor: 1.5 },
     { start: 98.01, name: "clink: from the side", pos: [19.6, 1.1, 22.3], at: [18.05, 0.88, 23.8], fov: 48 },
     // He turns his magnetism down: tight on the panel on his forearm.
-    { start: 100.85, name: "the magnetism panel, close", pos: [18.50, 0.98, 23.22], at: [17.95, 0.89, 23.71], fov: 30 },
+    { start: 100.9, name: "the magnetism panel, close", pos: [18.50, 0.98, 23.22], at: [17.95, 0.89, 23.71], fov: 30 },
     { start: 103.3, name: "arm's length", pos: [15.0, 1.25, 19.3], at: [18.0, 0.85, 23.6], fov: 66 },
+    // Two hung, then a cut (and a skip, CARD.holds) to the last one.
+    { start: 104.95, name: "arm's length, the last one", pos: [16.0, 1.3, 20.6], at: [18.0, 0.9, 23.6], fov: 56 },
     { start: 108.8, name: "clink, on his back", pos: [19.3, 1.2, 23.0], at: [16.4, 0.9, 23.2], fov: 44 },
     // The turkey: the call, the walk through the house (a cutaway, the
     // roof off, craning toward the kitchen), then the split screen.
@@ -200,7 +202,8 @@ const CARD = {
   // shot's end: `push` (a fraction of the way toward the point it looks
   // at), `fov` (degrees added), `look` (metres added to the point it looks
   // at). A hold's story stretch, `at` to `at + rate * for`, stays inside its
-  // shot. In order of `at`.
+  // shot. A `skip` instead jumps the story ahead that many seconds, at a cut.
+  // In order of `at`.
   holds: [
     { at: 14.0, for: 0.4, rate: 0.5 },
     { at: 15.3, for: 1.5, rate: 0.4, cam: { push: 0.08 } },
@@ -231,7 +234,7 @@ const CARD = {
     { at: 100.22, for: 1.2, cam: { push: 0.06 } },
     { at: 100.6, for: 0.9 },
     { at: 102.45, for: 0.6, cam: { push: 0.06 } },
-    { at: 103.3, for: 2.2, rate: 2.0 },
+    { at: 104.95, skip: 2.0 },
     { at: 109.2, for: 1.0, cam: { push: 0.08 } },
     { at: 166.9, for: 1.6, rate: 0.6 },
     { at: 174.7, for: 0.7, cam: { push: 0.05 } },
@@ -248,6 +251,7 @@ CARD.clockAt = (m) => {
   for (const h of CARD.holds) {
     const at = h.at + ahead, r = h.rate || 0;
     if (m < at) break;
+    if (h.skip) { ahead -= h.skip; continue; }
     if (m < at + h.for) return { story: h.at + (m - at) * r, hold: h, u: (m - at) / h.for };
     ahead += h.for * (1 - r);
   }
@@ -261,6 +265,7 @@ CARD.movieAt = (story) => {
   for (const h of CARD.holds) {
     const r = h.rate || 0;
     if (story < h.at) break;
+    if (h.skip) { if (story < h.at + h.skip) return h.at + ahead; ahead -= h.skip; continue; }
     if (story < h.at + r * h.for) return h.at + ahead + (story - h.at) / r;
     ahead += h.for * (1 - r);
   }
