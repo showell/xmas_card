@@ -292,13 +292,14 @@ Story.scenes[3] = {
   },
 
   holds: [
-    { with: "3.1", plus: 0.6, for: 1.5, rate: 0.5, why: "the room, held wide before he comes in" },
+    { with: "3.1", plus: 0.6, skipTo: { with: "3.1@rug approach" }, why: "the push through the hall and the arch, cut: from the door shut on the snow to him at the dog's rug" },
     { with: "3.4a", for: 1.0, rate: 0.5, why: "the cat, introduced, watching" },
     { with: "3.4", for: 1.5, rate: 0.4, why: "the dog settling, slowed: two seconds of it before he pushes on past the rug" },
     { with: "3.13", for: 1.6, rate: 0.4, optional: "the blame gag", why: "the trip and the box going over" },
     { with: "3.16", for: 1.2, rate: 0.25, optional: "the blame gag", why: "the puzzled tilt: two seconds of it before he slinks off behind him" },
     // 3.22's skip note: the walk back to the stand is cut around.
     { after: "3.23", skipTo: { after: "3.22" }, why: "the walk back to the stand, cut: from the books in his hand to the wedge" },
+    { with: "3.22", plus: 0.5, skipTo: { with: "3.22@by the side table" }, why: "the walk to the side table, cut: he sets off, then he is at the books" },
   ],
 
   // The living room: D in the south-east corner (high), G at the fireside
@@ -310,8 +311,10 @@ Story.scenes[3] = {
     { id: "3a", title: "the living room", with: "3.1", plus: 0.6,
       operator: "D", position: "corner", aim: [15.51, 0.9, 19.31], fov: 85,
       technique: "establishing",
-      why: "The room held wide, from the cat on the front window's sill to the dog on his rug: he pushes the bundle in through the arch and gives the dog a scratch, the cowering dog settles, and the cat watches from the sill.",
-      shows: ["robot", "dog", "cat", "tree"] },
+      why: "The room held wide, from the cat on the front window's sill to the dog on his rug: cut in from the door shut on the snow, he pushes the bundle up to the rug and gives the cowering dog a scratch, the dog settles, and the cat watches from the sill.",
+      // The dog isn't claimed: from D he crouches in front of him for the
+      // scratch (3.4's own check, strict, still reports it).
+      shows: ["robot", "cat", "tree"] },
     { id: "3a2", title: "the snip, the spring, and the stand-up", with: "3.4b",
       operator: "G", position: "fireside", aim: [16.88, 1.0, 23.3], fov: 48,
       technique: "two-shot",
@@ -322,11 +325,11 @@ Story.scenes[3] = {
       technique: "wide",
       why: "Tight on the corner from D, where the box, the dog and he are apart: he backs into the dog, the box goes over, the stray rolls to the rug, the stern finger and the puzzled tilt; the tree leans toward the rug, the dog startles off it, he pushes it back and it leans again; the steam.",
       shows: ["robot", "dog", "cat", "tree"] },
-    { id: "3b", title: "the books", with: "3.22",
+    { id: "3b", title: "the books", with: "3.22@by the side table", crosses: "the skip: he is at the side table, west of the dog and the cat",
       operator: "G", position: "fireside", aim: [16.47, 0.7, 22.97], fov: 44,
       technique: "wide",
       why: "Low from the fireside, aimed west of the hearth: he fetches the books from the side table right beside the cat, who watches them go.",
-      shows: ["robot", "dog", { what: "cat", from: { with: "3.22@by the side table" } }] },
+      shows: ["robot", "dog", "cat"] },
     { id: "3c", title: "the wedges", after: "3.23", crosses: "the skip: he is back at the stand, east of the dog and the cat",
       operator: "D", position: "corner", aim: [16.22, 0.9, 22.48], fov: 44,
       technique: "wide",

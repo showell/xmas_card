@@ -73,7 +73,7 @@ Story.scenes[8] = {
 
       length: 0.8, layer: "head" },
 
-    { id: "8.5b", name: "she steps toward the armchair, determined", actor: "wife", after: "8.5p",
+    { id: "8.5b", name: "she steps toward the armchair, determined", actor: "wife", after: "8.5p", plus: 0.3,
       reason: "sensible: deal with the culprit",
       story: true,
 
@@ -219,7 +219,7 @@ Story.scenes[8] = {
       technique: "close-up",
       why: "Her look across, as what she sees: the cat on the armchair, close, his paw glittering; he follows her eyes down to his own paw, and is caught.",
       shows: ["cat"] },
-    { id: "8b3", title: "the bolt", with: "8.5b",
+    { id: "8b3", title: "the bolt", after: "8.5p",
       operator: "G", position: "sofa west", aim: [16.3, 1.0, 24.0], fov: 54,
       technique: "wide",
       why: "Back to the wide: she steps toward the armchair, and the cat bolts off it before she gets there.",

@@ -268,10 +268,9 @@ Story.scenes[2] = {
 
   holds: [
     { with: "2.3", plus: 0.4, for: 1.2, rate: 0.5, why: "the jam" },
-    { with: "2.6", for: 1.3, rate: 0, cam: { push: 0.025 }, why: "the fuming, held, before the charge (a small push: A's long lens is 30 m off)" },
+    { with: "2.6", for: 0.8, rate: 0, cam: { push: 0.025 }, why: "the fuming, held, before the charge (a small push: A's long lens is 30 m off)" },
     { after: "2.8", for: 0.8, rate: 0, why: "flat on his back" },
-    { with: "2.11", for: 0.8, rate: 0.5, why: "the look at the heap" },
-    { with: "2.15", for: 0.6, rate: 0, why: "the palm" },
+    { with: "2.15", for: 0.3, rate: 0, why: "the palm" },
     { with: "2.22@front door", for: 1.0, rate: 0.4, why: "the dog through the doorway" },
     { after: "2.21", for: 0.8, rate: 0, why: "trussed, one eye peeking" },
     { with: "2.30@front door", for: 1.2, rate: 0.5, why: "the bundle sliding through" },
@@ -280,8 +279,11 @@ Story.scenes[2] = {
     // lands on a cut.
     { after: "1.38", skipTo: { with: "2.1@bag tip" }, why: "the drag across the lawn, cut: from the run back to the last stretch before the door" },
     { with: "2.16", plus: 0.5, skipTo: { after: "2.16" }, why: "the walk to the heap, cut: he sets off, then he is at it" },
-    { with: "2.16b", for: 1.4, rate: 0.35, why: "the shears CLINK up into his palm: the insert, slowed so it reads" },
+    { with: "2.16b", for: 1.0, rate: 0.35, why: "the shears CLINK up into his palm: the insert, slowed so it reads" },
     { with: "2.16c", plus: 0.5, skipTo: { after: "2.16c" }, why: "the walk back, cut: from the netting in his arms to the tree" },
+    { with: "2.26", plus: 1.4, skipTo: { after: "2.26" }, why: "the wriggle's end, cut: from the wriggling to him up and studying the tree" },
+    { with: "2.28", plus: 2.2, skipTo: { after: "2.28" }, why: "the second bagging's middle, cut: from the netting going on to the knot" },
+    { with: "2.29@west of the bag", skipTo: { after: "2.29" }, why: "the step to the bundle's middle, cut: from the dusted hands to the carry" },
   ],
 
   shots: [
@@ -331,11 +333,6 @@ Story.scenes[2] = {
       technique: "medium",
       why: "From across the street on the long lens, as at the jam: the knot tied first and the dust of the hands, against the thumbs-up of the first try.",
       shows: ["robot", "tree"] },
-    { id: "2g2", title: "to the bundle's middle", with: "2.29@west of the bag",
-      operator: "C", position: "path east", aim: [12.2, 0.8, 14.2], fov: 64,
-      technique: "wide",
-      why: "Back beside the path: he steps to the bundle's middle and shoulders it, the open door beyond.",
-      shows: ["robot", "tree", "front door"] },
     { id: "2h", title: "in with ease", with: "2.30",
       operator: "B", position: "lawn east", aim: [12.4, 0.9, 14.6], fov: 56,
       technique: "wide",

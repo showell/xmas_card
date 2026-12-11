@@ -295,7 +295,9 @@ Story.scenes[1] = {
 
   // Holds (story-plan.md section 8): `for` movie seconds, the story at `rate`.
   holds: [
-    { with: "1.5", for: 1.6, rate: 0.5, why: "the dog out of the door, in the narrowed wide" },
+    { with: "1.5", for: 1.0, rate: 0.5, why: "the dog out of the door, in the narrowed wide" },
+    // The carry's middle, cut: from his first strides to the dog bounding up.
+    { with: "1.9", plus: 1.2, skipTo: { after: "1.9" }, why: "the carry's middle, cut: from his first strides with the bundle to the dog right up to him" },
     { with: "1.13", plus: 0.4, for: 1.0, rate: 0.5, why: "the pat" },
     { with: "1.21", for: 1.2, rate: 0.3, cam: { push: 0.06 }, why: "the first puff, and the dog's worry" },
     { after: "1.23", for: 0.9, rate: 0, why: "the bent blades" },
@@ -312,10 +314,10 @@ Story.scenes[1] = {
   // a place: `lawn spot` is 2 m west of the plan's guess.
   shots: [
     { id: "1a", title: "the street", with: "1.1",
-      operator: "A", position: "window", aim: [8.0, 1.0, 13.8], fov: 46,
-      move: { with: "1.1", plus: 1.0, to: { after: "1.3a" }, aim: [7.6, 1.0, 12.8], fov: 30 },
+      operator: "A", position: "window", aim: [8.0, 1.0, 13.8], fov: 44,
+      move: { after: "1.1", to: { after: "1.3a" }, aim: [7.4, 1.0, 12.8], fov: 26 },
       technique: "establishing",
-      why: "Opens the place and holds it: he gets out, she lets the dog out, waves and shuts the door, and he carries the bundle while the dog trots over, all in one frame.",
+      why: "Opens the place, then pushes in as the truck parks, so she and the dog in the doorway read: he gets out, she lets the dog out, waves and shuts the door, and he sets off with the bundle while the dog trots over, all in one frame.",
       shows: [{ what: "truck", from: { after: "1.1" } }, { what: "robot", from: { after: "1.1" } }, "front door", { what: "tree", from: { after: "1.1" } },
         { what: "wife", from: { after: "1.3a" }, until: { with: "1.7" } }, { what: "dog", from: { after: "1.3a" } }] },
     { id: "1b", title: "the greeting", with: "1.11",
