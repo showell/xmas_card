@@ -323,7 +323,9 @@ const Pets = (() => {
 
   // Curled up asleep: a round body, the head tucked at the front, the tail
   // wrapped round the front paws. `smug` settles it lower and wider, with a
-  // sly smile; `flick` lifts the tail tip; `eye` cracks one eye open.
+  // sly smile; `flick` lifts the tail tip; `eye` cracks one eye open. Asleep
+  // or faking it, the tail's tip curls up and back down, slowly (a 5 s
+  // round), a small movement that doesn't wake him.
   function curledCat(ctx, t, eye, twitch, flick, smug, look) {
     const sq = 1 + 0.1 * smug, breathe = Math.sin(t * 2.2) * 0.4, lw = CAT_D.lw;
     blob(ctx, [[pt(-6, -10 + 0.8 * smug), (11 + breathe) * sq], [pt(7, -8 + 0.6 * smug), 8.5 * sq], [pt(-14, -7), 7.5]], CAT.fur, CAT.line, lw);
@@ -332,7 +334,8 @@ const Pets = (() => {
     // The front paws tucked, then the tail round them, its tip lifting.
     ctx.fillStyle = CAT.fur; ctx.strokeStyle = CAT.line; ctx.lineWidth = lw;
     ctx.beginPath(); ctx.ellipse(15, -2.2, 3.6, 2.2, 0, 0, 7); ctx.fill(); ctx.stroke();
-    tail(ctx, [pt(-18, -6), pt(-22, 2), pt(6 + 2 * flick, 3), pt(19 + 1 * flick, -2 - 11 * flick)], 4.2, CAT.fur, CAT.line, lw);
+    const curl = 0.5 - 0.5 * Math.cos((t * 2 * Math.PI) / 5);
+    tail(ctx, [pt(-18, -6), pt(-22 - 3 * curl, 2 + 2.5 * curl), pt(6 + 2 * flick, 3 + 1.5 * curl), pt(19 + 1 * flick + 5 * curl, -2 - 11 * flick - 5 * curl)], 4.2, CAT.fur, CAT.line, lw);
     catHead(ctx, pt(14, -11 + 1.2 * smug), 0.35 - 0.1 * eye, 0.15, eye, twitch, t, look);
     if (smug > 0.3) {
       // A sly little smile under the muzzle.

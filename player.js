@@ -3,7 +3,8 @@
 // hands the second to its scene. When the script names a cut, the timeline
 // ends there: the last frame holds (snow still falling, steam still rising),
 // then a "to be continued" card (`?full` plays past it). It starts playing on load. `showAt(t)`
-// pauses on second `t`, for the frame tool.
+// pauses on movie second `t`, for the frame tool. The player's clock is the
+// movie's; CARD.clockAt turns it into the story's, through the holds.
 "use strict";
 
 (() => {
@@ -16,7 +17,9 @@
   const strip = document.getElementById("beats");
   // `?full` in the address plays the whole story, past the cut.
   const CUT = new URLSearchParams(location.search).has("full") ? null : CARD.cut;
-  const LENGTH = CUT ? CUT.end + CUT.hold + CUT.card : CARD.length;
+  // The movie second the cut lands on, after the holds before it.
+  const CUT_AT = CUT ? CARD.movieAt(CUT.end) : null;
+  const LENGTH = CUT ? CUT_AT + CUT.hold + CUT.card : CARD.movieAt(CARD.length);
   slider.max = LENGTH;
 
   // The scenes the rough cut draws; every other beat shows its placeholder.
@@ -26,16 +29,18 @@
   Scene1.showMap = new URLSearchParams(location.search).has("map");
 
   function render() {
-    const story = CUT ? Math.min(t, CUT.end) : t;
+    const clock = CUT && t >= CUT_AT ? { story: CUT.end } : CARD.clockAt(t);
+    const story = clock.story;
     const beat = CARD.beatAt(story);
     const scene = beat.drawn ? DRAWN[beat.scene] : null;
     if (scene) {
       const s = scene.at(story);
       // Holding on the cut's last frame, the snow and steam keep moving.
       s.t = t; if (s.pose) s.pose.time = t;
+      s.hold = clock.hold ? clock : null;
       scene.draw(ctx, s, W, H);
     } else Placeholder.draw(ctx, story, beat, W, H);
-    if (CUT && t > CUT.end + CUT.hold) toBeContinued(Motion.progress(t, CUT.end + CUT.hold, CUT.end + CUT.hold + 0.6));
+    if (CUT && t > CUT_AT + CUT.hold) toBeContinued(Motion.progress(t, CUT_AT + CUT.hold, CUT_AT + CUT.hold + 0.6));
     // The second and the beat's title in the corner, only with ?debug in
     // the address or after pressing D.
     if (debug) {
@@ -73,15 +78,15 @@
     if (CUT && beat.start >= CUT.end) break;
     const el = document.createElement("div");
     el.beat = beat; el.className = beat.drawn ? "beat drawn" : "beat";
-    el.style.flex = String(Math.min(beat.end, CUT ? CUT.end : beat.end) - beat.start);
+    el.style.flex = String(CARD.movieAt(Math.min(beat.end, CUT ? CUT.end : beat.end)) - CARD.movieAt(beat.start));
     el.textContent = beat.title; el.title = beat.see;
-    el.onclick = () => { playing = false; seek(beat.start); };
+    el.onclick = () => { playing = false; seek(CARD.movieAt(beat.start)); };
     strip.appendChild(el);
   }
   if (CUT) {
     const el = document.createElement("div");
     el.className = "beat"; el.style.flex = String(CUT.hold + CUT.card); el.textContent = "to be continued";
-    el.onclick = () => { playing = false; seek(CUT.end + CUT.hold); };
+    el.onclick = () => { playing = false; seek(CUT_AT + CUT.hold); };
     strip.appendChild(el);
   }
   addEventListener("keydown", (e) => {
@@ -92,6 +97,6 @@
     if (e.code === "ArrowRight") { playing = false; seek(t + 0.1); }
   });
 
-  window.showAt = (s) => { playing = false; seek(s); return CARD.beatAt(s).title; };
+  window.showAt = (s) => { playing = false; seek(s); return CARD.beatAt(CARD.clockAt(s).story).title; };
   requestAnimationFrame(tick);
 })();

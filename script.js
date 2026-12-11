@@ -82,7 +82,7 @@ const CARD = {
     { start: 18.5, name: "the scissors, closer", pos: [10.3, 1.0, 9.1], at: [9.3, 0.65, 11.1], fov: 54 },
     { start: 20.3, name: "close on the unwrapping, last", pos: [9.9, 1.3, 7.6], at: [8.5, 0.5, 10.8], fov: 60 },
     // The dog bolts back in at the door.
-    { start: 23.9, name: "the dog bolts", pos: [10.2, 1.1, 11.0], at: [12.3, 0.45, 15.4], fov: 52 },
+    { start: 23.75, name: "the dog bolts", pos: [10.2, 1.1, 11.0], at: [12.3, 0.45, 15.4], fov: 52 },
     { start: 24.75, name: "back on his feet, close", pos: [9.9, 1.3, 7.6], at: [8.5, 0.5, 10.8], fov: 60 },
     { start: 25.7, name: "the door revealed", pos: [9.6, 2.2, 3.0], at: [11.2, 1.0, 12.5], fov: 58 },
     { start: 28.6, name: "at the door", pos: [9.0, 1.6, 11.0], at: [12.4, 0.8, 14.6], fov: 66 },
@@ -90,14 +90,13 @@ const CARD = {
     { start: 31.8, name: "fuming, close", pos: [10.6, 1.4, 13.2], at: [12.6, 1.3, 15.0], fov: 58 },
     { start: 32.6, name: "at the door, wide again", pos: [9.0, 1.6, 11.0], at: [12.4, 0.8, 14.6], fov: 70 },
     { start: 34.2, name: "flung", pos: [9.8, 1.5, 11.6], at: [13.4, 0.6, 14.0], fov: 60 },
-    { start: 35.7, name: "back on his feet", pos: [9.5, 1.9, 7.0], at: [11.2, 0.9, 12.8], fov: 66 },
     { start: 36.4, name: "he turns to the netting", pos: [10.4, 1.5, 9.6], at: [13.0, 1.0, 12.8], fov: 56 },
     { start: 36.9, name: "the netting, over his shoulder", pos: [14.7, 1.7, 12.3], at: [8.5, 0.2, 10.8], fov: 50, camTo: { fov: 30 } },
     { start: 38.3, name: "he looks at the stuck tree", pos: [10.4, 1.5, 9.6], at: [12.9, 1.0, 13.2], fov: 56 },
     { start: 39.4, name: "the idea", pos: [10.0, 1.6, 9.0], at: [12.8, 1.5, 12.6], fov: 66 },
     { start: 42.4, name: "aha", pos: [10.0, 1.6, 9.0], at: [12.8, 1.5, 12.6], fov: 66, camTo: { pos: [11.9, 1.3, 10.8], at: [13.3, 0.95, 12.3], fov: 48 } },
     { start: 43.4, name: "hand to face, held", pos: [11.9, 1.3, 10.8], at: [13.3, 0.95, 12.3], fov: 48 },
-    { start: 45.0, name: "scooping up the netting", pos: [10.9, 1.3, 8.4], at: [8.7, 0.5, 10.9], fov: 56 },
+    { start: 44.5, name: "scooping up the netting", pos: [10.9, 1.3, 8.4], at: [8.7, 0.5, 10.9], fov: 56 },
     { start: 45.8, name: "re-bagging, side on", pos: [8.4, 1.3, 14.4], at: [12.4, 0.6, 14.0], fov: 74 },
     { start: 52.2, name: "bagged, close", pos: [10.6, 1.1, 14.2], at: [12.1, 0.0, 12.65], fov: 64 },
     { start: 55.9, name: "the smart way, side on", pos: [8.4, 1.4, 14.6], at: [12.4, 0.6, 14.2], fov: 72 },
@@ -106,7 +105,6 @@ const CARD = {
     { start: 62.6, name: "inside: in through the arch", pos: [17.2, 1.9, 16.3], at: [16.6, 0.7, 22.0], fov: 80 },
     // On the way past, a fond scratch on the sleeping dog's head; his tail thumps.
     { start: 64.15, name: "a scratch for the dog", pos: [17.9, 1.15, 25.4], at: [16.6, 0.5, 23.1], fov: 60 },
-    { start: 65.85, name: "inside: on to the corner", pos: [17.2, 1.9, 16.3], at: [16.6, 0.7, 22.0], fov: 80 },
     { start: 66.7, name: "the snip", pos: [19.3, 1.3, 20.6], at: [17.9, 0.5, 23.3], fov: 60 },
     { start: 67.35, name: "the cat's ear", pos: [15.7, 1.0, 22.4], at: [14.25, 0.55, 24.2], fov: 40 },
     { start: 67.85, name: "thumbs up, the dog looks up", pos: [16.0, 1.5, 18.4], at: [17.8, 0.8, 23.2], fov: 64 },
@@ -126,7 +124,6 @@ const CARD = {
     { start: 95.01, name: "clink: from the side", pos: [19.6, 1.1, 22.3], at: [18.05, 0.88, 23.8], fov: 48 },
     { start: 97.9, name: "arm's length", pos: [15.0, 1.25, 19.3], at: [18.0, 0.85, 23.6], fov: 66 },
     { start: 103.4, name: "clink, on his back", pos: [19.3, 1.2, 23.0], at: [16.4, 0.9, 23.2], fov: 44 },
-    { start: 104.2, name: "off to the box", pos: [15.0, 1.25, 19.3], at: [18.0, 0.85, 23.6], fov: 66 },
     // The turkey: the call, the walk through the house (a cutaway, the
     // roof off, craning toward the kitchen), then the split screen.
     { start: 104.9, name: "the call", pos: [16.4, 1.9, 18.8], at: [15.6, 0.7, 23.2], fov: 70 },
@@ -169,7 +166,7 @@ const CARD = {
       { name: "kitchen", pos: [10.9, 1.45, 21.6], at: [8.6, 0.9, 24.2], fov: 72, rect: [0, 0, 478, 540] },
       { name: "living room", pos: [16.3, 1.15, 21.4], at: [17.85, 0.95, 24.0], fov: 40, rect: [482, 0, 478, 540] },
     ] },
-    // The dash back, full frame: low, panning with her across the floor in
+    // The dash back, full frame: low, panning with him across the floor in
     // front of the dog and up onto the armchair.
     { start: 152.2, name: "the dash back", pos: [16.2, 0.55, 20.9], at: [17.1, 0.3, 22.9], fov: 52, camTo: { at: [14.5, 0.45, 24.1] }, camFor: 1.25 },
     { start: 153.6, name: "footsteps: the hall | the living room", panes: [
@@ -201,9 +198,76 @@ const CARD = {
   // seconds. Remove it to play the whole story.
   cut: { end: 161.5, hold: 1.5, card: 2.5 },
 
+  // Holds: where the movie's clock runs ahead of the story's, so a story
+  // element gets the two seconds a first-time viewer needs to take it in.
+  // Every time above is a story second; a hold at story second `at` adds
+  // `for` seconds of movie during which the story runs at `rate` (0 holds
+  // it still, 0.4 plays it at 0.4 speed). The snow, the steam, breathing,
+  // tails and blinks run on the movie's clock, so a hold never goes dead.
+  // `cam` moves the camera slowly over the hold and keeps it there to the
+  // shot's end: `push` (a fraction of the way toward the point it looks
+  // at), `fov` (degrees added), `look` (metres added to the point it looks
+  // at). A hold's story stretch, `at` to `at + rate * for`, stays inside its
+  // shot. In order of `at`.
+  holds: [
+    { at: 14.0, for: 0.4, rate: 0.5 },
+    { at: 15.3, for: 1.5, rate: 0.4, cam: { push: 0.08 } },
+    { at: 16.5, for: 1.0, rate: 0.4 },
+    { at: 17.9, for: 1.8, rate: 0.25, cam: { push: 0.12, fov: -4 } },
+    { at: 19.0, for: 0.5, rate: 0.5 },
+    { at: 23.8, for: 0.5, cam: { push: 0.06 } },
+    { at: 23.9, for: 1.2, rate: 0.5 },
+    { at: 24.8, for: 1.2, cam: { push: 0.06 } },
+    { at: 29.0, for: 1.4, rate: 0.5 },
+    { at: 30.05, for: 0.6, rate: 0.5 },
+    { at: 32.2, for: 1.3, cam: { push: 0.1 } },
+    { at: 33.8, for: 0.8, rate: 0.4 },
+    { at: 36.6, for: 1.6, cam: { push: 0.08 } },
+    { at: 37.2, for: 1.2, rate: 0.4 },
+    { at: 38.8, for: 1.0, cam: { push: 0.06, look: [0, 0.05, 0] } },
+    { at: 45.0, for: 1.5, rate: 0.5 },
+    { at: 63.0, for: 1.0, rate: 0.5 },
+    { at: 66.705, for: 0.25 },
+    { at: 66.71, for: 1.9, rate: 0.33 },
+    { at: 67.36, for: 2.4, rate: 0.2, cam: { push: 0.15, fov: -6 } },
+    { at: 67.88, for: 2.0, rate: 0.25 },
+    { at: 80.6, for: 0.8, rate: 0.4 },
+    { at: 93.5, for: 1.0, rate: 0.5 },
+    { at: 103.8, for: 1.0, cam: { push: 0.08 } },
+    { at: 152.3, for: 1.6, rate: 0.6 },
+    { at: 153.7, for: 1.1, rate: 0.3 },
+    { at: 157.9, for: 1.0, cam: { push: 0.04 } },
+    { at: 159.2, for: 0.7, cam: { push: 0.05 } },
+  ],
 };
 
 CARD.length = CARD.beats[CARD.beats.length - 1].end;
+
+// The story's clock at movie second `m`: { story }, and inside a hold also
+// `hold` (the hold) and `u` (0..1 through it).
+CARD.clockAt = (m) => {
+  let ahead = 0;
+  for (const h of CARD.holds) {
+    const at = h.at + ahead, r = h.rate || 0;
+    if (m < at) break;
+    if (m < at + h.for) return { story: h.at + (m - at) * r, hold: h, u: (m - at) / h.for };
+    ahead += h.for * (1 - r);
+  }
+  return { story: m - ahead };
+};
+
+// The movie second that story second `story` plays at (after a hold that
+// holds it still).
+CARD.movieAt = (story) => {
+  let ahead = 0;
+  for (const h of CARD.holds) {
+    const r = h.rate || 0;
+    if (story < h.at) break;
+    if (story < h.at + r * h.for) return h.at + ahead + (story - h.at) / r;
+    ahead += h.for * (1 - r);
+  }
+  return story + ahead;
+};
 
 // The beat on screen at second `t`.
 CARD.beatAt = (t) => CARD.beats.find((b) => t < b.end) || CARD.beats[CARD.beats.length - 1];

@@ -155,7 +155,9 @@ const Indoors = (() => {
           he.pose.smile = true; he.pose.hands[1] = { local: true, x: M.lerp(-6, -34, w), y: M.lerp(-30, -he.pose.hip - 46, w) }; he.pose.thumb = w > 0.6;
         }
       }
-      s.cat.opts.twitch = p(K.spring + 0.1, K.spring + 0.2) * (1 - p(K.spring + 0.6, K.spring + 0.8));
+      // One ear flick, short: the close on him holds this stretch at a fifth
+      // speed (CARD.holds), so on screen it is about a second.
+      s.cat.opts.twitch = p(K.spring + 0.25, K.spring + 0.29) * (1 - p(K.spring + 0.41, K.spring + 0.45));
       const up = M.smooth(p(K.spring + 0.2, K.spring + 0.6));
       s.dog.opts = up > 0 ? { pose: "lying", up, wag: up, tilt: 0.25 * up } : { pose: "sleep" };
     } else {
@@ -1115,8 +1117,8 @@ const Indoors = (() => {
         if (s.shake) {
           const k = s.shake, dx = k * Math.sin(s.story * 97), dy = k * Math.cos(s.story * 83);
           ctx.save(); ctx.translate(W / 2 + dx, H / 2 + dy); ctx.scale(1.03, 1.03); ctx.translate(-W / 2, -H / 2);
-          paint(ctx, s, Scene1.eased(shot, s.story), W, H); ctx.restore();
-        } else paint(ctx, s, Scene1.eased(shot, s.story), W, H);
+          paint(ctx, s, Scene1.live(shot, s), W, H); ctx.restore();
+        } else paint(ctx, s, Scene1.live(shot, s), W, H);
         if (s.flash) { ctx.fillStyle = `rgba(255,255,255,${0.6 * s.flash})`; ctx.fillRect(0, 0, W, H); }
         return;
       }

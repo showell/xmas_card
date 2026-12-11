@@ -584,9 +584,23 @@ const Scene1 = {
     return eased;
   },
 
+  // The camera on screen: the shot eased, then moved by the hold in it, if
+  // the hold has a `cam` (script.js, CARD.holds): slowly over the hold,
+  // then kept there to the shot's end.
+  live(shot, s) {
+    const cam = Scene1.eased(shot, s.story);
+    const h = CARD.holds.find((x) => x.cam && x.at <= s.story && Scene1.shotAt(x.at) === shot);
+    if (!h) return cam;
+    const u = Motion.smooth(s.hold && s.hold.hold === h ? s.hold.u : 1), out = { ...cam }, C = h.cam;
+    if (C.push) out.pos = cam.pos.map((v, i) => Motion.lerp(v, cam.at[i], C.push * u));
+    if (C.fov) out.fov = cam.fov + C.fov * u;
+    if (C.look) out.at = cam.at.map((v, i) => v + C.look[i] * u);
+    return out;
+  },
+
   draw(ctx, s, W, H) {
     const shot = Scene1.shotAt(s.story);
-    const live = Scene1.eased(shot, s.story);
+    const live = Scene1.live(shot, s);
     if (Scene1.showMap) World.drawMap(ctx, s, W, H, CARD.shots, shot, Scene1.placed(s));
     else World.render(ctx, s, live, W, H, (prims, c, behind) => Scene1.figure(prims, c, s, behind));
     // No snow falls indoors.
