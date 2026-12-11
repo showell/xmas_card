@@ -75,9 +75,11 @@ const CARD = {
     { start: 0, name: "the neighbour's upstairs window", pos: [6.0, 5.6, -15.8], at: [7.5, 1.2, 12.0], fov: 46 },
     // The dog comes out of the front door just after he gets out of the cab.
     { start: 5.5, name: "at the tailgate", pos: [7.6, 1.6, 8.4], at: [3.1, 0.9, 10.0], fov: 56 },
-    // The carry, with the door in view behind: the dog trots across the
-    // lawn to meet him, and he sets the bundle down.
-    { start: 8.7, name: "across the lawn", pos: [8.9, 1.7, 2.2], at: [6.6, 0.8, 10.5], fov: 72 },
+    // The hoist and the carry, with the door in view behind: the dog
+    // waiting on the path, then trotting across the lawn to meet him, and
+    // he sets the bundle down. (The tailgate shot, without the dog, is kept
+    // to 2 s.)
+    { start: 7.5, name: "across the lawn", pos: [8.9, 1.7, 2.2], at: [6.6, 0.8, 10.5], fov: 72 },
     // One unbroken two-shot: hi, buddy (a pat), the dog off to sit and
     // watch, and the unwrapping starts right there.
     { start: 13.1, name: "close on the lawn: hi, buddy", pos: [11.2, 1.35, 7.9], at: [9.0, 0.5, 11.6], fov: 60 },

@@ -14,10 +14,12 @@ keeps story seconds. There is no cap on the length; cuts come after a viewing.
 1. **0:00.0 to 0:06.4, home with the tree.** From the neighbour's upstairs
    window: the truck pulls in off the street, nose first up the driveway,
    the tree in its bed wrapped tight in netting. Out he gets, and a moment
-   later the dog comes out of the open front door and waits on the path.
+   later the dog comes out of the open front door, barking, "woof! woof!",
+   and waits on the path.
 2. **0:06.4 to 0:13.0, easy carry.** Close at the tailgate, he slides the
-   narrow bundle out and hoists it onto his shoulder (the dog out of
-   frame); then across the lawn, whistling, and the dog trots across to
+   narrow bundle out (the dog out of frame, two seconds); from across the
+   lawn, the dog waiting by the door, he hoists it onto his shoulder and
+   comes across the lawn, whistling, and the dog trots across to
    meet him. He sees the dog, stops whistling, smiles, and sets the bundle
    down right there on the lawn, well away from the door.
 3. **0:13.0 to 0:32.3, hi, buddy, and the unwrapping.** Close on the two

@@ -908,6 +908,14 @@ const Scene1 = {
     prims.push({ d: cam.depth(at), at, draw: (ctx) => {
       const body = () => { ctx.save(); ctx.setTransform(Tr.a, Tr.b, Tr.c, Tr.d, Tr.e, Tr.f); ctx.translate(1000, 0); ctx.scale(squash, 1); ctx.translate(-1000, 0); Scene1.shadow(ctx, 1000, 32); Pets.dog(ctx, 1000, G - hop, t, d.opts); ctx.restore(); };
       const half = (inside) => { ctx.save(); ctx.setTransform(Tr.a, Tr.b, Tr.c, Tr.d, Tr.e, Tr.f); ctx.beginPath(); if (inside) ctx.rect(wallX, -1e4, 1e5, 3e4); else ctx.rect(wallX - 1e5, -1e4, 1e5, 3e4); ctx.restore(); };
+      // Out of the door, he barks at the truck: in the wide shot it says
+      // where to look.
+      const bark = story >= 3.9 && story < 5.4 ? cam.project([d.p[0], 0.75, d.p[1]]) : null;
+      if (bark) {
+        ctx.save(); ctx.font = "bold italic 24px sans-serif"; ctx.textAlign = "center"; ctx.lineJoin = "round";
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 5; ctx.strokeText("woof! woof!", bark.x, bark.y - 10);
+        ctx.fillStyle = "#5a3a1a"; ctx.fillText("woof! woof!", bark.x, bark.y - 10); ctx.restore();
+      }
       if (wallX == null || wallX > 1100 || hole.some((q) => !q)) return body();
       ctx.save(); half(false); ctx.clip(); body(); ctx.restore();
       ctx.save(); ctx.beginPath(); hole.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.closePath(); ctx.clip();
