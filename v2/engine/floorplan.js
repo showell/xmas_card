@@ -59,7 +59,7 @@ const FloorPlan = (() => {
     "tree front": [17.5, 22.55],    // where he decorates, within a lean of the box and the branches
     "behind him": [17.1, 22.4],     // where the dog lies down, between him and the box (3.11); clear of his path when he slinks back to the rug
     "by the rug": [16.75, 22.7],    // where the stray stops rolling, at the rug's south-east edge
-    "off the rug": [16.1, 22.55],   // where the dog startles to when the tree leans (3.18a)
+    "off the rug": [16.38, 22.55],  // where the dog startles to when the tree leans (3.18a); east of the line from G at the fireside through the cat, so every camera sees the cat west of him
     "clear of the tree": [18.5, 22.05], // where his tiptoe away ends (3.28)
     "by the side table": [14.45, 23.15], // beside the side table (the plan's mark is its top)
     "squeezed out": [17.3, 22.1],   // where he backs out from under the branches (5.10)

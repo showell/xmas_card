@@ -290,9 +290,32 @@ Story.scenes[3] = {
   },
 
   holds: [
-    { with: "3.1", plus: 0.1, for: 1.5, rate: 0.5, why: "the room, held wide before he comes in" },
+    { with: "3.1", plus: 0.6, for: 1.5, rate: 0.5, why: "the room, held wide before he comes in" },
     { with: "3.4a", for: 1.2, rate: 0.5, why: "the cat, introduced, watching" },
     { with: "3.13", for: 1.6, rate: 0.4, optional: "the blame gag", why: "the trip and the box going over" },
     { with: "3.16", for: 0.8, rate: 0.25, optional: "the blame gag", why: "the puzzled tilt" },
+    // 3.22's skip note: the walk back to the stand is cut around.
+    { after: "3.23", skipTo: { after: "3.22" }, why: "the walk back to the stand, cut: from the books in his hand to the wedge" },
+  ],
+
+  // The living room: D in the south-east corner (high, wide), G at the
+  // fireside (low). Every shot holds the robot, the dog and the cat.
+  shots: [
+    { id: "3a", title: "the living room", with: "3.1", plus: 0.6,
+      operator: "D", position: "corner", aim: [15.51, 0.9, 19.31], fov: 85,
+      move: { with: "3.9b", to: { after: "3.9b" }, aim: [15.19, 0.8, 21.82], fov: 65 },
+      technique: "establishing",
+      why: "The room held wide, from the cat on the front window's sill to the dog on his rug: he pushes the bundle in through the arch, the scratch, the snip and the spring all in one frame; as the cat pads off the sill to the armchair the camera pans with him onto the tree, and holds the stand-up, the trip, the blame and the leans.",
+      shows: ["robot", "dog", "cat", { what: "tree", until: { with: "3.10" } }] },
+    { id: "3b", title: "the books", with: "3.22",
+      operator: "G", position: "fireside", aim: [16.6, 0.6, 23.6], fov: 70,
+      technique: "wide",
+      why: "Low from the fireside: he fetches the books from the side table right beside the cat, who watches them go.",
+      shows: ["robot", "dog", "cat"] },
+    { id: "3c", title: "the wedges, and decorating", after: "3.23", crosses: "the skip: he is back at the stand, east of the dog and the cat",
+      operator: "D", position: "corner", aim: [15.19, 0.8, 21.82], fov: 64,
+      technique: "wide",
+      why: "Back to the wide for the wedges, the lean the other way, the palm and the book that holds; the tiptoe away and the four high ones, the dog's head following each, and the red one hung close.",
+      shows: ["robot", "dog", "cat", "tree"] },
   ],
 };

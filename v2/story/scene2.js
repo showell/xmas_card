@@ -274,7 +274,7 @@ Story.scenes[2] = {
     { with: "2.22@front door", for: 1.0, rate: 0.4, why: "the dog through the doorway" },
     { after: "2.21", for: 0.8, rate: 0, why: "trussed, one eye peeking" },
     { with: "2.30@front door", for: 1.2, rate: 0.5, why: "the bundle sliding through" },
-    { with: "2.31a", for: 1.0, rate: 0.5, cam: { push: 0.15 }, why: "the door swinging shut on the snow" },
+    { with: "2.31a", for: 2.0, rate: 0.5, cam: { push: 0.15 }, why: "the door swinging shut on the snow (its two seconds, before the cut indoors)" },
     // The long walks, cut around (lane1-notes.md lists them): each skip
     // lands on a cut.
     { after: "1.38", skipTo: { with: "2.1@bag tip" }, why: "the drag across the lawn, cut: from the run back to the last stretch before the door" },

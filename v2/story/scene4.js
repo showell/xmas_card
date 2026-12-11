@@ -122,4 +122,17 @@ Story.scenes[4] = {
     { with: "4.9", plus: 0.6, for: 0.8, rate: 0, why: "the three dropped into his hand" },
     { after: "4.11", for: 0.6, rate: 0, why: "it stays" },
   ],
+
+  shots: [
+    { id: "4a", title: "the pull", with: "4.2",
+      operator: "G", position: "fireside", aim: [17.8, 0.95, 23.15], fov: 22,
+      technique: "close-up",
+      why: "The one shot in the living room without all three: a long lens across the red one's hook and his chest, so the creep on its string toward him reads, and the CLINK.",
+      shows: ["red"] },
+    { id: "4b", title: "magnetic, and the fix", with: "4.4",
+      operator: "D", position: "corner", aim: [16.76, 0.9, 22.74], fov: 32,
+      technique: "medium",
+      why: "The purple and the blue snap on, his long look, the glowing plate, the cupped hand and the drop, and the orange that stays, with the dog and the cat in.",
+      shows: ["robot", "dog", "cat", "red"] },
+  ],
 };

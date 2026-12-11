@@ -225,6 +225,11 @@ const Stage = (() => {
     if (KITCHEN_DOORS[name]) return KITCHEN_DOORS[name][Events.stateAt(solved, name, story)];
     if (name === "tree") {
       const t = treeAt(solved, story), r = t.r, b = boundsOfPoints([t.base, t.tip]);
+      // Standing, it is a cone: its branches spread round the base, its tip narrow.
+      if (t.standing) {
+        const lo = [t.base[0] - r, t.base[2] - r, t.tip[0] - TIP_R, t.tip[2] - TIP_R], hi = [t.base[0] + r, t.base[2] + r, t.tip[0] + TIP_R, t.tip[2] + TIP_R];
+        return { x0: Math.min(lo[0], lo[2]), x1: Math.max(hi[0], hi[2]), y0: 0, y1: t.tip[1] + TIP_R, z0: Math.min(lo[1], lo[3]), z1: Math.max(hi[1], hi[3]) };
+      }
       return { x0: b.x0 - r, x1: b.x1 + r, y0: Math.max(0, b.y0 - r), y1: b.y1 + r, z0: b.z0 - r, z1: b.z1 + r };
     }
     if (name === "netting") {
