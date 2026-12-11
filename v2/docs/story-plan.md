@@ -669,7 +669,6 @@ forward at a cut.
 | 1.23 end | 0.9 | 0 | | the bent blades |
 | 1.29 end | 1.0 | 0 | | the open tree, after the spring |
 | 1.33 +0 | 1.4 | 0.4 | push 0.06 | dazed under the stars |
-| 1.36 +1.0 | | | | skip 0.9 (part of the run, at the cut to 1g... none: 1g is one shot, so the run plays whole) |
 | 2.3 +0.4 | 1.2 | 0.5 | | the jam reads |
 | 2.6 +0 | 1.3 | 0 | push 0.1 | the fuming, held, before the charge |
 | 2.8 end | 0.8 | 0 | | flat on his back |
@@ -702,8 +701,8 @@ forward at a cut.
 | 8.10 +0 | 0.8 | 0.5 | | the leap past her |
 | 8.17 +0 | 2.5 | 0 | push 0.05 | the end, held (the breathing, the tail, the snow at the window keep it alive) |
 
-(The 1.36 row is kept to record a decision: no skip in the run to the
-door. The escapade is the point, and it plays in one shot.)
+There is deliberately no skip in the run to the door (the old card had
+two): the escapade is the point, and it plays whole in one shot.
 
 ## 9. The director-only screenplay
 
