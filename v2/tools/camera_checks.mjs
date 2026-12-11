@@ -1,7 +1,7 @@
 // The camera checks (engine-design.md section 3), over the movie the player
 // plays (Movie.make): adapter, shots, shows, line, crew in frame, crew,
-// camera moves, holds in shots, skips at cuts, two seconds, off screen and
-// overlap. They sample the movie clock every STEP movie seconds and ask
+// camera moves, holds in shots, skips at cuts, two seconds, covered (and
+// cropped), off screen and overlap. They sample the movie clock every STEP movie seconds and ask
 // stage.js's boxes what each camera shows, so what is checked is what is
 // drawn. check.mjs runs them after the lane-1 checks.
 //

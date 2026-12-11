@@ -212,28 +212,14 @@ actors' rules. **Off duty, an operator stays out of every live frame**,
 set-ups included (the check `crew in frame`). The outdoor crew never goes
 indoors; the indoor crew was inside before the story starts.
 
-| operator | position | x, y, z | when |
-|---|---|---|---|
-| **A**, tripod | `window`: the upstairs front window across the street | 6.0, 5.6, -15.8 | scene 1 |
-| **B**, handheld | `east yard`: behind the east hedge, waiting | 23.0, 1.35, 9.0 | until 1a's lens has narrowed |
-| | `lawn east`: the front yard east of the path | 14.8, 1.35, 9.2 | from then to the end of scene 2 |
-| **C**, handheld | `east yard north`: behind the east hedge, waiting | 23.0, 1.2, 12.0 | to 1d |
-| | `path east`: east of the front path, near the house | 16.6, 1.3, 13.0 | from 1d (a set-up while B is live) |
-| **D**, tripod | `corner`: the living room's south-east corner, west of the bookshelf | 19.1, 1.65, 17.1 | scenes 3 to 8 |
-| **E**, low rig | `south-west corner`: the living room's corner south of the arch | 14.0, 0.6, 16.5 | scenes 3 to 8 |
-| **G**, low rig | `fireside`: the nook between the bookshelf and the fireplace | 19.55, 0.6, 19.6 | scenes 3 to 8 |
-| **F**, tripod | `kitchen corner`: the kitchen's south-east corner | 11.1, 1.5, 21.0 | scenes 5 and 6 |
-| **the director** | `chair`: video village on the pavement | 17.5, 0, 4.9 | throughout |
-
-B's set-up from `east yard` to `lawn east` (8.2 m, about 11 s) runs while A
-is live in 1a after the lens has narrowed: at z 9 the narrowed frame's
-east edge is at x 14.35, and B stays east of it (70.6 degrees from the
-window against the edge's 71.4). C's set-up to `path east` runs in 1d,
-outside B's frame (C is 64.7 degrees from B, whose frame spans 98.6 to
-181). The chair is outside 1a's widest frame (61 degrees against 63). The
-indoor operators never move, and each stays out of the others' frames in
-every shot (section 7). E at `south-west corner` is 1.36 m from the
-nearest point of any path through the arch.
+The positions, the operators, the director's chair and the set-ups are
+`story/crew.js`; each scene's `shots` say who is live where.
+`node v2/tools/events.mjs` lists every shot with its operator, position,
+lens and claims. The checks (`camera_checks.mjs`) hold the crew out of
+every live frame, set-ups included, and hold each story beat's actor and
+each claim to at most 40% covered by nearer things (figures, props, the
+tree, furniture such as the chimney breast, walls) and at most 40%
+outside its frame or pane (`covered`).
 
 **The line.** Scene 1: the axis is the robot and the dog; A and B both see
 the robot left of the dog. Scene 2: B and C are both east of the push
@@ -571,74 +557,14 @@ kitchen door an open doorway; the carved turkey on the counter, nobody in
 the kitchen; the crew where it last stood. Nothing in v2 uses this; the
 stinger is planned elsewhere.
 
-## 7. The shots, verified
+## 7. The shots
 
-Each shot names its operator and position, aim, lens, technique (the old
-card's fixed list, `CARD.techniques`, minus `cutaway`), why, and `shows`.
-The numbers in "shows (checked)" are screen x, y in a 960 by 540 frame
-(480 by 540 for a pane), computed with world.js's own camera math at the
-marks (the planning lane's script, `build:scratch/xmas-v2/geo2.mjs`; lane
-3a turns it into the real check, sampled every 0.1 movie second over each
-shot with the figures' bounding boxes). Every shot was also checked for
-**other operators in frame** (none), and every cut for the **left-right
-order** of the pair both shots show (no flips).
-
-### Scene 1
-
-| shot | from | op @ position | aim | fov | technique | shows (checked) | why |
-|---|---|---|---|---|---|---|---|
-| 1a. the street | 1.1 | A @ `window` | 8.0, 1.0, 13.8, panning to 7.8, 1.0, 13.0 | 46, narrowing to 30 by the end of 1.3a | establishing | start: truck 289,283; door 635,257; robot at the cab 249,284; wife 632,255. Narrowed: tailgate 169,314; door 734,241; dog at `path` 738,303; `lawn spot` 538,305; `greet` 586,325 | Opens the place and holds it: he gets out, she lets the dog out, waves and shuts the door, and he carries the bundle while the dog trots over, all in one frame. |
-| 1b. the greeting and the knot | 1.11 | B @ `lawn east`, pushing in 1 m from 1.20 | 9.3, 0.5, 12.0 | 58 | two-shot, push-in | robot 316,240; dog at `greet` 461,302, at `watch` 641,316; the bundle 240 to 511 | The set-down, the pat, the tugs, the failed snips and the bend play unbroken, the dog in frame as witness. |
-| 1c. the shears and the spring | 1.25 | A @ `window` | 6.6, 0.8, 11.4 | 28 | wide | tailgate 224,283; truck 244,250; robot 622,281; dog 731,288 | His walk to the truck and back needs the truck and the dog in one frame; the spring and the dog's jump land in it. |
-| 1d. dazed, and the door | 1.33 | B @ `lawn east`, panning from 1.35 | 9.6, 0.6, 12.4, panning to 10.9, 0.9, 13.6 | 66 | two-shot, pan | start: robot 201,293; dog 558,318; tree 324,288. End: robot at the door 773,293; door 803,253; dog 341,354; tree 223,346 | Dazed beside the dog who stayed, then the pan with his run to the door and back: the whole escapade, the dog watching. |
-
-### Scene 2
-
-| shot | from | op @ position | aim | fov | technique | shows (checked) | why |
-|---|---|---|---|---|---|---|---|
-| 2a. to the door | 2.1 | C @ `path east` | 11.8, 0.7, 14.2 | 70 | wide | door 768,232; robot pushing 415,289; tree jammed 616,297; dog at `doorside` 845,395; heap 159,298 | The drag, the jam, the shoves, the fuming, the charge and the fling, the dog by the house. |
-| 2b. the penny drops | 2.10 | B @ `lawn east`, pushing in 1 m from 2.13 | 11.6, 0.6, 13.4 | 72 | wide, push-in | robot at `flung` 481,346; heap 58,324; tree 670,261; dog 843,300 | He and the heap he looks at are both in frame, so the look reads; the push carries the idea and the palm; the fetch stays in. |
-| 2c. the re-bag | 2.17 | C @ `path east` | 11.8, 0.6, 13.8 | 72 | wide | door 823,220; tree at `bag spot` 127 to 469; robot 341,263; dog 899,385 | The wrong-end re-bag, the sproing, the dog's bolt in through the open door, the net over him, in one frame. |
-| 2d. tangled | 2.23 | B @ `lawn east` | 11.9, 0.3, 12.8 | 30 | close-up | robot 480,270 | The dog has gone in (2c showed it); only he is left, so a long lens on him trussed: the hops, the topple, the blink, the wriggle. |
-| 2e. the smart way | 2.27 | C @ `path east` | 11.8, 0.6, 13.8 | 72 | wide | as 2c, without the dog | The same view as the wrong way, so the right way reads against it. |
-| 2f. in with ease | 2.30 | B @ `lawn east` | 12.4, 0.9, 14.6 | 56 | wide | door 575,246; robot 470,312, inside 597,278 | The bundle slides through; his heel; the door swings shut. |
-
-### Scenes 3 and 4
-
-| shot | from | op @ position | aim | fov | technique | shows (checked) | why |
-|---|---|---|---|---|---|---|---|
-| 3a. the living room | 3.1 | D @ `corner` | 16.0, 0.75, 23.0 | 64 | establishing | dog 500,318; cat 392,261; stand 789,265; robot coming in 178,311 | The room held wide: the dog uneasy on his rug, the cat resting on the armchair, watching; he comes in from the left. |
-| 3b. the scratch and the snip | 3.3 | G @ `fireside` | 16.6, 0.6, 23.6 | 70 | wide | robot at the rug 347,254; dog 391,312; cat 326,270; stand 762,239; the bundle 606,317 | Low from the fireside: the scratch, the cat watching it, the snip, the hop clear, the dog's flinch. |
-| 3c. standing it up, the books | 3.10 | D @ `corner`, panning left from 3.22 and back | 16.4, 0.8, 23.2; pan to 15.6, 0.8, 23.3 | 62 | wide, pan | robot 600,302; dog 448,326, behind him 500,375; cat 334,267; stand 741,268; box 491,398. At the side table: robot 362,277; cat 412,272 | The whole room for the stand, the dog settling behind him, the trip, the blame, the leans, and the books from beside the cat. |
-| 3d. decorating | 3.28 | E @ `south-west corner` | 16.4, 0.6, 23.4 | 50 | wide | robot 667,257; dog 448,314; cat 159,270; treetop 672,117; box 683,347 | Low from the corner: the dog's head following each ornament like a ball, the cat watching too. |
-| 4a. the pull | 4.2 | E @ `south-west corner` | 17.95, 0.72, 23.65 | 6 | extreme close-up | red 480,270; his shoulder 473,110 | The one exception to keeping everyone in frame: a long lens on the ornament leaning on its string toward his chest. |
-| 4b. magnetic, and the test | 4.3 +0.15 | D @ `corner` | 17.2, 0.9, 23.6 | 46 | medium | robot 567,297; dog 286,370; cat 115,290; stand 691,282 | The CLINKs, the glowing plate, the cupped hand and the drop, and the orange that stays, with the dog and the cat in. |
-
-### Scenes 5 and 6: the split
-
-| shot | from | left pane | right pane | shows (checked) | why |
-|---|---|---|---|---|---|
-| 5a. the split opens | 5.1 | F @ `kitchen corner`, aim 7.6, 0.9, 23.4, fov 72 | G @ `fireside`, aim 16.8, 0.8, 23.6, fov 50 | left: fridge 54,264; wife at the fridge 62,288; table 160,289; oven 386,283; `oven side` 287,270; `heave` 345,278; the clock on the west wall. Right: robot 340,279; dog 156,323; cat 106,291; stand 432,268; side table 20,291 | Her whole errand beside his long re-hang; the clock jumps at each skip. Kitchen left because it is west. |
-| 5b. the hook | 5.10 | as 5a | G narrows to fov 32 on his back, then back to 50 | right: robot, the pink on his back | The hook gets its own framing in the pane; then her call carries him out. |
-| 6a. the hot pan, the cat | 5.13@kitchen door | as 5a | as 5a | left: robot, wife; right: dog, cat, stand | The cause (the bang, the grunts) and the mischief it covers, side by side. |
-| 6b. the mischief | 6.6 +1.0 | as 5a | G, pushing in, aim 17.4, 1.0, 24.0, fov 44 | right: cat in the tree 349,228; treetop 364,155; dog under the tree 216,360; shards 265,399 | Tighter on the tree and the dog for the falls. |
-| 6c. the careful carry, the aim | 6.13 | F pans right: aim 8.8, 0.9, 24.4, fov 72 | as 6b | left: `heave` 220,274; `counter` 346,274; `oven side` 162,269; oven 256,277. Right: as 6b | The careful carry at the left, the cat waiting at the right; the oven's bang and the aimed drop land together. |
-| 7a. he heads back, the dash | 7.1 | as 6c; it closes over 0.5 s at 7.1@kitchen door | G, aim 16.4, 0.7, 23.6, fov 60, growing to full frame | right: cat 321,286; dog 625,345; treetop 851,38 | He leaves the left pane at its right edge; at the clank the cat dashes back. |
-
-### Scenes 7 and 8
-
-| shot | from | op @ position | aim | fov | technique | shows (checked) | why |
-|---|---|---|---|---|---|---|---|
-| 7b. the innocent pose | 7a, full frame | G @ `fireside` | 16.4, 0.7, 23.6 | 60 | wide | cat 321,286; dog 625,345; treetop 851,38 | The cat settles, upright and wide-eyed, as if he had never moved. |
-| 7c. the wreck | 7.5 | D @ `corner` | 16.0, 0.8, 23.0 | 64 | wide | robot coming in 21,333; cat 392,267; dog 661,334; stand 789,271 | He comes in from the left and stops dead: the cat looking on, the dog in the wreckage. |
-| 7d. the pat and the lecture | 7.6 | E @ `south-west corner` | 15.8, 0.6, 23.4 | 66 | wide | robot at the cat 376,259; cat 313,270; robot at the dog 607,259; dog 641,299 | Low and wide: the pat for the cat, the sidelong glance, the turn on the dog. |
-| 8a. she walks in | 8.1@arch | D @ `corner` | 15.4, 0.9, 22.0 | 74 | wide | wife coming in 188,304; robot 664,293; dog 743,334; cat 510,270 | She comes in from the left, on the lecture. |
-| 8b. she reads the room | 8.3 | G @ `fireside` | 16.6, 1.1, 23.8 | 52 | wide | empty high hooks 818,174; cat 234,366; his paw 231,381; wife 283,320; robot 417,342; dog 598,436 | Her hand on his arm, her look up at the empty high hooks and across to the cat's glittering paw, in one frame. |
-| 8c. the bolt, the slice, the end | 8.5a | D @ `corner`, panning and pushing in 0.5 m from 8.10 | 15.6, 0.8, 22.4, panning to 16.8, 0.8, 23.3 | 74, narrowing to 56 | wide, pan, push-in | start: cat 470,263; the cat along the wall 159,356 (he leaves at the left, toward the arch); wife 468,258; robot 621,284; dog 697,323. End: robot crouched 582,330; dog 575,341; wife 501,273; the pink on the tree 656,229; stand 715,265 | The cat looks at his paw; she steps toward him and he bolts out at the left; the slice; his nod, his first smile, the pet; her pluck and the pink hung; the three by the tree, held. One take. |
-
-The cut from 8b to 8c comes at the cat's look at his paw, while she still
-stands at her husband's arm; she and the cat keep their left-right order
-across it.
+The shots are code: each scene's `shots` block, with its operator,
+position, aim, lens, technique, why and `shows`. `node v2/tools/events.mjs`
+lists them in movie seconds (SHOTS, at the end), and `node
+v2/tools/check.mjs` verifies them (claims in frame, the line, the crew,
+moves, two seconds, covered and cropped). The tables that stood here were
+the planning lane's numbers and no longer match the code.
 
 ## 8. The holds
 
