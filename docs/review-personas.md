@@ -83,8 +83,9 @@ read for them, nothing else matters.
 lets it sink in.
 
 **Renders:** a strip of the whole cut, one frame every 0.5 seconds, plus
-0.25-second strips anywhere a beat felt rushed. Read `script.md` only
-**after** writing down what you think happened, then compare.
+0.25-second strips anywhere a beat felt rushed. Read the beat sheet
+(`node tools/beats.mjs`) only **after** writing down what you think
+happened, then compare.
 
 **Pass/fail questions:**
 

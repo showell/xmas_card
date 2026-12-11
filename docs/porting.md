@@ -34,6 +34,13 @@ what to watch for in the scenes still to come.
 
 ## The inside (`world.js`, `World.INSIDE`)
 
+- **The house.** The front door opens on a hall that runs north through
+  the house. The living room is east of it, through a wide arch by the
+  front door: the tree's corner by the back window, the fireplace and the
+  bookshelf on the east wall, the armchair (the cat's) against the hall
+  wall, the dog's rug in the middle. The kitchen is west of the hall at the
+  back, through its own door, so nothing in the living room can be seen
+  from it. The study (front, west) stays shut.
 - **Rooms as data.** The ground floor of his house: rooms that tile its
   footprint (the hall, the living room, the kitchen, the study), each a
   box of walls `CEIL` (2.6 m) high; openings between them (the front door,
@@ -113,7 +120,7 @@ what to watch for in the scenes still to come.
   put `cut.end` inside the beat you mean to hold.
 - Retiming cascades: scene 2's times (`CARD.scene2`), scene 3's shift
   (`scene3Shift`) and the beat table all move with scene 1's end; and
-  `script.md`'s times follow `script.js`.
+  the beat sheet (`node tools/beats.mjs`) follows by itself.
 - Depth by centroid alone fails for long or large things: split them, sort
   the tree by his depth, give stuck-on details a bias.
 - A facing flip between moves pops: narrow him (`turn`) through it.
@@ -417,7 +424,7 @@ view, so no hand gag is lost and he never flips mid-shot. His hand pinches
 the panel's slider. The knocked-out ornament stays by the dog's rug to the
 end, among the wreckage. The arm's-length hangs: two shown, then a cut and
 a `skip` (CARD.holds) to the last. The dog's sniff is a bigger lift with
-"sniff sniff". script.md's times are the movie's now.
+"sniff sniff". The beat sheet's times are the movie's (`node tools/beats.mjs`).
 
 ## Round 3 review fixes (story seconds)
 

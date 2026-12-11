@@ -11,8 +11,9 @@ a strip of the story's beats; the arrow keys step a tenth of a second.
 
 ## What is here
 
-- `script.js`: the story as data, a table of timed beats. `script.md` is the
-  same story in prose.
+- `script.js`: the script as data: the timed beats, the shots (each with
+  its camera, technique and why in words) and the holds. `node
+  tools/beats.mjs` prints it as a beat sheet with every time worked out.
 - `player.js`: the timeline, the controls and the frame loop.
 - `scene1.js`: the outdoors, from the truck to the tree going in at the
   door; `indoors.js`: everything in the house after that. Each works out
@@ -26,7 +27,11 @@ a strip of the story's beats; the arrow keys step a tenth of a second.
   scenes 2 to 6 into it.
 - `tools/`: `frames.mjs` renders chosen moments to PNG with headless
   Chromium; `sheet.mjs` makes contact sheets; `pops.mjs` finds jumps;
-  `cutcheck.mjs` checks the cut's held frame is drawn in the world.
+  `cutcheck.mjs` checks the cut's held frame is drawn in the world;
+  `beats.mjs` prints the beat sheet; `shotcheck.mjs` checks every shot's
+  words.
+- `director.js`: director's mode, loaded only with `?director` in the
+  address; `docs/how-to-direct.md` is the guide for directors.
 
 ## Status (2026-12-10)
 
