@@ -264,7 +264,7 @@ const Indoors = (() => {
         const u = M.smooth(p(K.wag, K.wag + 0.2));
         he.pose.hands[1] = { local: true, x: M.lerp(-6, 26, u), y: M.lerp(-he.pose.hip - 2, -he.pose.hip - 46, u) };
         he.pose.finger = u > 0.6 ? 0.45 * Math.sin((t - K.wag) * 16) : null;
-        if (t > K.wag + 0.25 && t < K.sees - 0.2) s.say.push({ text: "tsk tsk!", w: [BUMP[0] + toDog[0] * 0.5, 1.2, BUMP[1] + toDog[1] * 0.5] });
+        if (t > K.wag + 0.25 && t < K.sees - 0.2) s.say.push({ text: "tsk tsk!", box: true, w: [BUMP[0] + toDog[0] * 0.5, 1.2, BUMP[1] + toDog[1] * 0.5] });
       }
     } else if (t < K.push) {
       // Then he turns, sees the tree leaning, and dashes to catch it.

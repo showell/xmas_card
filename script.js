@@ -121,6 +121,9 @@ const CARD = {
     // at the dog, whose ears droop; then he sees it was the tree.
     // From his side, so the box sits beside his heel, not in front of him.
     { start: 77.2, name: "tsk tsk: at the dog", pos: [19.3, 1.5, 18.95], at: [17.15, 0.7, 23.0], fov: 62 },
+    // Side on as the ornament rolls to the dog and he turns on him: him, the dog with the ornament at his
+    // paws, and the tree behind them, all clear of each other.
+    { start: 78.3, name: "tsk tsk: side on, the dog and the ornament", pos: [14.7, 1.15, 20.7], at: [16.75, 0.55, 22.6], fov: 62 },
     { start: 81.25, name: "standing it up, again", pos: [18.5, 1.7, 17.4], at: [17.6, 1.0, 23.4], fov: 66 },
     { start: 84.5, name: "to the bookshelf", pos: [14.2, 1.6, 19.5], at: [19.0, 0.9, 20.5], fov: 72 },
     { start: 87.1, name: "the wedge", pos: [17.9, 0.9, 21.7], at: [18.2, 0.35, 24.0], fov: 62 },
@@ -249,7 +252,7 @@ const CARD = {
     { at: 71.88, for: 2.0, rate: 0.25 },
     // The knock that frames the dog, slowed so a first-time viewer sees it;
     // the dog's hung head, held.
-    { at: 77.6, for: 1.0, rate: 0.4 },
+    { at: 77.6, for: 1.6, rate: 0.375 },
     { at: 79.45, for: 0.6, rate: 0.25 },
     { at: 87.6, for: 0.8, rate: 0.4 },
     { at: 100.5, for: 1.0, rate: 0.5 },
