@@ -5,7 +5,9 @@
 // <out>/sheet-<first>-<last>.png. It fails on any console error or uncaught
 // exception in the page. The browser is roc-apps' tools/chromium.mjs.
 //
-//   node v2/tools/frames.mjs <out folder>
+//   node v2/tools/frames.mjs <out folder> [from to]
+//
+// With `from` and `to` (movie seconds), only the frames between them.
 import { withBrowser, tab, load, shot, evaluate } from "/home/steve/showell_repos/roc-apps/tools/chromium.mjs";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -14,9 +16,9 @@ import { fileURLToPath } from "node:url";
 // Movie seconds between frames, and frames per contact sheet (a square).
 const STEP = 0.5, PER_SHEET = 16, ACROSS = 4;
 const V2 = join(dirname(fileURLToPath(import.meta.url)), "..");
-const [outDir] = process.argv.slice(2);
+const [outDir, from = "0", to = "Infinity"] = process.argv.slice(2);
 if (!outDir) {
-  console.error("usage: frames.mjs <out folder>");
+  console.error("usage: frames.mjs <out folder> [from to]");
   process.exit(2);
 }
 mkdirSync(outDir, { recursive: true });
@@ -27,7 +29,7 @@ await withBrowser(async (link) => {
   const page = await tab(link, { width: 960, height: 540 });
   await load(link, page, `file://${V2}/index.html`);
   const length = await evaluate(page, "movieLength");
-  for (let k = 0; k * STEP <= length; k++) {
+  for (let k = Math.ceil(Number(from) / STEP); k * STEP <= Math.min(length, Number(to)); k++) {
     const m = k * STEP;
     const title = await evaluate(page, `showAt(${m})`);
     await evaluate(page, "new Promise((done) => requestAnimationFrame(() => done(1)))");
