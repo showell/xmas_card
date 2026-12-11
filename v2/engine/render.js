@@ -99,6 +99,24 @@ const Render = (() => {
     return { shake, flash };
   }
 
+  // The title card at the end, `fade` (0 to 1) of the way in: night blue
+  // over the last frame, snow falling, and the greeting.
+  function titleCard(ctx, fade, m, W, H) {
+    ctx.save();
+    ctx.fillStyle = `rgba(18,30,52,${0.92 * fade})`; ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = fade;
+    ctx.fillStyle = "#fff";
+    for (let k = 0; k < 70; k++) {
+      const x = (k * 137.5 + 13 * Math.sin(m * 0.9 + k)) % W, y = (k * 71.3 + 38 * m * (0.6 + (k % 5) * 0.15)) % H;
+      ctx.beginPath(); ctx.arc(x, y, 1.5 + (k % 3), 0, 7); ctx.fill();
+    }
+    const size = Math.round(H * 0.15);
+    ctx.font = `italic bold ${size}px Georgia, serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.lineWidth = size * 0.08; ctx.strokeStyle = "#7a1f1f"; ctx.strokeText("Merry Christmas", W / 2, H / 2);
+    ctx.fillStyle = "#fbe9b7"; ctx.fillText("Merry Christmas", W / 2, H / 2);
+    ctx.restore();
+  }
+
   function frame(ctx, movie, m, W, H, { caption = false } = {}) {
     const f = movie.frameAt(m);
     let cam = null;
@@ -118,6 +136,7 @@ const Render = (() => {
       ctx.restore();
       if (x0 > 0) { ctx.fillStyle = "#fff"; ctx.fillRect(x0 - RULE / 2, 0, RULE, H); }
     }
+    if (f.title > 0) titleCard(ctx, f.title, m, W, H);
     if (caption) {
       const s = f.shot, takes = f.views.map((v) => `${v.operator} @ ${v.take.position}, fov ${v.camera.fov.toFixed(0)}`).join("  |  ");
       const shows = s.takes.map((t) => t.shows.map((x) => (typeof x === "string" ? x : x.what)).join(", ")).join(" | ");

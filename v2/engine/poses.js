@@ -242,7 +242,13 @@ const Poses = (() => {
       if (state(solved, "turkey", story) === "in his mitts") out.items.push({ kind: "turkey" });
       out.boxInHands = false;
     } else {
-      for (const name of Story.ornaments) if (state(solved, name, story) === "in her hand") out.items.push({ kind: "orn", name, hand: 1 });
+      // Her ornaments, the latest taken in her near hand (the one that
+      // reaches and hangs), any earlier one in the other, so two never
+      // share a hand and the one she just took keeps its colour.
+      const held = Story.ornaments.filter((name) => state(solved, name, story) === "in her hand")
+        .map((name) => ({ name, took: Math.max(...solved.changes.get(name).filter((m) => m.to === "in her hand" && m.time <= story).map((m) => m.time)) }))
+        .sort((a, b) => b.took - a.took);
+      held.forEach((h, i) => out.items.push({ kind: "orn", name: h.name, hand: i === 0 ? 1 : 0 }));
       const mitts = state(solved, "mitts", story);
       if (mitts === "on her hands") pose.mitts = true;
       if (mitts === "in her hands") out.items.push({ kind: "mitts" });

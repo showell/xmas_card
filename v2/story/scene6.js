@@ -245,36 +245,49 @@ Story.scenes[6] = {
     { after: "6.20", for: 0.6, rate: 0, why: "down without a sound" },
   ],
 
+  // The split's right pane is D in the corner, on a long lens: the tree,
+  // the cat and the dog large enough to read. For the aimed drop the
+  // living room takes most of the frame and the kitchen narrows to the
+  // oven door, whose BANG covers it.
   shots: [
     // The hall walk is skipped (5.13@arch to the kitchen door): he comes
     // in at the right of the kitchen pane, as he went out at the left of
     // the living room's. F pans onto the oven and the counter.
     { id: "6a", title: "the hot pan, the cat", with: "5.13@arch",
       technique: "split-screen",
-      why: "The cause and the cover side by side: the oven's BANG, the grab, the HNNGs and the OWs at the left; the cat rising, crossing and climbing at the right.",
+      why: "The cause and the cover side by side: the oven's BANG and the grab at the left; the cat rising and crossing to the tree at the right.",
       panes: [
-        { operator: "F", position: "kitchen corner", aim: [9.6, 0.9, 24.4], fov: 80, at: [0, 0.5],
+        { operator: "F", position: "kitchen corner", aim: [9.94, 0.9, 25.35], fov: 74, at: [0, 0.5],
           shows: [{ what: "robot", from: { after: "5.13" } }, "wife", "oven door"] },
-        { operator: "D", position: "corner", aim: [16.2, 0.8, 23.3], fov: 46, at: [0.5, 1],
-          shows: ["dog", "cat", "tree"] },
+        { operator: "D", position: "corner", aim: [16.5, 0.7, 23.72], fov: 36, at: [0.5, 1],
+          shows: ["dog", "cat"] },
       ] },
     { id: "6b", title: "the mischief", with: "6.6b",
       technique: "split-screen",
-      why: "D holds the tree, the armchair and the rug for the swipes, each on a kitchen noise at the left; the careful carry and the oven's last BANG land with the aimed drop.",
+      why: "Close on the tree for the swipes, each on a kitchen noise at the left: HNNG, OW, the mitts; the dog pads over to the shards, flinches and whines.",
       panes: [
-        { operator: "F", position: "kitchen corner", aim: [9.6, 0.9, 24.4], fov: 80, at: [0, 0.5],
-          shows: ["robot", "wife", "oven door"] },
-        { operator: "D", position: "corner", aim: [16.2, 0.8, 23.3], fov: 46, at: [0.5, 1],
+        { operator: "F", position: "kitchen corner", aim: [8.45, 0.9, 24.64], fov: 36, at: [0, 0.5],
+          shows: ["robot", "wife"] },
+        { operator: "D", position: "corner", aim: [17.3, 1.0, 23.99], fov: 28, at: [0.5, 1],
           shows: ["dog", "cat", "tree"] },
       ] },
-    { id: "6c", title: "down without a sound, and out", with: "6.20", closes: { after: "6.21", over: 0.5, to: 1 },
-      technique: "split-screen",
-      why: "He sets the pan down and marches out of the kitchen at the pane's right edge; at the right G, low by the fireside, has the cat back on the armchair, and as she finishes carving the split closes onto G's living room.",
+    { id: "6b2", title: "the aimed drop", with: "6.13b",
+      technique: "box-in-box",
+      why: "The living room takes most of the frame: the cat creeps out along the branch over the dog and waits; at the left, narrow, she shuts the oven, and on its BANG the green drops onto the dog's ear; the cat climbs to the top, smug.",
       panes: [
-        { operator: "F", position: "kitchen corner", aim: [9.6, 0.9, 24.4], fov: 80, at: [0, 0.5],
-          shows: [{ what: "robot", until: { with: "7.1", plus: 1.0 } }, "wife", "oven door"] },
-        { operator: "G", position: "fireside", aim: [17.1, 1.0, 23.9], fov: 48, at: [0.5, 1],
-          shows: ["dog", "cat", "tree"] },
+        { operator: "F", position: "kitchen corner", aim: [9.41, 0.8, 25.17], fov: 52, at: [0, 0.3],
+          shows: ["oven door", "robot"] },
+        { operator: "D", position: "corner", aim: [17.3, 1.25, 23.99], fov: 22, at: [0.3, 1],
+          shows: ["dog", "cat"] },
+      ] },
+    { id: "6c", title: "down without a sound, and out", with: "6.20",
+      technique: "split-screen",
+      why: "He sets the pan down without a sound and marches out of the kitchen at the pane's right edge, and she carves; at the right the cat comes down off the tree, across in front of the dog and back onto the armchair.",
+      panes: [
+        { operator: "F", position: "kitchen corner", aim: [9.41, 0.9, 25.17], fov: 56, at: [0, 0.5],
+          shows: [{ what: "robot", until: { with: "7.1", plus: 1.0 } }, "wife"] },
+        { operator: "D", position: "corner", aim: [16.5, 0.9, 23.72], fov: 36, at: [0.5, 1],
+          shows: ["dog", "cat"] },
       ] },
   ],
 };

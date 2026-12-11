@@ -195,30 +195,48 @@ Story.scenes[5] = {
   ],
 
   // The split (opened in 5a, at his thumbs-up): F in the kitchen's
-  // south-east corner at the left; at the right G opens it (5a), D in the
-  // living room's corner holds one set-up from 5b to 6b (no lens jumps
-  // inside the pane), and G closes it (6c). D never opens or closes the
-  // pane: a pane easing open or shut is wider than its take, and from D's
-  // corner that width takes in G at the fireside.
+  // south-east corner at the left, following her errand; at the right D in
+  // the corner on a long lens, cut with G low by the fireside (aimed west
+  // of the fireplace) so no take of the long re-hang runs past 8 s. D
+  // never opens or closes the pane: a pane easing open or shut is wider
+  // than its take, and from D's corner that width takes in G at the fireside.
   shots: [
-    { id: "5b", title: "the re-hang, the call, and the hook", with: "5.1", plus: 1.4,
+    { id: "5b", title: "the re-hang", with: "5.1", plus: 1.4,
       technique: "split-screen",
-      why: "Her fridge, her table and her pan at the left; at the right, from D in the corner, the long re-hang with the dog's head following each ornament and the cat watching, then her call, and he backs out from under the branches with the pink one's hook on his back.",
+      why: "Her fridge and her table at the left; at the right, from D in the corner, the re-hang, the look into the box and the sigh, the dog's head following each ornament.",
       panes: [
-        { operator: "F", position: "kitchen corner", aim: [7.9, 0.9, 23.6], fov: 84, at: [0, 0.5],
+        { operator: "F", position: "kitchen corner", aim: [7.19, 0.9, 21.83], fov: 34, at: [0, 0.5],
+          shows: ["wife"] },
+        { operator: "D", position: "corner", aim: [17.03, 0.9, 23.91], fov: 28, at: [0.5, 1],
+          shows: ["robot", "dog", "tree"] },
+      ] },
+    { id: "5b2", title: "slower each time", with: "5.5#hang3",
+      technique: "split-screen",
+      why: "Low from the fireside, close on him grinding through the rest, crouched under the branches for the last; at the left she goes to the oven and pulls on the mitts.",
+      panes: [
+        { operator: "F", position: "kitchen corner", aim: [7.3, 0.9, 22.0], fov: 34, at: [0, 0.5],
+          move: { with: "5.7", to: { with: "5.7@at the oven" }, aim: [7.9, 0.8, 24.0] },
+          shows: [{ what: "wife", until: { with: "5.7" } }, { what: "wife", from: { with: "5.7@at the oven" } }] },
+        { operator: "G", position: "fireside", aim: [17.51, 0.8, 22.52], fov: 30, at: [0.5, 1],
+          shows: ["robot"] },
+      ] },
+    { id: "5b3", title: "the call, and the hook", with: "5.7a",
+      technique: "split-screen",
+      why: "At the left, close: the oven, the pan too heavy for her, and her call; at the right he backs out from under the branches in a hurry, and the pink one's hook catches on his back.",
+      panes: [
+        { operator: "F", position: "kitchen corner", aim: [8.07, 0.8, 24.37], fov: 28, at: [0, 0.5],
           shows: ["wife", "oven door"] },
-        { operator: "D", position: "corner", aim: [16.2, 0.8, 23.3], fov: 46, at: [0.5, 1],
-
-          shows: ["robot", "dog", "cat", "tree", { what: "pink", from: { with: "5.10" } }] },
+        { operator: "D", position: "corner", aim: [17.08, 0.9, 23.43], fov: 24, at: [0.5, 1],
+          shows: ["robot", "tree", { what: "pink", from: { with: "5.10" } }] },
       ] },
     { id: "5c", title: "the box, and out", with: "5.11",
       technique: "split-screen",
       why: "The right pane: the empty box onto the side table, the cat's head coming up at it, and he goes out at the left toward the kitchen.",
       panes: [
-        { operator: "F", position: "kitchen corner", aim: [7.9, 0.9, 23.6], fov: 84, at: [0, 0.5],
+        { operator: "F", position: "kitchen corner", aim: [8.07, 0.8, 24.37], fov: 28, at: [0, 0.5],
           shows: ["wife", "oven door"] },
-        { operator: "D", position: "corner", aim: [16.2, 0.8, 23.3], fov: 46, at: [0.5, 1],
-          shows: [{ what: "robot", until: { with: "5.13" } }, "dog", "cat", "ornament box"] },
+        { operator: "D", position: "corner", aim: [15.26, 0.8, 20.54], fov: 50, at: [0.5, 1],
+          shows: [{ what: "robot", until: { with: "5.13" } }, "cat", "ornament box"] },
       ] },
   ],
 };

@@ -31,7 +31,7 @@ Story.scenes[8] = {
 
       law: "walk", path: ["kitchen door", "arch", "beside him"] },
 
-    { id: "8.2", name: "she sees the lecture", actor: "wife", with: "8.1@arch",
+    { id: "8.2", name: "she sees the lecture", actor: "wife", with: "8.1@arch", plus: 0.1,
       answers: "7.8",
       // The story beat is her walking in on the lecture (story-plan.md: "story
       // from @arch"); her start in the kitchen is heard, not seen.
@@ -89,6 +89,7 @@ Story.scenes[8] = {
     { id: "8.6a", name: "the cat runs along the wall and out through the arch", actor: "cat", after: "8.6",
       reason: "cunning: out of the room",
       changes: ["cat place: floor -> hall"],
+
 
       law: "gallop", path: ["west wall", "arch", "hall middle"] },
 
@@ -182,33 +183,67 @@ Story.scenes[8] = {
   holds: [
     { with: "8.5p", for: 1.2, rate: 0.5, why: "her look reaching the paw" },
     { after: "8.5a", for: 1.0, rate: 0, why: "caught: the cat and his own glittering paw" },
-    { with: "8.6", for: 0.8, rate: 0.5, why: "the leap off the chair" },
+    { with: "8.6", for: 1.4, rate: 0.5, why: "the leap off the chair" },
     { with: "8.11", for: 1.6, rate: 0, cam: { push: 0.05 }, why: "the first smile" },
-    { with: "8.16", for: 2.5, rate: 0, cam: { push: 0.05 }, why: "the end, held" },
+    { after: "8.16", for: 3.0, rate: 0, cam: { push: 0.04 }, why: "the end, held: his smile, the three of them by the tree" },
     // 8.1's skip note: her hall walk, in no view.
     { with: "8.1@kitchen door", skipTo: { with: "8.1@arch" }, why: "her hall walk, cut: from the kitchen door to the arch" },
   ],
 
+  // Scene 8 is shot from D in the corner, tightening shot by shot onto the
+  // three by the tree; G (at the sofa's west end since 7.6's skip) has her
+  // reading the room. No take runs much past 8 s.
   shots: [
-    { id: "8a", title: "she walks in", with: "8.1@arch",
-      operator: "D", position: "corner", aim: [14.64, 0.9, 21.34], fov: 76,
+    { id: "8a", title: "she walks in", with: "8.1@kitchen door",
+      operator: "D", position: "corner", aim: [14.4, 0.9, 21.07], fov: 66,
       technique: "wide",
-      why: "She comes in through the arch at the left with the plate, on the lecture.",
+      why: "She comes in through the arch at the left with the plate, on the lecture: him wagging his finger at the dog, the cat on the armchair beyond.",
       shows: ["wife", "robot", "dog", "cat"] },
     // G walked a set-up to the sofa's west end during 7.6's skip (story/crew.js):
     // from the south he sees her, him, the cat on the armchair and the tree
     // apart, where D's corner lines her up behind him.
     { id: "8b", title: "she reads the room", with: "8.3",
-      operator: "G", position: "sofa west", aim: [15.0, 0.8, 23.2], fov: 72,
-      move: { with: "8.5", to: { after: "8.5p" }, aim: [14.0, 0.6, 22.3], fov: 66 },
+      operator: "G", position: "sofa west", aim: [16.05, 0.9, 23.35], fov: 44,
+      move: { with: "8.5", to: { after: "8.5p" }, aim: [14.35, 0.7, 23.35], fov: 42 },
       technique: "two-shot",
       why: "From the south, her hand on his arm, and he turns to her; then in closer as she reads the room: her look up at the empty high hooks, across to the cat's glittering paw, and his own look down at it; she steps toward the armchair and the cat bolts off it.",
       shows: ["wife", "robot", "cat", { what: "tree", until: { with: "8.5p" } }] },
-    { id: "8c", title: "the cat out, the slice, the three by the tree", with: "8.6a", plus: 1.0,
-      operator: "D", position: "corner", aim: [14.64, 0.9, 21.34], fov: 76,
-      move: { with: "8.10", to: { with: "8.11" }, aim: [16.4, 0.9, 23.0], fov: 58 },
+    { id: "8c", title: "the cat out", with: "8.6a@west wall",
+      operator: "D", position: "corner", aim: [14.3, 0.7, 20.98], fov: 56,
       technique: "wide",
-      why: "Back to the corner: the cat runs along the wall and out at the arch at the left; she goes round in front of him and kneels to the dog beyond him, the slice, his nod and his first smile; the camera closes in for the pet, her pluck from his back and the pink and the green hung high, and holds the three of them by the tree: him, the dog and her, left to right.",
-      shows: ["wife", "robot", "dog", "tree"] },
+      why: "The bolt: along the west wall and out at the arch, gone in a blink.",
+      shows: ["cat"] },
+    { id: "8c2", title: "the ear, and the slice", after: "8.6a",
+      operator: "D", position: "corner", aim: [16.75, 0.7, 23.0], fov: 30,
+      technique: "medium",
+      why: "Back to the corner, in close: she goes round in front of him to the dog, unhooks the green from his ear and gives him the slice; he gobbles it.",
+      shows: ["wife", "robot", "dog"] },
+    { id: "8d", title: "his first smile", with: "8.10",
+      operator: "D", position: "corner", aim: [16.47, 0.75, 22.94], fov: 28,
+      technique: "two-shot",
+      why: "Close on him and the dog: his nod, then his first smile, held.",
+      shows: ["robot", "dog"] },
+    { id: "8d2", title: "the pet", with: "8.12",
+      operator: "G", position: "sofa west", aim: [16.66, 0.6, 23.25], fov: 34,
+      technique: "two-shot",
+      why: "From the south: he crouches and pets the dog, still smiling, and the dog licks his hand; she comes round behind them for the pink on his back.",
+      shows: ["robot", "dog", "wife"] },
+    { id: "8e", title: "the pink one", with: "8.14@south of him",
+      operator: "D", position: "corner", aim: [15.95, 0.85, 22.95], fov: 18,
+      technique: "close-up",
+      why: "Close on his back: she lifts the pink one off the bolt where it has hung since the re-hang.",
+      shows: ["robot", "wife", { what: "pink", until: { after: "8.14" } }] },
+    { id: "8f", title: "hung high", with: "8.15",
+      operator: "D", position: "corner", aim: [16.76, 1.0, 23.82], fov: 36,
+      move: { with: "8.15@at the tree", to: { with: "8.15#hook1" }, aim: [18.2, 1.3, 23.6], fov: 24 },
+      technique: "medium",
+      why: "At the tree, she hangs the pink one high on an empty hook, and the green beside it.",
+      shows: ["wife", "pink", "green"] },
+    { id: "8g", title: "the three by the tree", with: "8.16",
+      operator: "D", position: "corner", aim: [16.9, 0.85, 23.4], fov: 34,
+      move: { with: "8.16@beside the dog, by the tree", to: { after: "8.16" }, aim: [16.75, 0.8, 23.3], fov: 22, dolly: [-0.25, -0.1, 0.6] },
+      technique: "push-in",
+      why: "She steps back beside him and the dog, and the camera pushes in on the three of them by the tree: him, still smiling, the dog and her, left to right; held, then the title card.",
+      shows: ["wife", "robot", "dog"] },
   ],
 };

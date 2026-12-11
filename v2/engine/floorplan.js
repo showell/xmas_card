@@ -85,7 +85,7 @@ const FloorPlan = (() => {
     "in front of the dog": [16.6, 22.75], // the cat's dash passes here, 0.65 m south of the cowering dog (7.3a)
     "arch side": [13.2, 17.8],      // in the hall, just short of the arch
     "in the arch": [14.3, 18.6],    // just through the arch, where he stops dead (7.5)
-    "by the armchair": [15.3, 24.05], // where he pats the cat, east of him, so D sees the cat past his side
+    "by the armchair": [15.2, 24.05], // where he pats the cat, east of him and within a pat's reach, so D sees the cat past his side
     "chair south": [14.4, 23.42],   // where the cat lands off the south arm, east of the side table
     "west wall": [13.85, 21.0],     // the cat's way along the living room's west wall
     "hall middle": [12.6, 18.6],    // where the cat stops in the hall, fled
