@@ -48,9 +48,9 @@ const CARD = {
     { start: 129.4, end: 137.6, scene: 4, drawn: true, title: "Through the house",
       see: "The cutaway, the roof off, from high in the south: out through the arch, up the hall, in at the kitchen door; his wife at the oven. The camera cranes down; the living room is still in the frame, and the cat's head lifts." },
     { start: 137.6, end: 183.8, scene: 4, drawn: true, title: "Split screen",
-      see: "The heart of the idea, one grammar. Side by side: the kitchen at the left, where the action is, the living room calm at the right; she points him at the oven, puts the mitts in his hands, the oven opens, steam fogs his eye, she fans it off him | the dog lifts his nose and sniffs toward the kitchen; the cat wakes and stretches. The cat takes the frame: the living room grows to full frame, the kitchen shrinks to a box at the bottom left (he gropes, blind); the cat hops off the armchair, bounds across, leaps onto the tree low down, and climbs. The mischief: the kitchen box closes; the cat swipes the ornaments off one by one and they smash, the dog below flinching at each; the last drops onto the dog's ear; the cat on the treetop, pleased, the dog below. Back in the kitchen, a fade: he heaves, a foot up on the oven, she pumps her fists, CLANG, the turkey comes out and he staggers; she wipes his eye with a towel; the turkey thumps onto the counter. Low, from behind: he walks away from us, out of the kitchen and into the hall, steam rising, fists clenched, clank, clank, the ornament still on his back." },
+      see: "The heart of the idea, one grammar. Side by side: the kitchen at the left, where the action is, the living room calm at the right; she points him at the oven, puts the mitts in his hands, the oven opens, steam fogs his eye, she fans it off him | the dog lifts his nose and sniffs toward the kitchen; the cat wakes and stretches. The cat takes the frame: the living room grows to full frame, the kitchen shrinks to a box at the bottom left (he gropes, blind); the cat hops off the armchair, bounds across, leaps onto the tree low down, and climbs. The mischief: the kitchen box closes; the cat swipes the ornaments off one by one and they smash, the dog below flinching at each; the last drops onto the dog's ear; the cat on the treetop, pleased, the dog below. Back in the kitchen, a fade: he heaves, a foot up on the oven, she pumps her fists, CLANG, the turkey comes out and he staggers; she wipes his eye with a towel; the turkey thumps onto the counter. Low, from behind: he walks away from us, out of the kitchen and into the hall, pleased with himself, whistling, clank, clank, the ornament still on his back." },
     { start: 183.8, end: 195.3, scene: 4, drawn: true, title: "The fake nap",
-      see: "Low, panning with the cat: he gallops across the floor in front of the dog and springs onto the armchair. Close on the armchair: he settles smugly, curled, eyes shut, the tip of his tail curling; one eye opens to a slit, watching, and shuts again. Behind our guy as he comes in through the arch: the tree, the dog in the wreckage. The cat's slit eye, watching him. The cut ends on the two of them, low from the corner: the dog sitting on his rug in front, worried, glass shards between his paws, an ornament hanging from his ear on its hook; the smug cat on the armchair behind." },
+      see: "Low, panning with the cat: he gallops across the floor in front of the dog and springs onto the armchair. Close on the armchair: he settles smugly, curled, eyes shut, the tip of his tail curling; one eye opens to a slit, watching, and shuts again. Behind our guy as he comes in through the arch, still whistling: the tree, the dog in the wreckage; he stops dead, and the steam starts. The cat's slit eye, watching him. The cut ends on the two of them, low from the corner: the dog sitting on his rug in front, worried, glass shards between his paws, an ornament hanging from his ear on its hook; the smug cat on the armchair behind." },
     { start: 195.3, end: 203.3, scene: 5, drawn: false, title: "The lecture",
       see: "He comes in through the arch and stops dead; steam. He turns on the dog and lectures him, finger wagging; the dog's ears and tail droop. (The ornament is still on his back, in view.)" },
     { start: 203.3, end: 208.3, scene: 5, drawn: false, title: "She knows",
@@ -392,9 +392,9 @@ const CARD = {
     // simmering (indoors.js sets the camera, `follow`).
     // He sets off from the counter: low, from behind, a step back, so he
     // walks away from us, out of the kitchen and round into the hall.
-    { start: 180.05, name: "he sets off, simmering, from behind",
+    { start: 180.05, name: "he sets off, pleased, from behind",
       camera: "low in the kitchen by the oven, behind him", technique: "medium",
-      why: "He walks away from us out of the kitchen, so his back, the steam and the ornament on it show.",
+      why: "He walks away from us out of the kitchen, pleased and whistling, so his back and the ornament on it show.",
       pos: [8.1, 0.8, 24.4], at: [10.8, 0.85, 23.4], fov: 70 },
     // His clanking steps: the cat's ears go up; the dash back, full frame:
     // low, panning with him across the floor in front of the dog and up
@@ -412,7 +412,7 @@ const CARD = {
     // front, the smug cat on the armchair behind.
     { start: 189.6, name: "following him into the living room",
       camera: "low behind him, moving with him through the arch", technique: "tracking",
-      why: "We come in with him and see what he sees: the tree and the dog in the wreckage.",
+      why: "We come in with him and see what he sees, the tree and the dog in the wreckage, as he stops dead and starts to steam.",
       follow: true, pos: [12.6, 0.45, 19.5], at: [13.9, 0.75, 18.0], fov: 80 },
     { start: 191.8, name: "the cat's slit eye, watching him",
       camera: "low and close on the armchair", technique: "close-up",

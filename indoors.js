@@ -837,11 +837,13 @@ const Indoors = (() => {
     } else if (t < K.leaves) {
       he = stand(t, COUNTER_SPOT, [0, 1], { mitts: true, smile: true }); hipsHands(he.pose); s.turkey = ON_COUNTER;
     } else {
-      // Back to the living room, simmering: steam, cross, stiff-armed,
-      // fists; the camera follows low behind him (`s.follow`).
-      // He storms off: straight into his stride, easing only at the end.
+      // Back to the living room, pleased with himself, whistling; the
+      // camera follows low behind him (`s.follow`). Through the arch he sees
+      // the wreckage and stops dead: cross, the steam starts.
       he = pathWalk(t, K.leaves, K.backIn, BACK, { stride: 24, lift: 6, ease: (u) => M.lerp(u, M.smooth(u), u) });
-      he.pose.mood = "cross"; he.pose.steam = 0.7; he.pose.lean = 0.08; he.pose.fromBehind = true;
+      const sees = M.smooth(p(K.backIn - 1.0, K.backIn - 0.6));
+      he.pose.mood = sees > 0.5 ? "cross" : "calm"; he.pose.steam = 0.9 * sees; he.pose.lean = 0.08 * sees; he.pose.fromBehind = true;
+      he.whistle = sees < 0.3;
       s.turkey = ON_COUNTER;
       // "clank" at each footfall, beside his head, where the low follow sees it.
       if (Math.abs(he.pose.armSwing || 0) > 0.75) s.say.push({ text: "clank", w: [he.a.p[0] - 0.3 * he.a.dir[1], 1.35, he.a.p[1] + 0.3 * he.a.dir[0]] });
@@ -1118,6 +1120,7 @@ const Indoors = (() => {
         const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 30); g.addColorStop(0, "rgba(40,25,12,0.3)"); g.addColorStop(1, "rgba(40,25,12,0)");
         ctx.save(); ctx.scale(1, 0.25); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 30, 0, 7); ctx.fill(); ctx.restore();
         const spots = Robot.backView(ctx, pose);
+        if (he.whistle) { ctx.save(); ctx.translate(0, -G); Scene1.notes(ctx, s.t, { x: -10 }); ctx.restore(); }
         for (const it of he.items || []) if (it.kind === "orn" && it.spot === "back") ball(ctx, spots.back.x, spots.back.y, 7, it.c);
         ctx.restore();
       } });
