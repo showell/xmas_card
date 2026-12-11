@@ -36,7 +36,7 @@ export const SCRIPTS = [
   join(V2, "story/scene7.js"),
   join(V2, "story/scene8.js"),
 ];
-const GLOBALS = ["Motion", "World", "FloorPlan", "Machines", "Laws", "Mood", "Events", "Clock", "Camera", "Adapter", "Stage", "Crew", "Movie", "Story"];
+const GLOBALS = ["Motion", "World", "FloorPlan", "Machines", "Laws", "Mood", "Events", "Clock", "Camera", "Adapter", "Stage", "Crew", "Movie", "Story", "Screenplay"];
 
 // Every global defined after running `scripts` (by default all of them).
 export function load({ scripts = SCRIPTS } = {}) {

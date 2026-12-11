@@ -6,13 +6,30 @@ JavaScript. A robot buys a Christmas tree, and nothing goes quite to plan.
 ## Running it
 
 Open `index.html` in a browser. There is no build step and nothing to
-install. The player has play and pause and a slider to scrub the timeline;
-the arrow keys step a tenth of a second. It opens on a welcome, and plays
-when the visitor presses "Just watch". The story's beats are named only in
+install. It plays the card's second version, v2 (under `v2/`): the story
+written as events, solved for its timing, and shot by a crew of camera
+operators (`v2/docs/engine-design.md`). The player has play and pause and
+a slider to scrub the timeline; the arrow keys step a tenth of a second.
+It opens on a welcome, and plays when the visitor presses "Just watch".
+The story's beats, the shots and the screenplay are shown only in
 director's mode, which also marks the notes already written on the
-timeline.
+timeline. Every URL in the page is relative, since the card is served
+under its own folder.
+
+The first version, the old card, is `old.html`. It no longer plays as the
+card, but its files stay: v2 loads its art modules (`motion.js`,
+`tree.js`, `world.js`) as they are, and `welcome.js` serves both.
 
 ## What is here
+
+- `v2/`: the card. `v2/index.html` is the bare v2 page for the frame tool
+  (no welcome); `v2/player.js` the player; `v2/director.js` director's
+  mode; `v2/engine/screenplay.js` the directors' screenplay, generated
+  from the events; `v2/story/beats.js` the beats' titles. `node
+  v2/tools/beats.mjs` prints the beat sheet, and
+  `v2/tools/directorcheck.mjs` checks the welcome and director's mode.
+
+The old card's files:
 
 - `script.js`: the script as data: the timed beats, the shots (each with
   its camera, technique and why in words) and the holds. `node

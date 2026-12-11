@@ -128,7 +128,7 @@ const server = createServer((req, res) => {
   res.end(readFileSync(file));
 });
 await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
-const base = `http://127.0.0.1:${server.address().port}/xmas-card/index.html`;
+const base = `http://127.0.0.1:${server.address().port}/xmas-card/old.html`;
 
 let failed = null;
 const check = (ok, what) => {
@@ -302,7 +302,7 @@ await withBrowser(async (link) => {
   const shown960 = (await page.send("Page.captureScreenshot", { format: "png", clip: { ...c, scale: 960 / c.width } })).data;
   const frameTab = await tab(link, { width: 960, height: 540 });
   // From the folder, as frames.mjs loads it: this origin keeps no password.
-  await load(link, frameTab, `file://${CARD_DIR}/index.html?full`);
+  await load(link, frameTab, `file://${CARD_DIR}/old.html?full`);
   await evaluate(frameTab, `showAt(${m})`);
   await evaluate(frameTab, "new Promise((done) => requestAnimationFrame(() => done(1)))");
   const frame = (await frameTab.send("Page.captureScreenshot", { format: "png" })).data;

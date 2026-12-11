@@ -17,7 +17,7 @@ const limit = Number(limitArg || 12);
 let report = null;
 await withBrowser(async (link) => {
   const page = await tab(link, { width: 960, height: 540 });
-  await load(link, page, `file://${dir}/index.html`);
+  await load(link, page, `file://${dir}/old.html`);
   report = await evaluate(page, `(() => {
     const G = GROUND, end = CARD.cut ? CARD.cut.end : CARD.scene1.end;
     const parts = (s) => {

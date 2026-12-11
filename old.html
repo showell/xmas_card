@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Christmas card: rough cut</title>
+<!-- A Christmas e-card, rough cut. Space plays and pauses, Left and Right
+     scrub a tenth of a second; M (or ?map) shows the world from above with
+     the cameras; D (or ?debug) shows the second. A welcome comes first
+     (welcome.js): "Just watch", or a director's name and password, which open
+     director's mode (director.js), the only place the story's beats are
+     named. -->
+<style>
+  body { margin: 0; background: #111822; color: #dde6ef; font: 14px sans-serif; }
+  main { width: 960px; margin: 0 auto 12px; }
+  canvas { display: block; background: #000; }
+  .controls { display: flex; gap: 10px; align-items: center; margin: 8px 0; }
+  #scrub { flex: 1; }
+</style>
+</head>
+<body>
+<main>
+  <canvas id="stage" width="960" height="540"></canvas>
+  <div class="controls">
+    <button id="play">Pause</button>
+    <input id="scrub" type="range" min="0" step="0.01" value="0">
+    <span id="clock"></span>
+  </div>
+</main>
+<script src="script.js"></script>
+<script src="motion.js"></script>
+<script src="robot.js"></script>
+<script src="tree.js"></script>
+<script src="pets.js"></script>
+<script src="world.js"></script>
+<script src="scene1.js"></script>
+<script src="indoors.js"></script>
+<script src="placeholder.js"></script>
+<script src="player.js"></script>
+<script src="welcome.js"></script>
+</body>
+</html>

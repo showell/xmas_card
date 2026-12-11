@@ -2,40 +2,62 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Christmas card: rough cut</title>
-<!-- A Christmas e-card, rough cut. Space plays and pauses, Left and Right
-     scrub a tenth of a second; M (or ?map) shows the world from above with
-     the cameras; D (or ?debug) shows the second. A welcome comes first
-     (welcome.js): "Just watch", or a director's name and password, which open
-     director's mode (director.js), the only place the story's beats are
-     named. -->
+<title>Christmas card</title>
+<!-- The Christmas card: v2, the story solved from v2/story and shot by the
+     crew (v2/docs/engine-design.md). Space plays and pauses; Left and Right
+     step a tenth of a second. It loads the old card's art modules beside
+     it (motion.js, tree.js, world.js) and never the old card's script.js;
+     the old card itself is old.html. A welcome comes first (welcome.js):
+     "Just watch", or a director's name and password, which open director's
+     mode (v2/director.js), the only place the beats, the shots and the
+     screenplay are shown. Every URL here is relative: the card is served
+     under its own folder. -->
 <style>
   body { margin: 0; background: #111822; color: #dde6ef; font: 14px sans-serif; }
   main { width: 960px; margin: 0 auto 12px; }
   canvas { display: block; background: #000; }
   .controls { display: flex; gap: 10px; align-items: center; margin: 8px 0; }
   #scrub { flex: 1; }
+  #error { color: #ff8a80; white-space: pre-wrap; }
 </style>
 </head>
 <body>
 <main>
   <canvas id="stage" width="960" height="540"></canvas>
   <div class="controls">
-    <button id="play">Pause</button>
+    <button id="play">Play</button>
     <input id="scrub" type="range" min="0" step="0.01" value="0">
     <span id="clock"></span>
   </div>
+  <div id="error"></div>
 </main>
-<script src="script.js"></script>
 <script src="motion.js"></script>
-<script src="robot.js"></script>
 <script src="tree.js"></script>
-<script src="pets.js"></script>
 <script src="world.js"></script>
-<script src="scene1.js"></script>
-<script src="indoors.js"></script>
-<script src="placeholder.js"></script>
-<script src="player.js"></script>
-<script src="welcome.js"></script>
+<script src="v2/engine/floorplan.js"></script>
+<script src="v2/engine/machines.js"></script>
+<script src="v2/engine/laws.js"></script>
+<script src="v2/engine/mood.js"></script>
+<script src="v2/engine/events.js"></script>
+<script src="v2/engine/clock.js"></script>
+<script src="v2/engine/camera.js"></script>
+<script src="v2/engine/adapter.js"></script>
+<script src="v2/engine/stage.js"></script>
+<script src="v2/engine/crew.js"></script>
+<script src="v2/engine/movie.js"></script>
+<script src="v2/engine/render.js"></script>
+<script src="v2/engine/screenplay.js"></script>
+<script src="v2/story/machines.js"></script>
+<script src="v2/story/crew.js"></script>
+<script src="v2/story/scene1.js"></script>
+<script src="v2/story/scene2.js"></script>
+<script src="v2/story/scene3.js"></script>
+<script src="v2/story/scene4.js"></script>
+<script src="v2/story/scene5.js"></script>
+<script src="v2/story/scene6.js"></script>
+<script src="v2/story/scene7.js"></script>
+<script src="v2/story/scene8.js"></script>
+<script src="v2/story/beats.js"></script>
+<script src="v2/player.js"></script>
 </body>
 </html>

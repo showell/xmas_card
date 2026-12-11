@@ -14,7 +14,7 @@ if (!dir) {
 let result = null;
 await withBrowser(async (link) => {
   const page = await tab(link, { width: 960, height: 540 });
-  await load(link, page, `file://${dir}/index.html`);
+  await load(link, page, `file://${dir}/old.html`);
   result = await evaluate(page, `(() => {
     const shot = Scene1.shotAt(CARD.cut.end);
     return { end: CARD.cut.end, name: shot.name, ported: shot.view !== "side" };
