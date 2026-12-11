@@ -35,8 +35,8 @@ order, not start times.
 - **He grunts and thinks.** While he works he grunts, vents steam, and
   thinks in pictures (a thought bubble, a "!" over his head). No chatter.
 - **No smile before the last beat.** His mouth stays neutral or turns down
-  until 8.11, his first smile in the card. A thumbs-up, a nod, whistling
-  and dusted hands are allowed, with a neutral face. The check `smiles`
+  until 8.11, his first smile in the card. A thumbs-up, a nod and dusted
+  hands are allowed, with a neutral face. The check `smiles`
   fails any earlier smile in his poses.
 - **Privacy.** The dog is never named. The cat is "he". No family names
   anywhere: on screen, in the events, in the docs.
@@ -60,7 +60,7 @@ by the tempo of his mood at the event's start.
 
 | mood | tempo | how it looks |
 |---|---|---|
-| `hasty` | 1.3 | quick and jerky: moves overshoot and snap back; whistling when things go well |
+| `hasty` | 1.3 | quick and jerky: moves overshoot and snap back; a brisk, purposeful stride when things go well (never whistling: he grunts and thinks) |
 | `frustrated` | 0.75 | slow and heavy: the hips drop, a sigh every 2.5 movie seconds, steam rising, stomps |
 | `resourceful` | 0.6 | slow and deliberate: a stop, a head tilt, a look; the release comes with his next mood change |
 | `sheepish` | 0.8 | head low, shoulders in (the ending only) |
@@ -285,9 +285,9 @@ divided by his tempo unless `fixed`), **changes**, **kind** (plus `story`,
 | 1.7a | front door swings shut | front door | after 1.7 | swing 0.45 | front door: open -> shut | consequence of 1.7; story |
 | 1.7b | wife goes back to her cooking | wife | after 1.7a | walk, `hall` -> `kitchen door` -> `fridge` | wife place: in the hall -> in the kitchen; wife: at the door -> cooking | choice: sensible: dinner; offscreen (behind the shut door) |
 | 1.8 | robot slides the bundle out | robot | after 1.4 | walk to `tailgate`, w 1.2 | tree: in the truck -> carried bagged | choice: hasty: straight to the job |
-| 1.9 | robot carries the bundle | robot | after 1.8 | carry, `tailgate` toward `path`, until 1.11 | | choice: hasty: whistling, straight for the house |
+| 1.9 | robot carries the bundle | robot | after 1.8 | carry, `tailgate` toward `path`, until 1.11 | | choice: hasty: a brisk, purposeful stride, straight for the house |
 | 1.10 | dog trots to meet him | dog | with 1.9 +0.8 | trot, `path` -> `greet` | | choice: friendly; story |
-| 1.11 | robot sees the dog | robot | after 1.10 | w 0.5 (stops whistling, a nod) | | reply, answers 1.10 |
+| 1.11 | robot sees the dog | robot | after 1.10 | w 0.5 (stops short, a nod) | | reply, answers 1.10 |
 | 1.12 | robot sets the bundle down | robot | after 1.11 | w 0.8 | tree: carried bagged -> lying bagged (at `lawn spot`) | choice: hasty: drops it where he stands, well short of the door; story |
 | 1.13 | robot pats the dog | robot | after 1.12 | w 1.8 (crouches, a pat on the head) | robot body: standing -> crouched -> standing | reply, answers 1.10; story |
 | 1.14 | dog wags | dog | with 1.13 | w 1.8 | | reply, answers 1.13 |
@@ -358,7 +358,7 @@ roasting.
 | 2.28 | robot bags it from the tip | robot | after 2.27 | w 3.0 (from the tip toward the trunk, the branches folding flat) | netting: heap -> on the tree, from the tip; tree: lying open -> lying bagged | choice: resourceful: the branches fold flat that way; solves: the open tree won't fit the door; story |
 | 2.29 | robot ties the knot | robot | after 2.28 | w 1.2 (a knot, dusted hands, a suspicious glance: it holds) | mood: resourceful -> hasty | choice: hasty |
 | 2.29a | robot pockets the shears | robot | after 2.29 | walk 1 m, crouch, w 0.6 | shears: on the lawn -> in his hatch | choice: resourceful: he'll need them inside |
-| 2.30 | robot carries it in | robot | after 2.29a | carry, `bag spot` -> door -> `hall` (ducks the lintel) | tree: lying bagged -> carried bagged; robot place: outdoors -> in the hall | choice: hasty: whistling again; story (the easy slide through: the payoff) |
+| 2.30 | robot carries it in | robot | after 2.29a | carry, `bag spot` -> door -> `hall` (ducks the lintel) | tree: lying bagged -> carried bagged; robot place: outdoors -> in the hall | choice: hasty: the brisk stride again; story (the easy slide through: the payoff) |
 | 2.31 | robot heels the door | robot | after 2.30 | w 0.4 | | choice: hasty: arms full, a heel kick rather than set it down |
 | 2.31a | front door swings shut | front door | after 2.31 | swing 0.45 | front door: open -> shut | consequence of 2.31; story |
 
@@ -370,7 +370,7 @@ cooking; scissors on the lawn; shears in his hatch.
 
 | # | event | actor | anchor | length | changes | kind |
 |---|---|---|---|---|---|---|
-| 3.1 | robot drags the bundle to the rug | robot | after 2.31a | drag, `hall` -> `arch` -> beside `rug` | robot place: in the hall -> in the living room | choice: hasty: whistling |
+| 3.1 | robot drags the bundle to the rug | robot | after 2.31a | drag, `hall` -> `arch` -> beside `rug` | robot place: in the hall -> in the living room | choice: hasty: a brisk drag |
 | 3.2 | dog lifts his head, uneasy | dog | with 3.1 +1.2 | w 1.0 | dog: frightened -> uneasy | reply, answers 3.1 |
 | 3.3 | robot scratches the dog | robot | after 3.1 | w 1.8 (turns, crouches, a scratch) | | reply, answers 3.2; story |
 | 3.4 | dog dozes off | dog | with 3.3 +1.0 | w 1.5, tail thumping | dog: uneasy -> dozing | reply, answers 3.3; story |
@@ -528,7 +528,7 @@ glittery; dog under the tree, cowering.
 
 | # | event | actor | anchor | length | changes | kind |
 |---|---|---|---|---|---|---|
-| 7.1 | robot heads back to finish the tree | robot | after 6.20 +0.6 | walk, `counter` -> `kitchen door` -> hall -> `arch`, CLANK, CLANK | robot place: in the kitchen -> in the hall | choice: hasty: back to the tree (the stray still lies by the rug; cut: the box to put away), whistling |
+| 7.1 | robot heads back to finish the tree | robot | after 6.20 +0.6 | walk, `counter` -> `kitchen door` -> hall -> `arch`, CLANK, CLANK | robot place: in the kitchen -> in the hall | choice: hasty: back to the tree (the stray still lies by the rug; cut: the box to put away), a brisk stride |
 | 7.2 | cat hears him coming | cat | with 7.1@kitchen door | w 0.6 (ears up) | | reply, answers 7.1; heard (his clanking steps) |
 | 7.3 | cat dashes back | cat | after 7.2 | leap down, gallop across in front of the dog, leap onto `armchair` | cat place: treetop -> floor -> armchair | choice: cunning: back in his seat before anyone sees |
 | 7.3a | dog's head turns after him | dog | with 7.3 +0.3 | w 0.6 | | reply, answers 7.3 (oblivious) |
@@ -702,9 +702,9 @@ pickup swings nose first into the driveway, a fir trussed tight in its
 bed. Behind the front door: WOOF! WOOF! The door opens; the WIFE lets the
 DOG out, waves across the lawn, shivers, and shuts it. The HUSBAND, a
 robot, is already out of the cab. He slides the bundle out and shoulders
-it, whistling, heading for the house. The dog trots to meet him.
+it, striding briskly for the house. The dog trots to meet him.
 
-*The greeting.* ON THE LAWN. He stops whistling, nods, and drops the
+*The greeting.* ON THE LAWN. He stops short, nods, and drops the
 bundle where he stands. He crouches and pats the dog's head. The dog's
 tail goes; he trots off a few paces and sits to watch.
 
@@ -738,7 +738,7 @@ cinched. Two stiff hops; over he goes like a log.
 The branches fold flat as the netting slides down. A knot; a suspicious
 glance: it holds. He picks up the shears.
 
-*In with ease.* He shoulders it, whistling; it slides through the door. A
+*In with ease.* He shoulders it and strides; it slides through the door. A
 heel kick: the door swings shut on the snow.
 
 **Scene 3. INT. THE LIVING ROOM**
@@ -808,7 +808,7 @@ satisfied nod. She carves the first slice.
 
 **Scene 7. INT. THE LIVING ROOM**
 
-*The innocent pose.* He leaves the kitchen, whistling: CLANK, CLANK. The
+*The innocent pose.* He leaves the kitchen at a brisk stride: CLANK, CLANK. The
 cat's ears go up; he's down the tree and across in front of the dog, and
 sits on the armchair, upright, tail round his paws, eyes wide.
 

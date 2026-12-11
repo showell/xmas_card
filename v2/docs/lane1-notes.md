@@ -105,5 +105,5 @@ Story changes in this round:
 
 - **1.6:** her wave is a reply to his arrival (answers 1.4), at 1.4's end +0.5.
 - **1.6a:** now `of` 1.6, waving in the open doorway. Its old cause, 1.3a, is outside its anchor chain once 1.6 anchors on him.
-- **1.9 and 2.30:** a brisk, purposeful stride, never whistling. The plan's 3.1 and 7.1 still say "whistling"; lanes 3a and 4 should change them.
+- **1.9 and 2.30:** a brisk, purposeful stride, never whistling. The plan no longer says "whistling" anywhere (fixed by the orchestrator).
 - **The review's T8:** the carried tree's base passes through the arch, which is legal. It's the tip that swings through the house front by the door's west jamb, as he turns.
