@@ -9,15 +9,6 @@
 // the player's debug view).
 "use strict";
 
-// The art the figures are drawn with, in load order: the old card's robot,
-// pets and scene-1 helpers, and v2's own art. v2/index.html belongs to the
-// site lane; until it lists these, the page loads them here, written in
-// right after this script so they run before the story and the player.
-const ART_SCRIPTS = ["../robot.js", "../pets.js", "../scene1.js", "art/props.js", "art/gestures.js", "engine/poses.js", "art/figures.js"];
-if (typeof document !== "undefined" && document.readyState === "loading" && typeof ArtFigures === "undefined") {
-  for (const src of ART_SCRIPTS) document.write(`<script src="${src}"></` + "script>");
-}
-
 const Render = (() => {
   // A split's rule between panes (pixels), and how long (story seconds) a
   // sound effect's lettering stays up.

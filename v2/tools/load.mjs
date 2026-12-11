@@ -9,33 +9,14 @@ import { dirname, join } from "node:path";
 const V2 = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = join(V2, "..");
 
-// The scripts, in load order.
-export const SCRIPTS = [
-  join(ROOT, "motion.js"),
-  join(ROOT, "tree.js"),
-  join(ROOT, "world.js"),
-  join(V2, "engine/floorplan.js"),
-  join(V2, "engine/machines.js"),
-  join(V2, "engine/laws.js"),
-  join(V2, "engine/mood.js"),
-  join(V2, "engine/events.js"),
-  join(V2, "engine/clock.js"),
-  join(V2, "engine/camera.js"),
-  join(V2, "engine/adapter.js"),
-  join(V2, "engine/stage.js"),
-  join(V2, "engine/crew.js"),
-  join(V2, "engine/movie.js"),
-  join(V2, "story/machines.js"),
-  join(V2, "story/crew.js"),
-  join(V2, "story/scene1.js"),
-  join(V2, "story/scene2.js"),
-  join(V2, "story/scene3.js"),
-  join(V2, "story/scene4.js"),
-  join(V2, "story/scene5.js"),
-  join(V2, "story/scene6.js"),
-  join(V2, "story/scene7.js"),
-  join(V2, "story/scene8.js"),
-];
+// The scripts, in load order: v2/scripts.js's list (the one home every
+// page loads), less the scripts only a page runs.
+const LISTED = (() => {
+  const ctx = vm.createContext({});
+  vm.runInContext(readFileSync(join(V2, "scripts.js"), "utf8"), ctx);
+  return vm.runInContext("CARD_SCRIPTS", ctx);
+})();
+export const SCRIPTS = LISTED.filter((s) => !s.page).map((s) => join(ROOT, s.src));
 const GLOBALS = ["Motion", "World", "FloorPlan", "Machines", "Laws", "Mood", "Events", "Clock", "Camera", "Adapter", "Stage", "Crew", "Movie", "Story", "Screenplay"];
 
 // Every global defined after running `scripts` (by default all of them).
