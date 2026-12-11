@@ -138,7 +138,8 @@ const World = (() => {
       ] },
     ],
   };
-  // The front door, 0 shut to 1 open (swung in 70 degrees), at story second
+  // The front door, 0 shut to 1 open (swung in 95 degrees, back against
+  // the hall's wall, so the doorway reads as open from the lawn), at story second
   // `story`. Shut at the start; his wife opens it to let the dog out and
   // shuts it against the snow (CARD.scene1 `wifeOpens`, `wifeShuts`); he
   // opens it for the tree (`openDoor`) and leaves it open until he's in
@@ -151,7 +152,7 @@ const World = (() => {
     return Math.max(wife, his);
   };
   let now = 0;
-  const doorAngle = () => ((70 * Math.PI) / 180) * doorOpen(now);
+  const doorAngle = () => ((95 * Math.PI) / 180) * doorOpen(now);
   const roomAt = (x, z) => INSIDE.rooms.find((r) => x >= r.x0 && x < r.x1 && z >= r.z0 && z < r.z1) || null;
   // A shot is drawn as the inside when its camera is in a room, below the
   // ceiling, or it's a cutaway (the roof and upstairs off, a doll's house).
@@ -349,7 +350,7 @@ const World = (() => {
     // the hall a metre in.
     // The inside, as one far layer: a wide back wall well in (so nothing
     // beyond the house shows through), the hall a metre in, its sides, and
-    // the panel swung in 70 degrees on its east hinge with the wreath on it.
+    // the panel swung in on its east hinge with the wreath on it.
     const hall = [];
     const flatFace = (pts, fill, stroke) => hall.push((ctx) => { const sp = screenPoly(cam, pts); if (sp) fillPoly(ctx, sp, fill, stroke); });
     flatFace([[x0 - 4, 0, z + 3], [x1 + 4, 0, z + 3], [x1 + 4, 4.5, z + 3], [x0 - 4, 4.5, z + 3]], "#1f1610");
@@ -657,7 +658,7 @@ const World = (() => {
   // A piece of furniture as one figure: its boxes drawn far to near.
   function furniturePrim(cam, f) {
     if (f.panel) {
-      // The front door, swung in 70 degrees on its east hinge.
+      // The front door, swung in on its east hinge (doorAngle).
       const { x1, h, z } = DOOR, a = doorAngle(), px = x1 - Math.cos(a) * 0.95, pz = z + Math.sin(a) * 0.95;
       const pts = [[x1, 0, z + 0.02], [px, 0, pz], [px, h - 0.05, pz], [x1, h - 0.05, z + 0.02]];
       return { d: cam.depth(centre(pts)), draw: (ctx) => { const sp = screenPoly(cam, pts); if (sp) fillPoly(ctx, sp, "#7a3b2a", "#4a2418"); } };

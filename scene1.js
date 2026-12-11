@@ -146,13 +146,13 @@ const Scene1 = {
       Scene1.greet(t, pose, s);
     } else if (t < K.spring) {
       Scene1.unwrap(t, pose, s);
-    } else if (t < K.toTrunk) {
+    } else if (t < K.toDoor) {
       // The tree bursts open and bowls him over: up in the air, then sitting
       // in the snow, seeing stars, then back on his feet.
       s.net = 0; s.open = Scene1.spring(t - K.spring);
       s.base = { x: 1012, y: Scene1.lyingY(s.open) };
       pose.facing = -1;
-      const fall = M.smooth(p(K.spring, K.sit)), up = M.smooth(p(K.getUp, K.toTrunk));
+      const fall = M.smooth(p(K.spring, K.sit)), up = M.smooth(p(K.getUp, K.toDoor));
       // Bowled back a metre into the snow.
       pose.x = M.lerp(1100, 1200, M.easeOut(p(K.spring, K.sit)));
       if (t > K.sit - 0.1 && t < K.sit + 0.6) s.springs.push({ t: K.sit - 0.1, x: 1215 });
@@ -168,19 +168,35 @@ const Scene1 = {
       // Still beyond the bundle until he lands.
       s.robotBehind = t < K.sit;
       // Sitting in the snow, he looks up at the huge tree, slowly.
-      if (t > K.sit + 0.6 && t < K.toTrunk) pose.headTilt = -0.35 * Motion.smooth(Math.min(1, (t - K.sit - 0.6) / 0.5)) * (1 - Motion.smooth(p(K.getUp + 0.3, K.toTrunk)));
-    } else if (t < K.push) {
-      // Round to the trunk end and up with it.
+      if (t > K.sit + 0.6 && t < K.toDoor) pose.headTilt = -0.35 * Motion.smooth(Math.min(1, (t - K.sit - 0.6) / 0.5)) * (1 - Motion.smooth(p(K.getUp + 0.3, K.toDoor)));
+    } else if (t < K.doorBack) {
+      // The front door is shut. Straight over to it at a run, a hand out,
+      // and a shove that swings it wide open; he leaves it open.
       s.net = 0; s.open = Scene1.spring(t - K.spring);
-      const u = p(K.toTrunk, K.push);
-      // A scramble round to the trunk end, turning to face the house.
-      pose.facing = u >= 0.75 ? 1 : -1;
-      pose.turn = Math.max(0.45, Math.abs(Math.cos(Math.PI * M.clamp((u - 0.65) / 0.2, 0, 1))));
-      pose.x = M.lerp(1200, 972, M.smooth(Math.min(1, u / 0.75))); walking(pose.x, 32, 9);
+      s.base = { x: 1012, y: Scene1.lyingY(s.open) };
+      const arrive = K.openDoor - 0.35, k = M.clamp((t - K.toDoor) / 0.25, 0, 1);
+      pose.facing = k < 0.5 ? -1 : 1; pose.turn = Math.max(0.45, Math.abs(Math.cos(Math.PI * k)));
+      const push = M.smooth(p(K.openDoor, K.openDoor + 0.45));
+      // A steady run, easing only a little at its ends.
+      const run = (u) => M.lerp(u, M.smooth(u), 0.3);
+      pose.x = M.lerp(1200, 1840, run(p(K.toDoor + 0.1, arrive))) + 14 * push; walking(pose.x, 34, 10);
+      pose.lean = t < arrive ? 0.15 : 0.15 * push;
+      const reach = M.smooth(p(arrive - 0.15, K.openDoor)) * (1 - M.smooth(p(K.openDoor + 0.45, K.doorBack - 0.05)));
+      if (reach > 0) pose.hands = [null, { local: true, x: M.lerp(-6, 42, reach), y: M.lerp(-48, -100, reach) }];
+    } else if (t < K.push) {
+      // Back for the tree, hurrying, round to its trunk end and up with it.
+      s.net = 0; s.open = Scene1.spring(t - K.spring);
+      const u = p(K.doorBack, K.push);
+      // Round from the door to face back across the lawn, then at the
+      // trunk end round again to face the house.
+      const k = M.clamp((t - K.doorBack) / 0.25, 0, 1);
+      pose.facing = u >= 0.85 ? 1 : k < 0.5 ? 1 : -1;
+      pose.turn = Math.max(0.45, Math.min(Math.abs(Math.cos(Math.PI * k)), Math.abs(Math.cos(Math.PI * M.clamp((u - 0.75) / 0.2, 0, 1)))));
+      pose.x = M.lerp(1854, 972, M.lerp(Math.min(1, u / 0.8), M.smooth(Math.min(1, u / 0.8)), 0.3)); walking(pose.x, 34, 10);
       const lift = M.smooth(p(K.push - 0.25, K.push));
       s.base = { x: 1012, y: M.lerp(Scene1.lyingY(s.open), Scene1.holdY, lift) };
       s.level = 1 - 0.25 * lift;
-      reachFor({ x: 1000, y: s.base.y }, (u - 0.7) / 0.15);
+      reachFor({ x: 1000, y: s.base.y }, (u - 0.85) / 0.1);
     } else if (t < K.bounce) {
       // Held nearly level, the whole tree shows: branches both sides.
       s.net = 0; s.open = 1; s.level = 0.75;
@@ -688,7 +704,7 @@ const Scene1 = {
     if (line === Scene1.lines.driveway) off[0] = px < 330 ? -1.3 : px < 360 ? -1.3 * (1 - (px - 330) / 30) : 0;
     else {
       const u = ((story - K.snip) * 15) / (K.spring - K.snip);
-      const behind = story < K.snip ? 0 : story < K.spring ? M.smooth(M.clamp((u - 13.2) / 0.7, 0, 1)) : story < K.toTrunk ? 1 - M.smooth(M.progress(story, K.sit, K.getUp)) : 0;
+      const behind = story < K.snip ? 0 : story < K.spring ? M.smooth(M.clamp((u - 13.2) / 0.7, 0, 1)) : story < K.toDoor ? 1 - M.smooth(M.progress(story, K.sit, K.getUp)) : 0;
       off[0] += -0.39 * 0.5 * behind; off[2] += 0.92 * 0.5 * behind;
       const east = story < K.bounce ? 0 : story < K.realize ? M.smooth(M.progress(story, K.bounce, K.bounce + 0.45)) : story < K.fetch ? 1 : 0; // the cut to the scoop hides the move
       off[0] += 1.2 * east;
