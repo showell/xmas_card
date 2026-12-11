@@ -266,7 +266,14 @@ const Robot = {
       ctx.beginPath(); ctx.arc(8, -14, 8, 0, 7); ctx.moveTo(0, -15); ctx.lineTo(-10, -17); ctx.stroke();
       ctx.beginPath(); ctx.arc(8, -7, 4, 0.2, Math.PI - 0.2); ctx.stroke();
     }
-    if (pose.blink) {
+    if (pose.beam && !pose.wife) {
+      // Beaming (v2's first smile): the eye a happy crescent, the brow
+      // lifted and soft.
+      ctx.fillStyle = (pose.paint || Robot.paint); ctx.beginPath(); ctx.arc(7, -14, 7, 0, 7); ctx.fill();
+      ctx.strokeStyle = "#1c2430"; ctx.lineWidth = 2.6; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(1, -12); ctx.quadraticCurveTo(7, -20, 13, -12); ctx.stroke();
+      ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(1, -24); ctx.quadraticCurveTo(8, -28, 15, -24); ctx.stroke();
+    } else if (pose.blink) {
       // A blink: the lid down over the eye.
       ctx.fillStyle = (pose.paint || Robot.paint); ctx.beginPath(); ctx.arc(7, -14, 7, 0, 7); ctx.fill();
       ctx.strokeStyle = "#1c2430"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(1, -14); ctx.lineTo(13, -14); ctx.stroke();
@@ -291,6 +298,7 @@ const Robot = {
     ctx.strokeStyle = Robot.trim; ctx.lineWidth = 1.5;
     ctx.beginPath();
     if (pose.wife) { /* her smile is drawn with her glasses */ }
+    else if (pose.beam) { ctx.strokeStyle = "#1c2430"; ctx.lineWidth = 2.6; ctx.moveTo(1, -8); ctx.quadraticCurveTo(7.5, 0, 14, -8); }
     else if (pose.smile) { ctx.lineWidth = 2.6; ctx.moveTo(0, -8); ctx.quadraticCurveTo(8, 1, 15, -9); }
     else if (pose.mood === "strain") { for (let i = 0; i < 4; i++) { ctx.moveTo(2 + i * 3, -7); ctx.lineTo(2 + i * 3, -3); } ctx.moveTo(1, -5); ctx.lineTo(13, -5); }
     else { ctx.moveTo(3, -5); ctx.lineTo(12, -5); }

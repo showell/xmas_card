@@ -151,10 +151,13 @@ const Stage = (() => {
     return 0;
   }
 
+  // The top spot: where she hangs the pink one high (8.15), above the
+  // empty hooks, on the side of the tree that faces the room's cameras.
+  const TOP_SPOT = { pink: { deg: -165, y: 1.8 } };
   // Where an ornament hangs on the standing tree, high or low: [x, y, z].
   function hookPoint(name, high) {
-    const i = Story.ornaments.indexOf(name), b = ((-175 + i * 7.5) * Math.PI) / 180;
-    const y = (high ? ORNAMENT.high : ORNAMENT.low) + 0.05 * (i % 3);
+    const i = Story.ornaments.indexOf(name), top = high && TOP_SPOT[name], b = (((top ? top.deg : -175 + i * 7.5)) * Math.PI) / 180;
+    const y = top ? top.y : (high ? ORNAMENT.high : ORNAMENT.low) + 0.05 * (i % 3);
     // On the drawn tree's surface (its tier there), the ornament just outside it.
     const r = tierRadius({ net: 0, netTip: 0, open: 1 }, (y - STANDING.y0) / STANDING.height) + ORNAMENT.w / 2 + 0.01, s = FloorPlan.marks.stand;
     return [s[0] + r * Math.sin(b), y, s[1] + r * Math.cos(b)];
@@ -579,5 +582,5 @@ const Stage = (() => {
     return ArtFigures.figures(solved, story, movie, cam, front, back);
   }
 
-  return { get THINGS() { return things(); }, SIZES, bounds, shown, hidden, throughWall, figures, throughDoor, throughWindow, treeAt, treeFootprint, treeBoxes, segmentThroughFrustum, coverage, centreOf, boxAround, segmentThroughBox };
+  return { get THINGS() { return things(); }, SIZES, bounds, lastHook, shown, hidden, throughWall, figures, throughDoor, throughWindow, treeAt, treeFootprint, treeBoxes, segmentThroughFrustum, coverage, centreOf, boxAround, segmentThroughBox };
 })();

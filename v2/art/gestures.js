@@ -228,7 +228,9 @@ const Gestures = (() => {
     "8.9": { g: "give", look: "dog" },
     "8.9a": { pose: "sit", wag: 1, chew: true },
     "8.10": { g: "nod", look: "dog" },
-    "8.11": { g: "smile" },
+    // Turned to the dog's thumping tail, east of him: square to D's lens, so
+    // the close-up sees his face whole.
+    "8.11": { g: "smile", look: "east of the dog" },
     "8.17": { g: "look", look: "south-east of the dog" },
     "8.12": { g: "pat", on: "dog head", look: "dog" },
     "8.13": { stub: "the dog licks his hand", lookAt: "robot" },

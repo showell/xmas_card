@@ -185,6 +185,9 @@ const Poses = (() => {
     // A head event's look turns him to it too, if he is standing still.
     const hg = head ? Gestures.of(head.event) : null;
     if (hg && hg.look && !(ctx && ctx.path)) { const W = target(solved, hg.look, story); if (W) dir = facingTo(p, W); }
+    // So does a face event's (his smile, turned to the thumping tail).
+    const fl = face ? Gestures.of(face.event) : null;
+    if (fl && fl.look && !(ctx && ctx.path)) { const W = target(solved, fl.look, story); if (W) dir = facingTo(p, W); }
     // Turning to a new way as a still event starts: narrowed through the
     // turn (the old card's `turn`), so the flip of his facing doesn't pop.
     if (body && story - body.event.start < TURN && !(ctx && ctx.path)) {
@@ -212,7 +215,8 @@ const Poses = (() => {
     }
     for (const l of [face, layers.voice]) { const fg = l && Gestures.of(l.event); if (fg && fg.g) PERSON[fg.g]({ solved, story, movie, e: l.event, u: l.u, who, pose, out, p, dir, a: out.a, ges: fg }, fg); }
     // His first smile is 8.11's, and he keeps it: never before.
-    if (who === "robot" && mood === "content" && story >= Gestures.smileFrom(solved)) pose.smile = true;
+    // Beaming for good from then: the brows soft, never the cross squint.
+    if (who === "robot" && mood === "content" && story >= Gestures.smileFrom(solved)) { pose.smile = true; pose.beam = true; if (pose.mood === "cross" || pose.mood === "strain") pose.mood = "calm"; }
     out.pose = pose;
     return out;
   }

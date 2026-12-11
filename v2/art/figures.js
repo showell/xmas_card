@@ -122,7 +122,10 @@ const ArtFigures = (() => {
       if (spec.inTree && o.pose !== "climb" && o.pose !== "leap") Props.needles(ctx, a.X0, G - y * 100);
       if (spec.glitter) {
         const paw = o.pose === "curled" ? [15, -2] : o.paw || o.swipe ? [24, -14 + 10 * (o.swipe || 0)] : o.pose === "sit" ? [8, -1] : [11, -1];
-        Props.glitter(ctx, a.X0 + paw[0], G - y * 100 + paw[1], 6, movie);
+        // Gold dust on the paw (the smashed gold one's), and sparkles round it.
+        const gx = a.X0 + paw[0], gy = G - y * 100 + paw[1];
+        ctx.fillStyle = "rgba(212,160,23,0.85)"; ctx.beginPath(); ctx.ellipse(gx, gy, 4.5, 2.6, 0, 0, 7); ctx.fill();
+        Props.glitter(ctx, gx, gy, 10, movie);
       }
       ctx.restore();
     } };
@@ -221,9 +224,30 @@ const ArtFigures = (() => {
     }
     if (s === "smashed") {
       w = [w[0], 0.01, w[2]];
+      emptyHook(solved, story, cam, name, treeMid, robot);
       return { d: cam.depth(w) + 0.2, at: w, draw: (ctx) => { const q = cam.project(w); if (q) Props.shards(ctx, q.x, q.y, Math.max(3, rad(cam, w, 0.1)), c, Story.ornaments.indexOf(name)); } };
     }
     return null;
+  }
+
+  // The empty hook a smashed or plucked ornament hung from high on the
+  // tree: a small bare wire loop with a glint, the evidence she reads (8.5).
+  // Drawn on the side of the tree toward the camera only.
+  const emptyHooks = [];
+  function emptyHook(solved, story, cam, name, treeMid) {
+    const hung = solved.changes.get(name).filter((c) => c.time <= story && (c.to === "hung high" || c.to === "hung low"));
+    if (!hung.length || hung[hung.length - 1].to !== "hung high") return;
+    const h = Stage.lastHook(solved, name, story), out = [h[0] - treeMid[0], 0, h[2] - treeMid[2]], view = [cam.C[0] - h[0], 0, cam.C[2] - h[2]];
+    if (out[0] * view[0] + out[2] * view[2] < 0) return;
+    const top = [h[0], h[1] + 0.09, h[2]], bot = [h[0], h[1] - 0.01, h[2]];
+    emptyHooks.push({ d: cam.depth(h) - 0.05, at: h, draw: (ctx) => {
+      const a = cam.project(top), b = cam.project(bot); if (!a || !b) return;
+      const r = Math.max(2, rad(cam, h, 0.05));
+      ctx.strokeStyle = "#e8e0c0"; ctx.lineWidth = Math.max(1, r * 0.22); ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.arc(b.x - r * 0.35, b.y, r * 0.35, 0, Math.PI); ctx.stroke();
+      ctx.strokeStyle = "#8a7a3a"; ctx.lineWidth = Math.max(0.6, r * 0.1); ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.9)"; ctx.beginPath(); ctx.arc(a.x, a.y, Math.max(1, r * 0.2), 0, 7); ctx.fill();
+    } });
   }
 
   // Something lying on the floor, flat in a plane facing the camera.
@@ -363,7 +387,12 @@ const ArtFigures = (() => {
     World.treeFigures(inHouse && !indoor ? back : front, cam, t.base, t.tip, { net: tp.net, netTip: t.netTip, open: t.open, behind: back, door: !inHouse, depth: tp.depth });
     if (tp.knot) place(knotPrim(cam, tp.knot), tp.knot);
     const treeMid = t.base.map((v, k) => (v + t.tip[k]) / 2);
-    for (const name of Story.ornaments) { const p = ornamentPrim(solved, story, cam, name, robot, treeMid); if (p) place(p, p.at); }
+    emptyHooks.length = 0;
+    for (const name of Story.ornaments) {
+      const p = ornamentPrim(solved, story, cam, name, robot, treeMid); if (p) place(p, p.at);
+      if (["on the dog's ear", "in her hand"].includes(state(solved, name, story)) && t.standing) emptyHook(solved, story, cam, name, treeMid);
+    }
+    for (const p of emptyHooks) place(p, p.at);
     // The netting in a heap; the scissors and the shears on the lawn (the shears flying up to his palm, 2.16b).
     if (state(solved, "netting", story) === "heap" && !tp.bagging) {
       // Indoors it is kicked aside toward the stand, off the dog's rug.

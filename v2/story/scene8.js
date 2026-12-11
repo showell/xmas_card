@@ -59,9 +59,10 @@ Story.scenes[8] = {
 
       length: 1.2 },
 
+    // Told by what she sees: the cut to the cat's glittering paw is her look.
     { id: "8.5p", name: "she looks across at the cat, and at his glittering paw", actor: "wife", after: "8.5",
       reason: "wise: and the cat's paw glitters",
-      story: true,
+      story: true, seen: "cat",
 
       length: 1.2 },
 
@@ -186,6 +187,7 @@ Story.scenes[8] = {
   whenCut: { "the blame gag": { starts: { "stray": "hung low" } } },
 
   holds: [
+    { with: "8.5", for: 1.4, rate: 0.4, why: "her look up at the bare top of the tree: its empty high hooks" },
     { with: "8.5p", for: 1.2, rate: 0.5, why: "her look reaching the paw" },
     { after: "8.5a", for: 1.0, rate: 0, why: "caught: the cat and his own glittering paw" },
     { with: "8.6", for: 1.8, rate: 0.5, why: "the leap off the chair" },
@@ -208,11 +210,20 @@ Story.scenes[8] = {
     // from the south he sees her, him, the cat on the armchair and the tree
     // apart, where D's corner lines her up behind him.
     { id: "8b", title: "she reads the room", with: "8.3",
-      operator: "G", position: "sofa west", aim: [16.05, 0.9, 23.35], fov: 44,
-      move: { with: "8.5", to: { after: "8.5p" }, aim: [14.35, 0.7, 23.35], fov: 42 },
-      technique: "two-shot",
-      why: "From the south, her hand on his arm, and he turns to her; then in closer as she reads the room: her look up at the empty high hooks, across to the cat's glittering paw, and his own look down at it; she steps toward the armchair and the cat bolts off it.",
-      shows: ["wife", "robot", { what: "cat", until: { with: "8.6a" } }, { what: "tree", until: { with: "8.5p" } }] },
+      operator: "G", position: "sofa west", aim: [16.3, 1.0, 24.0], fov: 54,
+      technique: "wide",
+      why: "From the south, wide enough for the evidence: her hand on his arm, he turns to her, and she looks up at the bare top of the tree, its empty high hooks, with the cat on the armchair at the left.",
+      shows: ["wife", "robot", "cat", "tree"] },
+    { id: "8b2", title: "the glittering paw", with: "8.5p",
+      operator: "G", position: "sofa west", aim: [14.25, 0.62, 24.2], fov: 9,
+      technique: "close-up",
+      why: "Her look across, as what she sees: the cat on the armchair, close, his paw glittering; he follows her eyes down to his own paw, and is caught.",
+      shows: ["cat"] },
+    { id: "8b3", title: "the bolt", with: "8.5b",
+      operator: "G", position: "sofa west", aim: [16.3, 1.0, 24.0], fov: 54,
+      technique: "wide",
+      why: "Back to the wide: she steps toward the armchair, and the cat bolts off it before she gets there.",
+      shows: ["wife", "robot", { what: "cat", until: { with: "8.6a" } }] },
     { id: "8c", title: "the cat out", with: "8.6a@west wall",
       operator: "D", position: "corner", aim: [14.3, 0.7, 20.98], fov: 56,
       technique: "wide",
@@ -221,13 +232,13 @@ Story.scenes[8] = {
     { id: "8c2", title: "the ear, and the slice", after: "8.6a",
       operator: "D", position: "corner", aim: [16.75, 0.7, 23.0], fov: 30,
       technique: "medium",
-      why: "Back to the corner, in close: she goes round in front of him to the dog, unhooks the green from his ear and gives him the slice; he gobbles it.",
+      why: "Back to the corner, in close: she goes round in front of him to the dog, unhooks the green from his ear and gives him the slice; he gobbles it, and the husband looks at the dog, at her, and nods.",
       shows: ["wife", "robot", "dog"] },
-    { id: "8d", title: "his first smile", with: "8.10",
-      operator: "D", position: "corner", aim: [16.47, 0.75, 22.94], fov: 28,
-      technique: "two-shot",
-      why: "Close on him and the dog: his nod, then his first smile, held.",
-      shows: ["robot", "dog"] },
+    { id: "8d", title: "his first smile", with: "8.11",
+      operator: "D", position: "corner", aim: [16.35, 1.0, 22.65], fov: 16,
+      technique: "close-up",
+      why: "Close on his face: the brows go soft and he smiles, his first smile in the card, held.",
+      shows: ["robot"] },
     { id: "8d2", title: "the pet", with: "8.12",
       operator: "G", position: "sofa west", aim: [16.66, 0.6, 23.25], fov: 34,
       technique: "two-shot",
@@ -246,9 +257,9 @@ Story.scenes[8] = {
       shows: ["wife", "pink", "green"] },
     { id: "8g", title: "the three by the tree", with: "8.16",
       operator: "D", position: "corner", aim: [16.9, 0.85, 23.4], fov: 34,
-      move: { with: "8.16@beside the dog, by the tree", to: { after: "8.16" }, aim: [17.1, 1.05, 23.4], fov: 28, dolly: [-0.25, -0.1, 0.6] },
+      move: { with: "8.16@beside the dog, by the tree", to: { after: "8.16" }, aim: [17.15, 0.95, 23.45], fov: 32, dolly: [-0.25, -0.1, 0.6] },
       technique: "push-in",
-      why: "She steps back beside him and the dog, and the camera pushes in on the three of them by the tree: him, still smiling, the dog and her, left to right; held, then the title card.",
-      shows: ["wife", "robot", "dog"] },
+      why: "She steps back beside him and the dog, and the camera pushes in on the three of them by the tree, the pink one hung high in the top spot above them: him, still smiling, the dog and her, left to right; held, then the title card.",
+      shows: ["wife", "robot", "dog", "pink"] },
   ],
 };
