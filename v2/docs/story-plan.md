@@ -553,9 +553,10 @@ wife in the kitchen with the first slice.
 | 8.4 | robot turns to her | robot | with 8.3 +0.2 | w 0.6 | | reply, answers 8.3 |
 | 8.5 | wife reads the room | wife | after 8.4 | w 2.4 (a look up at the empty high hooks, out of a dog's reach, then across to the cat, then at his paw) | wife: bringing the slice -> reading the room | choice: wise: the empty hooks are all high, and the cat's paw glitters; story |
 | 8.5a | cat follows her eyes to his paw | cat | with 8.5 +1.6 | w 0.8 | cat: innocent -> caught | reply, answers 8.5; story |
-| 8.6 | cat bolts | cat | after 8.5a | leap off the armchair's south arm, gallop along the west wall, out through the arch into the hall | cat place: armchair -> floor -> hall; cat: caught -> fled | choice: cunning: gone before anyone moves; solves: he trusts the cat; story |
+| 8.5b | wife goes for the cat | wife | after 8.5 | walk toward `armchair`, a determined step or two, until 8.6 | | choice: sensible: deal with the culprit; story |
+| 8.6 | cat bolts | cat | with 8.5b +0.3 (before she reaches him) | leap off the armchair's south arm, gallop along the west wall, out through the arch into the hall | cat place: armchair -> floor -> hall; cat: caught -> fled | choice: cunning: gone before anyone moves; solves: he trusts the cat; story |
 | 8.7 | robot watches the cat go | robot | with 8.6 +0.2 | w 1.0 | mood: frustrated -> sheepish | reply, answers 8.6 (the confession he sees) |
-| 8.8 | wife unhooks the ornament from the dog's ear | wife | after 8.6 | walk to the dog, kneel, w 1.0 | green: on the dog's ear -> in her hand | choice: sensible |
+| 8.8 | wife unhooks the ornament from the dog's ear | wife | after 8.6 +0.8 | walk back to the dog, kneel, w 1.0 | green: on the dog's ear -> in her hand | choice: sensible |
 | 8.9 | wife gives the dog the first slice | wife | after 8.8 | w 1.4 (the slice that was his goes to the dog) | plate: in her hand -> with the dog; dog: lectured -> rewarded; wife: reading the room -> rewarding | choice: wise: the wronged one first; story |
 | 8.10 | robot accepts it | robot | after 8.9 | w 1.2 (a look at the dog, at her, a small nod) | mood: sheepish -> content | reply, answers 8.9; story |
 | 8.11 | robot smiles | robot | after 8.10 | w 1.4 | | consequence of 8.10; story (his first smile in the card) |
@@ -633,7 +634,7 @@ order** of the pair both shots show (no flips).
 | 7d. the pat and the lecture | 7.6 | E @ `south-west corner` | 15.8, 0.6, 23.4 | 66 | wide | robot at the cat 376,259; cat 313,270; robot at the dog 607,259; dog 641,299 | Low and wide: the pat for the cat, the sidelong glance, the turn on the dog. |
 | 8a. she walks in | 8.1@arch | D @ `corner` | 15.4, 0.9, 22.0 | 74 | wide | wife coming in 188,304; robot 664,293; dog 743,334; cat 510,270 | She comes in from the left, on the lecture. |
 | 8b. she reads the room | 8.3 | G @ `fireside` | 16.6, 1.1, 23.8 | 52 | wide | empty high hooks 818,174; cat 234,366; his paw 231,381; wife 283,320; robot 417,342; dog 598,436 | Her hand on his arm, her look up at the empty high hooks and across to the cat's glittering paw, in one frame. |
-| 8c. the bolt, the slice, the end | 8.5a | D @ `corner`, panning and pushing in 0.5 m from 8.10 | 15.6, 0.8, 22.4, panning to 16.8, 0.8, 23.3 | 74, narrowing to 56 | wide, pan, push-in | start: cat 470,263; the cat along the wall 159,356 (he leaves at the left, toward the arch); wife 468,258; robot 621,284; dog 697,323. End: robot crouched 582,330; dog 575,341; wife 501,273; the pink on the tree 656,229; stand 715,265 | The cat looks at his paw and bolts out at the left; the slice; his nod, his first smile, the pet; her pluck and the pink hung; the three by the tree, held. One take. |
+| 8c. the bolt, the slice, the end | 8.5a | D @ `corner`, panning and pushing in 0.5 m from 8.10 | 15.6, 0.8, 22.4, panning to 16.8, 0.8, 23.3 | 74, narrowing to 56 | wide, pan, push-in | start: cat 470,263; the cat along the wall 159,356 (he leaves at the left, toward the arch); wife 468,258; robot 621,284; dog 697,323. End: robot crouched 582,330; dog 575,341; wife 501,273; the pink on the tree 656,229; stand 715,265 | The cat looks at his paw; she steps toward him and he bolts out at the left; the slice; his nod, his first smile, the pet; her pluck and the pink hung; the three by the tree, held. One take. |
 
 The cut from 8b to 8c comes at the cat's look at his paw, while she still
 stands at her husband's arm; she and the cat keep their left-right order
@@ -824,8 +825,9 @@ louder each round. The dog's ears and tail droop.
 *She knows.* The wife walks in with a plate, the first slice on it, onto
 the lecture. A hand on his arm: he stops. She looks up at the empty
 hooks, all of them high, then across at the cat. His paw glitters. The
-cat follows her eyes down to his own paw, and bolts: off the chair, along
-the wall, out at the arch. The husband watches him go.
+cat follows her eyes down to his own paw. She steps toward the armchair,
+determined; he bolts before she gets there: off the chair, along the
+wall, out at the arch. The husband watches him go.
 
 *First slice.* She unhooks the ornament from the dog's ear and gives the
 dog the slice. The husband looks at the dog, at her, and nods. He smiles.
@@ -856,13 +858,8 @@ of them by the tree.
 
 ## 11. Open questions (each with a lean)
 
-1. **The dog in the window's opening frame is small** (about 20 px before
-   the lens narrows). Lean: accept; the narrowing finishes by the time he
-   comes out (1.5).
-2. **She tries the pan herself before calling (5.7).** It shows "too heavy
-   for her" without words. Lean: keep; it is small and fits her.
-3. **The thank-you slice (8.1).** She brings the first slice for him, and
-   it goes to the dog. Lean: keep (flagged in section 12).
+1. None open. 2. Settled: she tries the pan herself before calling (5.7), and the
+   thank-you slice (8.1) stays; the 20 px dog in 1a is accepted.
 
 ## 12. Review answers
 
@@ -893,5 +890,5 @@ glittering paw and the high hooks). The story SHOULDs:
 | NITs | Done: no-op moves gone, moods on his own events, the uneven screws, "leans toward the rug", each snap its own hang, the carve event, a straight run, 2d's reason, one row shape, E off the paths, the dog's head turn (7.3a), her wave, the bang's reason at 6.16. |
 | The review-personas doc's "fake nap" question | **Not changed here**: that file belongs to the old card, outside this lane's scope. The orchestrator should change the comic director's question (the cat's innocence must read) before v2's first review. |
 | The cat's eye-slit tells | Replaced by the director's glitter on the paw. |
-| Her order in the ending | The director's order, not the review's: she stops the lecture first, then reads the room. She doesn't go for the cat; the look at his paw is enough to send him. |
+| Her order in the ending | The director's order: her hand on his arm, the look (the hooks, then the paw; the cat looks at his own paw), she moves on the cat (8.5b), the cat bolts before she reaches him, then the slice. |
 | The engine review | Answered in engine-design.md, section 8. |

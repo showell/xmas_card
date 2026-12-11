@@ -124,9 +124,9 @@ call to the cut.
   the moment after them is held long enough to laugh.
 - Are the setups **quick**? Nothing before a gag is slowed or held.
 - Does each gag read the first time, or does it need a second look?
-- The cat's mischief and the fake nap: does the nap read as **fake**
-  (the slit eye, the smugness) while staying **subtle**? Too obvious kills
-  it; too hidden loses it.
+- The cat's mischief and his innocence: does his innocence read as a
+  **con** (resting and watching in plain sight, plotting) while staying
+  **subtle**? Too obvious kills it; too hidden loses it.
 - Is any gag stepped on: cut away from before it lands, or crowded by the
   next one?
 - **Is every setup paid off, and does every payoff have a setup on
