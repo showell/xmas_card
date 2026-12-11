@@ -39,7 +39,7 @@ Story.scenes[1] = {
       changes: ["front door: shut -> open"],
       story: true,
 
-      law: "swing", length: 0.45 },
+      law: "swing", length: Story.frontDoorSwing },
 
     { id: "1.4", name: "he gets out of the truck", actor: "robot", after: "1.1", plus: 0.1,
       reason: "hasty: out before the engine's settled",
@@ -54,13 +54,13 @@ Story.scenes[1] = {
 
       law: "trot", from: "hall", path: ["path"] },
 
-    { id: "1.6", name: "his wife waves to him", actor: "wife", with: "1.5", plus: 0.3,
-      reason: "wise: a wave across the lawn",
+    { id: "1.6", name: "his wife waves to him across the lawn", actor: "wife", after: "1.4", plus: 0.5,
+      answers: "1.4",
 
       length: 0.6 },
 
-    { id: "1.6a", name: "his wife shivers", actor: "wife", after: "1.6",
-      of: "1.3a",
+    { id: "1.6a", name: "his wife shivers in the open doorway", actor: "wife", after: "1.6",
+      of: "1.6",
 
       length: 0.5 },
 
@@ -74,7 +74,7 @@ Story.scenes[1] = {
       changes: ["front door: open -> shut"],
       story: true,
 
-      law: "swing", length: 0.45 },
+      law: "swing", length: Story.frontDoorSwing },
 
     { id: "1.7b", name: "his wife goes back to her cooking", actor: "wife", after: "1.7a",
       reason: "sensible: dinner",
@@ -90,7 +90,7 @@ Story.scenes[1] = {
       law: "seq", parts: [{ law: "walk", path: ["truck corner", "tailgate"] }, { length: 1.2 }] },
 
     { id: "1.9", name: "he carries the bundle toward the house", actor: "robot", after: "1.8",
-      reason: "hasty: whistling, straight for the house",
+      reason: "hasty: a brisk, purposeful stride for the house, grunting under the load",
 
       law: "carry", args: { holds: "middle", tree: "ahead" }, from: "tailgate", path: ["path"], until: { with: "1.11" } },
 
@@ -194,7 +194,7 @@ Story.scenes[1] = {
 
     { id: "1.26", name: "he fetches the shears", actor: "robot", after: "1.25",
       reason: "resourceful: the right tool",
-      changes: ["shears: in the truck bed -> in his hands"],
+      changes: [{ change: "shears: in the truck bed -> in his hands", at: "@tailgate" }],
 
       law: "walk", path: ["tailgate", "lawn spot"] },
 
@@ -274,7 +274,7 @@ Story.scenes[1] = {
       solves: "the door is shut",
       story: true,
 
-      law: "swing", length: 0.45 },
+      law: "swing", length: Story.frontDoorSwing },
 
     { id: "1.38", name: "he runs back for the tree", actor: "robot", after: "1.37a",
       reason: "hasty: leaves the door wide open behind him",

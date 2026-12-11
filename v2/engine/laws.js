@@ -55,23 +55,26 @@ const Laws = (() => {
   // A path law: a point moving at the gait's speed along `path` (points),
   // its facing, and the foot phase. `names[i]` names point i (a mark), and
   // the law publishes `@name` as it passes it and `@opening` for each
-  // opening it crosses. `backward` turns the facing round.
+  // opening it crosses (a second pass is `@name 2`), and lists the
+  // crossings in order as `crossings`: [{ name, time }]. `backward` turns
+  // the facing round.
   function pathLaw(gait) {
     return ({ path, names = [], backward = false }, tempo) => {
       const G = GAITS[gait], P = FloorPlan.path(path), L = P.length / (G.speed * tempo);
-      const marks = {};
-      const mark = (name, d) => {
-        const key = `@${name}`, t = P.length > 0 ? (d / P.length) * L : 0;
-        if (key in marks && marks[key] !== t) throw new Error(`the path passes ${name} twice`);
+      const marks = {}, at = (d) => (P.length > 0 ? (d / P.length) * L : 0);
+      const mark = (name, t) => {
+        let key = `@${name}`;
+        for (let k = 2; key in marks && marks[key] !== t; k++) key = `@${name} ${k}`;
         marks[key] = t;
       };
-      names.forEach((n, i) => { if (n && i > 0) mark(n, P.at[i]); });
-      for (const c of FloorPlan.crossings(P)) mark(c.name, c.distance);
-      const at = (u) => {
+      names.forEach((n, i) => { if (n && i > 0) mark(n, at(P.at[i])); });
+      const crossings = FloorPlan.crossings(P).map((c) => ({ name: c.name, time: at(c.distance) }));
+      for (const c of crossings) mark(c.name, c.time);
+      const atU = (u) => {
         const d = clamp01(u) * P.length, p = FloorPlan.pointAt(P, d);
         return { pos: [p.x, p.z], facing: backward ? p.facing + Math.PI : p.facing, phase: (d / G.stride) % 1, distance: d };
       };
-      return { length: L, marks, at, path: P, end: path[path.length - 1] };
+      return { length: L, marks, crossings, at: atU, path: P, end: path[path.length - 1] };
     };
   }
 
@@ -145,7 +148,7 @@ const Laws = (() => {
     for (let k = 1; k <= n; k++) marks[`#pull${k}`] = (k - 0.5) * one;
     const at = (u) => {
       const v = clamp01(u), w = Math.sin(Math.PI * n * v);
-      return { pull: Math.min(n, Math.floor(v * n) + 1), strain: w * w, thingMoved: 0 };
+      return { pull: Math.min(n, Math.floor(v * n) + 1), strain: w * w };
     };
     return { length: L, marks, at };
   }
@@ -175,10 +178,11 @@ const Laws = (() => {
   // him (a written length) holds him where the part before left him.
   function seq(parts, from = null) {
     let t = 0, cursor = from;
-    const starts = [], places = [], marks = {};
+    const starts = [], places = [], marks = {}, crossings = [];
     for (const p of parts) {
       starts.push(t);
       places.push(cursor);
+      for (const c of p.crossings || []) crossings.push({ name: c.name, time: t + c.time });
       for (const [k, v] of Object.entries(p.marks)) {
         if (k in marks) throw new Error(`two parts publish ${k}`);
         marks[k] = t + v;
@@ -196,18 +200,24 @@ const Laws = (() => {
       if (!out.pos && places[i]) out.pos = places[i];
       return out;
     };
-    return { length: L, marks, at, end: cursor || undefined, parts };
+    return { length: L, marks, crossings, at, end: cursor || undefined, parts };
   }
 
   // A law cut short at `length` (by `until`): the same motion, its u scaled,
   // and only the marks it reaches.
+  // A cut a hair past the end (float rounding of start + length - start)
+  // is the end.
+  const ROUNDING = 1e-9;
   function truncate(law, length) {
+    if (length > law.length && length - law.length <= ROUNDING) length = law.length;
     if (length > law.length) throw new Error(`cut at ${length.toFixed(3)} s, past its own end at ${law.length.toFixed(3)} s`);
     const marks = {};
     for (const [k, v] of Object.entries(law.marks)) if (v <= length) marks[k] = v;
     const scale = Number.isFinite(law.length) ? length / law.length : 1;
     const at = Number.isFinite(law.length) ? (u) => law.at(clamp01(u) * scale) : law.at;
     const out = { ...law, length, marks, at };
+    if (law.crossings) out.crossings = law.crossings.filter((c) => c.time <= length);
+    if (law.parts) out.parts = undefined;
     if (law.end) out.end = (at(1).pos || law.end);
     return out;
   }

@@ -32,6 +32,9 @@ const Events = (() => {
   const LAYERS = ["body", "head", "face", "voice"];
   // A plus over this many story seconds is hand timing, and warns.
   const HAND_TIMING = 0.5;
+  // An `of` or `answers` names an event in this event's own anchor chain
+  // that ended no more than this many story seconds before it starts.
+  const CAUSE_WINDOW = 3.0;
 
   // "1.16#pull2" -> { id: "1.16", mark: "#pull2" }; "1.16" -> { id, mark: null }.
   function parseRef(ref) {
@@ -75,6 +78,7 @@ const Events = (() => {
       if (!actors.has(e.actor)) err(e.id, `has an unknown actor "${e.actor}"`);
       if (e.layer != null && !LAYERS.includes(e.layer)) err(e.id, `has an unknown layer "${e.layer}"`);
       for (const p of e.parts || []) for (const k of Object.keys(p)) if (!PART_FIELDS.includes(k)) err(e.id, `has a part with an unknown field "${k}"`);
+      if (e.from != null && !Laws.PATH_LAWS.includes(e.law)) err(e.id, `has from on a ${e.law || "written"} law; from goes only on a path law (${Laws.PATH_LAWS.join(", ")})`);
     });
     const refOk = (e, ref, what) => {
       if (typeof ref !== "string") { err(e.id, `${what} isn't a reference: ${JSON.stringify(ref)}`); return false; }
@@ -160,8 +164,14 @@ const Events = (() => {
     if (lintErrors.length) throw new Error(lintErrors.map((e) => `${e.id} ${e.message}`).join("\n"));
 
     const machines = new Map(story.machines.map((m) => [m.name, Machines.build(m)]));
+    // The computed places, one home each: a name already a mark, or
+    // computed in two scenes, fails.
     const computed = {};
-    for (const n of Object.keys(story.scenes)) Object.assign(computed, story.scenes[n].computed || {});
+    for (const n of Object.keys(story.scenes)) for (const [name, w] of Object.entries(story.scenes[n].computed || {})) {
+      if (name in FloorPlan.marks) throw new Error(`scene ${n} computes "${name}", which is already a mark`);
+      if (name in computed) throw new Error(`scene ${n} computes "${name}", which another scene computes too`);
+      computed[name] = w;
+    }
     const byId = new Map(events.map((e) => [e.id, { ...e, start: null, end: null, marks: null }]));
     const solvedIn = [];                       // ids, in the order solved
     const pending = new Map();                 // id -> the until it waits for
@@ -267,18 +277,35 @@ const Events = (() => {
       if (phase === "start") e.moves = [];
       for (const c of e.changes || []) {
         const text = typeof c === "string" ? c : c.change, at = typeof c === "string" ? null : c.at;
-        if ((at === "start") !== (phase === "start")) continue;
+        // Recorded at the start: a change all of whose steps are at the start.
+      const atStart = at === "start" || (Array.isArray(at) && at.every((a) => a === "start"));
+      if (atStart !== (phase === "start")) continue;
         let parsed;
         try { parsed = Machines.parseChange(text); } catch (x) { fail(e.id, x.message); }
         if (!machines.has(parsed.machine)) fail(e.id, `changes an unknown machine "${parsed.machine}"`);
         if (parsed.states.length < 2) fail(e.id, `changes ${parsed.machine} with no move ("${text}")`);
         const n = parsed.states.length - 1;
+        // When each step takes effect: written (one `at`, or a list with one
+        // per step); a mover's place, at the openings its path crosses; or
+        // the middle steps at the start and the last at the end.
+        let ats;
+        if (Array.isArray(at)) {
+          if (at.length !== n) fail(e.id, `changes ${parsed.machine} in ${n} steps but gives ${at.length} at`);
+          ats = at;
+        } else if (at != null) ats = Array(n).fill(at);
+        else if (e.mover && story.placeMachines[e.mover] === parsed.machine && e.motion.crossings) {
+          const cs = e.motion.crossings;
+          if (cs.length !== n) fail(e.id, `changes ${parsed.machine} in ${n} steps, but its path crosses ${cs.length} openings`);
+          ats = cs.map((c) => c.time);
+        }
         for (let i = 1; i <= n; i++) {
           let time;
-          if (at === "start") time = e.start;
-          else if (at != null) {
-            if (!(at in e.marks)) fail(e.id, `changes ${parsed.machine} at ${at}, a mark its law doesn't publish`);
-            time = e.marks[at];
+          const a = ats ? ats[i - 1] : null;
+          if (typeof a === "number") time = e.start + a;
+          else if (a === "start") time = e.start;
+          else if (a != null) {
+            if (!(a in e.marks)) fail(e.id, `changes ${parsed.machine} at ${a}, a mark its law doesn't publish`);
+            time = e.marks[a];
           } else time = i < n ? e.start : e.end;
           const move = { machine: parsed.machine, from: parsed.states[i - 1], to: parsed.states[i], time, id: e.id, seq: seq++ };
           e.moves.push(move);
@@ -330,6 +357,7 @@ const Events = (() => {
       e.tempo = e.fixed || !ch ? 1 : ch.tempo === "mood" ? Mood.tempo(stateWhileSolving("robot mood", e.start, e.id)) : ch.tempo;
       e.position = e.mover ? positionWhileSolving(e.mover, e.start, e.id) : null;
       e.motion = buildLaw(e, e.position, e.tempo, e.id);
+      if (e.mover && e.motion.end && (e.layer || "body") !== "body") fail(e.id, `moves ${e.mover} on the ${e.layer} layer; anything that moves the body is a body event`);
       solvedIn.push(e.id);
       if (e.until) {
         pending.set(e.id, e.until);
@@ -361,6 +389,22 @@ const Events = (() => {
     }
 
     const all = order.map((id) => byId.get(id));
+
+    // The audit: each event's tempo and start position, read again from the
+    // finished story, must be what the solve used. An event solved later
+    // (on a mark an until published late) can change the past it read.
+    const SAME_PLACE = 1e-9;
+    for (const e of all) {
+      const ch = story.characters[e.actor];
+      if (!e.fixed && ch && ch.tempo === "mood") {
+        const mood = stateFrom(machines.get("robot mood").initial, changes.get("robot mood"), e.start), tempo = Mood.tempo(mood);
+        if (tempo !== e.tempo) fail(e.id, `was timed at tempo ${e.tempo}, but in the solved story his mood at its start (${e.start.toFixed(3)}) is ${mood} (${tempo}): an event solved after it changed what it read`);
+      }
+      if (e.mover) {
+        const p = positionFrom(story, segments.get(e.mover).filter((s) => s.id !== e.id), e.mover, e.start);
+        if (Math.hypot(p[0] - e.position[0], p[1] - e.position[1]) > SAME_PLACE) fail(e.id, `started ${e.mover} at ${e.position.map((v) => v.toFixed(2))}, but in the solved story ${e.mover} is at ${p.map((v) => v.toFixed(2))} then: an event solved after it moved him`);
+      }
+    }
     const initial = {};
     for (const [k, m] of machines) initial[k] = m.initial;
     return {
@@ -413,5 +457,5 @@ const Events = (() => {
     return out;
   }
 
-  return { lint, solve, stateAt, positionAt, timeAt, at, parseRef, anchorOf, kindOf, gather, applyCut, HAND_TIMING, LAYERS };
+  return { lint, solve, stateAt, positionAt, timeAt, at, parseRef, anchorOf, kindOf, gather, applyCut, HAND_TIMING, CAUSE_WINDOW, LAYERS };
 })();

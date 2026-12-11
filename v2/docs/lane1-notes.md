@@ -87,3 +87,23 @@ The laws make these walks long; they stay as the laws make them.
 
 - **Lines** (`line`, the screenplay sentences) aren't written yet. Lane 7
   needs them.
+
+## After the lane-1 review
+
+| class | rule as built |
+|---|---|
+| causes | An `of` or `answers` names an event in this event's own anchor chain that ended no more than `Events.CAUSE_WINDOW` (3 s) before it starts. The setback walk follows the same links. |
+| doors | A door's swing is `after: X, of: X` with no plus. X's actor is on `Story.doorOpeners` (robot, wife) and stands in `FloorPlan.reach`. |
+| tracks | Every move of a body is checked as a track sampled from `at(u)`, 200 pieces, against doors and walls: paths, falls, `who` movers, and a carried or dragged tree's base and tip. |
+| places | A path's place moves take effect at its solved opening crossings. `at` may be a list, one per step. Pickups are at the mark where he picks up (`@tailgate`, `@lawn spot`, `start`). Every place machine is held to the room its character stands in: either side of each change and crossing, and every 0.1 s of a move. |
+| the solve | Afterwards, each event's tempo and start position are read again from the finished story; any difference fails, naming the event. |
+| layers | Anything that moves a body is a body event. |
+| one home | `lawn spot` and `flung` live only in `computed`; `FloorPlan.expected` keeps the plan's guesses for printing. A computed name that is a mark, or is computed twice, fails. |
+| format | `from` only on a path law. A hold must say its `rate`, and its plus is never negative. `Clock.make` refuses overlapping holds. `truncate` treats a cut a hair past the end as the end. A path may cross an opening twice (`@front door 2`). The front door's swing is one constant, `Story.frontDoorSwing`. check.mjs runs once whole and once per optional group cut. |
+
+Story changes in this round:
+
+- **1.6:** her wave is a reply to his arrival (answers 1.4), at 1.4's end +0.5.
+- **1.6a:** now `of` 1.6, waving in the open doorway. Its old cause, 1.3a, is outside its anchor chain once 1.6 anchors on him.
+- **1.9 and 2.30:** a brisk, purposeful stride, never whistling. The plan's 3.1 and 7.1 still say "whistling"; lanes 3a and 4 should change them.
+- **The review's T8:** the carried tree's base passes through the arch, which is legal. It's the tip that swings through the house front by the door's west jamb, as he turns.

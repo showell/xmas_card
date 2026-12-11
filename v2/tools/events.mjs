@@ -34,7 +34,7 @@ for (const n of Object.keys(Story.scenes).map(Number).sort((a, b) => a - b)) {
 console.log("\nCOMPUTED PLACES (the plan's expected place in brackets)");
 for (const [name, w] of Object.entries(solved.computed)) {
   const e = solved.byId.get(w.at);
-  console.log(`${name}: ${pt(w.point ? e.motion.at(1)[w.point] : e.to)} [${pt(FloorPlan.marks[name])}], from ${w.at}`);
+  console.log(`${name}: ${pt(w.point ? e.motion.at(1)[w.point] : e.to)} [${FloorPlan.expected[name] ? pt(FloorPlan.expected[name]) : "none"}], from ${w.at}`);
 }
 
 console.log("\nHOLDS AND SKIPS");

@@ -95,24 +95,29 @@ test("spring: overshoots (a spring, not an ease)", () => {
   assert(us(100).some((u) => law.at(u).value > 1.02), "never past 1.02");
 });
 
-test("fall: ends, and the lowest point never below the ground", () => {
+test("fall: ends, and the body never below the ground: never tips past flat, never sinks", () => {
   const law = Laws.fall({ back: 1.5, dir: [0, -1], from: [12.6, 14.0] }, 1);
   assert(nearPt(law.at(0).pos, [12.6, 14.0]) && nearPt(law.at(1).pos, [12.6, 12.5]), "ends");
   assert(law.at(0).angle === 0 && near(law.at(1).angle, Math.PI / 2), "upright to flat");
-  const BODY = 1.6;
+  // The body's lowest point is lift + min(0, height x cos(angle)): above
+  // the ground exactly when the angle stays within [0, pi/2] and the lift
+  // is never negative.
   for (const u of us(1000)) {
-    const a = law.at(u), lowest = Math.min(a.lift, a.lift + BODY * Math.cos(a.angle));
-    assert(lowest >= 0, `at u ${u} the lowest point is ${lowest}`);
+    const a = law.at(u);
+    assert(a.angle >= 0 && a.angle <= Math.PI / 2 + EPS, `at u ${u} the angle is ${a.angle}`);
+    assert(a.lift >= 0, `at u ${u} the lift is ${a.lift}`);
   }
+  assert(us(1000).some((u) => law.at(u).lift > 0), "no bounce");
   assert(nearPt(law.end, [12.6, 12.5]), `end ${law.end}`);
 });
 
-test("tug: #pull1..n in order, the thing never moves, the pose continuous", () => {
+test("tug: #pull1..n in order, slack between pulls, the pose continuous", () => {
   const law = Laws.tug({ n: 4 }, 0.75);
   const pulls = [1, 2, 3, 4].map((k) => law.marks[`#pull${k}`]);
   for (let k = 1; k < 4; k++) assert(pulls[k] > pulls[k - 1], `pull ${k + 1} not after pull ${k}`);
   assert(pulls[3] < law.length && near(law.length, 4 * 0.55 / 0.75), `length ${law.length}`);
-  assert(us(400).every((u) => law.at(u).thingMoved === 0), "the thing moved");
+  for (let k = 0; k <= 4; k++) assert(near(law.at(k / 4).strain, 0), `no slack after pull ${k}`);
+  assert(us(400).every((u) => !("pos" in law.at(u))), "a tug moves its thing");
   const step = biggestStep((a, b) => Math.abs(law.at(a).strain - law.at(b).strain), 1000);
   assert(step <= (Math.PI * 4) / 1000 + EPS, `a strain step of ${step}`);
 });
@@ -155,6 +160,25 @@ test("truncate: cut short, the marks it reaches, its end where it stopped", () =
   let threw = false;
   try { Laws.truncate(law, law.length + 0.01); } catch { threw = true; }
   assert(threw, "cut past its own end accepted");
+});
+
+test("truncate a seq: its parts' marks and crossings it reaches, its end where it stopped", () => {
+  const s = Laws.seq([Laws.written({ length: 1 }, 1), Laws.walk({ path: [[12.6, 15.0], [12.6, 17.0]], names: [null, "in"] }, 1)], [12.6, 15.0]);
+  const cut = Laws.truncate(s, 1 + 1.5 / 1.1);
+  assert(cut.crossings.length === 1 && cut.crossings[0].name === "front door", JSON.stringify(cut.crossings));
+  assert(!("@in" in cut.marks) && "@front door" in cut.marks, Object.keys(cut.marks).join(", "));
+  assert(nearPt(cut.end, [12.6, 16.5]), `end ${cut.end}`);
+});
+test("truncate: a cut a hair past the end is the end; a real overrun fails", () => {
+  const law = Laws.walk({ path: [[0, 0], [0, 1.1]] }, 1);
+  assert(Laws.truncate(law, law.length + 1e-12).length === law.length, "not clamped");
+  let threw = false;
+  try { Laws.truncate(law, law.length + 1e-6); } catch { threw = true; }
+  assert(threw, "an overrun of 1e-6 s accepted");
+});
+test("walk: an opening crossed twice is published twice", () => {
+  const law = Laws.walk({ path: [[12.6, 15.0], [12.6, 17.0], [12.6, 15.0]] }, 1);
+  assert("@front door" in law.marks && "@front door 2" in law.marks && law.crossings.length === 2, Object.keys(law.marks).join(", "));
 });
 
 test("the same u gives the same answer twice, every law", () => {

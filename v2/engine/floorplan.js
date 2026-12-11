@@ -8,19 +8,20 @@
 "use strict";
 
 const FloorPlan = (() => {
+  // The places laws work out (each scene's `computed`), with the plan's
+  // expected places, for printing beside them only. Nothing reads these as
+  // places; the solved ones are the only home.
+  const expected = { "lawn spot": [8.6, 11.0], "flung": [12.6, 12.1] };
+
   // The story plan's marks (story-plan.md section 4), [x, z] in metres.
-  // `lawn spot` and `flung` are computed by laws (see each scene's
-  // `computed`); the numbers here are their expected places, for printing.
   const marks = {
     "cab": [2.0, 13.2],
     "tailgate": [3.1, 9.9],
-    "lawn spot": [8.6, 11.0],
     "path": [12.2, 13.6],
     "greet": [9.4, 11.8],
     "watch": [10.4, 12.6],
     "doorstep": [12.6, 15.3],
     "doorside": [13.9, 15.5],
-    "flung": [12.6, 12.1],
     "bag tip": [12.6, 11.6],
     "bag base": [12.6, 13.6],
     "hall": [12.6, 16.8],
@@ -176,5 +177,5 @@ const FloorPlan = (() => {
     return true;
   }
 
-  return { marks, rooms, openings, reach, walls, obstacles, roomAt, path, pointAt, crossings, blocked };
+  return { marks, expected, rooms, openings, reach, walls, obstacles, roomAt, path, pointAt, crossings, blocked };
 })();

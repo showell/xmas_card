@@ -108,14 +108,14 @@ Story.scenes[2] = {
       changes: [
         { change: "robot body: sitting -> standing", at: "start" },
         { change: "robot mood: resourceful -> hasty", at: "start" },
-        "netting: heap -> in his hands",
+        { change: "netting: heap -> in his hands", at: "@lawn spot" },
       ],
 
       law: "seq", parts: [{ law: "walk", path: ["lawn spot"] }, { length: 0.6 }, { law: "walk", path: ["push spot"] }] },
 
     { id: "2.17", name: "he pulls the tree back from the door", actor: "robot", after: "2.16",
       reason: "hasty: room to work",
-      changes: ["tree: jammed -> lying open"],
+      changes: [{ change: "tree: jammed -> lying open", at: "start" }],
 
       law: "drag", args: { holds: "tip", tree: "behind", backward: true }, from: "push spot", path: ["bag tip"] },
 
@@ -200,13 +200,13 @@ Story.scenes[2] = {
 
     { id: "2.29a", name: "he picks up the shears", actor: "robot", after: "2.29",
       reason: "resourceful: he'll need them inside",
-      changes: ["shears: on the lawn -> in his hatch"],
+      changes: [{ change: "shears: on the lawn -> in his hatch", at: "@lawn spot" }],
 
       law: "seq", parts: [{ law: "walk", path: ["lawn spot"] }, { length: 0.6 }, { law: "walk", path: ["bag middle"] }] },
 
     { id: "2.30", name: "he carries it in, and it slides through", actor: "robot", after: "2.29a",
-      reason: "hasty: whistling again",
-      changes: ["tree: lying bagged -> carried bagged", "robot place: outdoors -> in the hall"],
+      reason: "hasty: a brisk stride, straight through",
+      changes: [{ change: "tree: lying bagged -> carried bagged", at: "start" }, "robot place: outdoors -> in the hall"],
       story: true,
 
       law: "carry", args: { holds: "middle", tree: "ahead" }, from: "bag middle", path: ["doorstep", "hall"] },
@@ -221,7 +221,7 @@ Story.scenes[2] = {
       changes: ["front door: open -> shut"],
       story: true,
 
-      law: "swing", length: 0.45 },
+      law: "swing", length: Story.frontDoorSwing },
   ],
 
   computed: { "flung": { at: "2.8" } },

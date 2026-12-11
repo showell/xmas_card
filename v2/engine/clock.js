@@ -21,6 +21,7 @@ const Clock = (() => {
     const out = holds.map((h) => {
       for (const k of Object.keys(h)) if (!FIELDS.includes(k)) throw new Error(`a hold has an unknown field "${k}"`);
       const anchor = { ...h };
+      if (h.plus != null && !(h.plus >= 0)) throw new Error(`the hold at ${describe(h)} has plus ${h.plus}: it must not be negative`);
       const at = Events.timeAt(solved, h);
       if (h.skipTo) {
         const to = Events.timeAt(solved, h.skipTo);
@@ -28,7 +29,8 @@ const Clock = (() => {
         return { at, skip: to - at, why: h.why, anchor };
       }
       if (!(h.for > 0)) throw new Error(`the hold at ${describe(h)} has no length (for: ${h.for})`);
-      const rate = h.rate || 0;
+      if (typeof h.rate !== "number") throw new Error(`the hold at ${describe(h)} has no rate: write rate: 0 to hold the story still`);
+      const rate = h.rate;
       if (rate < 0 || rate >= 1) throw new Error(`the hold at ${describe(h)} has rate ${rate}: it must be at least 0 and under 1`);
       return { at, for: h.for, rate, cam: h.cam || null, why: h.why, anchor };
     });
@@ -41,6 +43,8 @@ const Clock = (() => {
   // The clocks over resolved, sorted holds.
   function make(holds) {
     for (let i = 1; i < holds.length; i++) if (holds[i].at < holds[i - 1].at) throw new Error("the holds aren't sorted by story second");
+    const bad = overlaps(holds);
+    if (bad.length) throw new Error(`the hold at ${describe(bad[0].b.anchor)} starts inside the hold at ${describe(bad[0].a.anchor)}`);
 
     // The story's clock at movie second m: { story }, and inside a hold also
     // `hold` and `u` (0..1 through it).
