@@ -145,7 +145,7 @@ west) stays shut. The map (M) shows the plan in any inside shot.
        sits by an ornament, eyes it, paw up, swipe, and it drops and smashes;
        one by one; the dog flinches at each. The last drops onto the dog's
        ear (close on him); then the dog below and the cat on the treetop,
-       pleased, pushing in to the cat, held.
+       pleased, in one two-shot, held, a slight push-in.
     d. *3:07.7 to 3:15.4, back in the kitchen.* A fade: he heaves, a foot
        up on the oven, she pumps her fists with each heave, "Hnnngh!",
        CLANG (she cheers, arms up), the turkey comes out and he staggers.

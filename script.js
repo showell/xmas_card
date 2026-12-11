@@ -167,9 +167,9 @@ const CARD = {
     // A slow push in as he works his way round the tree.
     { start: 143.4, name: "the mischief, pushing in", pos: [16.3, 1.15, 21.4], at: [17.85, 0.95, 24.0], fov: 44, camTo: { at: [17.85, 1.2, 24.0], fov: 42 }, camFor: 14.0 },
     // The last one drops into the frame onto the dog's ear: close on him;
-    // then up to the cat on the treetop, pleased, the dog below him.
+    // then the cat on the treetop, pleased, and the dog below, one two-shot.
     { start: 158.15, name: "the ornament on the dog's ear", pos: [16.3, 0.75, 22.85], at: [16.95, 0.5, 23.72], fov: 40 },
-    { start: 159.9, name: "the cat on the treetop", pos: [15.5, 1.4, 20.3], at: [17.5, 1.25, 24.0], fov: 56, camTo: { at: [18.0, 1.75, 24.05], fov: 38 }, camFor: 2.5 },
+    { start: 159.9, name: "the cat on the treetop", pos: [15.2, 1.2, 19.6], at: [17.4, 1.1, 24.0], fov: 56, camTo: { at: [17.45, 1.0, 24.0], fov: 51 }, camFor: 2.5 },
     // The mischief done, a fade back to the kitchen: the last heave, CLANG,
     // the eye wiped, the turkey on the counter, and off he goes.
     { start: 162.4, name: "back in the kitchen", fadeIn: 0.7, pos: [10.6, 1.4, 21.9], at: [8.4, 0.8, 24.4], fov: 64 },
