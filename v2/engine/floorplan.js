@@ -58,7 +58,7 @@ const FloorPlan = (() => {
     "at the stand": [17.75, 23.35], // kneeling at the stand: the screws, the books
     "tree front": [17.5, 22.55],    // where he decorates, within a lean of the box and the branches
     "behind him": [17.1, 22.4],     // where the dog lies down, between him and the box (3.11); clear of his path when he slinks back to the rug
-    "by the rug": [16.75, 22.7],    // where the stray stops rolling, at the rug's south-east edge
+    "by the rug": [16.35, 22.65],   // where the stray stops rolling, at the rug's south edge: his lecture mark, so that D sees the cat, her, him and the dog apart
     "off the rug": [16.38, 22.55],  // where the dog startles to when the tree leans (3.18a); east of the line from G at the fireside through the cat, so every camera sees the cat west of him
     "clear of the tree": [18.5, 22.05], // where his tiptoe away ends (3.28)
     "by the side table": [14.45, 23.15], // beside the side table (the plan's mark is its top)
@@ -74,19 +74,19 @@ const FloorPlan = (() => {
     "in front of the dog": [16.6, 22.75], // the cat's dash passes here, 0.65 m south of the cowering dog (7.3a)
     "arch side": [13.2, 17.8],      // in the hall, just short of the arch
     "in the arch": [14.3, 18.6],    // just through the arch, where he stops dead (7.5)
-    "by the armchair": [15.0, 23.7], // where he pats the cat
+    "by the armchair": [15.3, 24.05], // where he pats the cat, east of him, so D sees the cat past his side
     "chair south": [14.4, 23.42],   // where the cat lands off the south arm, east of the side table
     "west wall": [13.85, 21.0],     // the cat's way along the living room's west wall
     "hall middle": [12.6, 18.6],    // where the cat stops in the hall, fled
-    "beside him": [16.2, 22.45],    // beside him at the lecture, where she puts a hand on his arm
+    "beside him": [15.75, 22.75],   // beside him at the lecture, west of him, where she puts a hand on his arm
     // The dog cowers at the east edge of his rug from 6.13a, so the marks
     // round him lie 0.6 m west of where they were round the tree's foot.
     "rug east edge": [16.85, 23.35], // where the dog cowers, the tree's branch reaching over him (6.13a)
     "by the dog": [16.5, 23.75],    // where she kneels to the dog
-    "south of the dog": [16.15, 22.95], // her way round the dog and him to his back (8.14), 0.48 m from the dog as she passes
-    "behind the dog": [17.0, 22.35],
+    "north of the dog": [17.2, 23.95], // her way round the dog and him to his back (8.14), behind them both as the cameras see them
+    "east of him": [17.9, 23.75],
     "dog's south-east": [17.25, 23.0], // where he crouches to pet the dog (8.12)
-    "behind him, at the dog": [17.7, 22.6], // where she plucks the pink off his back (8.14)
+    "behind him, at the dog": [17.55, 22.3], // where she plucks the pink off his back (8.14)
     "at the tree": [18.55, 23.05],  // where she hangs the pink and the green
     // The cat's sill in the living room's front window (world.js's window
     // at z 16, x 14.0 to 15.4): he watches the lawn from it in scenes 1

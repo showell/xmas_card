@@ -152,7 +152,7 @@ Story.scenes[8] = {
       changes: ["pink: dangling from his back -> in her hand"],
       story: true,
 
-      law: "seq", parts: [{ law: "walk", path: ["south of the dog", "behind the dog", "behind him, at the dog"] }, { length: 0.8 }] },
+      law: "seq", parts: [{ law: "walk", path: ["north of the dog", "east of him", "behind him, at the dog"] }, { length: 0.8 }] },
 
     { id: "8.15", name: "she hangs the pink one and the green one on the tree", actor: "wife", after: "8.14",
       reason: "sensible: the bare top needs them",

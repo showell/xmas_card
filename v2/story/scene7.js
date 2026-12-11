@@ -149,9 +149,9 @@ Story.scenes[7] = {
       why: "In closer after the skip of his walk: the pat for the cat, the lean into it, the sidelong glance, and his look following it to the green on the dog's ear.",
       shows: ["robot", "cat", "dog"] },
     { id: "7d", title: "the lecture", with: "7.8a",
-      operator: "G", position: "fireside", aim: [16.6, 0.6, 23.6], fov: 70,
+      operator: "D", position: "corner", aim: [15.2, 0.8, 23.0], fov: 56,
       technique: "wide",
-      why: "Low, across his back: the finger wagged at the dog beside him (from D he would hide the dog), the jab at the green on his ear, and the pink one swinging from the bolt on his back the whole time; the cat looks on at the left.",
+      why: "Wider than the pat, from the same corner: the finger wagged at the dog beside him (his lecture mark is west of the dog, so D sees them apart; from G he would hide the cat), the jab at the green on his ear, and the pink one swinging from the bolt on his back the whole time; the cat looks on at the left.",
       shows: ["robot", "dog", "cat", "pink"] },
   ],
 };
