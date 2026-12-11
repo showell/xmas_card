@@ -94,8 +94,11 @@ const Story = (() => {
   };
 
   // Who may open or shut a door: the cause of a door's swing is an event of
-  // one of these, standing at it.
+  // one of these, standing at it, that acts on the door (`acts: "front
+  // door"`) with one of the door acts (`does`), each the state it swings
+  // the door to. Running up to a door or waving at it is not an act on it.
   const doorOpeners = ["robot", "wife"];
+  const doorActs = { opens: "open", shoves: "open", shuts: "shut", heels: "shut" };
   // The front door's swing, world.js's own (its doorOpen swings for 0.45 s).
   const frontDoorSwing = 0.45;
 
@@ -109,5 +112,5 @@ const Story = (() => {
     "tangled in the netting": { owner: "robot", stays: { machine: "netting", not: "on him" }, until: "the end" },
   };
 
-  return { characters, props, machines, placeMachines, placeRooms, doorOpeners, frontDoorSwing, problems, scenes: {} };
+  return { characters, props, machines, placeMachines, placeRooms, doorOpeners, doorActs, frontDoorSwing, problems, scenes: {} };
 })();

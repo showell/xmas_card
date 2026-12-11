@@ -30,6 +30,7 @@ Story.scenes[1] = {
 
     { id: "1.3", name: "his wife opens the door", actor: "wife", after: "1.2",
       reason: "sensible: lets the dog out rather than have him scratch the door",
+      acts: "front door", does: "opens",
       changes: ["wife doing: cooking -> at the door"],
 
       length: 0.2 },
@@ -66,6 +67,7 @@ Story.scenes[1] = {
 
     { id: "1.7", name: "his wife shuts the door", actor: "wife", after: "1.6a",
       reason: "sensible: it's snowing",
+      acts: "front door", does: "shuts",
 
       length: 0.2 },
 
@@ -265,6 +267,7 @@ Story.scenes[1] = {
 
     { id: "1.37", name: "he shoves the door", actor: "robot", after: "1.36",
       reason: "hasty: a shove",
+      acts: "front door", does: "shoves",
 
       length: 0.3 },
 

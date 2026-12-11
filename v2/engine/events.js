@@ -17,6 +17,8 @@
 //     story: true, seen, heard, offscreen, optional, orElse,
 //     problem: "the knot", solves: "the knot",
 //     attempts: "the knot",         // a try at a problem; one that doesn't solve it is a failure
+//     does: "shoves",               // what the body does (poses.js keys on it); some checks allow-list it
+//     acts: "front door",           // the door this event acts on (with a door act in `does`)
 //     layer: "body",                // body | head | face | voice
 //     line: "..." }
 //
@@ -27,7 +29,7 @@
 
 const Events = (() => {
   const FIELDS = ["id", "name", "actor", "at", "after", "with", "plus", "law", "args", "length", "fixed", "path", "from", "parts", "until",
-    "changes", "reason", "answers", "of", "story", "seen", "heard", "offscreen", "optional", "orElse", "layer", "line", "problem", "solves", "attempts", "does", "scene"];
+    "changes", "reason", "answers", "of", "story", "seen", "heard", "offscreen", "optional", "orElse", "layer", "line", "problem", "solves", "attempts", "does", "acts", "scene"];
   const PART_FIELDS = ["law", "args", "length", "path"];
   const LAYERS = ["body", "head", "face", "voice"];
   // A plus over this many story seconds is hand timing, and warns.
@@ -164,6 +166,7 @@ const Events = (() => {
     if (lintErrors.length) throw new Error(lintErrors.map((e) => `${e.id} ${e.message}`).join("\n"));
 
     const machines = new Map(story.machines.map((m) => [m.name, Machines.build(m)]));
+    const doorMachines = new Set(FloorPlan.openings.map((o) => o.machine).filter(Boolean));
     // The computed places, one home each: a name already a mark, or
     // computed in two scenes, fails.
     const computed = {};
@@ -285,6 +288,9 @@ const Events = (() => {
         if (!machines.has(parsed.machine)) fail(e.id, `changes an unknown machine "${parsed.machine}"`);
         if (parsed.states.length < 2) fail(e.id, `changes ${parsed.machine} with no move ("${text}")`);
         const n = parsed.states.length - 1;
+        // A door's state flips when its swing ends (#bang): no `at` may move
+        // it earlier, so a door is "open" only once it is fully open.
+        if (at != null && doorMachines.has(parsed.machine)) fail(e.id, `changes ${parsed.machine} at ${JSON.stringify(at)}: a door's change takes effect at its swing's end, so it takes no at`);
         // When each step takes effect: written (one `at`, or a list with one
         // per step); a mover's place, at the openings its path crosses; or
         // the middle steps at the start and the last at the end.

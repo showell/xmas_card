@@ -128,21 +128,44 @@ export function check(g, { cut = [] } = {}) {
   const timeAtU = (e, u) => e.start + u * (e.end - e.start);
 
   // doors: a door's swing has its own anchor as its cause, an event of a
-  // character allowed to open doors, standing at it; every track crosses a
-  // door only while it is open.
+  // character allowed to open doors, standing at it, that acts on that door
+  // with a door act toward the state the swing ends in. An act on a door
+  // has a swing as its consequence. Every track crosses a door only while
+  // it is open and no swing of it is under way.
+  const doorMachineOf = (name) => { const o = FloorPlan.openings.find((x) => x.name === name); return o ? o.machine : null; };
+  const swingsOf = new Map();
+  for (const e of events) if (FloorPlan.reach[e.actor]) {
+    const m = doorMachineOf(e.actor);
+    if (!swingsOf.has(m)) swingsOf.set(m, []);
+    swingsOf.get(m).push(e);
+  }
   for (const e of events) {
-    const R = FloorPlan.reach[e.actor];
-    if (R) {
-      if (e.after == null || e.of !== e.after || (e.plus || 0) !== 0) { error("doors", e.id, `swings the ${e.actor}; its cause must be its own anchor (after: X, of: X, no plus), not of ${e.of} ${e.after != null ? "after " + e.after : "with " + e.with}${e.plus ? " +" + e.plus : ""}`); }
-      else {
-        const cause = byId.get(e.of);
-        if (!Story.doorOpeners.includes(cause.actor)) error("doors", e.id, `swings the ${e.actor} because of ${cause.actor} (${e.of}), who doesn't open doors (only ${Story.doorOpeners.join(", ")})`);
-        else {
-          const p = Events.positionAt(solved, cause.actor, e.start);
-          if (p[0] < R.x0 || p[0] > R.x1 || p[1] < R.z0 || p[1] > R.z1) error("doors", e.id, `swings the ${e.actor}, but ${cause.actor} (${e.of}) is at ${fmt(p)}, not at the door`);
-        }
-      }
+    if (e.acts != null) {
+      if (!FloorPlan.reach[e.acts]) error("doors", e.id, `acts on "${e.acts}", which isn't a door (${Object.keys(FloorPlan.reach).join(", ")})`);
+      else if (!(e.does in Story.doorActs)) error("doors", e.id, `acts on the ${e.acts} but does "${e.does}", which isn't a door act (${Object.keys(Story.doorActs).join(", ")})`);
+      else if (!events.some((d) => d.actor === e.acts && d.of === e.id)) error("doors", e.id, `${e.does} the ${e.acts}, but no swing of it is a consequence of ${e.id}`);
     }
+    const R = FloorPlan.reach[e.actor];
+    if (!R) continue;
+    if (e.after == null || e.of !== e.after || (e.plus || 0) !== 0) { error("doors", e.id, `swings the ${e.actor}; its cause must be its own anchor (after: X, of: X, no plus), not of ${e.of} ${e.after != null ? "after " + e.after : "with " + e.with}${e.plus ? " +" + e.plus : ""}`); continue; }
+    const cause = byId.get(e.of), to = (e.moves.find((mv) => mv.machine === doorMachineOf(e.actor)) || {}).to;
+    if (cause.acts !== e.actor) error("doors", e.id, `swings the ${e.actor} because of ${e.of}, which doesn't act on it (it needs acts: "${e.actor}" and a door act: ${Object.keys(Story.doorActs).join(", ")})`);
+    else if (!(cause.does in Story.doorActs)) error("doors", e.id, `swings the ${e.actor} because of ${e.of}, which does "${cause.does}", not a door act (${Object.keys(Story.doorActs).join(", ")})`);
+    else if (Story.doorActs[cause.does] !== to) error("doors", e.id, `swings the ${e.actor} ${to}, but ${e.of} ${cause.does} it, which makes it ${Story.doorActs[cause.does]}`);
+    else if (!Story.doorOpeners.includes(cause.actor)) error("doors", e.id, `swings the ${e.actor} because of ${cause.actor} (${e.of}), who doesn't open doors (only ${Story.doorOpeners.join(", ")})`);
+    else {
+      const p = Events.positionAt(solved, cause.actor, e.start);
+      if (p[0] < R.x0 || p[0] > R.x1 || p[1] < R.z0 || p[1] > R.z1) error("doors", e.id, `swings the ${e.actor}, but ${cause.actor} (${e.of}) is at ${fmt(p)}, not at the door`);
+    }
+  }
+  // Whether a track may cross door machine `m` at t: null if so, else why not.
+  const doorBars = (m, t) => {
+    const sw = (swingsOf.get(m) || []).find((d) => d.start < t && t < d.end);
+    if (sw) return `while it swings (${sw.id}, ${sw.start.toFixed(2)} to ${sw.end.toFixed(2)})`;
+    const s = Events.stateAt(solved, m, t);
+    return s === "open" ? null : `while it is ${s}`;
+  };
+  for (const e of events) {
     for (const tr of tracksOf(e)) {
       const reported = new Set();
       for (let i = 1; i < tr.pts.length; i++) {
@@ -150,8 +173,8 @@ export function check(g, { cut = [] } = {}) {
         if (L === 0) continue;
         for (const c of FloorPlan.crossings(FloorPlan.path([A, B]))) {
           if (!c.machine || reported.has(c.name)) continue;
-          const t = timeAtU(e, tr.us[i - 1] + (tr.us[i] - tr.us[i - 1]) * (c.distance / L)), s = Events.stateAt(solved, c.machine, t);
-          if (s !== "open") { reported.add(c.name); error("doors", e.id, `takes ${tr.what} through the ${c.name} at ${t.toFixed(2)} while it is ${s}`); }
+          const t = timeAtU(e, tr.us[i - 1] + (tr.us[i] - tr.us[i - 1]) * (c.distance / L)), why = doorBars(c.machine, t);
+          if (why) { reported.add(c.name); error("doors", e.id, `takes ${tr.what} through the ${c.name} at ${t.toFixed(2)} ${why}`); }
         }
       }
     }

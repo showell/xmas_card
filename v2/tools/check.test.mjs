@@ -15,29 +15,51 @@ const del = (S, id) => { for (const n of Object.keys(S.scenes)) { const i = S.sc
 const ins = (S, afterId, e) => { for (const n of Object.keys(S.scenes)) { const i = S.scenes[n].events.findIndex((x) => x.id === afterId); if (i >= 0) { S.scenes[n].events.splice(i + 1, 0, e); return; } } throw new Error(`no event ${afterId}`); };
 const setAnchor = (e, kind, ref) => { delete e.after; delete e.with; e[kind] = ref; };
 
-// The messages after an edit: errors and warnings together.
-function messages(edit) {
+// R10's dog: out from the living room through the front door as 2.30's
+// carry ends; `plus` (after 2.30's start) is solved below so the dog crosses
+// 0.3 s into 2.31a's swing, or 0.3 s before it starts.
+const slipOut = (plus) => ({ id: "2.32", name: "the dog slips out", actor: "dog", with: "2.30", plus, reason: "friendly: after the snow",
+  changes: ["dog place: in the living room -> in the hall -> outdoors"], law: "gallop", path: ["arch", "hall", "doorstep"] });
+
+// The check's answer after an edit (of the Story, with the globals beside
+// it for an edit that needs the floor plan).
+function checked(edit) {
   const g = load();
-  edit(g.Story);
-  const { errors, warnings } = check(g);
-  return [...errors, ...warnings];
+  edit(g.Story, g);
+  return check(g);
 }
 
+const R10 = (() => {
+  const s = checked((S) => S.scenes[2].events.push(slipOut(0))).solved, d = s.byId.get("2.32");
+  const lag = d.marks["@front door"] - d.start, carry = s.byId.get("2.30").start, swing = s.byId.get("2.31a").start;
+  return { plusInSwing: +(swing + 0.3 - lag - carry).toFixed(3), plusBeforeSwing: +(swing - 0.3 - lag - carry).toFixed(3) };
+})();
+
 let passed = 0, failed = 0;
-// `refuse` must produce a message matching `pattern`; `accept`, the near
-// miss, must not.
+// `refuse` must produce a message (an error or a warning) matching
+// `pattern`; `accept`, the near miss, must pass: no error at all, and no
+// message matching `pattern`.
 function plant(name, pattern, refuse, accept) {
-  const bad = messages(refuse).filter((m) => pattern.test(m));
-  const good = messages(accept).filter((m) => pattern.test(m));
-  if (bad.length && !good.length) { passed++; console.log(`ok   ${name}: ${bad[0]}`); }
-  else { failed++; console.log(`FAIL ${name}: refused ${bad.length ? "found" : "NOT found"}; near miss ${good.length ? "WRONGLY refused: " + good[0] : "accepted"}`); }
+  const r = checked(refuse), a = checked(accept);
+  const bad = [...r.errors, ...r.warnings].filter((m) => pattern.test(m));
+  const wrong = [...a.errors, ...a.warnings.filter((m) => pattern.test(m))];
+  if (bad.length && !wrong.length) { passed++; console.log(`ok   ${name}: ${bad[0]}`); }
+  else { failed++; console.log(`FAIL ${name}: refused ${bad.length ? "found" : "NOT found"}; near miss ${wrong.length ? "WRONGLY refused: " + wrong[0] : "accepted"}`); }
+}
+// `f` (given fresh globals) must throw a message matching `pattern`;
+// `nearMiss` must not throw.
+function refuses(name, pattern, f, nearMiss) {
+  const threw = (fn) => { try { fn(load()); return null; } catch (x) { return x.message; } };
+  const bad = threw(f), good = threw(nearMiss);
+  if (bad && pattern.test(bad) && good === null) { passed++; console.log(`ok   ${name}: ${bad}`); }
+  else { failed++; console.log(`FAIL ${name}: refused ${bad ? (pattern.test(bad) ? "found" : "with another message: " + bad) : "NOT found"}; near miss ${good ? "WRONGLY refused: " + good : "accepted"}`); }
 }
 
 // anchors and the format
 plant("a cycle", /^anchors: 1\.[23] is in an anchor cycle: /,
-  (S) => setAnchor(ev(S, "1.2"), "after", "1.3"), (S) => setAnchor(ev(S, "1.2"), "after", "1.1"));
+  (S) => setAnchor(ev(S, "1.2"), "after", "1.3"), (S) => { ev(S, "1.2").plus = 2.1; });
 plant("no anchor", /^anchors: 1\.4 has no anchor/, (S) => { delete ev(S, "1.4").after; }, (S) => setAnchor(ev(S, "1.4"), "after", "1.2"));
-plant("two anchors", /^anchors: 1\.4 has 2 anchors/, (S) => { ev(S, "1.4").with = "1.1"; }, (S) => setAnchor(ev(S, "1.4"), "with", "1.2"));
+plant("two anchors", /^anchors: 1\.4 has 2 anchors/, (S) => { ev(S, "1.4").with = "1.1"; }, (S) => { ev(S, "1.4").plus = 0.2; });
 plant("an unknown anchor", /^anchors: 1\.4 after names an unknown event "1\.99"/,
   (S) => setAnchor(ev(S, "1.4"), "after", "1.99"), (S) => setAnchor(ev(S, "1.4"), "after", "1.2"));
 plant("after a mark", /^anchors: 1\.17 is after a mark/,
@@ -78,7 +100,7 @@ plant("a choice laundered as an old consequence (review T1)", /^kinds: 2\.31 is 
   (S) => { const e = ev(S, "2.31"); delete e.reason; e.of = "1.1"; }, (S) => { const e = ev(S, "2.31"); delete e.reason; e.of = "2.30"; });
 plant("frustration long after its setback (review T2)", /^kinds: 2\.32 is of 1\.20/,
   (S) => { S.scenes[2].events.push({ id: "2.32", name: "he fumes", actor: "robot", after: "2.31a", of: "1.20", changes: ["robot mood: hasty -> frustrated"], length: 1.0 }); },
-  (S) => { S.scenes[2].events.push({ id: "2.32", name: "he fumes", actor: "robot", after: "2.31a", of: "2.31", changes: ["robot mood: hasty -> frustrated"], length: 1.0 }); });
+  (S) => { S.scenes[2].events.push({ id: "2.32", name: "he blinks", actor: "robot", after: "2.31a", of: "2.31", length: 0.5, layer: "face" }); });
 plant("the cause window: over 3 s refused, under accepted", /^kinds: 1\.34 is of 1\.29, which ended [\d.]+ s before it starts/,
   (S) => { ev(S, "1.33").length = 4.0; }, (S) => { ev(S, "1.33").length = 3.5; });
 
@@ -91,32 +113,59 @@ plant("a move from the wrong state", /^moves: 1\.28 moves shears from "in the tr
   (S) => { delete ev(S, "1.26").changes; ev(S, "1.28").changes = ["netting: tight on the tree -> heap", "shears: in the truck bed -> in his hands -> on the lawn"]; });
 plant("a failed guard: frustrated -> hasty on a choice", /^moves: 1\.25 robot mood: frustrated -> hasty needs a reply to another actor/,
   (S) => { ev(S, "1.25").changes = ["robot mood: frustrated -> hasty"]; },
-  (S) => { const e = ev(S, "1.25"); e.changes = ["robot mood: frustrated -> hasty"]; delete e.reason; e.answers = "1.22"; });
+  (S) => {
+    ins(S, "1.24", { id: "1.24d", name: "the dog whines", actor: "dog", with: "1.24", plus: 0.5, answers: "1.24", length: 0.6, layer: "voice" });
+    const e = ev(S, "1.25"); e.changes = ["robot mood: frustrated -> hasty"]; delete e.reason; e.answers = "1.24d"; setAnchor(e, "after", "1.24d");
+    ev(S, "1.30").changes = ["robot body: standing -> lying"];
+    // Hasty, the fall is quicker, so the open tree's still hold would run into the daze's.
+    S.scenes[1].holds = S.scenes[1].holds.filter((h) => h.after !== "1.29");
+  });
 plant("a mood move on the dog's event", /^moves: 1\.22 robot mood moves only by robot's events/,
   (S) => { ev(S, "1.22").changes = ["robot mood: frustrated -> resourceful"]; delete ev(S, "1.25").changes; },
   (S) => { ev(S, "1.24").changes = ["scissors: bent -> on the lawn", "robot mood: frustrated -> resourceful"]; delete ev(S, "1.25").changes; });
 plant("the setback guard: no failed attempt behind it", /^moves: 1\.21 robot mood: hasty -> frustrated needs at a setback to him/,
   (S) => { delete ev(S, "1.20").attempts; }, (S) => { delete ev(S, "1.20").attempts; ev(S, "1.21").of = "1.16"; });
 plant("the setback guard: an attempt that solves is no setback", /^moves: 2\.24 robot mood: hasty -> frustrated needs at a setback to him/,
-  (S) => { ev(S, "2.23").solves = "tangled in the netting"; delete ev(S, "2.26").solves; }, (S) => { delete ev(S, "2.26").solves; });
+  (S) => { ev(S, "2.23").solves = "tangled in the netting"; delete ev(S, "2.26").solves; },
+  (S) => { delete ev(S, "2.26").solves; ev(S, "2.27").solves = "tangled in the netting"; });
 plant("the setback guard: a problem he doesn't own", /^moves: 2\.24 robot mood: hasty -> frustrated needs at a setback to him/,
-  (S) => { S.problems["tangled in the netting"].owner = "dog"; }, (S) => { S.problems["the knot"].owner = "dog"; });
+  (S) => { S.problems["tangled in the netting"].owner = "dog"; }, (S) => { S.problems["the door is shut"].owner = "dog"; });
 plant("the front door moved by an actor", /^moves: 1\.3 front door moves only by front door's events/,
   (S) => { ev(S, "1.3").changes = ["front door: shut -> open"]; delete ev(S, "1.3a").changes; }, (S) => { ev(S, "1.3").length = 0.3; });
 
 // doors
 plant("a path through the shut door", /^doors: 1\.5 takes dog through the front door at [\d.]+ while it is shut/,
-  (S) => setAnchor(ev(S, "1.5"), "with", "1.3"), (S) => setAnchor(ev(S, "1.5"), "after", "1.3"));
+  (S) => setAnchor(ev(S, "1.5"), "with", "1.2"), (S) => { ev(S, "1.5").plus = 0.1; });
+plant("a path through the door as it swings open (review R4)", /^doors: 1\.5 takes dog through the front door at [\d.]+ while it swings \(1\.3a/,
+  (S) => { const e = ev(S, "1.5"); setAnchor(e, "with", "1.3a"); e.law = "gallop"; }, (S) => { ev(S, "1.5").law = "gallop"; });
+plant("a door's change moved to its swing's start (review R4)", /^solve: 1\.3a changes front door at "start": a door's change takes effect at its swing's end/,
+  (S) => { ev(S, "1.3a").changes = [{ change: "front door: shut -> open", at: "start" }]; },
+  (S) => { ev(S, "1.3a").changes = [{ change: "front door: shut -> open" }]; });
+plant("the dog through the door as it swings shut (review R10)", /^doors: 2\.32 takes dog through the front door at [\d.]+ while it swings \(2\.31a/,
+  (S) => S.scenes[2].events.push(slipOut(R10.plusInSwing)), (S) => S.scenes[2].events.push(slipOut(R10.plusBeforeSwing)));
+plant("a door opened as he runs up, with no act on it (review R3)", /^doors: 1\.37a swings the front door because of 1\.36, which doesn't act on it/,
+  (S) => { del(S, "1.37"); setAnchor(ev(S, "1.37a"), "after", "1.36"); ev(S, "1.37a").of = "1.36"; },
+  (S) => { del(S, "1.37"); setAnchor(ev(S, "1.37a"), "after", "1.36"); ev(S, "1.37a").of = "1.36"; Object.assign(ev(S, "1.36"), { acts: "front door", does: "shoves" }); });
+plant("a door opened because she waved (review R3b)", /^doors: 1\.3a swings the front door because of 1\.6, which doesn't act on it/,
+  (S) => { del(S, "1.3"); const d = ev(S, "1.3a"); setAnchor(d, "after", "1.6"); d.of = "1.6"; ev(S, "1.7b").changes = ["wife place: in the hall -> in the kitchen"]; },
+  (S) => { del(S, "1.3"); const d = ev(S, "1.3a"); setAnchor(d, "after", "1.6"); d.of = "1.6"; ev(S, "1.7b").changes = ["wife place: in the hall -> in the kitchen"]; Object.assign(ev(S, "1.6"), { acts: "front door", does: "opens" }); setAnchor(ev(S, "1.6a"), "after", "1.5"); });
+plant("a door act the wrong way", /^doors: 1\.7a swings the front door shut, but 1\.7 opens it, which makes it open/,
+  (S) => { ev(S, "1.7").does = "opens"; }, (S) => { ev(S, "1.7").does = "heels"; });
+plant("an act on a door that isn't a door act", /^doors: 1\.37 acts on the front door but does "waves"/,
+  (S) => { ev(S, "1.37").does = "waves"; }, (S) => { ev(S, "1.37").does = "opens"; });
+plant("an act on a door with no swing", /^doors: 1\.36 shoves the front door, but no swing of it is a consequence of 1\.36/,
+  (S) => { Object.assign(ev(S, "1.36"), { acts: "front door", does: "shoves" }); },
+  (S) => { Object.assign(ev(S, "1.36"), { acts: "front door", does: "shoves" }); del(S, "1.37"); setAnchor(ev(S, "1.37a"), "after", "1.36"); ev(S, "1.37a").of = "1.36"; });
 plant("a fall through the shut door (review T4)", /^doors: 1\.36x takes robot through the front door/,
   (S) => { ins(S, "1.36", { id: "1.36x", name: "he trips", actor: "robot", after: "1.36", reason: "hasty: trips on the step", law: "fall", args: { back: 1.5, toward: "hall" } }); setAnchor(ev(S, "1.37"), "after", "1.36x"); },
-  (S) => { ins(S, "1.36", { id: "1.36x", name: "he trips", actor: "robot", after: "1.36", reason: "hasty: trips on the step", law: "fall", args: { back: 1.5, toward: "path" } }); setAnchor(ev(S, "1.37"), "after", "1.36x"); });
+  (S) => { ins(S, "1.36", { id: "1.36x", name: "he trips", actor: "robot", after: "1.36", reason: "hasty: trips on the step", law: "fall", args: { back: 0.3, toward: "hall" } }); setAnchor(ev(S, "1.37"), "after", "1.36x"); });
 plant("a door opened because the dog barked (review T3)", /^doors: 1\.3a swings the front door because of dog/,
-  (S) => { del(S, "1.3"); const d = ev(S, "1.3a"); d.after = "1.2"; d.of = "1.2"; ev(S, "1.7b").changes = ["wife place: in the hall -> in the kitchen"]; },
+  (S) => { del(S, "1.3"); const d = ev(S, "1.3a"); d.after = "1.2"; d.of = "1.2"; Object.assign(ev(S, "1.2"), { acts: "front door", does: "opens" }); ev(S, "1.7b").changes = ["wife place: in the hall -> in the kitchen"]; },
   (S) => setAnchor(ev(S, "1.3"), "with", "1.2"));
 plant("a door's cause that isn't its anchor", /^doors: 1\.3a swings the front door; its cause must be its own anchor/,
   (S) => { ev(S, "1.3a").plus = 0.1; }, (S) => { ev(S, "1.3").length = 0.3; });
 plant("a door swung by nobody at it", /^doors: 1\.37a swings the front door, but robot \(1\.35\) is at/,
-  (S) => { const d = ev(S, "1.37a"); d.after = "1.35"; d.of = "1.35"; }, (S) => { ev(S, "1.37").length = 0.4; });
+  (S) => { const d = ev(S, "1.37a"); d.after = "1.35"; d.of = "1.35"; Object.assign(ev(S, "1.35"), { acts: "front door", does: "shoves" }); }, (S) => { ev(S, "1.37").length = 0.4; });
 
 // walls
 plant("a walk through the truck", /^walls: 1\.8 takes robot through the parked truck/,
@@ -125,38 +174,35 @@ plant("a walk through a wall", /^walls: 1\.7b takes wife through the (hall|study
   (S) => { const e = ev(S, "1.7b"); e.path = ["fridge"]; e.changes = [{ change: "wife place: in the hall -> in the kitchen", at: "@fridge" }]; },
   (S) => { const e = ev(S, "1.7b"); e.path = ["hall", "kitchen door", "fridge"]; e.changes = [{ change: "wife place: in the hall -> in the kitchen", at: "@kitchen door" }]; });
 plant("the carried tree's end through a wall (review T8)", /^walls: 2\.30 takes the tree's (base|tip) through the (hall|living room)'s wall/,
-  (S) => { ev(S, "2.30").path = ["doorstep", "hall", "door east"]; }, (S) => { ev(S, "2.30").path = ["doorstep", "hall", "arch"]; });
+  (S) => { ev(S, "2.30").path = ["doorstep", "hall", "door east"]; }, (S) => { ev(S, "2.30").path = ["push spot", "doorstep", "hall"]; });
 
 // continuity and places
 plant("a path starting elsewhere", /^continuity: 1\.10 starts at greet/,
   (S) => { ev(S, "1.10").from = "greet"; }, (S) => { delete ev(S, "1.10").from; });
 plant("a path into a room with no place change", /^continuity: 2\.30 has robot in the hall/,
   (S) => { ev(S, "2.30").changes = ["tree: lying bagged -> carried bagged"]; },
-  (S) => { ev(S, "2.30").changes = ["tree: lying bagged -> carried bagged"]; ev(S, "2.30").path = ["doorstep"]; });
+  (S) => { ev(S, "2.30").changes = [{ change: "tree: lying bagged -> carried bagged", at: "start" }, { change: "robot place: outdoors -> in the hall", at: "@front door" }]; });
 plant("a place changed before the crossing (review T6)", /^continuity: 2\.22 has dog outdoors at [\d.]+, but dog place is "in the (hall|living room)"/,
   (S) => { ev(S, "2.22").changes = [{ change: "dog place: outdoors -> in the hall -> in the living room", at: ["start", "start"] }, "dog attitude: watching -> frightened"]; },
   (S) => { ev(S, "2.22").changes = [{ change: "dog place: outdoors -> in the hall -> in the living room", at: ["@front door", "@the arch"] }, "dog attitude: watching -> frightened"]; });
 
 // the solver's audit: a mood read before an event solved later changed it
+// A small story of its own: the dog starts on the lawn, and W, a setback
+// (it raises "x", which Q solves), makes him frustrated.
+const smallStory = (S, wAnchor) => {
+  S.characters.dog.start = "path";
+  S.machines.find((m) => m.name === "dog place").initial = "outdoors";
+  S.problems = { x: { owner: "robot", stays: { machine: "truck", is: "driving" }, until: "the end" } };
+  S.scenes = { 1: { events: [
+    { id: "a", name: "a", actor: "robot", at: 0, reason: "hasty: x", length: 1 },
+    { id: "P", name: "P", actor: "dog", with: "a", reason: "friendly: x", law: "trot", from: "path", path: ["greet", "cab"], until: { with: "Q" } },
+    { id: "b", name: "b", actor: "robot", after: "a", reason: "hasty: x", length: 3 },
+    { id: "Q", name: "Q", actor: "robot", after: "b", reason: "hasty: x", solves: "x", length: 1 },
+    { id: "W", name: "W", actor: "robot", with: wAnchor, reason: "hasty: x", problem: "x", layer: "voice", changes: ["robot mood: hasty -> frustrated"], length: 0.2 },
+  ] } };
+};
 plant("a tempo the finished story contradicts (review order.mjs)", /^solve: Q was timed at tempo 1\.3/,
-  (S) => {
-    S.scenes = { 1: { events: [
-      { id: "a", name: "a", actor: "robot", at: 0, reason: "hasty: x", length: 1 },
-      { id: "P", name: "P", actor: "dog", with: "a", reason: "friendly: x", law: "trot", from: "path", path: ["greet", "cab"], until: { with: "Q" } },
-      { id: "b", name: "b", actor: "robot", after: "a", reason: "hasty: x", length: 3 },
-      { id: "Q", name: "Q", actor: "robot", after: "b", reason: "hasty: x", length: 1 },
-      { id: "W", name: "W", actor: "robot", with: "P@greet", reason: "hasty: x", layer: "voice", changes: ["robot mood: hasty -> frustrated"], length: 0.2 },
-    ] } };
-  },
-  (S) => {
-    S.scenes = { 1: { events: [
-      { id: "a", name: "a", actor: "robot", at: 0, reason: "hasty: x", length: 1 },
-      { id: "P", name: "P", actor: "dog", with: "a", reason: "friendly: x", law: "trot", from: "path", path: ["greet", "cab"], until: { with: "Q" } },
-      { id: "b", name: "b", actor: "robot", after: "a", reason: "hasty: x", length: 3 },
-      { id: "Q", name: "Q", actor: "robot", after: "b", reason: "hasty: x", length: 1 },
-      { id: "W", name: "W", actor: "robot", with: "b", reason: "hasty: x", layer: "voice", changes: ["robot mood: hasty -> frustrated"], length: 0.2 },
-    ] } };
-  });
+  (S) => smallStory(S, "P@greet"), (S) => smallStory(S, "b"));
 
 // problems
 plant("a solve with no problem", /^problems: 1\.28 solves "the knot", which no earlier event raises/,

@@ -213,6 +213,7 @@ Story.scenes[2] = {
 
     { id: "2.31", name: "he heels the door", actor: "robot", after: "2.30",
       reason: "hasty: arms full, a heel kick rather than set it down",
+      acts: "front door", does: "heels",
 
       length: 0.4 },
 
