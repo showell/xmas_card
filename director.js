@@ -5,10 +5,11 @@
 // (camera, technique, why), read from the shot object itself, the one whose
 // numbers drive that frame's camera (Player.frameAt, through Scene1.shotAt).
 //
-// The password is welcome.js's: kept in localStorage, it is checked when the
-// notes are read and when a note is sent, and a 403 forgets it and shows the
-// welcome again. "Log out" forgets it too and loads the page again, which
-// brings the welcome back.
+// The password and the director's name are welcome.js's, kept in
+// localStorage. The password is checked when the notes are read and when a
+// note is sent, and a 403 forgets it and shows the welcome again (the name
+// stays). The column's foot says "Directing as <name>" beside "Log out",
+// which forgets both and loads the page again, bringing the welcome back.
 //
 // The director's page is laid out side by side for a short screen: the scene
 // on the left with a thin scrubber under it and the notes' lane under that,
@@ -22,14 +23,18 @@
 //
 // The notes already written are the whole team's: GET /animation_feedback
 // gives every record, and the ones whose body is this card's JSON note are
-// kept, each a mark in the lane at its movie second and a line in "My
-// notes", sorted by time. Hovering a mark shows the note's first line; a
+// kept, each a mark in the lane at its movie second, sorted by time. "My
+// notes" lists this director's own (their `director` field is this name, case
+// aside); "Everyone" lists the whole team's. Each mark and line says who
+// wrote it, "(no name)" for a note from before names were asked. Hovering a
+// mark shows the note's writer and first line; a
 // click on a mark or a line seeks to the note's frame, pauses, and shows the
 // note in the column, read-only, with "New note here". Every note is shown,
 // however short.
 //
-// Send POSTs the note as JSON to this site's /animation_feedback, with the
-// password in the X-Director-Key header; a note the server took joins the
+// Send POSTs the note as JSON to this site's /animation_feedback, the
+// director's name in its `director` field and the password in the
+// X-Director-Key header; a note the server took joins the
 // lane at once. A note the server didn't take (any reply but 2xx, or no
 // reply) stays in localStorage, listed as not sent with why, until a retry
 // sends it or the director discards it.
@@ -39,6 +44,8 @@
 (() => {
   const P = window.Player;
   const KEY_STORE = "xmas-card.director.key";
+  const NAME_STORE = "xmas-card.director.name";
+  const NO_NAME = "(no name)";
   const UNSENT_STORE = "xmas-card.director.unsent";
   // Absolute on purpose: the feedback route is the site's own, at its root,
   // wherever the card's folder is published. The guide link leaves the site.
@@ -60,6 +67,8 @@
   const NOTE_LINES = 10;
 
   const keyOf = () => localStorage.getItem(KEY_STORE) || "";
+  const myName = () => localStorage.getItem(NAME_STORE) || "";
+  const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
   const css = document.createElement("style");
   css.textContent = `
@@ -101,6 +110,8 @@
     #director .mine li.on { background: #2c3d54; outline: 2px solid #f2c230; outline-offset: -2px; }
     #director .mine li .at { color: #f2c230; }
     #director .mine li .shot { color: #9fb3c8; }
+    #director .mine li .by { color: #e8d9a8; }
+    #director .mine .head .tools { display: flex; gap: 6px; }
     #director .panel, #director .view { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
       background: #1b2636; padding: 10px 14px; border-radius: 4px; }
     #director .view { flex: 1.3 1 0; }
@@ -124,8 +135,15 @@
     #director .unsent li { margin: 4px 0; }
     #director .unsent button { padding: 2px 10px; min-height: 0; }
     #director .bad { color: #ff9a7a; }
-    #director .foot { flex: none; margin-top: auto; display: flex; justify-content: space-between; align-items: center;
-      gap: 12px; flex-wrap: wrap; font-size: 15px; }
+    #director .foot { flex: none; margin-top: auto; display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap;
+      font-size: 15px; }
+    #director .foot a { flex: none; }
+    /* The name beside Log out, at the right; on a narrow column the two take
+       a row of their own rather than cut the name short. */
+    #director .foot .me { flex: 0 1 auto; min-width: 0; max-width: 100%; margin-left: auto; display: flex; align-items: center; gap: 12px; }
+    #director .foot .who { flex: 0 1 auto; min-width: 0; color: #9fb3c8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #director .foot .who b { color: #dde6ef; }
+    #director .foot button { flex: none; }
   `;
   document.head.appendChild(css);
 
@@ -178,6 +196,7 @@
         <h2>A note <button data-do="view-close" title="Close (Esc)">Close</button></h2>
         <dl>
           <dt>Time</dt><dd data-v="time"></dd>
+          <dt>By</dt><dd data-v="by"></dd>
           <dt>Shot</dt><dd data-v="shot"></dd>
           <dt>Sent</dt><dd data-v="sent"></dd>
         </dl>
@@ -201,7 +220,7 @@
         </div>
       </div>
       <div class="mine">
-        <div class="head"><b>My notes <span></span></b><button data-do="reload" title="Read the notes from the server again">Reload</button></div>
+        <div class="head"><b><span class="whose">My notes</span> <span class="count"></span></b><span class="tools"><button data-do="whose" title="List the whole team's notes, or only yours">Everyone</button><button data-do="reload" title="Read the notes from the server again">Reload</button></span></div>
         <ul></ul>
       </div>
       <div class="unsent" hidden>
@@ -211,15 +230,20 @@
       <div class="foot">
         <a class="guide" target="_blank" rel="noopener">How to direct</a>
         <a href="#" data-do="watch" title="Play the card without director's mode, for this visit">Just watch</a>
-        <button data-do="logout" title="Forget the password in this browser and go back to the welcome">Log out</button>
+        <span class="me">
+          <span class="who">Directing as <b></b></span>
+          <button data-do="logout" title="Forget your name and the password in this browser and go back to the welcome">Log out</button>
+        </span>
       </div>`;
     main.appendChild(box);
     box.querySelector(".guide").href = GUIDE;
+    box.querySelector(".who b").textContent = myName();
+    box.querySelector(".who").title = `Directing as ${myName()}`;
     box.querySelector(".play").replaceWith(document.getElementById("play"));
 
     const $ = (sel) => box.querySelector(sel);
     const panel = $(".panel"), note = $("textarea"), status = $(".status"), hint = $(".send .hint"), where = $(".where");
-    const view = $(".view"), mineList = $(".mine ul"), mineCount = $(".mine .head span");
+    const view = $(".view"), mineList = $(".mine ul"), mineCount = $(".mine .head .count");
     const field = (name) => box.querySelector(`[data-f=${name}]`);
     const viewField = (name) => box.querySelector(`[data-v=${name}]`);
 
@@ -307,6 +331,10 @@
     let notes = [];
     let openNote = null;
     let loaded = false;
+    // "My notes" lists this director's own; `everyone`, the whole team's.
+    let everyone = false;
+    const byOf = (n) => (typeof n.body.director === "string" && n.body.director.trim()) || NO_NAME;
+    const isMine = (n) => typeof n.body.director === "string" && !!n.body.director.trim() && sameName(n.body.director, myName());
     const firstLine = (n) => String(n.body.note == null ? "" : n.body.note).split("\n")[0].trim() || "(empty note)";
     const shotOf = (n) => String(n.body.shot || "(no shot)");
 
@@ -333,40 +361,46 @@
       notes.sort((a, b) => a.body.movie_time - b.body.movie_time || String(a.time).localeCompare(String(b.time)));
       lane.innerHTML = "";
       mineList.innerHTML = "";
-      mineCount.textContent = `· ${notes.length}, the whole team's`;
+      const mine = notes.filter(isMine);
+      const listed = everyone ? notes : mine;
+      $(".mine .whose").textContent = everyone ? "Everyone's notes" : "My notes";
+      $("[data-do=whose]").textContent = everyone ? "Mine" : "Everyone";
+      mineCount.textContent = `· ${mine.length} yours, ${notes.length} in all`;
       for (const n of notes) {
         const mark = document.createElement("button");
         mark.className = "mark";
         mark.note = n;
         mark.style.left = `${(100 * Motion.clamp(n.body.movie_time, 0, P.length)) / P.length}%`;
-        mark.setAttribute("aria-label", `${secs(n.body.movie_time)}: ${firstLine(n)}`);
+        mark.setAttribute("aria-label", `${secs(n.body.movie_time)}, ${byOf(n)}: ${firstLine(n)}`);
         mark.onmouseenter = () => showTip(mark);
         mark.onmouseleave = () => { tip.hidden = true; };
         mark.onclick = (e) => { e.currentTarget.blur(); openView(n); };
         lane.appendChild(mark);
-
+      }
+      for (const n of listed) {
         const li = document.createElement("li");
         li.note = n;
         const at = document.createElement("span"); at.className = "at"; at.textContent = secs(n.body.movie_time);
+        const by = document.createElement("span"); by.className = "by"; by.textContent = byOf(n);
         const shot = document.createElement("span"); shot.className = "shot"; shot.textContent = shotOf(n);
-        li.append(at, " · ", shot, " · ", firstLine(n));
+        li.append(at, " · ", by, " · ", shot, " · ", firstLine(n));
         li.title = firstLine(n);
         li.onclick = () => openView(n);
         mineList.appendChild(li);
       }
-      if (!notes.length && loaded) {
+      if (!listed.length && loaded) {
         const li = document.createElement("li");
-        li.textContent = "None yet.";
+        li.textContent = everyone || !notes.length ? "None yet." : "None of yours yet.";
         li.style.cursor = "default";
         mineList.appendChild(li);
       }
       markOpen();
     }
 
-    // The tip under the lane: the mark's note's time and first line.
+    // The tip under the lane: the mark's note's time, writer and first line.
     function showTip(mark) {
       const n = mark.note;
-      tip.textContent = `${secs(n.body.movie_time)}  ${firstLine(n)}`;
+      tip.textContent = `${secs(n.body.movie_time)}  ${byOf(n)}: ${firstLine(n)}`;
       tip.hidden = false;
       const x = mark.offsetLeft, w = tip.offsetWidth, most = stage.clientWidth - w;
       tip.style.left = `${Math.max(0, Math.min(most, x - w / 2))}px`;
@@ -388,6 +422,7 @@
       box.classList.add("viewing");
       viewField("time").textContent = `movie ${secs(n.body.movie_time)}` +
         (typeof n.body.story_time === "number" ? `, story ${secs(n.body.story_time)}` : "");
+      viewField("by").textContent = byOf(n);
       viewField("shot").textContent = shotOf(n);
       viewField("sent").textContent = sentWhen(n.time) + (n.body.commit ? ` (cut ${String(n.body.commit).slice(0, 7)})` : "");
       $(".view .text").textContent = String(n.body.note == null ? "" : n.body.note);
@@ -486,6 +521,7 @@
       const a = about(P.frameAt(P.t));
       const body = {
         card: CARD_NAME,
+        director: myName(),
         ...(commit ? { commit } : {}),
         movie_time: a.movie_time,
         story_time: a.story_time,
@@ -511,10 +547,11 @@
       }
     }
 
-    // Log out: forget the password in this browser and load the page again,
-    // which shows the welcome (welcome.js finds no password kept).
+    // Log out: forget the password and the name in this browser and load the
+    // page again, which shows the welcome (welcome.js finds neither kept).
     function logout() {
       localStorage.removeItem(KEY_STORE);
+      localStorage.removeItem(NAME_STORE);
       location.reload();
     }
 
@@ -547,6 +584,7 @@
       if (act === "cancel") { note.value = ""; closePanel(); }
       if (act === "send") send();
       if (act === "reload") loadNotes();
+      if (act === "whose") { everyone = !everyone; drawNotes(); }
       if (act === "logout") logout();
       if (act === "watch") { e.preventDefault(); Welcome.justWatch(); }
       if (act === "retry") retry(Number(e.target.dataset.i));

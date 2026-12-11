@@ -34,8 +34,9 @@ timeline.
   `beats.mjs` prints the beat sheet; `shotcheck.mjs` checks every shot's
   words.
 - `welcome.js`: the welcome every visitor sees first, with "Just watch"
-  and the director's password; `director.js`: director's mode, loaded
-  only once the password is given; `docs/how-to-direct.md` is the guide
+  and a director's name and password; `director.js`: director's mode,
+  loaded only once they are given, each note sent with the director's
+  name; `docs/how-to-direct.md` is the guide
   for directors, and `tools/directorcheck.mjs` checks both.
 
 ## Status (2026-12-10)
