@@ -1,8 +1,10 @@
 // The stage: where every character and prop is at a story second, as a
-// box in the world, and those boxes drawn as placeholder figures (a
-// labelled box the size of each character, the tree by world.js's own
-// `treeFigures`). The checks ask the same boxes whether a camera shows a
-// thing, so what is drawn and what is checked are one geometry.
+// box in the world. The checks ask these boxes whether a camera shows a
+// thing, and the art (v2/art/figures.js, through `figures`) draws each
+// thing where its box is, so what is drawn and what is checked are one
+// geometry. A figure in the hall seen from outdoors goes through the
+// front door's opening (`throughDoor`); one by a front window, through
+// its glass (`throughWindow`).
 //
 // Metres: x east, y up, z north. A box is { x0, x1, y0, y1, z0, z1 }.
 "use strict";

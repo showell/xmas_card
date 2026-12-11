@@ -14,6 +14,8 @@ const ArtFigures = (() => {
   const COLORS = { gold: "#d4a017", silver: "#c0c0c0", white: "#f5f5f5", green: "#2e8b57", red: "#c0392b", purple: "#8e44ad",
     blue: "#2e6da4", orange: "#e67e22", teal: "#16a085", bronze: "#a0522d", cream: "#f3e5ab", pink: "#ff69b4", stray: "#ffd700" };
   const tr = (ctx, T) => ctx.transform(T.a, T.b, T.c, T.d, T.e, T.f);
+  // Where the netting snipped off indoors (3.5) is drawn: by the stand, off the dog's rug.
+  const HEAP_INDOORS = [19.15, 23.35];
   const state = (solved, m, s) => Events.stateAt(solved, m, s);
   // A plane facing the camera at floor point p (for props lying about).
   const facingCam = (cam, p) => Poses.frame(p, [cam.r[0], cam.r[2]]);
@@ -119,6 +121,40 @@ const ArtFigures = (() => {
         const paw = o.pose === "curled" ? [15, -2] : o.paw || o.swipe ? [24, -14 + 10 * (o.swipe || 0)] : o.pose === "sit" ? [8, -1] : [11, -1];
         Props.glitter(ctx, a.X0 + paw[0], G - y * 100 + paw[1], 6, movie);
       }
+      ctx.restore();
+    } };
+  }
+
+  // At the wheel: him sitting in the cab, seen only through its windows
+  // (world.js's cab windows, parked coordinates, carried by the truck curve).
+  const SEAT = [2.65, 0.55, 13.3];
+  const CAB_WINDOWS = [
+    { pts: [[2.35, 1.2, 12.59], [3.85, 1.2, 12.59], [3.85, 1.8, 12.59], [2.35, 1.8, 12.59]], n: [0, 0, -1] },
+    { pts: [[2.35, 1.2, 14.01], [3.85, 1.2, 14.01], [3.85, 1.8, 14.01], [2.35, 1.8, 14.01]], n: [0, 0, 1] },
+    { pts: [[2.19, 1.2, 12.75], [2.19, 1.2, 13.5], [2.19, 1.8, 13.5], [2.19, 1.8, 12.75]], n: [-1, 0, 0] },
+    { pts: [[4.01, 1.2, 12.75], [4.01, 1.2, 13.5], [4.01, 1.8, 13.5], [4.01, 1.8, 12.75]], n: [1, 0, 0] },
+  ];
+  function driverPrim(cam, solved, story, movie) {
+    const seat = World.inTruck(story, SEAT), nose = World.inTruck(story, [SEAT[0], SEAT[1], SEAT[2] + 1]), back = World.inTruck(story, [SEAT[0], SEAT[1], SEAT[2] - 1]);
+    const a = Poses.frame([seat[0], seat[2]], [nose[0] - back[0], nose[2] - back[2]]);
+    const T = World.stageTransform(cam, Poses.lineOf(a), a.X0, true);
+    if (!T) return null;
+    const quads = [];
+    for (const w of CAB_WINDOWS) {
+      const pts = w.pts.map((q) => World.inTruck(story, q)), c = pts.reduce((s, q) => s.map((v, k) => v + q[k] / 4), [0, 0, 0]);
+      const nw = World.inTruck(story, [w.pts[0][0] + w.n[0], w.pts[0][1], w.pts[0][2] + w.n[2]]), n = [nw[0] - pts[0][0], 0, nw[2] - pts[0][2]];
+      if (n[0] * (cam.C[0] - c[0]) + n[2] * (cam.C[2] - c[2]) <= 0) continue;
+      const sp = pts.map((q) => cam.project(q));
+      if (sp.every((q) => q)) quads.push(sp);
+    }
+    if (!quads.length) return null;
+    const pose = { x: a.X0, facing: 1, turn: 1, hip: 14, lean: -0.1, feet: [{ dx: 40, lift: 0 }, { dx: 44, lift: 0 }], hands: [{ local: true, x: 34, y: -60 }, { local: true, x: 36, y: -58 }], tilt: 0, steam: 0, mood: "calm", time: movie };
+    return { d: cam.depth(seat) - 1.5, at: seat, draw: (ctx) => {
+      ctx.save();
+      const glass = () => { ctx.beginPath(); for (const sp of quads) { sp.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.closePath(); } };
+      glass(); ctx.clip();
+      ctx.save(); tr(ctx, T); ctx.translate(0, -seat[1] * 100); Robot.draw(ctx, pose, G); ctx.restore();
+      glass(); ctx.fillStyle = "rgba(191,224,245,0.35)"; ctx.fill();
       ctx.restore();
     } };
   }
@@ -314,6 +350,7 @@ const ArtFigures = (() => {
       robot.extras.flyingNet = { u, from: { top: at(0.05), bot: at(0.6) } };
     }
     if (!robot.hidden) place(personPrim(cam, robot, movie, solved, story), [robot.a.p[0], 0.6, robot.a.p[1]]);
+    else { const p = driverPrim(cam, solved, story, movie); if (p) front.push(p); }
     place(personPrim(cam, wife, movie, solved, story), [wife.a.p[0], 0.6, wife.a.p[1]]);
     place(dogPrim(cam, dog, movie), [dog.a.p[0], 0.3, dog.a.p[1]]);
     place(catPrim(cam, cat, movie), [cat.a.p[0], cat.y + 0.2, cat.a.p[1]]);
@@ -325,7 +362,13 @@ const ArtFigures = (() => {
     const treeMid = t.base.map((v, k) => (v + t.tip[k]) / 2);
     for (const name of Story.ornaments) { const p = ornamentPrim(solved, story, cam, name, robot, treeMid); if (p) place(p, p.at); }
     // The netting in a heap; the scissors and the shears on the lawn (the shears flying up to his palm, 2.16b).
-    if (state(solved, "netting", story) === "heap" && !tp.bagging) { const w = Stage.centreOf(Stage.bounds(solved, "netting", story)); place(lyingPrim(cam, w, (ctx, x) => Scene1.netting(ctx, { x, y: G })), w); }
+    if (state(solved, "netting", story) === "heap" && !tp.bagging) {
+      // Indoors it is kicked aside toward the stand, off the dog's rug.
+      let w = Stage.centreOf(Stage.bounds(solved, "netting", story));
+      const inside = !!World.roomAt(w[0], w[2]);
+      if (inside) w = [HEAP_INDOORS[0], w[1], HEAP_INDOORS[1]];
+      place(lyingPrim(cam, w, (ctx, x) => Scene1.netting(ctx, { x, y: G }, true, inside ? 0.7 : 1)), w);
+    }
     if (state(solved, "scissors", story) === "on the lawn") { const w = Stage.centreOf(Stage.bounds(solved, "scissors", story)); place(lyingPrim(cam, w, (ctx, x) => Scene1.tool(ctx, { kind: "bent", at: { x, y: G - 4 }, facing: 1, spin: 0.3, open: 0.2 })), w); }
     if (robot.extras.flying) { const f = robot.extras.flying; place(lyingPrim(cam, f.w, (ctx, x) => Scene1.tool(ctx, { kind: f.kind, at: { x, y: G - f.w[1] * 100 }, facing: 1, spin: f.spin, open: 0.2 })), f.w); }
     const shearsSnap = under(solved, "shears", story, "snap");

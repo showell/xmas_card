@@ -96,19 +96,34 @@ const Render = (() => {
     }
   }
 
+  // An impact shakes the frame (a fall's #impact, the tree's fling) and a
+  // magnetic snap flashes it white, for IMPACT_FOR story seconds after.
+  const IMPACT_FOR = 0.25;
+  function impactAt(solved, story) {
+    let shake = 0, flash = 0;
+    for (const e of solved.events) {
+      if (e.law === "fall" && e.marks["#impact"] != null) { const a = (story - e.marks["#impact"]) / IMPACT_FOR; if (a >= 0 && a < 1) shake = Math.max(shake, 7 * (1 - a)); }
+      if (e.law === "snap" && Story.ornaments.includes(e.actor)) { const a = (story - e.end) / IMPACT_FOR; if (a >= 0 && a < 1) { flash = Math.max(flash, 1 - a); shake = Math.max(shake, 4 * (1 - a)); } }
+    }
+    return { shake, flash };
+  }
+
   function frame(ctx, movie, m, W, H, { caption = false } = {}) {
     const f = movie.frameAt(m);
     let cam = null;
+    const hit = impactAt(movie.solved, f.story);
     for (const v of f.views) {
       const x0 = Math.round(v.rect[0] * W), w = Math.round(v.rect[1] * W) - x0;
       if (w < 1) continue;
       ctx.save();
       ctx.translate(x0, 0);
       ctx.beginPath(); ctx.rect(0, 0, w, H); ctx.clip();
+      if (hit.shake) { ctx.translate(w / 2 + hit.shake * Math.sin(m * 97), H / 2 + hit.shake * Math.cos(m * 83)); ctx.scale(1.03, 1.03); ctx.translate(-w / 2, -H / 2); }
       let specs = null;
       cam = World.render(ctx, { story: f.story, t: m }, v.camera, w, H,
         (front, c, back) => { specs = Stage.figures(movie.solved, f.story, c, front, back, m); });
       overlay(ctx, cam, movie.solved, f.story, m, specs, w, H);
+      if (hit.flash) { ctx.fillStyle = `rgba(255,255,255,${0.55 * hit.flash})`; ctx.fillRect(-20, -20, w + 40, H + 40); }
       ctx.restore();
       if (x0 > 0) { ctx.fillStyle = "#fff"; ctx.fillRect(x0 - RULE / 2, 0, RULE, H); }
     }
