@@ -55,12 +55,11 @@ is computed from 2.8's fall: 12.6, 12.5.
   so the base ends north (2.17, `bag spot`). So **1.38 runs to the tree's
   tip** (the plan says its base), and **2.1 ends at `push spot`** (the plan
   says `doorstep`, which is in the doorway).
-- **2.18** walks to the base first. The plan's reason, "starts at the end
-  nearest him", is wrong once he stands at the tip, so it reads "starts at
-  the trunk, the wrong end". **2.28** walks back to the tip.
-- **2.29a** walks to the shears at `lawn spot` (where 1.28 dropped them,
-  about 4 m away; the plan says "walk 1 m") and on to `bag middle` for the
-  carry.
+- **2.18** and **2.28** both bag from the base (the story review's M3:
+  netting slid on from the trunk folds the branches flat). The first fails
+  on haste: he lets go for a thumbs-up before the knot (2.19, 2.20).
+- **2.29a** is gone (the story review's M1): the shears come up to his palm
+  by the magnet at `lawn spot` in 2.16b, and 2.29 steps him to `bag middle`.
 - **1.14**, the wag, lasts until the pat (1.13) ends. The plan writes both
   as 1.8 s, but his is divided by his tempo (1.38 s at hasty), so a written
   1.8 for the dog overlapped his next move (1.15).
@@ -82,8 +81,7 @@ The laws make these walks long; they stay as the laws make them.
 | 1.7b | his wife goes back to her cooking (off screen) | walk | 10.55 | 1.0 |
 | 1.26 | he fetches the shears | walk, there and back | 11.35 | 0.6 (resourceful) |
 | 2.1 | he shoves the tree at the door | drag | 10.32 | 1.3 |
-| 2.16 | he fetches the netting | walks within a seq | 8.92 | 1.3 |
-| 2.29a | he picks up the shears | walks within a seq | 8.54 | 1.3 |
+| 2.16, 2.16c | he fetches the netting (the walks there and back) | walk; walk within a seq | about 8.9 | 1.3 |
 
 - **Lines** (`line`, the screenplay sentences) aren't written yet. Lane 7
   needs them.
@@ -193,7 +191,7 @@ made where story-plan.md was ambiguous, or wrong when written as code.
   (2.3 s before it). **4.12** is a choice (hasty), not a consequence.
 - **5.2 and 5.7** are split into her act, the door's swing and the rest:
   a swing is a consequence of an act on the door, with no plus. **5.7**
-  goes `with 5.5#hang3`, so her call comes after his last hang (he waits
+  goes with his last hang (`5.5#hang4`; it was `#hang3` before the slowing), so her call comes after his last hang (he waits
   crouched about 2 s); with the plan's anchor (after 5.3) it came in the
   middle of his hangs. The skip "5.1 end to 5.3" is gone: 5.3 starts before
   5.1 ends, and a skip to its end would skip his sigh (5.4).
@@ -225,3 +223,22 @@ made where story-plan.md was ambiguous, or wrong when written as code.
 | 6.14 | the careful carry, on tiptoe | 5.4 | 0.6 |
 | 7.6 | he goes to the cat and pats him | 8.1 | 0.75 |
 | 8.1 | she brings the slice from the counter (the lecture runs as long) | 12.7 | 1.0 |
+## After the story review
+
+The cold story review (its MUSTs, the chosen SHOULDs and four IDEAs),
+applied as events.
+
+| item | as built |
+|---|---|
+| M1, the magnetism | `magnetism` starts `off`, moves `off -> on -> off`, only by his events. 2.16 walks him to the heap; 2.16a thumbs the slider on his forearm (`off -> on`); 2.16b, the shears CLINK up into his palm (`because: "magnetism: on"`; the shears leave the lawn only by a move guarded by it); 2.16c stows them and gathers the netting. He never slides it back, so 4.7's lit slider pays it off. Planted: the clink before the switch, the dog switching it, and a switch on after 4.9 (the problem's `stays`). |
+| M2, the evidence | 7.7b (head layer, a reply to 7.7): he follows the cat's glance to the green on the dog's ear, held still 0.8 s; 7.8a is after it. 7.5a is 1.0 s, held 2 movie s at rate 0.3. |
+| M3, the re-bag | Both bags start at the trunk. 2.19 lets go for a thumbs-up before the knot, and 2.20 is of 2.19. 2.28 bags it half on again, holding it shut; 2.29 ties the knot first and solves the door. The netting's last state is `on the tree, tied`. |
+| setup walks | `skip: "<what to cut>"` on an event is a note to the shots lane (lint: words): 3.22's walk back, 7.6's walk to the armchair, 8.1's hall walk. Scenes 1 and 2 cut theirs with skip holds, as before. |
+| the idea (2.11 to 2.15) | About 6 movie s, not 13: shorter looks, 2.13 is a grunt and a think (HMM), then the bulb. |
+| her entrance | 8.1 answers 7.8: she hears his HMPH! from the kitchen and brings in the slice she carved for him. |
+| the re-hang | The hang law's `slowing`: hang k, and the sigh before it, run at tempo x slowing^(k-1) (laws.test.mjs). 5.5 uses 0.8, and every hang is shown (the skip past two is gone). 5.7 is with his last hang (`#hang4`, or `#hang5` with the gag cut). |
+| the cat caught | A still hold of 1 s after 8.5a. |
+| the smile | 8.9a, the dog gobbles the slice and thumps his tail (it moves `dog attitude` to `rewarded`). 8.11 **answers** 8.9a: the brief said `of`, but a consequence of another character's event is a reply, so the kinds check refuses `of`. |
+| small ones | 3.15 rights the box (`ornament box: knocked -> righted`); 6.13a backs the dog off to `rug east edge` to cower, and the marks round him (`by the dog` and the rest) move 0.6 m west; 7.1's CLANK is a proud, heavy march; the mitts go `on her hands` (5.7) and she slips them off to hold them out (6.1b). |
+| the cat on the sill (I1) | The cat starts on the front window's deep sill (`on the sill`, the place box `the front window sill` under world.js's window at z 16, x 14.0 to 15.4, seat 1.0 m), named by no event in scenes 1 and 2. Scene 3 starts him there; 3.9a to 3.9c take him to the armchair after the tree's spring. **For the render lane:** stage.js draws a figure inside the house only through the open front door, and `hidden` treats the window as solid, so the lawn shots don't show him yet; he needs a through-the-window clip like the doorway's. |
+| IDEAs I3, I6, I9 | 4.6 goes cross-eyed up at the purple on his brow, then down; 8.15's reason is "the bare top needs them"; 6.18's pose is smug (chin up, a tail flick), never a smile. |
