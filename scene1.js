@@ -234,7 +234,7 @@ const Scene1 = {
       s.look = r < 1.9 ? "heap" : "tree";
       pose.headTilt = s.look === "heap" ? 0.3 * M.smooth(Math.min(1, r / 0.4)) : -0.1;
       if (r > 3.0 && r < 6.0) { s.idea = (r - 3.0) / 3.0; pose.headTilt = -0.3; }
-      if (r > 6.0 && r < 6.8) { pose.bang = true; pose.mood = "aha"; pose.headTilt = -0.15; }
+      if (r > 6.0 && r < 6.8) { pose.bang = "aha!"; pose.mood = "aha"; pose.headTilt = -0.15; }
       if (r > 6.8) {
         // Palm flat over his eye, and his head drops into it.
         const u = M.smooth(p(K.realize + 6.8, K.realize + 7.2));

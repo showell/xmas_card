@@ -210,10 +210,14 @@ const Robot = {
     ctx.restore();
     Robot.steam(ctx, pose, ground, J);
     if (pose.bang) {
-      // The penny drops: a "!" over his head.
+      // The penny drops: a "!" over his head, or the words given ("aha!").
       const p = Robot.localToWorld(pose, ground, { x: J.neck.x + J.up.x * 52, y: J.neck.y + J.up.y * 52 });
-      ctx.fillStyle = "#e8b923"; ctx.strokeStyle = "#7a5a10"; ctx.lineWidth = 2; ctx.font = "bold 64px sans-serif";
-      ctx.strokeText("!", p.x - 9, p.y); ctx.fillText("!", p.x - 9, p.y);
+      const text = typeof pose.bang === "string" ? pose.bang : "!";
+      ctx.fillStyle = "#e8b923"; ctx.strokeStyle = "#7a5a10"; ctx.lineWidth = 2; ctx.font = text === "!" ? "bold 64px sans-serif" : "bold 44px sans-serif";
+      // Never mirrored, whichever way the figure's drawn.
+      ctx.save(); const m = ctx.getTransform();
+      if (m.a * m.d - m.b * m.c < 0) { ctx.translate(p.x, p.y); ctx.scale(-1, 1); ctx.translate(-p.x, -p.y); }
+      ctx.textAlign = "center"; ctx.strokeText(text, p.x, p.y); ctx.fillText(text, p.x, p.y); ctx.restore();
     }
   },
 
