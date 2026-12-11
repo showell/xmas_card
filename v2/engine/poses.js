@@ -331,7 +331,7 @@ const Poses = (() => {
       c.pose.hands[1] = local(M.lerp(14, -24, k), M.lerp(-c.pose.hip - 10, -c.pose.hip - 92, k));
       if (c.u > 0.6) {
         c.out.tool = null;
-        const v = (c.u - 0.6) / 0.4, from = toWorld(c.a, { x: c.a.X0 - 24, y: G - c.pose.hip - 92 }), to = toWorld(c.a, { x: c.a.X0 - 60, y: G });
+        const v = (c.u - 0.6) / 0.4, from = toWorld(c.a, { x: c.a.X0 - 24, y: G - c.pose.hip - 92 }), to = Stage.centreOf(Stage.bounds(c.solved, "scissors", c.e.end));
         c.out.extras.flying = { kind: "bent", w: [M.lerp(from[0], to[0], v), M.lerp(from[1], 0.05, v) + 0.5 * Math.sin(Math.PI * v), M.lerp(from[2], to[2], v)], spin: v * 9 };
       }
     },

@@ -18,8 +18,8 @@ const FloorPlan = (() => {
     "cab": [2.0, 13.2],
     "tailgate": [3.1, 9.9],
     "path": [12.2, 13.6],
-    "greet": [9.4, 11.8],
-    "watch": [10.4, 12.6],
+    "greet": [7.1, 12.05],        // where the dog meets him, beside the bundle's base end, within his pat's reach of `lawn spot`
+    "watch": [10.22, 12.66],      // where the dog bounds off to (1.15): 3.2 m, a gallop as long as the old trot, so nothing after moves
     "doorstep": [12.6, 15.3],
     "doorside": [13.9, 15.5],
     "bag tip": [12.6, 11.6],

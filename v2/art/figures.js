@@ -16,6 +16,9 @@ const ArtFigures = (() => {
   const tr = (ctx, T) => ctx.transform(T.a, T.b, T.c, T.d, T.e, T.f);
   // Where the netting snipped off indoors (3.5) is drawn: by the stand, off the dog's rug.
   const HEAP_INDOORS = [19.15, 23.35];
+  // His kitchen scissors from the chest hatch: small, with dark loops, so
+  // they never read as the red-handled pruning shears from the truck.
+  const SCISSORS = { scale: 1.2, loops: "#26323f" };
   const state = (solved, m, s) => Events.stateAt(solved, m, s);
   // A plane facing the camera at floor point p (for props lying about).
   const facingCam = (cam, p) => Poses.frame(p, [cam.r[0], cam.r[2]]);
@@ -77,7 +80,7 @@ const ArtFigures = (() => {
       if (spec.tool) {
         const tl = spec.tool, h1 = Robot.handAt(pose, G, 1);
         if (tl.kind === "shears") Scene1.tool(ctx, { kind: "shears", a: Robot.handAt(pose, G, 0), b: h1, facing: 1, open: tl.open });
-        else Scene1.tool(ctx, { kind: tl.kind, at: h1, facing: 1, open: tl.open });
+        else Scene1.tool(ctx, { kind: tl.kind, at: h1, facing: 1, open: tl.open, ...SCISSORS });
       }
       if (ex.netInHand) Scene1.netting(ctx, Robot.handAt(pose, G, 1), false, ex.netInHand);
       if (ex.flyingNet) Scene1.bag(ctx, pose, ex.flyingNet.u, ex.flyingNet.from);
@@ -369,8 +372,8 @@ const ArtFigures = (() => {
       if (inside) w = [HEAP_INDOORS[0], w[1], HEAP_INDOORS[1]];
       place(lyingPrim(cam, w, (ctx, x) => Scene1.netting(ctx, { x, y: G }, true, inside ? 0.7 : 1)), w);
     }
-    if (state(solved, "scissors", story) === "on the lawn") { const w = Stage.centreOf(Stage.bounds(solved, "scissors", story)); place(lyingPrim(cam, w, (ctx, x) => Scene1.tool(ctx, { kind: "bent", at: { x, y: G - 4 }, facing: 1, spin: 0.3, open: 0.2 })), w); }
-    if (robot.extras.flying) { const f = robot.extras.flying; place(lyingPrim(cam, f.w, (ctx, x) => Scene1.tool(ctx, { kind: f.kind, at: { x, y: G - f.w[1] * 100 }, facing: 1, spin: f.spin, open: 0.2 })), f.w); }
+    if (state(solved, "scissors", story) === "on the lawn") { const w = Stage.centreOf(Stage.bounds(solved, "scissors", story)); place(lyingPrim(cam, w, (ctx, x) => Scene1.tool(ctx, { kind: "bent", at: { x, y: G - 3 }, facing: 1, spin: 0.3, open: 0.2, ...SCISSORS })), w); }
+    if (robot.extras.flying) { const f = robot.extras.flying; place(lyingPrim(cam, f.w, (ctx, x) => Scene1.tool(ctx, { kind: f.kind, at: { x, y: G - f.w[1] * 100 }, facing: 1, spin: f.spin, open: 0.2, ...SCISSORS })), f.w); }
     const shearsSnap = under(solved, "shears", story, "snap");
     if (state(solved, "shears", story) === "on the lawn" || shearsSnap) {
       let w = Stage.centreOf(Stage.bounds(solved, "shears", story) || Stage.bounds(solved, "robot", story));
