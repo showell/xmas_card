@@ -61,7 +61,7 @@ const FloorPlan = (() => {
     "rug approach": [14.92, 21.84], // 3.1 pushes the bundle up to the rug along the line to the stand
     "beside the rug": [15.75, 22.40], // where 3.1 stops, the bundle's base 2 m on toward the stand
     "tree tip end": [16.75, 23.07], // where 3.4b stops: the bundle's base is then at the stand
-    "hop spot": [16.15, 22.55],     // where he hops clear of the spring (3.7): west, across D's lens from the heap he snipped, not in front of it
+    "hop spot": [15.6, 22.3],      // where he hops clear of the spring (3.7): south-west of the dog's rug, so neither D nor G sees him in front of the dog
     "at the stand": [17.75, 23.35], // kneeling at the stand: the screws, the books
     "tree front": [17.5, 22.55],    // where he decorates, within a lean of the box and the branches
     "behind him": [17.1, 22.4],     // where the dog lies down, between him and the box (3.11); clear of his path when he slinks back to the rug

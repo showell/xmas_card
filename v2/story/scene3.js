@@ -69,7 +69,7 @@ Story.scenes[3] = {
     { id: "3.7", name: "he hops clear, and gives a thumbs-up", actor: "robot", with: "3.6",
       reason: "resourceful: learned his lesson",
 
-      law: "seq", parts: [{ law: "walk", path: ["hop spot"], args: { backward: true } }, { length: 0.6 }] },
+      law: "seq", parts: [{ law: "walk", path: ["hop spot"], args: { backward: true } }, { length: 0.08 }] },
 
     { id: "3.8", name: "the dog flinches awake", actor: "dog", with: "3.6", plus: 0.15,
       answers: "3.6",
@@ -85,6 +85,7 @@ Story.scenes[3] = {
     // The cat moves nearer the tree: the sill, the floor, the armchair.
     { id: "3.9a", name: "the cat leaps down from the sill", actor: "cat", after: "3.9",
       reason: "mischievous: the tree's in, and he wants a closer seat",
+      offscreen: "the camera is on the spring; he turns up on the armchair",
       changes: ["cat place: on the sill -> floor"],
 
       law: "leap", path: ["below the sill"], args: { up: 1.0 } },
@@ -107,7 +108,8 @@ Story.scenes[3] = {
         "stand screws: loose -> uneven",
       ],
 
-      law: "seq", parts: [{ law: "walk", path: ["at the stand"] }, { length: 3.0 }] },
+      // The walk from the hop spot is longer than it was; the stand-up is shorter by as much.
+      law: "seq", parts: [{ law: "walk", path: ["at the stand"] }, { length: 2.46 }] },
 
     // The blame gag.
     { id: "3.11", name: "the dog settles right behind him", actor: "dog", with: "3.10@at the stand", plus: 0.5,
@@ -299,24 +301,46 @@ Story.scenes[3] = {
     { after: "3.23", skipTo: { after: "3.22" }, why: "the walk back to the stand, cut: from the books in his hand to the wedge" },
   ],
 
-  // The living room: D in the south-east corner (high, wide), G at the
-  // fireside (low). Every shot holds the robot, the dog and the cat.
+  // The living room: D in the south-east corner (high), G at the fireside
+  // (low). After the establishing wide they cut between each other, D
+  // tight on the tree's corner and G aimed west of the fireplace's hearth
+  // (its slab stays out of G's frame); D's frames keep their right edge
+  // west of G.
   shots: [
     { id: "3a", title: "the living room", with: "3.1", plus: 0.6,
       operator: "D", position: "corner", aim: [15.51, 0.9, 19.31], fov: 85,
-      move: { with: "3.9b", to: { after: "3.9b" }, aim: [15.09, 0.8, 21.74], fov: 65 },
       technique: "establishing",
-      why: "The room held wide, from the cat on the front window's sill to the dog on his rug: he pushes the bundle in through the arch, the scratch, the snip and the spring all in one frame; as the cat pads off the sill to the armchair the camera pans with him onto the tree, and holds the stand-up, the trip, the blame and the leans.",
-      shows: ["robot", "dog", "cat", { what: "tree", until: { with: "3.10" } }] },
+      why: "The room held wide, from the cat on the front window's sill to the dog on his rug: he pushes the bundle in through the arch and gives the dog a scratch, the dog dozes off, and the cat watches from the sill.",
+      shows: ["robot", "dog", "cat", "tree"] },
+    { id: "3a2", title: "the snip, the spring, and the stand-up", with: "3.4b",
+      operator: "G", position: "fireside", aim: [16.88, 1.0, 23.3], fov: 48,
+      technique: "two-shot",
+      why: "Low from the fireside, in on him and the tree: the push on to the stand, the snip at arm's length, the spring, his hop clear (south-west, clear of the dog), the thumbs-up, the dog flinching awake; he stands the tree up, the dog settles behind him, and the cat arrives on the armchair at the left.",
+      shows: ["robot", { what: "tree", until: { with: "3.10" } }] },
+    { id: "3a3", title: "the trip, and the lean", after: "3.10",
+      operator: "D", position: "corner", aim: [16.22, 0.9, 22.48], fov: 44,
+      technique: "wide",
+      why: "Tight on the corner from D, where the box, the dog and he are apart: he backs into the dog, the box goes over, the stray rolls to the rug, the stern finger and the puzzled tilt; the tree leans toward the rug, the dog startles off it, he pushes it back and it leans again; the steam.",
+      shows: ["robot", "dog", "cat", "tree"] },
     { id: "3b", title: "the books", with: "3.22",
-      operator: "G", position: "fireside", aim: [16.6, 0.6, 23.6], fov: 70,
+      operator: "G", position: "fireside", aim: [16.47, 0.7, 22.97], fov: 44,
       technique: "wide",
-      why: "Low from the fireside: he fetches the books from the side table right beside the cat, who watches them go.",
+      why: "Low from the fireside, aimed west of the hearth: he fetches the books from the side table right beside the cat, who watches them go.",
       shows: ["robot", "dog", { what: "cat", from: { with: "3.22@by the side table" } }] },
-    { id: "3c", title: "the wedges, and decorating", after: "3.23", crosses: "the skip: he is back at the stand, east of the dog and the cat",
-      operator: "D", position: "corner", aim: [15.19, 0.8, 21.82], fov: 64,
+    { id: "3c", title: "the wedges", after: "3.23", crosses: "the skip: he is back at the stand, east of the dog and the cat",
+      operator: "D", position: "corner", aim: [16.22, 0.9, 22.48], fov: 44,
       technique: "wide",
-      why: "Back to the wide for the wedges, the lean the other way, the palm and the book that holds; the tiptoe away and the four high ones, the dog's head following each, and the red one hung close.",
+      why: "Back to D's tight corner for the first wedge and the lean the other way.",
+      shows: ["robot", "dog", "cat", "tree"] },
+    { id: "3c2", title: "the palm, and the book that holds", with: "3.26",
+      operator: "G", position: "fireside", aim: [17.25, 0.9, 23.53], fov: 42,
+      technique: "medium",
+      why: "Low and close from the fireside: the palm to his face (CLANK), the second book, and the tree that holds.",
+      shows: ["robot", "tree"] },
+    { id: "3c3", title: "decorating", with: "3.28",
+      operator: "D", position: "corner", aim: [16.22, 0.9, 22.48], fov: 44,
+      technique: "wide",
+      why: "D again for the tiptoe away and the four high ones, the dog's head following each, the cat watching from the armchair.",
       shows: ["robot", "dog", "cat", "tree"] },
   ],
 };
