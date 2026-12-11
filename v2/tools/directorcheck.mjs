@@ -22,8 +22,8 @@
 //    line; Log out beside "Directing as <name>" (<out>/browse-1280x600.png).
 // 4. Comment at a mid-scene frame: the popup shows the frame, the beat, the
 //    shot's id and title, its operator and position, the technique, its own
-//    why and the events in progress, and its note box is on screen with
-//    Send and Cancel (<out>/panel-1280x600.png).
+//    why and the events in progress, every row shown whole, and its note
+//    box (at least 5 lines) is on screen with Send and Cancel (<out>/panel-1280x600.png).
 // 5. Send: the server gets card "v2", the director's name, the frame, both
 //    clocks, the beat, the shot id and title, operator, position, camera,
 //    technique, why and the events in progress (ids and names), and the
@@ -216,6 +216,7 @@ await withBrowser(async (link) => {
       operator: s.operator, position: s.position, live: live.map((e) => e.id),
       time: get("time"), beat: get("beat"), shot: get("shot"), camera: get("camera"), tech: get("technique"), pwhy: get("why"), events: get("events"),
       shown: inView(r(note)) && inView(r(document.querySelector("[data-do=send]"))) && inView(r(document.querySelector("[data-do=cancel]"))),
+      rows: (() => { const dl = document.querySelector("#director .panel dl"); return dl.scrollHeight <= dl.clientHeight + 1 && [...dl.children].every((x) => r(x).bottom <= r(note).top); })(),
       lines: (note.clientHeight - parseFloat(ns.paddingTop) - parseFloat(ns.paddingBottom)) / parseFloat(ns.lineHeight),
       only: [...document.getElementById("director").children].filter((x) => getComputedStyle(x).display !== "none").map((x) => x.className || x.id).join(" ") };
   })()`);
@@ -224,7 +225,8 @@ await withBrowser(async (link) => {
   check(p.shot === `${p.id} ${p.title}` && p.camera.startsWith(`${p.operator} at ${p.position}`) && p.tech.includes(":") && p.pwhy === p.why,
     `the popup gives the shot's own words: "${p.shot}", "${p.camera}", "${p.tech}"`);
   check(p.live.length > 0 && p.live.every((id) => p.events.includes(id)), `the popup lists the events in progress: ${p.events}`);
-  check(p.shown && p.lines >= 8 && p.only === "panel", `the note box (${p.lines.toFixed(1)} lines), Send and Cancel on screen, the panel alone in the column`);
+  check(p.rows, "every row of the popup's details shows, none cut off or scrolled");
+  check(p.shown && p.lines >= 5 && p.only === "panel", `the note box (${p.lines.toFixed(1)} lines), Send and Cancel on screen, the panel alone in the column`);
   await saved(page, `panel-${W}x${H}.png`);
 
   // 5. Send.

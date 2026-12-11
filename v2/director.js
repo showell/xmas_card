@@ -65,7 +65,7 @@
   const SCRUB = 16;
   const LANE = 14;
   // The note box's least height, in lines of its text.
-  const NOTE_LINES = 10;
+  const NOTE_LINES = 5;
   // The techniques in words (copied from the old card's script.js, CARD.techniques).
   const TECHNIQUES = {
     "establishing": "establishing shot: wide, opens a place: where are we?",
@@ -154,7 +154,8 @@
     #director dd { margin: 0; overflow-wrap: anywhere; }
     #director .view .text { flex: 1 1 auto; min-height: 2em; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere;
       background: #111822; padding: 6px 8px; border-radius: 3px; }
-    #director textarea { flex: 1 0 auto; width: 100%; box-sizing: border-box; font: inherit; font-size: 16px;
+    #director .panel dl { flex: none; overflow: visible; }
+    #director textarea { flex: 1 1 auto; width: 100%; box-sizing: border-box; font: inherit; font-size: 16px;
       line-height: 1.35; padding: 6px 8px; min-height: calc(${NOTE_LINES} * 1.35em + 14px); resize: none; }
     #director .send { flex: none; display: flex; gap: 10px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
     #director .send .hint { color: #ff9a7a; }
