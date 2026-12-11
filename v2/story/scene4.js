@@ -138,12 +138,12 @@ Story.scenes[4] = {
     // the re-hang and her errand start together.
     { id: "5a", title: "the split opens", with: "4.12", plus: 0.7, opens: 0.6,
       technique: "split-screen",
-      why: "From here the viewer sees both rooms: her whole errand at the left (the kitchen is west), his long re-hang at the right.",
+      why: "From here the viewer sees both rooms: her whole errand at the left (the kitchen is west), and at the right G, who shot the magnet's pull, opens on him at the tree; the re-hang itself plays from D (5b), which sees the dog and the cat clear of him.",
       panes: [
-        { operator: "F", position: "kitchen corner", aim: [7.6, 0.9, 23.4], fov: 72, at: [0, 0.5],
+        { operator: "F", position: "kitchen corner", aim: [7.9, 0.9, 23.6], fov: 84, at: [0, 0.5],
           shows: ["wife", "fridge door", "oven door"] },
         { operator: "G", position: "fireside", aim: [16.8, 0.8, 23.6], fov: 50, at: [0.5, 1],
-          shows: ["robot", "dog", "cat", "tree"] },
+          shows: ["robot", "tree"] },
       ] },
   ],
 };

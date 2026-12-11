@@ -35,10 +35,10 @@ const FloorPlan = (() => {
     "kitchen door": [11.6, 23.1],
     "fridge": [7.1, 21.4],
     "table": [7.5, 22.35],
-    "at the oven": [8.3, 24.6],
-    "oven side": [7.4, 24.4],
-    "heave": [8.4, 24.5],
-    "counter": [10.0, 24.8],
+    "at the oven": [7.7, 24.42],     // west of the oven door, so F in the kitchen's south-east corner sees the door past her
+    "oven side": [7.75, 24.0],      // where she stands back with the mitts, west of the door
+    "heave": [9.25, 24.98],         // where he grabs the pan, east of the oven door, north of F's line to it
+    "counter": [10.88, 24.95],      // where he sets the turkey down
     // Added by lane 1 (lane1-notes.md): places the plan's events need and
     // its table doesn't name.
     "door east": [13.2, 16.5],      // the wife, inside, east of the door, before 1.3
@@ -62,11 +62,16 @@ const FloorPlan = (() => {
     "off the rug": [16.38, 22.55],  // where the dog startles to when the tree leans (3.18a); east of the line from G at the fireside through the cat, so every camera sees the cat west of him
     "clear of the tree": [18.5, 22.05], // where his tiptoe away ends (3.28)
     "by the side table": [14.45, 23.15], // beside the side table (the plan's mark is its top)
+    "side table south": [14.22, 22.55], // where he puts the empty box on the side table, from its south: D in the corner sees the cat on the armchair past him (5.12)
+    "the long way out": [15.16, 20.01], // his way from the side table to the arch (5.13): the walk as long as from the old side-table mark
     "squeezed out": [17.3, 22.1],   // where he backs out from under the branches (5.10)
     "by the table": [8.4, 21.75],   // the kitchen table's south-east corner (the plan's mark is its top)
-    "kitchen side": [10.3, 23.9],   // where he stops inside the kitchen, behind her (5.13)
-    "counter west": [9.2, 24.85],   // where she carves, west of him at the counter
+    "kitchen side": [11.2, 24.57],  // where he stops inside the kitchen, behind her (5.13), east of F's line to the oven door; his walks in and on to `heave` as long as before
+    "counter south": [10.6, 24.0],  // his way out from the counter to the kitchen door (7.1): the walk as long as from the old counter mark
+    "counter west": [9.31, 25.0],    // where she carves, west of him at the counter
+    "past the table": [8.42, 23.12], // her way from the table to the oven, round its east end (5.7)
     "off the chair": [15.0, 23.9],  // where the cat lands off the armchair (6.6)
+    "in front of the rug": [16.1, 22.3], // the cat's gallop to the tree passes south of the dog on his rug, so D in the corner never sees him behind the dog (6.6a)
     "tree foot": [17.45, 24.0],     // the cat's take-off, west of the tree
     "branch": [17.95, 24.0],        // the cat's branch, low on the tree's west side
     "tree south": [17.8, 22.85],    // where the cat lands, leaping down south of the tree (7.3)

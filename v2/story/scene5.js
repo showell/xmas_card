@@ -105,7 +105,7 @@ Story.scenes[5] = {
       whenCut: { "the blame gag": { with: "5.5#hang5" } },
       changes: ["wife doing: cooking -> at the oven", "mitts: by the oven -> on her hands"],
 
-      law: "seq", parts: [{ law: "walk", path: ["at the oven"] }, { length: 0.6 }] },
+      law: "seq", parts: [{ law: "walk", path: ["past the table", "at the oven"] }, { length: 0.6 }] },
 
     { id: "5.7o", name: "she opens the oven", actor: "wife", after: "5.7",
       reason: "sensible: a look at it",
@@ -163,9 +163,9 @@ Story.scenes[5] = {
       reason: "hasty: tidies it on the way out",
       changes: ["ornament box: empty -> on the side table"],
 
-      law: "seq", parts: [{ law: "walk", path: ["box", "by the side table"] }, { length: 0.4 }] },
+      law: "seq", parts: [{ law: "walk", path: ["box", "side table south"] }, { length: 0.4 }] },
 
-    { id: "5.12", name: "the cat lifts his head: the empty box, the tree", actor: "cat", with: "5.11@by the side table",
+    { id: "5.12", name: "the cat lifts his head: the empty box, the tree", actor: "cat", with: "5.11@side table south",
       answers: "5.11",
       changes: ["cat attitude: resting -> scheming"],
       story: true,
@@ -176,7 +176,7 @@ Story.scenes[5] = {
       reason: "hasty: she called",
       changes: ["robot place: in the living room -> in the hall -> in the kitchen"],
 
-      law: "walk", path: ["arch", "kitchen door", "kitchen side"] },
+      law: "walk", path: ["the long way out", "arch", "kitchen door", "kitchen side"] },
   ],
 
   starts: {
@@ -195,25 +195,29 @@ Story.scenes[5] = {
   ],
 
   // The split (opened in 5a, at his thumbs-up): F in the kitchen's
-  // south-east corner at the left, G at the fireside at the right.
+  // south-east corner at the left; at the right G opens it (5a), D in the
+  // living room's corner holds one set-up from 5b to 6b (no lens jumps
+  // inside the pane), and G closes it (6c). D never opens or closes the
+  // pane: a pane easing open or shut is wider than its take, and from D's
+  // corner that width takes in G at the fireside.
   shots: [
-    { id: "5b", title: "the call, and the hook", with: "5.9",
+    { id: "5b", title: "the re-hang, the call, and the hook", with: "5.1", plus: 1.4,
       technique: "split-screen",
-      why: "Her call at the left; at the right G closes in on his back as he backs out from under the branches, so the pink one's hook taking the bolt reads.",
+      why: "Her fridge, her table and her pan at the left; at the right, from D in the corner, the long re-hang with the dog's head following each ornament and the cat watching, then her call, and he backs out from under the branches with the pink one's hook on his back.",
       panes: [
-        { operator: "F", position: "kitchen corner", aim: [7.6, 0.9, 23.4], fov: 72, at: [0, 0.5],
+        { operator: "F", position: "kitchen corner", aim: [7.9, 0.9, 23.6], fov: 84, at: [0, 0.5],
           shows: ["wife", "oven door"] },
-        { operator: "G", position: "fireside", aim: [16.8, 0.8, 23.6], fov: 50, at: [0.5, 1],
-          move: { with: "5.9", to: { with: "5.10" }, aim: [17.3, 0.9, 22.4], fov: 34 },
-          shows: ["robot", { what: "pink", from: { with: "5.10" } }] },
+        { operator: "D", position: "corner", aim: [16.2, 0.8, 23.3], fov: 46, at: [0.5, 1],
+
+          shows: ["robot", "dog", "cat", "tree", { what: "pink", from: { with: "5.10" } }] },
       ] },
     { id: "5c", title: "the box, and out", with: "5.11",
       technique: "split-screen",
-      why: "The right pane wide again: the empty box onto the side table, the cat's head coming up at it, and he goes out at the left toward the kitchen.",
+      why: "The right pane: the empty box onto the side table, the cat's head coming up at it, and he goes out at the left toward the kitchen.",
       panes: [
-        { operator: "F", position: "kitchen corner", aim: [7.6, 0.9, 23.4], fov: 72, at: [0, 0.5],
+        { operator: "F", position: "kitchen corner", aim: [7.9, 0.9, 23.6], fov: 84, at: [0, 0.5],
           shows: ["wife", "oven door"] },
-        { operator: "G", position: "fireside", aim: [16.8, 0.8, 23.6], fov: 50, at: [0.5, 1],
+        { operator: "D", position: "corner", aim: [16.2, 0.8, 23.3], fov: 46, at: [0.5, 1],
           shows: [{ what: "robot", until: { with: "5.13" } }, "dog", "cat", "ornament box"] },
       ] },
   ],

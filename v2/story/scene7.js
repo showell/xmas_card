@@ -21,7 +21,7 @@ Story.scenes[7] = {
       changes: ["robot place: in the kitchen -> in the hall"],
       sounds: { start: "CLANK, CLANK" },
 
-      law: "walk", path: ["kitchen door", "arch side"] },
+      law: "walk", path: ["counter south", "kitchen door", "arch side"] },
 
     { id: "7.2", name: "the cat hears him coming; his ears go up", actor: "cat", with: "7.1@kitchen door",
       answers: "7.1",
