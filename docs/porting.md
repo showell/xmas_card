@@ -117,6 +117,82 @@ what to watch for in the scenes still to come.
   the tree by his depth, give stuck-on details a bias.
 - A facing flip between moves pops: narrow him (`turn`) through it.
 
+## Timing pass
+
+The rule: a first-time viewer needs about two full seconds on any story
+element (a new character, a reveal, a reaction) before the camera moves
+on. Below is every shot up to the cut at c675dd5, its story second, its
+length on screen and the beat it shows. FLAG marks a shot under 2 s;
+"early cut" marks a cut that lands before what it shows has read.
+
+| start | length | shot | beat | flag |
+|---|---|---|---|---|
+| 0.0 | 5.0 | the neighbour's upstairs window | Home with the tree | |
+| 5.0 | 3.7 | at the tailgate | Home / Easy carry | |
+| 8.7 | 4.4 | across the lawn | Easy carry | |
+| 13.1 | 1.9 | close on the unwrapping | the knot | FLAG |
+| 15.0 | 1.2 | the snag, closer | netting on his fingers | FLAG, early cut |
+| 16.2 | 1.5 | close on the unwrapping, again | the snag on his antenna | FLAG |
+| 17.7 | 0.8 | the dog watches | the yard dog, introduced | FLAG, early cut |
+| 18.5 | 1.8 | the scissors, closer | scissors that bend | FLAG |
+| 20.3 | 3.6 | close on the unwrapping, last | shears, SNIP, sprung | |
+| 23.9 | 0.85 | the dog bolts | the dog bolts indoors | FLAG, early cut |
+| 24.75 | 0.95 | back on his feet, close | stars, he gets up | FLAG |
+| 25.7 | 2.9 | the door revealed | the doorway | |
+| 28.6 | 1.4 | at the door | the wide end jams | FLAG |
+| 30.0 | 1.8 | the shoves, from the side | three shoves | FLAG |
+| 31.8 | 0.8 | fuming, close | steam and a stomp | FLAG, early cut |
+| 32.6 | 1.6 | at the door, wide again | the charge, the strain | FLAG |
+| 34.2 | 1.5 | flung | flung off | FLAG |
+| 35.7 | 0.7 | back on his feet | he gets up | FLAG |
+| 36.4 | 0.5 | he turns to the netting | the penny drops: he looks | FLAG, early cut |
+| 36.9 | 1.4 | the netting, over his shoulder | the netting on the lawn | FLAG, early cut |
+| 38.3 | 1.1 | he looks at the stuck tree | the stuck tree | FLAG, early cut |
+| 39.4 | 3.0 | the idea | the thought bubble | |
+| 42.4 | 1.0 | aha (push-in) | 'aha!' | (one move with the next: 2.6) |
+| 43.4 | 1.6 | hand to face, held | palm over his eye | |
+| 45.0 | 0.8 | scooping up the netting | he scoops it up | FLAG |
+| 45.8 | 6.4 | re-bagging, side on | Re-bagging | |
+| 52.2 | 3.7 | bagged, close | bagged, over like a log | |
+| 55.9 | 3.7 | the smart way, side on | The smart way | |
+| 59.6 | 3.0 | in with ease | In with ease | |
+| 62.6 | 1.55 | inside: in through the arch | Inside | FLAG |
+| 64.15 | 1.7 | a scratch for the dog | the house dog, introduced | FLAG, early cut |
+| 65.85 | 0.85 | inside: on to the corner | the drag to the corner | FLAG |
+| 66.7 | 0.65 | the snip | it springs open | FLAG, early cut |
+| 67.35 | 0.5 | the cat's ear | the cat, introduced | FLAG, early cut |
+| 67.85 | 0.55 | thumbs up, the dog looks up | thumbs up | FLAG, early cut |
+| 68.4 | 4.35 | standing it up | Standing it up | |
+| 72.75 | 2.4 | tsk tsk: at the dog | always blamed | |
+| 75.15 | 2.35 | standing it up, again | he sees it was the tree | |
+| 77.5 | 2.6 | to the bookshelf | The books | |
+| 80.1 | 1.6 | the wedge | the book under the foot | FLAG |
+| 81.7 | 4.2 | it leans the other way | facepalm, the second book | |
+| 85.9 | 7.55 | decorating | Decorating | |
+| 93.45 | 1.56 | the pull, extreme close | the ornament creeps | FLAG |
+| 95.01 | 2.9 | clink: from the side | Magnetic | |
+| 97.9 | 5.5 | arm's length | Arm's length | |
+| 103.4 | 0.8 | clink, on his back | one on his back | FLAG, early cut |
+| 104.2 | 0.7 | off to the box | he doesn't notice | FLAG |
+| 104.9 | 2.8 | the call | The call | |
+| 107.7 | 8.2 | through the house (cutaway) | Through the house | |
+| 115.9 | 5.0 | split: kitchen, living room | Split screen | |
+| 120.9 | 7.0 | steam, the leap and the climb | | |
+| 127.9 | 5.0 | box in a box | | |
+| 132.9 | 2.6 | the swap | | |
+| 135.5 | 4.4 | the swap back | | |
+| 139.9 | 6.6 | side by side, pushing in | | |
+| 146.5 | 2.6 | the ornament on the dog's ear | | |
+| 149.1 | 3.1 | the cat on the treetop | | |
+| 152.2 | 1.4 | the dash back | the cat dashes back | FLAG |
+| 153.6 | 1.3 | footsteps: the hall, the living room | footsteps | FLAG, early cut |
+| 154.9 | 2.6 | the fake nap (push-in) | The fake nap | |
+| 157.5 | 1.3 | the dog in the wreckage, the cat behind | the frame-up | FLAG, early cut |
+| 158.8 | 1.5 | the cat's slit eye, once more | the cat's slit eye | FLAG |
+| 160.3 | 1.2 (+1.5 held) | the two-shot, again | the cut's last frame | |
+
+31 of 63 shots are under 2 s; 14 of them are early cuts on a story element.
+
 ## Handoff: round 4, finished (the card lane, r16)
 
 All of round 4 is built (see git log, f42c0fc to the docs commit). The
