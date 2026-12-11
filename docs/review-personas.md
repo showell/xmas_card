@@ -160,6 +160,14 @@ after), a map frame for each shot in the stretch (a "map" name), and
 - Split screen and box-in-box: is the grammar the same everywhere (which
   side holds which room, how panes open and close), and does the eye know
   where to look?
+- **Prefer the wide** (the director's standing note): when several
+  characters can share one wide frame, they do. Close-ups only for a
+  story detail (the ornament snap, the lever, the scissors). Split
+  screens only for omniscience (two rooms at once). A close shot that
+  drops a character without a story reason, or a split screen of one
+  room, is a finding. The cameras are a real crew at real spots in the
+  one world: a new wide reuses an existing camera's position before it
+  invents one.
 
 ## 4. The story camera
 
@@ -183,6 +191,13 @@ frame.
   owner's words, "there's no compelling reason not to keep them in the
   same frame." Each shot that separates them must have a story reason
   (a reveal, a reaction, a secret only the viewer sees).
+- **Prefer the wide** (the director's standing note): when several
+  characters can share one wide frame, they do. Close-ups only for a
+  story detail (the ornament snap, the lever, the scissors). Split
+  screens only for omniscience (two rooms at once). In his words, "the
+  entire story is about how the four characters interact": a scene opens
+  on a wide and holds it, and in the living room the robot, the dog and
+  the cat share every frame but the ornament close-ups.
 - When the camera leaves the protagonist, does it come back to him, or is
   he lost?
 - Does a reaction shot show the right reaction, at the moment it matters?
