@@ -835,7 +835,10 @@ const Indoors = (() => {
       else { he.a.dir = [0, 1]; const u = M.smooth(p(K.toCounter + 1.0, K.proud)); he.pose.hands = [toPx(he.a, ON_COUNTER), toPx(he.a, ON_COUNTER)]; s.turkey = ON_COUNTER; if (u < 0.6) he.items = [{ kind: "turkey" }], s.turkey = null; }
       if (t > K.proud - 0.2) s.say.push({ text: "thump", w: [ON_COUNTER[0], 1.2, ON_COUNTER[2]] });
     } else if (t < K.leaves) {
-      he = stand(t, COUNTER_SPOT, [0, 1], { mitts: true, smile: true }); hipsHands(he.pose); s.turkey = ON_COUNTER;
+      // Done: he pulls the mitts off and lays them on the counter by it.
+      he = stand(t, COUNTER_SPOT, [0, 1], { mitts: t < K.proud + 0.3, smile: true }); s.turkey = ON_COUNTER;
+      if (t < K.proud + 0.45) he.pose.hands = [toPx(he.a, [ON_COUNTER[0] + 0.35, 0.98, ON_COUNTER[2] - 0.1]), toPx(he.a, [ON_COUNTER[0] + 0.45, 0.98, ON_COUNTER[2] - 0.1])];
+      else hipsHands(he.pose);
     } else {
       // Back to the living room, pleased with himself, whistling; the
       // camera follows low behind him (`s.follow`). Through the arch he sees
@@ -849,6 +852,7 @@ const Indoors = (() => {
       if (Math.abs(he.pose.armSwing || 0) > 0.75) s.say.push({ text: "clank", w: [he.a.p[0] - 0.3 * he.a.dir[1], 1.35, he.a.p[1] + 0.3 * he.a.dir[0]] });
       s.follow = followCam(BACK, he.a.p);
     }
+    if (t >= K.proud + 0.3) s.mittsDown = [ON_COUNTER[0] + 0.4, 0.95, ON_COUNTER[2] - 0.1];
     if (t >= K.heave - 0.9 && t < K.clang) s.turkey = IN_OVEN;
     if (t >= K.ovenOpen && t < K.heave - 0.9) s.turkey = IN_OVEN;
     // His eye fogs in the steam, until she wipes it.
@@ -1257,6 +1261,18 @@ const Indoors = (() => {
     if (s.turkey) {
       const w = s.turkey;
       prims.push({ d: cam.depth(w) - 0.15, at: [w[0], w[1], Math.min(w[2], 25.2)], draw: (ctx) => { const q = cam.project(w); if (q) turkey(ctx, q.x, q.y, (cam.F * 0.2) / cam.view(w)[2]); } });
+    }
+    if (s.mittsDown) {
+      // The oven mitts, laid on the counter.
+      const w = s.mittsDown;
+      prims.push({ d: cam.depth(w) - 0.1, at: [w[0], w[1], Math.min(w[2], 25.2)], draw: (ctx) => {
+        for (const dx of [-0.07, 0.07]) {
+          const q = cam.project([w[0] + dx, w[1], w[2]]); if (!q) continue;
+          const r = (cam.F * 0.07) / cam.view(w)[2];
+          ctx.fillStyle = "#d63a2f"; ctx.beginPath(); ctx.ellipse(q.x, q.y, r, r * 0.55, 0.3, 0, 7); ctx.fill();
+          ctx.fillStyle = "#f4f4f4"; ctx.fillRect(q.x - r, q.y + r * 0.2, r * 0.6, r * 0.3);
+        }
+      } });
     }
     const a = (s.ovenDoor || 0) * Math.PI / 2, top = [0.1 + 0.68 * Math.cos(a), 25.28 - 0.68 * Math.sin(a)];
     const door = [[8.0, 0.1, 25.28], [8.6, 0.1, 25.28], [8.6, top[0], top[1]], [8.0, top[0], top[1]]];
