@@ -38,6 +38,14 @@ through). The list below it shows the story's beats, the current one
 outlined. Only directors see the beats' names; the plain card shows just
 the picture and its slider.
 
+Under the beats is the beat's **screenplay**: what happens, in order, as
+a script would say it. Each **ON** line names the shot and the camera
+operator filming it (where they stand, the lens, the kind of shot); each
+sentence is one thing a character does, with their reason in square
+brackets. The lines happening on screen right now are highlighted. The
+screenplay is written by the computer from the story's events, so if it
+reads wrong, the story is wrong: that's a note.
+
 ## Finding the notes already written
 
 Under the slider is a thin strip with a small yellow mark at each note
@@ -55,6 +63,12 @@ jump to it. **Everyone** lists the whole team's notes the same way, and
 **Mine** goes back to yours. A note you send shows up there, and on the
 strip, at once. **Reload**
 reads the list from the server again, to see what others have added.
+
+The card was remade in a second version, with a new story. The notes
+written on the first version are hidden, since their times are the old
+card's; **Old card** shows them too, as grey marks and lines saying "old
+card", and pressing it again hides them. The first version is still at
+`old.html` beside the card.
 
 ## Leaving a note
 
