@@ -8,7 +8,7 @@
 const CARD = {
   beats: [
     { start: 0, end: 5.9, scene: 1, drawn: true, title: "Home with the tree",
-      see: "From the neighbour's upstairs window: the truck pulls in off the street, nose first up the driveway, the tree in its bed wrapped tight in netting. Out he gets, and a moment later the dog comes out of the open front door, barking, 'woof! woof!', and waits on the path." },
+      see: "From the neighbour's upstairs window: the truck pulls in off the street, nose first up the driveway, the tree in its bed wrapped tight in netting. Out he gets; his wife opens the front door, the dog trots out barking, 'woof! woof!', and waits on the path, and she shuts the door again against the snow." },
     { start: 5.9, end: 12.5, scene: 1, drawn: true, title: "Easy carry",
       see: "Close at the tailgate, he slides the narrow bundle out (the dog out of frame, two seconds); from across the lawn, the dog waiting by the door, he hoists it onto his shoulder and comes across the lawn, whistling, and the dog trots across to meet him. He sees the dog, stops whistling, smiles, and sets the bundle down right there on the lawn, well away from the door." },
     { start: 12.5, end: 17.1, scene: 1, drawn: true, title: "Hi, buddy",
@@ -64,7 +64,7 @@ const CARD = {
   // Scene 1's moves: the second each one starts. scene1.js asks these and
   // nothing else knows when things happen.
   scene1: {
-    parked: 3.2, walk: 3.9, turn: 5.5, reach: 5.9, pullOut: 6.5, hoist: 8.1, turnRight: 8.7, carry: 9.1,
+    parked: 3.2, wifeOpens: 3.1, walk: 3.9, wifeShuts: 4.6, turn: 5.5, reach: 5.9, pullOut: 6.5, hoist: 8.1, turnRight: 8.7, carry: 9.1,
     setDown: 12.5, greet: 13.1, snip: 17.1, spring: 27.1, sit: 27.6, getUp: 29, toTrunk: 29.7, push: 30.8,
     shove: 34, recoil: 35.6, fume: 36.1, backUp: 36.8, charge: 37.1, strain: 37.7, bounce: 38.2,
     realize: 40.4, fetch: 49, rebag: 50.5, wriggle: 57.7, tipFirst: 60, slide: 63.6, end: 66.6,
@@ -104,9 +104,10 @@ const CARD = {
   shots: [
     { start: 0, name: "the neighbour's upstairs window",
       camera: "high, from the neighbour's upstairs window across the street", technique: "establishing",
-      why: "Shows the street, the house, the driveway and the truck before anything happens, and lets the dog come out of the door in the same frame.",
+      why: "Shows the street, the house, the driveway and the truck before anything happens, and lets his wife let the dog out of the front door, and shut it, in the same frame.",
       pos: [6.0, 5.6, -15.8], at: [7.5, 1.2, 12.0], fov: 46 },
-    // The dog comes out of the front door just after he gets out of the cab.
+    // His wife lets the dog out of the front door just after he gets out
+    // of the cab, and shuts it again.
     { start: 5.5, name: "at the tailgate",
       camera: "at the back of the truck, about his shoulder height, looking along the bed", technique: "medium",
       why: "Close enough to see the bundle slide out of the bed; the dog is left out of frame for these two seconds.",

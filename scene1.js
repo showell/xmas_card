@@ -757,6 +757,7 @@ const Scene1 = {
       if (Th) prims.push({ d: dh, at: line.at(s.heap.x, G), draw: (ctx) => { ctx.save(); use(ctx, Th); Scene1.netting(ctx, s.heap); ctx.restore(); } });
     }
     Scene1.dogFigure(prims, cam, s.story, s.t);
+    Scene1.wifeFigure(behind, cam, s.story, s.t);
     // He's in the cab until it stops and he gets out.
     if (!Tr || s.story < CARD.scene1.parked + 0.3) return;
     // He's one figure, at the depth of his middle.
@@ -802,7 +803,7 @@ const Scene1 = {
   },
 
   // The dog, outdoors, the lawn sequence's second character. Out of the
-  // open front door just after the robot gets out of the cab; he waits on
+  // front door (his wife lets him out) just after the robot gets out of the cab; he waits on
   // the front path, then trots across the lawn to meet the tree, which is
   // why it goes down on the lawn (the greeting, a pat). Then he sits a safe
   // way off, beyond the bundle, and watches it all for us: a head tilt at
@@ -920,6 +921,34 @@ const Scene1 = {
       ctx.save(); half(false); ctx.clip(); body(); ctx.restore();
       ctx.save(); ctx.beginPath(); hole.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.closePath(); ctx.clip();
       half(true); ctx.clip(); body(); ctx.fillStyle = "rgba(20,15,10,0.35)"; ctx.fillRect(-1e4, -1e4, 3e4, 3e4); ctx.restore();
+    } });
+  },
+
+  // His wife at the front door, seen only through the opening: she opens
+  // it to let the dog out and, it being snowy, shuts it again once he's
+  // down the path (CARD.scene1 `wifeOpens`, `wifeShuts`; the door's swing
+  // is World's `doorOpen`). Standing just inside, looking out.
+  wifeFigure(behind, cam, story, t) {
+    const K = CARD.scene1, M = Motion, G = GROUND, D = World.DOOR;
+    if (story < K.wifeOpens - 0.1 || story > K.wifeShuts + 0.6) return;
+    const P = [12.3, 16.45];
+    const line = { at: (px, py) => [P[0], (G - py) / 100, P[1] - (px - 1000) / 100], dir: [0, 0, -1] };
+    const Tr = World.stageTransform(cam, line, 1000, true);
+    const hole = [[D.x0, 0, D.z], [D.x1, 0, D.z], [D.x1, D.h, D.z], [D.x0, D.h, D.z]].map((q) => cam.project(q));
+    if (!Tr || hole.some((q) => !q)) return;
+    // A hand out to the door as it swings, then at her side; a look down
+    // the path after the dog.
+    const bumpOf = (x, a, b) => Math.max(0, Math.sin(Math.PI * M.progress(x, a, b)));
+    const reach = Math.max(bumpOf(story, K.wifeOpens - 0.1, K.wifeOpens + 0.55), bumpOf(story, K.wifeShuts - 0.15, K.wifeShuts + 0.5));
+    const pose = { x: 1000, facing: 1, turn: 1, hip: 52, lean: 0.08 * reach, feet: [{ dx: -7, lift: 0 }, { dx: 7, lift: 0 }], tilt: 0, steam: 0, mood: "calm", time: t,
+      hands: [null, reach > 0.05 ? { local: true, x: M.lerp(-6, 30, reach), y: M.lerp(-50, -88, reach) } : null],
+      headTilt: 0.15 * M.smooth(M.progress(story, K.wifeOpens + 0.6, K.wifeOpens + 1.0)), paint: "#a9d8c8", trim: "#4a7a6a", dark: "#86b5a5", wife: true };
+    behind.push({ d: cam.depth([P[0], 1, P[1]]), at: [P[0], 1, P[1]], draw: (ctx) => {
+      ctx.save();
+      ctx.beginPath(); hole.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.closePath(); ctx.clip();
+      ctx.setTransform(Tr.a, Tr.b, Tr.c, Tr.d, Tr.e, Tr.f);
+      Robot.draw(ctx, pose, G);
+      ctx.restore();
     } });
   },
 

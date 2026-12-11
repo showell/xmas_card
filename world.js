@@ -138,11 +138,20 @@ const World = (() => {
       ] },
     ],
   };
-  // The front door stands open 70 degrees until he's in with the tree; then
-  // it swings shut (CARD.indoors.doorShut). `now` is the story second being
-  // drawn.
+  // The front door, 0 shut to 1 open (swung in 70 degrees), at story second
+  // `story`. Shut at the start; his wife opens it to let the dog out and
+  // shuts it against the snow (CARD.scene1 `wifeOpens`, `wifeShuts`); he
+  // opens it for the tree (`openDoor`) and leaves it open until he's in
+  // with the bundle, when it swings shut (CARD.indoors.doorShut). Each
+  // swing takes 0.45 s. `now` is the story second being drawn.
+  const doorOpen = (story) => {
+    const K = CARD.scene1, M = Motion, swing = (a) => M.smooth(M.progress(story, a, a + 0.45));
+    const wife = swing(K.wifeOpens) * (1 - swing(K.wifeShuts));
+    const his = K.openDoor == null ? 0 : swing(K.openDoor) * (1 - swing(CARD.indoors.doorShut));
+    return Math.max(wife, his);
+  };
   let now = 0;
-  const doorAngle = () => ((70 * Math.PI) / 180) * (1 - Motion.smooth(Motion.progress(now, CARD.indoors.doorShut, CARD.indoors.doorShut + 0.5)));
+  const doorAngle = () => ((70 * Math.PI) / 180) * doorOpen(now);
   const roomAt = (x, z) => INSIDE.rooms.find((r) => x >= r.x0 && x < r.x1 && z >= r.z0 && z < r.z1) || null;
   // A shot is drawn as the inside when its camera is in a room, below the
   // ceiling, or it's a cutaway (the roof and upstairs off, a doll's house).
@@ -778,7 +787,7 @@ const World = (() => {
   }
 
   return {
-    DOOR, CEIL, INSIDE, houses, boxes, treeFigures, inTruck, doorDepth, roomAt, interiorShot, box,
+    DOOR, CEIL, INSIDE, houses, boxes, treeFigures, inTruck, doorDepth, roomAt, interiorShot, box, doorOpen,
     // A thing made of boxes (`box`), as one figure for the painter.
     thing: (cam, parts) => furniturePrim(cam, { name: "thing", parts }),
 
