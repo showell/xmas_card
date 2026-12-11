@@ -30,7 +30,9 @@ function checked(edit) {
 }
 
 const R10 = (() => {
-  const s = checked((S) => S.scenes[2].events.push(slipOut(0))).solved, d = s.byId.get("2.32");
+  const r = checked((S) => S.scenes[2].events.push(slipOut(0)));
+  if (!r.solved) throw new Error(`R10's setup doesn't solve: ${r.errors[0]}`);
+  const s = r.solved, d = s.byId.get("2.32");
   const lag = d.marks["@front door"] - d.start, carry = s.byId.get("2.30").start, swing = s.byId.get("2.31a").start;
   return { plusInSwing: +(swing + 0.3 - lag - carry).toFixed(3), plusBeforeSwing: +(swing - 0.3 - lag - carry).toFixed(3) };
 })();
@@ -226,6 +228,9 @@ plant("a character's start outside its first place", /^continuity: - has cat in 
 plant("a place state with no region", /^continuity: - cat place's states "on the mantel" name no region/,
   (S) => { const m = S.machines.find((x) => x.name === "cat place"); m.states.push("on the mantel"); m.moves.push("floor -> on the mantel"); },
   (S) => { const m = S.machines.find((x) => x.name === "cat place"); m.states.push("on the mantel"); m.moves.push("floor -> on the mantel"); S.placeRegions["cat place"]["on the mantel"] = "living room"; });
+plant("a list of at, one short", /^solve: 2\.22 changes dog place in 2 steps but gives 1 at/,
+  (S) => { ev(S, "2.22").changes = [{ change: "dog place: outdoors -> in the hall -> in the living room", at: ["@front door"] }, "dog attitude: watching -> frightened"]; },
+  (S) => { ev(S, "2.22").changes = [{ change: "dog place: outdoors -> in the hall -> in the living room", at: ["@front door", "@the arch"] }, "dog attitude: watching -> frightened"]; });
 plant("a place changed before the crossing (review T6)", /^continuity: 2\.22 has dog outdoors at [\d.]+, but dog place is "in the (hall|living room)"/,
   (S) => { ev(S, "2.22").changes = [{ change: "dog place: outdoors -> in the hall -> in the living room", at: ["start", "start"] }, "dog attitude: watching -> frightened"]; },
   (S) => { ev(S, "2.22").changes = [{ change: "dog place: outdoors -> in the hall -> in the living room", at: ["@front door", "@the arch"] }, "dog attitude: watching -> frightened"]; });
@@ -287,6 +292,12 @@ plant("an attempt at a problem not raised yet", /^problems: 1\.20 attempts "the 
 plant("overlapping holds", /^holds: 1\.21 \+0\.3 starts at [\d.]+, inside the hold at 1\.21/,
   (S) => { S.scenes[1].holds.push({ with: "1.21", plus: 0.3, for: 0.5, rate: 0.5 }); },
   (S) => { S.scenes[1].holds.push({ with: "1.21", plus: 0.4, for: 0.5, rate: 0.5 }); });
+plant("a hold with a negative plus", /^holds: - the hold at 1\.4 .*has plus -0\.1: it must not be negative/,
+  (S) => { S.scenes[1].holds.push({ with: "1.4", plus: -0.1, for: 0.5, rate: 0.5 }); },
+  (S) => { S.scenes[1].holds.push({ with: "1.4", plus: 0.1, for: 0.5, rate: 0.5 }); });
+const clockHolds = (secondAt) => [{ at: 1, for: 1, rate: 0.5, anchor: { with: "a" } }, { at: secondAt, for: 1, rate: 0.5, anchor: { with: "b" } }];
+refuses("Clock.make refuses overlapping holds", /^the hold at b starts inside the hold at a$/,
+  (g) => g.Clock.make(clockHolds(1.2)), (g) => g.Clock.make(clockHolds(1.6)));
 plant("a hold with no rate", /^holds: - the hold at 1\.4 has no rate/,
   (S) => { S.scenes[1].holds.push({ with: "1.4", for: 0.5 }); }, (S) => { S.scenes[1].holds.push({ with: "1.4", for: 0.5, rate: 0 }); });
 

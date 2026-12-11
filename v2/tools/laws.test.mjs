@@ -168,6 +168,8 @@ test("truncate a seq: its parts' marks and crossings it reaches, its end where i
   assert(cut.crossings.length === 1 && cut.crossings[0].name === "front door", JSON.stringify(cut.crossings));
   assert(!("@in" in cut.marks) && "@front door" in cut.marks, Object.keys(cut.marks).join(", "));
   assert(nearPt(cut.end, [12.6, 16.5]), `end ${cut.end}`);
+  const before = Laws.truncate(s, 1 + 0.5 / 1.1);
+  assert(before.crossings.length === 0 && !("@front door" in before.marks), `cut before the door: ${JSON.stringify(before.crossings)}`);
 });
 test("truncate: a cut a hair past the end is the end; a real overrun fails", () => {
   const law = Laws.walk({ path: [[0, 0], [0, 1.1]] }, 1);
