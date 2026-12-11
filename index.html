@@ -4,21 +4,17 @@
 <meta charset="utf-8">
 <title>Christmas card: rough cut</title>
 <!-- A Christmas e-card, rough cut. Space plays and pauses, Left and Right
-     scrub a tenth of a second; click a beat in the strip to jump to it;
-     M (or ?map) shows the world from above with the cameras; D (or ?debug)
-     shows the second and the beat. A welcome comes first (welcome.js): "Just
-     watch", or the director's password, which opens director's mode
-     (director.js). -->
+     scrub a tenth of a second; M (or ?map) shows the world from above with
+     the cameras; D (or ?debug) shows the second. A welcome comes first
+     (welcome.js): "Just watch", or the director's password, which opens
+     director's mode (director.js), the only place the story's beats are
+     named. -->
 <style>
   body { margin: 0; background: #111822; color: #dde6ef; font: 14px sans-serif; }
   main { width: 960px; margin: 0 auto 12px; }
   canvas { display: block; background: #000; }
   .controls { display: flex; gap: 10px; align-items: center; margin: 8px 0; }
   #scrub { flex: 1; }
-  #beats { display: flex; gap: 2px; font-size: 11px; }
-  .beat { background: #2c3d54; padding: 4px; overflow: hidden; white-space: nowrap; cursor: pointer; min-width: 0; }
-  .beat.drawn { background: #2f7a3a; }
-  .beat.on { outline: 2px solid #f2c230; }
 </style>
 </head>
 <body>
@@ -29,7 +25,6 @@
     <input id="scrub" type="range" min="0" step="0.01" value="0">
     <span id="clock"></span>
   </div>
-  <div id="beats"></div>
 </main>
 <script src="script.js"></script>
 <script src="motion.js"></script>

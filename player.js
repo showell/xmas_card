@@ -1,6 +1,7 @@
-// The player: a clock, play and pause, a slider to scrub, and a strip of the
-// script's beats to jump between. Each frame asks the beat on screen and
-// hands the second to its scene. When the script names a cut, the timeline
+// The player: a clock, play and pause, and a slider to scrub. Each frame asks
+// the beat on screen and hands the second to its scene. The beats' names are
+// the directors' alone: the player draws no strip of them, and gives
+// director.js `Player.segments` (each beat's stretch of the movie) to list. When the script names a cut, the timeline
 // ends there: the last frame holds (snow still falling, steam still rising),
 // then a "to be continued" card (`?full` plays past it). It waits, paused on
 // the first frame, until welcome.js starts it. `showAt(t)`
@@ -17,7 +18,6 @@
   const slider = document.getElementById("scrub");
   const button = document.getElementById("play");
   const clock = document.getElementById("clock");
-  const strip = document.getElementById("beats");
   // `?full` in the address plays the whole story, past the cut.
   const CUT = new URLSearchParams(location.search).has("full") ? null : CARD.cut;
   // The movie second the cut lands on, after the holds before it.
@@ -61,16 +61,15 @@
       scene.draw(ctx, s, W, H);
     } else Placeholder.draw(ctx, story, beat, W, H);
     if (CUT && t > CUT_AT + CUT.hold) toBeContinued(Motion.progress(t, CUT_AT + CUT.hold, CUT_AT + CUT.hold + 0.6));
-    // The second and the beat's title in the corner, only with ?debug in
-    // the address or after pressing D.
+    // The second in the corner, only with ?debug in the address or after
+    // pressing D; the beat's title beside it in director's mode alone.
     if (debug) {
       ctx.fillStyle = "rgba(20,30,45,0.7)"; ctx.fillRect(10, 10, 360, 30);
       ctx.fillStyle = "#fff"; ctx.font = "15px sans-serif";
-      ctx.fillText(`${t.toFixed(1)} s  ·  ${beat.title}`, 20, 30);
+      ctx.fillText(Player.directing ? `${t.toFixed(1)} s  ·  ${beat.title}` : `${t.toFixed(1)} s`, 20, 30);
     }
     slider.value = t;
     clock.textContent = `${t.toFixed(1)} / ${LENGTH.toFixed(1)} s`;
-    for (const el of strip.children) el.classList.toggle("on", el.beat === beat);
     if (Player.onFrame) Player.onFrame(frame);
   }
 
@@ -95,31 +94,27 @@
   const seek = (s) => { t = Motion.clamp(s, 0, LENGTH); render(); };
   button.onclick = () => { if (t >= LENGTH) t = 0; playing = !playing; };
   slider.oninput = () => { playing = false; seek(Number(slider.value)); };
+  // Each beat's stretch of the movie, in movie seconds, up to the cut, then
+  // the "to be continued" card's (its `beat` null).
+  const segments = [];
   for (const beat of CARD.beats) {
     if (CUT && beat.start >= CUT.end) break;
-    const el = document.createElement("div");
-    el.beat = beat; el.className = beat.drawn ? "beat drawn" : "beat";
-    el.style.flex = String(CARD.movieAt(Math.min(beat.end, CUT ? CUT.end : beat.end)) - CARD.movieAt(beat.start));
-    el.textContent = beat.title; el.title = beat.see;
-    el.onclick = () => { playing = false; seek(CARD.movieAt(beat.start)); };
-    strip.appendChild(el);
+    segments.push({ beat, start: CARD.movieAt(beat.start), end: CARD.movieAt(Math.min(beat.end, CUT ? CUT.end : beat.end)) });
   }
-  if (CUT) {
-    const el = document.createElement("div");
-    el.className = "beat"; el.style.flex = String(CUT.hold + CUT.card); el.textContent = "to be continued";
-    el.onclick = () => { playing = false; seek(CUT_AT + CUT.hold); };
-    strip.appendChild(el);
-  }
-  // What director.js may do to the player; `step` is what an arrow key moves.
+  if (CUT) segments.push({ beat: null, start: CUT_AT + CUT.hold, end: LENGTH });
+  // What director.js may do to the player; `step` is what an arrow key moves,
+  // and director.js sets `directing`.
   const Player = {
     get t() { return t; },
     get playing() { return playing; },
     length: LENGTH,
+    segments,
     play(on) { if (on && t >= LENGTH) t = 0; playing = on; },
     seek,
     frameAt,
     step: 0.1,
     onFrame: null,
+    directing: false,
   };
   window.Player = Player;
 

@@ -5,23 +5,34 @@
 // (camera, technique, why), read from the shot object itself, the one whose
 // numbers drive that frame's camera (Player.frameAt, through Scene1.shotAt).
 //
-// The password is welcome.js's: kept in localStorage, it is checked only when
-// a note is sent, and a 403 forgets it and shows the welcome again. "Log out"
-// forgets it too and loads the page again, which brings the welcome back.
+// The password is welcome.js's: kept in localStorage, it is checked when the
+// notes are read and when a note is sent, and a 403 forgets it and shows the
+// welcome again. "Log out" forgets it too and loads the page again, which
+// brings the welcome back.
 //
 // The director's page is laid out side by side for a short screen: the scene
-// on the left with a thin scrubber under it, the column on the right with the
-// controls and the beats. The scene is shown at 5/6 of the size the window
-// would allow, its width and height scaled alike (CSS only: the canvas still
-// draws its 960x540 frame, whole), and the column takes the width it frees.
-// Comment turns the column over to the note: the shot's words and a tall
-// note box, with nothing else; Send, Cancel and Close bring the beats back.
-// Nothing covers the scene.
+// on the left with a thin scrubber under it and the notes' lane under that,
+// the column on the right with the controls, the beats and the notes. The
+// beats' names show here and nowhere else (player.js draws none). The scene
+// is shown at 5/6 of the size the window would allow, its width and height
+// scaled alike (CSS only: the canvas still draws its 960x540 frame, whole),
+// and the column takes the width it frees. Comment turns the column over to
+// the note: the shot's words and a tall note box, with nothing else; Send,
+// Cancel and Close bring the beats back. Nothing covers the scene.
+//
+// The notes already written are the whole team's: GET /animation_feedback
+// gives every record, and the ones whose body is this card's JSON note are
+// kept, each a mark in the lane at its movie second and a line in "My
+// notes", sorted by time. Hovering a mark shows the note's first line; a
+// click on a mark or a line seeks to the note's frame, pauses, and shows the
+// note in the column, read-only, with "New note here". Every note is shown,
+// however short.
 //
 // Send POSTs the note as JSON to this site's /animation_feedback, with the
-// password in the X-Director-Key header. A note the server didn't take (any
-// reply but 2xx, or no reply) stays in localStorage, listed as not sent with
-// why, until a retry sends it or the director discards it.
+// password in the X-Director-Key header; a note the server took joins the
+// lane at once. A note the server didn't take (any reply but 2xx, or no
+// reply) stays in localStorage, listed as not sent with why, until a retry
+// sends it or the director discards it.
 // docs/how-to-direct.md is the guide.
 "use strict";
 
@@ -33,16 +44,18 @@
   // wherever the card's folder is published. The guide link leaves the site.
   const FEEDBACK = new URL("/animation_feedback", location.href).href;
   const GUIDE = "https://github.com/showell/xmas_card/blob/main/docs/how-to-direct.md";
+  // The card's own notes carry this in their `card` field.
+  const CARD_NAME = "xmas-card";
   const FRAME = 1 / 30;
   const WRONG = "wrong password";
   // The column's least width before the scene's scaling; the scene's width is
   // the most the window allows (its height, or the width less the column),
-  // times SCALE, the same for its height. Before 2026-12-11 the scene took it
-  // all, which the director found 20% more than it needs.
+  // times SCALE, the same for its height.
   const COLUMN = 300;
   const SCALE = "5 / 6";
-  // The scrubber's height under the scene.
+  // The scrubber's height under the scene, and the notes' lane under it.
   const SCRUB = 16;
+  const LANE = 14;
   // The note box's least height, in lines of its text.
   const NOTE_LINES = 10;
 
@@ -52,10 +65,19 @@
   css.textContent = `
     body.directing { overflow: hidden; }
     body.directing main { width: auto; margin: 0; display: flex; height: 100vh; }
-    body.directing .stage { flex: none; align-self: flex-start; }
-    body.directing canvas { width: calc(min((100vh - ${SCRUB}px) * 16 / 9, 100vw - ${COLUMN}px) * ${SCALE}); height: auto; }
+    body.directing .stage { flex: none; align-self: flex-start; position: relative; }
+    body.directing canvas { width: calc(min((100vh - ${SCRUB + LANE}px) * 16 / 9, 100vw - ${COLUMN}px) * ${SCALE}); height: auto; }
     body.directing #scrub { display: block; width: 100%; height: ${SCRUB}px; margin: 0; }
     body.directing .controls { display: none; }
+
+    #marks { position: relative; height: ${LANE}px; background: #1b2636; }
+    #marks .mark { position: absolute; top: 2px; width: 8px; height: ${LANE - 4}px; margin-left: -4px; padding: 0; border: 0;
+      background: #f2c230; border-radius: 2px; cursor: pointer; opacity: 0.85; }
+    #marks .mark:hover { opacity: 1; background: #ffe27a; }
+    #marks .mark.on { background: #fff; opacity: 1; }
+    #mark-tip { position: absolute; top: 100%; margin-top: 4px; max-width: 420px; padding: 5px 9px; border-radius: 4px;
+      background: #fdf8ee; color: #2a2a2a; font-size: 15px; line-height: 1.3; pointer-events: none; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis; box-shadow: 0 2px 10px rgba(0,0,0,0.5); }
 
     #director { flex: 1; min-width: 0; height: 100vh; box-sizing: border-box; padding: 10px 16px;
       display: flex; flex-direction: column; gap: 10px; font-size: 16px; line-height: 1.35; }
@@ -65,19 +87,34 @@
     #director .where { flex: none; color: #9fb3c8; font-size: 15px; }
     #director .status { flex: none; color: #9fb3c8; font-size: 15px; }
     #director .status:empty { display: none; }
-    #director #beats { flex: 0 1000 auto; min-height: 60px; overflow-y: auto; flex-direction: column; gap: 2px; font-size: 15px; }
-    #director #beats .beat { flex: none !important; padding: 5px 10px; }
-    #director #beats .beat.on { outline-offset: -2px; }
-    #director .panel { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
+    #director #beats { flex: 1 1 0; min-height: 60px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; font-size: 15px; }
+    #director #beats .beat { flex: none; padding: 5px 10px; background: #2c3d54; overflow: hidden; white-space: nowrap; cursor: pointer; }
+    #director #beats .beat.drawn { background: #2f7a3a; }
+    #director #beats .beat.on { outline: 2px solid #f2c230; outline-offset: -2px; }
+    #director .mine { flex: 1.3 1 0; min-height: 80px; display: flex; flex-direction: column; font-size: 15px; }
+    #director .mine .head { flex: none; display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+    #director .mine .head span { color: #9fb3c8; }
+    #director .mine .head button { padding: 1px 10px; min-height: 0; }
+    #director .mine ul { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
+    #director .mine li { padding: 4px 8px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 3px; }
+    #director .mine li:hover { background: #22324a; }
+    #director .mine li.on { background: #2c3d54; outline: 2px solid #f2c230; outline-offset: -2px; }
+    #director .mine li .at { color: #f2c230; }
+    #director .mine li .shot { color: #9fb3c8; }
+    #director .panel, #director .view { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column;
       background: #1b2636; padding: 10px 14px; border-radius: 4px; }
-    #director .panel h2 { flex: none; margin: 0 0 8px; font-size: 17px; display: flex; justify-content: space-between; align-items: center; }
-    #director .panel h2 button { font-weight: normal; padding: 2px 10px; min-height: 0; }
+    #director .view { flex: 1.3 1 0; }
+    #director h2 { flex: none; margin: 0 0 8px; font-size: 17px; display: flex; justify-content: space-between; align-items: center; }
+    #director h2 button { font-weight: normal; padding: 2px 10px; min-height: 0; }
     #director [hidden] { display: none !important; }
     #director.commenting > :not(.panel) { display: none !important; }
+    #director.viewing > #beats, #director.viewing > .unsent { display: none !important; }
     #director dl { flex: 0 1 auto; min-height: 3em; overflow-y: auto; display: grid; grid-template-columns: 96px 1fr;
       gap: 4px 10px; margin: 0 0 10px; font-size: 15px; }
     #director dt { color: #9fb3c8; }
     #director dd { margin: 0; }
+    #director .view .text { flex: 1 1 auto; min-height: 2em; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere;
+      background: #111822; padding: 6px 8px; border-radius: 3px; }
     #director textarea { flex: 1 0 auto; width: 100%; box-sizing: border-box; font: inherit; font-size: 16px;
       line-height: 1.35; padding: 6px 8px; min-height: calc(${NOTE_LINES} * 1.35em + 14px); resize: none; }
     #director .send { flex: none; display: flex; gap: 10px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
@@ -99,6 +136,7 @@
     if (entered) return;
     entered = true;
     P.step = FRAME;
+    P.directing = true;
 
     // The commit the published page was built from, when the site says so
     // (the publish script writes PROVENANCE beside index.html).
@@ -108,16 +146,21 @@
       if (m) commit = m[1];
     }).catch(() => {});
 
-    // The side-by-side page: the scene and its scrubber on the left, the
-    // column on the right. The player's own controls move into the column;
-    // the player holds them by reference, so they keep working.
+    // The side-by-side page: the scene, its scrubber and the notes' lane on
+    // the left, the column on the right. The player's own controls move into
+    // the column; the player holds them by reference, so they keep working.
     document.body.classList.add("directing");
     const main = document.querySelector("main");
     const canvas = document.getElementById("stage");
     const stage = document.createElement("div");
     stage.className = "stage";
     main.insertBefore(stage, canvas);
-    stage.append(canvas, document.getElementById("scrub"));
+    const lane = document.createElement("div");
+    lane.id = "marks";
+    const tip = document.createElement("div");
+    tip.id = "mark-tip";
+    tip.hidden = true;
+    stage.append(canvas, document.getElementById("scrub"), lane, tip);
 
     const box = document.createElement("div");
     box.id = "director";
@@ -130,7 +173,17 @@
       </div>
       <div class="where"></div>
       <div class="status"></div>
-      <div class="beats"></div>
+      <div id="beats"></div>
+      <div class="view" hidden>
+        <h2>A note <button data-do="view-close" title="Close (Esc)">Close</button></h2>
+        <dl>
+          <dt>Time</dt><dd data-v="time"></dd>
+          <dt>Shot</dt><dd data-v="shot"></dd>
+          <dt>Sent</dt><dd data-v="sent"></dd>
+        </dl>
+        <div class="text"></div>
+        <div class="send"><button data-do="new-here" title="Leave a note of your own on this frame">New note here</button></div>
+      </div>
       <div class="panel" hidden>
         <h2>A note on this frame <button data-do="close" title="Close, keeping what you wrote (Esc)">Close</button></h2>
         <dl>
@@ -147,6 +200,10 @@
           <span class="hint"></span>
         </div>
       </div>
+      <div class="mine">
+        <div class="head"><b>My notes <span></span></b><button data-do="reload" title="Read the notes from the server again">Reload</button></div>
+        <ul></ul>
+      </div>
       <div class="unsent" hidden>
         <b class="bad">Not sent</b> (kept in this browser):
         <ul></ul>
@@ -159,15 +216,27 @@
     main.appendChild(box);
     box.querySelector(".guide").href = GUIDE;
     box.querySelector(".play").replaceWith(document.getElementById("play"));
-    const beats = document.getElementById("beats");
-    box.querySelector(".beats").replaceWith(beats);
 
     const $ = (sel) => box.querySelector(sel);
     const panel = $(".panel"), note = $("textarea"), status = $(".status"), hint = $(".send .hint"), where = $(".where");
+    const view = $(".view"), mineList = $(".mine ul"), mineCount = $(".mine .head span");
     const field = (name) => box.querySelector(`[data-f=${name}]`);
+    const viewField = (name) => box.querySelector(`[data-v=${name}]`);
 
     const technique = (id) => CARD.techniques.find((x) => x.id === id);
     const secs = (x) => `${x.toFixed(2)} s`;
+
+    // The beats, listed in the column: a click jumps to one.
+    const beats = $("#beats");
+    for (const seg of P.segments) {
+      const el = document.createElement("div");
+      el.beat = seg.beat;
+      el.className = seg.beat && seg.beat.drawn ? "beat drawn" : "beat";
+      el.textContent = seg.beat ? seg.beat.title : "to be continued";
+      if (seg.beat) el.title = seg.beat.see;
+      el.onclick = () => { P.play(false); P.seek(seg.start); };
+      beats.appendChild(el);
+    }
 
     // The words for frame `f`, as the note will carry them.
     function about(f) {
@@ -185,7 +254,7 @@
       };
     }
 
-    // The beat on screen, kept in view in the column's list.
+    // The beat on screen, outlined and kept in view in the column's list.
     let shownBeat = null;
     function keepBeatInView() {
       const on = beats.querySelector(".on");
@@ -199,7 +268,11 @@
     function show(f) {
       const a = about(f);
       where.textContent = `${secs(a.movie_time)} of ${secs(P.length)} · story ${secs(a.story_time)} · ${a.beat} · ${a.shot}`;
-      if (f.beat !== shownBeat) { shownBeat = f.beat; keepBeatInView(); }
+      if (f.beat !== shownBeat) {
+        shownBeat = f.beat;
+        for (const el of beats.children) el.classList.toggle("on", el.beat === f.beat);
+        keepBeatInView();
+      }
       if (panel.hidden) return;
       field("time").textContent = `movie ${secs(a.movie_time)}, story ${secs(a.story_time)} (beat: ${a.beat})`;
       field("shot").textContent = a.shot;
@@ -213,6 +286,7 @@
     // Comment gives the column to the note; closing it gives the beats back.
     function openPanel() {
       P.play(false);
+      closeView();
       panel.hidden = false;
       box.classList.add("commenting");
       hint.textContent = "";
@@ -226,6 +300,138 @@
       note.blur();
       keepBeatInView();
     }
+
+    // ---- The notes already written ----
+
+    // Each is { time, body }: the server's time and the parsed note.
+    let notes = [];
+    let openNote = null;
+    let loaded = false;
+    const firstLine = (n) => String(n.body.note == null ? "" : n.body.note).split("\n")[0].trim() || "(empty note)";
+    const shotOf = (n) => String(n.body.shot || "(no shot)");
+
+    // This card's notes among the server's records: a body that is JSON with
+    // this card's name and a movie second. Every other record is another's.
+    function cardNotes(records) {
+      const out = [];
+      for (const rec of records) {
+        let body;
+        try { body = JSON.parse(rec.body); } catch (e) { continue; }
+        if (!body || body.card !== CARD_NAME || typeof body.movie_time !== "number") continue;
+        out.push({ time: rec.time, body });
+      }
+      return out;
+    }
+
+    const sentWhen = (iso) => {
+      const d = new Date(iso);
+      return isNaN(d) ? String(iso) : d.toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    };
+
+    // The lane's marks and the column's list, from `notes`, sorted by time.
+    function drawNotes() {
+      notes.sort((a, b) => a.body.movie_time - b.body.movie_time || String(a.time).localeCompare(String(b.time)));
+      lane.innerHTML = "";
+      mineList.innerHTML = "";
+      mineCount.textContent = `· ${notes.length}, the whole team's`;
+      for (const n of notes) {
+        const mark = document.createElement("button");
+        mark.className = "mark";
+        mark.note = n;
+        mark.style.left = `${(100 * Motion.clamp(n.body.movie_time, 0, P.length)) / P.length}%`;
+        mark.setAttribute("aria-label", `${secs(n.body.movie_time)}: ${firstLine(n)}`);
+        mark.onmouseenter = () => showTip(mark);
+        mark.onmouseleave = () => { tip.hidden = true; };
+        mark.onclick = (e) => { e.currentTarget.blur(); openView(n); };
+        lane.appendChild(mark);
+
+        const li = document.createElement("li");
+        li.note = n;
+        const at = document.createElement("span"); at.className = "at"; at.textContent = secs(n.body.movie_time);
+        const shot = document.createElement("span"); shot.className = "shot"; shot.textContent = shotOf(n);
+        li.append(at, " · ", shot, " · ", firstLine(n));
+        li.title = firstLine(n);
+        li.onclick = () => openView(n);
+        mineList.appendChild(li);
+      }
+      if (!notes.length && loaded) {
+        const li = document.createElement("li");
+        li.textContent = "None yet.";
+        li.style.cursor = "default";
+        mineList.appendChild(li);
+      }
+      markOpen();
+    }
+
+    // The tip under the lane: the mark's note's time and first line.
+    function showTip(mark) {
+      const n = mark.note;
+      tip.textContent = `${secs(n.body.movie_time)}  ${firstLine(n)}`;
+      tip.hidden = false;
+      const x = mark.offsetLeft, w = tip.offsetWidth, most = stage.clientWidth - w;
+      tip.style.left = `${Math.max(0, Math.min(most, x - w / 2))}px`;
+    }
+
+    function markOpen() {
+      for (const el of lane.children) el.classList.toggle("on", el.note === openNote);
+      for (const el of mineList.children) el.classList.toggle("on", !!el.note && el.note === openNote);
+    }
+
+    // A note opened from its mark or its line: its frame, paused, and the
+    // note in the column, read-only.
+    function openView(n) {
+      P.play(false);
+      if (!panel.hidden) closePanel();
+      P.seek(n.body.movie_time);
+      openNote = n;
+      view.hidden = false;
+      box.classList.add("viewing");
+      viewField("time").textContent = `movie ${secs(n.body.movie_time)}` +
+        (typeof n.body.story_time === "number" ? `, story ${secs(n.body.story_time)}` : "");
+      viewField("shot").textContent = shotOf(n);
+      viewField("sent").textContent = sentWhen(n.time) + (n.body.commit ? ` (cut ${String(n.body.commit).slice(0, 7)})` : "");
+      $(".view .text").textContent = String(n.body.note == null ? "" : n.body.note);
+      markOpen();
+      const li = [...mineList.children].find((x) => x.note === n);
+      if (li) li.scrollIntoView({ block: "nearest" });
+    }
+    function closeView() {
+      if (view.hidden) return;
+      view.hidden = true;
+      openNote = null;
+      box.classList.remove("viewing");
+      markOpen();
+      keepBeatInView();
+    }
+
+    // Reads the notes from the server. A 403 is the password refused.
+    let loading = 0;
+    async function loadNotes() {
+      const mine = ++loading;
+      mineCount.textContent = "· loading…";
+      let r;
+      try {
+        r = await fetch(FEEDBACK, { headers: { "X-Director-Key": keyOf() }, cache: "no-store" });
+      } catch (e) {
+        r = null;
+      }
+      if (mine !== loading) return;
+      if (r && r.status === 403) { mineCount.textContent = "· not loaded: wrong password"; refused(); return; }
+      let records = null;
+      if (r && r.ok) { try { records = await r.json(); } catch (e) { records = null; } }
+      if (mine !== loading) return;
+      if (!Array.isArray(records)) { mineCount.textContent = "· not loaded: server unreachable"; return; }
+      notes = cardNotes(records);
+      loaded = true;
+      drawNotes();
+    }
+    // A note the server just took joins the lane at once.
+    function added(body) {
+      notes.push({ time: new Date().toISOString(), body });
+      drawNotes();
+    }
+
+    // ---- Sending ----
 
     // Notes the server didn't take.
     const unsent = () => JSON.parse(localStorage.getItem(UNSENT_STORE) || "[]");
@@ -279,7 +485,7 @@
       closePanel();
       const a = about(P.frameAt(P.t));
       const body = {
-        card: "xmas-card",
+        card: CARD_NAME,
         ...(commit ? { commit } : {}),
         movie_time: a.movie_time,
         story_time: a.story_time,
@@ -301,6 +507,7 @@
         if (why === WRONG) refused();
       } else {
         status.textContent = `Sent (${secs(a.movie_time)}). Thank you.`;
+        added(body);
       }
     }
 
@@ -323,6 +530,7 @@
       keepUnsent(now);
       showUnsent();
       status.textContent = why ? `Still not sent: ${why}.` : "Sent. Thank you.";
+      if (!why) added(item.body);
       if (why === WRONG) refused();
     }
 
@@ -333,10 +541,12 @@
       if (e.target.tagName === "BUTTON") e.target.blur();
       if (act === "back") step(-FRAME);
       if (act === "fwd") step(FRAME);
-      if (act === "comment") openPanel();
+      if (act === "comment" || act === "new-here") openPanel();
       if (act === "close") closePanel();
+      if (act === "view-close") closeView();
       if (act === "cancel") { note.value = ""; closePanel(); }
       if (act === "send") send();
+      if (act === "reload") loadNotes();
       if (act === "logout") logout();
       if (act === "watch") { e.preventDefault(); Welcome.justWatch(); }
       if (act === "retry") retry(Number(e.target.dataset.i));
@@ -345,13 +555,20 @@
     // The play button moved into the column; blur it too, for the space bar.
     document.getElementById("play").addEventListener("click", (e) => e.target.blur());
     addEventListener("keydown", (e) => {
-      if (e.code === "Escape" && !panel.hidden && !document.getElementById("welcome")) { closePanel(); return; }
+      if (e.code === "Escape" && !document.getElementById("welcome")) {
+        if (!panel.hidden) { closePanel(); return; }
+        if (!view.hidden) { closeView(); return; }
+      }
       if (e.target.closest && e.target.closest("textarea, input")) return;
       if (e.code === "KeyC") openPanel();
     });
+    // The password typed again after a refusal: read the notes with it.
+    addEventListener("xmas-card:key", loadNotes);
 
     showUnsent();
     show(P.frameAt(P.t));
+    drawNotes();
+    loadNotes();
   }
 
   enter();

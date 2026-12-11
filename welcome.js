@@ -91,8 +91,8 @@
       localStorage.setItem(KEY_STORE, value);
       welcome.remove();
       // A password typed again after a refusal: the director stays on the
-      // frame they were noting.
-      if (directorLoaded) return;
+      // frame they were noting, and director.js reads the notes again.
+      if (directorLoaded) { dispatchEvent(new Event("xmas-card:key")); return; }
       loadDirector();
       P.play(true);
     });

@@ -30,7 +30,22 @@ the same for you, for the rest of that visit.
 The line under the buttons always says where you are: the time, the
 beat (the step of the story) and the shot (which camera you're looking
 through). The list below it shows the story's beats, the current one
-outlined.
+outlined. Only directors see the beats' names; the plain card shows just
+the picture and its slider.
+
+## Finding the notes already written
+
+Under the slider is a thin strip with a small yellow mark at each note
+already written, yours and the rest of the team's. Point at a mark to see
+the note's first line; click it to jump to that frame, paused, with the
+whole note shown in the column (its time, its shot and when it was sent).
+**New note here** starts a note of your own on the same frame; **Close**
+(or Esc) goes back to the beats.
+
+**My notes**, in the column, lists the same notes in time order, each
+with its time, its shot and its first line; click one to jump to it.
+A note you send shows up there, and on the strip, at once. **Reload**
+reads the list from the server again, to see what others have added.
 
 ## Leaving a note
 
@@ -211,7 +226,7 @@ on the kitchen.
 | word | meaning |
 |---|---|
 | daily | the latest cut, published for you to watch and note |
-| beat | one step of the story ("The doorway", "Magnetic"); the strip under the slider shows them |
+| beat | one step of the story ("The doorway", "Magnetic"); the column lists them |
 | shot | one camera, from one cut to the next |
 | cut | where the picture changes from one camera to another; also, the version of the card being shown |
 | hold | a moment slowed down or paused so it can sink in |

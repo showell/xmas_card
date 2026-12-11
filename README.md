@@ -6,9 +6,11 @@ JavaScript. A robot buys a Christmas tree, and nothing goes quite to plan.
 ## Running it
 
 Open `index.html` in a browser. There is no build step and nothing to
-install. The player has play and pause, a slider to scrub the timeline, and
-a strip of the story's beats; the arrow keys step a tenth of a second. It
-opens on a welcome, and plays when the visitor presses "Just watch".
+install. The player has play and pause and a slider to scrub the timeline;
+the arrow keys step a tenth of a second. It opens on a welcome, and plays
+when the visitor presses "Just watch". The story's beats are named only in
+director's mode, which also marks the notes already written on the
+timeline.
 
 ## What is here
 

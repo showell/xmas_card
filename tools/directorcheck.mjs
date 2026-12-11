@@ -3,11 +3,16 @@
 // folder and stands in for the site's /animation_feedback route. The
 // passwords are dummies; the server takes "right-key".
 //
+// The stand-in answers a GET with its records, seeded with three of this
+// card's notes and three records that are not (another card's, a body that
+// isn't JSON, a note with no card), and keeps each POST as a record.
+//
 // 1. A visitor: the welcome is up over the paused first frame, its form a
 //    login form (username "director", current-password); screenshots
 //    <out>/welcome-1366x600.png and welcome-1920x1080.png. "Just watch"
 //    plays the card with no director's mode, and nothing asks for
-//    director.js, PROVENANCE or /animation_feedback.
+//    director.js, PROVENANCE or /animation_feedback. The page names no
+//    beat and has no beat strip or notes; <out>/plain-playing-1480x709.png.
 // 2. `?director`: the welcome with the password field focused. A password
 //    is kept and opens director's mode; the plain address loaded again goes
 //    straight to director's mode, with no welcome.
@@ -29,9 +34,19 @@
 // 6. The right password typed there: the director stays on the frame, a
 //    retry sends the note (204), and the server got every field, the commit
 //    read from PROVENANCE among them.
+// 6b. The notes, at 1480x709: the password typed again read them (a GET
+//    with the key); a mark under the scrubber for each of this card's notes
+//    and no other, each at its second's x; "My notes" lists them by time
+//    with shot and first line, the one-letter note too. Hovering a mark
+//    shows its first line; clicking it seeks there, pauses and opens the
+//    note read-only with "New note here" (<out>/note-opened-1480x709.png);
+//    a click on a line of the list does the same. "New note here" and Send
+//    put a new mark and line up at once
+//    (<out>/browse-with-notes-1480x709.png), and a reload gets them all back.
 // 7. The column's "Just watch": the plain card plays, for this visit.
 // 8. In a new tab, the column's "Log out": the password forgotten, the
 //    welcome back.
+// 9. A kept password the notes' GET refuses: forgotten, the welcome back.
 // Prints each step and exits 1 on the first failure or any page error.
 //
 //   node tools/directorcheck.mjs <out folder>
@@ -52,6 +67,23 @@ const COMMIT = "abcdef12";
 let route = "missing";
 const requests = [];
 const received = [];
+// The stand-in's records, as the essay server keeps them: each body the
+// string that was posted. This card's notes (three, one of them a single
+// letter, which is shown like any other), another card's, a body that isn't
+// JSON and one with no card: only the first three are the card's.
+const note = (movie_time, shot, text) => JSON.stringify({ card: "xmas-card", commit: "1234567", movie_time, story_time: movie_time, shot, note: text });
+const SEEDED = [
+  { time: "2026-12-10T20:00:00Z", t: 40, shot: "Seed shot C", text: "the dog should look up here\nsecond line, not in the tip" },
+  { time: "2026-12-10T19:00:00Z", t: 5, shot: "Seed shot A", text: "love the snow" },
+  { time: "2026-12-10T21:00:00Z", t: 20.5, shot: "Seed shot B", text: "x" },
+];
+const records = [
+  ...SEEDED.map((s) => ({ time: s.time, body: note(s.t, s.shot, s.text) })),
+  { time: "2026-12-10T22:00:00Z", body: JSON.stringify({ card: "another-card", movie_time: 7, note: "not ours" }) },
+  { time: "2026-12-10T22:01:00Z", body: "plain text, not json" },
+  { time: "2026-12-10T22:02:00Z", body: JSON.stringify({ movie_time: 9, note: "no card" }) },
+];
+let gets = 0;
 const server = createServer((req, res) => {
   const path = new URL(req.url, "http://x").pathname;
   requests.push(path);
@@ -59,9 +91,16 @@ const server = createServer((req, res) => {
     let data = "";
     req.on("data", (c) => { data += c; });
     req.on("end", () => {
-      if (route === "missing" || req.method !== "POST") { res.writeHead(404); res.end(); return; }
+      if (route === "missing" || !["GET", "POST"].includes(req.method)) { res.writeHead(404); res.end(); return; }
       if (req.headers["x-director-key"] !== RIGHT_KEY) { res.writeHead(403); res.end(); return; }
+      if (req.method === "GET") {
+        gets++;
+        res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify(records));
+        return;
+      }
       received.push(JSON.parse(data));
+      records.push({ time: new Date().toISOString(), body: data });
       res.writeHead(204); res.end();
     });
     return;
@@ -128,6 +167,17 @@ await withBrowser(async (link) => {
   check(!watching.up && !watching.director && watching.playing && watching.t > 0,
     `Just watch plays the plain card (t ${watching.t.toFixed(2)})`);
   check(extra().length === 0, `a visitor makes no director's requests (${[...new Set(requests)].join(" ")})`);
+  await size(plain, 1480, 709);
+  const named = await evaluate(plain, `(() => {
+    const text = document.body.innerText;
+    return { names: CARD.beats.map((b) => b.title).filter((t) => text.includes(t)), strip: !!document.getElementById("beats"),
+             marks: !!document.getElementById("marks"), scrub: document.getElementById("scrub").getBoundingClientRect().width > 0,
+             overText: [...document.querySelectorAll("[title]")].map((x) => x.title).filter((t) => CARD.beats.some((b) => b.see === t || b.title === t)) };
+  })()`);
+  check(named.names.length === 0 && named.overText.length === 0 && !named.strip && !named.marks && named.scrub,
+    `a visitor sees no beat names, no beat strip and no notes, only the play button, the slider and the clock (names shown: ${named.names.join(", ") || "none"})`);
+  await shot(plain, `${outDir}/plain-playing-1480x709.png`);
+  console.log(`      ${outDir}/plain-playing-1480x709.png`);
   check(errors(plain).length === 0, `a visitor's page has no errors ${errors(plain).join(" | ")}`);
 
   // 2. ?director, a password, then the plain address again.
@@ -189,7 +239,8 @@ await withBrowser(async (link) => {
       const inView = (x) => x.top >= 0 && x.left >= 0 && x.bottom <= innerHeight && x.right <= innerWidth;
       const note = d.querySelector("textarea"), ns = getComputedStyle(note);
       // The most the window allows, and 5/6 of it, director.js's SCALE.
-      const most = Math.min((innerHeight - 16) * 16 / 9, innerWidth - 300);
+      // The scrubber (16px) and the notes' lane (14px) are under the scene.
+      const most = Math.min((innerHeight - 30) * 16 / 9, innerWidth - 300);
       const shownKids = [...d.children].filter((x) => getComputedStyle(x).display !== "none").map((x) => x.className || x.id);
       return {
         canvas: [Math.round(c.left), Math.round(c.top), Math.round(c.width), Math.round(c.height)],
@@ -315,6 +366,94 @@ await withBrowser(async (link) => {
   check(fields.every((k) => k in body), `the server got every field: ${Object.keys(body).join(", ")}`);
   check(body.card === "xmas-card" && body.commit === COMMIT && body.note === "what's the green stick?" && body.shot === shown.name && body.movie_time === m,
     `the note names its frame: movie ${body.movie_time}, story ${body.story_time}, "${body.shot}", commit ${body.commit}`);
+  // 6b. The notes already written, on the timeline. The right password
+  // typed again read them (a GET with the key), and the note the retry sent
+  // joined them.
+  await size(page, 1480, 709);
+  const ours = [...SEEDED.map((s) => ({ t: s.t, shot: s.shot, first: s.text.split("\n")[0], text: s.text })),
+    { t: m, shot: shown.name, first: "what's the green stick?", text: "what's the green stick?" }].sort((a, b) => a.t - b.t);
+  const marks = `(() => {
+    const lane = document.getElementById("marks").getBoundingClientRect();
+    return { lane: [lane.left, lane.top, lane.width, lane.height],
+      marks: [...document.querySelectorAll("#marks .mark")].map((el) => { const r = el.getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; }),
+      list: [...document.querySelectorAll("#director .mine li")].map((li) => li.textContent),
+      under: lane.top >= document.getElementById("scrub").getBoundingClientRect().bottom - 0.5 };
+  })()`;
+  let lane = await evaluate(page, marks);
+  const length = await evaluate(page, "Player.length");
+  check(gets >= 1, `the column read the notes with the key (${gets} GETs)`);
+  check(lane.under && lane.lane[3] > 0, `the notes' lane sits under the scrubber (${lane.lane.map(Math.round).join(",")})`);
+  check(lane.marks.length === ours.length, `a mark for each of this card's notes, and none for another card's or a non-note (${lane.marks.length} marks, ${ours.length} notes)`);
+  const xs = ours.map((o) => lane.lane[0] + (o.t / length) * lane.lane[2]);
+  check(lane.marks.every((mk, i) => Math.abs(mk.x - xs[i]) <= 1),
+    `each mark at its note's second: ${ours.map((o, i) => `${o.t} s at x ${Math.round(lane.marks[i] ? lane.marks[i].x : -1)} (want ${Math.round(xs[i])})`).join(", ")}`);
+  check(lane.list.length === ours.length && ours.every((o, i) => lane.list[i].includes(`${o.t.toFixed(2)} s`) && lane.list[i].includes(o.shot) && lane.list[i].includes(o.first) && !lane.list[i].includes("second line")),
+    `"My notes" lists each by time, with its shot and first line: ${lane.list.join(" | ")}`);
+  check(await evaluate(page, `(() => { const r = document.querySelector("#director .mine").getBoundingClientRect(); return r.height > 60 && r.bottom <= innerHeight; })()`),
+    "1480x709: \"My notes\" is on screen in the column");
+  check(lane.list.some((t) => / · x$/.test(t)), "a one-letter note is listed like any other");
+
+  // Hovering a mark shows its note's first line.
+  const mouse = async (type, x, y) => page.send("Input.dispatchMouseEvent", { type, x, y, button: "left", clickCount: type === "mouseMoved" ? 0 : 1 });
+  const last = ours.length - 1;
+  await mouse("mouseMoved", lane.marks[last].x, lane.marks[last].y);
+  await sleep(200);
+  const tip = await evaluate(page, `(() => { const t = document.getElementById("mark-tip"); const r = t.getBoundingClientRect();
+    return { shown: !t.hidden && r.height > 0, text: t.textContent, inView: r.left >= 0 && r.bottom <= innerHeight }; })()`);
+  check(tip.shown && tip.inView && tip.text.includes(ours[last].first) && !tip.text.includes("second line"),
+    `hovering the mark at ${ours[last].t} s shows its first line: "${tip.text}"`);
+
+  // A click on a mark: its frame, paused, the note in the column, read-only.
+  await evaluate(page, `Player.seek(1); Player.play(true); 1`);
+  await mouse("mousePressed", lane.marks[last].x, lane.marks[last].y);
+  await mouse("mouseReleased", lane.marks[last].x, lane.marks[last].y);
+  await settle();
+  const opened = await evaluate(page, `(() => { const d = document.getElementById("director"), v = d.querySelector(".view");
+    const r = (el) => el.getBoundingClientRect();
+    return { t: Player.t, playing: Player.playing, shown: !v.hidden && r(v).height > 0, text: v.querySelector(".text").textContent,
+      time: v.querySelector("[data-v=time]").textContent, shot: v.querySelector("[data-v=shot]").textContent,
+      editable: !!v.querySelector("textarea, input, [contenteditable]"),
+      newHere: (() => { const b = v.querySelector("[data-do=new-here]"); return !!b && r(b).bottom <= innerHeight && b.textContent === "New note here"; })(),
+      on: document.querySelectorAll("#marks .mark.on").length, onLine: (d.querySelector(".mine li.on") || {}).textContent || "" }; })()`);
+  check(opened.t === ours[last].t && !opened.playing, `a click on the mark seeks to ${ours[last].t} s and pauses (t ${opened.t}, playing ${opened.playing})`);
+  check(opened.shown && !opened.editable && opened.text === ours[last].text && opened.time.includes(`${ours[last].t.toFixed(2)} s`) && opened.shot === ours[last].shot,
+    `the note opens in the column, read-only, whole, with its time and shot: ${opened.time}; ${opened.shot}`);
+  check(opened.newHere && opened.on === 1 && opened.onLine.includes(ours[last].first), "\"New note here\" is on screen; the mark and the list's line are marked open");
+  await mouse("mouseMoved", 5, 5);
+  await sleep(150);
+  await shot(page, `${outDir}/note-opened-1480x709.png`);
+  console.log(`      ${outDir}/note-opened-1480x709.png`);
+
+  // A click on a line of the list seeks to its note.
+  await evaluate(page, `document.querySelectorAll("#director .mine li")[0].click(); 1`);
+  await settle();
+  check(await evaluate(page, `Player.t === ${ours[0].t} && !Player.playing && document.querySelector("#director .view .text").textContent === ${JSON.stringify(ours[0].text)}`),
+    `a click on the list's first line seeks to ${ours[0].t} s and opens its note`);
+
+  // New note here: the comment panel on that frame; Send adds the note at once.
+  await evaluate(page, `document.querySelector("#director [data-do=new-here]").click(); 1`);
+  await settle();
+  check(await evaluate(page, `!document.querySelector("#director .panel").hidden && document.querySelector("#director .view").hidden && Player.t === ${ours[0].t}`),
+    "\"New note here\" opens the comment panel on the note's frame");
+  const before = received.length;
+  await evaluate(page, `document.querySelector('#director textarea').value = "a second look at the snow";
+    document.querySelector('#director [data-do=send]').click(); 1`);
+  await settle();
+  lane = await evaluate(page, marks);
+  check(received.length === before + 1 && received[before].movie_time === ours[0].t, `Send posted the new note at ${ours[0].t} s`);
+  check(lane.marks.length === ours.length + 1 && lane.list.some((t) => t.includes("a second look at the snow")),
+    `after Send the new note is on the timeline and in the list at once (${lane.marks.length} marks)`);
+  await evaluate(page, `Player.seek(${m}); 1`);
+  await settle();
+  await shot(page, `${outDir}/browse-with-notes-1480x709.png`);
+  console.log(`      ${outDir}/browse-with-notes-1480x709.png`);
+
+  // Loaded again, the server's records give the same notes back.
+  await load(link, page, base);
+  await settle();
+  lane = await evaluate(page, marks);
+  check(lane.marks.length === ours.length + 1, `loaded again, the server gives back all ${lane.marks.length} of this card's notes`);
   check(errors(page).filter((e) => !/Failed to load resource/.test(e)).length === 0, `in director's mode, no page errors ${errors(page).join(" | ")}`);
 
   // 7. The column's Just watch.
@@ -336,6 +475,16 @@ await withBrowser(async (link) => {
   check(state.up && !state.director && !state.playing && state.key === null,
     `Log out forgets the password and shows the welcome (${JSON.stringify(state)})`);
   check(errors(out).length === 0, `logging out, no page errors ${errors(out).join(" | ")}`);
+
+  // 9. A kept password the server refuses when the notes are read: forgotten,
+  // and the welcome says so.
+  await evaluate(out, `localStorage.setItem("xmas-card.director.key", "stale-key"); 1`);
+  await load(link, out, base);
+  await settle();
+  state = await evaluate(out, `({ welcome: (document.getElementById("welcome") || {}).textContent || "",
+    key: localStorage.getItem("xmas-card.director.key") })`);
+  check(/That password didn't work\./.test(state.welcome) && state.key === null,
+    "a kept password the notes' GET refuses (403) is forgotten, and the welcome says it didn't work");
 });
 server.close();
 if (failed) {
