@@ -377,7 +377,7 @@ const Pets = (() => {
       tail: [pt(-29, -6), pt(-38, -2), pt(-46, 1), pt(-54, -1)], ears: 0 },
   };
 
-  function dogHead(ctx, c, nod, eyeShut, worried, hook, t, flying = 0) {
+  function dogHead(ctx, c, nod, eyeShut, worried, hook, t, flying = 0, perk = 0) {
     const lw = DOG_D.lw;
     ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(nod);
     // Skull and a long muzzle, a black nose, a brow when worried.
@@ -394,7 +394,9 @@ const Pets = (() => {
     // The floppy ear, hanging down the side of the head from behind the eye,
     // by its weight whichever way the head turns (so it never lies flat
     // back like a cap); worried, it swings back a little, still hanging.
-    ctx.save(); ctx.translate(-3.6, -2.2); ctx.rotate(0.3 + 0.25 * worried - 0.85 * nod + 1.0 * flying + Math.sin(t * (flying ? 30 : 3)) * (flying ? 0.12 : 0.04));
+    ctx.save(); ctx.translate(-3.6, -2.2); ctx.rotate(0.3 + 0.25 * worried - 0.85 * nod + 1.0 * flying - 0.45 * perk + Math.sin(t * (flying ? 30 : 3)) * (flying ? 0.12 : 0.04));
+    // Pricked up (`perk`), the ear lifts at its root and hangs shorter.
+    if (perk) ctx.scale(1, 1 - 0.22 * perk);
     ctx.fillStyle = DOG.ear; ctx.beginPath(); ctx.moveTo(-1.5, 0); ctx.quadraticCurveTo(-6.5, 8, -3, 14); ctx.quadraticCurveTo(3, 12.5, 2.5, 0.5); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = DOG.line; ctx.lineWidth = DOG_D.lw; ctx.stroke();
     // The ornament hooked on the ear's tip hangs straight down, however
@@ -421,8 +423,10 @@ const Pets = (() => {
   // (same pixels) the head turns to; `tilt` a head tilt (radians);
   // `wag` 0..1; `thump` 0..1, the tail beating on the floor; `worried` 0..1
   // knits the brow, drops the ears and tucks the tail; `hook`, a colour, an
-  // ornament hanging from his ear.
-  function dog(ctx, x, ground, t, { pose = "lying", up = 0, look = null, wag = 0, worried = 0, hook = null, u = 0, tilt = 0, facing = 1, thump = 0 } = {}) {
+  // ornament hanging from his ear; `perk` 0..1 pricks his ears up (alert);
+  // `rise` 0..1 takes a sit up to standing; `stride` 0..1 scales a trot's
+  // steps (0 is standing), so he can come to a stop.
+  function dog(ctx, x, ground, t, { pose = "lying", up = 0, look = null, wag = 0, worried = 0, hook = null, u = 0, tilt = 0, facing = 1, thump = 0, perk = 0, rise = 0, stride = 1 } = {}) {
     ctx.save(); ctx.translate(x, ground); ctx.scale(facing, 1);
     const D = DOG_D;
     let P;
@@ -430,13 +434,14 @@ const Pets = (() => {
       P = { ...DOG_POSES.stand };
       // A trot: diagonal pairs together, a little bounce.
       const off = { front: [0, 0.5], hind: [0.5, 0] };
-      for (const k of ["front", "hind"]) P[k] = DOG_POSES.stand[k].map((q, i) => { const a = 2 * Math.PI * (u + off[k][i]); return pt(q.x + 9 * Math.sin(a), q.y - 5 * Math.max(0, Math.cos(a))); });
+      for (const k of ["front", "hind"]) P[k] = DOG_POSES.stand[k].map((q, i) => { const a = 2 * Math.PI * (u + off[k][i]); return pt(q.x + 9 * stride * Math.sin(a), q.y - 5 * stride * Math.max(0, Math.cos(a))); });
       P.hock = DOG_POSES.stand.hock.map((q, i) => pt(q.x + P.hind[i].x - DOG_POSES.stand.hind[i].x, q.y + P.hind[i].y - DOG_POSES.stand.hind[i].y));
-      const b = 1.5 * Math.abs(Math.sin(2 * Math.PI * u));
+      const b = 1.5 * stride * Math.abs(Math.sin(2 * Math.PI * u));
       P.H = pt(P.H.x, P.H.y - b); P.S = pt(P.S.x, P.S.y - b); P.head = pt(P.head.x, P.head.y - b);
       P = full(P, D);
     } else if (pose === "gallop") P = mix(full(DOG_POSES.gallopIn, D), full(DOG_POSES.gallopOut, D), 0.5 - 0.5 * Math.cos(2 * Math.PI * u));
     else if (pose === "lying") P = mix(full(DOG_POSES.sleep, D), full(DOG_POSES.lie, D), up);
+    else if (pose === "sit" && rise > 0) P = mix(full(DOG_POSES.sit, D), full(DOG_POSES.stand, D), rise);
     else P = full(DOG_POSES[pose] || DOG_POSES.sit, D);
     // Awake and still, he breathes (the head rises and falls a little), his
     // head drifts, and now and then he blinks.
@@ -444,7 +449,7 @@ const Pets = (() => {
     if (still) P = { ...P, head: pt(P.head.x, P.head.y + 0.6 * Math.sin(t * 2.1)) };
     const blink = still && t % 3.7 < 0.13;
     // The tail: wagging; tucked down when worried, if it isn't on the floor.
-    const free = pose === "stand" || pose === "trot" ? 1 : 0;
+    const free = pose === "stand" || pose === "trot" ? 1 : pose === "sit" ? rise : 0;
     // `thump`: lying, the tail lifts off the floor and drops back, a beat.
     const w = wag * Math.sin(t * 18), th = thump * 0.55 * Math.abs(Math.sin(t * 9)), tl = P.tail.map((q, i) => {
       const a = P.tail[0], dx = q.x - a.x, dy = q.y - a.y, ang = (w * 0.45 + th - worried * 0.55 * free) * (i / 3), c = Math.cos(ang), s = Math.sin(ang);
@@ -458,7 +463,7 @@ const Pets = (() => {
     // The head turns toward `look`, and tilts.
     let nod = P.nod + tilt + (still ? 0.04 * Math.sin(t * 0.9) : 0);
     if (look && pose !== "sleep") nod += M.clamp(Math.atan2(look.y - (ground + P.head.y), (look.x - x) * facing - P.head.x), -0.9, 0.7) * 0.8;
-    dogHead(ctx, P.head, nod, pose === "sleep" || blink, worried, hook, t, pose === "gallop" ? 1 : 0);
+    dogHead(ctx, P.head, nod, pose === "sleep" || blink, worried, hook, t, pose === "gallop" ? 1 : 0, perk);
     ctx.restore();
     if (pose === "sleep") { ctx.fillStyle = "#99a"; ctx.font = "10px sans-serif"; ctx.fillText("z", x + 20 * facing, ground - 30 - (t * 6) % 10); }
   }
