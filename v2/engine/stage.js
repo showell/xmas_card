@@ -1,8 +1,10 @@
 // The stage: where every character and prop is at a story second, as a
-// box in the world, and those boxes drawn as placeholder figures (a
-// labelled box the size of each character, the tree by world.js's own
-// `treeFigures`). The checks ask the same boxes whether a camera shows a
-// thing, so what is drawn and what is checked are one geometry.
+// box in the world. The checks ask these boxes whether a camera shows a
+// thing, and the art (v2/art/figures.js, through `figures`) draws each
+// thing where its box is, so what is drawn and what is checked are one
+// geometry. A figure in the hall seen from outdoors goes through the
+// front door's opening (`throughDoor`); one by a front window, through
+// its glass (`throughWindow`).
 //
 // Metres: x east, y up, z north. A box is { x0, x1, y0, y1, z0, z1 }.
 "use strict";
@@ -550,46 +552,31 @@ const Stage = (() => {
     return out;
   }
 
-  // The figures of every thing at `story`, for World.render: outdoors in
-  // `front`, or for one inside the house in `back` (seen through the
-  // doorway) and through the front windows; indoors placed by `at` in its
-  // room.
-  function figures(solved, story, cam, front, back, labels = true) {
-    const indoor = World.interiorShot({ pos: cam.C });
-    for (const name of things()) {
-      if (name === "truck" || name === "front door") continue;        // world.js draws them
-      if (name === "tree") {
-        const t = treeAt(solved, story), inHouse = World.roomAt(t.base[0], t.base[2]) && World.roomAt(t.tip[0], t.tip[2]);
-        // Wholly inside, from outdoors: in the back layer, so the house front
-        // (and the door, once shut) paints over it.
-        World.treeFigures(inHouse && !indoor ? back : front, cam, t.base, t.tip, { net: t.net, netTip: t.netTip, open: t.open, behind: back, door: !inHouse });
-        continue;
-      }
-      // Netting on the tree is drawn by the tree; on him or in his hands, it is part of his box.
-      const net = name === "netting" ? Events.stateAt(solved, "netting", story) : null;
-      if (net && (NET_ON_TREE.includes(net) || NET_ON_HIM.includes(net))) continue;
-      const b = bounds(solved, name, story);
-      if (!b) continue;
-      const ornament = Story.ornaments.includes(name);
-      const color = (SIZES[name] || DROPPED[name] || KITCHEN_DOORS[name] || (name === "ornament box" && ORN_BOX) || { color: ORNAMENT_COLORS[name] || "#888" }).color;
-      const prim = World.thing(cam, [World.box(name, b.x0, b.x1, b.z0, b.z1, b.y0, b.y1, color, { top: color })]);
-      const mid = centreOf(b), top = [mid[0], b.y1 + 0.05, mid[2]];
-      const draw = prim.draw;
-      prim.draw = (ctx) => {
-        draw(ctx);
-        if (!labels || ornament) return;
-        const p = cam.project(top);
-        if (!p) return;
-        ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center";
-        ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.fillRect(p.x - ctx.measureText(name).width / 2 - 3, p.y - 15, ctx.measureText(name).width + 6, 16);
-        ctx.fillStyle = "#111"; ctx.fillText(name, p.x, p.y - 3); ctx.textAlign = "left";
-      };
-      prim.at = mid;
-      const inHouse = !!World.roomAt(mid[0], mid[2]);
-      (indoor || !inHouse ? front : back).push(prim);
-      if (!indoor && inHouse) back.push(...throughWindow(cam, prim, mid));
-    }
+  // A figure in the hall seen from outdoors, through the front door: the
+  // opening less the door's panel as it swings (copied from the old
+  // card's Scene1.figure, the doorway clip). Null while the door is shut.
+  function throughDoor(cam, prim, story) {
+    const D = World.DOOR, open = World.doorOpen(story);
+    if (open < 0.01) return null;
+    const opening = [[D.x0, 0, D.z], [D.x1, 0, D.z], [D.x1, D.h, D.z], [D.x0, D.h, D.z]].map((q) => cam.project(q));
+    if (opening.some((q) => !q)) return null;
+    const panel = open < 0.99 ? World.doorPanel((95 * Math.PI / 180) * open).map((q) => cam.project(q)) : null;
+    const poly = (ctx, pts) => pts.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)));
+    return { d: prim.d, at: prim.at, draw: (ctx) => {
+      ctx.save();
+      ctx.beginPath(); poly(ctx, opening); ctx.closePath(); ctx.clip();
+      if (panel && panel.every((q) => q)) { ctx.beginPath(); poly(ctx, opening); ctx.closePath(); poly(ctx, panel); ctx.closePath(); ctx.clip("evenodd"); }
+      prim.draw(ctx);
+      ctx.restore();
+    } };
   }
 
-  return { get THINGS() { return things(); }, SIZES, bounds, shown, hidden, throughWall, figures, treeAt, treeFootprint, treeBoxes, segmentThroughFrustum, coverage, centreOf, boxAround, segmentThroughBox };
+  // The figures of every thing at `story` (movie second `movie` for
+  // breathing, blinks and steam), for World.render: the old card's art
+  // (v2/art/figures.js), placed by the boxes above.
+  function figures(solved, story, cam, front, back, movie = story) {
+    return ArtFigures.figures(solved, story, movie, cam, front, back);
+  }
+
+  return { get THINGS() { return things(); }, SIZES, bounds, shown, hidden, throughWall, figures, throughDoor, throughWindow, treeAt, treeFootprint, treeBoxes, segmentThroughFrustum, coverage, centreOf, boxAround, segmentThroughBox };
 })();

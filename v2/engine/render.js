@@ -1,46 +1,129 @@
 // A frame: the movie's clock gives the story second, the crew the camera
-// (or a split's panes); world.js draws the world and stage.js the
-// placeholder figures, once per pane, each in its own part of the frame
-// with a white rule between. With `caption`, a strip at the bottom names
-// the shot, its operators and the two clocks (for the frame tool and the
-// player's debug view); and each event's sound effects are lettered over
-// its actor for a moment, so a noise-timed swipe reads on the placeholders.
+// (or a split's panes); world.js draws the world and stage.js the figures
+// (the old card's art, v2/art/figures.js), once per pane, each in its own
+// part of the frame with a white rule between. Over each pane, comic
+// lettering for each sound (the events' own `sounds` and the gestures'
+// `letters`), her one line in a speech bubble, his thought bubble, and a
+// caption for each stubbed gesture. With `caption`, a strip at the bottom
+// names the shot, its operators and the two clocks (for the frame tool and
+// the player's debug view).
 "use strict";
+
+// The art the figures are drawn with, in load order: the old card's robot,
+// pets and scene-1 helpers, and v2's own art. v2/index.html belongs to the
+// site lane; until it lists these, the page loads them here, written in
+// right after this script so they run before the story and the player.
+const ART_SCRIPTS = ["../robot.js", "../pets.js", "../scene1.js", "art/props.js", "art/gestures.js", "engine/poses.js", "art/figures.js"];
+if (typeof document !== "undefined" && document.readyState === "loading" && typeof ArtFigures === "undefined") {
+  for (const src of ART_SCRIPTS) document.write(`<script src="${src}"></` + "script>");
+}
 
 const Render = (() => {
   // A split's rule between panes (pixels), and how long (story seconds) a
   // sound effect's lettering stays up.
-  const RULE = 4, SOUND_FOR = 0.6;
+  const RULE = 4, SOUND_FOR = 0.7;
 
-  // The sound effects sounding at `story`: { text, who } for each event mark
-  // with a sound in the last SOUND_FOR story seconds.
+  // The time a lettering key names in event e: "start", "end", a "#mark",
+  // or a share of the event (0 to 1).
+  function keyTime(e, at) {
+    if (at === "start") return e.start;
+    if (at === "end") return e.end;
+    if (typeof at === "number") return e.start + at * (e.end - e.start);
+    return e.marks[at] != null ? e.marks[at] : null;
+  }
+  // The sound effects sounding at `story`: { text, who, kind, age } for each
+  // event sound and gesture letter in the last SOUND_FOR story seconds.
   function soundsAt(solved, story) {
     const out = [];
-    for (const e of solved.events) for (const [mark, text] of Object.entries(e.sounds || {})) {
-      const t = mark === "start" ? e.start : mark === "end" ? e.end : e.marks[mark];
-      if (t != null && story >= t && story < t + SOUND_FOR) out.push({ text, who: e.actor });
+    for (const e of solved.events) {
+      const g = Gestures.of(e), keys = Object.entries(e.sounds || {}).map(([at, text]) => ({ at, text, kind: "noise" }));
+      if (g && g.letters) keys.push(...g.letters);
+      for (const k of keys) {
+        const t = keyTime(e, k.at);
+        if (t != null && story >= t && story < t + SOUND_FOR) out.push({ text: k.text, who: e.mover || e.actor, kind: k.kind, age: (story - t) / SOUND_FOR, id: e.id });
+      }
     }
     return out;
+  }
+
+  // Where to hang words over a thing in this view: a screen point above
+  // its box, or null if it's hidden or off the view. A voice heard behind
+  // the shut front door comes from the door.
+  function anchor(cam, solved, story, who, w) {
+    if (!Stage.THINGS.includes(who)) return null;
+    const b = Stage.bounds(solved, who, story);
+    if (!b) return null;
+    const mid = Stage.centreOf(b);
+    let p = cam.project([mid[0], b.y1 + 0.3, mid[2]]);
+    if (Stage.hidden(cam.C, mid, story)) {
+      const room = World.roomAt(mid[0], mid[2]);
+      if (!room || room.name !== "hall" || World.interiorShot({ pos: cam.C })) return null;
+      p = cam.project([World.DOOR.x0 + 0.5, World.DOOR.h + 0.3, World.DOOR.z]);
+    }
+    if (!p || p.x < -20 || p.x > w + 20 || p.y < -20 || p.y > cam.H + 20) return null;
+    return p;
+  }
+
+  // The words over one view: lettering, the speech bubble, the thought
+  // bubble and the stub captions.
+  function overlay(ctx, cam, solved, story, movie, specs, w, H) {
+    const full = w > 700, size = full ? 28 : 20;
+    const robot = specs && specs.robot;
+    if (robot && !robot.hidden && robot.extras.idea != null && full) {
+      const p = anchor(cam, solved, story, "robot", w);
+      if (p) { const door = cam.project([(World.DOOR.x0 + World.DOOR.x1) / 2, 1, World.DOOR.z]); Scene1.idea(ctx, p.x, p.y + 40, robot.extras.idea, !!door && door.x < p.x); }
+    }
+    const rows = {};
+    for (const s of soundsAt(solved, story)) {
+      const p = anchor(cam, solved, story, s.who, w);
+      if (!p) continue;
+      const r = (rows[s.who] = (rows[s.who] || 0) + 1) - 1;
+      ctx.save(); ctx.globalAlpha = s.age > 0.7 ? 1 - (s.age - 0.7) / 0.3 : 1;
+      Props.lettering(ctx, s.text, p.x + (r % 2 ? 40 : -10), p.y - 14 - r * size * 1.1 - 10 * s.age, { size: s.text.length > 10 ? size * 0.8 : size, kind: s.kind });
+      ctx.restore();
+    }
+    const caps = {};
+    for (const who of ["robot", "wife", "dog", "cat"]) {
+      const sp = specs && specs[who];
+      if (!sp) continue;
+      for (const say of sp.says || []) { const p = anchor(cam, solved, story, who, w); if (p) Props.speech(ctx, say, p.x, p.y, w, H); }
+      for (const c of sp.captions || []) {
+        const p = anchor(cam, solved, story, who, w);
+        if (!p) continue;
+        caps[who] = (caps[who] || 0) + 1;
+        Props.caption(ctx, c.text, p.x, p.y - 30, w, H, caps[who] - 1);
+      }
+    }
+  }
+
+  // An impact shakes the frame (a fall's #impact, the tree's fling) and a
+  // magnetic snap flashes it white, for IMPACT_FOR story seconds after.
+  const IMPACT_FOR = 0.25;
+  function impactAt(solved, story) {
+    let shake = 0, flash = 0;
+    for (const e of solved.events) {
+      if (e.law === "fall" && e.marks["#impact"] != null) { const a = (story - e.marks["#impact"]) / IMPACT_FOR; if (a >= 0 && a < 1) shake = Math.max(shake, 7 * (1 - a)); }
+      if (e.law === "snap" && Story.ornaments.includes(e.actor)) { const a = (story - e.end) / IMPACT_FOR; if (a >= 0 && a < 1) { flash = Math.max(flash, 1 - a); shake = Math.max(shake, 4 * (1 - a)); } }
+    }
+    return { shake, flash };
   }
 
   function frame(ctx, movie, m, W, H, { caption = false } = {}) {
     const f = movie.frameAt(m);
     let cam = null;
+    const hit = impactAt(movie.solved, f.story);
     for (const v of f.views) {
       const x0 = Math.round(v.rect[0] * W), w = Math.round(v.rect[1] * W) - x0;
       if (w < 1) continue;
       ctx.save();
       ctx.translate(x0, 0);
       ctx.beginPath(); ctx.rect(0, 0, w, H); ctx.clip();
+      if (hit.shake) { ctx.translate(w / 2 + hit.shake * Math.sin(m * 97), H / 2 + hit.shake * Math.cos(m * 83)); ctx.scale(1.03, 1.03); ctx.translate(-w / 2, -H / 2); }
+      let specs = null;
       cam = World.render(ctx, { story: f.story, t: m }, v.camera, w, H,
-        (front, c, back) => Stage.figures(movie.solved, f.story, c, front, back));
-      if (caption) for (const s of soundsAt(movie.solved, f.story)) {
-        const b = Stage.THINGS.includes(s.who) ? Stage.bounds(movie.solved, s.who, f.story) : null;
-        const p = b && cam.project([(b.x0 + b.x1) / 2, b.y1 + 0.35, (b.z0 + b.z1) / 2]);
-        if (!p || Stage.hidden(cam.C, Stage.centreOf(b), f.story)) continue;
-        ctx.font = "bold 20px sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 4;
-        ctx.strokeStyle = "#fff"; ctx.strokeText(s.text, p.x, p.y); ctx.fillStyle = "#c0392b"; ctx.fillText(s.text, p.x, p.y); ctx.textAlign = "left";
-      }
+        (front, c, back) => { specs = Stage.figures(movie.solved, f.story, c, front, back, m); });
+      overlay(ctx, cam, movie.solved, f.story, m, specs, w, H);
+      if (hit.flash) { ctx.fillStyle = `rgba(255,255,255,${0.3 * hit.flash})`; ctx.fillRect(-20, -20, w + 40, H + 40); }
       ctx.restore();
       if (x0 > 0) { ctx.fillStyle = "#fff"; ctx.fillRect(x0 - RULE / 2, 0, RULE, H); }
     }
