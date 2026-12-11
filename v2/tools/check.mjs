@@ -7,6 +7,7 @@
 //   node v2/tools/check.mjs      (once whole, and once with each optional group cut)
 import { fileURLToPath } from "node:url";
 import { load } from "./load.mjs";
+import { checkCamera } from "./camera_checks.mjs";
 
 // Two floor positions this close (metres) are the same place.
 const EPS = 1e-9;
@@ -21,7 +22,9 @@ const BESIDE = 1e-6;
 
 // Runs every check over the loaded globals. Returns { errors, warnings,
 // solved }, each message "check: id what's wrong".
-export function check(g, { cut = [] } = {}) {
+// `camera: false` runs the lane-1 checks alone (their tests edit the story's
+// timing, which moves it under the shots).
+export function check(g, { cut = [], camera = true } = {}) {
   const { Events, Clock, Machines, FloorPlan, Story } = g;
   const errors = [], warnings = [];
   const error = (check, id, msg) => errors.push(`${check}: ${id} ${msg}`);
@@ -308,6 +311,9 @@ export function check(g, { cut = [] } = {}) {
     for (const o of Clock.overlaps(Clock.resolve(holds, solved)))
       error("holds", Clock.describe(o.b.anchor), `starts at ${o.b.at.toFixed(2)}, inside the hold at ${Clock.describe(o.a.anchor)} (${o.a.at.toFixed(2)} to ${(o.a.skip ? o.a.at + o.a.skip : o.a.at + o.a.rate * o.a.for).toFixed(2)})`);
   } catch (x) { error("holds", "-", x.message); }
+
+  // The camera checks (camera_checks.mjs), on a story that solved clean.
+  if (camera && !errors.length) checkCamera(g, { cut }, error, warn);
 
   return { errors, warnings, solved };
 }
