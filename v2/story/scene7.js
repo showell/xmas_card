@@ -1,0 +1,118 @@
+// Scene 7: The framing. He heads back to the living room at a brisk
+// stride, CLANK, CLANK; at the sound the cat is down the tree, across in
+// front of the dog and back on the armchair, sitting neat, tail round his
+// paws, eyes wide. The husband comes in and stops dead at the wreck. He
+// goes to the cat and pats him, approving; the cat leans into it and
+// glances sidelong at the dog. Then he turns on the dog: a wagging finger,
+// steam, a jab at the shards, at the ornament on the dog's ear (with the
+// blame gag, the stray held up as more evidence), grunts louder each round,
+// until his wife's hand on his arm (8.3).
+//
+// Read it as scene1.js says.
+"use strict";
+
+Story.scenes[7] = {
+  events: [
+    { id: "7.1", name: "he heads back to finish the tree, at a brisk stride", actor: "robot", after: "6.20", plus: 0.5,
+      reason: "hasty: back to finish the tree, the stray still to pick up",
+      whenCut: { "the blame gag": { reason: "hasty: back to finish the tree" } },
+      changes: ["robot place: in the kitchen -> in the hall"],
+      sounds: { start: "CLANK, CLANK" },
+
+      law: "walk", path: ["kitchen door", "arch side"] },
+
+    { id: "7.2", name: "the cat hears him coming; his ears go up", actor: "cat", with: "7.1@kitchen door",
+      answers: "7.1",
+      heard: "his clanking steps",
+
+      length: 0.6, layer: "head" },
+
+    { id: "7.3", name: "the cat leaps down from the treetop", actor: "cat", after: "7.2",
+      reason: "cunning: back in his seat before anyone sees",
+      changes: ["cat place: treetop -> floor"],
+
+      law: "leap", path: ["tree south"], args: { up: 2.0 } },
+
+    { id: "7.3a", name: "the cat dashes across in front of the dog", actor: "cat", after: "7.3",
+      reason: "cunning: the short way back",
+
+      law: "gallop", path: ["chair front"] },
+
+    { id: "7.3b", name: "the dog's head turns after him", actor: "dog", with: "7.3a", plus: 0.3,
+      answers: "7.3a",
+
+      length: 0.6, layer: "head" },
+
+    { id: "7.3c", name: "the cat leaps back onto the armchair", actor: "cat", after: "7.3a",
+      reason: "cunning: back where he was",
+      changes: ["cat place: floor -> armchair"],
+
+      law: "leap", path: ["armchair"], args: { down: 0.45 } },
+
+    { id: "7.4", name: "the cat strikes his innocent pose: neat, tail round his paws, eyes wide", actor: "cat", after: "7.3c",
+      reason: "cunning: innocence in plain sight",
+      changes: ["cat attitude: pleased -> innocent"],
+      story: true,
+
+      length: 1.6 },
+
+    { id: "7.5", name: "he comes through the arch", actor: "robot", after: "7.1",
+      reason: "hasty: on to the tree",
+      changes: ["robot place: in the hall -> in the living room"],
+
+      law: "walk", path: ["in the arch"] },
+
+    { id: "7.5a", name: "he stops dead at the wreck", actor: "robot", after: "7.5",
+      because: "gold: smashed", does: "gapes",
+      changes: ["robot mood: hasty -> frustrated"],
+      problem: "the wrecked tree",
+      story: true,
+
+      length: 0.8 },
+
+    { id: "7.6", name: "he goes to the cat and pats his head, approving", actor: "robot", after: "7.5a",
+      reason: "hasty: the cat sits there good as gold",
+      problem: "he trusts the cat",
+      story: true,
+
+      law: "seq", parts: [{ law: "walk", path: ["by the armchair"] }, { length: 1.4 }] },
+
+    { id: "7.7", name: "the cat leans into the pat, then glances sidelong at the dog", actor: "cat", with: "7.6@by the armchair", plus: 0.4,
+      answers: "7.6",
+      story: true,
+
+      length: 1.4, layer: "head" },
+
+    { id: "7.8a", name: "he goes over to the dog, and picks up the stray by the rug", actor: "robot", after: "7.6",
+      reason: "hasty: more evidence",
+      changes: ["stray: by the rug -> held up"],
+      whenCut: { "the blame gag": { name: "he goes over to the dog", reason: "hasty: straight to the culprit", changes: [] } },
+
+      law: "seq", parts: [{ law: "walk", path: ["by the rug"] }, { length: 0.4 }] },
+
+    { id: "7.8", name: "he lectures the dog: a wagging finger, steam, a jab at the shards and at the ornament on the dog's ear", actor: "robot", after: "7.8a",
+      reason: "hasty: the ornament on the dog's ear is all the proof he needs",
+      does: "lectures",
+      changes: [{ change: "dog attitude: cowering -> lectured", at: "start" }],
+      sounds: { start: "HMPH!" },
+      story: true,
+
+      law: "ongoing", until: { with: "8.3" } },
+
+    { id: "7.9", name: "the dog's ears and tail droop", actor: "dog", with: "7.8", plus: 0.3,
+      answers: "7.8",
+
+      law: "ongoing", until: { with: "8.3" }, layer: "head" },
+  ],
+
+  starts: {
+    "robot place": "in the kitchen", "robot mood": "hasty",
+    "cat place": "treetop", "cat attitude": "pleased", "dog attitude": "cowering", "stray": "by the rug",
+  },
+  whenCut: { "the blame gag": { starts: { "stray": "hung low" } } },
+
+  holds: [
+    { with: "7.4", plus: 0.6, for: 1.0, rate: 0.5, why: "the innocent pose settling" },
+    { with: "7.7", for: 1.0, rate: 0.5, why: "the cat leaning into the pat" },
+  ],
+};

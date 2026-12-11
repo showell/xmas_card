@@ -74,7 +74,10 @@ const FloorPlan = (() => {
     "chair south": [14.4, 23.42],   // where the cat lands off the south arm, east of the side table
     "west wall": [13.85, 21.0],     // the cat's way along the living room's west wall
     "hall middle": [12.6, 18.6],    // where the cat stops in the hall, fled
+    "beside him": [16.2, 22.45],    // beside him at the lecture, where she puts a hand on his arm
     "by the dog": [17.1, 23.75],    // where she kneels to the dog under the tree
+    "south of the dog": [16.95, 22.95], // her way round the dog and him to his back (8.14)
+    "behind the dog": [17.6, 22.35],
     "dog's south-east": [17.85, 23.0], // where he crouches to pet the dog (8.12)
     "behind him, at the dog": [18.3, 22.6], // where she plucks the pink off his back (8.14)
     "at the tree": [18.55, 23.05],  // where she hangs the pink and the green

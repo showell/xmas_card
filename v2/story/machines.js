@@ -170,6 +170,9 @@ const Story = (() => {
     "the long re-hang": { owner: "robot", stays: { machine: "ornament box", not: "full" }, until: "the end" },
     "the pan is hot": { owner: "robot", stays: { machine: "mitts", is: "on his hands" }, until: { with: "6.20" } },
     "the turkey is heavy": { owner: "robot", stays: { machine: "turkey", not: "in the oven, gripped" }, until: "the end" },
+    // He walks in on the wreck (7.5a); she sets the tree right (8.15).
+    "the wrecked tree": { owner: "robot", stays: { machine: "green", is: "hung high" }, until: "the end" },
+    "he trusts the cat": { owner: "robot", stays: { machine: "cat attitude", is: "fled" }, until: "the end" },
     // A magnet pulls only while it is on (the guards on "stuck to him" and
     // "glowing"); off is final, so no magnetic effect can follow the fix.
   };
