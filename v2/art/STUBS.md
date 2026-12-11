@@ -6,7 +6,7 @@ later lanes can burn the list down. `node v2/tools/stubs.mjs` prints the
 first two tables from the code (v2/art/gestures.js `STUBS`, and the pats
 it finds out of reach); keep this page in step with it.
 
-## Captioned stubs (11)
+## Captioned stubs (10)
 
 | event | who | what happens | drawn as |
 |---|---|---|---|
@@ -18,19 +18,16 @@ it finds out of reach); keep this page in step with it.
 | 5.7 | wife | she pulls on the mitts | (the second part) at the oven, the mitts on her hands |
 | 6.1b | wife | she slips off the mitts and holds them out | the mitts held out in both hands |
 | 6.9 | wife | she pulls the mitts onto his hands | (the second part) her hands at his |
-| 6.13b | cat | the cat creeps out along the branch and looks down at the dog | crouched in the tree, his head down |
 | 8.9a | dog | the dog gobbles the slice | sitting, wagging, his head bobbing over the plate; the slice gone halfway |
 | 8.13 | dog | the dog licks his hand | lying, his head turned up to him |
 
-## Pats out of his reach (1), captioned
+## Pats out of his reach (0), captioned
 
-The story puts this pat farther away than his arm reaches; the art
-draws him reaching and captions the pat. Moving the marks is a story
-change, so it is left to the story lane.
+None: `by the armchair` moved within a pat's reach of the cat (7.6), as the
+lawn marks did for the dog (1.13).
 
 | event | who | what happens |
 |---|---|---|
-| 7.6 | robot | he goes to the cat and pats his head: 1.1 m from the cat on the armchair |
 
 ## Animated roughly (not captioned)
 
@@ -48,6 +45,7 @@ Gestures that move, but more simply than the old card's keyframes:
 | 2.20, 2.21 | the netting flies from the tree's middle onto him (the old card's `bag`) |
 | 3.13 | a stagger and arms up; no trip over the dog's body |
 | 5.11 | the empty box rides at his hands |
+| 6.13b | the cat tiptoes out along a branch (`branch tip`), then crouches with his head down over the dog; no paw-by-paw creep |
 | 6.21 | her near hand saws back and forth over the counter |
 | 7.8 | the lecture: the stray held up, a wagging finger, steam; no jab at the shards |
 | 8.12 | crouched, his hand on the dog's head; no stroke |
