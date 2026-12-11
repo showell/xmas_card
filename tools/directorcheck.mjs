@@ -11,11 +11,18 @@
 // 2. `?director`: the welcome with the password field focused. A password
 //    is kept and opens director's mode; the plain address loaded again goes
 //    straight to director's mode, with no welcome.
-// 3. At a mid-scene frame, the comment panel shows the shot's own words, at
-//    1366x600, 1280x650 and 1920x1080: the scene whole and uncovered beside
-//    the column, the note box and Send on screen, the beats listed down the
-//    column with the current one in view; screenshots <out>/panel-WxH.png.
-// 4. Send while the route is missing (404): kept as "server unreachable".
+// 3. Browsing at the director's screen, 1480x709: the column's text at least
+//    15-16px, the beats listed, Log out on screen; <out>/browse-1480x709.png.
+//    At a mid-scene frame, the comment panel shows the shot's own words, at
+//    1480x709, 1366x600, 1280x650 and 1920x1080: the scene whole, uncovered,
+//    5/6 of the size the window allows, beside the column; the column shows
+//    the panel alone (no beats), its note box at least 10 lines tall and
+//    taller on a taller screen, Send and Cancel on screen; screenshots
+//    <out>/panel-WxH.png. The scene as shown, captured back at 960x540,
+//    matches the frame tool's render of the same second. Close (keeping the
+//    note), Escape and Cancel (throwing it away) bring the beats back.
+// 4. Send while the route is missing (404): kept as "server unreachable",
+//    and the panel closes, the beats back.
 // 5. The route live, the password wrong: the retry's 403 forgets the
 //    password and shows the welcome with "That password didn't work.";
 //    screenshot <out>/wrong-password.png.
@@ -23,13 +30,15 @@
 //    retry sends the note (204), and the server got every field, the commit
 //    read from PROVENANCE among them.
 // 7. The column's "Just watch": the plain card plays, for this visit.
+// 8. In a new tab, the column's "Log out": the password forgotten, the
+//    welcome back.
 // Prints each step and exits 1 on the first failure or any page error.
 //
 //   node tools/directorcheck.mjs <out folder>
 import { createServer } from "node:http";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, writeFileSync } from "node:fs";
 import { join, extname } from "node:path";
-import { withBrowser, tab, load, evaluate, shot, sleep } from "/home/steve/showell_repos/roc-apps/tools/chromium.mjs";
+import { withBrowser, tab, load, evaluate, shot, sleep, press } from "/home/steve/showell_repos/roc-apps/tools/chromium.mjs";
 import { CARD_DIR } from "./card.mjs";
 
 const [outDir] = process.argv.slice(2);
@@ -134,9 +143,33 @@ await withBrowser(async (link) => {
   await load(link, page, base);
   check(!(await welcomeUp(page)) && (await directing(page)), "a browser with the password kept goes straight to director's mode");
 
-  // 3. The comment panel, at three screens.
+  // 3. Browsing at the director's own screen: big enough text, the beats,
+  // Log out, and the scene at 5/6 of the size the window allows.
   const m = 53.5;
-  await evaluate(page, `Player.play(false); Player.seek(${m}); document.querySelector('[data-do=comment]').click(); 1`);
+  await size(page, 1480, 709);
+  await evaluate(page, `Player.play(false); Player.seek(${m}); 1`);
+  await settle();
+  const b = await evaluate(page, `(() => {
+    const d = document.getElementById("director"), beats = document.getElementById("beats");
+    const px = (el) => parseFloat(getComputedStyle(el).fontSize);
+    const logout = d.querySelector("[data-do=logout]");
+    const buttons = [...d.querySelectorAll(".bar button, .foot button")].map((x) => x.getBoundingClientRect());
+    return { beats: beats.getBoundingClientRect().height > 0 && beats.children.length > 2, panelHidden: d.querySelector(".panel").hidden,
+      body: px(d), where: px(d.querySelector(".where")), beat: px(beats.querySelector(".beat")),
+      buttonPx: Math.min(...[...d.querySelectorAll("button")].map(px)),
+      buttonH: Math.round(Math.min(...buttons.map((x) => x.height))),
+      logout: !!logout && logout.textContent.trim() === "Log out" && logout.getBoundingClientRect().bottom <= innerHeight,
+      forget: /Forget my password/.test(d.textContent) };
+  })()`);
+  check(b.beats && b.panelHidden, "1480x709, browsing: the beats are listed in the column, the panel closed");
+  check(b.body >= 16 && b.where >= 15 && b.beat >= 15 && b.buttonPx >= 16 && b.buttonH >= 34,
+    `1480x709: the column's text is big enough (body ${b.body}px, where ${b.where}px, beats ${b.beat}px, buttons ${b.buttonPx}px and ${b.buttonH}px tall)`);
+  check(b.logout && !b.forget, "1480x709: Log out is in the column, on screen, and \"Forget my password\" is gone");
+  await shot(page, `${outDir}/browse-1480x709.png`);
+  console.log(`      ${outDir}/browse-1480x709.png`);
+
+  // The comment panel, at four screens.
+  await evaluate(page, `document.querySelector('[data-do=comment]').click(); 1`);
   await settle();
   const shown = await evaluate(page, `(() => {
     const f = Player.frameAt(Player.t), get = (n) => document.querySelector('[data-f=' + n + ']').textContent;
@@ -147,36 +180,98 @@ await withBrowser(async (link) => {
   check(shown.panelShot === shown.name && shown.panelCamera === shown.camera && shown.panelWhy === shown.why,
     `the panel shows the shot's own words: "${shown.panelShot}", camera "${shown.panelCamera}"`);
   console.log(`      ${shown.panelTime}`);
-  for (const [width, height] of [[1366, 600], [1280, 650], [1920, 1080]]) {
+  const noteLines = {};
+  for (const [width, height] of [[1480, 709], [1366, 600], [1280, 650], [1920, 1080]]) {
     await size(page, width, height);
     const l = await evaluate(page, `(() => {
       const r = (el) => el.getBoundingClientRect(), d = document.getElementById("director");
       const c = r(document.getElementById("stage")), col = r(d), beats = document.getElementById("beats");
-      const on = beats.querySelector(".on"), list = [...beats.children].map(r);
       const inView = (x) => x.top >= 0 && x.left >= 0 && x.bottom <= innerHeight && x.right <= innerWidth;
+      const note = d.querySelector("textarea"), ns = getComputedStyle(note);
+      // The most the window allows, and 5/6 of it, director.js's SCALE.
+      const most = Math.min((innerHeight - 16) * 16 / 9, innerWidth - 300);
+      const shownKids = [...d.children].filter((x) => getComputedStyle(x).display !== "none").map((x) => x.className || x.id);
       return {
         canvas: [Math.round(c.left), Math.round(c.top), Math.round(c.width), Math.round(c.height)],
+        most: Math.round(most),
         whole: inView(c) && Math.abs(c.width / c.height - 16 / 9) < 0.01,
-        tall: c.height >= innerHeight - 20 || c.right >= innerWidth - 310,
+        scaled: Math.abs(c.width - most * 5 / 6) < 1.5,
         beside: col.left >= c.right - 1,
         onTop: document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2) === document.getElementById("stage"),
-        noteShown: inView(r(d.querySelector("textarea"))) && inView(r(d.querySelector("[data-do=send]"))),
-        down: list.length > 2 && list[1].top > list[0].top && list[2].top > list[1].top && list[1].left === list[0].left,
-        current: !!on && r(on).top >= r(beats).top - 1 && r(on).bottom <= r(beats).bottom + 1,
-        scrolls: getComputedStyle(beats).overflowY,
+        noteShown: inView(r(note)) && inView(r(d.querySelector("[data-do=send]"))) && inView(r(d.querySelector("[data-do=cancel]"))),
+        lines: (note.clientHeight - parseFloat(ns.paddingTop) - parseFloat(ns.paddingBottom)) / parseFloat(ns.lineHeight),
+        noteText: parseFloat(ns.fontSize), dl: parseFloat(getComputedStyle(d.querySelector("dl")).fontSize),
+        only: shownKids.join(" "), beatsGone: r(beats).height === 0,
         pageScroll: document.documentElement.scrollHeight <= innerHeight,
         column: Math.round(col.width),
       };
     })()`);
     const at = `${width}x${height}`;
-    check(l.whole && l.tall && l.beside && l.onTop,
-      `${at}: the scene is whole, uncovered, as tall as fits, beside the column (canvas ${l.canvas.join(",")}, column ${l.column}px)`);
-    check(l.noteShown, `${at}: the note box and Send are on screen with the panel open`);
-    check(l.down && l.current && l.scrolls === "auto", `${at}: the beats run down the column, the current one in view`);
+    noteLines[at] = l.lines;
+    check(l.whole && l.scaled && l.beside && l.onTop,
+      `${at}: the scene is whole, uncovered, 5/6 of the ${l.most}px the window allows, beside the column (canvas ${l.canvas.join(",")}, column ${l.column}px)`);
+    check(l.noteShown, `${at}: the note box, Send and Cancel are on screen with the panel open`);
+    check(l.beatsGone && l.only === "panel", `${at}: commenting, the column shows the panel alone, no beats (shown: ${l.only})`);
+    check(l.lines >= 10 && l.noteText >= 16 && l.dl >= 15,
+      `${at}: the note box holds ${l.lines.toFixed(1)} lines of ${l.noteText}px text (at least 10); the shot's words ${l.dl}px`);
     check(l.pageScroll, `${at}: the page itself doesn't scroll`);
     await shot(page, `${outDir}/panel-${at}.png`);
     console.log(`      ${outDir}/panel-${at}.png`);
   }
+  check(noteLines["1920x1080"] > noteLines["1480x709"] + 5, `the note box grows with the column (${noteLines["1480x709"].toFixed(1)} lines at 1480x709, ${noteLines["1920x1080"].toFixed(1)} at 1920x1080)`);
+
+  // The scene is the frame, scaled, never cropped: at 1480x709 the canvas as
+  // shown, captured back at 960 wide, matches the frame tool's render of the
+  // same second (frames.mjs's way: a 960x540 tab, ?full, showAt).
+  await size(page, 1480, 709);
+  const c = await evaluate(page, `(() => { const c = document.getElementById("stage").getBoundingClientRect();
+    return { x: c.left, y: c.top, width: c.width, height: c.height }; })()`);
+  const shown960 = (await page.send("Page.captureScreenshot", { format: "png", clip: { ...c, scale: 960 / c.width } })).data;
+  const frameTab = await tab(link, { width: 960, height: 540 });
+  // From the folder, as frames.mjs loads it: this origin keeps no password.
+  await load(link, frameTab, `file://${CARD_DIR}/index.html?full`);
+  await evaluate(frameTab, `showAt(${m})`);
+  await evaluate(frameTab, "new Promise((done) => requestAnimationFrame(() => done(1)))");
+  const frame = (await frameTab.send("Page.captureScreenshot", { format: "png" })).data;
+  writeFileSync(`${outDir}/scene-shown-at-960.png`, Buffer.from(shown960, "base64"));
+  writeFileSync(`${outDir}/scene-frame-tool.png`, Buffer.from(frame, "base64"));
+  console.log(`      ${outDir}/scene-shown-at-960.png, scene-frame-tool.png`);
+  // Compared in the frame tool's tab, the one in front (a tab behind may not decode).
+  const diff = await evaluate(frameTab, `(async () => {
+    const pixels = async (data) => {
+      const img = new Image(); img.src = "data:image/png;base64," + data; await img.decode();
+      const cv = document.createElement("canvas"); cv.width = 960; cv.height = 540;
+      const cx = cv.getContext("2d"); cx.drawImage(img, 0, 0, 960, 540);
+      return { w: img.naturalWidth, h: img.naturalHeight, d: cx.getImageData(0, 0, 960, 540).data };
+    };
+    const a = await pixels(${JSON.stringify(shown960)}), b = await pixels(${JSON.stringify(frame)});
+    let sum = 0, off = 0;
+    for (let i = 0; i < a.d.length; i += 4) {
+      const e = Math.max(Math.abs(a.d[i] - b.d[i]), Math.abs(a.d[i + 1] - b.d[i + 1]), Math.abs(a.d[i + 2] - b.d[i + 2]));
+      sum += e; if (e > 48) off++;
+    }
+    return { size: [a.w, a.h, b.w, b.h], mean: sum / (960 * 540), off: off / (960 * 540) };
+  })()`);
+  await frameTab.send("Page.close");
+  await page.send("Page.bringToFront");
+  await settle();
+  check(diff.size.join() === "960,540,960,540" && diff.mean < 2 && diff.off < 0.005,
+    `the scene shown at ${Math.round(c.width)}x${Math.round(c.height)}, scaled back to 960x540, matches frames.mjs's render of ${m} s (mean difference ${diff.mean.toFixed(2)} of 255, ${(diff.off * 100).toFixed(2)}% of pixels off by more than 48)`);
+
+  // Close keeps the note, Cancel throws it away, Escape closes; each brings the beats back.
+  const beatsBack = `(() => { const d = document.getElementById("director");
+    return d.querySelector(".panel").hidden && !d.classList.contains("commenting") && document.getElementById("beats").getBoundingClientRect().height > 0
+      && document.activeElement !== d.querySelector("textarea"); })()`;
+  await evaluate(page, `document.querySelector('#director textarea').value = "draft"; document.querySelector('#director [data-do=close]').click(); 1`);
+  check(await evaluate(page, beatsBack) && await evaluate(page, `document.querySelector('#director textarea').value === "draft"`),
+    "Close brings the beats back and keeps the note");
+  await evaluate(page, `document.querySelector('[data-do=comment]').click(); 1`);
+  await press(page, "Escape", "Escape");
+  check(await evaluate(page, beatsBack), "Escape closes the panel and brings the beats back");
+  await evaluate(page, `document.querySelector('[data-do=comment]').click(); document.querySelector('#director [data-do=cancel]').click(); 1`);
+  check(await evaluate(page, beatsBack) && await evaluate(page, `document.querySelector('#director textarea').value === ""`),
+    "Cancel brings the beats back and throws the note away");
+  await evaluate(page, `document.querySelector('[data-do=comment]').click(); 1`);
   await size(page, 1366, 600);
 
   // 4. Send while the route is missing.
@@ -188,6 +283,7 @@ await withBrowser(async (link) => {
     listed: document.querySelectorAll('#director .unsent li').length, key: localStorage.getItem("xmas-card.director.key") })`);
   check(/Not sent: server unreachable/.test(state.status) && state.unsent.length === 1 && state.listed === 1,
     `the route missing, the note is kept as not sent: "${state.status}"`);
+  check(await evaluate(page, beatsBack), "Send closes the panel and brings the beats back");
   check(state.key === "dummy-key" && !(await welcomeUp(page)), "an unreachable server keeps the password and asks nothing");
 
   // 5. The route live, the password wrong.
@@ -228,6 +324,18 @@ await withBrowser(async (link) => {
     playing: Player.playing, key: localStorage.getItem("xmas-card.director.key") })`);
   check(!state.up && !state.director && state.playing && state.key === RIGHT_KEY,
     `the column's Just watch plays the plain card for this visit, the password still kept (${JSON.stringify(state)})`);
+
+  // 8. Log out, in a fresh tab (Just watch holds the last one for its visit).
+  const out = await tab(link, { width: 1480, height: 709 });
+  await load(link, out, base);
+  check(await directing(out), "a new tab with the password kept opens director's mode");
+  await evaluate(out, `document.querySelector('#director [data-do=logout]').click(); 1`);
+  await reloaded(out);
+  state = await evaluate(out, `({ up: !!document.getElementById("welcome"), director: !!document.getElementById("director"),
+    playing: Player.playing, key: localStorage.getItem("xmas-card.director.key") })`);
+  check(state.up && !state.director && !state.playing && state.key === null,
+    `Log out forgets the password and shows the welcome (${JSON.stringify(state)})`);
+  check(errors(out).length === 0, `logging out, no page errors ${errors(out).join(" | ")}`);
 });
 server.close();
 if (failed) {
