@@ -751,9 +751,16 @@ const Scene1 = {
       prims.push({ d: cam.depth(tt) - 0.2, at: tt, draw: (ctx) => {
         const q = cam.project(tt); if (!q) return;
         const r = Math.max(3, (cam.F * 0.06) / cam.view(tt)[2]);
-        ctx.fillStyle = "#f5f0e1"; ctx.strokeStyle = "#b8ad8e"; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 7); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.ellipse(q.x + r * 1.4, q.y - r * 0.6, r * 0.9, r * 0.5, -0.5, 0, 7); ctx.ellipse(q.x + r * 1.3, q.y + r * 0.8, r * 0.8, r * 0.45, 0.5, 0, 7); ctx.stroke();
+        // A bunched knot of the netting itself: a dark green lump, twine
+        // wound round it, two short frayed tails (no loops, which read as
+        // a bone).
+        ctx.fillStyle = "#24602d"; ctx.strokeStyle = "#173f1d"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.ellipse(q.x, q.y, r * 1.15, r * 0.85, 0.3, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = "#efe6cc"; ctx.lineWidth = Math.max(1, r * 0.25);
+        for (const k of [-0.4, 0.15]) { ctx.beginPath(); ctx.ellipse(q.x + k * r, q.y, r * 0.25, r * 0.8, 0.3, 0, 7); ctx.stroke(); }
+        ctx.strokeStyle = "#2f6b37"; ctx.lineWidth = Math.max(1, r * 0.3); ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(q.x + r, q.y); ctx.quadraticCurveTo(q.x + r * 1.8, q.y - r * 0.2, q.x + r * 2.2, q.y + r * 0.5);
+        ctx.moveTo(q.x + r * 0.9, q.y + r * 0.4); ctx.quadraticCurveTo(q.x + r * 1.5, q.y + r * 0.9, q.x + r * 1.7, q.y + r * 1.3); ctx.stroke();
       } });
     }
     // All the way in at the door, it's with the inside of the house, behind the front wall.
