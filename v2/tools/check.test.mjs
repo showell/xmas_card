@@ -27,15 +27,18 @@ const SCENES_1_2 = SCRIPTS.filter((s) => !/scene[3-9]\.js$/.test(s));
 // it for an edit that needs the floor plan). `all` loads every scene,
 // `cut` checks with those optional groups cut, and `camera` adds the
 // camera checks.
+// Scenes 1 and 2 alone: only the set-ups that leave on one of their events.
+function ownSetups(g) {
+  const ids = new Set(g.Events.gather(g.Story).map((e) => e.id));
+  g.Story.crew.setups = g.Story.crew.setups.filter((u) => ids.has(String(u.leaves.with || u.leaves.after).split(/[#@]/)[0]));
+}
 function checked(edit, { all = false, cut = [], camera = false } = {}) {
   const g = load(all ? {} : { scripts: SCENES_1_2 });
-  // Scenes 1 and 2 alone: only their problems (the later scenes raise the rest).
+  // Scenes 1 and 2 alone: only their problems (the later scenes raise the rest), and their own set-ups.
   if (!all) {
     const raised = new Set(g.Events.gather(g.Story).map((e) => e.problem).filter(Boolean));
     for (const k of Object.keys(g.Story.problems)) if (!raised.has(k)) delete g.Story.problems[k];
-    // And only the set-ups that leave on one of their events.
-    const ids = new Set(g.Events.gather(g.Story).map((e) => e.id));
-    g.Story.crew.setups = g.Story.crew.setups.filter((u) => ids.has(String(u.leaves.with || u.leaves.after).split(/[#@]/)[0]));
+    ownSetups(g);
   }
   edit(g.Story, g);
   return check(g, { cut, camera });
@@ -458,6 +461,7 @@ plant("shots: a split whose panes don't tile the frame", /^shots: - shot 5a has 
 // then the check over the story with a shot that hides its actor.
 {
   const g = load({ scripts: SCENES_1_2 });
+  ownSetups(g);
   const solved = g.Movie.make(g.Story, {}).solved;   // the movie sets up world.js's card (the door) too
   const story = 3.0;
   const robot = g.Stage.bounds(solved, "robot", story), mid = g.Stage.centreOf(robot);

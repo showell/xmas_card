@@ -330,7 +330,7 @@ Story.scenes[1] = {
       why: "His stop and his look at the truck need the truck and the dog in one frame; he sets off for it.",
       shows: ["robot", "dog", "truck", "tree"] },
     { id: "1d", title: "the shears", with: "1.26@tailgate",
-      operator: "C", position: "path east", aim: [4.2, 0.9, 10.6], fov: 26,
+      operator: "C", position: "path east", aim: [3.6, 1.0, 11.6], fov: 40,
       technique: "insert",
       why: "Across the lawn, past the dog: the shears come out of the truck bed into his hands.",
       shows: ["robot", "truck"] },
