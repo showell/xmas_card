@@ -295,6 +295,19 @@ wags or tucks), and his moves are small: tilts, ears, one step back, a
 sit. Depth: he stays north of the bundle (behind it from every camera on
 the south side of the line), out of the truck and the house.
 
+Built (branch scene1-dog): `Scene1.greet` and `greetKeys` (the new beat,
+CARD.scene1 `greet`), `Scene1.dogAt` rewritten as above (his spots are
+points on the lawn's line pushed north: GREET, WATCH; his reactions are
+keyed to the unwrapping's own keys through `uAt`), and `dogFigure`
+narrows him through a turn and lifts him for the startled hop. Pets.dog
+takes `perk`, `rise` and `stride`. The close two-shot is
+[11.2, 1.35, 7.9] looking at [9.0, 0.5, 11.6]; "the dog reacts" and "the
+dog bolts" have new cameras. Scene 1 now ends at story 66.6, movie 81.4
+(was 76.4); the cut lands at movie 206.4. Still rough: in the
+establishing shot the dog is small (about 15 px); the sit-to-gallop at
+the bolt switches pose in a frame (as before); his head follows the
+scissors by a nod only (the flat dog can't turn his head sideways).
+
 ## Handoff: round 4, finished (the card lane, r16)
 
 All of round 4 is built (see git log, f42c0fc to the docs commit). The

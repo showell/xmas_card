@@ -85,7 +85,7 @@ const CARD = {
     { start: 20.2, name: "close on the unwrapping, again", pos: [11.2, 1.35, 7.9], at: [9.0, 0.5, 11.6], fov: 60 },
     // The dog's reaction to the antenna snag, low from his side, the
     // robot in the frame with him: up, a step back, a long head tilt.
-    { start: 21.7, name: "the dog reacts", pos: [12.4, 0.85, 10.9], at: [9.2, 0.55, 11.8], fov: 60 },
+    { start: 21.7, name: "the dog reacts", pos: [12.4, 0.85, 10.9], at: [9.45, 0.55, 12.0], fov: 62 },
     { start: 22.5, name: "the scissors, closer", pos: [10.3, 1.0, 9.1], at: [9.3, 0.65, 11.1], fov: 54 },
     { start: 24.3, name: "close on the unwrapping, last", pos: [11.2, 1.35, 7.9], at: [9.0, 0.5, 11.6], fov: 60 },
     // The tree bowls him toward the dog, who bolts back in at the door:
