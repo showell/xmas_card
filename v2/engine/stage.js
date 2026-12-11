@@ -197,7 +197,9 @@ const Stage = (() => {
         World.treeFigures(front, cam, t.base, t.tip, { net: t.net, netTip: t.netTip, open: t.open, behind: back, door: !inHouse });
         continue;
       }
-      if (name === "netting" && (NET_ON_TREE.includes(Events.stateAt(solved, "netting", story)))) continue;
+      // Netting on the tree is drawn by the tree; on him or in his hands, it is part of his box.
+      const net = name === "netting" ? Events.stateAt(solved, "netting", story) : null;
+      if (net && (NET_ON_TREE.includes(net) || NET_ON_HIM.includes(net))) continue;
       const b = bounds(solved, name, story);
       if (!b) continue;
       const color = (SIZES[name] || DROPPED[name] || { color: "#888" }).color;
