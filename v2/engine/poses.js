@@ -587,7 +587,7 @@ const Poses = (() => {
   const DOG_ATTITUDE = {
     alert: { pose: "stand", perk: 0.6 }, eager: { pose: "stand", wag: 0.8, perk: 0.4 }, watching: { pose: "sit", perk: 0.2, wag: 0.15 },
     startled: { pose: "stand", worried: 0.8, perk: 1 }, frightened: { pose: "lying", worried: 1, up: 0.6 }, uneasy: { pose: "lying", worried: 0.6, up: 1 },
-    dozing: { pose: "sleep", thump: 0.6 }, underfoot: { pose: "lying", up: 0.6 }, blamed: { pose: "lying", worried: 1, up: 0.2 },
+    settled: { pose: "lying", up: 0.2, worried: 0.2, thump: 0.6 }, underfoot: { pose: "lying", up: 0.6 }, blamed: { pose: "lying", worried: 1, up: 0.2 },
     curious: { pose: "stand", perk: 0.6, tilt: 0.25 }, flinching: { pose: "sit", worried: 1 }, pleading: { pose: "sit", worried: 0.7, perk: 0.3 },
     cowering: { pose: "lying", worried: 1, up: 0 }, lectured: { pose: "lying", worried: 1, up: 0.3 }, rewarded: { pose: "sit", wag: 1, perk: 0.6 },
   };

@@ -88,7 +88,7 @@ const Story = (() => {
     { name: "dog place", initial: "in the hall", states: ["in the hall", "outdoors", "in the living room"],
       moves: ["in the hall <-> outdoors", "in the hall <-> in the living room"] },
     { name: "dog attitude", initial: "alert", anyToAny: true,
-      states: ["eager", "watching", "startled", "frightened", "uneasy", "dozing", "alert", "underfoot", "blamed", "curious", "flinching", "pleading", "cowering", "lectured", "rewarded"] },
+      states: ["eager", "watching", "startled", "frightened", "uneasy", "settled", "alert", "underfoot", "blamed", "curious", "flinching", "pleading", "cowering", "lectured", "rewarded"] },
     // He starts on the front window's sill, resting and watching the lawn,
     // never mentioned until scene 3 (3.4a), when he leaves it for the armchair.
     { name: "cat place", initial: "on the sill", states: ["on the sill", "armchair", "floor", "in the tree", "treetop", "hall"],

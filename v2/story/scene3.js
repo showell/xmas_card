@@ -34,9 +34,9 @@ Story.scenes[3] = {
 
       length: 1.8 },
 
-    { id: "3.4", name: "the dog dozes off, his tail thumping", actor: "dog", with: "3.3", plus: 0.5,
+    { id: "3.4", name: "the dog settles, his head down on his paws, eyes open, his tail thumping", actor: "dog", with: "3.3", plus: 0.5,
       answers: "3.3",
-      changes: ["dog attitude: uneasy -> dozing"],
+      changes: ["dog attitude: uneasy -> settled"],
       story: true,
 
       length: 1.5 },
@@ -73,7 +73,7 @@ Story.scenes[3] = {
 
     { id: "3.8", name: "the dog flinches awake", actor: "dog", with: "3.6", plus: 0.15,
       answers: "3.6",
-      changes: ["dog attitude: dozing -> frightened -> alert"],
+      changes: ["dog attitude: settled -> frightened -> alert"],
 
       length: 1.2 },
 
@@ -294,7 +294,7 @@ Story.scenes[3] = {
   holds: [
     { with: "3.1", plus: 0.6, for: 1.5, rate: 0.5, why: "the room, held wide before he comes in" },
     { with: "3.4a", for: 1.0, rate: 0.5, why: "the cat, introduced, watching" },
-    { with: "3.4", for: 1.5, rate: 0.4, why: "the dog dozing off, slowed: two seconds of it before he pushes on past the rug" },
+    { with: "3.4", for: 1.5, rate: 0.4, why: "the dog settling, slowed: two seconds of it before he pushes on past the rug" },
     { with: "3.13", for: 1.6, rate: 0.4, optional: "the blame gag", why: "the trip and the box going over" },
     { with: "3.16", for: 1.2, rate: 0.25, optional: "the blame gag", why: "the puzzled tilt: two seconds of it before he slinks off behind him" },
     // 3.22's skip note: the walk back to the stand is cut around.
@@ -310,7 +310,7 @@ Story.scenes[3] = {
     { id: "3a", title: "the living room", with: "3.1", plus: 0.6,
       operator: "D", position: "corner", aim: [15.51, 0.9, 19.31], fov: 85,
       technique: "establishing",
-      why: "The room held wide, from the cat on the front window's sill to the dog on his rug: he pushes the bundle in through the arch and gives the dog a scratch, the dog dozes off, and the cat watches from the sill.",
+      why: "The room held wide, from the cat on the front window's sill to the dog on his rug: he pushes the bundle in through the arch and gives the dog a scratch, the cowering dog settles, and the cat watches from the sill.",
       shows: ["robot", "dog", "cat", "tree"] },
     { id: "3a2", title: "the snip, the spring, and the stand-up", with: "3.4b",
       operator: "G", position: "fireside", aim: [16.88, 1.0, 23.3], fov: 48,
