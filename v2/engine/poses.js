@@ -23,6 +23,8 @@ const Poses = (() => {
   const dirOf = (f) => [Math.sin(f), Math.cos(f)];
   // How far (metres, floor) a pat reaches; farther, it is captioned (tools/stubs.mjs uses the same).
   const REACH = 1.0;
+  // How long (story seconds) a turn on the spot takes.
+  const TURN = 0.3;
 
   // An actor frame: floor point p, facing dir (unit [x, z]), and pixel x.
   const frame = (p, dir, walked = 0) => ({ p, dir: norm2(dir), X0: BASE + walked * 100 });
@@ -183,6 +185,15 @@ const Poses = (() => {
     // A head event's look turns him to it too, if he is standing still.
     const hg = head ? Gestures.of(head.event) : null;
     if (hg && hg.look && !(ctx && ctx.path)) { const W = target(solved, hg.look, story); if (W) dir = facingTo(p, W); }
+    // Turning to a new way as a still event starts: narrowed through the
+    // turn (the old card's `turn`), so the flip of his facing doesn't pop.
+    if (body && story - body.event.start < TURN && !(ctx && ctx.path)) {
+      const f0 = facingAt(solved, who, body.event.start - 0.01);
+      if (f0 != null) {
+        const d0 = dirOf(f0), k = (story - body.event.start) / TURN;
+        if (d0[0] * dir[0] + d0[1] * dir[1] < 0.3) { pose.turn = Math.max(0.45, Math.abs(Math.cos(Math.PI * k))); if (k < 0.5) dir = d0; }
+      }
+    }
     out.a = frame(p, dir, dist);
     pose.x = out.a.X0;
     if (ctx) { ctx.a = out.a; ctx.dir = dir; }
