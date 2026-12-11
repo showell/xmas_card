@@ -186,7 +186,7 @@ const Indoors = (() => {
     if (t < K.bump) s.box.inside.push(STRAY_C);
     s.box.y = t >= K.bump ? 0.035 * Math.max(0, Math.sin(Math.PI * M.clamp((t - K.bump) / 0.18, 0, 1))) : 0;
     const w = strayAt(t, K);
-    if (w) { s.falls = [{ w, c: STRAY_C }]; if (t < K.wag) s.dogLook = w; }
+    if (w) { (s.falls = s.falls || []).push({ w, c: STRAY_C }); if (t < K.wag) s.dogLook = w; }
     return s;
   }
 
@@ -445,10 +445,13 @@ const Indoors = (() => {
       if (t > K.peel) {
         const k = Math.min(2, Math.floor((t - K.peel) / 0.33)), v = ((t - K.peel) % 0.33) / 0.33;
         const sp = Robot.spot(he.pose, G, spots[k]);
-        he.pose.hands = [null, { x: M.lerp(sp.x, sp.x + 30, Math.max(0, v - 0.5) * 2), y: sp.y }];
+        // The last one off, his hand goes back up to his brow, and stays.
+        const out = t < K.peel + 0.99 ? Math.max(0, v - 0.5) * 2 : 1 - M.smooth(p(K.peel + 0.99, K.peel + 1.3));
+        he.pose.hands = [null, { x: M.lerp(sp.x, sp.x + 30, out), y: sp.y }];
       }
-      // He gets it: a tap on his chest, the penny drops, a look at us.
-      if (t > K.getsIt && t < K.dial) { he.pose.bang = t < K.getsIt + 0.5; he.pose.mood = "aha"; he.pose.headTilt = 0; s.say.push({ text: "...magnetic.", box: true, w: [he.a.p[0] - he.a.dir[0] * 0.25, 1.3, he.a.p[1] - he.a.dir[1] * 0.25] }); }
+      // He gets it: a tap on his chest, the penny drops, a look at us; it
+      // sinks in, his head tilting slowly.
+      if (t > K.getsIt && t < K.setDown) { he.pose.bang = t < K.getsIt + 0.5; he.pose.mood = "aha"; he.pose.headTilt = -0.16 * M.smooth(p(K.getsIt + 0.5, K.setDown)); s.say.push({ text: "...magnetic.", box: true, w: [he.a.p[0] - he.a.dir[0] * 0.12, 1.3, he.a.p[1] - he.a.dir[1] * 0.12] }); }
     } else if (t < K.admire2) {
       const order = [3, 0, 2, 6, 7, 8], k = Math.min(5, Math.floor((t - K.armHang[0]) / 0.7));
       if (t < K.armHang[0]) { he = stand(t, standFor(tree, 5, 0.3).p, standFor(tree, 5, 0.3).face); }
@@ -531,6 +534,18 @@ const Indoors = (() => {
     else if (lookAt) s.dogLook = lookAt;
     // Each one he peels off goes into his far hand, held up in front of
     // him (one ball per ornament, never one on him and one in hand).
+    // Before the panel he sets them down on the floor under the branches, a
+    // little pile, and they wait there until each is hung again.
+    const DROP = K.setDown + 0.45;
+    if (t >= DROP && t < K.admire2) {
+      const st5 = standFor(tree, 5, 0.3), w0 = stand(t, st5.p, st5.face);
+      const P = toWorld(w0.a, Robot.localToWorld(w0.pose, G, { x: 38, y: -6 })), side = [-st5.face[1], st5.face[0]];
+      const order = [3, 0, 2];
+      stuck.forEach((i, k) => {
+        if (t >= K.armHang[order.indexOf(i)]) return;
+        (s.falls = s.falls || []).push({ w: [P[0] + side[0] * 0.1 * (k - 1), 0.06, P[2] + side[1] * 0.1 * (k - 1)], c: ORN[i].c });
+      });
+    }
     if (t >= K.peel && t < K.arms) {
       const held = stuck.filter((i, k) => t >= K.peel + 0.33 * k + 0.16);
       if (held.length) {
@@ -538,7 +553,19 @@ const Indoors = (() => {
         // him, its panel up; the far hand takes the slider and draws it
         // down, the bars and the light going with it; then both come down.
         const up = t < K.dial ? 0 : M.smooth(p(K.dial, K.dial + 0.4)) * (1 - M.smooth(p(K.dial + 2.0, K.dial + 2.35)));
-        he.pose.hands[0] = { local: true, x: 16, y: -he.pose.hip - 22 };
+        // Peeled off, the handful is held out in front of him, clear of his chest.
+        he.pose.hands[0] = { local: true, x: 34, y: -he.pose.hip - 26 };
+        if (t >= K.setDown && t < K.setDown + 0.8) {
+          // A bend, the handful down to the floor in front of him, and up.
+          const u = Math.sin(Math.PI * p(K.setDown, K.setDown + 0.8));
+          he.pose.hip = M.lerp(52, 30, u); he.pose.lean = 0.2 * u; he.pose.headTilt = 0.35 * u; he.pose.mood = "calm";
+          he.pose.hands[0] = { local: true, x: M.lerp(34, 38, u), y: M.lerp(-he.pose.hip - 26, -6, u) };
+        }
+        // The near hand comes down off his brow, to where the panel starts.
+        if (t >= K.setDown && t < K.dial) {
+          const b = Robot.toLocal(he.pose, G, Robot.spot(he.pose, G, "brow")), v = M.smooth(p(K.setDown, K.setDown + 0.4));
+          he.pose.hands[1] = { local: true, x: M.lerp(b.x, 4, v), y: M.lerp(b.y, -he.pose.hip + 6, v) };
+        }
         if (t >= K.dial) {
           he.pose.dial = 1 - 0.8 * M.smooth(p(K.dial + 0.75, K.dial + 1.45));
           he.pose.headTilt = 0.3 * up; he.pose.mood = "calm";
@@ -548,10 +575,7 @@ const Indoors = (() => {
           he.pose.hands[0] = { local: true, x: M.lerp(16, knob.x, grip), y: M.lerp(-he.pose.hip - 22, knob.y, grip) };
           if (t > K.dial + 1.6) he.pose.smile = true;
         }
-        // To free his hands for the panel he lets them stick to his belly
-        // again (he's still magnetic, after all).
-        if (t >= K.dial - 0.05) held.forEach((i, k) => he.items.push({ kind: "orn", c: ORN[i].c, spot: "belly", off: [(k - 1) * 4, (k - 1) * 9] }));
-        else held.forEach((i, k) => he.items.push({ kind: "orn", c: ORN[i].c, hand: 0, off: [(k - 1) * 9, -k * 4] }));
+        if (t < DROP) held.forEach((i, k) => he.items.push({ kind: "orn", c: ORN[i].c, hand: 0, off: [(k - 1) * 9, -k * 4] }));
       }
     }
     // The impact: a white flash on the cut to him, and the frame shakes at

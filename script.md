@@ -1,7 +1,7 @@
 # The Christmas card: the script
 
-A cartoon of about 4:03 when finished, drawn on a canvas; the current cut
-runs 3:33.6 (to 3:29.6, a held frame, then the "to be continued" card). The running joke is
+A cartoon of about 4:06 when finished, drawn on a canvas; the current cut
+runs 3:36.0 (to 3:32.0, a held frame, then the "to be continued" card). The running joke is
 frustration: the netting, the doorway, the stand, the magnetic ornaments,
 and the cat's frame-up. The beats and times are the beat table the card
 plays (`script.js`, where the camera shots are too); the drawn ones run to
@@ -103,16 +103,19 @@ west) stays shut. The map (M) shows the plan in any inside shot.
     robot crouches) and goes up on tiptoe for the high ones; the dog, sat
     by the box, follows each ornament with his head like a ball; the cat
     naps on the armchair.
-15. **2:01.6 to 2:12.2, magnetic.** He leans in close to hang one. Close
+15. **2:01.6 to 2:14.6, magnetic.** He leans in close to hang one. Close
     on the red ornament on its branch, his metal shoulder at the edge of
     the frame: it trembles, leans toward him on its string, holds there;
     SNAP, it flies onto his chest (a flash, the frame shakes, CLINK!). From
     the side: the purple one leans and snaps onto his head, quicker; the
-    blue onto his belly, quickest. He peels them off and looks down at
-    himself, a long look; then "...magnetic.". Tight on his forearm: a
+    blue onto his belly, quickest. He peels them off into his hand and
+    looks down at them, a long look; then "...magnetic.", hand to his
+    brow, held over three seconds while it sinks in (his head tilts, a slow
+    push-in). He bends and sets them down under the branches. Tight on
+    his forearm: a
     panel with a magnet on it, three amber bars and a slider. He pulls the
     slider down; the bars go out one by one, the light dims. Down, not off.
-16. **2:12.2 to 2:18.2, arm's length.** He hangs the rest leaning away at
+16. **2:14.6 to 2:20.6, arm's length.** He hangs the rest leaning away at
     full stretch, one foot off the floor (two shown, then a cut to the
     last); they stay. Proud, he steps back
     to admire. As he turns away, one ornament leaps onto his back (a close
@@ -120,37 +123,37 @@ west) stays shut. The map (M) shows the plan in any inside shot.
 
 ## Scene 4: the turkey
 
-17. **2:18.2 to 2:21.0, the call.** From the kitchen, a bubble through the
+17. **2:20.6 to 2:23.4, the call.** From the kitchen, a bubble through the
     arch: "Dear! The turkey!" He sets the empty ornament box on the side
     table by the armchair; as he goes, the cat's eye opens a slit.
-18. **2:21.0 to 2:29.2, through the house.** The cutaway, the roof off,
+18. **2:23.4 to 2:31.6, through the house.** The cutaway, the roof off,
     from high in the south, from the moment he puts the box down: out through the arch, up the hall, in at the
     kitchen door; his wife at the oven. The camera cranes down; the living
     room is still in the frame, and the cat's head lifts.
-19. **2:29.2 to 3:16.4, split screen.** The heart of the idea, one grammar.
-    a. *2:29.2 to 2:35.3, side by side.* The cutaway slides apart into two:
+19. **2:31.6 to 3:18.8, split screen.** The heart of the idea, one grammar.
+    a. *2:31.6 to 2:37.7, side by side.* The cutaway slides apart into two:
        the kitchen at the left, where the action is | the living room, calm.
        She points him at the oven, walks over and puts the mitts in his
        hands; the oven opens, steam fogs his eye, she fans it off him with
        both arms | the dog lifts his nose and
        sniffs toward the kitchen; the cat wakes and stretches.
-    b. *2:35.3 to 2:40.9, the cat takes the frame.* His trick starts: the
+    b. *2:37.7 to 2:43.3, the cat takes the frame.* His trick starts: the
        living room grows to full frame, the kitchen shrinks to a box at the
        bottom left (he gropes, blind). The cat hops off the armchair, bounds
        across, leaps onto the tree low down, and climbs.
-    c. *2:40.9 to 3:04.9, the mischief.* The kitchen box closes. The cat
+    c. *2:43.3 to 3:07.3, the mischief.* The kitchen box closes. The cat
        sits by an ornament, eyes it, paw up, swipe, and it drops and smashes;
        one by one; the dog flinches at each. The last drops onto the dog's
        ear (close on him); then the dog below and the cat on the treetop,
        pleased, pushing in to the cat, held.
-    d. *3:04.9 to 3:12.6, back in the kitchen.* A fade: he heaves, a foot
+    d. *3:07.3 to 3:15.0, back in the kitchen.* A fade: he heaves, a foot
        up on the oven, she pumps her fists with each heave, "Hnnngh!",
        CLANG (she cheers, arms up), the turkey comes out and he staggers.
        She steps in face to face and wipes his eye with a towel; the turkey thumps onto the counter; off he goes, simmering.
-    e. *3:12.6 to 3:16.4, following him.* Low, from behind, a step back:
+    e. *3:15.0 to 3:18.8, following him.* Low, from behind, a step back:
        he walks away from us, out of the kitchen and round into the hall, steam rising, fists clenched, clank, clank,
        the ornament still on his back.
-20. **3:16.4 to 3:30.2, the fake nap.** Full frame, low, panning with the
+20. **3:18.8 to 3:32.6, the fake nap.** Full frame, low, panning with the
     cat: he gallops across the floor in front of the dog and springs onto
     the armchair. Close on the armchair: he settles smugly, curled, eyes
     shut, the tip of his tail curling; one eye opens to a slit, watching,
@@ -163,23 +166,23 @@ west) stays shut. The map (M) shows the plan in any inside shot.
 
 ## Scene 5: the verdict
 
-21. **3:30.2 to 3:38.2, the lecture.** He comes in through the arch and
+21. **3:32.6 to 3:40.6, the lecture.** He comes in through the arch and
     stops dead; steam. He turns on the dog and lectures him, finger
     wagging; the dog's ears and tail droop. (The ornament is still on his
     back, in view.)
-22. **3:38.2 to 3:43.2, she knows.** She comes in behind him and takes it
+22. **3:40.6 to 3:45.6, she knows.** She comes in behind him and takes it
     in: the dog, the cat's cracked eye. She didn't see it, but she knows.
     She catches his wagging arm.
-23. **3:43.2 to 3:48.2, the cat bolts.** She turns to the armchair; the
+23. **3:45.6 to 3:50.6, the cat bolts.** She turns to the armchair; the
     cat's eye snaps open; it bolts out through the arch and away down the
     hall.
-24. **3:48.2 to 3:54.2, first slice.** She brings in the turkey; the first
+24. **3:50.6 to 3:56.6, first slice.** She brings in the turkey; the first
     slice goes to the dog, and a pet; his tail goes wild. He pats the dog
     too, sheepish.
 
 ## Scene 6: the photo
 
-25. **3:54.2 to 4:03.2, the family photo.** The tree redone. She has the
+25. **3:56.6 to 4:05.6, the family photo.** The tree redone. She has the
     star, and puts it on his antenna: he's the second tree, the ornament
     still on his back. By the tree: him, her, the dog with his slice, the
     cat peeking round the arch. A flash; the frame freezes as a photo.

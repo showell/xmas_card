@@ -35,27 +35,27 @@ const CARD = {
       see: "Books from the shelf, one wedged under the stand's foot: upright! Then it leans the other way. Hand to face. The second book: it holds. He backs away on tiptoe." },
     { start: 92.9, end: 99.9, scene: 3, drawn: true, title: "Decorating",
       see: "Crouching to the low branches, tiptoe to the high ones. The dog follows each ornament like a ball; the cat naps." },
-    { start: 99.9, end: 107.3, scene: 3, drawn: true, title: "Magnetic",
+    { start: 99.9, end: 109.7, scene: 3, drawn: true, title: "Magnetic",
       see: "He leans in close. Close on one ornament: it trembles, leans toward him, and SNAPS onto his chest. A second, quicker; a third, quickest. He peels them off, and gets it." },
-    { start: 107.3, end: 114.3, scene: 3, drawn: true, title: "Arm's length",
+    { start: 109.7, end: 116.7, scene: 3, drawn: true, title: "Arm's length",
       see: "He hangs them leaning away at arm's length, and they stay. Proud, he turns away; one leaps onto his back. He doesn't notice." },
-    { start: 114.3, end: 117.1, scene: 4, drawn: true, title: "The call",
+    { start: 116.7, end: 119.5, scene: 4, drawn: true, title: "The call",
       see: "From the kitchen: 'Dear! The turkey!' He sets the empty box on the side table by the armchair; the cat's eye opens a slit." },
-    { start: 117.1, end: 125.3, scene: 4, drawn: true, title: "Through the house",
+    { start: 119.5, end: 127.7, scene: 4, drawn: true, title: "Through the house",
       see: "The roof off: out through the arch, up the hall, in at the kitchen door; his wife at the oven. The cat's head lifts." },
-    { start: 125.3, end: 171.5, scene: 4, drawn: true, title: "Split screen",
+    { start: 127.7, end: 173.9, scene: 4, drawn: true, title: "Split screen",
       see: "Kitchen | living room: mitts, steam fogging his eye, a turkey that won't budge | the cat climbs the tree and bats the ornaments off; the dog watches, worried. Side by side, a box in a box, a swap." },
-    { start: 171.5, end: 183, scene: 4, drawn: true, title: "The fake nap",
+    { start: 173.9, end: 185.4, scene: 4, drawn: true, title: "The fake nap",
       see: "Footsteps: the cat dashes back to the armchair, one eye cracked. The dog stands among the wreckage, a hook on his ear." },
-    { start: 183, end: 191, scene: 5, drawn: false, title: "The lecture",
+    { start: 185.4, end: 193.4, scene: 5, drawn: false, title: "The lecture",
       see: "He comes back, sees the damage, and lectures the dog sternly, finger wagging. Ears droop. (The ornament still on his back.)" },
-    { start: 191, end: 196, scene: 5, drawn: false, title: "She knows",
+    { start: 193.4, end: 198.4, scene: 5, drawn: false, title: "She knows",
       see: "The wife walks in. She didn't see it, but she knows. She catches his wagging arm to stop the lecture." },
-    { start: 196, end: 201, scene: 5, drawn: false, title: "The cat bolts",
+    { start: 198.4, end: 203.4, scene: 5, drawn: false, title: "The cat bolts",
       see: "She turns to the cat. The cat knows she's on to it: it leaps off the armchair and escapes from the room." },
-    { start: 201, end: 207, scene: 5, drawn: false, title: "First slice",
+    { start: 203.4, end: 209.4, scene: 5, drawn: false, title: "First slice",
       see: "She gives the dog the turkey's first slice and pets him lovingly. His tail goes wild." },
-    { start: 207, end: 216, scene: 6, drawn: false, title: "Family photo",
+    { start: 209.4, end: 218.4, scene: 6, drawn: false, title: "Family photo",
       see: "She puts the star on his antenna: he's the second tree. The family photo, ornaments and all. Merry Christmas." },
   ],
 
@@ -132,18 +132,18 @@ const CARD = {
     { start: 100.45, name: "the pull, extreme close", pos: [18.3, 0.74, 22.55], at: [18.1, 0.72, 23.6], fov: 56, camTo: { fov: 44 }, camFor: 1.5 },
     { start: 102.01, name: "clink: from the side", pos: [19.6, 1.1, 22.3], at: [18.05, 0.88, 23.8], fov: 48 },
     // He turns his magnetism down: tight on the panel on his forearm.
-    { start: 104.9, name: "the magnetism panel, close", pos: [18.50, 0.98, 23.22], at: [17.95, 0.89, 23.71], fov: 30 },
-    { start: 106.9, name: "arm's length", pos: [15.0, 1.25, 19.3], at: [18.0, 0.85, 23.6], fov: 66 },
+    { start: 107.3, name: "the magnetism panel, close", pos: [18.50, 0.98, 23.22], at: [17.95, 0.89, 23.71], fov: 30 },
+    { start: 109.3, name: "arm's length", pos: [15.0, 1.25, 19.3], at: [18.0, 0.85, 23.6], fov: 66 },
     // Two hung, then a cut (and a skip, CARD.holds) to the last one.
-    { start: 108.95, name: "arm's length, the last one", pos: [16.0, 1.3, 20.6], at: [18.0, 0.9, 23.6], fov: 56 },
-    { start: 112.8, name: "clink, on his back", pos: [19.3, 1.2, 23.0], at: [16.4, 0.9, 23.2], fov: 44 },
+    { start: 111.35, name: "arm's length, the last one", pos: [16.0, 1.3, 20.6], at: [18.0, 0.9, 23.6], fov: 56 },
+    { start: 115.2, name: "clink, on his back", pos: [19.3, 1.2, 23.0], at: [16.4, 0.9, 23.2], fov: 44 },
     // The turkey: the call, the walk through the house (a cutaway, the
     // roof off, craning toward the kitchen), then the split screen.
-    { start: 114.3, name: "the call", pos: [16.4, 1.9, 18.8], at: [15.6, 0.7, 23.2], fov: 70 },
-    { start: 117.1, name: "through the house (cutaway)", cutaway: true, pos: [17.5, 10, 10.5], at: [11.8, 0, 22.0], fov: 60, camTo: { pos: [15.5, 8.5, 13.5] } },
+    { start: 116.7, name: "the call", pos: [16.4, 1.9, 18.8], at: [15.6, 0.7, 23.2], fov: 70 },
+    { start: 119.5, name: "through the house (cutaway)", cutaway: true, pos: [17.5, 10, 10.5], at: [11.8, 0, 22.0], fov: 60, camTo: { pos: [15.5, 8.5, 13.5] } },
     // The split screen, one grammar. It opens side by side: the kitchen at
     // the left, where the action is; the living room calm at the right.
-    { start: 125.3, name: "split: kitchen | living room", under: { cutaway: true, pos: [15.5, 8.5, 13.5], at: [11.8, 0, 22.0], fov: 60 }, panes: [
+    { start: 127.7, name: "split: kitchen | living room", under: { cutaway: true, pos: [15.5, 8.5, 13.5], at: [11.8, 0, 22.0], fov: 60 }, panes: [
       { name: "kitchen", pos: [9.9, 1.35, 22.85], at: [8.1, 0.85, 24.8], fov: 54, rect: [-478, 0, 478, 540], rectTo: [0, 0, 478, 540], rectFor: 0.7 },
       { name: "living room: the armchair and the dog", pos: [15.7, 1.3, 19.9], at: [15.75, 0.5, 24.0], fov: 60, rect: [960, 0, 478, 540], rectTo: [482, 0, 478, 540], rectFor: 0.7 },
     ] },
@@ -151,41 +151,41 @@ const CARD = {
     // a box at the left; the camera goes with him from the chair to the tree.
     // Under the panes, the living room full frame, so no gap shows while
     // its pane grows over the kitchen's.
-    { start: 131.4, name: "the cat takes the frame, the kitchen boxed at the left", under: { pos: [15.7, 1.3, 19.9], at: [15.75, 0.5, 24.0], fov: 60 }, panes: [
+    { start: 133.8, name: "the cat takes the frame, the kitchen boxed at the left", under: { pos: [15.7, 1.3, 19.9], at: [15.75, 0.5, 24.0], fov: 60 }, panes: [
       { name: "living room: the chair to the tree", pos: [15.7, 1.3, 19.9], at: [15.75, 0.5, 24.0], fov: 60, camTo: { pos: [16.1, 1.2, 21.3], at: [17.25, 0.75, 24.1], fov: 40 }, camFor: 3.2, rect: [482, 0, 478, 540], rectTo: [0, 0, 960, 540], rectFor: 0.5 },
       { name: "kitchen inset", pos: [9.9, 1.35, 22.85], at: [8.1, 0.85, 24.8], fov: 54, rect: [0, 0, 478, 540], rectTo: [24, 336, 320, 180], rectFor: 0.7 },
     ] },
     // He is the subject now: the kitchen box closes, and the living room
     // eases out to take in the whole tree for the mischief.
-    { start: 137, name: "the mischief: the kitchen box closes", panes: [
+    { start: 139.4, name: "the mischief: the kitchen box closes", panes: [
       { name: "living room", pos: [16.1, 1.2, 21.3], at: [17.25, 0.75, 24.1], fov: 40, camTo: { pos: [16.3, 1.15, 21.4], at: [17.85, 0.95, 24.0], fov: 44 }, camFor: 2.0, rect: [0, 0, 960, 540] },
       { name: "kitchen inset, closing", pos: [9.9, 1.35, 22.85], at: [8.1, 0.85, 24.8], fov: 54, rect: [24, 336, 320, 180], rectTo: [184, 426, 0, 0], rectFor: 0.5 },
     ] },
     // A slow push in as he works his way round the tree.
-    { start: 141, name: "the mischief, pushing in", pos: [16.3, 1.15, 21.4], at: [17.85, 0.95, 24.0], fov: 44, camTo: { at: [17.85, 1.2, 24.0], fov: 42 }, camFor: 14.0 },
+    { start: 143.4, name: "the mischief, pushing in", pos: [16.3, 1.15, 21.4], at: [17.85, 0.95, 24.0], fov: 44, camTo: { at: [17.85, 1.2, 24.0], fov: 42 }, camFor: 14.0 },
     // The last one drops into the frame onto the dog's ear: close on him;
     // then up to the cat on the treetop, pleased, the dog below him.
-    { start: 155.75, name: "the ornament on the dog's ear", pos: [16.3, 0.75, 22.85], at: [16.95, 0.5, 23.72], fov: 40 },
-    { start: 157.5, name: "the cat on the treetop", pos: [15.5, 1.4, 20.3], at: [17.5, 1.25, 24.0], fov: 56, camTo: { at: [18.0, 1.75, 24.05], fov: 38 }, camFor: 2.5 },
+    { start: 158.15, name: "the ornament on the dog's ear", pos: [16.3, 0.75, 22.85], at: [16.95, 0.5, 23.72], fov: 40 },
+    { start: 159.9, name: "the cat on the treetop", pos: [15.5, 1.4, 20.3], at: [17.5, 1.25, 24.0], fov: 56, camTo: { at: [18.0, 1.75, 24.05], fov: 38 }, camFor: 2.5 },
     // The mischief done, a fade back to the kitchen: the last heave, CLANG,
     // the eye wiped, the turkey on the counter, and off he goes.
-    { start: 160, name: "back in the kitchen", fadeIn: 0.7, pos: [10.6, 1.4, 21.9], at: [8.4, 0.8, 24.4], fov: 64 },
+    { start: 162.4, name: "back in the kitchen", fadeIn: 0.7, pos: [10.6, 1.4, 21.9], at: [8.4, 0.8, 24.4], fov: 64 },
     // Following him, low, from behind: out of the kitchen, up the hall,
     // simmering (indoors.js sets the camera, `follow`).
     // He sets off from the counter: low, from behind, a step back, so he
     // walks away from us, out of the kitchen and round into the hall.
-    { start: 167.75, name: "he sets off, simmering, from behind", pos: [8.1, 0.8, 24.4], at: [10.8, 0.85, 23.4], fov: 70 },
+    { start: 170.15, name: "he sets off, simmering, from behind", pos: [8.1, 0.8, 24.4], at: [10.8, 0.85, 23.4], fov: 70 },
     // His clanking steps: the cat's ears go up; the dash back, full frame:
     // low, panning with him across the floor in front of the dog and up
     // onto the armchair.
-    { start: 172, name: "the dash back", pos: [16.2, 0.55, 20.9], at: [17.1, 0.3, 22.9], fov: 52, camTo: { at: [14.5, 0.45, 24.1] }, camFor: 1.25 },
-    { start: 173.4, name: "the fake nap", pos: [15.0, 1.4, 19.6], at: [16.0, 0.8, 23.8], fov: 66, camTo: { pos: [14.75, 0.95, 23.0], at: [14.3, 0.62, 24.2], fov: 40 }, camFor: 2.2 },
+    { start: 174.4, name: "the dash back", pos: [16.2, 0.55, 20.9], at: [17.1, 0.3, 22.9], fov: 52, camTo: { at: [14.5, 0.45, 24.1] }, camFor: 1.25 },
+    { start: 175.8, name: "the fake nap", pos: [15.0, 1.4, 19.6], at: [16.0, 0.8, 23.8], fov: 66, camTo: { pos: [14.75, 0.95, 23.0], at: [14.3, 0.62, 24.2], fov: 40 }, camFor: 2.2 },
     // Behind him again as he comes into the living room; the cat's slit
     // eye on him; the two-shot the cut ends on: the dog in the wreckage in
     // front, the smug cat on the armchair behind.
-    { start: 177.3, name: "following him into the living room", follow: true, pos: [12.6, 0.45, 19.5], at: [13.9, 0.75, 18.0], fov: 80 },
-    { start: 179.5, name: "the cat's slit eye, watching him", pos: [14.75, 0.95, 23.0], at: [14.3, 0.62, 24.2], fov: 40 },
-    { start: 181, name: "the dog in the wreckage, the cat behind", pos: [19.0, 0.65, 20.6], at: [16.08, 0.29, 23.33], fov: 24 },
+    { start: 179.7, name: "following him into the living room", follow: true, pos: [12.6, 0.45, 19.5], at: [13.9, 0.75, 18.0], fov: 80 },
+    { start: 181.9, name: "the cat's slit eye, watching him", pos: [14.75, 0.95, 23.0], at: [14.3, 0.62, 24.2], fov: 40 },
+    { start: 183.4, name: "the dog in the wreckage, the cat behind", pos: [19.0, 0.65, 20.6], at: [16.08, 0.29, 23.33], fov: 24 },
   ],
   // Indoors (indoors.js): the second each move starts, from the door
   // swinging shut behind him to the fake nap.
@@ -193,17 +193,17 @@ const CARD = {
     doorShut: 66.1, start: 66.6, scratch: [68.3, 69.7], dragEnd: 70.4, snip: 71, spring: 71.2, thumb: 71.7,
     stand: 72.4, raise: 73.4, upright: 75.4, letGo: 76.1, bump: 77.6, wag: 78.8, lean1: 80, sees: 81.2, push: 82.5, letGo2: 83.1, lean2: 83.4, glare: 84.1,
     books: 84.5, shelf: 86.1, back: 86.7, wedge: 88.1, admire: 88.7, lean3: 89.5, facepalm: 90.3, book2: 90.9, holds: 91.5, tiptoe: 91.9,
-    decorate: 92.9, hang: [93.9, 95.1, 96.3, 97.5, 98.7], magnetic: 99.9, pull: 100.45, snaps: [101.95, 102.5, 103], peel: 103.35, getsIt: 104.25, dial: 104.9,
-    arms: 107.3, armHang: [107.5, 108.2, 108.9, 109.6, 110.3, 111], admire2: 111.7, turnAway: 112.5, onBack: 112.9,
-    call: 114.3, setBox: 116.7, goes: 117.3, atOven: 124.3, split: 125.3, ovenOpen: 127.3, steam: 127.7, sniff: 128, leapUp: 132.3, pounce: 133.7, climb: 134.9,
-    knocks: [138.5, 140.5, 145.9, 147.5, 150.9, 152.5, 153.9, 155.7],
-    heave: 137.3, clang: 162, wipe: 164.1, toCounter: 165.8, proud: 167, leaves: 167.7, catDown: 171.5, fakeNap: 174.7, backIn: 179.6,
+    decorate: 92.9, hang: [93.9, 95.1, 96.3, 97.5, 98.7], magnetic: 99.9, pull: 100.45, snaps: [101.95, 102.5, 103], peel: 103.35, getsIt: 104.5, setDown: 106.3, dial: 107.3,
+    arms: 109.7, armHang: [109.9, 110.6, 111.3, 112, 112.7, 113.4], admire2: 114.1, turnAway: 114.9, onBack: 115.3,
+    call: 116.7, setBox: 119.1, goes: 119.7, atOven: 126.7, split: 127.7, ovenOpen: 129.7, steam: 130.1, sniff: 130.4, leapUp: 134.7, pounce: 136.1, climb: 137.3,
+    knocks: [140.9, 142.9, 148.3, 149.9, 153.3, 154.9, 156.3, 158.1],
+    heave: 139.7, clang: 164.4, wipe: 166.5, toCounter: 168.2, proud: 169.4, leaves: 170.1, catDown: 173.9, fakeNap: 177.1, backIn: 182,
   },
   // The cut being shown: the timeline ends at `end` (inside the last
   // drawn beat), holds the last frame
   // `hold` seconds, then shows a "to be continued" card for `card`
   // seconds. Remove it to play the whole story.
-  cut: { end: 182.4, hold: 1.5, card: 2.5 },
+  cut: { end: 184.8, hold: 1.5, card: 2.5 },
 
   // Holds: where the movie's clock runs ahead of the story's, so a story
   // element gets the two seconds a first-time viewer needs to take it in.
@@ -252,16 +252,18 @@ const CARD = {
     { at: 79.45, for: 0.6, rate: 0.25 },
     { at: 87.6, for: 0.8, rate: 0.4 },
     { at: 100.5, for: 1.0, rate: 0.5 },
-    { at: 104.22, for: 1.2, cam: { push: 0.06 } },
-    { at: 104.6, for: 0.9 },
-    { at: 106.45, for: 0.6, cam: { push: 0.06 } },
-    { at: 108.95, skip: 2.0 },
-    { at: 113.2, for: 1.0, cam: { push: 0.08 } },
+    // The long look down at the handful; then "...magnetic." lingers, his
+    // head tilting as it sinks in, a slow push-in.
+    { at: 104.34, for: 0.8, rate: 0.25 },
+    { at: 104.55, for: 3.0, rate: 0.5, cam: { push: 0.1 } },
+    { at: 108.85, for: 0.6, cam: { push: 0.06 } },
+    { at: 111.35, skip: 2.0 },
+    { at: 115.6, for: 1.0, cam: { push: 0.08 } },
     // The treetop: the payoff, held.
-    { at: 159.4, for: 1.0, cam: { push: 0.05 } },
-    { at: 172.1, for: 1.6, rate: 0.6 },
-    { at: 179.9, for: 0.7, cam: { push: 0.05 } },
-    { at: 181.3, for: 1.0, cam: { push: 0.08 } },
+    { at: 161.8, for: 1.0, cam: { push: 0.05 } },
+    { at: 174.5, for: 1.6, rate: 0.6 },
+    { at: 182.3, for: 0.7, cam: { push: 0.05 } },
+    { at: 183.7, for: 1.0, cam: { push: 0.08 } },
   ],
 };
 
