@@ -170,17 +170,21 @@ const Laws = (() => {
 
   // Several laws one after another, each already built: lengths add, each
   // part's marks are shifted by the parts before it (a mark published twice
-  // fails), and at(u) is the current part's, with its index.
-  function seq(parts) {
-    let t = 0;
-    const starts = [], marks = {};
+  // fails), and at(u) is the current part's, with its index. `from`, if
+  // given, is where the mover stands at the start: a part that doesn't move
+  // him (a written length) holds him where the part before left him.
+  function seq(parts, from = null) {
+    let t = 0, cursor = from;
+    const starts = [], places = [], marks = {};
     for (const p of parts) {
       starts.push(t);
+      places.push(cursor);
       for (const [k, v] of Object.entries(p.marks)) {
         if (k in marks) throw new Error(`two parts publish ${k}`);
         marks[k] = t + v;
       }
       t += p.length;
+      if (p.end) cursor = p.end;
     }
     const L = t;
     const at = (u) => {
@@ -188,10 +192,11 @@ const Laws = (() => {
       let i = 0;
       while (i < parts.length - 1 && time >= starts[i] + parts[i].length) i++;
       const local = parts[i].length > 0 ? (time - starts[i]) / parts[i].length : 1;
-      return { part: i, ...parts[i].at(local) };
+      const out = { part: i, ...parts[i].at(local) };
+      if (!out.pos && places[i]) out.pos = places[i];
+      return out;
     };
-    const ends = parts.filter((p) => p.end);
-    return { length: L, marks, at, end: ends.length ? ends[ends.length - 1].end : undefined, parts };
+    return { length: L, marks, at, end: cursor || undefined, parts };
   }
 
   // A law cut short at `length` (by `until`): the same motion, its u scaled,
