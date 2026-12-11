@@ -631,7 +631,7 @@ const Indoors = (() => {
   function afterCall(t, K, s) {
     const p = (a, b) => M.progress(t, a, b), bump = (c, w) => Math.max(0, 1 - Math.abs(t - c) / w);
     const tree = { base: [S[0], 0.3, S[2]], axis: [0, 1, 0], net: 0, open: 1, orns: [] };
-    s.tree = tree; s.books = 2; s.shards = []; s.falls = [];
+    s.tree = tree; s.books = 2; s.shards = []; s.falls = []; s.bursts = [];
     // The tree sways while the cat climbs, and wobbles at the top.
     const KL = K.knocks[K.knocks.length - 1];
     const sway = (t > K.climb && t < K.climb + 3 ? 0.035 * Math.sin(t * 7) : 0) + (t > KL && t < KL + 1.6 ? 0.07 * Math.sin((t - KL) * 9) * (1 - (t - KL) / 1.6) : 0);
@@ -677,18 +677,20 @@ const Indoors = (() => {
       if (t < tf) { tree.orns.push(i); return; }
       const out = norm2([o.q[0] - o.c[0], o.q[2] - o.c[2]]), last = k === KNOCKED.length - 1;
       const land = last ? dogHead : [o.q[0] + out[0] * 0.35, 0.03, o.q[2] + out[1] * 0.35];
-      const f = M.clamp((t - tf) / 0.45, 0, 1);
+      const f = M.clamp((t - tf) / 0.55, 0, 1);
       if (f < 1) s.falls.push({ w: [0, 1, 2].map((j) => M.lerp(o.q[j], land[j], j === 1 ? M.easeIn(f) : f)), c: ORN[i].c });
       else if (!last) {
         // Some pieces skitter across the floor to where the dog will sit.
-        const to = SKITTER[i], g = to ? M.easeOut(M.clamp((t - tf - 0.45) / 0.35, 0, 1)) : 0;
+        const to = SKITTER[i], g = to ? M.easeOut(M.clamp((t - tf - 0.55) / 0.35, 0, 1)) : 0;
         s.shards.push({ w: to ? [M.lerp(land[0], to[0], g), 0.03, M.lerp(land[2], to[1], g)] : land, c: ORN[i].c, i, big: !!to });
       }
-      if (f >= 1 && t < tf + 0.8 && k < 2) s.say.push({ text: "tink!", w: [land[0], 0.3, land[2]] });
+      // Each one smashes: a white burst where it lands, and "tink!" (raised,
+      // so it shows when the camera is up on the cat).
+      if (f >= 1 && t < tf + 0.8 && !last) { s.say.push({ text: "tink!", w: [land[0], 0.55, land[2]] }); if (t < tf + 0.75) s.bursts.push({ w: land, u: (t - tf - 0.55) / 0.2 }); }
     });
     // The dog: sat watching, worried; he flinches at each one that falls;
     // the last lands on his ear and hangs there. Then among the wreckage.
-    const flinch = K.knocks.reduce((a, tf) => Math.max(a, bump(tf + 0.45, 0.3)), 0);
+    const flinch = K.knocks.reduce((a, tf) => Math.max(a, bump(tf + 0.55, 0.3)), 0);
     // He goes over to watch the tree while the house is quiet (in the cutaway).
     const toWatch = M.smooth(p(K.call + 0.1, K.call + 1.4)), toWreck = M.smooth(p(K.fakeNap - 1.6, K.fakeNap - 0.6));
     const wreck = WRECK, moving = (toWatch > 0.02 && toWatch < 0.98) || (toWreck > 0.02 && toWreck < 0.98);
@@ -1198,6 +1200,13 @@ const Indoors = (() => {
     if (s.wife) robotPrim(prims, cam, s.wife, s);
     kitchenPrims(prims, cam, s);
     for (const f of s.falls || []) prims.push({ d: cam.depth(f.w) - 0.3, at: f.w, draw: (ctx) => { const q = cam.project(f.w); if (q) ball(ctx, q.x, q.y, Math.max(3, (cam.F * 0.06) / cam.view(f.w)[2]), f.c); } });
+    // A smash: white glints flying out from where it landed.
+    for (const b of s.bursts || []) prims.push({ d: cam.depth(b.w) - 0.35, at: b.w, draw: (ctx) => {
+      const q = cam.project(b.w); if (!q) return;
+      const r = Math.max(6, (cam.F * 0.18) / cam.view(b.w)[2]) * (0.5 + b.u);
+      ctx.strokeStyle = `rgba(255,255,255,${1 - b.u})`; ctx.lineWidth = 2.5; ctx.lineCap = "round";
+      for (let k = 0; k < 7; k++) { const a = -Math.PI * (k + 0.5) / 7; ctx.beginPath(); ctx.moveTo(q.x + Math.cos(a) * r * 0.4, q.y + Math.sin(a) * r * 0.4); ctx.lineTo(q.x + Math.cos(a) * r, q.y + Math.sin(a) * r); ctx.stroke(); }
+    } });
     for (const f of s.shards || []) prims.push({ d: cam.depth(f.w) + 0.3, at: f.w, draw: (ctx) => { const q = cam.project(f.w); if (q) shards(ctx, q.x, q.y, Math.max(3, (cam.F * (f.big ? 0.12 : 0.075)) / cam.view(f.w)[2]), f.c, f.i); } });
     treePrim(prims, cam, s);
     petPrim(prims, cam, s.cat, s);

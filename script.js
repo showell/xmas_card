@@ -149,8 +149,10 @@ const CARD = {
     ] },
     // The cat's trick starts: he takes the frame, the kitchen shrinking to
     // a box at the left; the camera goes with him from the chair to the tree.
-    { start: 131.4, name: "the cat takes the frame, the kitchen boxed at the left", panes: [
-      { name: "living room: the chair to the tree", pos: [15.7, 1.3, 19.9], at: [15.75, 0.5, 24.0], fov: 60, camTo: { pos: [16.1, 1.2, 21.3], at: [17.25, 0.75, 24.1], fov: 40 }, camFor: 3.2, rect: [482, 0, 478, 540], rectTo: [0, 0, 960, 540], rectFor: 0.7 },
+    // Under the panes, the living room full frame, so no gap shows while
+    // its pane grows over the kitchen's.
+    { start: 131.4, name: "the cat takes the frame, the kitchen boxed at the left", under: { pos: [15.7, 1.3, 19.9], at: [15.75, 0.5, 24.0], fov: 60 }, panes: [
+      { name: "living room: the chair to the tree", pos: [15.7, 1.3, 19.9], at: [15.75, 0.5, 24.0], fov: 60, camTo: { pos: [16.1, 1.2, 21.3], at: [17.25, 0.75, 24.1], fov: 40 }, camFor: 3.2, rect: [482, 0, 478, 540], rectTo: [0, 0, 960, 540], rectFor: 0.5 },
       { name: "kitchen inset", pos: [9.9, 1.35, 22.85], at: [8.1, 0.85, 24.8], fov: 54, rect: [0, 0, 478, 540], rectTo: [24, 336, 320, 180], rectFor: 0.7 },
     ] },
     // He is the subject now: the kitchen box closes, and the living room
