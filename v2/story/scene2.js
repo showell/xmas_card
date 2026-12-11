@@ -103,17 +103,43 @@ Story.scenes[2] = {
 
       length: 1.4 },
 
-    { id: "2.16", name: "he fetches the netting", actor: "robot", after: "2.15",
+    { id: "2.16", name: "he goes to the heap of netting", actor: "robot", after: "2.15",
       reason: "hasty: the idea's good, so now",
       changes: [
         { change: "robot body: sitting -> standing", at: "start" },
         { change: "robot mood: resourceful -> hasty", at: "start" },
-        { change: "netting: heap -> in his hands", at: "@lawn spot" },
       ],
 
-      law: "seq", parts: [{ law: "walk", path: ["lawn spot"] }, { length: 0.6 }, { law: "walk", path: ["push spot"] }] },
+      law: "walk", path: ["lawn spot"] },
 
-    { id: "2.17", name: "he pulls the tree back from the door", actor: "robot", after: "2.16",
+    // The magnetism goes on here, where we see it: the shears 1.28 dropped
+    // lie at his feet, and rather than bend for them he thumbs the slider on
+    // his forearm. He never slides it back (4.7 sees it still lit).
+    { id: "2.16a", name: "he thumbs the slider on his forearm, rather than bend for the shears", actor: "robot", after: "2.16",
+      reason: "resourceful: his magnet can do the bending",
+      changes: ["magnetism: off -> on"],
+      story: true,
+
+      length: 0.5 },
+
+    { id: "2.16b", name: "the shears CLINK up off the lawn into his palm", actor: "shears", after: "2.16a",
+      because: "magnetism: on",
+      changes: ["shears: on the lawn -> in his hands"],
+      sounds: { "#jump": "CLINK" },
+      story: true, seen: "robot",
+
+      law: "snap", args: { creep: 0.3 } },
+
+    { id: "2.16c", name: "he drops them in his chest hatch, gathers up the netting, and goes back to the tree", actor: "robot", after: "2.16b",
+      reason: "hasty: the shears stowed, the netting, and back to the job",
+      changes: [
+        { change: "shears: in his hands -> in his hatch", at: "start" },
+        { change: "netting: heap -> in his hands", at: "start" },
+      ],
+
+      law: "seq", parts: [{ length: 0.6 }, { law: "walk", path: ["push spot"] }] },
+
+    { id: "2.17", name: "he pulls the tree back from the door", actor: "robot", after: "2.16c",
       reason: "hasty: room to work",
       changes: [{ change: "tree: jammed -> lying open", at: "start" }],
 
@@ -192,19 +218,13 @@ Story.scenes[2] = {
 
       law: "seq", parts: [{ law: "walk", path: ["bag tip"] }, { length: 3.0 }] },
 
-    { id: "2.29", name: "he ties the knot and dusts his hands", actor: "robot", after: "2.28",
+    { id: "2.29", name: "he ties the knot, dusts his hands, and steps to the middle of the bundle", actor: "robot", after: "2.28",
       reason: "hasty: a quick knot, a dust of the hands, done",
       changes: ["robot mood: resourceful -> hasty"],
 
-      length: 1.2 },
+      law: "seq", parts: [{ length: 1.2 }, { law: "walk", path: ["bag middle"] }] },
 
-    { id: "2.29a", name: "he picks up the shears", actor: "robot", after: "2.29",
-      reason: "resourceful: he'll need them inside",
-      changes: [{ change: "shears: on the lawn -> in his hatch", at: "@lawn spot" }],
-
-      law: "seq", parts: [{ law: "walk", path: ["lawn spot"] }, { length: 0.6 }, { law: "walk", path: ["bag middle"] }] },
-
-    { id: "2.30", name: "he carries it in, and it slides through", actor: "robot", after: "2.29a",
+    { id: "2.30", name: "he carries it in, and it slides through", actor: "robot", after: "2.29",
       reason: "hasty: a brisk stride, straight through",
       changes: [{ change: "tree: lying bagged -> carried bagged", at: "start" }, "robot place: outdoors -> in the hall"],
       story: true,
@@ -229,7 +249,7 @@ Story.scenes[2] = {
 
   // Where scene 1 left everything this scene moves (the check carry-over).
   starts: {
-    "tree": "lying open", "netting": "heap", "shears": "on the lawn", "front door": "open",
+    "tree": "lying open", "netting": "heap", "shears": "on the lawn", "magnetism": "off", "front door": "open",
     "robot place": "outdoors", "robot body": "standing", "robot mood": "hasty",
     "dog place": "outdoors", "dog attitude": "watching",
   },
@@ -247,12 +267,9 @@ Story.scenes[2] = {
     // The long walks, cut around (lane1-notes.md lists them): each skip
     // lands on a cut.
     { after: "1.38", skipTo: { with: "2.1@bag tip" }, why: "the drag across the lawn, cut: from the run back to the last stretch before the door" },
-    { with: "2.16", plus: 0.5, skipTo: { with: "2.16@lawn spot" }, why: "the walk to the heap, cut: he sets off, then he has it" },
-    { with: "2.16@lawn spot", for: 1.4, rate: 0.35, why: "the netting gathered up: the insert, slowed so it reads" },
-    { with: "2.16@lawn spot", plus: 0.5, skipTo: { after: "2.16" }, why: "the walk back, cut: from the netting in his hands to the tree" },
-    { with: "2.29a", plus: 0.5, skipTo: { with: "2.29a@lawn spot" }, why: "the walk to the shears, cut" },
-    { with: "2.29a@lawn spot", for: 1.4, rate: 0.35, why: "the shears picked up: the insert, slowed so it reads" },
-    { with: "2.29a@lawn spot", plus: 0.5, skipTo: { after: "2.29a" }, why: "the walk back, cut: from the shears to the carry" },
+    { with: "2.16", plus: 0.5, skipTo: { after: "2.16" }, why: "the walk to the heap, cut: he sets off, then he is at it" },
+    { with: "2.16b", for: 1.4, rate: 0.35, why: "the shears CLINK up into his palm: the insert, slowed so it reads" },
+    { with: "2.16c", plus: 0.5, skipTo: { after: "2.16c" }, why: "the walk back, cut: from the netting in his arms to the tree" },
   ],
 
   shots: [
@@ -267,10 +284,10 @@ Story.scenes[2] = {
       technique: "wide",
       why: "He and the heap he looks at are both in frame, so the look reads; the slow push carries the idea and the palm.",
       shows: ["robot", "tree", "dog", { what: "netting", until: { with: "2.13" } }] },
-    { id: "2c", title: "the netting", with: "2.16@lawn spot",
+    { id: "2c", title: "the slider, the shears and the netting", after: "2.16",
       operator: "A", position: "window", aim: [6.6, 0.4, 11.3], fov: 10,
       technique: "insert",
-      why: "He gathers the heap up: the walk there and back is cut.",
+      why: "At the heap he thumbs the slider on his forearm, the shears CLINK up into his palm, and he gathers the netting: the walks there and back are cut.",
       shows: ["robot", "netting"] },
     { id: "2d", title: "the re-bag", with: "2.17",
       operator: "C", position: "path east", aim: [11.9, 0.6, 13.9], fov: 72,
@@ -287,11 +304,6 @@ Story.scenes[2] = {
       technique: "wide",
       why: "The same view as the wrong way, so the right way reads against it.",
       shows: ["robot", "tree", "netting", "front door"] },
-    { id: "2g", title: "the shears", with: "2.29a@lawn spot",
-      operator: "A", position: "window", aim: [6.6, 0.4, 11.3], fov: 10,
-      technique: "insert",
-      why: "He picks the shears up off the lawn: he'll need them inside. The walks there and back are cut.",
-      shows: ["robot"] },
     { id: "2h", title: "in with ease", with: "2.30",
       operator: "B", position: "lawn east", aim: [12.4, 0.9, 14.6], fov: 56,
       technique: "wide",

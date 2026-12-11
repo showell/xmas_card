@@ -64,9 +64,15 @@ const Story = (() => {
         "heap <-> on the tree, from the tip",
       ] },
     { name: "scissors", initial: "in the hatch", states: ["in the hatch", "in his hand", "bent", "on the lawn"], moves: ["in the hatch -> in his hand -> bent -> on the lawn"] },
+    // Off the lawn, the shears come up to his palm only by the magnet: he
+    // never bends for them (2.16b).
     { name: "shears", initial: "in the truck bed", states: ["in the truck bed", "in his hands", "on the lawn", "in his hatch"],
-      moves: ["in the truck bed -> in his hands -> on the lawn -> in his hatch", "in his hatch <-> in his hands"] },
-    { name: "magnetism", initial: "on", states: ["on", "off"], moves: ["on -> off"], final: "off" },
+      moves: ["in the truck bed -> in his hands -> on the lawn", ["on the lawn -> in his hands", { when: "magnetism: on" }], "in his hatch <-> in his hands"] },
+    // His magnetism: off until he thumbs the slider on his forearm at the
+    // lawn (2.16a), and leaves it on; he turns it off for good at 4.9 (the
+    // problem "his magnetism is on" holds it off to the end). Only his own
+    // events switch it, so it is never simply on.
+    { name: "magnetism", initial: "off", states: ["off", "on"], moves: ["off -> on -> off"], by: { actors: ["robot"] }, final: "off" },
     { name: "robot place", initial: "in the cab", states: ["in the cab", "outdoors", "in the hall", "in the living room", "in the kitchen"],
       moves: ["in the cab -> outdoors", "outdoors <-> in the hall", "in the hall <-> in the living room", "in the hall <-> in the kitchen"] },
     { name: "robot body", initial: "standing", states: ["standing", "crouched", "sitting", "lying", "tangled"],

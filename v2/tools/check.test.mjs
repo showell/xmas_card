@@ -81,8 +81,8 @@ plant("an unknown anchor", /^anchors: 1\.4 after names an unknown event "1\.99"/
 plant("after a mark", /^anchors: 1\.17 is after a mark/,
   (S) => setAnchor(ev(S, "1.17"), "after", "1.16#pull2"), (S) => setAnchor(ev(S, "1.17"), "with", "1.16#pull1"));
 plant("a negative plus", /^anchors: 1\.19 has plus -0\.1/, (S) => { ev(S, "1.19").plus = -0.1; }, (S) => { ev(S, "1.19").plus = 0; });
-plant("from on a seq", /^anchors: 2\.29a has from on a seq law/,
-  (S) => { ev(S, "2.29a").from = "bag tip"; }, (S) => { ev(S, "1.26").from = "lawn spot"; });
+plant("from on a seq", /^anchors: 2\.29 has from on a seq law/,
+  (S) => { ev(S, "2.29").from = "bag tip"; }, (S) => { ev(S, "1.26").from = "lawn spot"; });
 plant("a computed place named like a mark", /^solve: scene 2 computes "hall", which is already a mark/,
   (S) => { S.scenes[2].computed.hall = { at: "2.8" }; }, (S) => { S.scenes[2].computed["flung again"] = { at: "2.8" }; });
 
@@ -123,7 +123,7 @@ plant("a glare written as a consequence (review N3: 2.27)", /^kinds: 2\.27 is a 
   (S) => { const e = ev(S, "2.27"); delete e.reason; e.of = "2.26"; e.does = "blinks"; });
 plant("frustration 30 s after its setback, through an of chain (review R1)", /^moves: 2\.32 robot mood: hasty -> frustrated needs at a setback to him: its setback, 2\.23, ended/,
   (S) => {
-    for (const id of ["2.25", "2.26", "2.27", "2.28", "2.29", "2.29a", "2.30", "2.31"]) { const e = ev(S, id); delete e.reason; e.of = e.after; }
+    for (const id of ["2.25", "2.26", "2.27", "2.28", "2.29", "2.30", "2.31"]) { const e = ev(S, id); delete e.reason; e.of = e.after; }
     S.scenes[2].events.push({ id: "2.32", name: "he fumes, for no reason", actor: "robot", after: "2.31a", of: "2.31", does: "fumes", changes: ["robot mood: hasty -> frustrated"], length: 1.0 });
   },
   (S) => { ev(S, "2.5").length = 2.5; });
@@ -359,6 +359,18 @@ plant("an ornament stuck to him after the magnetism is off", /^moves: 4\.13 oran
 plant("the chest plate glowing after the magnetism is off", /^moves: 4\.13 chest plate: dark -> glowing needs "magnetism: on"/,
   (S) => S.scenes[4].events.push(after412({ of: "4.12", changes: ["chest plate: dark -> glowing"] })),
   (S) => S.scenes[4].events.push(after412({ of: "4.12" })), ALL);
+
+// The magnetism goes on where we see it (2.16a), by his own hand, and
+// nothing magnetic happens before; after the fix it never goes on again.
+plant("the shears clink up before he switches the magnetism on", /^moves: 2\.16b shears: on the lawn -> in his hands needs "magnetism: on", but magnetism is off/,
+  (S) => { ev(S, "2.16a").changes = []; ev(S, "2.16c").changes.push("magnetism: off -> on"); },
+  (S) => { ev(S, "2.16a").changes = []; ev(S, "2.16").changes.push("magnetism: off -> on"); });
+plant("the magnetism switched by the dog", /^moves: 2\.9 magnetism moves only by robot's events/,
+  (S) => { ev(S, "2.16a").changes = []; ev(S, "2.9").changes = ["magnetism: off -> on"]; },
+  (S) => { ev(S, "2.16a").changes = []; ev(S, "2.10").changes.push("magnetism: off -> on"); });
+const slideOn = (changes) => ({ id: "4.13", name: "he slides it on again", actor: "robot", after: "4.12", reason: "hasty: back on", changes, length: 0.4, layer: "head" });
+plant("the magnetism switched on again after the fix", /^problems: 4\.13 breaks "his magnetism is on"/,
+  (S) => S.scenes[4].events.push(slideOn(["magnetism: off -> on"])), (S) => S.scenes[4].events.push(slideOn([])), ALL);
 
 // The cat's swipes go with kitchen noises; one spoken line; no smile before content.
 plant("a swipe on no noise", /^cover: 6\.11 swipes with 6\.10, which is no sound/,

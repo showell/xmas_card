@@ -1,4 +1,5 @@
-// Scene 4: Magnetism and the fix. He leans right in to hang the red one,
+// Scene 4: Magnetism and the fix. He switched his magnetism on at the
+// lawn (2.16a) and never slid it back. He leans right in to hang the red one,
 // chest to the branches, and it creeps toward him on its string and snaps
 // onto his chest plate: CLINK. Too quick to notice, he hangs two more, and
 // they snap onto his brow and his belly. He looks down at them, then at
@@ -66,7 +67,7 @@ Story.scenes[4] = {
 
       length: 1.5 },
 
-    { id: "4.7", name: "he sees his chest plate glowing, and the lit slider; a slow palm", actor: "robot", after: "4.6",
+    { id: "4.7", name: "he sees his chest plate glowing, and the slider on his forearm still lit from the lawn; a slow palm", actor: "robot", after: "4.6",
       of: "4.6", does: "realizes",
       sounds: { end: "CLANK" },
       story: true,
@@ -80,7 +81,7 @@ Story.scenes[4] = {
       length: 0.8 },
 
     { id: "4.9", name: "he turns his magnetism off, and they drop into his hand", actor: "robot", after: "4.8",
-      reason: "resourceful: the slider, three bars out",
+      reason: "resourceful: the slider on his forearm, back to off",
       changes: [
         "magnetism: on -> off", "chest plate: glowing -> dark",
         "red: stuck to him -> in his hand", "purple: stuck to him -> in his hand", "blue: stuck to him -> in his hand",
