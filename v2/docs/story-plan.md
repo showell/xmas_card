@@ -858,8 +858,9 @@ of them by the tree.
 
 ## 11. Open questions (each with a lean)
 
-1. None open. 2. Settled: she tries the pan herself before calling (5.7), and the
-   thank-you slice (8.1) stays; the 20 px dog in 1a is accepted.
+None are open. Settled with the director: she tries the pan herself
+before calling (5.7), the thank-you slice (8.1) stays, and the 20 px dog
+in 1a is accepted.
 
 ## 12. Review answers
 
