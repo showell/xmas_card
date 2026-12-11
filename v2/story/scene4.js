@@ -1,0 +1,124 @@
+// Scene 4: Magnetism and the fix. He leans right in to hang the red one,
+// chest to the branches, and it creeps toward him on its string and snaps
+// onto his chest plate: CLINK. Too quick to notice, he hangs two more, and
+// they snap onto his brow and his belly. He looks down at them, then at
+// the plate, glowing; a slow palm. He cups a hand under them and turns his
+// magnetism off: they drop into his hand. A test, up close: it stays.
+//
+// Read it as scene1.js says. A magnet pulls only while it is on: the creep
+// is `because: "magnetism: on"`, and "stuck to him" and "glowing" are
+// guarded by it, so once he turns it off nothing magnetic can happen again.
+"use strict";
+
+Story.scenes[4] = {
+  events: [
+    { id: "4.1", name: "he hangs the red one, leaning right in", actor: "robot", after: "3.30",
+      reason: "hasty: leans in close, chest to the branches",
+      changes: [{ change: "red: in the box -> in his hand -> hung low", at: ["#hang1", "#hook1"] }],
+
+      law: "hang", args: { how: "close, chest to the branches" } },
+
+    { id: "4.2", name: "the red ornament creeps toward his chest on its string", actor: "red", after: "4.1",
+      because: "magnetism: on",
+      story: true,
+
+      law: "swing", length: 1.5 },
+
+    { id: "4.3", name: "the red ornament snaps onto his chest", actor: "red", after: "4.2",
+      of: "4.2",
+      changes: ["red: hung low -> stuck to him", "chest plate: dark -> glowing"],
+      problem: "his magnetism is on",
+      sounds: { "#jump": "CLINK" },
+      story: true,
+
+      law: "snap" },
+
+    { id: "4.4", name: "he hangs the purple one", actor: "robot", after: "4.3", plus: 0.4,
+      reason: "hasty: too quick to notice the first CLINK",
+      changes: [{ change: "purple: in the box -> in his hand -> hung low", at: ["#hang1", "#hook1"] }],
+
+      law: "hang", args: { how: "close" } },
+
+    { id: "4.4a", name: "the purple one snaps onto his brow", actor: "purple", after: "4.4",
+      because: "magnetism: on",
+      changes: ["purple: hung low -> stuck to him"],
+      sounds: { "#jump": "CLINK" },
+
+      law: "snap", args: { creep: 0.3 } },
+
+    { id: "4.5", name: "he hangs the blue one", actor: "robot", after: "4.4",
+      reason: "hasty: on to the next",
+      changes: [{ change: "blue: in the box -> in his hand -> hung low", at: ["#hang1", "#hook1"] }],
+
+      law: "hang", args: { how: "close" } },
+
+    { id: "4.5a", name: "the blue one snaps onto his belly", actor: "blue", after: "4.5",
+      because: "magnetism: on",
+      changes: ["blue: hung low -> stuck to him"],
+      sounds: { "#jump": "CLINK" },
+
+      law: "snap", args: { creep: 0.1 } },
+
+    { id: "4.6", name: "he looks down at the three on him, a long look", actor: "robot", after: "4.5a",
+      of: "4.3", does: "gapes",
+      changes: ["robot mood: hasty -> frustrated"],
+      story: true,
+
+      length: 1.5 },
+
+    { id: "4.7", name: "he sees his chest plate glowing, and the lit slider; a slow palm", actor: "robot", after: "4.6",
+      of: "4.6", does: "realizes",
+      sounds: { end: "CLANK" },
+      story: true,
+
+      length: 1.2 },
+
+    { id: "4.8", name: "he cups his far hand under the three", actor: "robot", after: "4.7",
+      reason: "resourceful: catch them before he switches off",
+      changes: ["robot mood: frustrated -> resourceful"],
+
+      length: 0.8 },
+
+    { id: "4.9", name: "he turns his magnetism off, and they drop into his hand", actor: "robot", after: "4.8",
+      reason: "resourceful: the slider, three bars out",
+      changes: [
+        "magnetism: on -> off", "chest plate: glowing -> dark",
+        "red: stuck to him -> in his hand", "purple: stuck to him -> in his hand", "blue: stuck to him -> in his hand",
+      ],
+      solves: "his magnetism is on",
+      story: true,
+
+      length: 1.2 },
+
+    { id: "4.10", name: "the dog's ears go up", actor: "dog", with: "4.9", plus: 0.3,
+      answers: "4.9",
+
+      length: 0.6, layer: "head" },
+
+    { id: "4.11", name: "he tests one, the orange, his hand right by it", actor: "robot", after: "4.9",
+      reason: "resourceful: a test before trusting it",
+      changes: [{ change: "orange: in the box -> in his hand -> hung low", at: ["#hang1", "#hook1"] }],
+      story: true,
+
+      law: "seq", parts: [{ law: "hang", args: { how: "close" } }, { length: 1.0 }] },
+
+    { id: "4.12", name: "it stays; he gives a thumbs-up", actor: "robot", after: "4.11",
+      reason: "hasty: it works, so on with it",
+      changes: ["robot mood: resourceful -> hasty"],
+      story: true,
+
+      length: 0.8 },
+  ],
+
+  starts: {
+    "robot mood": "hasty", "magnetism": "on", "chest plate": "dark",
+    "red": "in the box", "purple": "in the box", "blue": "in the box", "orange": "in the box",
+  },
+
+  holds: [
+    { after: "4.3", for: 0.6, rate: 0, why: "CLINK" },
+    { with: "4.7", for: 2.0, rate: 0.5, cam: { push: 0.1 }, why: "his look landing on the glowing plate" },
+    { with: "4.9", plus: 0.6, for: 0.8, rate: 0, why: "the three dropped into his hand" },
+    { after: "4.11", for: 0.6, rate: 0, why: "it stays" },
+  ],
+};

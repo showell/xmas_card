@@ -335,5 +335,17 @@ plant("a leap never clears a wall", /^walls: 3\.32 takes cat through the living 
 plant("a walk that meets someone who isn't in its way", /^solve: 3\.12 : never comes within 0\.45 m of wife/,
   (S) => { ev(S, "3.12").args.meets = "wife"; }, (S) => { ev(S, "3.15").length = 1.7; }, ALL);
 
+// A solved problem stays solved: no magnetic effect after he turns it off.
+const after412 = (extra) => ({ id: "4.13", name: "the orange one stirs", actor: "orange", after: "4.12", length: 1.0, ...extra });
+plant("a creep toward him after the magnetism is off", /^kinds: 4\.13 is because "magnetism: on", but magnetism is "off" at its start/,
+  (S) => S.scenes[4].events.push(after412({ because: "magnetism: on", law: "swing" })),
+  (S) => S.scenes[4].events.push(after412({ of: "4.12", law: "swing" })), ALL);
+plant("an ornament stuck to him after the magnetism is off", /^moves: 4\.13 orange: hung low -> stuck to him needs "magnetism: on", but magnetism is off/,
+  (S) => S.scenes[4].events.push(after412({ of: "4.12", changes: ["orange: hung low -> stuck to him"] })),
+  (S) => S.scenes[4].events.push(after412({ of: "4.12" })), ALL);
+plant("the chest plate glowing after the magnetism is off", /^moves: 4\.13 chest plate: dark -> glowing needs "magnetism: on"/,
+  (S) => S.scenes[4].events.push(after412({ of: "4.12", changes: ["chest plate: dark -> glowing"] })),
+  (S) => S.scenes[4].events.push(after412({ of: "4.12" })), ALL);
+
 console.log(`check tests: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

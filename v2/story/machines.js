@@ -165,6 +165,9 @@ const Story = (() => {
     "the tree won't stand straight": { owner: "robot", stays: { machine: "tree", is: "in the stand, firm" }, until: "the end" },
     // A magnet pulls only while it is on (the guards on "stuck to him" and
     // "glowing"); off is final, so no magnetic effect can follow the fix.
+    "his magnetism is on": { owner: "robot", stays: { machine: "magnetism", is: "off" }, until: "the end" },
+    // A magnet pulls only while it is on (the guards on "stuck to him" and
+    // "glowing"); off is final, so no magnetic effect can follow the fix.
   };
 
   return { characters, props, propMovers, machines, placeMachines, placeRegions, doorOpeners, doorActs, involuntary, kitchenProps, frontDoorSwing, problems, ornaments, scenes: {} };

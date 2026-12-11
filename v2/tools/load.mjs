@@ -23,6 +23,7 @@ export const SCRIPTS = [
   join(V2, "story/scene1.js"),
   join(V2, "story/scene2.js"),
   join(V2, "story/scene3.js"),
+  join(V2, "story/scene4.js"),
 ];
 const GLOBALS = ["World", "FloorPlan", "Machines", "Laws", "Mood", "Events", "Clock", "Story"];
 
