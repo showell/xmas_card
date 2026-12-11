@@ -213,7 +213,7 @@ plant("a corner 1 cm into the parked truck (review R7b)", /^walls: 2\.2 takes do
   (S, g) => spiked(S, g, [4.0 - 0.01, 12.0], { id: "2.2", points: ["spike", "doorside"] }),
   (S, g) => spiked(S, g, [4.0 + 0.01, 12.0], { id: "2.2", points: ["spike", "doorside"] }));
 plant("the carried tree's end through a wall (review T8)", /^walls: 2\.30 takes the tree's (base|tip) through the (hall|living room)'s wall/,
-  (S) => { ev(S, "2.30").path = ["doorstep", "hall", "door east"]; }, (S) => { ev(S, "2.30").path = ["push spot", "doorstep", "hall"]; });
+  (S) => { ev(S, "2.30").path = ["doorstep", "hall", "door east"]; }, (S) => { ev(S, "2.30").path = ["push spot", "doorstep", "hall", "hall in"]; });
 
 // continuity and places
 plant("a path starting elsewhere", /^continuity: 1\.10 starts at greet/,
@@ -308,6 +308,13 @@ refuses("Clock.make refuses overlapping holds", /^the hold at b starts inside th
   (g) => g.Clock.make(clockHolds(1.2)), (g) => g.Clock.make(clockHolds(1.6)));
 plant("a hold with no rate", /^holds: - the hold at 1\.4 has no rate/,
   (S) => { S.scenes[1].holds.push({ with: "1.4", for: 0.5 }); }, (S) => { S.scenes[1].holds.push({ with: "1.4", for: 0.5, rate: 0 }); });
+
+// doorways: no door swings with anything in its doorway, still or moving.
+plant("the door shut on the carried tree's tip", /^doorways: 2\.31a swings the front door while the tree \(base [\d., ]+, tip 12\.60, 15\.80\) is in its doorway/,
+  (S) => { ev(S, "2.30").path = ["doorstep", "hall"]; }, (S) => { ev(S, "2.31").length = 0.5; });
+plant("the door swung with him standing in the doorway", /^doorways: 1\.37a swings the front door while robot is in its doorway at 12\.60, 15\.70/,
+  (S, g) => spiked(S, g, [12.6, 15.7], { id: "1.36", points: ["spike"] }),
+  (S, g) => spiked(S, g, [12.6, 15.6], { id: "1.36", points: ["spike"] }));
 
 // Scenes 3 to 8: these load every scene (`all`).
 const ALL = { all: true }, CUT_GAG = { all: true, cut: ["the blame gag"] };

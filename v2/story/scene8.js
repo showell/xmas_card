@@ -73,7 +73,7 @@ Story.scenes[8] = {
       law: "walk", path: ["by the armchair"], until: { with: "8.6" } },
 
     { id: "8.6", name: "the cat bolts off the armchair before she reaches him", actor: "cat", with: "8.5b", plus: 0.3,
-      reason: "cunning: gone before anyone moves",
+      reason: "cunning: gone before she gets there",
       changes: ["cat place: armchair -> floor", { change: "cat attitude: caught -> fled", at: "start" }],
       solves: "he trusts the cat",
       story: true,

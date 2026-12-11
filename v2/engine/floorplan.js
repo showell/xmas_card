@@ -47,6 +47,7 @@ const FloorPlan = (() => {
     "push spot": [12.6, 14.0],      // he holds the tip here; the base, 2 m ahead, meets the door line
     "charge spot": [12.6, 12.5],    // 1.5 m back from `push spot`, where the charge starts
     "cab door": [1.5, 13.2],        // outside the driver's door, where he steps down (1.4)
+    "hall in": [12.6, 17.3],        // where 2.30's carry stops: the bundle's tip (1 m behind him) clear of the doorway
     // Added for scenes 3 to 8 (lane1-notes.md, "Scenes 3 to 8").
     "rug approach": [14.91, 21.86], // 3.1 pushes the bundle up to the rug along the line to the stand
     "beside the rug": [15.74, 22.42], // where 3.1 stops, the bundle's base 2 m on toward the stand
@@ -105,7 +106,8 @@ const FloorPlan = (() => {
   // Where an actor must stand to swing a door: the box (x0 to x1, z0 to z1,
   // edges included) from the step outside to just inside the hall.
   const reach = {
-    "front door": { x0: 11.6, x1: 13.6, z0: 15.0, z1: 17.2 },
+    // To 17.4 m: his heel kick (2.31) reaches back half a metre to the panel.
+    "front door": { x0: 11.6, x1: 13.6, z0: 15.0, z1: 17.4 },
     // The kitchen's doors (scenes 5 and 6): in front of the fridge, and in
     // front of the oven, `oven side` included.
     "fridge door": { x0: 6.75, x1: 7.6, z0: 20.9, z1: 21.9 },

@@ -209,7 +209,7 @@ Story.scenes[2] = {
       changes: [{ change: "tree: lying bagged -> carried bagged", at: "start" }, "robot place: outdoors -> in the hall"],
       story: true,
 
-      law: "carry", args: { holds: "middle", tree: "ahead" }, from: "bag middle", path: ["doorstep", "hall"] },
+      law: "carry", args: { holds: "middle", tree: "ahead" }, from: "bag middle", path: ["doorstep", "hall", "hall in"] },
 
     { id: "2.31", name: "he heels the door", actor: "robot", after: "2.30",
       reason: "hasty: arms full, a heel kick rather than set it down",

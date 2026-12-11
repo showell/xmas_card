@@ -19,6 +19,10 @@ const TRACK_STEP = 0.02, MIN_PIECE = 1e-6;
 // change (on the line itself, a point belongs to the room world.js gives
 // it, not to either side).
 const BESIDE = 1e-6;
+// A doorway: the opening's span, this far (metres) either side of its
+// line (the wall's depth); a body counts as in it within BODY of that;
+// a swing is sampled every DOORWAY_STEP story seconds.
+const DOORWAY = 0.15, BODY = 0.2, DOORWAY_STEP = 0.02;
 
 // Runs every check over the loaded globals. Returns { errors, warnings,
 // solved }, each message "check: id what's wrong".
@@ -219,6 +223,51 @@ export function check(g, { cut = [] } = {}) {
         }
       }
     }
+  }
+
+  // doorways: no door swings while anything is in its doorway: a
+  // character's body (within BODY of the strip) or the tree, carried,
+  // dragged or lying where its last move left it, standing still or
+  // moving. The doorway is the opening's span, DOORWAY either side of its
+  // line; sampled every DOORWAY_STEP story seconds over each swing, ends
+  // included.
+  const treeMoves = events.filter((e) => e.end > e.start && e.motion.at(0).base).sort((a, b) => a.start - b.start);
+  const treeAt = (t) => {
+    let last = null;
+    for (const e of treeMoves) if (e.start <= t) last = e;
+    if (!last) return null;
+    const a = last.motion.at(Math.min(1, (t - last.start) / (last.end - last.start)));
+    return [a.base, a.tip];
+  };
+  const segmentHitsBox = (A, B, b) => {
+    let t0 = 0, t1 = 1;
+    const d = [B[0] - A[0], B[1] - A[1]], lo = [b.x0, b.z0], hi = [b.x1, b.z1];
+    for (let k = 0; k < 2; k++) {
+      if (d[k] === 0) { if (A[k] < lo[k] || A[k] > hi[k]) return false; continue; }
+      let ta = (lo[k] - A[k]) / d[k], tb = (hi[k] - A[k]) / d[k];
+      if (ta > tb) [ta, tb] = [tb, ta];
+      t0 = Math.max(t0, ta); t1 = Math.min(t1, tb);
+      if (t0 > t1) return false;
+    }
+    return true;
+  };
+  for (const e of events) {
+    const o = FloorPlan.openings.find((x) => x.machine && x.name === e.actor);
+    if (!o) continue;
+    const strip = o.z != null ? { x0: o.a, x1: o.b, z0: o.z - DOORWAY, z1: o.z + DOORWAY } : { x0: o.x - DOORWAY, x1: o.x + DOORWAY, z0: o.a, z1: o.b };
+    const body = { x0: strip.x0 - BODY, x1: strip.x1 + BODY, z0: strip.z0 - BODY, z1: strip.z1 + BODY };
+    const n = Math.max(1, Math.ceil((e.end - e.start) / DOORWAY_STEP));
+    let found = null;
+    for (let i = 0; i <= n && !found; i++) {
+      const t = e.start + ((e.end - e.start) * i) / n;
+      for (const who of Object.keys(Story.characters)) {
+        const p = Events.positionAt(solved, who, t);
+        if (p[0] >= body.x0 && p[0] <= body.x1 && p[1] >= body.z0 && p[1] <= body.z1) { found = `${who} is in its doorway at ${fmt(p)} at ${t.toFixed(2)}`; break; }
+      }
+      const tr = !found && treeAt(t);
+      if (tr && segmentHitsBox(tr[0], tr[1], strip)) found = `the tree (base ${fmt(tr[0])}, tip ${fmt(tr[1])}) is in its doorway at ${t.toFixed(2)}`;
+    }
+    if (found) error("doorways", e.id, `swings the ${e.actor} while ${found}`);
   }
 
   // walls: no track passes through a wall, furniture or an obstacle. A
