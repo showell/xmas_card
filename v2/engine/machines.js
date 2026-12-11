@@ -24,8 +24,11 @@ const Machines = (() => {
       return rule(ctx) ? null : `needs ${guard.rule}`;
     },
   };
-  // The rules a mood move may require (story-plan.md section 2).
+  // The rules a mood move may require (story-plan.md section 2). A setback
+  // to him is an event that raises a problem he owns, or one whose `of` is
+  // such an event; `ctx.setback` says whether the event is one.
   const RULES = {
+    "at a setback to him": (ctx) => ctx.setback === true,
     "a reply": (ctx) => ctx.event.answers != null,
     "a reply to another actor": (ctx) => ctx.event.answers != null && ctx.answeredActor !== ctx.event.actor,
     "scene 8": (ctx) => ctx.event.scene === 8,

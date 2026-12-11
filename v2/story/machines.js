@@ -25,7 +25,7 @@ const Story = (() => {
     name: "robot mood", initial: "hasty", by: { actors: ["robot"] },
     states: ["hasty", "frustrated", "resourceful", "sheepish", "content"],
     moves: [
-      "hasty -> frustrated",
+      ["hasty -> frustrated", { rule: "at a setback to him" }],
       "frustrated -> resourceful",
       "resourceful -> hasty",
       ["resourceful -> frustrated", { rule: "a reply" }],
@@ -87,13 +87,14 @@ const Story = (() => {
   // The room names world.js uses, as each place machine spells them.
   const placeNames = { "outdoors": "outdoors", "hall": "in the hall", "living room": "in the living room", "kitchen": "in the kitchen" };
 
-  // The problems (story-plan.md section 3): what must stay true once solved,
-  // and until when (`"the end"`, or an anchor: `{ after: id }`).
+  // The problems (story-plan.md section 3): whose problem it is, what must
+  // stay true once solved, and until when (`"the end"`, or an anchor:
+  // `{ after: id }`).
   const problems = {
-    "the knot": { stays: { machine: "netting", not: "tight on the tree" }, until: "the end" },
-    "the door is shut": { stays: { machine: "front door", is: "open" }, until: { after: "2.30" } },
-    "the open tree won't fit the door": { stays: { machine: "tree", not: "jammed" }, until: "the end" },
-    "tangled in the netting": { stays: { machine: "netting", not: "on him" }, until: "the end" },
+    "the knot": { owner: "robot", stays: { machine: "netting", not: "tight on the tree" }, until: "the end" },
+    "the door is shut": { owner: "robot", stays: { machine: "front door", is: "open" }, until: { after: "2.30" } },
+    "the open tree won't fit the door": { owner: "robot", stays: { machine: "tree", not: "jammed" }, until: "the end" },
+    "tangled in the netting": { owner: "robot", stays: { machine: "netting", not: "on him" }, until: "the end" },
   };
 
   return { characters, props, machines, placeMachines, placeNames, problems, scenes: {} };

@@ -259,10 +259,14 @@ const Events = (() => {
     let currentStart = 0;
 
     // Records an event's machine changes once its start, end and marks are known.
-    function recordChanges(e) {
-      e.moves = [];
+    // `phase` "start" records the changes written `at: "start"` (as soon as
+    // the start is known, so a mood change at the start sets this event's
+    // own tempo); "end" records the rest.
+    function recordChanges(e, phase) {
+      if (phase === "start") e.moves = [];
       for (const c of e.changes || []) {
         const text = typeof c === "string" ? c : c.change, at = typeof c === "string" ? null : c.at;
+        if ((at === "start") !== (phase === "start")) continue;
         let parsed;
         try { parsed = Machines.parseChange(text); } catch (x) { fail(e.id, x.message); }
         if (!machines.has(parsed.machine)) fail(e.id, `changes an unknown machine "${parsed.machine}"`);
@@ -292,7 +296,7 @@ const Events = (() => {
         segments.get(e.mover).push({ id: e.id, start: e.start, end: e.end, at: e.law.at, to: e.to });
         segments.get(e.mover).sort((a, b) => a.start - b.start);
       }
-      recordChanges(e);
+      recordChanges(e, "end");
     }
 
     const order = events.map((e) => e.id);
@@ -321,6 +325,7 @@ const Events = (() => {
       e.mover = (e.args && e.args.who) || (story.characters[e.actor] ? e.actor : null);
       if (e.mover && !story.characters[e.mover]) fail(e.id, `moves "${e.mover}", who isn't a character`);
       const ch = story.characters[e.actor];
+      recordChanges(e, "start");
       e.tempo = e.fixed || !ch ? 1 : ch.tempo === "mood" ? Mood.tempo(stateWhileSolving("robot mood", e.start, e.id)) : ch.tempo;
       e.position = e.mover ? positionWhileSolving(e.mover, e.start, e.id) : null;
       e.law = buildLaw(e, e.position, e.tempo, e.id);

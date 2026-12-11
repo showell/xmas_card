@@ -1,0 +1,300 @@
+// Scene 1: Outdoors. The husband, a robot, comes home with the tree; the
+// dog comes out to meet him; he unwraps it on the lawn, too early, and it
+// springs open and bowls him over; he opens the front door and runs back
+// for it.
+//
+// How to read an event: its number and what happens; who does it; when
+// ("after" the event named ends, "with" it as it starts, "plus" seconds
+// later; "#pull2" is the second pull of a tug, "@hall" the moment a path
+// passes the hall); why (a choice from the actor's trait, a reply to
+// someone else, or a consequence of something earlier); what changes
+// state. Below a blank line in each event: how it moves and how long it
+// takes, for the engine. Times are worked out from these; none is written.
+// Where this departs from story-plan.md, v2/docs/lane1-notes.md says why.
+"use strict";
+
+Story.scenes[1] = {
+  events: [
+    { id: "1.1", name: "the truck pulls in", actor: "robot", at: 0,
+      reason: "hasty: home with the tree",
+      changes: ["truck: driving -> parked"],
+
+      law: "drive", length: 3.2 },
+
+    { id: "1.2", name: "the dog barks behind the door", actor: "dog", with: "1.1", plus: 2.0,
+      reason: "friendly: he knows the truck",
+      changes: ["dog attitude: alert -> eager"],
+      heard: "behind the shut door",
+
+      length: 0.8, layer: "voice" },
+
+    { id: "1.3", name: "his wife opens the door", actor: "wife", after: "1.2",
+      reason: "sensible: lets the dog out rather than have him scratch the door",
+      changes: ["wife doing: cooking -> at the door"],
+
+      length: 0.2 },
+
+    { id: "1.3a", name: "the front door swings open", actor: "front door", after: "1.3",
+      of: "1.3",
+      changes: ["front door: shut -> open"],
+      story: true,
+
+      law: "swing", length: 0.45 },
+
+    { id: "1.4", name: "he gets out of the truck", actor: "robot", after: "1.1", plus: 0.1,
+      reason: "hasty: out before the engine's settled",
+      changes: ["robot place: in the cab -> outdoors"],
+
+      length: 0.9 },
+
+    { id: "1.5", name: "the dog trots out", actor: "dog", after: "1.3a",
+      reason: "friendly: out to meet him",
+      changes: ["dog place: in the hall -> outdoors"],
+      story: true,
+
+      law: "trot", from: "hall", path: ["path"] },
+
+    { id: "1.6", name: "his wife waves to him", actor: "wife", with: "1.5", plus: 0.3,
+      reason: "wise: a wave across the lawn",
+
+      length: 0.6 },
+
+    { id: "1.6a", name: "his wife shivers", actor: "wife", after: "1.6",
+      of: "1.3a",
+
+      length: 0.5 },
+
+    { id: "1.7", name: "his wife shuts the door", actor: "wife", after: "1.6a",
+      reason: "sensible: it's snowing",
+
+      length: 0.2 },
+
+    { id: "1.7a", name: "the front door swings shut", actor: "front door", after: "1.7",
+      of: "1.7",
+      changes: ["front door: open -> shut"],
+      story: true,
+
+      law: "swing", length: 0.45 },
+
+    { id: "1.7b", name: "his wife goes back to her cooking", actor: "wife", after: "1.7a",
+      reason: "sensible: dinner",
+      changes: ["wife place: in the hall -> in the kitchen", "wife doing: at the door -> cooking"],
+      offscreen: "behind the shut door",
+
+      law: "walk", from: "door east", path: ["kitchen door", "fridge"] },
+
+    { id: "1.8", name: "he slides the bundle out of the truck", actor: "robot", after: "1.4",
+      reason: "hasty: straight to the job",
+      changes: ["tree: in the truck -> carried bagged"],
+
+      law: "seq", parts: [{ law: "walk", path: ["truck corner", "tailgate"] }, { length: 1.2 }] },
+
+    { id: "1.9", name: "he carries the bundle toward the house", actor: "robot", after: "1.8",
+      reason: "hasty: whistling, straight for the house",
+
+      law: "carry", args: { holds: "middle", tree: "ahead" }, from: "tailgate", path: ["path"], until: { with: "1.11" } },
+
+    { id: "1.10", name: "the dog trots to meet him", actor: "dog", with: "1.9", plus: 0.8,
+      reason: "friendly: to meet him",
+      story: true,
+
+      law: "trot", from: "path", path: ["greet"] },
+
+    { id: "1.11", name: "he sees the dog", actor: "robot", after: "1.10",
+      answers: "1.10",
+
+      length: 0.5 },
+
+    { id: "1.12", name: "he sets the bundle down", actor: "robot", after: "1.11",
+      reason: "hasty: drops it where he stands, well short of the door",
+      changes: ["tree: carried bagged -> lying bagged"],
+      story: true,
+
+      length: 0.8 },
+
+    { id: "1.13", name: "he crouches and pats the dog", actor: "robot", after: "1.12",
+      answers: "1.10",
+      changes: ["robot body: standing -> crouched -> standing"],
+      story: true,
+
+      length: 1.8 },
+
+    { id: "1.14", name: "the dog wags", actor: "dog", with: "1.13",
+      answers: "1.13",
+
+      length: 1.8 },
+
+    { id: "1.15", name: "the dog goes off a few paces to watch", actor: "dog", after: "1.13",
+      reason: "loyal: near him, out of his way",
+      changes: ["dog attitude: eager -> watching"],
+
+      law: "trot", path: ["watch"] },
+
+    { id: "1.16", name: "he tugs at the netting", actor: "robot", after: "1.15",
+      reason: "hasty: unwraps it here on the lawn, too early",
+      problem: "the knot",
+      story: true,
+
+      law: "tug", args: { n: 3 } },
+
+    { id: "1.17", name: "the dog tilts his head", actor: "dog", with: "1.16#pull2",
+      answers: "1.16",
+
+      length: 1.2, layer: "head" },
+
+    { id: "1.18", name: "he takes scissors from the hatch in his chest", actor: "robot", after: "1.16",
+      reason: "hasty: the nearest tool",
+      changes: ["scissors: in the hatch -> in his hand"],
+
+      length: 1.0 },
+
+    { id: "1.19", name: "the dog's ears go up", actor: "dog", with: "1.18", plus: 0.3,
+      answers: "1.18",
+
+      length: 0.6, layer: "head" },
+
+    { id: "1.20", name: "he snips twice, and nothing cuts", actor: "robot", after: "1.18",
+      reason: "hasty: snips at it",
+
+      law: "tug", args: { n: 2 } },
+
+    { id: "1.21", name: "he lets off steam", actor: "robot", after: "1.20",
+      of: "1.20",
+      changes: ["robot mood: hasty -> frustrated"],
+      story: true,
+
+      length: 0.7 },
+
+    { id: "1.22", name: "the dog worries", actor: "dog", with: "1.21", plus: 0.2,
+      answers: "1.21",
+      story: true,
+
+      length: 1.6 },
+
+    { id: "1.23", name: "he snips hard, and the blades bend", actor: "robot", after: "1.21",
+      reason: "hasty: harder, not smarter",
+      changes: ["scissors: in his hand -> bent"],
+      story: true,
+
+      law: "tug", args: { n: 3 } },
+
+    { id: "1.24", name: "he tosses the scissors over his shoulder", actor: "robot", after: "1.23",
+      of: "1.23",
+      changes: ["scissors: bent -> on the lawn"],
+
+      length: 0.6 },
+
+    { id: "1.25", name: "he stops and thinks of the shears in the truck", actor: "robot", after: "1.24",
+      reason: "resourceful: the pruning shears in the truck bed",
+      changes: ["robot mood: frustrated -> resourceful"],
+
+      length: 0.9 },
+
+    { id: "1.26", name: "he fetches the shears", actor: "robot", after: "1.25",
+      reason: "resourceful: the right tool",
+      changes: ["shears: in the truck bed -> in his hands"],
+
+      law: "walk", path: ["tailgate", "lawn spot"] },
+
+    { id: "1.27", name: "the dog's head follows him", actor: "dog", with: "1.26",
+      answers: "1.26",
+
+      law: "watch", until: { after: "1.26" }, layer: "head" },
+
+    { id: "1.28", name: "he snips the netting with the shears", actor: "robot", after: "1.26",
+      reason: "resourceful: the right tool for the knot",
+      changes: ["netting: tight on the tree -> heap", "shears: in his hands -> on the lawn"],
+      solves: "the knot",
+      story: true,
+
+      length: 0.5 },
+
+    { id: "1.29", name: "the tree springs open", actor: "tree", after: "1.28", plus: 0.1,
+      of: "1.28",
+      changes: ["tree: lying bagged -> lying open"],
+      story: true,
+
+      law: "spring" },
+
+    { id: "1.30", name: "the tree bowls him over", actor: "robot", with: "1.29",
+      of: "1.29",
+      changes: ["robot body: standing -> lying", "robot mood: resourceful -> hasty"],
+      story: true,
+
+      law: "fall", args: { back: 1.0, toward: "dog" }, fixed: true },
+
+    { id: "1.31", name: "the dog jumps up, startled", actor: "dog", with: "1.29", plus: 0.15,
+      answers: "1.29",
+      changes: ["dog attitude: watching -> startled"],
+      story: true,
+
+      length: 0.6 },
+
+    { id: "1.32", name: "the dog stays", actor: "dog", after: "1.31",
+      reason: "loyal: he stays by him",
+      changes: ["dog attitude: startled -> watching"],
+
+      length: 0.8 },
+
+    { id: "1.33", name: "he sits up, dazed, under stars", actor: "robot", after: "1.30",
+      of: "1.30",
+      changes: ["robot body: lying -> sitting"],
+      story: true,
+
+      length: 1.4 },
+
+    { id: "1.34", name: "he looks up at how big the tree is now", actor: "robot", after: "1.33",
+      of: "1.29",
+      story: true,
+
+      length: 0.8 },
+
+    { id: "1.35", name: "he looks at the house, and gets up", actor: "robot", after: "1.34",
+      reason: "hasty: next, the door",
+      changes: ["robot body: sitting -> standing"],
+      problem: "the door is shut",
+
+      length: 0.6 },
+
+    { id: "1.36", name: "he runs to the front door", actor: "robot", after: "1.35",
+      reason: "hasty: a straight run",
+
+      law: "run", path: ["doorstep"] },
+
+    { id: "1.37", name: "he shoves the door", actor: "robot", after: "1.36",
+      reason: "hasty: a shove",
+
+      length: 0.3 },
+
+    { id: "1.37a", name: "the front door swings open", actor: "front door", after: "1.37",
+      of: "1.37",
+      changes: ["front door: shut -> open"],
+      solves: "the door is shut",
+      story: true,
+
+      law: "swing", length: 0.45 },
+
+    { id: "1.38", name: "he runs back for the tree", actor: "robot", after: "1.37a",
+      reason: "hasty: leaves the door wide open behind him",
+
+      law: "run", path: [{ at: "1.9", point: "tip" }] },
+
+    { id: "1.39", name: "the dog watches him go to the door and back", actor: "dog", with: "1.36",
+      answers: "1.36",
+
+      law: "watch", until: { after: "1.38" }, layer: "head" },
+  ],
+
+  // Places a law works out: where the carry stopped is where the bundle lies.
+  computed: { "lawn spot": { at: "1.9" } },
+
+  // Holds (story-plan.md section 8): `for` movie seconds, the story at `rate`.
+  holds: [
+    { with: "1.5", for: 1.6, rate: 0.5, why: "the dog out of the door, in the narrowed wide" },
+    { with: "1.13", plus: 0.4, for: 1.0, rate: 0.5, why: "the pat" },
+    { with: "1.21", for: 1.2, rate: 0.3, cam: { push: 0.06 }, why: "the first puff, and the dog's worry" },
+    { after: "1.23", for: 0.9, rate: 0, why: "the bent blades" },
+    { after: "1.29", for: 1.0, rate: 0, why: "the open tree" },
+    { with: "1.33", for: 1.4, rate: 0.4, cam: { push: 0.06 }, why: "dazed under the stars" },
+  ],
+};

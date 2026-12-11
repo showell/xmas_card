@@ -1,0 +1,237 @@
+// Scene 2: The doorway and the re-bag. He shoves the open tree at the door
+// head on, and it jams and flings him; the penny drops; he bags it again
+// from the wrong end, it sproings, the netting traps him and the dog bolts
+// inside; he wriggles free, bags it from the tip, and it slides through.
+//
+// Read it as scene1.js says. Through this scene he works from the tree's
+// tip, with its base toward the door.
+"use strict";
+
+Story.scenes[2] = {
+  events: [
+    { id: "2.1", name: "he shoves the tree at the door, base first", actor: "robot", after: "1.38",
+      reason: "hasty: head on, without measuring",
+
+      law: "drag", args: { holds: "tip", tree: "ahead" }, path: ["bag tip", "push spot"] },
+
+    { id: "2.2", name: "the dog follows him to the house", actor: "dog", with: "2.1", plus: 0.5,
+      reason: "loyal: near him",
+
+      law: "trot", path: ["doorside"] },
+
+    { id: "2.3", name: "he pushes the tree into the doorway, and it jams", actor: "robot", after: "2.1",
+      reason: "hasty: in it goes",
+      changes: ["tree: lying open -> jammed"],
+      problem: "the open tree won't fit the door",
+      story: true,
+
+      length: 0.8 },
+
+    { id: "2.4", name: "he shoves three times", actor: "robot", after: "2.3",
+      reason: "hasty: harder",
+
+      law: "tug", args: { n: 3 } },
+
+    { id: "2.5", name: "the tree springs back", actor: "tree", after: "2.4",
+      of: "2.4",
+
+      law: "spring", args: { amount: 0.4 } },
+
+    { id: "2.6", name: "he fumes and stomps", actor: "robot", after: "2.5",
+      of: "2.5",
+      changes: ["robot mood: hasty -> frustrated"],
+      story: true,
+
+      length: 1.0 },
+
+    { id: "2.7", name: "he backs up and charges", actor: "robot", after: "2.6",
+      reason: "hasty: brute force",
+
+      law: "seq", parts: [
+        { law: "walk", path: ["charge spot"], args: { backward: true } },
+        { law: "run", path: ["push spot"] },
+        { length: 1.0 },
+      ] },
+
+    { id: "2.8", name: "the tree flings him flat", actor: "tree", after: "2.7",
+      of: "2.7",
+      changes: ["robot body: standing -> lying"],
+      story: true,
+
+      law: "fall", args: { who: "robot", back: 1.5, awayFrom: "doorstep" } },
+
+    { id: "2.9", name: "the dog flinches", actor: "dog", with: "2.8", plus: 0.1,
+      answers: "2.8",
+
+      length: 0.5 },
+
+    { id: "2.10", name: "he sits up", actor: "robot", after: "2.8",
+      of: "2.8",
+      changes: ["robot body: lying -> sitting"],
+
+      length: 1.0 },
+
+    { id: "2.11", name: "he looks over his shoulder at the netting", actor: "robot", after: "2.10",
+      reason: "resourceful: a look at what he has",
+      changes: ["robot mood: frustrated -> resourceful"],
+      story: true,
+
+      length: 1.2 },
+
+    { id: "2.12", name: "he looks at the stuck tree", actor: "robot", after: "2.11",
+      reason: "resourceful: a look at what's wrong",
+
+      length: 1.0 },
+
+    { id: "2.13", name: "he has the idea: wrapped, it would slide through", actor: "robot", after: "2.12",
+      of: "2.12",
+      story: true,
+
+      length: 2.5 },
+
+    { id: "2.14", name: "a light goes on over his head", actor: "robot", after: "2.13",
+      of: "2.13",
+      story: true,
+
+      length: 0.8 },
+
+    { id: "2.15", name: "he palms his face", actor: "robot", after: "2.14",
+      of: "2.13",
+      story: true,
+
+      length: 1.4 },
+
+    { id: "2.16", name: "he fetches the netting", actor: "robot", after: "2.15",
+      reason: "hasty: the idea's good, so now",
+      changes: [
+        { change: "robot body: sitting -> standing", at: "start" },
+        { change: "robot mood: resourceful -> hasty", at: "start" },
+        "netting: heap -> in his hands",
+      ],
+
+      law: "seq", parts: [{ law: "walk", path: ["lawn spot"] }, { length: 0.6 }, { law: "walk", path: ["push spot"] }] },
+
+    { id: "2.17", name: "he pulls the tree back from the door", actor: "robot", after: "2.16",
+      reason: "hasty: room to work",
+      changes: ["tree: jammed -> lying open"],
+
+      law: "drag", args: { holds: "tip", tree: "behind", backward: true }, from: "push spot", path: ["bag tip"] },
+
+    { id: "2.18", name: "he bags it from the base", actor: "robot", after: "2.17",
+      reason: "hasty: starts at the trunk, the wrong end",
+      changes: ["netting: in his hands -> half on, from the base", "tree: lying open -> half bagged"],
+
+      law: "seq", parts: [{ law: "walk", path: ["bag base"] }, { length: 2.4 }] },
+
+    { id: "2.19", name: "he gives a thumbs-up", actor: "robot", after: "2.18",
+      reason: "hasty: counts it done",
+
+      length: 0.6 },
+
+    { id: "2.20", name: "the tree sproings open again", actor: "tree", after: "2.19", plus: 0.3,
+      of: "2.18",
+      changes: ["tree: half bagged -> lying open", "netting: half on, from the base -> flying"],
+      story: true,
+
+      law: "spring" },
+
+    { id: "2.21", name: "the netting drops over him", actor: "netting", after: "2.20", plus: 0.2,
+      of: "2.20",
+      changes: ["netting: flying -> on him", "robot body: standing -> tangled"],
+      problem: "tangled in the netting",
+      story: true,
+
+      law: "seq", parts: [{ law: "fall" }, { length: 0.3 }] },
+
+    { id: "2.22", name: "the dog bolts inside", actor: "dog", with: "2.20", plus: 0.15,
+      answers: "2.20",
+      changes: ["dog place: outdoors -> in the hall -> in the living room", "dog attitude: watching -> frightened"],
+      story: true, seen: "front door",
+
+      law: "gallop", from: "doorside", path: ["doorstep", "hall", "arch", "rug"] },
+
+    { id: "2.23", name: "he hops, twice, stiffly", actor: "robot", after: "2.21",
+      reason: "hasty: hops for it",
+
+      length: 1.0 },
+
+    { id: "2.24", name: "he topples over like a log", actor: "robot", after: "2.23",
+      of: "2.23",
+      changes: ["robot body: tangled -> lying", "robot mood: hasty -> frustrated"],
+      story: true,
+
+      law: "fall", fixed: true },
+
+    { id: "2.25", name: "he blinks", actor: "robot", after: "2.24",
+      of: "2.24",
+
+      length: 0.8 },
+
+    { id: "2.26", name: "he wriggles free", actor: "robot", after: "2.25",
+      reason: "resourceful: inch by inch",
+      changes: ["netting: on him -> heap", "robot body: lying -> sitting -> standing"],
+      solves: "tangled in the netting",
+      story: true,
+
+      length: 2.2 },
+
+    { id: "2.27", name: "he glares at the tree", actor: "robot", after: "2.26",
+      reason: "resourceful: looks at it properly this time",
+      changes: ["robot mood: frustrated -> resourceful"],
+
+      length: 1.0 },
+
+    { id: "2.28", name: "he bags it from the tip, the branches folding flat", actor: "robot", after: "2.27",
+      reason: "resourceful: the branches fold flat that way",
+      changes: ["netting: heap -> on the tree, from the tip", "tree: lying open -> lying bagged"],
+      solves: "the open tree won't fit the door",
+      story: true,
+
+      law: "seq", parts: [{ law: "walk", path: ["bag tip"] }, { length: 3.0 }] },
+
+    { id: "2.29", name: "he ties the knot and dusts his hands", actor: "robot", after: "2.28",
+      reason: "hasty: done, and a suspicious glance: it holds",
+      changes: ["robot mood: resourceful -> hasty"],
+
+      length: 1.2 },
+
+    { id: "2.29a", name: "he picks up the shears", actor: "robot", after: "2.29",
+      reason: "resourceful: he'll need them inside",
+      changes: ["shears: on the lawn -> in his hatch"],
+
+      law: "seq", parts: [{ law: "walk", path: ["lawn spot"] }, { length: 0.6 }, { law: "walk", path: ["bag middle"] }] },
+
+    { id: "2.30", name: "he carries it in, and it slides through", actor: "robot", after: "2.29a",
+      reason: "hasty: whistling again",
+      changes: ["tree: lying bagged -> carried bagged", "robot place: outdoors -> in the hall"],
+      story: true,
+
+      law: "carry", args: { holds: "middle", tree: "ahead" }, from: "bag middle", path: ["doorstep", "hall"] },
+
+    { id: "2.31", name: "he heels the door", actor: "robot", after: "2.30",
+      reason: "hasty: arms full, a heel kick rather than set it down",
+
+      length: 0.4 },
+
+    { id: "2.31a", name: "the front door swings shut", actor: "front door", after: "2.31",
+      of: "2.31",
+      changes: ["front door: open -> shut"],
+      story: true,
+
+      law: "swing", length: 0.45 },
+  ],
+
+  computed: { "flung": { at: "2.8" } },
+
+  holds: [
+    { with: "2.3", plus: 0.4, for: 1.2, rate: 0.5, why: "the jam" },
+    { with: "2.6", for: 1.3, rate: 0, cam: { push: 0.1 }, why: "the fuming, held, before the charge" },
+    { after: "2.8", for: 0.8, rate: 0, why: "flat on his back" },
+    { with: "2.11", for: 1.6, rate: 0.3, why: "the look at the heap" },
+    { with: "2.15", for: 0.6, rate: 0, why: "the palm" },
+    { with: "2.22@front door", for: 1.0, rate: 0.4, why: "the dog through the doorway" },
+    { after: "2.21", for: 0.8, rate: 0, why: "trussed, one eye peeking" },
+    { with: "2.30@front door", for: 1.2, rate: 0.5, why: "the bundle sliding through" },
+    { with: "2.31a", for: 1.0, rate: 0.5, cam: { push: 0.2 }, why: "the door swinging shut on the snow" },
+  ],
+};
