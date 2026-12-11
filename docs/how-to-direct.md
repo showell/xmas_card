@@ -175,8 +175,7 @@ Close enough to read a face and hands, far enough to see what they're
 doing. Most of the action is told in these.
 
 **Close-up.** A face, a hand, one thing, big. For a feeling you need to
-read: his face steaming before he charges the door, the cat asleep with
-one ear twitching.
+read: his face steaming before he charges the door.
 
 **Extreme close-up.** A small detail filling the frame: an eye, a knot,
 one ornament trembling on its branch before it snaps onto him.
@@ -191,11 +190,12 @@ tilt as the netting snags on the robot's antenna.
 
 **Two-shot.** Two characters in one frame, so you see them together and
 one reacting to the other. The card uses these a lot: the robot greeting
-the dog; the dog in the wreckage in front with the smug cat behind.
+the dog; the dog watching him shove the front door open.
 
 **Over the shoulder.** The camera behind one character, looking past
 them at what they see. You see through his eyes: the netting lying on the
-lawn as the idea starts to form.
+lawn as the idea starts to form; or, at the cut's last frame, past his
+back at the dog in the wreckage and the smug cat.
 
 **Tracking shot.** The camera moves along with a character, as if
 walking with them: following him, low and from behind, as he comes back
