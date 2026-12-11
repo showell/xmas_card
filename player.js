@@ -2,12 +2,12 @@
 // script's beats to jump between. Each frame asks the beat on screen and
 // hands the second to its scene. When the script names a cut, the timeline
 // ends there: the last frame holds (snow still falling, steam still rising),
-// then a "to be continued" card (`?full` plays past it). It starts playing on load. `showAt(t)`
+// then a "to be continued" card (`?full` plays past it). It waits, paused on
+// the first frame, until welcome.js starts it. `showAt(t)`
 // pauses on movie second `t`, for the frame tool. The player's clock is the
 // movie's; CARD.clockAt turns it into the story's, through the holds.
-// With `?director` in the address it loads director.js (director's mode),
-// which drives the player through `window.Player`; without it nothing more
-// is loaded or shown.
+// welcome.js and director.js (director's mode) drive the player through
+// `window.Player`.
 "use strict";
 
 (() => {
@@ -27,7 +27,7 @@
 
   // The scenes the rough cut draws; every other beat shows its placeholder.
   const DRAWN = { 1: Scene1, 2: Indoors, 3: Indoors, 4: Indoors };
-  let t = 0, playing = true, last = null;
+  let t = 0, playing = false, last = null;
   let debug = new URLSearchParams(location.search).has("debug");
   Scene1.showMap = new URLSearchParams(location.search).has("map");
 
@@ -132,12 +132,6 @@
     if (e.code === "ArrowLeft") { playing = false; seek(t - Player.step); }
     if (e.code === "ArrowRight") { playing = false; seek(t + Player.step); }
   });
-
-  if (new URLSearchParams(location.search).has("director")) {
-    const tag = document.createElement("script");
-    tag.src = "director.js";
-    document.body.appendChild(tag);
-  }
 
   window.showAt = (s) => { playing = false; seek(s); return CARD.beatAt(CARD.clockAt(s).story).title; };
   requestAnimationFrame(tick);
