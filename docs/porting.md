@@ -478,6 +478,23 @@ Story seconds below are today's; `node tools/beats.mjs` has the movie's.
   wreckage; the mitts go down on the counter; the dog whines toward the
   kitchen; the cat aims the last ornament.
 
+After the round-5 cold review (c1e93d3 to 709b1f9):
+
+- The front door hangs on its **west** hinge (`World.doorPanel`), so from
+  the cameras west of the door the doorway reads open, dark hall and all.
+- **He shuts it himself:** just inside with the tree, a heel kick back
+  (`CARD.indoors.doorShut` is the moment it lands); he's drawn through the
+  opening less the swinging panel until it's shut.
+- The opening's hold narrows the lens in on the door (a hold's `cam`
+  with `look` and `fov`) for his wife: out goes the dog, a shiver, shut.
+- The pink ornament: he turns his back to the tree, squeezes along under
+  the branches (`squeeze`), straightens (`up`), and his bolt rises into
+  its hook (`snag`); Robot.spot "bolt" and "back". Times from 124.8 on
+  moved +1.0.
+- The cat's aim has its own two-shot ("the last one, aimed", `aimSpot`,
+  `DOG_EAR`). Scissors redrawn; the dog's turns never thinner than 0.6;
+  "aha!" via `pose.bang` as words.
+
 Tools for this round lived in the lane's scratch folder: a time shift
 for script.js (every story time at or after a second, moved), a strip
 renderer, and a probe that loads the scripts in Node to print where
