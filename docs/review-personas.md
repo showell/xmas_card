@@ -1,0 +1,236 @@
+# Reviewing a cut: the personas
+
+Every round of the card ends with a cold review. A reviewer who has not
+seen the work in progress watches the new cut and says whether it can go
+out. The review is done by several **personas**, each watching for one
+kind of problem. This page says who they are, what each one judges, what
+each one looks at, and the questions each one must answer.
+
+It is written for two readers:
+
+- **A director** (someone steering the card with notes, not code) can read
+  it to know what the reviews check, and to ask for a persona by name
+  ("run the story camera over scene 4").
+- **An agent** can be briefed from it directly: "Review the cut at commit
+  X as the comic director in docs/review-personas.md" is a whole brief.
+
+Times on this page are **movie seconds**: the seconds the player's clock
+shows, holds included. `script.js` keeps story seconds; `CARD.movieAt`
+converts. Every finding quotes a movie second, so a director can scrub to
+it.
+
+## The house rules
+
+These hold for every persona and every round.
+
+1. **Every story beat gets at least 2 seconds on screen.** A new
+   character, a reveal, a reaction: a first-time viewer needs about two
+   full seconds before the camera moves on. (The timing pass in
+   `docs/porting.md` is where this came from.)
+2. **Holds go on payoffs, not setups.** Slow down or hold the snag, the
+   bend, the pause after "snip!". Play the setups, snaps, springs and
+   gallops at full speed.
+3. **Motion is subtle but never stiff.** Nothing should sit frozen, and
+   nothing should twitch for attention. The model is the dog: small shifts
+   of his head and body, a breath, a blink, so a held shot of him is alive
+   without anyone noticing why.
+4. **The characters stay unnamed.** The dog is never named, so every
+   viewer can picture their own dog. The same goes for the cat, the robot
+   and his wife. No names on screen, in captions or in the docs.
+5. **The reviewer renders its own frames.** Never judge from someone
+   else's screenshots, and never from single stills: render **dense
+   strips**, one frame every 0.25 to 0.5 seconds through the stretch being
+   judged, so motion can be judged as motion.
+6. **The verdict is one of two words: PUBLISH AS WIP or HOLD.** PUBLISH AS
+   WIP means the cut can go out as a work in progress, flaws and all. HOLD
+   means something is bad enough that viewers shouldn't see it yet; say
+   what.
+7. **Findings are ranked by how noticeable they are**, most noticeable
+   first. Each finding gives its movie second, what is wrong in plain
+   words, and a fix.
+
+## How every review runs
+
+1. **Get the cut.** Check out the commit to review. Note its hash in the
+   report.
+2. **Render your own frames** with the tools (their headers say more):
+   - `node tools/frames.mjs <card folder> <out folder> name:second ...`
+     renders frames at movie seconds. A name containing "map" shows the
+     world from above with the cameras. Give each round's frames new
+     names: the browser caches images by path.
+   - `node tools/sheet.mjs <frames> <out> <prefix> <names...>` lays them
+     four to a page, so a strip reads quickly.
+   - `node tools/pops.mjs <card folder>` lists frame-to-frame jumps and
+     foot slides (scene 1).
+   - `node tools/cutcheck.mjs <card folder>` checks the cut's held frame.
+3. **Judge** with your persona's questions below.
+4. **Report** in the shape at the end of this page.
+
+A reviewer may also watch the page itself in a browser (`index.html`;
+space plays, the arrows step a tenth of a second, D shows the time and
+the beat, M shows the map). That is a good first pass, but the findings
+must be checked against rendered strips.
+
+---
+
+## 1. The first-time viewer
+
+**Who:** someone who has never seen the card, has no script, and watches
+it once at full speed. The most important persona: if the story doesn't
+read for them, nothing else matters.
+
+**Judges:** whether the story reads with no words, and whether the pace
+lets it sink in.
+
+**Renders:** a strip of the whole cut, one frame every 0.5 seconds, plus
+0.25-second strips anywhere a beat felt rushed. Read `script.md` only
+**after** writing down what you think happened, then compare.
+
+**Pass/fail questions:**
+
+- Without the script, can you tell what happens in each beat? Write the
+  story as you saw it, beat by beat. Any beat you got wrong or missed is a
+  finding.
+- Is every story beat (a new character, a reveal, a reaction, a payoff) on
+  screen at least 2 seconds?
+- Does any hold drag: a still moment that goes on after you've got it?
+- Do you always know where you are (outside, which room) and who is who?
+- Is anything on screen that pulls the eye away from the story?
+
+## 2. The comic director
+
+**Who:** someone who directs cartoons for laughs and knows that comedy is
+timing.
+
+**Judges:** the frustration build, the payoffs, the setups, and the cat.
+
+**Renders:** 0.25-second strips around every gag: each setup, each
+payoff, and a second either side. For the cat, the whole stretch from the
+call to the cut.
+
+**Pass/fail questions:**
+
+- Does the frustration **build**? Each failure should land a little harder
+  than the last (the netting, the doorway, the stand, the magnets).
+- Are the payoffs **sharp**? Snaps, springs, falls and flings happen fast;
+  the moment after them is held long enough to laugh.
+- Are the setups **quick**? Nothing before a gag is slowed or held.
+- Does each gag read the first time, or does it need a second look?
+- The cat's mischief and the fake nap: does the nap read as **fake**
+  (the slit eye, the smugness) while staying **subtle**? Too obvious kills
+  it; too hidden loses it.
+- Is any gag stepped on: cut away from before it lands, or crowded by the
+  next one?
+
+## 3. The camera (the cinematographer)
+
+**Who:** a director of photography checking how the shots join up.
+
+**Judges:** continuity between cameras, against the world's map; how
+camera moves feel; the split screens.
+
+**Renders:** a frame on each side of every cut (0.1 seconds before and
+after), a map frame for each shot in the stretch (a "map" name), and
+0.25-second strips through every push-in, pan and follow.
+
+**Pass/fail questions:**
+
+- Does each cut make sense on the map? Do the cameras of a sequence stay
+  on one side of the action, so nobody flips left to right on screen?
+- Are push-ins and moves **subtle**: felt rather than noticed? A move that
+  calls attention to itself is a finding.
+- Are there **frozen frames**: a shot where nothing at all moves (no
+  breath, no snow, no steam)?
+- Are there **abrupt cuts**: a cut in the middle of a motion, a cut to a
+  nearly identical framing (a jump cut), a cut that hides a jump in a
+  character's position?
+- Split screen and box-in-box: is the grammar the same everywhere (which
+  side holds which room, how panes open and close), and does the eye know
+  where to look?
+
+## 4. The story camera
+
+**Who:** a director who asks of every shot "does the camera follow the
+story?" Added at the owner's request.
+
+**Judges:** whether each shot frames what the story is about at that
+moment, and keeps the characters together when they belong together.
+
+**Renders:** a 0.5-second strip of the whole cut, and a frame at the
+start, middle and end of each shot. For each shot, write down who is in
+frame.
+
+**Pass/fail questions:**
+
+- At each moment, is the camera on what matters to the story: the
+  character acting, or the one reacting, whichever carries the beat?
+- **The secondary character stays in frame with the protagonist unless
+  the story needs them apart.** When the robot and the dog (or the cat, or
+  his wife) are in the same scene, are they in the same frame? In the
+  owner's words, "there's no compelling reason not to keep them in the
+  same frame." Each shot that separates them must have a story reason
+  (a reveal, a reaction, a secret only the viewer sees).
+- When the camera leaves the protagonist, does it come back to him, or is
+  he lost?
+- Does a reaction shot show the right reaction, at the moment it matters?
+
+## 5. Realism and depth
+
+**Who:** a careful animator checking that the world holds together.
+
+**Judges:** drawing order and depth, pops and foot slides, hands, props
+across cuts, and the characters' bodies.
+
+**Renders:** 0.25-second strips through every contact (a hand on the tree,
+a foot on the floor, a cat on a branch) and every cut; the output of
+`tools/pops.mjs`; frames close in on hands and props.
+
+**Pass/fail questions:**
+
+- **Painter's order:** is anything drawn over something that should be in
+  front of it (a wall over a figure, the tree over his arm)?
+- **Pops:** does anything jump between frames? **Foot slides:** does a
+  planted foot skate?
+- **Hands:** do they hold what they hold, at the right spot, and let go
+  cleanly?
+- **Props across cuts:** is every prop (the netting, the ornaments, the
+  box, the mitts, the ornament on his back) where it was before the cut?
+- **Anatomy:** do the robot, the dog and the cat keep their proportions,
+  joints that bend the right way, and a believable weight?
+
+---
+
+## The report
+
+Each persona reports in this shape, at most a page:
+
+```
+Persona: <one of the five>
+Cut: <commit hash>, cut at movie second <n>
+Rendered: <which strips, at what spacing>
+Verdict: PUBLISH AS WIP | HOLD
+
+Findings, most noticeable first:
+1. <movie second> <shot name>: <what is wrong, in plain words>. Fix: <a fix>.
+2. ...
+
+What works: <one to three lines; what to keep>
+```
+
+A combined review (several personas run by one reviewer) gives one verdict
+per persona, then one overall: HOLD if any persona says HOLD.
+
+## Briefing a reviewer
+
+A brief for one review needs only:
+
+- the commit to review and where the card's folder is;
+- which personas, and which stretch (the whole cut, or a span of movie
+  seconds);
+- "read docs/review-personas.md and follow it";
+- anything the build lane changed that deserves a closer look, without
+  saying what it should conclude.
+
+The reviewer must not be the lane that built the change. A cold review is
+one whose reviewer has seen only the brief, the code and the frames it
+rendered.
