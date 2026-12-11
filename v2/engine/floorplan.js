@@ -53,7 +53,8 @@ const FloorPlan = (() => {
     "push spot": [12.6, 14.0],      // he holds the tip here; the base, 2 m ahead, meets the door line
     "charge spot": [12.6, 12.5],    // 1.5 m back from `push spot`, where the charge starts
     "cab door": [1.5, 13.2],        // outside the driver's door, where he steps down (1.4)
-    "hall in": [12.6, 17.3],        // where 2.30's carry stops: the bundle's tip (1 m behind him) clear of the doorway
+    "hall in": [12.6, 17.3],
+    "hopped clear": [13.4, 14.7], // where his two stiff hops take him (2.23), 1 m from `bag base`: clear of the open tree's branches, so C sees him topple and wriggle        // where 2.30's carry stops: the bundle's tip (1 m behind him) clear of the doorway
     // Added for scenes 3 to 8 (lane1-notes.md, "Scenes 3 to 8").
     // These three lie 2 cm south-east of the line to the stand, so his push
     // on to the stand (3.4b) passes the dog at 0.47 m, not 0.449 (overlap).
