@@ -43,13 +43,24 @@ export function checkCamera(g, { cut = [] } = {}, error, warn) {
   catch (x) { error(/shot|set-up|operator|position/.test(x.message) ? "shots" : "adapter", "-", x.message); return; }
   const { solved, clock, crew } = movie;
   const W = 960, H = 540;
-  const camAt = (m) => { const f = movie.frameAt(m); return { f, cam: Camera.make(f.camera, W, H) }; };
+  // A frame's views (one, or a split's panes), each with its projection
+  // onto its own part of the frame.
+  const camAt = (m) => { const f = movie.frameAt(m); return { f, views: f.views.map((v) => ({ v, cam: Camera.make(v.camera, W * (v.rect[1] - v.rect[0]), H) })) }; };
   const samples = [];
   for (let m = 0; m < movie.length; m += STEP) samples.push(+m.toFixed(6));
-  // Each sample's frame and camera, once.
+  // Each sample's frame and cameras, once.
   const frames = samples.map((m) => camAt(m));
   const frameIndex = (m) => Math.max(0, Math.min(frames.length - 1, Math.round(m / STEP)));
-  const shownShare = (fr, name) => Stage.shown(fr.cam, solved, name, fr.f.story);
+  const shownIn = (view, story, name) => Stage.shown(view.cam, solved, name, story);
+  // The best any view of the frame does for `name`.
+  const shownShare = (fr, name) => {
+    let best = { share: 0, why: "is in no view" };
+    for (const view of fr.views) { const r = shownIn(view, fr.f.story, name); if (r.share > best.share || !best.box) best = r; }
+    return best;
+  };
+  // A take's name in a message: the shot's id, and the pane's operator.
+  const nameOf = (t) => (t.shot.panes ? `${t.shot.id}/${t.operator}` : t.shot.id);
+  const roomOf = (pos) => FloorPlan.roomAt([pos[0], pos[2]]);
 
   // adapter: the front door's swing is world.js's 0.45 s; at each key
   // World.doorOpen is at its old end, 0.45 s later at its new end, and the
@@ -63,51 +74,58 @@ export function checkCamera(g, { cut = [] } = {}, error, warn) {
     if (state !== s.to) error("adapter", e.id, `ends with the front door ${state}, but it swings ${s.to}`);
   }
 
-  // shows: each item at least SHOWS_SHARE in frame at every sample of its span.
-  for (const s of crew.shots) for (const item of s.showing) {
-    if (!Stage.THINGS.includes(item.what)) { error("shows", s.id, `shows "${item.what}", which the stage doesn't know (${Stage.THINGS.join(", ")})`); continue; }
-    if (!(item.until > item.from)) { error("shows", s.id, `shows ${item.what} over no time (${fmt(item.from)} to ${fmt(item.until)})`); continue; }
+  // shows: each item at least SHOWS_SHARE in its take's frame at every
+  // sample of its span (a pane only while it is at least its written width).
+  for (const t of crew.takes) for (const item of t.showing) {
+    if (!Stage.THINGS.includes(item.what)) { error("shows", nameOf(t), `shows "${item.what}", which the stage doesn't know (${Stage.THINGS.join(", ")})`); continue; }
+    if (!(item.until > item.from)) { error("shows", nameOf(t), `shows ${item.what} over no time (${fmt(item.from)} to ${fmt(item.until)})`); continue; }
     for (let m = item.from; m < item.until - 1e-9; m += STEP) {
       const fr = frames[frameIndex(m)];
-      if (fr.f.shot !== s) continue;
-      const r = shownShare(fr, item.what);
-      if (r.share < SHOWS_SHARE) { error("shows", s.id, `claims ${item.what}, which ${r.why} at movie ${fmt(m)} (story ${fmt(fr.f.story)})`); break; }
+      if (fr.f.shot !== t.shot) continue;
+      const view = fr.views.find((x) => x.v.take === t);
+      if (!view || !view.v.full) continue;
+      const r = shownIn(view, fr.f.story, item.what);
+      if (r.share < SHOWS_SHARE) { error("shows", nameOf(t), `claims ${item.what}, which ${r.why} at movie ${fmt(m)} (story ${fmt(fr.f.story)})`); break; }
     }
   }
 
-  // line: at each cut, characters both shots show keep their left and right.
+  // line: at each cut, characters both views of one room show keep their
+  // left and right (a split's panes each against the view of its room).
   for (let i = 1; i < crew.shots.length; i++) {
     const a = crew.shots[i - 1], b = crew.shots[i], m = b.movieStart;
     if (b.crosses) continue;
     const out = camAt(Math.max(0, m - LINE_GAP)), inn = camAt(m + LINE_GAP);
-    const seen = (fr) => LINE_CHARACTERS.map((c) => ({ c, r: shownShare(fr, c) })).filter((x) => x.r.share >= SEEN_SHARE);
-    const sa = seen(out), sb = seen(inn);
-    for (const x of sa) for (const y of sa) {
-      if (x.c >= y.c) continue;
-      const bx = sb.find((z) => z.c === x.c), by = sb.find((z) => z.c === y.c);
-      if (!bx || !by) continue;
-      if ((x.r.box.cx < y.r.box.cx) !== (bx.r.box.cx < by.r.box.cx))
-        error("line", b.id, `swaps ${x.c} and ${y.c} left and right across the cut from ${a.id} at movie ${fmt(m)} (write crosses: "<why>" if it means to)`);
+    const seen = (fr, view) => LINE_CHARACTERS.map((c) => ({ c, r: shownIn(view, fr.f.story, c) })).filter((x) => x.r.share >= SEEN_SHARE);
+    for (const va of out.views) for (const vb of inn.views) {
+      if (roomOf(va.v.camera.pos) !== roomOf(vb.v.camera.pos)) continue;
+      const sa = seen(out, va), sb = seen(inn, vb);
+      for (const x of sa) for (const y of sa) {
+        if (x.c >= y.c) continue;
+        const bx = sb.find((z) => z.c === x.c), by = sb.find((z) => z.c === y.c);
+        if (!bx || !by) continue;
+        if ((x.r.box.cx < y.r.box.cx) !== (bx.r.box.cx < by.r.box.cx))
+          error("line", b.id, `swaps ${x.c} and ${y.c} left and right across the cut from ${a.id} at movie ${fmt(m)} (write crosses: "<why>" if it means to)`);
+      }
     }
   }
 
   // crew in frame: an operator not live, the director's chair, and every
-  // set-up walk stay out of every live frame, unless hidden behind a building.
+  // set-up walk stay out of every live view, unless hidden behind a wall.
   const operators = Object.keys(Story.crew.operators);
   const reportedCrew = new Set();
   for (const fr of frames) {
-    const live = fr.f.shot.operator, story = fr.f.story;
-    const others = operators.filter((o) => o !== live).map((o) => ({ who: `operator ${o}`, box: crew.bodyBox(crew.whereAt(o, story).pos), walking: crew.whereAt(o, story).walking }));
+    const live = fr.views.map((x) => x.v.operator), story = fr.f.story;
+    const others = operators.filter((o) => !live.includes(o)).map((o) => ({ who: `operator ${o}`, box: crew.bodyBox(crew.whereAt(o, story).pos), walking: crew.whereAt(o, story).walking }));
     others.push({ who: "the director's chair", box: crew.chairBox() });
-    for (const o of others) {
-      const key = `${fr.f.shot.id} ${o.who}`;
+    for (const view of fr.views) for (const o of others) {
+      const id = nameOf(view.v.take), key = `${id} ${o.who}`;
       if (reportedCrew.has(key)) continue;
-      const s = Camera.boxOnScreen(fr.cam, o.box);
+      const s = Camera.boxOnScreen(view.cam, o.box);
       if (s.behind || s.inside <= 0) continue;
       const mid = Stage.centreOf(o.box), top = [mid[0], o.box.y1, mid[2]];
-      if (Stage.hidden(fr.cam.C, mid, story) && Stage.hidden(fr.cam.C, top, story)) continue;
+      if (Stage.hidden(view.cam.C, mid, story) && Stage.hidden(view.cam.C, top, story)) continue;
       reportedCrew.add(key);
-      error("crew in frame", fr.f.shot.id, `has ${o.who}${o.walking ? " (walking a set-up)" : ""} in frame at movie ${fmt(fr.f.movie)}`);
+      error("crew in frame", id, `has ${o.who}${o.walking ? " (walking a set-up)" : ""} in frame at movie ${fmt(fr.f.movie)}`);
     }
   }
 
@@ -115,34 +133,34 @@ export function checkCamera(g, { cut = [] } = {}, error, warn) {
   // live, and its route crosses no wall, hedge or furniture; the outdoor
   // crew stays outdoors; no live camera stands inside a prop's footprint.
   for (const w of crew.walks) {
-    const theirs = crew.shots.filter((s) => s.operator === w.operator);
-    const next = theirs.find((s) => s.storyStart >= w.leavesAt);
-    if (next && next.position === w.to && next.storyStart < w.arrives) error("crew", next.id, `needs ${w.operator} at ${w.to} at story ${fmt(next.storyStart)}, but the set-up from ${w.fromName} (${w.route.length.toFixed(1)} m) arrives at ${fmt(w.arrives)}`);
-    for (const s of theirs) if (s.storyStart < w.arrives && s.storyEnd > w.leavesAt) error("crew", s.id, `has ${w.operator} live while walking the set-up to ${w.to} (story ${fmt(w.leavesAt)} to ${fmt(w.arrives)})`);
+    const theirs = crew.takes.filter((t) => t.operator === w.operator);
+    const next = theirs.find((t) => t.shot.storyStart >= w.leavesAt);
+    if (next && next.position === w.to && next.shot.storyStart < w.arrives) error("crew", nameOf(next), `needs ${w.operator} at ${w.to} at story ${fmt(next.shot.storyStart)}, but the set-up from ${w.fromName} (${w.route.length.toFixed(1)} m) arrives at ${fmt(w.arrives)}`);
+    for (const t of theirs) if (t.shot.storyStart < w.arrives && t.shot.storyEnd > w.leavesAt) error("crew", nameOf(t), `has ${w.operator} live while walking the set-up to ${w.to} (story ${fmt(w.leavesAt)} to ${fmt(w.arrives)})`);
     for (const b of FloorPlan.blocked(w.route)) error("crew", w.operator, `walks the set-up to ${w.to} through ${b.what}`);
     if (Story.crew.operators[w.operator].outdoors && FloorPlan.roomAt([w.toPos[0], w.toPos[2]]) !== "outdoors") error("crew", w.operator, `is outdoor crew, but sets up at ${w.to}, indoors`);
   }
-  for (const s of crew.shots) {
-    if (Story.crew.operators[s.operator].outdoors !== (FloorPlan.roomAt([s.pos[0], s.pos[2]]) === "outdoors")) error("crew", s.id, `puts ${s.operator} at ${s.position}, which isn't where ${s.operator} works`);
-    const at = crew.whereAt(s.operator, s.storyStart);
-    if (at.walking || Math.hypot(at.pos[0] - s.pos[0], at.pos[2] - s.pos[2]) > 1e-6) error("crew", s.id, `needs ${s.operator} at ${s.position}, but ${s.operator} is ${at.walking ? "walking a set-up" : "at " + at.pos.map((v) => v.toFixed(1)).join(", ")} then (a set-up must take them there)`);
+  for (const t of crew.takes) {
+    if (Story.crew.operators[t.operator].outdoors !== (FloorPlan.roomAt([t.pos[0], t.pos[2]]) === "outdoors")) error("crew", nameOf(t), `puts ${t.operator} at ${t.position}, which isn't where ${t.operator} works`);
+    const at = crew.whereAt(t.operator, t.shot.storyStart);
+    if (at.walking || Math.hypot(at.pos[0] - t.pos[0], at.pos[2] - t.pos[2]) > 1e-6) error("crew", nameOf(t), `needs ${t.operator} at ${t.position}, but ${t.operator} is ${at.walking ? "walking a set-up" : "at " + at.pos.map((v) => v.toFixed(1)).join(", ")} then (a set-up must take them there)`);
   }
   const inTree = new Set();
-  for (const fr of frames) {
-    const p = fr.f.camera.pos, t = Stage.treeAt(solved, fr.f.story);
-    if (t.state === "in the truck" || inTree.has(fr.f.shot.id)) continue;
+  for (const fr of frames) for (const view of fr.views) {
+    const p = view.v.camera.pos, t = Stage.treeAt(solved, fr.f.story), id = nameOf(view.v.take);
+    if (t.state === "in the truck" || inTree.has(id)) continue;
     const d = pointToSegment([p[0], p[2]], [t.base[0], t.base[2]], [t.tip[0], t.tip[2]]);
-    if (d < CAMERA_CLEAR_OF_TREE) { inTree.add(fr.f.shot.id); error("crew", fr.f.shot.id, `stands ${d.toFixed(2)} m from the tree's axis at movie ${fmt(fr.f.movie)} (at least ${CAMERA_CLEAR_OF_TREE})`); }
+    if (d < CAMERA_CLEAR_OF_TREE) { inTree.add(id); error("crew", id, `stands ${d.toFixed(2)} m from the tree's axis at movie ${fmt(fr.f.movie)} (at least ${CAMERA_CLEAR_OF_TREE})`); }
   }
 
-  // camera moves: within a shot, a dolly (its move and its holds' pushes)
+  // camera moves: within a take, a dolly (its move and its holds' pushes)
   // of at most MOST_DOLLY metres and a zoom of at most MOST_ZOOM degrees.
-  for (const s of crew.shots) {
-    const start = crew.cameraOf(s, s.movieStart), end = crew.cameraOf(s, s.movieEnd - 1e-6);
+  for (const t of crew.takes) {
+    const start = crew.cameraOf(t, t.shot.movieStart), end = crew.cameraOf(t, t.shot.movieEnd - 1e-6);
     const dolly = Math.hypot(end.pos[0] - start.pos[0], end.pos[1] - start.pos[1], end.pos[2] - start.pos[2]);
-    if (dolly > MOST_DOLLY + 1e-9) error("camera moves", s.id, `dollies ${dolly.toFixed(2)} m (its move and its holds' pushes), more than ${MOST_DOLLY}`);
+    if (dolly > MOST_DOLLY + 1e-9) error("camera moves", nameOf(t), `dollies ${dolly.toFixed(2)} m (its move and its holds' pushes), more than ${MOST_DOLLY}`);
     const zoom = Math.abs(end.fov - start.fov);
-    if (zoom > MOST_ZOOM + 1e-9) error("camera moves", s.id, `zooms ${zoom.toFixed(1)} degrees, more than ${MOST_ZOOM}`);
+    if (zoom > MOST_ZOOM + 1e-9) error("camera moves", nameOf(t), `zooms ${zoom.toFixed(1)} degrees, more than ${MOST_ZOOM}`);
   }
 
   // holds in shots: a hold plays inside one shot; a skip lands on a cut.
@@ -205,8 +223,8 @@ export function checkCamera(g, { cut = [] } = {}, error, warn) {
         const key = `${c} in ${prop}`, p = at[c];
         if (!reported.has(key) && p[0] > b.x0 && p[0] < b.x1 && p[1] > b.z0 && p[1] < b.z1 && prop !== "tree") { reported.add(key); error("overlap", c, `stands inside the ${prop}'s footprint at story ${fmt(t)}`); }
         if (prop === "tree" && !reported.has(key)) {
-          const tr = Stage.treeAt(solved, t);
-          if (pointToSegment(p, [tr.base[0], tr.base[2]], [tr.tip[0], tr.tip[2]]) < tr.r) { reported.add(key); error("overlap", c, `stands inside the tree's footprint at story ${fmt(t)}`); }
+          const fp = Stage.treeFootprint(solved, t), u = alongSegment(p, fp.a, fp.b);
+          if (pointToSegment(p, fp.a, fp.b) < fp.ra + (fp.rb - fp.ra) * u) { reported.add(key); error("overlap", c, `stands inside the tree's footprint at story ${fmt(t)}`); }
         }
       }
     }
@@ -214,9 +232,13 @@ export function checkCamera(g, { cut = [] } = {}, error, warn) {
   return movie;
 }
 
+// How far along the segment a-b (0 to 1) its nearest point to floor point p is.
+export function alongSegment(p, a, b) {
+  const dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz;
+  return L > 0 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / L)) : 0;
+}
 // The distance from floor point p to the segment a-b.
 export function pointToSegment(p, a, b) {
-  const dx = b[0] - a[0], dz = b[1] - a[1], L = dx * dx + dz * dz;
-  const u = L > 0 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / L)) : 0;
-  return Math.hypot(p[0] - a[0] - u * dx, p[1] - a[1] - u * dz);
+  const u = alongSegment(p, a, b);
+  return Math.hypot(p[0] - a[0] - u * (b[0] - a[0]), p[1] - a[1] - u * (b[1] - a[1]));
 }

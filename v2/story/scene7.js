@@ -38,7 +38,7 @@ Story.scenes[7] = {
     { id: "7.3a", name: "the cat dashes across in front of the dog", actor: "cat", after: "7.3",
       reason: "cunning: the short way back",
 
-      law: "gallop", path: ["chair front"] },
+      law: "gallop", path: ["in front of the dog", "chair front"] },
 
     { id: "7.3b", name: "the dog's head turns after him", actor: "dog", with: "7.3a", plus: 0.3,
       answers: "7.3a",

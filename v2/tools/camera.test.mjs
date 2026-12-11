@@ -15,7 +15,7 @@ const noop = () => {};
 const ctx = new Proxy({}, { get: (t, k) => (k === "createLinearGradient" ? () => ({ addColorStop: noop }) : k in t ? t[k] : noop), set: (t, k, v) => { t[k] = v; return true; } });
 
 const cameras = [];
-for (const s of movie.crew.shots) for (const m of [s.movieStart, (s.movieStart + s.movieEnd) / 2]) cameras.push(movie.crew.cameraOf(s, m));
+for (const t of movie.crew.takes) for (const m of [t.shot.movieStart, (t.shot.movieStart + t.shot.movieEnd) / 2]) cameras.push(movie.crew.cameraOf(t, m));
 const R = (i) => g.Motion.random(91, i);
 for (let i = 0; cameras.length < CAMERAS; i++)
   cameras.push({ pos: [R(i) * 30 - 5, 0.3 + R(i + 100) * 6, R(i + 200) * 30 - 15], at: [R(i + 300) * 20, R(i + 400) * 2, R(i + 500) * 20 + 5], fov: 10 + R(i + 600) * 70 });

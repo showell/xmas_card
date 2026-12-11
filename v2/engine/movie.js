@@ -19,7 +19,7 @@ const Movie = (() => {
     // What is on screen at movie second m.
     const frameAt = (m) => {
       const c = clock.clockAt(m), live = crew.liveAt(m);
-      return { movie: m, story: c.story, hold: c.hold || null, shot: live.shot, camera: live.camera };
+      return { movie: m, story: c.story, hold: c.hold || null, shot: live.shot, camera: live.camera, views: live.views };
     };
     return { solved, clock, crew, length, frameAt };
   }

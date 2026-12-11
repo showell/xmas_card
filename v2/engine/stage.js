@@ -41,8 +41,36 @@ const Stage = (() => {
   const NET_ON_TREE = ["tight on the tree", "half on, from the base", "on the tree, tied"];
   const NET_ON_HIM = ["in his hands", "flying", "on him"];
   // Every thing the stage knows: what a shot may show, what an event's
-  // actor is on screen.
-  const THINGS = ["robot", "wife", "dog", "cat", "tree", "netting", "scissors", "shears", "truck", "front door"];
+  // actor is on screen. The ornaments (Story.ornaments) are added at their
+  // first use, since the story loads after the engine.
+  const BASE_THINGS = ["robot", "wife", "dog", "cat", "tree", "netting", "scissors", "shears", "truck", "front door",
+    "ornament box", "fridge door", "oven door"];
+  const things = () => [...BASE_THINGS, ...Story.ornaments];
+
+  // The tree in its stand (scenes 3 to 8): its base on the stand, its tip
+  // straight up; leaning, the tip is LEAN metres toward the rug (or away
+  // from it, once one book is under the stand: "the other way", 3.25).
+  const STANDING = { y0: 0.2, height: 2.0 }, LEAN = 0.5;
+  // The floor area a character may not stand in: the lying tree tapers
+  // from its radius at the base to TIP_R at the tip; standing, only its
+  // stand is in the way (the branches are over a dog's head).
+  const TIP_R = 0.15, STAND_R = 0.35;
+  // The cat's seat heights (metres) by place, when no law of his is moving him.
+  const CAT_SEATS = { "armchair": 0.45, "on the sill": 1.0, "treetop": 2.0 };
+  // An ornament: a small box, its colour, and where it hangs on the tree:
+  // round the south-west side (bearings -175 to -85 degrees, by its place
+  // in Story.ornaments), high or low, on the tree's cone.
+  const ORNAMENT = { w: 0.14, high: 1.6, low: 0.75, chest: 1.05 };
+  const ORNAMENT_COLORS = { gold: "#d4a017", silver: "#c0c0c0", white: "#f5f5f5", green: "#2e8b57", red: "#c0392b", purple: "#8e44ad",
+    blue: "#2e6da4", orange: "#e67e22", teal: "#16a085", bronze: "#a0522d", cream: "#f3e5ab", pink: "#ff69b4", stray: "#ffd700" };
+  // The ornament box: on the floor at its mark, later on the side table.
+  const ORN_BOX = { w: 0.45, h: 0.25, color: "#b5651d", tableTop: 0.6 };
+  // The kitchen's doors, shut and open: the fridge's on its east face, the
+  // oven's on the range's south face, dropping down to the floor when open.
+  const KITCHEN_DOORS = {
+    "fridge door": { shut: { x0: 6.75, x1: 6.85, y0: 0, y1: 1.9, z0: 21.0, z1: 21.8 }, open: { x0: 6.75, x1: 7.55, y0: 0, y1: 1.9, z0: 20.95, z1: 21.05 }, color: "#dfe6ec" },
+    "oven door": { shut: { x0: 7.95, x1: 8.65, y0: 0.1, y1: 0.85, z0: 25.22, z1: 25.3 }, open: { x0: 7.95, x1: 8.65, y0: 0.08, y1: 0.16, z0: 24.55, z1: 25.3 }, color: "#2b3138" },
+  };
 
   const boxAround = ([x, y, z], w, h, d = w) => ({ x0: x - w / 2, x1: x + w / 2, y0: y, y1: y + h, z0: z - d / 2, z1: z + d / 2 });
   const centreOf = (b) => [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, (b.z0 + b.z1) / 2];
@@ -52,10 +80,30 @@ const Stage = (() => {
     z0: Math.min(...pts.map((p) => p[2])), z1: Math.max(...pts.map((p) => p[2])),
   });
 
+  // How far the standing tree leans at `story`: 0 upright, 1 fully over
+  // (a swing of the tree under way eases it; 6.19's sway is a few degrees).
+  function leanAt(solved, story, state) {
+    const sw = solved.events.find((e) => e.actor === "tree" && e.law === "swing" && e.start <= story && story < e.end);
+    if (sw) {
+      const u = (story - sw.start) / (sw.end - sw.start);
+      if ((sw.moves || []).some((m) => m.machine === "tree" && m.to === "in the stand, leaning")) return u;
+      return 0.15 * Math.sin(u * Math.PI * 3) * (1 - u);
+    }
+    return state === "in the stand, leaning" ? 1 : 0;
+  }
+
   // The tree's base and tip (world points), and how it's dressed, at `story`.
   function treeAt(solved, story) {
     const state = Events.stateAt(solved, "tree", story), net = Events.stateAt(solved, "netting", story);
     let base, tip;
+    if (state.startsWith("in the stand")) {
+      const s = FloorPlan.marks.stand, rug = FloorPlan.marks.rug;
+      const away = Events.stateAt(solved, "book 1", story) === "under the stand" && Events.stateAt(solved, "book 2", story) !== "under the stand" ? -1 : 1;
+      const d = Math.hypot(rug[0] - s[0], rug[1] - s[1]), lean = LEAN * leanAt(solved, story, state) * away;
+      base = [s[0], STANDING.y0, s[1]];
+      tip = [s[0] + ((rug[0] - s[0]) / d) * lean, STANDING.y0 + STANDING.height, s[1] + ((rug[1] - s[1]) / d) * lean];
+      return { base, tip, open: 1, state, standing: true, r: TREE_R.open, net: 0, netTip: 0 };
+    }
     if (state === "in the truck") {
       base = World.inTruck(story, IN_BED.base); tip = World.inTruck(story, IN_BED.tip);
     } else {
@@ -76,6 +124,66 @@ const Stage = (() => {
       net: net === "tight on the tree" || net === "on the tree, tied" ? 1 : bagging ? 0.66 * (story - bagging.start) / (bagging.end - bagging.start) : net === "half on, from the base" ? 0.66 : 0,
       netTip: 0,
     };
+  }
+
+  // The floor footprint a character may not stand in: a segment a-b on the
+  // floor and its radius at each end.
+  function treeFootprint(solved, story) {
+    const t = treeAt(solved, story);
+    if (t.standing) return { a: [t.base[0], t.base[2]], b: [t.base[0], t.base[2]], ra: STAND_R, rb: STAND_R };
+    return { a: [t.base[0], t.base[2]], b: [t.tip[0], t.tip[2]], ra: t.r, rb: TIP_R };
+  }
+
+  // The cat's height off the floor: a leap or a climb under way gives it;
+  // else his seat, or the last height a climb or leap left him at in the tree.
+  function catHeight(solved, story) {
+    const now = Events.at(solved, "cat", story).body;
+    if (now && now.event.motion && now.event.motion.at) { const m = now.event.motion.at(now.u); if (m.height != null) return m.height; }
+    const place = Events.stateAt(solved, "cat place", story);
+    if (place in CAT_SEATS) return CAT_SEATS[place];
+    if (place === "in the tree") {
+      let last = null;
+      for (const e of solved.events) if (e.actor === "cat" && e.end <= story && e.motion && e.motion.at && e.motion.at(1).height != null && (!last || e.end > last.end)) last = e;
+      return last ? last.motion.at(1).height : 0;
+    }
+    return 0;
+  }
+
+  // Where an ornament hangs on the standing tree, high or low: [x, y, z].
+  function hookPoint(name, high) {
+    const i = Story.ornaments.indexOf(name), b = ((-175 + i * 7.5) * Math.PI) / 180;
+    const y = (high ? ORNAMENT.high : ORNAMENT.low) + 0.05 * (i % 3);
+    const r = TREE_R.open * (1 - (y - STANDING.y0) / STANDING.height) + 0.05, s = FloorPlan.marks.stand;
+    return [s[0] + r * Math.sin(b), y, s[1] + r * Math.cos(b)];
+  }
+  // The hook an ornament last hung from, before `story`: [x, y, z].
+  function lastHook(solved, name, story) {
+    const hung = solved.changes.get(name).filter((c) => c.time <= story && (c.to === "hung high" || c.to === "hung low"));
+    return hookPoint(name, !hung.length || hung[hung.length - 1].to === "hung high");
+  }
+  // An ornament's box at `story`, or null while it is in the box.
+  function ornamentBox(solved, name, story) {
+    const state = Events.stateAt(solved, name, story), w = ORNAMENT.w;
+    const on = (b, y) => boxAround([(b.x0 + b.x1) / 2, y, (b.z0 + b.z1) / 2], w, w);
+    if (state === "in the box") return null;
+    if (state === "hung high" || state === "hung low") return boxAround(hookPoint(name, state === "hung high"), w, w);
+    if (["in his hand", "stuck to him", "dangling from his back", "held up"].includes(state)) return on(robotBox(solved, story), ORNAMENT.chest);
+    if (state === "in her hand") return on(bounds(solved, "wife", story), ORNAMENT.chest);
+    if (state === "on the dog's ear") { const d = bounds(solved, "dog", story); return on(d, d.y1 - w / 2); }
+    if (state === "falling") {
+      // The last change so far is the one to "falling"; the next ends the fall.
+      const c = solved.changes.get(name);
+      let i = -1;
+      for (let k = 0; k < c.length; k++) if (c[k].time <= story) i = k;
+      const from = c[i].time, to = c[i + 1] ? c[i + 1].time : from + 0.5, h = lastHook(solved, name, story), u = Math.min(1, (story - from) / Math.max(1e-9, to - from));
+      return boxAround([h[0], h[1] * (1 - u * u), h[2]], w, w);
+    }
+    if (state === "smashed") { const h = lastHook(solved, name, story); return boxAround([h[0], 0, h[2]], 0.3, 0.04); }
+    // Rolling or by the rug: the roll's track.
+    const roll = solved.events.filter((e) => e.actor === name && e.law === "roll" && e.start <= story).pop();
+    if (roll) { const m = roll.motion.at(Math.min(1, (story - roll.start) / (roll.end - roll.start))); return boxAround([m.pos[0], 0, m.pos[1]], w, w); }
+    const b = FloorPlan.marks["by the rug"];
+    return boxAround([b[0], 0, b[1]], w, w);
   }
 
   // The robot's box: in the cab, riding the truck; else standing (or
@@ -104,9 +212,17 @@ const Stage = (() => {
       const p = Events.positionAt(solved, name, story), S = SIZES[name];
       const place = name === "cat" ? Events.stateAt(solved, "cat place", story) : null;
       // The armchair's seat, or the front window's sill (seen through the window).
-      const seat = place === "armchair" ? 0.45 : place === "on the sill" ? 1.0 : 0;
+      const seat = name === "cat" ? catHeight(solved, story) : 0;
       return boxAround([p[0], seat, p[1]], S.w, S.h);
     }
+    if (Story.ornaments.includes(name)) return ornamentBox(solved, name, story);
+    if (name === "ornament box") {
+      const s = Events.stateAt(solved, "ornament box", story);
+      if (s === "on the side table") { const t = FloorPlan.marks["side table"]; return boxAround([t[0], ORN_BOX.tableTop, t[1]], ORN_BOX.w, ORN_BOX.h); }
+      const b = FloorPlan.marks.box;
+      return s === "knocked" ? boxAround([b[0], 0, b[1]], ORN_BOX.w + 0.1, ORN_BOX.h - 0.1) : boxAround([b[0], 0, b[1]], ORN_BOX.w, ORN_BOX.h);
+    }
+    if (KITCHEN_DOORS[name]) return KITCHEN_DOORS[name][Events.stateAt(solved, name, story)];
     if (name === "tree") {
       const t = treeAt(solved, story), r = t.r, b = boundsOfPoints([t.base, t.tip]);
       return { x0: b.x0 - r, x1: b.x1 + r, y0: Math.max(0, b.y0 - r), y1: b.y1 + r, z0: b.z0 - r, z1: b.z1 + r };
@@ -124,7 +240,7 @@ const Stage = (() => {
       return boundsOfPoints(pts);
     }
     if (name === "front door") return FRONT_DOOR;
-    throw new Error(`the stage knows no thing "${name}" (it knows ${THINGS.join(", ")})`);
+    throw new Error(`the stage knows no thing "${name}" (it knows ${things().join(", ")})`);
   }
 
   // The solid things outdoors that hide what's behind them: the houses (to
@@ -155,22 +271,70 @@ const Stage = (() => {
     return { t0, t1, axis };
   }
 
+  // A window (world.js's INSIDE.windows) at a point of its wall: the glass
+  // is see-through.
+  const windowAt = (axis, line, along, y) => World.INSIDE.windows.find((w) => w[axis] === line && along > w.a && along < w.b && y > w.y0 && y < w.y1) || null;
+
+  // Whether the segment a-p crosses a wall of his house's rooms: the walls
+  // are solid to the ceiling, a window's glass is see-through, an opening is
+  // open below its head (the front door only while it stands open), and
+  // the ceiling is solid. Crossing at the segment's very ends doesn't count.
+  function throughWall(a, p, story) {
+    const ends = 1e-6;
+    const C = World.CEIL;
+    for (const k of [0, 2]) {
+      const axis = k === 0 ? "x" : "z", other = 2 - k, d = p[k] - a[k];
+      if (Math.abs(d) < 1e-12) continue;
+      const lines = new Set(World.INSIDE.rooms.flatMap((r) => (k === 0 ? [r.x0, r.x1] : [r.z0, r.z1])));
+      for (const L of lines) {
+        const t = (L - a[k]) / d;
+        if (t <= ends || t >= 1 - ends) continue;
+        const along = a[other] + (p[other] - a[other]) * t, y = a[1] + (p[1] - a[1]) * t;
+        if (y < 0 || y > C) continue;
+        // A wall is there if a room has this side and the point is along it.
+        const wall = World.INSIDE.rooms.some((r) => (k === 0 ? r.x0 === L || r.x1 === L : r.z0 === L || r.z1 === L) && along >= (k === 0 ? r.z0 : r.x0) && along <= (k === 0 ? r.z1 : r.x1));
+        if (!wall) continue;
+        const o = World.INSIDE.openings.find((x) => x[axis] === L && along > x.a && along < x.b);
+        if (o) {
+          if (y >= o.h) return true;
+          if (o.name === "front door" && World.doorOpen(story) < DOOR_SEE_THROUGH) return true;
+          continue;
+        }
+        if (windowAt(axis, L, along, y)) continue;
+        return true;
+      }
+    }
+    // The ceiling, inside the house's footprint.
+    const dy = p[1] - a[1];
+    if (Math.abs(dy) > 1e-12) {
+      const t = (C - a[1]) / dy;
+      if (t > ends && t < 1 - ends && World.roomAt(a[0] + (p[0] - a[0]) * t, a[2] + (p[2] - a[2]) * t)) return true;
+    }
+    return false;
+  }
+
   // Whether something solid hides world point `p` from the camera at `from`
-  // at story second `story`. A point inside his house is seen from outdoors
-  // only through the front door while it stands open, and only in the hall
-  // (the walls inside aren't modelled, so nothing deeper counts as seen).
+  // at story second `story`. Outdoors, the houses, the garage and the
+  // hedges. His house from outdoors: a point inside is seen through the
+  // front door while it stands open (only in the hall: the stage draws
+  // nothing deeper through the doorway), or through a window's glass and
+  // no wall beyond it. From a camera inside his house, its rooms' walls are
+  // solid and the glass see-through (throughWall).
   function hidden(from, p, story) {
+    const indoors = !!World.roomAt(from[0], from[2]) && from[1] < World.CEIL;
+    if (indoors && throughWall(from, p, story)) return true;
     for (const o of occluders()) {
+      // A camera inside his house is hidden from things by its walls (above), not its box.
+      if (from[0] > o.x0 && from[0] < o.x1 && from[1] > o.y0 && from[1] < o.y1 && from[2] > o.z0 && from[2] < o.z1) continue;
       const hit = segmentThroughBox(from, p, o);
       if (!hit) continue;
-      if (o.his && hit.axis === 2 && from[2] < o.z0) {
+      if (o.his && hit.axis === 2 && from[2] < o.z0 && World.roomAt(p[0], p[2])) {
         const t = hit.t0, x = from[0] + (p[0] - from[0]) * t, y = from[1] + (p[1] - from[1]) * t;
-        const D = World.DOOR;
-        const room = World.roomAt(p[0], p[2]);
-        if (x > D.x0 && x < D.x1 && y < D.h && World.doorOpen(story) >= DOOR_SEE_THROUGH && room && room.name === "hall") continue;
+        const D = World.DOOR, room = World.roomAt(p[0], p[2]);
+        if (x > D.x0 && x < D.x1 && y < D.h && World.doorOpen(story) >= DOOR_SEE_THROUGH && room.name === "hall") continue;
+        const entry = [x, y, o.z0 + 1e-3];
+        if (windowAt("z", o.z0, x, y) && !throughWall(entry, p, story)) continue;
       }
-      // A camera inside a box (an indoor camera in his house) is not hidden by it.
-      if (from[0] > o.x0 && from[0] < o.x1 && from[1] > o.y0 && from[1] < o.y1 && from[2] > o.z0 && from[2] < o.z1) continue;
       return true;
     }
     return false;
@@ -188,12 +352,37 @@ const Stage = (() => {
     return { share: s.inside, box: s, why: s.inside < 1 ? `is ${Math.round(s.inside * 100)}% inside the frame` : "is in the frame" };
   }
 
+  // A figure inside his house seen from outdoors through a front window:
+  // drawn just in front of the window's painted glass (world.js draws it
+  // 1 m nearer than its wall), clipped to the pane, with the glass's tint
+  // over it. Glass a little off the wall, like world.js's.
+  const GLASS = { off: 0.02, tint: "rgba(170,203,232,0.35)" };
+  function throughWindow(cam, prim, mid) {
+    const room = World.roomAt(mid[0], mid[2]);
+    const out = [];
+    for (const w of World.INSIDE.windows) {
+      if (w.z !== World.DOOR.z || w.a < room.x0 || w.b > room.x1) continue;
+      const z = w.z - GLASS.off, quad = [[w.a, w.y0, z], [w.b, w.y0, z], [w.b, w.y1, z], [w.a, w.y1, z]].map((q) => cam.project(q));
+      if (quad.some((q) => !q)) continue;
+      const centre = [(w.a + w.b) / 2, (w.y0 + w.y1) / 2, z];
+      out.push({ d: cam.depth(centre) - 1.0 - 0.01, draw: (ctx) => {
+        ctx.save();
+        ctx.beginPath(); quad.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.closePath(); ctx.clip();
+        prim.draw(ctx);
+        ctx.fillStyle = GLASS.tint; ctx.fill();
+        ctx.restore();
+      } });
+    }
+    return out;
+  }
+
   // The figures of every thing at `story`, for World.render: outdoors in
-  // `front` (or `back` for one inside the house, seen through the doorway),
-  // indoors placed by `at` in its room.
+  // `front`, or for one inside the house in `back` (seen through the
+  // doorway) and through the front windows; indoors placed by `at` in its
+  // room.
   function figures(solved, story, cam, front, back, labels = true) {
     const indoor = World.interiorShot({ pos: cam.C });
-    for (const name of THINGS) {
+    for (const name of things()) {
       if (name === "truck" || name === "front door") continue;        // world.js draws them
       if (name === "tree") {
         const t = treeAt(solved, story), inHouse = World.roomAt(t.base[0], t.base[2]) && World.roomAt(t.tip[0], t.tip[2]);
@@ -205,13 +394,14 @@ const Stage = (() => {
       if (net && (NET_ON_TREE.includes(net) || NET_ON_HIM.includes(net))) continue;
       const b = bounds(solved, name, story);
       if (!b) continue;
-      const color = (SIZES[name] || DROPPED[name] || { color: "#888" }).color;
+      const ornament = Story.ornaments.includes(name);
+      const color = (SIZES[name] || DROPPED[name] || KITCHEN_DOORS[name] || (name === "ornament box" && ORN_BOX) || { color: ORNAMENT_COLORS[name] || "#888" }).color;
       const prim = World.thing(cam, [World.box(name, b.x0, b.x1, b.z0, b.z1, b.y0, b.y1, color, { top: color })]);
       const mid = centreOf(b), top = [mid[0], b.y1 + 0.05, mid[2]];
       const draw = prim.draw;
       prim.draw = (ctx) => {
         draw(ctx);
-        if (!labels) return;
+        if (!labels || ornament) return;
         const p = cam.project(top);
         if (!p) return;
         ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center";
@@ -221,8 +411,9 @@ const Stage = (() => {
       prim.at = mid;
       const inHouse = !!World.roomAt(mid[0], mid[2]);
       (indoor || !inHouse ? front : back).push(prim);
+      if (!indoor && inHouse) back.push(...throughWindow(cam, prim, mid));
     }
   }
 
-  return { THINGS, SIZES, bounds, shown, hidden, figures, treeAt, centreOf, boxAround, segmentThroughBox };
+  return { get THINGS() { return things(); }, SIZES, bounds, shown, hidden, throughWall, figures, treeAt, treeFootprint, centreOf, boxAround, segmentThroughBox };
 })();

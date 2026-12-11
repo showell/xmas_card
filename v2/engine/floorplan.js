@@ -49,13 +49,15 @@ const FloorPlan = (() => {
     "cab door": [1.5, 13.2],        // outside the driver's door, where he steps down (1.4)
     "hall in": [12.6, 17.3],        // where 2.30's carry stops: the bundle's tip (1 m behind him) clear of the doorway
     // Added for scenes 3 to 8 (lane1-notes.md, "Scenes 3 to 8").
-    "rug approach": [14.91, 21.86], // 3.1 pushes the bundle up to the rug along the line to the stand
-    "beside the rug": [15.74, 22.42], // where 3.1 stops, the bundle's base 2 m on toward the stand
-    "tree tip end": [16.74, 23.09], // where 3.4b stops: the bundle's base is then at the stand
+    // These three lie 2 cm south-east of the line to the stand, so his push
+    // on to the stand (3.4b) passes the dog at 0.47 m, not 0.449 (overlap).
+    "rug approach": [14.92, 21.84], // 3.1 pushes the bundle up to the rug along the line to the stand
+    "beside the rug": [15.75, 22.40], // where 3.1 stops, the bundle's base 2 m on toward the stand
+    "tree tip end": [16.75, 23.07], // where 3.4b stops: the bundle's base is then at the stand
     "hop spot": [16.85, 22.5],      // where he hops clear of the spring (3.7)
     "at the stand": [17.75, 23.35], // kneeling at the stand: the screws, the books
     "tree front": [17.5, 22.55],    // where he decorates, within a lean of the box and the branches
-    "behind him": [17.29, 22.24],   // where the dog lies down, between him and the box (3.11)
+    "behind him": [17.1, 22.4],     // where the dog lies down, between him and the box (3.11); clear of his path when he slinks back to the rug
     "by the rug": [16.75, 22.7],    // where the stray stops rolling, at the rug's south-east edge
     "off the rug": [16.1, 22.55],   // where the dog startles to when the tree leans (3.18a)
     "clear of the tree": [18.5, 22.05], // where his tiptoe away ends (3.28)
@@ -69,6 +71,7 @@ const FloorPlan = (() => {
     "branch": [17.95, 24.0],        // the cat's branch, low on the tree's west side
     "tree south": [17.8, 22.85],    // where the cat lands, leaping down south of the tree (7.3)
     "chair front": [15.0, 23.75],   // where the cat leaps back onto the armchair from
+    "in front of the dog": [16.6, 22.75], // the cat's dash passes here, 0.65 m south of the cowering dog (7.3a)
     "arch side": [13.2, 17.8],      // in the hall, just short of the arch
     "in the arch": [14.3, 18.6],    // just through the arch, where he stops dead (7.5)
     "by the armchair": [15.0, 23.7], // where he pats the cat
@@ -80,7 +83,7 @@ const FloorPlan = (() => {
     // round him lie 0.6 m west of where they were round the tree's foot.
     "rug east edge": [16.85, 23.35], // where the dog cowers, the tree's branch reaching over him (6.13a)
     "by the dog": [16.5, 23.75],    // where she kneels to the dog
-    "south of the dog": [16.35, 22.95], // her way round the dog and him to his back (8.14)
+    "south of the dog": [16.15, 22.95], // her way round the dog and him to his back (8.14), 0.48 m from the dog as she passes
     "behind the dog": [17.0, 22.35],
     "dog's south-east": [17.25, 23.0], // where he crouches to pet the dog (8.12)
     "behind him, at the dog": [17.7, 22.6], // where she plucks the pink off his back (8.14)

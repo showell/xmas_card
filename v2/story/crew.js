@@ -16,8 +16,10 @@ Story.crew = {
     "lawn east": [14.8, 1.35, 9.2],         // the front yard east of the path
     "east lawn north": [21.0, 1.2, 12.0],   // inside the east hedge, outside 1a's wide frame
     "path east": [16.6, 1.3, 13.0],         // east of the front path, near the house
-    "corner": [19.1, 1.65, 17.1],           // the living room's south-east corner
-    "south-west corner": [14.0, 0.6, 16.5], // the living room's corner south of the arch
+    // Indoors. Each indoor operator stays out of the others' frames: the
+    // walls hide F, and D's frames keep their right edge west of G, who
+    // stands against the east wall north of D.
+    "corner": [19.5, 1.65, 16.3],           // the living room's south-east corner, south of the bookshelf: it sees the front window's sill and the tree's corner both
     "fireside": [19.55, 0.6, 19.6],         // between the bookshelf and the fireplace
     "kitchen corner": [11.1, 1.5, 21.0],    // the kitchen's south-east corner
   },
@@ -28,7 +30,6 @@ Story.crew = {
     B: { rig: "handheld", start: "east lawn corner", outdoors: true },
     C: { rig: "handheld", start: "east lawn north", outdoors: true },
     D: { rig: "tripod", start: "corner", outdoors: false },
-    E: { rig: "low rig", start: "south-west corner", outdoors: false },
     G: { rig: "low rig", start: "fireside", outdoors: false },
     F: { rig: "tripod", start: "kitchen corner", outdoors: false },
   },
