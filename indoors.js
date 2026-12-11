@@ -220,7 +220,7 @@ const Indoors = (() => {
     s.dog.opts = trotting ? { pose: "trot", u: t * 2.6, worried: 1 } : { pose: "lying", up: t < K.lean1 ? headUp : 1, worried: t > K.lean1 && t < K.decorate ? 1 : 0, tilt: t > K.lean2 && t < K.books ? 0.3 : 0 };
     // Wagged at, he hangs his head, ears back, until it's plain it was the tree.
     const shame = M.smooth(p(K.wag + 0.3, K.wag + 0.7)) * (1 - M.smooth(p(K.sees + 0.3, K.sees + 0.8)));
-    if (shame > 0 && !trotting) { s.dog.opts.tilt = 0.45 * shame; s.dog.opts.worried = 1; }
+    if (shame > 0 && !trotting) { s.dog.opts.tilt = 0.45 * shame; s.dog.opts.worried = 1; s.dog.opts.up = Math.min(s.dog.opts.up == null ? 1 : s.dog.opts.up, 1 - 0.7 * shame); }
     let he;
     const T0 = add2(lying, d, -2.2), F0 = add2(S2, d, -1.0);
     if (t < K.raise) {
@@ -257,6 +257,7 @@ const Indoors = (() => {
       he.pose.turn = Math.max(0.45, Math.abs(Math.cos(Math.PI * k)));
       const jolt = 1 - M.clamp((t - K.bump) / 0.25, 0, 1);
       he.pose.hip = 52 - 5 * jolt; he.pose.lean = -0.15 * jolt;
+      if (t < K.bump + 0.45) s.say.push({ text: "clunk!", w: [BOX[0], 0.55, BOX[1]] });
       if (t < K.wag) { if (t > K.bump + 0.8) he.pose.headTilt = 0.12; }
       else {
         he.pose.mood = "cross"; hipsHands(he.pose);
@@ -390,7 +391,9 @@ const Indoors = (() => {
     const hang = {}; // i -> second it goes on the tree
     K.hang.forEach((h, k) => { hang[k] = h + 0.95; });
     hang[5] = K.magnetic + 0.6;
-    const rehang = { 0: K.armHang[0] + 0.55, 2: K.armHang[1] + 0.55, 3: K.armHang[2] + 0.55, 6: K.armHang[3] + 0.55, 7: K.armHang[4] + 0.55, 8: K.armHang[5] + 0.55 };
+    // The first two re-hung are on the same side, so the quick re-hang reads
+    // as hanging, not hopping about.
+    const rehang = { 3: K.armHang[0] + 0.55, 0: K.armHang[1] + 0.55, 2: K.armHang[2] + 0.55, 6: K.armHang[3] + 0.55, 7: K.armHang[4] + 0.55, 8: K.armHang[5] + 0.55 };
     const stuck = [0, 2, 3], spots = ["chest", "belly", "brow"];
     let he, holding = null, lookAt = null;
     const cycle = (i, h0, gap, dur, style) => {
@@ -447,7 +450,7 @@ const Indoors = (() => {
       // He gets it: a tap on his chest, the penny drops, a look at us.
       if (t > K.getsIt && t < K.dial) { he.pose.bang = t < K.getsIt + 0.5; he.pose.mood = "aha"; he.pose.headTilt = 0; s.say.push({ text: "...magnetic.", box: true, w: [he.a.p[0] - he.a.dir[0] * 0.25, 1.3, he.a.p[1] - he.a.dir[1] * 0.25] }); }
     } else if (t < K.admire2) {
-      const order = [0, 2, 3, 6, 7, 8], k = Math.min(5, Math.floor((t - K.armHang[0]) / 0.7));
+      const order = [3, 0, 2, 6, 7, 8], k = Math.min(5, Math.floor((t - K.armHang[0]) / 0.7));
       if (t < K.armHang[0]) { he = stand(t, standFor(tree, 5, 0.3).p, standFor(tree, 5, 0.3).face); }
       else {
         const i = order[k], prev = k ? standFor(tree, order[k - 1], 1.05).p : standFor(tree, 5, 0.3).p;
@@ -487,7 +490,8 @@ const Indoors = (() => {
       if (onT) {
         tree.orns.push(i);
         // The pull: a tremble, then a lean toward him on its string, held.
-        if (snapAt != null && t >= snapAt - PULL[n]) {
+        // (Only before its snap: re-hung after it, it hangs plain.)
+        if (snapAt != null && t >= snapAt - PULL[n] && t < snapAt) {
           const u = (t - (snapAt - PULL[n])) / PULL[n];
           // It creeps: barely at first, then faster and faster, the
           // tremble growing with it, right up to the snap.
@@ -696,10 +700,10 @@ const Indoors = (() => {
     s.dogLook = toWreck > 0.98 ? [SKITTER[5][0], 0.03, SKITTER[5][1]] : t > K.leapUp - 0.9 ? s.cat.w : null;
     // The turkey smell: the oven opens, and he lifts his nose and sniffs
     // toward the kitchen, ears up, for a couple of seconds.
-    const sn = M.smooth(p(K.sniff, K.sniff + 0.35)) * (1 - M.smooth(p(K.sniff + 1.9, K.sniff + 2.3)));
+    const sn = M.smooth(p(K.sniff, K.sniff + 0.35)) * (1 - M.smooth(p(K.sniff + 2.4, K.sniff + 2.8)));
     if (sn > 0) {
       s.dog.opts.tilt = -0.45 * sn + 0.09 * sn * Math.sin(t * 15); s.dog.opts.worried = 0;
-      if (t > K.sniff + 0.4 && t < K.sniff + 1.9) s.say.push({ text: "sniff sniff", w: [s.dog.p[0] - 0.45, 0.95, s.dog.p[1]] });
+      if (t > K.sniff + 0.4 && t < K.sniff + 2.4) s.say.push({ text: "sniff sniff", w: [s.dog.p[0] - 0.45, 0.95, s.dog.p[1]] });
     }
   }
 
@@ -709,9 +713,10 @@ const Indoors = (() => {
     // Arrived: she points him at the oven; the mitts; ready.
     if (t < K.ovenOpen) {
       he = stand(t, OVEN_SPOT, [0, 1]);
-      if (t > S0 + 0.8 && t < S0 + 1.8) he.pose.hands = [{ local: true, x: 18, y: -82 }, { local: true, x: 22, y: -78 + 6 * Math.sin(t * 20) }];
-      he.pose.mitts = t > S0 + 1.3;
-      if (t > S0 + 1.8) { he.pose.hands = [{ local: true, x: 26, y: -72 + 4 * Math.sin(t * 14) }, { local: true, x: 26, y: -72 - 4 * Math.sin(t * 14) }]; he.pose.smile = true; }
+      // He turns to her for the mitts, takes them, and claps them, ready.
+      if (t > S0 + 0.8 && t < S0 + 1.6) { const u = M.smooth(p(S0 + 0.8, S0 + 1.0)); he.pose.hands = [{ local: true, x: M.lerp(-6, 30, u), y: M.lerp(-50, -88, u) }, { local: true, x: M.lerp(-6, 34, u), y: M.lerp(-50, -84, u) }]; }
+      he.pose.mitts = t > S0 + 1.45;
+      if (t > S0 + 1.6) { he.pose.hands = [{ local: true, x: 26, y: -72 + 4 * Math.sin(t * 14) }, { local: true, x: 26, y: -72 - 4 * Math.sin(t * 14) }]; he.pose.smile = true; }
     } else if (t < K.steam + 0.3) {
       he = stand(t, OVEN_SPOT, [0, 1], { mitts: true });
       const u = M.smooth(p(K.ovenOpen, K.ovenOpen + 0.3));
@@ -769,30 +774,65 @@ const Indoors = (() => {
     s.ovenDoor = M.smooth(p(K.ovenOpen + 0.2, K.steam)) * (1 - M.smooth(p(K.toCounter, K.toCounter + 0.6)));
     s.steamFrom = t > K.steam && t < K.heave + 2 ? K.steam : null;
     if (t > K.steam && t < K.steam + 1) s.say.push({ text: "hssss!", w: [8.3, 1.0, 25.0] });
-    // She: points at the oven, watches, hands on hips; wipes his eye; claps.
-    if (t < K.wipe - 0.4) {
-      // She runs it: points him at the oven, hands him the mitts, fans the
-      // steam off him, then coaches every heave with her fists.
+    // She runs it, on her feet beside him: points him at the oven, walks
+    // over and hands him the mitts, fans the steam off him with both hands,
+    // pumps her fists at every heave, cheers the CLANG, steps in close to
+    // wipe his eye, and claps the turkey onto the counter.
+    const WIFE_BY = [7.45, 24.65], WIPE_AT = [8.25, 22.95];
+    if (t < S0 + 0.3) {
       wife = stand(t, WIFE0, [1, 0], WIFE);
-      if (t > S0 + 0.2 && t < S0 + 0.9) wife.pose.hands = [null, toPx(wife.a, [8.3, 0.6, 25.3])];
-      else if (t > S0 + 0.9 && t < S0 + 1.4) {
-        wife.pose.hands = [null, toPx(wife.a, [M.lerp(WIFE0[0], he.a.p[0], 0.6), 1.0, M.lerp(WIFE0[1], he.a.p[1], 0.6)])];
-        if (t < S0 + 1.3) wife.items = [{ kind: "mitt" }];
-      } else if (t > K.steam && t < K.heave - 0.9) {
-        const f = Math.sin(t * 12) * 8;
-        wife.pose.hands = [{ local: true, x: 18, y: -84 - f }, { local: true, x: 24, y: -84 + f }]; wife.pose.lean = 0.1;
-      } else if (t >= K.heave - 0.9 && t < K.clang) {
-        const tug = Math.max(0, Math.sin((t - K.heave) * 5));
-        wife.pose.hands = [{ local: true, x: 14, y: -66 - 20 * tug }, { local: true, x: 20, y: -66 - 20 * tug }];
-        wife.pose.lean = 0.15 * tug; wife.pose.hip = 52 - 3 * tug; wife.pose.mood = "strain";
-      } else if (t >= K.clang) { wife.pose.hands = [{ local: true, x: 6, y: -104 }, { local: true, x: 12, y: -104 }]; wife.pose.smile = true; }
+      // The point: her arm out, straight at the oven.
+      if (t > K.atOven + 0.1) { const u = M.smooth(p(K.atOven + 0.1, K.atOven + 0.3)); wife.pose.hands = [null, { local: true, x: M.lerp(0, 50, u), y: M.lerp(-50, -100, u) }]; wife.pose.lean = -0.05; }
+    } else if (t < S0 + 0.9) {
+      // Over to him, the mitts held out in both hands.
+      wife = walk(t, S0 + 0.3, S0 + 0.9, WIFE0, WIFE_BY, { face: [1, 0.35], stride: 22, lift: 6 });
+      wife.pose.hands = [{ local: true, x: 34, y: -84 }, { local: true, x: 38, y: -80 }]; wife.pose.armSwing = 0;
+      wife.items = [{ kind: "mitt", hand: 0 }, { kind: "mitt", hand: 1 }];
+    } else if (t < K.wipe - 1.2) {
+      wife = stand(t, WIFE_BY, norm2(sub2(he.a.p, WIFE_BY)), WIFE);
+      if (t < S0 + 1.6) {
+        // Into his hands.
+        const H = toWorld(he.a, Robot.handAt(he.pose, G, 1));
+        wife.pose.hands = [toPx(wife.a, [H[0], H[1] - 0.04, H[2]]), toPx(wife.a, H)];
+        if (t < S0 + 1.45) wife.items = [{ kind: "mitt", hand: 0 }, { kind: "mitt", hand: 1 }];
+      } else if (t < K.ovenOpen) {
+        // "Go on": a nod at the oven, a hand on her hip.
+        wife.pose.hands = [{ local: true, x: -6, y: -54 }, { local: true, x: 44, y: -96 }];
+      } else if (t < K.steam) {
+        wife.pose.lean = -0.1; wife.pose.hands = [{ local: true, x: 20, y: -100 }, { local: true, x: 24, y: -96 }];
+      } else if (t < K.heave - 0.9) {
+        // Fanning the steam off him: both arms, big sweeps, leaning in.
+        const f = Math.sin(t * 9);
+        wife.pose.lean = 0.15 + 0.05 * f;
+        wife.pose.hands = [{ local: true, x: 30 + 14 * f, y: -96 - 30 * f }, { local: true, x: 34 - 14 * f, y: -96 + 30 * f }];
+        if (t < K.steam + 2.6 && t > K.steam + 0.4) s.say.push({ text: "fwip fwip", w: [WIFE_BY[0] - 0.1, 1.75, WIFE_BY[1]] });
+      } else if (t < K.clang) {
+        // Coaching every heave: a fist pump up with each tug, a little hop.
+        const ph = Math.sin((t - K.heave) * 5), tug = Math.max(0, ph);
+        const up = (k) => ({ local: true, x: 12 + 8 * k, y: M.lerp(-78, -140, k) });
+        wife.pose.hands = [up(0.45 + 0.55 * Math.max(0, ph)), up(0.45 + 0.55 * Math.max(0, -ph))];
+        wife.pose.hip = 52 + 4 * tug; wife.pose.feet = wife.pose.feet.map((f) => ({ dx: f.dx, lift: 4 * tug }));
+        wife.pose.mood = "strain"; wife.pose.smile = tug > 0.5;
+      } else {
+        // The CLANG: both arms up, a hop.
+        const h = Math.max(0, Math.sin((t - K.clang) * 7)) * (1 - M.clamp((t - K.clang) / 1.4, 0, 1));
+        wife.pose.hands = [{ local: true, x: 8, y: -140 }, { local: true, x: 14, y: -138 }]; wife.pose.smile = true;
+        wife.pose.feet = wife.pose.feet.map((f) => ({ dx: f.dx, lift: 10 * h })); wife.pose.hip = 52 + 6 * h;
+      }
     } else if (t < K.wipe) {
-      wife = walk(t, K.wipe - 0.4, K.wipe, WIFE0, [7.75, 23.3], { face: [1, 0] });
+      // In close to him, towel ready.
+      wife = walk(t, K.wipe - 1.2, K.wipe - 0.1, WIFE_BY, WIPE_AT, { face: norm2(sub2(STAGGER, WIFE_BY)), stride: 22, lift: 6 });
+      wife.items = [{ kind: "towel" }];
     } else {
-      wife = stand(t, [7.75, 23.3], [1, 0], WIFE);
-      if (t < K.wipe + 1.6) { wife.pose.hands = [null, toPx(wife.a, [STAGGER[0] + 0.05 + 0.04 * Math.sin(t * 16), 1.22, STAGGER[1] + 0.1])]; wife.items = [{ kind: "towel" }]; }
-      if (t < K.wipe + 1.6 && t > K.wipe + 0.2) s.say.push({ text: "squeak squeak", w: [STAGGER[0], 1.7, STAGGER[1]] });
-      if (t > K.proud && t < K.leaves) { const c = Math.sin(t * 14) * 4; wife.pose.hands = [{ local: true, x: 22 + c, y: -80 }, { local: true, x: 22 - c, y: -80 }]; wife.pose.smile = true; }
+      wife = stand(t, WIPE_AT, norm2(sub2(STAGGER, WIPE_AT)), WIFE);
+      if (t < K.wipe + 1.6) {
+        // Face to face, the towel on his fogged eye, rubbing.
+        const eye = toWorld(he.a, Robot.spot(he.pose, G, "head"));
+        wife.pose.hands = [{ local: true, x: 16, y: -70 }, toPx(wife.a, [eye[0] + 0.025 * Math.sin(t * 16), eye[1] + 0.03 * Math.cos(t * 16), eye[2]])];
+        wife.items = [{ kind: "towel" }]; wife.pose.lean = 0.12;
+        if (t > K.wipe + 0.2) s.say.push({ text: "squeak squeak", w: [STAGGER[0] - 0.2, 1.45, STAGGER[1] - 0.2] });
+      }
+      if (t > K.proud && t < K.leaves + 0.6) { const c = Math.sin(t * 14) * 6; wife.pose.hands = [{ local: true, x: 26 + c, y: -92 }, { local: true, x: 26 - c, y: -92 }]; wife.pose.smile = true; }
     }
     Object.assign(wife.pose, WIFE);
     return { he, wife };
@@ -1017,7 +1057,10 @@ const Indoors = (() => {
         } else if (it.kind === "turkey") {
           const q = Robot.handAt(pose, G, 1); turkey(ctx, q.x - 4, q.y - 6, 20);
         } else if (it.kind === "mitt") {
-          const q = Robot.handAt(pose, G, 1); ctx.fillStyle = "#d63a2f"; ctx.beginPath(); ctx.roundRect(q.x - 2, q.y - 9, 14, 16, 6); ctx.fill();
+          // A big red oven mitt, white cuff, in either hand.
+          const q = Robot.handAt(pose, G, it.hand != null ? it.hand : 1);
+          ctx.fillStyle = "#d63a2f"; ctx.beginPath(); ctx.roundRect(q.x - 6, q.y - 13, 20, 24, 8); ctx.fill();
+          ctx.fillStyle = "#f4f4f4"; ctx.fillRect(q.x - 6, q.y + 7, 20, 6);
         } else if (it.kind === "towel") {
           const q = Robot.handAt(pose, G, 1); ctx.fillStyle = "#f4f4f4"; ctx.fillRect(q.x - 6, q.y - 4, 12, 18); ctx.strokeStyle = "#c0392b"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(q.x - 6, q.y + 10); ctx.lineTo(q.x + 6, q.y + 10); ctx.stroke();
         } else if (it.kind === "books") {
