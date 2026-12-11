@@ -18,6 +18,9 @@ const Story = (() => {
     cat: { traits: ["mischievous", "cunning"], tempo: 1.15, start: "armchair" },
   };
   const props = ["front door", "truck", "tree", "netting", "scissors", "shears"];
+  // The characters each prop's event may move (`args.who`): the tree flings
+  // him (2.8). A character's event moves only its own body.
+  const propMovers = { tree: ["robot"] };
 
   // The robot's mood moves and their guards (story-plan.md section 2). Every
   // mood move is on one of his own events (`by`).
@@ -119,5 +122,5 @@ const Story = (() => {
     "tangled in the netting": { owner: "robot", stays: { machine: "netting", not: "on him" }, until: "the end" },
   };
 
-  return { characters, props, machines, placeMachines, placeRegions, doorOpeners, doorActs, involuntary, frontDoorSwing, problems, scenes: {} };
+  return { characters, props, propMovers, machines, placeMachines, placeRegions, doorOpeners, doorActs, involuntary, frontDoorSwing, problems, scenes: {} };
 })();

@@ -195,6 +195,11 @@ const Events = (() => {
       return kind === "after" ? e.end : e.start;
     }
 
+    // Every read the solve makes of the story so far (a machine's state or
+    // a character's position, at a time, by an event), so the audit can
+    // read each again from the finished story.
+    const reads = [];
+
     // A machine's state at t while solving: it fails if an event still
     // waiting for its `until` changes the machine and started by t.
     function stateWhileSolving(machine, t, asker) {
@@ -203,7 +208,9 @@ const Events = (() => {
         if (e.start <= t && (e.changes || []).some((c) => Machines.parseChange(typeof c === "string" ? c : c.change).machine === machine))
           fail(asker, `needs ${machine} at ${t.toFixed(3)}, which isn't fixed yet (${id} is waiting for its until)`);
       }
-      return stateFrom(machines.get(machine).initial, changes.get(machine), t);
+      const value = stateFrom(machines.get(machine).initial, changes.get(machine), t);
+      reads.push({ asker, kind: "state", of: machine, t, value });
+      return value;
     }
 
     // Where a character stands at t while solving.
@@ -212,7 +219,9 @@ const Events = (() => {
         const e = byId.get(id);
         if (e.mover === actor && e.motion.end != null && e.start <= t) fail(asker, `needs where ${actor} is at ${t.toFixed(3)}, which isn't fixed yet (${id} is waiting for its until)`);
       }
-      return positionFrom(story, segments.get(actor), actor, t);
+      const value = positionFrom(story, segments.get(actor), actor, t);
+      reads.push({ asker, kind: "position", of: actor, t, value });
+      return value;
     }
 
     // A waypoint: a mark's name (a computed one first), or { at: id } (where
@@ -360,6 +369,13 @@ const Events = (() => {
       e.kind = kindOf(e);
       e.mover = (e.args && e.args.who) || (story.characters[e.actor] ? e.actor : null);
       if (e.mover && !story.characters[e.mover]) fail(e.id, `moves "${e.mover}", who isn't a character`);
+      // `who`: a character's event moves only its own body; a prop's moves
+      // only the characters Story.propMovers allows it (the tree flings him).
+      if (e.args && e.args.who != null && e.args.who !== e.actor) {
+        if (story.characters[e.actor]) fail(e.id, `is ${e.actor}'s event but moves ${e.mover}: a character's event moves only its own body`);
+        const may = story.propMovers[e.actor] || [];
+        if (!may.includes(e.mover)) fail(e.id, `is the ${e.actor}'s event and moves ${e.mover}, but the ${e.actor} may move only ${may.join(", ") || "nobody"} (Story.propMovers)`);
+      }
       const ch = story.characters[e.actor];
       recordChanges(e, "start");
       e.tempo = e.fixed || !ch ? 1 : ch.tempo === "mood" ? Mood.tempo(stateWhileSolving("robot mood", e.start, e.id)) : ch.tempo;
@@ -398,19 +414,18 @@ const Events = (() => {
 
     const all = order.map((id) => byId.get(id));
 
-    // The audit: each event's tempo and start position, read again from the
-    // finished story, must be what the solve used. An event solved later
-    // (on a mark an until published late) can change the past it read.
-    const SAME_PLACE = 1e-9;
-    for (const e of all) {
-      const ch = story.characters[e.actor];
-      if (!e.fixed && ch && ch.tempo === "mood") {
-        const mood = stateFrom(machines.get("robot mood").initial, changes.get("robot mood"), e.start), tempo = Mood.tempo(mood);
-        if (tempo !== e.tempo) fail(e.id, `was timed at tempo ${e.tempo}, but in the solved story his mood at its start (${e.start.toFixed(3)}) is ${mood} (${tempo}): an event solved after it changed what it read`);
-      }
-      if (e.mover) {
-        const p = positionFrom(story, segments.get(e.mover).filter((s) => s.id !== e.id), e.mover, e.start);
-        if (Math.hypot(p[0] - e.position[0], p[1] - e.position[1]) > SAME_PLACE) fail(e.id, `started ${e.mover} at ${e.position.map((v) => v.toFixed(2))}, but in the solved story ${e.mover} is at ${p.map((v) => v.toFixed(2))} then: an event solved after it moved him`);
+    // The audit: every read the solve made (a mood for a tempo, a mover's
+    // start, a fall's target), read again from the finished story, must be
+    // what the solve used. An event solved later (on a mark an until
+    // published late) can change the past an earlier read saw.
+    const SAME_PLACE = 1e-9, fmt = (p) => p.map((v) => v.toFixed(2)).join(", ");
+    for (const r of reads) {
+      if (r.kind === "state") {
+        const now = stateFrom(machines.get(r.of).initial, changes.get(r.of), r.t);
+        if (now !== r.value) fail(r.asker, `read ${r.of} as "${r.value}" at ${r.t.toFixed(3)}, but in the solved story it is "${now}" then: an event solved after it changed what it read`);
+      } else {
+        const now = positionFrom(story, segments.get(r.of).filter((s) => s.id !== r.asker), r.of, r.t);
+        if (Math.hypot(now[0] - r.value[0], now[1] - r.value[1]) > SAME_PLACE) fail(r.asker, `read ${r.of} at ${fmt(r.value)} at ${r.t.toFixed(3)}, but in the solved story ${r.of} is at ${fmt(now)} then: an event solved after it moved ${r.of}`);
       }
     }
     const initial = {};

@@ -240,8 +240,33 @@ const smallStory = (S, wAnchor) => {
     { id: "W", name: "W", actor: "robot", with: wAnchor, reason: "hasty: x", problem: "x", layer: "voice", changes: ["robot mood: hasty -> frustrated"], length: 0.2 },
   ] } };
 };
-plant("a tempo the finished story contradicts (review order.mjs)", /^solve: Q was timed at tempo 1\.3/,
+plant("a tempo the finished story contradicts (review order.mjs)", /^solve: Q read robot mood as "hasty" at [\d.]+, but in the solved story it is "frustrated"/,
   (S) => smallStory(S, "P@greet"), (S) => smallStory(S, "b"));
+
+// The fall's aim (review R6): F falls away from the dog, but W, the dog's
+// trot, is solved only when P publishes @hall (P ends at its until, Q), so
+// F read where the dog was before W moved him.
+const fallStory = (S, wAnchor) => {
+  S.problems = {};
+  S.scenes = { 1: { events: [
+    { id: "a", name: "a", actor: "robot", at: 0, reason: "hasty: x", length: 1 },
+    { id: "P", name: "P", actor: "wife", with: "a", reason: "sensible: x", law: "walk", path: ["hall", "kitchen door"], until: { with: "Q" } },
+    { id: "b", name: "b", actor: "robot", after: "a", reason: "hasty: x", length: 3 },
+    { id: "F", name: "F", actor: "robot", after: "b", reason: "hasty: x", law: "fall", args: { back: 0.1, awayFrom: "dog" }, changes: ["robot body: standing -> lying"] },
+    { id: "Q", name: "Q", actor: "robot", after: "F", reason: "hasty: x", length: 1 },
+    { id: "W", name: "W", actor: "dog", with: wAnchor, reason: "friendly: x", law: "trot", path: ["arch", "rug"], changes: ["dog place: in the hall -> in the living room"] },
+  ] } };
+};
+plant("a fall aimed where the dog was (review R6)", /^solve: F read dog at [\d., ]+ at [\d.]+, but in the solved story dog is at/,
+  (S) => fallStory(S, "P@hall"), (S) => fallStory(S, "a"));
+
+// who: a character's event moves its own body; a prop's, only whom it may
+plant("the tree's event moves the dog (review R5)", /^solve: 2\.22 is the tree's event and moves dog, but the tree may move only robot/,
+  (S) => { const e = ev(S, "2.22"); e.actor = "tree"; delete e.answers; e.of = "2.20"; e.args = { who: "dog" }; },
+  (S) => { const e = ev(S, "2.22"); e.actor = "tree"; delete e.answers; e.of = "2.20"; e.args = { who: "dog" }; S.propMovers.tree.push("dog"); });
+plant("his choice walks the wife to the kitchen (review R5b)", /^solve: 1\.7b is robot's event but moves wife: a character's event moves only its own body/,
+  (S) => { const e = ev(S, "1.7b"); e.actor = "robot"; e.reason = "hasty: wills it"; e.args = { who: "wife" }; e.changes = ["wife place: in the hall -> in the kitchen"]; },
+  (S) => { const e = ev(S, "1.7b"); e.args = { who: "wife" }; e.changes = ["wife place: in the hall -> in the kitchen"]; });
 
 // problems
 plant("a solve with no problem", /^problems: 1\.28 solves "the knot", which no earlier event raises/,
