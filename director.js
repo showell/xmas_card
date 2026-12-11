@@ -46,6 +46,7 @@
   const KEY_STORE = "xmas-card.director.key";
   const NAME_STORE = "xmas-card.director.name";
   const NO_NAME = "(no name)";
+  const NAME_MOST = 40;
   const UNSENT_STORE = "xmas-card.director.unsent";
   // Absolute on purpose: the feedback route is the site's own, at its root,
   // wherever the card's folder is published. The guide link leaves the site.
@@ -102,7 +103,7 @@
     #director #beats .beat.on { outline: 2px solid #f2c230; outline-offset: -2px; }
     #director .mine { flex: 1.3 1 0; min-height: 80px; display: flex; flex-direction: column; font-size: 15px; }
     #director .mine .head { flex: none; display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
-    #director .mine .head span { color: #9fb3c8; }
+    #director .mine .head .count { color: #9fb3c8; }
     #director .mine .head button { padding: 1px 10px; min-height: 0; }
     #director .mine ul { flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
     #director .mine li { padding: 4px 8px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 3px; }
@@ -123,7 +124,7 @@
     #director dl { flex: 0 1 auto; min-height: 3em; overflow-y: auto; display: grid; grid-template-columns: 96px 1fr;
       gap: 4px 10px; margin: 0 0 10px; font-size: 15px; }
     #director dt { color: #9fb3c8; }
-    #director dd { margin: 0; }
+    #director dd { margin: 0; overflow-wrap: anywhere; }
     #director .view .text { flex: 1 1 auto; min-height: 2em; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere;
       background: #111822; padding: 6px 8px; border-radius: 3px; }
     #director textarea { flex: 1 0 auto; width: 100%; box-sizing: border-box; font: inherit; font-size: 16px;
@@ -237,8 +238,13 @@
       </div>`;
     main.appendChild(box);
     box.querySelector(".guide").href = GUIDE;
-    box.querySelector(".who b").textContent = myName();
-    box.querySelector(".who").title = `Directing as ${myName()}`;
+    // The foot shows the name notes are sent under; welcome.js may change it
+    // after a refusal, so it is set again on "xmas-card:key".
+    function showWho() {
+      box.querySelector(".who b").textContent = myName();
+      box.querySelector(".who").title = `Directing as ${myName()}`;
+    }
+    showWho();
     box.querySelector(".play").replaceWith(document.getElementById("play"));
 
     const $ = (sel) => box.querySelector(sel);
@@ -333,7 +339,8 @@
     let loaded = false;
     // "My notes" lists this director's own; `everyone`, the whole team's.
     let everyone = false;
-    const byOf = (n) => (typeof n.body.director === "string" && n.body.director.trim()) || NO_NAME;
+    // The recorder keeps whatever was posted, so a name is cut to NAME_MOST here too.
+    const byOf = (n) => (typeof n.body.director === "string" && n.body.director.trim().slice(0, NAME_MOST)) || NO_NAME;
     const isMine = (n) => typeof n.body.director === "string" && !!n.body.director.trim() && sameName(n.body.director, myName());
     const firstLine = (n) => String(n.body.note == null ? "" : n.body.note).split("\n")[0].trim() || "(empty note)";
     const shotOf = (n) => String(n.body.shot || "(no shot)");
@@ -600,8 +607,9 @@
       if (e.target.closest && e.target.closest("textarea, input")) return;
       if (e.code === "KeyC") openPanel();
     });
-    // The password typed again after a refusal: read the notes with it.
-    addEventListener("xmas-card:key", loadNotes);
+    // The password typed again after a refusal (the name perhaps changed):
+    // show the name and read the notes with the password.
+    addEventListener("xmas-card:key", () => { showWho(); loadNotes(); });
 
     showUnsent();
     show(P.frameAt(P.t));

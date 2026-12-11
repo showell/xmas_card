@@ -200,8 +200,9 @@ await withBrowser(async (link) => {
   await evaluate(page, `document.querySelector("#welcome input[type=password]").value = "dummy-key";
     document.querySelector("#welcome form").requestSubmit(); 1`);
   await sleep(300);
-  check((await welcomeUp(page)) && !(await directing(page)) && (await evaluate(page, `localStorage.getItem("xmas-card.director.key") === null`)),
-    "a password with no name opens nothing and keeps nothing");
+  check((await welcomeUp(page)) && !(await directing(page)) && (await evaluate(page, `localStorage.getItem("xmas-card.director.key") === null
+      && document.querySelector("#welcome .bad").textContent === "Please add your name."`)),
+    "a password with no name opens nothing, keeps nothing, and asks for the name");
   await evaluate(page, `document.querySelector("#welcome input[name=username]").value = "  ${NAME}  ";
     document.querySelector("#welcome form").requestSubmit(); 1`);
   await sleep(1000);
@@ -375,6 +376,8 @@ await withBrowser(async (link) => {
   await evaluate(page, `document.querySelector("#welcome input[type=password]").value = "${RIGHT_KEY}";
     document.querySelector("#welcome form").requestSubmit(); 1`);
   await settle();
+  check(await evaluate(page, `document.querySelector("#director .foot .who").textContent === ${JSON.stringify("Directing as " + NAME)}`),
+    "after the password is typed again, the foot shows the name notes are sent under");
   check(!(await welcomeUp(page)) && (await evaluate(page, `!Player.playing && Player.t === ${m}`)),
     "the right password: the welcome goes, the director is still on the frame");
   await evaluate(page, `document.querySelector('#director [data-do=retry]').click(); 1`);

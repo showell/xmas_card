@@ -103,7 +103,7 @@
     welcome.querySelector("form").addEventListener("submit", (e) => {
       e.preventDefault();
       const who = name.value.trim().slice(0, NAME_MOST);
-      if (!who) { name.focus(); return; }
+      if (!who) { welcome.querySelector(".bad").textContent = "Please add your name."; name.focus(); return; }
       const value = password.value.trim();
       if (!nameOnly && !value) { password.focus(); return; }
       localStorage.setItem(NAME_STORE, who);
