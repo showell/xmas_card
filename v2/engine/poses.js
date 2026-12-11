@@ -240,7 +240,6 @@ const Poses = (() => {
       const mitts = state(solved, "mitts", story);
       if (mitts === "on his hands") pose.mitts = true;
       if (state(solved, "turkey", story) === "in his mitts") out.items.push({ kind: "turkey" });
-      const box = state(solved, "ornament box", story);
       out.boxInHands = false;
     } else {
       for (const name of Story.ornaments) if (state(solved, name, story) === "in her hand") out.items.push({ kind: "orn", name, hand: 1 });
@@ -593,7 +592,6 @@ const Poses = (() => {
       const g = Gestures.of(head.event);
       if (g) applyPet(opts, g, { solved, story, movie, e: head.event, u: head.u, p });
       if (g && g.stub) out.captions.push({ text: g.stub, id: head.event.id });
-      if (g && g.turn) { const W = target(g.turn === true ? solved : solved, g.turn, story); if (W) dir = facingTo(p, W); }
     }
     if (state(solved, "green", story) === "on the dog's ear") opts.hook = "#2e8b57";
     out.a = frame(p, dir, dist);
