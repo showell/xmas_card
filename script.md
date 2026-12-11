@@ -145,7 +145,8 @@ west) stays shut. The map (M) shows the plan in any inside shot.
        across, leaps onto the tree low down, and climbs.
     c. *2:43.7 to 3:07.7, the mischief.* The kitchen box closes. The cat
        sits by an ornament, eyes it, paw up, swipe, and it drops and smashes;
-       one by one; the dog flinches at each. The last drops onto the dog's
+       one by one, landing in frame; the dog, below at the left, flinches
+       at each. The last drops onto the dog's
        ear (close on him); then the dog below and the cat on the treetop,
        pleased, in one two-shot, held, a slight push-in.
     d. *3:07.7 to 3:15.4, back in the kitchen.* A fade: he heaves, a foot

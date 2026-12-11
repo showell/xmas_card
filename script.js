@@ -163,11 +163,12 @@ const CARD = {
     // He is the subject now: the kitchen box closes, and the living room
     // eases out to take in the whole tree for the mischief.
     { start: 139.4, name: "the mischief: the kitchen box closes", panes: [
-      { name: "living room", pos: [16.1, 1.2, 21.3], at: [17.25, 0.75, 24.1], fov: 40, camTo: { pos: [16.3, 1.15, 21.4], at: [17.85, 0.95, 24.0], fov: 44 }, camFor: 2.0, rect: [0, 0, 960, 540] },
+      { name: "living room", pos: [16.1, 1.2, 21.3], at: [17.25, 0.75, 24.1], fov: 40, camTo: { pos: [15.95, 1.1, 20.9], at: [17.7, 0.85, 24.0], fov: 58 }, camFor: 2.0, rect: [0, 0, 960, 540] },
       { name: "kitchen inset, closing", pos: [9.9, 1.35, 22.85], at: [8.1, 0.85, 24.8], fov: 54, rect: [24, 336, 320, 180], rectTo: [184, 426, 0, 0], rectFor: 0.5 },
     ] },
-    // A slow push in as he works his way round the tree.
-    { start: 143.4, name: "the mischief, pushing in", pos: [16.3, 1.15, 21.4], at: [17.85, 0.95, 24.0], fov: 44, camTo: { at: [17.85, 1.2, 24.0], fov: 42 }, camFor: 14.0 },
+    // A slow push in as he works his way round the tree, wide enough for
+    // the dog below, flinching, and the ornaments landing.
+    { start: 143.4, name: "the mischief, pushing in", pos: [15.95, 1.1, 20.9], at: [17.7, 0.85, 24.0], fov: 58, camTo: { at: [17.7, 0.95, 24.0], fov: 54 }, camFor: 14.0 },
     // The last one drops into the frame onto the dog's ear: close on him;
     // then the cat on the treetop, pleased, and the dog below, one two-shot.
     { start: 158.15, name: "the ornament on the dog's ear", pos: [16.3, 0.75, 22.85], at: [16.95, 0.5, 23.72], fov: 40 },
