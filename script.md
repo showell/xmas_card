@@ -6,7 +6,7 @@ and the cat's frame-up. The beats and times are the beat table the card
 plays (`script.js`, where the camera shots are too); the drawn ones run to
 the current cut, the rest are the plan. Times here are the movie's, as
 the player shows them (the holds in `CARD.holds` included); `script.js`
-keeps story seconds. There is no cap on the length now: Steve will cut when he's seen it.
+keeps story seconds. There is no cap on the length; cuts come after a viewing.
 
 ## Scene 1: the netting and the doorway (drawn, in the 3D world)
 
