@@ -102,7 +102,7 @@ Story.scenes[8] = {
       reason: "sensible: the ornament off his ear first",
       changes: ["green: on the dog's ear -> in her hand"],
 
-      law: "seq", parts: [{ law: "walk", path: ["by the dog"] }, { length: 1.0 }] },
+      law: "seq", parts: [{ law: "walk", path: ["south-west of him", "south-east of the dog", "east of the dog", "by the dog"] }, { length: 1.0 }] },
 
     { id: "8.9", name: "she gives the dog the first slice", actor: "wife", after: "8.8",
       reason: "wise: the wronged one first",
@@ -136,12 +136,12 @@ Story.scenes[8] = {
 
     { id: "8.12", name: "he crouches and pets the dog", actor: "robot", after: "8.11",
       reason: "resourceful: makes it up to him the way a dog understands",
-      changes: [{ change: "robot body: standing -> crouched", at: "@dog's south-east" }],
+      changes: [{ change: "robot body: standing -> crouched", at: "@dog's west" }],
       story: true,
 
-      law: "seq", parts: [{ law: "walk", path: ["dog's south-east"] }, { length: 2.4 }] },
+      law: "seq", parts: [{ law: "walk", path: ["dog's west"] }, { length: 2.4 }] },
 
-    { id: "8.13", name: "the dog licks his hand", actor: "dog", with: "8.12@dog's south-east", plus: 0.4,
+    { id: "8.13", name: "the dog licks his hand", actor: "dog", with: "8.12@dog's west", plus: 0.4,
       reason: "friendly: forgives him at once",
       story: true,
 
@@ -152,7 +152,7 @@ Story.scenes[8] = {
       changes: ["pink: dangling from his back -> in her hand"],
       story: true,
 
-      law: "seq", parts: [{ law: "walk", path: ["north of the dog", "east of him", "behind him, at the dog"] }, { length: 0.8 }] },
+      law: "seq", parts: [{ law: "walk", path: ["east of the dog", "south-east of the dog", "south of him", "at his back"] }, { length: 0.8 }] },
 
     { id: "8.15", name: "she hangs the pink one and the green one on the tree", actor: "wife", after: "8.14",
       reason: "sensible: the bare top needs them",
@@ -163,13 +163,13 @@ Story.scenes[8] = {
       solves: "the wrecked tree",
       story: true,
 
-      law: "seq", parts: [{ law: "walk", path: ["at the tree"] }, { law: "hang", args: { n: 2, how: "high" } }] },
+      law: "seq", parts: [{ law: "walk", path: ["south of him", "south-east of the dog", "at the tree"] }, { law: "hang", args: { n: 2, how: "high" } }] },
 
     { id: "8.16", name: "she steps back beside him and the dog: the three of them by the tree", actor: "wife", after: "8.15",
       reason: "wise: steps back to look at it with them",
       story: true,
 
-      law: "seq", parts: [{ law: "walk", path: ["behind him, at the dog"] }, { length: 2.5 }] },
+      law: "seq", parts: [{ law: "walk", path: ["beside the dog, by the tree"] }, { length: 2.5 }] },
   ],
 
   starts: {
@@ -193,18 +193,22 @@ Story.scenes[8] = {
     { id: "8a", title: "she walks in", with: "8.1@arch",
       operator: "D", position: "corner", aim: [14.64, 0.9, 21.34], fov: 76,
       technique: "wide",
-      why: "She comes in at the left with the plate, on the lecture; her hand on his arm, and he turns to her.",
+      why: "She comes in through the arch at the left with the plate, on the lecture.",
       shows: ["wife", "robot", "dog", "cat"] },
-    { id: "8b", title: "she reads the room", with: "8.5",
-      operator: "G", position: "fireside", aim: [17.0, 1.1, 23.6], fov: 66,
-      technique: "wide",
-      why: "Low, so the tree's top fills the right of the frame: her look up at the empty high hooks, then across to the cat's glittering paw, and his own look down at it.",
-      shows: ["wife", "tree", "cat", "robot", "dog"] },
-    { id: "8c", title: "the bolt, the slice, the three by the tree", with: "8.5b",
+    // G walked a set-up to the sofa's west end during 7.6's skip (story/crew.js):
+    // from the south he sees her, him, the cat on the armchair and the tree
+    // apart, where D's corner lines her up behind him.
+    { id: "8b", title: "she reads the room", with: "8.3",
+      operator: "G", position: "sofa west", aim: [15.0, 0.8, 23.2], fov: 72,
+      move: { with: "8.5", to: { after: "8.5p" }, aim: [14.0, 0.6, 22.3], fov: 66 },
+      technique: "two-shot",
+      why: "From the south, her hand on his arm, and he turns to her; then in closer as she reads the room: her look up at the empty high hooks, across to the cat's glittering paw, and his own look down at it; she steps toward the armchair and the cat bolts off it.",
+      shows: ["wife", "robot", "cat", { what: "tree", until: { with: "8.5p" } }] },
+    { id: "8c", title: "the cat out, the slice, the three by the tree", with: "8.6a", plus: 1.0,
       operator: "D", position: "corner", aim: [14.64, 0.9, 21.34], fov: 76,
-      move: { with: "8.10", to: { after: "8.12" }, aim: [16.0, 0.9, 22.36], fov: 56 },
+      move: { with: "8.10", to: { after: "8.12" }, aim: [16.4, 0.9, 23.0], fov: 58 },
       technique: "wide",
-      why: "She steps toward the armchair and the cat bolts out at the left, toward the arch; the slice for the dog, his nod and his first smile; the camera closes in for the pet, her pluck and the pink and the green hung high, and holds the three of them by the tree.",
-      shows: ["wife", "robot", "dog", "tree", { what: "cat", until: { with: "8.6a" } }] },
+      why: "Back to the corner: the cat runs along the wall and out at the arch at the left; she goes round in front of him and kneels to the dog beyond him, the slice, his nod and his first smile; the camera closes in for the pet, her pluck from his back and the pink and the green hung high, and holds the three of them by the tree: him, the dog and her, left to right.",
+      shows: ["wife", "robot", "dog", "tree"] },
   ],
 };

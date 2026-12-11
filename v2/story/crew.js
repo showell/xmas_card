@@ -22,6 +22,7 @@ Story.crew = {
     "corner": [19.5, 1.65, 16.3],           // the living room's south-east corner, south of the bookshelf: it sees the front window's sill and the tree's corner both
     "fireside": [19.75, 0.6, 19.2],          // between the bookshelf and the fireplace, south enough that the cat on the armchair stays west of everyone by the rug
     "kitchen corner": [11.1, 1.5, 21.0],    // the kitchen's south-east corner
+    "sofa west": [15.2, 1.9, 16.4],         // the living room's south wall, west of the sofa: the ending's other angle (scene 8), out of D's frames
   },
   // Each operator: the rig, where they stand when the card starts, and
   // whether they work outdoors (the outdoor crew never goes indoors).
@@ -41,5 +42,6 @@ Story.crew = {
   setups: [
     { operator: "B", to: "lawn east", leaves: { with: "1.1" }, why: "B crosses the lawn just ahead of 1a's narrowing frame edge" },
     { operator: "C", to: "path east", leaves: { with: "1.1" }, why: "C moves up beside the path just ahead of 1a's narrowing frame edge" },
+    { operator: "G", to: "sofa west", leaves: { with: "7.6", plus: 0.5 }, via: [[19.3, 19.4], [15.3, 17.2]], why: "G crosses the room in the skip of his walk to the armchair (7.6), so no frame of D's sees the walk" },
   ],
 };

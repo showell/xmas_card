@@ -184,7 +184,8 @@ const Stage = (() => {
     if (state === "hung high" || state === "hung low") return boxAround(hookPoint(name, state === "hung high"), w, w);
     if (state === "dangling from his back") {
       const r = robotBox(solved, story), f = robotFacing(solved, story), c = centreOf(r);
-      return boxAround([c[0] - BACK * Math.sin(f), ORNAMENT.chest, c[2] - BACK * Math.cos(f)], w, w);
+      // At his chest standing; crouched or sitting, just under his top.
+      return boxAround([c[0] - BACK * Math.sin(f), Math.min(ORNAMENT.chest, r.y1 - 2 * w), c[2] - BACK * Math.cos(f)], w, w);
     }
     if (["in his hand", "stuck to him", "held up"].includes(state)) return on(robotBox(solved, story), ORNAMENT.chest);
     if (state === "in her hand") return on(bounds(solved, "wife", story), ORNAMENT.chest);

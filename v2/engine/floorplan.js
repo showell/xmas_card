@@ -78,16 +78,24 @@ const FloorPlan = (() => {
     "chair south": [14.4, 23.42],   // where the cat lands off the south arm, east of the side table
     "west wall": [13.85, 21.0],     // the cat's way along the living room's west wall
     "hall middle": [12.6, 18.6],    // where the cat stops in the hall, fled
-    "beside him": [15.75, 22.75],   // beside him at the lecture, west of him, where she puts a hand on his arm
+    "beside him": [15.85, 22.45],   // beside him at the lecture, south-west of him, where she puts a hand on his arm: G at the sofa sees her clear of him and the cat clear of her
     // The dog cowers at the east edge of his rug from 6.13a, so the marks
     // round him lie 0.6 m west of where they were round the tree's foot.
     "rug east edge": [16.85, 23.35], // where the dog cowers, the tree's branch reaching over him (6.13a)
-    "by the dog": [16.5, 23.75],    // where she kneels to the dog
-    "north of the dog": [17.2, 23.95], // her way round the dog and him to his back (8.14), behind them both as the cameras see them
-    "east of him": [17.9, 23.75],
-    "dog's south-east": [17.25, 23.0], // where he crouches to pet the dog (8.12)
-    "behind him, at the dog": [17.55, 22.3], // where she plucks the pink off his back (8.14)
+    // Scene 8 is blocked for D in the corner: from there the lecture mark,
+    // the dog and the tree run right to left, so each of her marks and his
+    // crouch sit across D's lens from the others, never behind them.
+    "south-west of him": [15.8, 22.0], // her way to the dog (8.8) runs south of him, on D's side, never behind him
+    "by the dog": [17.2, 24.0],     // where she kneels to the dog, north-east of him: D sees her over his back
+    "dog's west": [16.2, 23.2],     // where he crouches to pet the dog (8.12), left of him as D sees them
+    // Her way to his back (8.14) and on to the tree (8.15) runs south of
+    // them, on D's side, so she passes in front of them, never behind.
+    "east of the dog": [17.9, 23.2],
+    "south-east of the dog": [18.0, 21.95], // she turns west here, so she crosses in front of the dog and him only once the lick and the pet are done
+    "south of him": [15.4, 22.1],
+    "at his back": [15.55, 22.65],  // where she plucks the pink off his back, south-west of him: left of him and the pink as D sees them
     "at the tree": [18.55, 23.05],  // where she hangs the pink and the green
+    "beside the dog, by the tree": [17.5, 23.6], // the end: him, the dog and her left to right as D sees them, the tree beyond
     // The cat's sill in the living room's front window (world.js's window
     // at z 16, x 14.0 to 15.4): he watches the lawn from it in scenes 1
     // and 2, and leaves it for the armchair in scene 3.
