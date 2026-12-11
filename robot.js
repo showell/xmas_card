@@ -291,7 +291,7 @@ const Robot = {
     ctx.strokeStyle = Robot.trim; ctx.lineWidth = 1.5;
     ctx.beginPath();
     if (pose.wife) { /* her smile is drawn with her glasses */ }
-    else if (pose.smile) { ctx.moveTo(3, -7); ctx.quadraticCurveTo(8, -1, 13, -7); }
+    else if (pose.smile) { ctx.lineWidth = 2.6; ctx.moveTo(0, -8); ctx.quadraticCurveTo(8, 1, 15, -9); }
     else if (pose.mood === "strain") { for (let i = 0; i < 4; i++) { ctx.moveTo(2 + i * 3, -7); ctx.lineTo(2 + i * 3, -3); } ctx.moveTo(1, -5); ctx.lineTo(13, -5); }
     else { ctx.moveTo(3, -5); ctx.lineTo(12, -5); }
     ctx.stroke();

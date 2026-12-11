@@ -646,10 +646,11 @@ const Poses = (() => {
     let dist = 0, inTree = place === "in the tree" || place === "treetop";
     const layers = now(solved, "cat", story), body = layers.body, head = layers.head;
     if (body) {
-      const e = body.event, u = body.u, g = Gestures.of(e) || {};
+      const e = body.event, u = body.u, g = Gestures.of(e) || {}, law = partAt(e, u).law;
+      const walking = ["walk", "trot", "run", "gallop", "tiptoe"].includes(law);
       if (e.law === "leap") { opts = { pose: "leap", u, eye: 1 }; }
-      else if (e.law === "climb") { opts = { pose: "climb", u: (e.motion.at(u).height || 0) / 0.35, rot: -1.25, eye: 1 }; inTree = true; }
-      else if (["walk", "trot", "run", "gallop", "tiptoe"].includes(e.law)) {
+      else if (law === "climb") { opts = { pose: "climb", u: (e.motion.at(u).height || 0) / 0.35, rot: -1.25, eye: 1 }; inTree = true; }
+      else if (walking) {
         dist = walked(e, u);
         opts = g.gallop || e.law === "gallop" || e.law === "run" ? { pose: "gallop", u: dist / 0.6, eye: 1 } : { pose: "walk", u: dist / 0.35, eye: 1 };
       }
@@ -657,7 +658,9 @@ const Poses = (() => {
       if (g.stretch) { opts.pose = "stretch"; opts.to = "sit"; opts.k = ramp(u, 0.6, 1); }
       if (g.innocent) { opts = { pose: "sit", eye: 1, look: -0.5 * ramp(u, 0, 0.3) }; }
       if (g.smug) { opts.flick = Math.abs(Math.sin(movie * 3)); opts.nod = -0.2; }
-      if (g.crouch) { opts.pose = "crouch"; }
+      // A creep: low along the branch, then still, his head down over the edge.
+      if (g.creep) opts = walking ? { pose: "walk", u: dist / 0.5, eye: 1, nod: 0.3 } : { pose: "crouch", eye: 1, nod: 0.7 * ramp(partAt(e, u).local, 0, 0.4), twitch: 0.5 };
+      else if (g.crouch) { opts.pose = "crouch"; }
       if (g.stub) out.captions.push({ text: g.stub, id: e.id });
     }
     if (head) {

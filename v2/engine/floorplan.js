@@ -80,6 +80,7 @@ const FloorPlan = (() => {
     "in front of the rug": [16.1, 22.3], // the cat's gallop to the tree passes south of the dog on his rug, so D in the corner never sees him behind the dog (6.6a)
     "tree foot": [17.45, 24.0],     // the cat's take-off, west of the tree
     "branch": [17.95, 24.0],        // the cat's branch, low on the tree's west side
+    "branch tip": [17.74, 23.82],   // out along a branch over the rug, where the cat creeps to look down at the dog (6.13b)
     "tree south": [17.8, 22.85],    // where the cat lands, leaping down south of the tree (7.3)
     "chair front": [15.0, 23.75],   // where the cat leaps back onto the armchair from
     "in front of the dog": [16.6, 22.75], // the cat's dash passes here, 0.65 m south of the cowering dog (7.3a)

@@ -207,8 +207,8 @@ Story.scenes[5] = {
       panes: [
         { operator: "F", position: "kitchen corner", aim: [7.19, 0.9, 21.83], fov: 34, at: [0, 0.5],
           shows: ["wife"] },
-        { operator: "D", position: "corner", aim: [17.03, 0.9, 23.91], fov: 28, at: [0.5, 1],
-          shows: ["robot", "dog", "tree"] },
+        { operator: "D", position: "corner", aim: [16.83, 0.9, 23.84], fov: 22, at: [0.5, 1],
+          shows: ["robot", "dog"] },
       ] },
     { id: "5b2", title: "slower each time", with: "5.5#hang3",
       technique: "split-screen",

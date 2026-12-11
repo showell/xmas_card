@@ -164,7 +164,7 @@ Story.scenes[6] = {
     { id: "6.13b", name: "the cat creeps out along the branch over the rug, looks straight down at the dog, and waits", actor: "cat", after: "6.12",
       reason: "cunning: the carry is quiet, so he waits for the next bang",
 
-      length: 1.0, layer: "head" },
+      law: "seq", parts: [{ law: "tiptoe", path: ["branch tip"] }, { length: 1.0 }] },
 
     { id: "6.14", name: "he carries it to the counter with exaggerated care, tiny placed steps, eyes on the pan", actor: "robot", after: "6.13",
       reason: "resourceful: slow, every step placed",
@@ -206,10 +206,10 @@ Story.scenes[6] = {
 
     { id: "6.18", name: "the cat climbs to the treetop and sits, smug: chin up, a flick of the tail, never a smile", actor: "cat", after: "6.16",
       reason: "mischievous: the top of the tree, for the view",
-      changes: ["cat place: in the tree -> treetop", "cat attitude: scheming -> pleased"],
+      changes: [{ change: "cat place: in the tree -> treetop", at: 0.6 }, "cat attitude: scheming -> pleased"],
       story: true,
 
-      law: "climb", args: { from: 1.4, to: 2.0 } },
+      law: "seq", parts: [{ law: "tiptoe", path: ["branch"] }, { law: "climb", args: { from: 1.4, to: 2.0 } }] },
 
     { id: "6.19", name: "the tree sways under him, and the books hold", actor: "tree", with: "6.18",
       of: "6.18",
@@ -277,7 +277,7 @@ Story.scenes[6] = {
       panes: [
         { operator: "F", position: "kitchen corner", aim: [9.41, 0.8, 25.17], fov: 52, at: [0, 0.3],
           shows: ["oven door", "robot"] },
-        { operator: "D", position: "corner", aim: [17.3, 1.25, 23.99], fov: 22, at: [0.3, 1],
+        { operator: "D", position: "corner", aim: [17.3, 1.0, 23.99], fov: 24, at: [0.3, 1],
           shows: ["dog", "cat"] },
       ] },
     { id: "6c", title: "down without a sound, and out", with: "6.20",

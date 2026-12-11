@@ -171,6 +171,11 @@ Story.scenes[8] = {
       story: true,
 
       law: "seq", parts: [{ law: "walk", path: ["beside the dog, by the tree"] }, { length: 2.5 }] },
+
+    { id: "8.17", name: "he watches her hang them, still smiling", actor: "robot", with: "8.15",
+      answers: "8.15",
+
+      law: "ongoing", until: { after: "8.16" }, layer: "head" },
   ],
 
   starts: {
@@ -241,7 +246,7 @@ Story.scenes[8] = {
       shows: ["wife", "pink", "green"] },
     { id: "8g", title: "the three by the tree", with: "8.16",
       operator: "D", position: "corner", aim: [16.9, 0.85, 23.4], fov: 34,
-      move: { with: "8.16@beside the dog, by the tree", to: { after: "8.16" }, aim: [16.75, 0.8, 23.3], fov: 22, dolly: [-0.25, -0.1, 0.6] },
+      move: { with: "8.16@beside the dog, by the tree", to: { after: "8.16" }, aim: [17.34, 0.9, 23.38], fov: 24, dolly: [-0.25, -0.1, 0.6] },
       technique: "push-in",
       why: "She steps back beside him and the dog, and the camera pushes in on the three of them by the tree: him, still smiling, the dog and her, left to right; held, then the title card.",
       shows: ["wife", "robot", "dog"] },
