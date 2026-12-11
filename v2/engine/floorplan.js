@@ -37,6 +37,7 @@ const FloorPlan = (() => {
     "table": [7.5, 22.35],
     "at the oven": [7.7, 24.42],     // west of the oven door, so F in the kitchen's south-east corner sees the door past her
     "oven side": [7.75, 24.0],      // where she stands back with the mitts, west of the door
+    "mitt spot": [8.75, 24.45],     // beside him at the heave, 0.73 m off, where she pulls the mitts onto his hands (6.9) before stepping back
     "heave": [9.25, 24.98],         // where he grabs the pan, east of the oven door, north of F's line to it
     "counter": [10.88, 24.95],      // where he sets the turkey down
     // Added by lane 1 (lane1-notes.md): places the plan's events need and

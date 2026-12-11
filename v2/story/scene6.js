@@ -111,7 +111,7 @@ Story.scenes[6] = {
       solves: "the pan is hot",
       story: true,
 
-      length: 1.0 },
+      law: "seq", parts: [{ law: "walk", path: ["mitt spot"] }, { length: 1.0 }, { law: "walk", path: ["oven side"], args: { backward: true } }] },
 
     { id: "6.10", name: "he lifts with the mitts", actor: "robot", after: "6.9",
       reason: "resourceful: a proper grip, his weight behind it",
