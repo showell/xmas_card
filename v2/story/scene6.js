@@ -259,7 +259,8 @@ Story.scenes[6] = {
       panes: [
         { operator: "F", position: "kitchen corner", aim: [9.94, 0.9, 25.35], fov: 74, at: [0, 0.5],
           shows: [{ what: "robot", from: { after: "5.13" } }, "wife", "oven door"] },
-        { operator: "D", position: "corner", aim: [16.5, 0.7, 23.72], fov: 36, at: [0.5, 1],
+        { operator: "D", position: "corner", aim: [15.5, 0.6, 23.23], fov: 26, at: [0.5, 1],
+          move: { with: "6.6a", to: { after: "6.6a" }, aim: [16.9, 0.7, 23.86] },
           shows: ["dog", "cat"] },
       ] },
     { id: "6b", title: "the mischief", with: "6.6b",
