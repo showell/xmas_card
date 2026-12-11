@@ -385,7 +385,7 @@ const Scene1 = {
         s.base = { x: 1680, y: M.lerp(Scene1.lyingY(Tree.wrapped), Scene1.holdY, M.smooth(M.clamp((u - 0.1) / 0.1, 0, 1))) };
         if (u > 0.1) both({ x: 1668, y: s.base.y });
       } else {
-        s.base = { x: M.lerp(1680, 2100, M.smooth((u - 0.2) / 0.65)), y: Scene1.holdY };
+        s.base = { x: M.lerp(1680, 2080, M.smooth(Math.min(1, (u - 0.2) / 0.8))), y: Scene1.holdY };
         pose.x = s.base.x - 40; walking(pose.x);
         const duck = Math.exp(-Math.pow((pose.x + 15 - Scene1.door.x) / 40, 2));
         pose.lean = 0.1 + 0.55 * duck; pose.hip -= 6 * duck;
