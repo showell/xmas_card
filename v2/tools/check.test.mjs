@@ -57,8 +57,14 @@ plant("a failed guard: frustrated -> hasty on a choice", /^moves: 1\.25 robot mo
   (S) => { ev(S, "1.25").changes = ["robot mood: frustrated -> hasty"]; }, none);
 plant("a mood move on the dog's event", /^moves: 1\.22 robot mood moves only by robot's events/,
   (S) => { ev(S, "1.22").changes = ["robot mood: frustrated -> resourceful"]; delete ev(S, "1.25").changes; }, none);
-plant("the setback guard", /^moves: 2\.6 robot mood: hasty -> frustrated needs at a setback to him/,
-  none, (S) => { ev(S, "2.6").of = "2.3"; });
+plant("the setback guard: no failed attempt behind it", /^moves: 1\.21 robot mood: hasty -> frustrated needs at a setback to him/,
+  (S) => { delete ev(S, "1.20").attempts; }, none);
+plant("the setback guard: an attempt that solves is no setback", /^moves: 2\.24 robot mood: hasty -> frustrated needs at a setback to him/,
+  (S) => { ev(S, "2.23").solves = "tangled in the netting"; delete ev(S, "2.26").solves; }, (S) => { delete ev(S, "2.26").solves; });
+plant("the setback guard: a problem he doesn't own", /^moves: 2\.24 robot mood: hasty -> frustrated needs at a setback to him/,
+  (S) => { S.problems["tangled in the netting"].owner = "dog"; }, none);
+plant("an attempt at a problem not raised yet", /^problems: 1\.20 attempts "the door is shut", which no earlier event raises/,
+  (S) => { ev(S, "1.20").attempts = "the door is shut"; }, none);
 plant("the front door moved by an actor", /^moves: 1\.3 front door moves only by front door's events/,
   (S) => { ev(S, "1.3").changes = ["front door: shut -> open"]; delete ev(S, "1.3a").changes; }, none);
 

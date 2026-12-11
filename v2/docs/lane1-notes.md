@@ -15,7 +15,7 @@ engine-design.md was ambiguous, or wrong when written as code.
 | A change takes effect at its event's end | A chain's middle states take effect at the start, its last at the end; `at: "start"` or `at: "#mark"` moves the whole change | "standing -> crouched -> standing" has to mean something in time. A change at the start sets the event's own tempo (2.16). |
 | A consequence names its actor's own event "or a law" | Its actor's own event, or a prop's event (the physics) | 1.6a (the cold from the open door), 1.30 and 1.34 are consequences of a prop's motion. |
 | Only his written lengths are divided by tempo | Every character's laws, written lengths included, are divided by its tempo; props run at 1 | One rule. It differs from the plan only for the cat (1.15), from scene 3 on. |
-| (not in the design) | The setback guard: hasty -> frustrated only on an event that raises a problem he owns, or whose `of` is such an event | As the orchestrator defined it. The plan's 1.21, 2.6 and 2.24 fail it (see the report). |
+| (not in the design) | The setback guard: hasty -> frustrated only at a setback to him. A setback is an event that raises a problem he owns, or a failed attempt at one (`attempts: "<problem>"` without solving it), and nothing else. The move must sit on a setback or on an event whose `of` chain reaches one | The orchestrator's ruling. Failed tries now say what they attempt: 1.20 and 1.23 (the knot), 2.4 and 2.7 (the door), 2.23 (the netting). 2.6 reaches 2.4 through 2.5. |
 | drive's `at(u)` uses `World.inTruck` | It gives only u | `inTruck` reads `CARD`, which the adapter builds in lane 3a. |
 | hang, climb, leap | not built | Scenes 3 and 4 use them. |
 | (not in the design) | `ongoing`: a law with no length of its own, ended by its `until` | A head following him (1.27, 1.39) and a wag through a pat (1.14). |
@@ -34,6 +34,8 @@ New marks, all in `FloorPlan.marks`:
 | `charge spot` | 12.6, 12.5 | 2.7 backs up 1.5 m before the charge, so "run 1.5 m" ends at the tree. |
 | `bag tip`, `bag base` | 12.6, 11.6; 12.6, 13.6 | The plan's `bag spot` split into its two ends. |
 | `bag middle` | 12.6, 12.6 | Where he shoulders it for 2.30. |
+
+**Ruling: the story's timing wins; lane 3a re-aims the cameras** (shots 1b to 1d were checked at the plan's place).
 
 `lawn spot` is computed: it's where 1.9's carry stops, which in v2's
 timing is **6.57, 11.31**, 2 m west of the plan's expected 8.6, 11.0. `flung`
@@ -67,5 +69,21 @@ is computed from 2.8's fall: 12.6, 12.5.
   tempo.
 - **Holds** name crossings by their opening: `2.22@front door`, not
   `2.22@door`. The arch's crossing is `@the arch`; `@arch` is the mark.
+- **Replies last as long as their partner.** A reply written with its
+  partner's length now runs "until" the partner ends (1.14). Scenes 1 and
+  2 have no other shared written lengths.
+
+## Walks over 5 story seconds (for lane 3a: skips and cross-cutting)
+
+The laws make these walks long; they stay as the laws make them.
+
+| event | what | law | story seconds | tempo |
+|---|---|---|---|---|
+| 1.7b | his wife goes back to her cooking (off screen) | walk | 10.55 | 1.0 |
+| 1.26 | he fetches the shears | walk, there and back | 11.35 | 0.6 (resourceful) |
+| 2.1 | he shoves the tree at the door | drag | 10.32 | 1.3 |
+| 2.16 | he fetches the netting | walks within a seq | 8.92 | 1.3 |
+| 2.29a | he picks up the shears | walks within a seq | 8.54 | 1.3 |
+
 - **Lines** (`line`, the screenplay sentences) aren't written yet. Lane 7
   needs them.

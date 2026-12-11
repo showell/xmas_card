@@ -70,9 +70,13 @@ export function check(g, { cut = [] } = {}) {
 
   // moves: each machine's changes in time order; each from is the state
   // then; each move allowed for this event, its guard holding.
+  const owns = (name, owner) => Story.problems[name] != null && Story.problems[name].owner === owner;
+  const isSetback = (x, owner) => (x.problem != null && owns(x.problem, owner)) || (x.attempts != null && owns(x.attempts, owner) && x.solves !== x.attempts);
+  // At a setback: the event is one, or its `of` chain reaches one.
   const isSetbackFor = (e, owner) => {
-    const raises = (x) => x && x.problem != null && Story.problems[x.problem] && Story.problems[x.problem].owner === owner;
-    return raises(e) || (e.of != null && raises(byId.get(e.of)));
+    for (let x = e, seen = new Set(); x && !seen.has(x.id); seen.add(x.id), x = x.of != null ? byId.get(x.of) : null)
+      if (isSetback(x, owner)) return true;
+    return false;
   };
   for (const [name, list] of solved.changes) {
     const m = solved.machines.get(name);
@@ -136,10 +140,14 @@ export function check(g, { cut = [] } = {}) {
   // problems: each raised one declared, solved later, and what it says
   // stays true does, from the solve to its until.
   const raised = new Map(), solvedBy = new Map();
-  for (const e of events) {
+  for (const e of [...events].sort((a, b) => a.start - b.start)) {
     if (e.problem != null) {
       if (!Story.problems[e.problem]) error("problems", e.id, `raises "${e.problem}", which isn't declared`);
       else raised.set(e.problem, e);
+    }
+    if (e.attempts != null) {
+      if (!Story.problems[e.attempts]) error("problems", e.id, `attempts "${e.attempts}", which isn't declared`);
+      else if (!raised.has(e.attempts)) error("problems", e.id, `attempts "${e.attempts}", which no earlier event raises`);
     }
     if (e.solves != null) {
       const p = raised.get(e.solves);

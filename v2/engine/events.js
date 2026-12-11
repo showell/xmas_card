@@ -16,6 +16,7 @@
 //     reason: "hasty: ...",         // a choice | answers: "1.10" (a reply) | of: "1.20" (a consequence)
 //     story: true, seen, heard, offscreen, optional, orElse,
 //     problem: "the knot", solves: "the knot",
+//     attempts: "the knot",         // a try at a problem; one that doesn't solve it is a failure
 //     layer: "body",                // body | head | face | voice
 //     line: "..." }
 //
@@ -26,7 +27,7 @@
 
 const Events = (() => {
   const FIELDS = ["id", "name", "actor", "at", "after", "with", "plus", "law", "args", "length", "fixed", "path", "from", "parts", "until",
-    "changes", "reason", "answers", "of", "story", "seen", "heard", "offscreen", "optional", "orElse", "layer", "line", "problem", "solves", "does", "scene"];
+    "changes", "reason", "answers", "of", "story", "seen", "heard", "offscreen", "optional", "orElse", "layer", "line", "problem", "solves", "attempts", "does", "scene"];
   const PART_FIELDS = ["law", "args", "length", "path"];
   const LAYERS = ["body", "head", "face", "voice"];
   // A plus over this many story seconds is hand timing, and warns.

@@ -155,6 +155,7 @@ Story.scenes[1] = {
 
     { id: "1.20", name: "he snips twice, and nothing cuts", actor: "robot", after: "1.18",
       reason: "hasty: snips at it",
+      attempts: "the knot",
 
       law: "tug", args: { n: 2 } },
 
@@ -174,6 +175,7 @@ Story.scenes[1] = {
     { id: "1.23", name: "he snips hard, and the blades bend", actor: "robot", after: "1.21",
       reason: "hasty: harder, not smarter",
       changes: ["scissors: in his hand -> bent"],
+      attempts: "the knot",
       story: true,
 
       law: "tug", args: { n: 3 } },

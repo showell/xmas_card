@@ -29,6 +29,7 @@ Story.scenes[2] = {
 
     { id: "2.4", name: "he shoves three times", actor: "robot", after: "2.3",
       reason: "hasty: harder",
+      attempts: "the open tree won't fit the door",
 
       law: "tug", args: { n: 3 } },
 
@@ -46,6 +47,7 @@ Story.scenes[2] = {
 
     { id: "2.7", name: "he backs up and charges", actor: "robot", after: "2.6",
       reason: "hasty: brute force",
+      attempts: "the open tree won't fit the door",
 
       law: "seq", parts: [
         { law: "walk", path: ["charge spot"], args: { backward: true } },
@@ -152,6 +154,7 @@ Story.scenes[2] = {
 
     { id: "2.23", name: "he hops, twice, stiffly", actor: "robot", after: "2.21",
       reason: "hasty: hops for it",
+      attempts: "tangled in the netting",
 
       length: 1.0 },
 

@@ -25,8 +25,10 @@ const Machines = (() => {
     },
   };
   // The rules a mood move may require (story-plan.md section 2). A setback
-  // to him is an event that raises a problem he owns, or one whose `of` is
-  // such an event; `ctx.setback` says whether the event is one.
+  // to him is an event that raises a problem he owns, or a failed attempt
+  // at one (`attempts` it without solving it), and nothing else. A move "at
+  // a setback" sits on a setback or on an event whose `of` chain reaches
+  // one; `ctx.setback` says whether it does.
   const RULES = {
     "at a setback to him": (ctx) => ctx.setback === true,
     "a reply": (ctx) => ctx.event.answers != null,
