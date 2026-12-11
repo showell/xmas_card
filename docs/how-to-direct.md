@@ -7,43 +7,49 @@ back to you. This page is everything you need to do your part.
 
 ## Opening director's mode
 
-Open the card's usual link with `?director` added to the end of the
-address. The card plays as normal, and under the picture you get a few
-extra controls. Anyone who opens the link without `?director` sees the
-plain card, with none of this.
+Open the card's usual link. Everyone gets the same welcome, with a big
+blue **Just watch** button; under it, small, is the place for your
+password. Type the password you were given and press **Enter**. Your
+browser keeps it (and may offer to save it too), so next time the card
+opens straight into director's mode.
+
+Director's mode puts the picture on the left, as big as your screen
+allows, with a thin slider under it, and everything else in a column on
+the right, so the whole picture stays in view while you type. Anyone
+without the password presses Just watch and sees the plain card, with
+none of this. The **Just watch** link at the bottom of the column does
+the same for you, for the rest of that visit.
 
 | to | do |
 |---|---|
 | pause or play | press **space**, or the Play/Pause button |
 | move one frame | the **Left** and **Right** arrow keys, or the **◀ frame** and **frame ▶** buttons |
-| jump anywhere | drag the slider, or click a beat in the strip of story steps |
+| jump anywhere | drag the slider under the picture, or click a beat in the list of story steps |
 | leave a note | press **C**, or the **Comment** button (it pauses the card) |
 
-The line next to the Comment button always says where you are: the time,
-the beat (the step of the story) and the shot (which camera you're
-looking through).
+The line under the buttons always says where you are: the time, the
+beat (the step of the story) and the shot (which camera you're looking
+through). The list below it shows the story's beats, the current one
+outlined.
 
 ## Leaving a note
 
 1. Pause on the frame you want to talk about. Step back and forth with
    the arrows until it's the exact moment.
-2. Press **Comment**. A panel opens under the picture showing what you're
+2. Press **Comment**. A panel opens in the column showing what you're
    looking at: the time, the shot's name, where the camera is, what kind
    of shot it is, and why it was chosen.
 3. Type your note and press **Send**.
-
-The first time you send, it asks for your **director key**: type the key
-you were given into the small box beside Send. Your browser keeps it, so
-you won't be asked again on this computer. ("change" next to it lets you
-type a new one.)
 
 If the panel says **Not sent**, your note isn't lost: it is kept in your
 browser and listed under the panel, with the reason.
 
 - **server unreachable**: the note couldn't reach the server (no
   connection, or the server is down). Press **Retry** later.
-- **wrong key**: the server didn't accept your key. Press "change", type
-  the key again, and press **Retry**.
+- **wrong password**: the server didn't accept your password. The
+  welcome comes back saying "That password didn't work."; type it again,
+  press Enter, then press **Retry**. ("Forget my password", at the bottom
+  of the column, also brings the welcome back.)
 - **note too long**: shorten it, or split it into two notes.
 
 ## Watching a daily

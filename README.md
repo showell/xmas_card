@@ -7,7 +7,8 @@ JavaScript. A robot buys a Christmas tree, and nothing goes quite to plan.
 
 Open `index.html` in a browser. There is no build step and nothing to
 install. The player has play and pause, a slider to scrub the timeline, and
-a strip of the story's beats; the arrow keys step a tenth of a second.
+a strip of the story's beats; the arrow keys step a tenth of a second. It
+opens on a welcome, and plays when the visitor presses "Just watch".
 
 ## What is here
 
@@ -30,8 +31,10 @@ a strip of the story's beats; the arrow keys step a tenth of a second.
   `cutcheck.mjs` checks the cut's held frame is drawn in the world;
   `beats.mjs` prints the beat sheet; `shotcheck.mjs` checks every shot's
   words.
-- `director.js`: director's mode, loaded only with `?director` in the
-  address; `docs/how-to-direct.md` is the guide for directors.
+- `welcome.js`: the welcome every visitor sees first, with "Just watch"
+  and the director's password; `director.js`: director's mode, loaded
+  only once the password is given; `docs/how-to-direct.md` is the guide
+  for directors, and `tools/directorcheck.mjs` checks both.
 
 ## Status (2026-12-10)
 

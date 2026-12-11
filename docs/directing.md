@@ -4,10 +4,12 @@
 The three words live on each shot in `CARD.shots`, beside its numbers,
 and `tools/shotcheck.mjs` holds them to the technique list
 (`CARD.techniques`). The beat sheet is generated from the script (`node
-tools/beats.mjs`). Director's mode is the public page with `?director`
-(`director.js`): pause, frame steps, the Comment panel, and Send, which
+tools/beats.mjs`). Every visitor first gets a welcome
+(`welcome.js`): "Just watch", or the director's password, which opens
+director's mode (`director.js`), laid out side by side for a short
+screen: pause, frame steps, the beats, the Comment panel, and Send, which
 posts each note as JSON to the site's `/animation_feedback` with the
-director's key. The guide is `docs/how-to-direct.md`. Not built yet:
+password. The guide is `docs/how-to-direct.md`. Not built yet:
 pins on the slider, the curtain caption, quick tags, "My notes", and the
 notes-to-work-list tool. The rest of this page is the ideas as first
 proposed.
