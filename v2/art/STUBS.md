@@ -22,15 +22,14 @@ it finds out of reach); keep this page in step with it.
 | 8.9a | dog | the dog gobbles the slice | sitting, wagging, his head bobbing over the plate; the slice gone halfway |
 | 8.13 | dog | the dog licks his hand | lying, his head turned up to him |
 
-## Pats out of his reach (2), captioned
+## Pats out of his reach (1), captioned
 
-The story puts these two pats farther apart than his arm reaches; the art
+The story puts this pat farther away than his arm reaches; the art
 draws him reaching and captions the pat. Moving the marks is a story
 change, so it is left to the story lane.
 
 | event | who | what happens |
 |---|---|---|
-| 1.13 | robot | he crouches and pats the dog: 2.9 m from the dog (lawn spot is 2 m west of the plan's, lane1-notes.md) |
 | 7.6 | robot | he goes to the cat and pats his head: 1.1 m from the cat on the armchair |
 
 ## Animated roughly (not captioned)

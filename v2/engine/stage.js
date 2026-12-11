@@ -36,7 +36,7 @@ const Stage = (() => {
   // it got there, with its placeholder's size (metres) and colour.
   const DROPPED = {
     netting: { state: "heap", w: 0.6, h: 0.25, color: "#efe6cf" },
-    scissors: { state: "on the lawn", w: 0.25, h: 0.06, color: "#c0c0c0" },
+    scissors: { state: "on the lawn", w: 0.25, h: 0.06, color: "#c0c0c0", behind: 1.4 }, // tossed over his shoulder (1.24): they land behind him
     shears: { state: "on the lawn", w: 0.45, h: 0.08, color: "#9a6b3a" },
   };
   // Netting states in which it is on the tree, or on him.
@@ -218,13 +218,14 @@ const Stage = (() => {
     return boxAround([p[0], 0, p[1]], w, S.h[body]);
   }
 
-  // Where a dropped prop lies: where the robot stood when it got there.
+  // Where a dropped prop lies: where the robot stood when it got there, or
+  // `behind` metres behind him, the way he faced, if he tossed it.
   function droppedBox(solved, name, story) {
     const D = DROPPED[name], changes = solved.changes.get(name).filter((c) => c.time <= story);
     const last = changes[changes.length - 1];
     if (!last || last.to !== D.state) return null;
-    const p = Events.positionAt(solved, "robot", last.time);
-    return boxAround([p[0], 0, p[1]], D.w, D.h);
+    const p = Events.positionAt(solved, "robot", last.time), f = D.behind ? robotFacing(solved, last.time) : 0, back = D.behind || 0;
+    return boxAround([p[0] - back * Math.sin(f), 0, p[1] - back * Math.cos(f)], D.w, D.h);
   }
 
   // The box of thing `name` at `story`, or null when it isn't on the stage

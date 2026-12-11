@@ -1069,7 +1069,8 @@ const Scene1 = {
       // The blades point the way he faces (onto the knot).
       // Scissors at first sight: two long grey blades crossing at a screw,
       // and behind it, in his hand, two short shanks to two loops, apart.
-      ctx.translate(tl.at.x, tl.at.y); ctx.rotate(tl.spin || 0); ctx.scale(tl.facing === 1 ? -2.2 : 2.2, 2.2);
+      const sc = tl.scale || 2.2;
+      ctx.translate(tl.at.x, tl.at.y); ctx.rotate(tl.spin || 0); ctx.scale(tl.facing === 1 ? -sc : sc, sc);
       const droop = tl.kind === "bent" ? 0.9 : 0, open = tl.open || 0.3, P = 2;
       ctx.lineJoin = "round";
       for (const sgn of [-1, 1]) {
@@ -1082,7 +1083,7 @@ const Scene1 = {
         ctx.strokeStyle = "#5f6870"; ctx.lineWidth = 0.6; ctx.stroke();
         // Its shank and loop, on the other side of the screw.
         const ly = -sgn * (3.4 + 2 * open);
-        ctx.strokeStyle = "#d9772b"; ctx.lineWidth = 1.5;
+        ctx.strokeStyle = tl.loops || "#d9772b"; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.moveTo(P + 1.5, -sgn * 1.2); ctx.lineTo(P + 4.5, ly * 0.7); ctx.stroke();
         ctx.beginPath(); ctx.ellipse(P + 7.8, ly, 3.4, 2.1, -sgn * 0.35, 0, 7); ctx.stroke();
       }
