@@ -163,7 +163,7 @@ test("the same u gives the same answer twice, every law", () => {
     walk: Laws.walk({ path: BENT }, 1), trot: Laws.trot({ path: BENT }, 1), run: Laws.run({ path: BENT }, 1), gallop: Laws.gallop({ path: BENT }, 1),
     drag: Laws.drag({ path: BENT, holds: "tip", tree: "ahead" }, 1), carry: Laws.carry({ path: BENT, holds: "middle", tree: "ahead" }, 1),
     swing: Laws.swing({ length: 0.45 }, 1), spring: Laws.spring({}, 1), fall: Laws.fall({ back: 1, dir: [1, 0] }, 1),
-    tug: Laws.tug({ n: 3 }, 1), snap: Laws.snap({ creep: 1 }, 1), watch: Laws.watch(),
+    tug: Laws.tug({ n: 3 }, 1), snap: Laws.snap({ creep: 1 }, 1), ongoing: Laws.ongoing(),
   };
   for (const [name, law] of Object.entries(laws)) for (const u of [0, 0.13, 0.5, 0.77, 1]) {
     // Scramble any shared state between the two calls.

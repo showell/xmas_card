@@ -55,6 +55,9 @@ const FloorPlan = (() => {
   const openings = World.INSIDE.openings.map((o) => ({
     name: o.name, x: o.x, z: o.z, a: o.a, b: o.b, machine: DOOR_MACHINES[o.name] || null,
   }));
+  // Where an actor must stand to swing a door: the box (x0 to x1, z0 to z1,
+  // edges included) from the step outside to just inside the hall.
+  const reach = { "front door": { x0: 11.6, x1: 13.6, z0: 15.0, z1: 17.2 } };
 
   // The walls: each room's four sides, less the openings on them. A wall is
   // a line (`x` or `z` fixed) and a span `a` to `b` along it.
@@ -173,5 +176,5 @@ const FloorPlan = (() => {
     return true;
   }
 
-  return { marks, rooms, openings, walls, obstacles, roomAt, path, pointAt, crossings, blocked };
+  return { marks, rooms, openings, reach, walls, obstacles, roomAt, path, pointAt, crossings, blocked };
 })();

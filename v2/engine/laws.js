@@ -162,9 +162,9 @@ const Laws = (() => {
     return { length: L, marks: { "#jump": C }, at };
   }
 
-  // A head turned to follow something, for as long as `until` says: it has
-  // no length of its own.
-  function watch() {
+  // Something kept up for as long as `until` says (a head following him, a
+  // wag through a pat): it has no length of its own.
+  function ongoing() {
     return { length: Infinity, marks: {}, at: (u) => ({ u: clamp01(u) }) };
   }
 
@@ -213,7 +213,7 @@ const Laws = (() => {
   }
 
   const LAWS = {
-    written, drive, swing, spring, fall, tug, snap, watch,
+    written, drive, swing, spring, fall, tug, snap, ongoing,
     walk: pathLaw("walk"), trot: pathLaw("trot"), run: pathLaw("run"), gallop: pathLaw("gallop"),
     drag: treeLaw("drag"), carry: treeLaw("carry"),
   };

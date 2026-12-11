@@ -16,9 +16,10 @@ engine-design.md was ambiguous, or wrong when written as code.
 | A consequence names its actor's own event "or a law" | Its actor's own event, or a prop's event (the physics) | 1.6a (the cold from the open door), 1.30 and 1.34 are consequences of a prop's motion. |
 | Only his written lengths are divided by tempo | Every character's laws, written lengths included, are divided by its tempo; props run at 1 | One rule. It differs from the plan only for the cat (1.15), from scene 3 on. |
 | (not in the design) | The setback guard: hasty -> frustrated only on an event that raises a problem he owns, or whose `of` is such an event | As the orchestrator defined it. The plan's 1.21, 2.6 and 2.24 fail it (see the report). |
-| `fall` divides by his tempo | 1.30 and 2.24 are `fixed` | Being knocked over is physics; at the resourceful tempo (0.6), 1.30 would take a full second. |
 | drive's `at(u)` uses `World.inTruck` | It gives only u | `inTruck` reads `CARD`, which the adapter builds in lane 3a. |
 | hang, climb, leap | not built | Scenes 3 and 4 use them. |
+| (not in the design) | `ongoing`: a law with no length of its own, ended by its `until` | A head following him (1.27, 1.39) and a wag through a pat (1.14). |
+| The built law on a solved event | `motion` (the event's `law` stays its name) | One name, one meaning. |
 | A path through furniture or walls | The parked truck counts too, its footprint copied from world.js (which keeps `PARKED` private) | 1.8's straight walk from `cab` to `tailgate` went through the truck. |
 
 ## The marks
@@ -58,6 +59,9 @@ is computed from 2.8's fall: 12.6, 12.5.
 - **2.29a** walks to the shears at `lawn spot` (where 1.28 dropped them,
   about 4 m away; the plan says "walk 1 m") and on to `bag middle` for the
   carry.
+- **1.14**, the wag, lasts until the pat (1.13) ends. The plan writes both
+  as 1.8 s, but his is divided by his tempo (1.38 s at hasty), so a written
+  1.8 for the dog overlapped his next move (1.15).
 - **2.16** stands him up and makes him hasty at its start, so he walks at
   the hasty tempo. Otherwise the fetch would take 20 s at the resourceful
   tempo.

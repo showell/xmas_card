@@ -122,7 +122,7 @@ Story.scenes[1] = {
     { id: "1.14", name: "the dog wags", actor: "dog", with: "1.13",
       answers: "1.13",
 
-      length: 1.8 },
+      law: "ongoing", until: { after: "1.13" } },
 
     { id: "1.15", name: "the dog goes off a few paces to watch", actor: "dog", after: "1.13",
       reason: "loyal: near him, out of his way",
@@ -199,7 +199,7 @@ Story.scenes[1] = {
     { id: "1.27", name: "the dog's head follows him", actor: "dog", with: "1.26",
       answers: "1.26",
 
-      law: "watch", until: { after: "1.26" }, layer: "head" },
+      law: "ongoing", until: { after: "1.26" }, layer: "head" },
 
     { id: "1.28", name: "he snips the netting with the shears", actor: "robot", after: "1.26",
       reason: "resourceful: the right tool for the knot",
@@ -221,7 +221,7 @@ Story.scenes[1] = {
       changes: ["robot body: standing -> lying", "robot mood: resourceful -> hasty"],
       story: true,
 
-      law: "fall", args: { back: 1.0, toward: "dog" }, fixed: true },
+      law: "fall", args: { back: 1.0, toward: "dog" } },
 
     { id: "1.31", name: "the dog jumps up, startled", actor: "dog", with: "1.29", plus: 0.15,
       answers: "1.29",
@@ -282,7 +282,7 @@ Story.scenes[1] = {
     { id: "1.39", name: "the dog watches him go to the door and back", actor: "dog", with: "1.36",
       answers: "1.36",
 
-      law: "watch", until: { after: "1.38" }, layer: "head" },
+      law: "ongoing", until: { after: "1.38" }, layer: "head" },
   ],
 
   // Places a law works out: where the carry stopped is where the bundle lies.

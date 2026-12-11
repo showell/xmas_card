@@ -8,7 +8,7 @@
 //   { id: "1.16", name: "robot tugs the netting", actor: "robot",
 //     after: "1.15",                // or with: "1.15", "1.16#pull2", "2.22@front door"; at: 0 for the first
 //     plus: 0.3,                    // story seconds after the anchor, never negative; over 0.5 warns
-//     law: "tug", args: { n: 3 },   // or length: 0.8 (a written length), fixed: true
+//     law: "tug", args: { n: 3 },   // or length: 0.8 (a written length), fixed: true; solved, the built law is `motion`
 //     path: ["tailgate"], from: "cab", // a path law's waypoints, and its start if the plan names one
 //     parts: [ ... ],               // law: "seq": parts, each { law, args, path, length }
 //     until: { with: "1.11" },      // a path or watch ends when 1.11 starts ({ after: id }: ends)
@@ -196,7 +196,7 @@ const Events = (() => {
     function positionWhileSolving(actor, t, asker) {
       for (const [id] of pending) {
         const e = byId.get(id);
-        if (e.mover === actor && e.law.end != null && e.start <= t) fail(asker, `needs where ${actor} is at ${t.toFixed(3)}, which isn't fixed yet (${id} is waiting for its until)`);
+        if (e.mover === actor && e.motion.end != null && e.start <= t) fail(asker, `needs where ${actor} is at ${t.toFixed(3)}, which isn't fixed yet (${id} is waiting for its until)`);
       }
       return positionFrom(story, segments.get(actor), actor, t);
     }
@@ -214,7 +214,7 @@ const Events = (() => {
       if (!e) fail(asker, `names an unknown event "${w.at}" for a place`);
       if (e.end == null) fail(asker, `needs where ${w.at} ends, which isn't solved yet`);
       if (w.point) {
-        const p = e.law.at(1)[w.point];
+        const p = e.motion.at(1)[w.point];
         if (!p) fail(asker, `${w.at}'s law gives no point "${w.point}"`);
         return p;
       }
@@ -290,10 +290,10 @@ const Events = (() => {
     // Finishes an event whose end is now known.
     function finish(e) {
       e.marks = {};
-      for (const [k, v] of Object.entries(e.law.marks)) e.marks[k] = e.start + v;
-      if (e.mover && e.law.end) {
-        e.to = e.law.end;
-        segments.get(e.mover).push({ id: e.id, start: e.start, end: e.end, at: e.law.at, to: e.to });
+      for (const [k, v] of Object.entries(e.motion.marks)) e.marks[k] = e.start + v;
+      if (e.mover && e.motion.end) {
+        e.to = e.motion.end;
+        segments.get(e.mover).push({ id: e.id, start: e.start, end: e.end, at: e.motion.at, to: e.to });
         segments.get(e.mover).sort((a, b) => a.start - b.start);
       }
       recordChanges(e, "end");
@@ -328,13 +328,13 @@ const Events = (() => {
       recordChanges(e, "start");
       e.tempo = e.fixed || !ch ? 1 : ch.tempo === "mood" ? Mood.tempo(stateWhileSolving("robot mood", e.start, e.id)) : ch.tempo;
       e.position = e.mover ? positionWhileSolving(e.mover, e.start, e.id) : null;
-      e.law = buildLaw(e, e.position, e.tempo, e.id);
+      e.motion = buildLaw(e, e.position, e.tempo, e.id);
       solvedIn.push(e.id);
       if (e.until) {
         pending.set(e.id, e.until);
       } else {
-        if (!Number.isFinite(e.law.length)) fail(e.id, "has a law with no length of its own, and no until");
-        e.end = e.start + e.law.length;
+        if (!Number.isFinite(e.motion.length)) fail(e.id, "has a law with no length of its own, and no until");
+        e.end = e.start + e.motion.length;
         finish(e);
       }
       endWaiting();
@@ -350,7 +350,7 @@ const Events = (() => {
           if (t == null) continue;
           const w = byId.get(id);
           if (t < w.start) fail(id, `ends at its until (${until[kind]}, ${t.toFixed(3)}) before it starts (${w.start.toFixed(3)})`);
-          try { w.law = Laws.truncate(w.law, t - w.start); } catch (x) { fail(id, `is cut by its until: ${x.message}`); }
+          try { w.motion = Laws.truncate(w.motion, t - w.start); } catch (x) { fail(id, `is cut by its until: ${x.message}`); }
           w.end = t;
           pending.delete(id);
           finish(w);

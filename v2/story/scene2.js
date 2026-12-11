@@ -160,7 +160,7 @@ Story.scenes[2] = {
       changes: ["robot body: tangled -> lying", "robot mood: hasty -> frustrated"],
       story: true,
 
-      law: "fall", fixed: true },
+      law: "fall" },
 
     { id: "2.25", name: "he blinks", actor: "robot", after: "2.24",
       of: "2.24",
