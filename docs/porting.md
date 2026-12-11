@@ -423,16 +423,16 @@ a `skip` (CARD.holds) to the last. The dog's sniff is a bigger lift with
 
 - Re-hung ornaments no longer keep the magnetic pull after their snap (it
   stretched their strings toward him: a red one floating in mid-air).
-- The push-in tilts up with the cat; the dog close-up (151.75) looks low
+- The push-in tilts up with the cat; the dog close-up (155.75) looks low
   enough that the green ornament drops into frame onto his ear; a wide of
-  the dog and the cat on the treetop (153.5) pushes in to the cat, held.
+  the dog and the cat on the treetop (157.5) pushes in to the cat, held.
 - The wife: she points, walks over with the mitts and puts them in his
   hands, fans the steam with both arms, pumps her fists at the heaves,
   cheers the CLANG, then steps in face to face to wipe his eye. CLANG and
   everything after it moved +1.2 s, so two heaves play after the fade.
-- The blame gag is shot from his side (73.2), so the box sits beside his
+- The blame gag is shot from his side (77.2), so the box sits beside his
   heel; the knock and the dog's hung head are held (CARD.holds).
-- He leaves the kitchen in one low shot from behind (163.75): he walks
+- He leaves the kitchen in one low shot from behind (167.75): he walks
   away from the camera and round into the hall. In the back view he bobs,
   his shoulders dip, his fists swing and his shoulders hunch; the back of
   his head has vent slots and corner bolts, nothing like a face. `fov` is
