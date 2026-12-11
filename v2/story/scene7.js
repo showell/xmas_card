@@ -3,7 +3,9 @@
 // front of the dog and back on the armchair, sitting neat, tail round his
 // paws, eyes wide. The husband comes in and stops dead at the wreck. He
 // goes to the cat and pats him, approving; the cat leans into it and
-// glances sidelong at the dog. Then he turns on the dog: a wagging finger,
+// glances sidelong at the dog, and he follows the glance to the green
+// ornament on the dog's ear: too trusting of the cat, he takes the cat's
+// word for the culprit. Then he turns on the dog: a wagging finger,
 // steam, a jab at the shards, at the ornament on the dog's ear (with the
 // blame gag, the stray held up as more evidence), grunts louder each round,
 // until his wife's hand on his arm (8.3).
@@ -68,7 +70,7 @@ Story.scenes[7] = {
       problem: "the wrecked tree",
       story: true,
 
-      length: 0.8 },
+      length: 1.0 },
 
     { id: "7.6", name: "he goes to the cat and pats his head, approving", actor: "robot", after: "7.5a",
       reason: "hasty: the cat sits there good as gold",
@@ -83,7 +85,13 @@ Story.scenes[7] = {
 
       length: 1.4, layer: "head" },
 
-    { id: "7.8a", name: "he goes over to the dog, and picks up the stray by the rug", actor: "robot", after: "7.6",
+    { id: "7.7b", name: "he follows the cat's glance to the dog: the green ornament on his ear", actor: "robot", after: "7.7",
+      answers: "7.7",
+      story: true,
+
+      length: 0.8, layer: "head" },
+
+    { id: "7.8a", name: "he goes over to the dog, and picks up the stray by the rug", actor: "robot", after: "7.7b",
       reason: "hasty: more evidence",
       changes: ["stray: by the rug -> held up"],
       whenCut: { "the blame gag": { name: "he goes over to the dog", reason: "hasty: straight to the culprit", changes: [] } },
@@ -113,6 +121,8 @@ Story.scenes[7] = {
 
   holds: [
     { with: "7.4", plus: 0.6, for: 1.0, rate: 0.5, why: "the innocent pose settling" },
+    { with: "7.5a", for: 2.0, rate: 0.3, why: "stopped dead: the proud stride cut short, the shards" },
     { with: "7.7", for: 1.0, rate: 0.5, why: "the cat leaning into the pat" },
+    { after: "7.7b", for: 0.8, rate: 0, why: "the evidence the cat pointed him to: the green on the dog's ear" },
   ],
 };
