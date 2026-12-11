@@ -21,6 +21,8 @@ const Poses = (() => {
   const bump = (u, a, b) => Math.max(0, Math.sin(Math.PI * M.clamp((u - a) / (b - a), 0, 1)));
   const ramp = (u, a, b) => M.smooth(M.clamp((u - a) / (b - a), 0, 1));
   const dirOf = (f) => [Math.sin(f), Math.cos(f)];
+  // How far (metres, floor) a pat reaches; farther, it is captioned (tools/stubs.mjs uses the same).
+  const REACH = 1.0;
 
   // An actor frame: floor point p, facing dir (unit [x, z]), and pixel x.
   const frame = (p, dir, walked = 0) => ({ p, dir: norm2(dir), X0: BASE + walked * 100 });
@@ -288,7 +290,8 @@ const Poses = (() => {
       if (c.part && c.part.count > 1 && c.part.index === 0) return;
       const W = target(c.solved, g.on || "dog head", c.story);
       // Out of his reach where the story puts them: the pat is captioned.
-      if (Math.hypot(W[0] - c.p[0], W[2] - c.p[1]) > 1.0 && !c.out.captions.some((x) => x.id === c.e.id)) c.out.captions.push({ text: c.e.name, id: c.e.id, far: true });
+      const who = (g.on || "dog head").split(" ")[0], B = pos(c.solved, who, c.story);
+      if (Math.hypot(B[0] - c.p[0], B[1] - c.p[1]) > REACH && !c.out.captions.some((x) => x.id === c.e.id)) c.out.captions.push({ text: c.e.name, id: c.e.id, far: true });
       if (!g.standing) Object.assign(c.pose, { hip: 30, lean: 0.35, feet: [{ dx: -14, lift: 0 }, { dx: 14, lift: 0 }] });
       const pat = g.scratch ? 0.03 * Math.sin(c.movie * 22) : 0.05 * Math.abs(Math.sin(c.movie * 7));
       handTo(c, [W[0], W[1] + 0.06 + pat, W[2]], 1);
