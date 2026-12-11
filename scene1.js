@@ -1042,15 +1042,26 @@ const Scene1 = {
       }
     } else {
       // The blades point the way he faces (onto the knot).
+      // Scissors at first sight: two long grey blades crossing at a screw,
+      // and behind it, in his hand, two short shanks to two loops, apart.
       ctx.translate(tl.at.x, tl.at.y); ctx.rotate(tl.spin || 0); ctx.scale(tl.facing === 1 ? -2.2 : 2.2, 2.2);
-      ctx.strokeStyle = "#9aa3ab"; ctx.lineWidth = 2.5;
-      const droop = tl.kind === "bent" ? 0.9 : 0;
+      const droop = tl.kind === "bent" ? 0.9 : 0, open = tl.open || 0.3, P = 2;
+      ctx.lineJoin = "round";
       for (const sgn of [-1, 1]) {
-        ctx.beginPath(); ctx.moveTo(0, 0);
-        ctx.quadraticCurveTo(-8, sgn * 4 * (tl.open || 0.3), -14, sgn * 5 * (tl.open || 0.3) + droop * 10); ctx.stroke();
+        // A blade: wide at the screw, tapering to a point 22 out; dull ones bend down.
+        const tipY = sgn * 7 * open + droop * 10;
+        ctx.beginPath(); ctx.moveTo(P + 1.5, -sgn * 1.6);
+        ctx.quadraticCurveTo(-9, sgn * 3 * open - sgn * 1.2 + droop * 2, -20, tipY);
+        ctx.quadraticCurveTo(-9, sgn * 3 * open + sgn * 1.2 + droop * 2, P - 1.5, sgn * 1.2);
+        ctx.closePath(); ctx.fillStyle = sgn < 0 ? "#c9d0d6" : "#aeb7bf"; ctx.fill();
+        ctx.strokeStyle = "#5f6870"; ctx.lineWidth = 0.6; ctx.stroke();
+        // Its shank and loop, on the other side of the screw.
+        const ly = -sgn * (3.4 + 2 * open);
+        ctx.strokeStyle = "#d9772b"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(P + 1.5, -sgn * 1.2); ctx.lineTo(P + 4.5, ly * 0.7); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(P + 7.8, ly, 3.4, 2.1, -sgn * 0.35, 0, 7); ctx.stroke();
       }
-      ctx.strokeStyle = "#e08a3c"; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(5, -3, 3, 0, 7); ctx.arc(5, 3, 3, 0, 7); ctx.stroke();
+      ctx.fillStyle = "#3d454c"; ctx.beginPath(); ctx.arc(P, 0, 1.1, 0, 7); ctx.fill();
     }
     ctx.restore();
   },
