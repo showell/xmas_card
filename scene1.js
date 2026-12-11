@@ -130,14 +130,20 @@ const Scene1 = {
       pose.x = M.lerp(520, 1100, M.smooth(p(K.carry, K.setDown))); walking(pose.x, 26, 9);
       s.base = { x: pose.x - Scene1.grip, y: G - 104 + pose.feet[0].lift * 0.5 };
       pose.hands = [null, { x: pose.x + 4, y: s.base.y + 7 }]; pose.armSwing = Math.sin((pose.x / 26) * Math.PI);
-      s.whistle = true;
-    } else if (t < K.snip) {
+      // He sees the dog trotting up: the whistling stops, a smile.
+      const sees = t > K.setDown - 0.9;
+      s.whistle = !sees; pose.smile = sees;
+      if (sees && t < K.setDown - 0.4) s.say = { text: "!", x: pose.x + 20, y: G - 165 };
+    } else if (t < K.greet) {
       // Down onto the lawn.
-      const u = M.smooth(p(K.setDown, K.snip));
+      const u = M.smooth(p(K.setDown, K.greet));
       pose.x = 1100; pose.hip = M.lerp(52, 38, u); pose.lean = M.lerp(0, 0.35, u);
       pose.feet = [{ dx: -14, lift: 0 }, { dx: 10, lift: 0 }];
       s.base = { x: 1012, y: M.lerp(G - 104, Scene1.lyingY(Tree.wrapped), u) };
       both({ x: s.base.x + Scene1.grip, y: s.base.y + 6 });
+      pose.smile = true;
+    } else if (t < K.snip) {
+      Scene1.greet(t, pose, s);
     } else if (t < K.spring) {
       Scene1.unwrap(t, pose, s);
     } else if (t < K.toTrunk) {
@@ -402,6 +408,43 @@ const Scene1 = {
     s.z = t < K.turn ? (pose.x < 300 ? 7.0 : M.lerp(7.0, 8.5, M.clamp((pose.x - 300) / 60, 0, 1))) : 8.5;
     return s;
   },
+
+  // The greeting: the dog has come out to meet him, which is why the bundle
+  // went down here. He comes up off it, crouches and pats the dog's head
+  // ("hi, buddy!"), watches him trot off to sit, rubs his hands, and gets
+  // down to the bundle right where it lies. Keys in seconds from K.greet;
+  // the last is the unwrapping's first, so nothing jumps.
+  greet(t, pose, s) {
+    const K = CARD.scene1, M = Motion, G = GROUND, r = t - K.greet;
+    const k = M.keyed(Scene1.greetKeys, r);
+    pose.x = 1100; pose.facing = 1; pose.hip = k.hip; pose.lean = k.lean; pose.headTilt = k.headTilt; pose.mood = "calm";
+    const w = M.walkFeet(pose.x, 22, 6, 1), low = M.clamp((50 - k.hip) / 12, 0, 1);
+    pose.feet = w.feet.map((f, i) => ({ dx: f.dx * (1 - low) + (i ? 12 : -16) * low, lift: f.lift * (1 - low) }));
+    const near = { ...k.near }, far = { ...k.far };
+    // Three soft pats on the top of his head.
+    if (r > 0.8 && r < 2.2) near.y -= 5 * Math.abs(Math.sin((r - 0.8) * Math.PI * 2.2));
+    // Rubbing his hands: right, now.
+    if (r > 2.9 && r < 3.4) { near.x += Math.sin(r * 40) * 3; far.x -= Math.sin(r * 40) * 3; }
+    pose.hands = [far, near];
+    pose.smile = r < 3.0;
+    s.base = { x: 1012, y: Scene1.lyingY(Tree.wrapped) };
+    if (r > 0.6 && r < 2.4) s.say = { text: "hi, buddy!", x: pose.x + 40, y: G - 128, mid: true };
+  },
+  greetKeys: (() => {
+    const G = GROUND, head = { x: 1156, y: G - 70 };
+    return Motion.keys([
+      { t: 0, hip: 38, lean: 0.35, headTilt: 0, near: { x: 1100, y: G - 14 }, far: { x: 1104, y: G - 18 } },
+      { t: 0.5, hip: 44, lean: 0.2, headTilt: 0.15, near: { x: 1140, y: G - 64 }, far: { x: 1094, y: G - 46 } },
+      { t: 0.8, near: head },
+      { t: 2.2, near: head },
+      // Up, watching the dog go and sit.
+      { t: 2.6, hip: 52, lean: 0, headTilt: 0.05, near: { x: 1110, y: G - 52 }, far: { x: 1100, y: G - 46 } },
+      // A look down at the bundle, rubbing his hands.
+      { t: 2.9, headTilt: 0.3, near: { x: 1116, y: G - 66 }, far: { x: 1112, y: G - 68 } },
+      { t: 3.4, headTilt: 0.3 },
+      { t: 4.0, hip: 38, lean: 0.35, headTilt: 0, near: { x: 1100, y: G - 14 }, far: { x: 1104, y: G - 18 } },
+    ]);
+  })(),
 
   // The unwrapping, the long hard way: a knot that won't give to three
   // tugs; the netting snagged on his fingers, then on his antenna; scissors
@@ -750,32 +793,94 @@ const Scene1 = {
     } });
   },
 
-  // The dog, outdoors: out of the open front door while the tree is
-  // carried across the lawn, to sit at a safe distance and watch (a sniff,
-  // a head tilt); when the tree springs open he bolts back inside. In
-  // the house he isn't drawn (indoors.js has him from there). A point on
-  // the lawn and the way he faces, drawn flat like the pets indoors.
+  // The dog, outdoors, the lawn sequence's second character. Out of the
+  // open front door just after the robot gets out of the cab; he waits on
+  // the front path, then trots across the lawn to meet the tree, which is
+  // why it goes down on the lawn (the greeting, a pat). Then he sits a safe
+  // way off, beyond the bundle, and watches it all for us: a head tilt at
+  // the tugs and the snag, up on his feet at the antenna, a step back, a
+  // worried brow; his head follows the scissors and the run for the
+  // shears; at SNIP he's up, and when the tree springs he bolts back
+  // inside. In the house he isn't drawn (indoors.js has him from there). A
+  // point on the lawn ([x, z]), the way he faces, and Pets.dog's options;
+  // `turning` while he turns (dogFigure narrows him through it).
   dogAt(t) {
-    const K = CARD.scene1, M = Motion, SPOT = [11.3, 13.3], DOORIN = [12.6, 16.8], DOOROUT = [12.6, 15.2], TREE = [9.0, 10.9];
-    const out = K.carry + 0.5, sat = out + 1.6, bolt = K.spring + 0.75, gone = bolt + 0.6;
-    if (t < out || t > gone) return null;
+    const K = CARD.scene1, M = Motion, G = GROUND;
+    const line = Scene1.lines.toDoor, D = line.dir, N = [-D[2], D[0]];
+    // A point `px` along the lawn's line, `n` metres north of it (beyond the bundle).
+    const on = (px, n) => { const q = line.at(px, G); return [q[0] + N[0] * n, q[2] + N[1] * n]; };
+    const DOORIN = [12.6, 16.8], DOOROUT = [12.6, 15.2], PATH = [12.1, 14.1], TRUCK = [4.0, 9.0];
+    const GREET = on(1195, 0.5), WATCH = on(1270, 1.3), HIM = on(1130, 0), toHim = [-D[0], -D[2]];
     const seg = (a, b, u) => [M.lerp(a[0], b[0], u), M.lerp(a[1], b[1], u)];
     const dirTo = (a, b) => { const v = [b[0] - a[0], b[1] - a[1]], n = Math.hypot(v[0], v[1]) || 1; return [v[0] / n, v[1] / n]; };
-    if (t < sat) {
-      const u = M.progress(t, out, sat), a = u < 0.35 ? DOORIN : DOOROUT, b = u < 0.35 ? DOOROUT : SPOT, k = u < 0.35 ? u / 0.35 : (u - 0.35) / 0.65;
-      return { p: seg(a, b, k), dir: dirTo(a, b), opts: { pose: "trot", u: t * 2.6, wag: 0.4 } };
+    // Turning from one heading to another, the short way round.
+    const turnTo = (a, b, u) => {
+      const a0 = Math.atan2(a[1], a[0]); let d = Math.atan2(b[1], b[0]) - a0;
+      while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+      const g = a0 + d * M.smooth(u); return [Math.cos(g), Math.sin(g)];
+    };
+    const bump = (a, b) => Math.max(0, Math.sin(Math.PI * M.progress(t, a, b)));
+    const ramp = (a, b) => M.smooth(M.progress(t, a, b));
+    const uAt = (u) => K.snip + (u * (K.spring - K.snip)) / 15; // the second of an unwrapping key
+    const out = 3.7, onPath = out + 1.2, met = K.setDown - 0.1, g = K.greet, bolt = K.spring + 0.75, gone = bolt + 0.85;
+    if (t < out || t > gone) return null;
+    if (t < onPath) {
+      // Out of the door and down the path a little, trotting.
+      const u = M.progress(t, out, onPath), k = u < 0.4 ? u / 0.4 : (u - 0.4) / 0.6;
+      return { p: u < 0.4 ? seg(DOORIN, DOOROUT, k) : seg(DOOROUT, PATH, k), dir: dirTo(DOOROUT, PATH), opts: { pose: "trot", u: t * 2.6, wag: 0.5, stride: 1 - M.progress(t, onPath - 0.3, onPath) } };
     }
-    if (t < K.spring) {
-      // Watching: a sniff toward it, then a curious head tilt, then sat.
-      // (and a second tilt, close, at 17.8, while the unwrapping goes badly).
-      const bump = (a, b) => Math.max(0, Math.sin(Math.PI * M.progress(t, a, b)));
-      const sniff = bump(sat, sat + 0.8), tilt = 0.35 * bump(sat + 1.4, sat + 2.6) + 0.45 * bump(17.75, 18.5);
-      return { p: SPOT, dir: dirTo(SPOT, TREE), opts: { pose: t < sat + 0.9 ? "stand" : "sit", tilt: 0.45 * sniff + tilt + 0.05 * Math.sin(t * 6) * sniff, wag: t > sat + 3 ? 0.2 : 0 } };
+    if (t < K.carry) {
+      // Waiting on the path, tail going, turned toward the truck.
+      const u = M.progress(t, onPath, onPath + 0.4);
+      return { p: PATH, dir: turnTo(dirTo(DOOROUT, PATH), dirTo(PATH, TRUCK), u), turning: u > 0 && u < 1, opts: { pose: "stand", wag: 0.6, perk: 0.4 } };
     }
-    if (t < bolt) return { p: SPOT, dir: dirTo(SPOT, TREE), opts: { pose: "stand", worried: 1 } };
+    if (t < g) {
+      // Across the lawn to meet him, turning at the end to face him; then
+      // waiting while the bundle goes down.
+      const u = M.progress(t, K.carry, met), d0 = dirTo(PATH, GREET), v = M.progress(t, met - 0.4, met);
+      const facing = turnTo(turnTo(dirTo(PATH, TRUCK), d0, M.progress(t, K.carry, K.carry + 0.3)), toHim, v);
+      return { p: seg(PATH, GREET, u), dir: facing, opts: { pose: "trot", u: t * 2.6, wag: 0.7, perk: 0.5, stride: Math.min(M.progress(t, K.carry, K.carry + 0.25), 1 - M.progress(t, met - 0.35, met)) } };
+    }
+    if (t < g + 2.3) {
+      // The pat: his nose up into the hand, tail going hard, ears up.
+      const pat = bump(g + 0.6, g + 2.3);
+      return { p: GREET, dir: toHim, opts: { pose: "stand", wag: t < g + 0.6 ? 0.7 : 1, perk: 0.5 + 0.5 * pat, tilt: -0.3 * pat + 0.06 * Math.sin(t * 14) * pat } };
+    }
+    const face = dirTo(WATCH, HIM), back = 0.3, WATCH2 = [WATCH[0] - face[0] * back, WATCH[1] - face[1] * back];
+    if (t < g + 3.0) {
+      // Off to a safe spot beyond the bundle, a quick trot.
+      const u = M.progress(t, g + 2.3, g + 3.0), d1 = dirTo(GREET, WATCH), v = M.progress(t, g + 2.3, g + 2.55);
+      return { p: seg(GREET, WATCH, u), dir: turnTo(toHim, d1, v), turning: v > 0 && v < 1, opts: { pose: "trot", u: t * 2.6, wag: 0.4, stride: Math.min(M.progress(t, g + 2.3, g + 2.45), 1 - M.progress(t, g + 2.8, g + 3.0)) } };
+    }
+    if (t < g + 3.3) {
+      // Round to face him.
+      const v = M.progress(t, g + 3.0, g + 3.3);
+      return { p: WATCH, dir: turnTo(dirTo(GREET, WATCH), face, v), turning: true, opts: { pose: "stand", wag: 0.3 } };
+    }
+    if (t < bolt) {
+      // Watching: sat down, then the reactions, each on its gag.
+      const step = ramp(uAt(6.9), uAt(7.6)), stepping = t > uAt(6.9) && t < uAt(7.6);
+      const p = seg(WATCH, WATCH2, step);
+      // Up on his feet at the antenna, down again at the scissors; up at SNIP.
+      const rise = 1 - ramp(g + 3.3, g + 3.7) + ramp(uAt(6.0), uAt(6.4)) * (1 - ramp(uAt(8.7), uAt(9.1))) + ramp(uAt(14.2), uAt(14.6));
+      const tilt = 0.3 * bump(uAt(1.3), uAt(2.8)) - 0.28 * bump(uAt(3.0), uAt(4.9)) + 0.42 * bump(uAt(6.6), uAt(8.3)) - 0.4 * bump(uAt(10.6), uAt(11.9));
+      const perk = 0.2 + 0.5 * bump(uAt(1.3), uAt(2.8)) + 0.8 * bump(uAt(5.8), uAt(7.2)) + 0.7 * bump(uAt(10.6), uAt(11.9)) + 0.8 * ramp(uAt(14.3), uAt(14.6));
+      const worried = Math.min(1, 0.6 * bump(uAt(6.9), uAt(9.6)) + 0.8 * bump(uAt(11.1), uAt(12.8)) + ramp(uAt(14.3), uAt(14.7)));
+      // His head follows the run for the shears: round to watch, and back.
+      const east = dirTo(WATCH2, on(1400, 0)), v1 = M.progress(t, uAt(12.25), uAt(12.7)), v2 = M.progress(t, uAt(13.2), uAt(13.65));
+      const dir = turnTo(turnTo(face, east, v1), face, v2);
+      // Bowled toward him by the spring: a startled hop.
+      const hop = 14 * bump(K.spring + 0.05, K.spring + 0.35);
+      const opts = { pose: "sit", rise: M.clamp(rise, 0, 1), tilt, perk: M.clamp(perk, 0, 1), worried, wag: worried > 0.2 ? 0 : 0.15, hop };
+      if (stepping) Object.assign(opts, { pose: "trot", u: -t * 2.2, stride: 0.5 * bump(uAt(6.9), uAt(7.6)) });
+      return { p, dir, turning: (v1 > 0 && v1 < 1) || (v2 > 0 && v2 < 1), opts };
+    }
     // The bolt: a flat-out gallop back to the door and in, ears flying.
-    const u = M.progress(t, bolt, gone), a = u < 0.6 ? SPOT : DOOROUT, b = u < 0.6 ? DOOROUT : DOORIN, k = u < 0.6 ? u / 0.6 : (u - 0.6) / 0.4;
-    return { p: seg(a, b, k), dir: dirTo(a, b), opts: { pose: "gallop", u: t * 3.4, worried: 1 } };
+    const u = M.progress(t, bolt, gone), a = u < 0.7 ? WATCH2 : DOOROUT, b = u < 0.7 ? DOOROUT : DOORIN, k = u < 0.7 ? u / 0.7 : (u - 0.7) / 0.3;
+    // He spins round to run, and swings in square to the door at the step.
+    const v = M.progress(t, bolt, bolt + 0.15), w = M.progress(u, 0.62, 0.78);
+    const heading = turnTo(turnTo(face, dirTo(WATCH2, DOOROUT), v), dirTo(DOOROUT, DOORIN), w);
+    return { p: seg(a, b, k), dir: heading, turning: v < 1 || (w > 0 && w < 1), opts: { pose: "gallop", u: t * 3.4, worried: 1 } };
   },
   dogFigure(prims, cam, story, t) {
     const d = Scene1.dogAt(story);
@@ -784,12 +889,16 @@ const Scene1 = {
     const Tr = World.stageTransform(cam, line, 1000, true);
     if (!Tr) return;
     const at = [d.p[0], 0.3, d.p[1]];
+    // Turning through end on to the camera, he narrows, so the flip of
+    // which way he faces on screen doesn't pop.
+    const side = Math.abs(d.dir[0] * cam.r[0] + d.dir[1] * cam.r[2]), squash = d.turning ? Math.max(0.15, Math.min(1, side / 0.5)) : 1;
+    const hop = d.opts.hop || 0;
     // Going in at the door, the part of him past the wall's plane shows only
     // through the opening, so the jamb and the dark hall take him in stages.
     const D = World.DOOR, wallX = d.dir[1] > 0.3 ? 1000 + ((D.z - d.p[1]) / d.dir[1]) * 100 : null;
     const hole = [[D.x0, 0, D.z], [D.x1, 0, D.z], [D.x1, D.h, D.z], [D.x0, D.h, D.z]].map((q) => cam.project(q));
     prims.push({ d: cam.depth(at), at, draw: (ctx) => {
-      const body = () => { ctx.save(); ctx.setTransform(Tr.a, Tr.b, Tr.c, Tr.d, Tr.e, Tr.f); Scene1.shadow(ctx, 1000, 32); Pets.dog(ctx, 1000, G, t, d.opts); ctx.restore(); };
+      const body = () => { ctx.save(); ctx.setTransform(Tr.a, Tr.b, Tr.c, Tr.d, Tr.e, Tr.f); ctx.translate(1000, 0); ctx.scale(squash, 1); ctx.translate(-1000, 0); Scene1.shadow(ctx, 1000, 32); Pets.dog(ctx, 1000, G - hop, t, d.opts); ctx.restore(); };
       const half = (inside) => { ctx.save(); ctx.setTransform(Tr.a, Tr.b, Tr.c, Tr.d, Tr.e, Tr.f); ctx.beginPath(); if (inside) ctx.rect(wallX, -1e4, 1e5, 3e4); else ctx.rect(wallX - 1e5, -1e4, 1e5, 3e4); ctx.restore(); };
       if (wallX == null || wallX > 1100 || hole.some((q) => !q)) return body();
       ctx.save(); half(false); ctx.clip(); body(); ctx.restore();
