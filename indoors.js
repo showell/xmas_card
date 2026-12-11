@@ -776,6 +776,17 @@ const Indoors = (() => {
       opts: { pose: moving ? "trot" : "sit", u: t * 2.6, worried: t > K.climb ? 1 : 0, tilt: atWreck ? 0.1 + 0.5 * M.smooth(p(K.fakeNap + 6.4, K.fakeNap + 7.2)) : 0, hook: t > KL + 0.45 ? ORN[KNOCKED[KNOCKED.length - 1]].c : null } };
     // He looks up at the cat, until he's among the wreckage: then down at it.
     s.dogLook = toWreck > 0.98 ? [SKITTER[5][0], 0.03, SKITTER[5][1]] : t > K.leapUp - 0.9 ? s.cat.w : null;
+    // Loyal: after the second smash he turns west, toward the kitchen,
+    // and whines for him; nobody comes; he turns back and shrinks
+    // back from the tree, head low.
+    const W0 = K.knocks[1] + 1.0, W1 = K.knocks[2] - 1.4;
+    const toArch = M.smooth(p(W0, W0 + 0.4)) * (1 - M.smooth(p(W1, W1 + 0.4))), shrink = M.smooth(p(W1 + 0.2, W1 + 0.7)) * (1 - toWreck);
+    if (toArch > 0 && !moving) {
+      const a = norm2(sub2(S2, DOG_WATCH)), b = norm2(sub2([11.0, 23.5], DOG_WATCH));
+      s.dog.dir = norm2(lerp2(a, b, toArch)); s.dogLook = null; s.dog.opts.tilt = -0.2 * toArch; s.dog.opts.worried = 1;
+      if (t > W0 + 0.5 && t < W1 - 0.1) s.say.push({ text: "whine...", w: [s.dog.p[0] - 0.3, 0.95, s.dog.p[1]] });
+    }
+    if (shrink > 0 && !moving) { s.dog.p = add2(s.dog.p, norm2(sub2(DOG_WATCH, S2)), 0.14 * shrink); s.dog.opts.tilt = (s.dog.opts.tilt || 0) + 0.3 * shrink; }
     // The turkey smell: the oven opens, and he lifts his nose and sniffs
     // toward the kitchen, ears up, for a couple of seconds.
     const sn = M.smooth(p(K.sniff, K.sniff + 0.35)) * (1 - M.smooth(p(K.sniff + 2.4, K.sniff + 2.8)));
@@ -991,6 +1002,9 @@ const Indoors = (() => {
         paw = M.smooth(p(kt[k] - 0.75, kt[k] - 0.6)) * back;
         swipe = M.smooth(p(kt[k] - 0.14, kt[k])) * back;
         nod = 0.4 * M.smooth(p(kt[k] - 0.85, kt[k] - 0.65)) + 0.4 * M.smooth(p(kt[k], kt[k] + 0.35)) * (1 - M.smooth(p(kt[k] + 0.6, kt[k] + 0.9)));
+        // The last one, aimed: a long look straight down at the dog below,
+        // the paw held over it, then the tap.
+        if (k === last) nod += 0.5 * M.smooth(p(kt[k] - 1.0, kt[k] - 0.7)) * (1 - M.smooth(p(kt[k], kt[k] + 0.3)));
       }
     } else if (t < K.catDown) {
       // Up to the top, to sit there looking down on the wreckage.
