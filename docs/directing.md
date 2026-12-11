@@ -1,7 +1,16 @@
 # Directing without code: ideas
 
-**Status: ideas for the owner to choose from, not a plan. Nothing here is
-built.**
+**Status: the owner's choices are made, and the first slice is built.**
+The three words live on each shot in `CARD.shots`, beside its numbers,
+and `tools/shotcheck.mjs` holds them to the technique list
+(`CARD.techniques`). The beat sheet is generated from the script (`node
+tools/beats.mjs`). Director's mode is the public page with `?director`
+(`director.js`): pause, frame steps, the Comment panel, and Send, which
+posts each note as JSON to the site's `/animation_feedback` with the
+director's key. The guide is `docs/how-to-direct.md`. Not built yet:
+pins on the slider, the curtain caption, quick tags, "My notes", and the
+notes-to-work-list tool. The rest of this page is the ideas as first
+proposed.
 
 This card is made by directors who don't write code. They watch a cut,
 give notes, and agents build the changes and review them. This page is
