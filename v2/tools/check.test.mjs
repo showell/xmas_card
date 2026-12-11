@@ -347,5 +347,15 @@ plant("the chest plate glowing after the magnetism is off", /^moves: 4\.13 chest
   (S) => S.scenes[4].events.push(after412({ of: "4.12", changes: ["chest plate: dark -> glowing"] })),
   (S) => S.scenes[4].events.push(after412({ of: "4.12" })), ALL);
 
+// The cat's swipes go with kitchen noises; one spoken line; no smile before content.
+plant("a swipe on no noise", /^cover: 6\.11 swipes with 6\.10, which is no sound/,
+  (S) => setAnchor(ev(S, "6.11"), "with", "6.10"), (S) => { ev(S, "6.11").plus = 0.05; }, ALL);
+plant("a swipe on a noise outside the kitchen", /^cover: 6\.16 swipes with 6\.15a#bang \("BANG"\), but oven door isn't in the kitchen/,
+  (S) => { S.kitchenProps = ["fridge door"]; }, (S) => { S.kitchenProps = ["oven door"]; }, ALL);
+plant("a second spoken line", /^words: 5\.8 says "Dear! The turkey!", but the card's one spoken line is 3\.19's/,
+  (S) => { ev(S, "3.19").says = "Oh no!"; }, (S) => { ev(S, "3.19").sounds = { start: "!" }; }, ALL);
+plant("a smile before he is content", /^smiles: 3\.28 smiles while he is hasty/,
+  (S) => { ev(S, "3.28").does = "smiles"; }, (S) => { ev(S, "3.28").does = "tiptoes"; }, ALL);
+
 console.log(`check tests: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

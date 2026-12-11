@@ -166,6 +166,10 @@ const Story = (() => {
     // A magnet pulls only while it is on (the guards on "stuck to him" and
     // "glowing"); off is final, so no magnetic effect can follow the fix.
     "his magnetism is on": { owner: "robot", stays: { machine: "magnetism", is: "off" }, until: "the end" },
+    // His look into the box (5.4): still more to hang, and it drags on.
+    "the long re-hang": { owner: "robot", stays: { machine: "ornament box", not: "full" }, until: "the end" },
+    "the pan is hot": { owner: "robot", stays: { machine: "mitts", is: "on his hands" }, until: { with: "6.20" } },
+    "the turkey is heavy": { owner: "robot", stays: { machine: "turkey", not: "in the oven, gripped" }, until: "the end" },
     // A magnet pulls only while it is on (the guards on "stuck to him" and
     // "glowing"); off is final, so no magnetic effect can follow the fix.
   };
