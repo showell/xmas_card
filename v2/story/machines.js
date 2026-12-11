@@ -17,7 +17,10 @@ const Story = (() => {
     dog: { traits: ["loyal", "friendly"], tempo: 1.0, start: "hall" },
     cat: { traits: ["mischievous", "cunning"], tempo: 1.15, start: "armchair" },
   };
-  const props = ["front door", "truck", "tree", "netting", "scissors", "shears"];
+  // The ornaments (scenes 3 to 8): twelve for the tree, and the stray the
+  // blame gag spills. Each is its own machine, named by its colour.
+  const ornaments = ["gold", "silver", "white", "green", "red", "purple", "blue", "orange", "teal", "bronze", "cream", "pink", "stray"];
+  const props = ["front door", "truck", "tree", "netting", "scissors", "shears", "fridge door", "oven door", ...ornaments];
   // The characters each prop's event may move (`args.who`): the tree flings
   // him (2.8). A character's event moves only its own body.
   const propMovers = { tree: ["robot"] };
@@ -82,6 +85,38 @@ const Story = (() => {
     { name: "cat attitude", initial: "resting", states: ["resting", "scheming", "pleased", "innocent", "caught", "fled"],
       moves: ["resting -> scheming -> pleased -> innocent -> caught -> fled"] },
     { name: "cat paw", initial: "clean", states: ["clean", "glittery"], moves: ["clean -> glittery"] },
+    // Scenes 3 to 8.
+    { name: "fridge door", initial: "shut", states: ["shut", "open"], moves: ["shut <-> open"], by: { actors: ["fridge door"], law: "swing" } },
+    { name: "oven door", initial: "shut", states: ["shut", "open"], moves: ["shut <-> open"], by: { actors: ["oven door"], law: "swing" } },
+    // The stand's screws: he screws them in fast and uneven (3.10); the
+    // books make up for it, and the screws stay as they are.
+    { name: "stand screws", initial: "loose", states: ["loose", "uneven"], moves: ["loose -> uneven"] },
+    // The magnet in his chest plate glows only while his magnetism is on.
+    { name: "chest plate", initial: "dark", states: ["dark", "glowing"], moves: [["dark -> glowing", { when: "magnetism: on" }], "glowing -> dark"] },
+    { name: "ornament box", initial: "full", states: ["full", "knocked", "empty", "on the side table"],
+      moves: ["full -> knocked -> empty -> on the side table", "full -> empty"] },
+    { name: "book 1", initial: "on the side table", states: ["on the side table", "in his hand", "under the stand"], moves: ["on the side table -> in his hand -> under the stand"] },
+    { name: "book 2", initial: "on the side table", states: ["on the side table", "in his hand", "under the stand"], moves: ["on the side table -> in his hand -> under the stand"] },
+    // The plan's mitts start "in her hands"; here they hang by the oven
+    // until she takes them (5.7).
+    { name: "mitts", initial: "by the oven", states: ["by the oven", "in her hands", "on his hands", "on the counter"], moves: ["by the oven -> in her hands -> on his hands -> on the counter"] },
+    { name: "turkey", initial: "roasting", states: ["roasting", "done", "in the oven, gripped", "in his mitts", "on the counter", "carved"],
+      moves: ["roasting -> done -> in the oven, gripped -> in his mitts -> on the counter -> carved"] },
+    { name: "plate", initial: "in the kitchen", states: ["in the kitchen", "in her hand", "with the dog"], moves: ["in the kitchen -> in her hand -> with the dog"] },
+    ...ornaments.map((name) => ({ name, initial: "in the box",
+      states: ["in the box", "in his hand", "hung high", "hung low", "rolling", "by the rug", "stuck to him", "dangling from his back", "falling", "smashed", "on the dog's ear", "in her hand", "held up"],
+      moves: [
+        "in the box -> in his hand",
+        "in his hand -> hung high", "in his hand -> hung low",
+        // Only a magnet pulls an ornament off its hook onto him.
+        ["hung high -> stuck to him", { when: "magnetism: on" }], ["hung low -> stuck to him", { when: "magnetism: on" }],
+        "stuck to him -> in his hand",
+        // A hook catching the bolt on his back: mechanical, no magnet.
+        "hung low -> dangling from his back -> in her hand",
+        "hung high -> falling", "falling -> smashed", "falling -> on the dog's ear -> in her hand",
+        "in her hand -> hung high",
+        "in the box -> rolling -> by the rug", "by the rug <-> held up",
+      ] })),
   ];
 
   // Which machine holds each character's place, and the region each of its
@@ -108,7 +143,13 @@ const Story = (() => {
   // What a character's consequence may do (`does`): involuntary acts only,
   // the body or face reacting to what happened. Anything a character
   // decides, a glare or a toss included, is a choice and needs a reason.
-  const involuntary = ["falls", "sits up", "blinks", "shivers", "fumes", "gapes", "realizes", "light bulb", "palms face"];
+  const involuntary = ["falls", "sits up", "blinks", "shivers", "fumes", "gapes", "realizes", "light bulb", "palms face",
+    // Scenes 3 to 8: a stumble over the dog, a sigh at the box, his first smile.
+    "staggers", "sighs", "smiles"];
+  // The noises of the kitchen that cover the cat: a swipe (`does: "swipes"`)
+  // is timed `with` a mark that has a sound, of an event in the kitchen (a
+  // character standing there, or one of these props).
+  const kitchenProps = ["oven door", "fridge door"];
   // The front door's swing, world.js's own (its doorOpen swings for 0.45 s).
   const frontDoorSwing = 0.45;
 
@@ -120,7 +161,11 @@ const Story = (() => {
     "the door is shut": { owner: "robot", stays: { machine: "front door", is: "open" }, until: { after: "2.30" } },
     "the open tree won't fit the door": { owner: "robot", stays: { machine: "tree", not: "jammed" }, until: "the end" },
     "tangled in the netting": { owner: "robot", stays: { machine: "netting", not: "on him" }, until: "the end" },
+    // Scenes 3 to 8.
+    "the tree won't stand straight": { owner: "robot", stays: { machine: "tree", is: "in the stand, firm" }, until: "the end" },
+    // A magnet pulls only while it is on (the guards on "stuck to him" and
+    // "glowing"); off is final, so no magnetic effect can follow the fix.
   };
 
-  return { characters, props, propMovers, machines, placeMachines, placeRegions, doorOpeners, doorActs, involuntary, frontDoorSwing, problems, scenes: {} };
+  return { characters, props, propMovers, machines, placeMachines, placeRegions, doorOpeners, doorActs, involuntary, kitchenProps, frontDoorSwing, problems, ornaments, scenes: {} };
 })();

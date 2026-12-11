@@ -1,7 +1,8 @@
 // The lane-1 checks over the solved story: anchors, hand timing, layers,
 // kinds and reasons (with causes inside the anchor chain), moves (and
 // their guards), doors, walls, continuity (places included), problems and
-// holds (engine-design.md section 3). Errors fail; warnings print. Every
+// holds (engine-design.md section 3); and, for scenes 3 to 8, carry-over,
+// cover (the cat's swipes on kitchen noises), words and smiles. Errors fail; warnings print. Every
 // message names the event and what's wrong.
 //
 //   node v2/tools/check.mjs      (once whole, and once with each optional group cut)
@@ -28,7 +29,9 @@ export function check(g, { cut = [] } = {}) {
   const warn = (check, id, msg) => warnings.push(`${check}: ${id} ${msg}`);
 
   // anchors: the format and the anchors, before anything is timed.
-  const gathered = Events.applyCut(Events.gather(Story), cut);
+  let gathered;
+  try { gathered = Events.applyCut(Events.gather(Story), cut); }
+  catch (x) { const [id, ...rest] = x.message.split(": "); error("anchors", id, rest.join(": ")); return { errors, warnings }; }
   for (const e of Events.lint(gathered, Story)) error("anchors", e.id, e.message);
   if (errors.length) return { errors, warnings };
   let solved;
@@ -161,7 +164,9 @@ export function check(g, { cut = [] } = {}) {
   // with a door act toward the state the swing ends in. An act on a door
   // has a swing as its consequence. Every track crosses a door only while
   // it is open and no swing of it is under way.
-  const doorMachineOf = (name) => { const o = FloorPlan.openings.find((x) => x.name === name); return o ? o.machine : null; };
+  // A door is an opening's panel (the front door) or a door with no opening
+  // (the fridge's, the oven's), whose machine has its name.
+  const doorMachineOf = (name) => { const o = FloorPlan.openings.find((x) => x.name === name); return o ? o.machine : FloorPlan.reach[name] ? name : null; };
   const swingsOf = new Map();
   for (const e of events) if (FloorPlan.reach[e.actor]) {
     const m = doorMachineOf(e.actor);
@@ -216,13 +221,14 @@ export function check(g, { cut = [] } = {}) {
     }
   }
 
-  // walls: no track passes through a wall, furniture or an obstacle.
+  // walls: no track passes through a wall, furniture or an obstacle. A
+  // leap (`airborne`) clears furniture, never a wall.
   for (const e of events) {
     if (!bodyTrack(e)) continue;
     for (const tr of [{ what: e.mover, pts: e.motion.track.points }, ...treeEnds(e)]) {
       const seen = new Set();
       for (const b of FloorPlan.blocked(FloorPlan.path(tr.pts))) {
-        if (seen.has(b.what)) continue;
+        if (seen.has(b.what) || (e.motion.airborne && !b.wall)) continue;
         seen.add(b.what);
         error("walls", e.id, `takes ${tr.what} through ${b.what} (near ${fmt(tr.pts[b.segment - 1])})`);
       }
@@ -301,11 +307,53 @@ export function check(g, { cut = [] } = {}) {
     }
   }
 
+  // carry-over: every scene after the first declares, in `starts`, the
+  // state of each machine its events change; that is the state the scenes
+  // before it left the machine in, and no earlier scene changes it again
+  // after this scene first has (`whenCut` on a scene overrides its starts).
+  const sceneNums = Object.keys(Story.scenes).map(Number).sort((a, b) => a - b);
+  for (const n of sceneNums.slice(1)) {
+    const sc = Story.scenes[n];
+    if (!sc.starts) { error("carry-over", `scene ${n}`, "declares no starts (the state of each machine it changes)"); continue; }
+    const starts = { ...sc.starts };
+    for (const g of cut) Object.assign(starts, ((sc.whenCut || {})[g] || {}).starts || {});
+    const mine = new Set();
+    for (const e of events) if (e.scene === n) for (const mv of e.moves) mine.add(mv.machine);
+    for (const name of mine) if (!(name in starts)) error("carry-over", `scene ${n}`, `changes ${name} but doesn't declare its start`);
+    for (const [name, state] of Object.entries(starts)) {
+      if (!solved.machines.has(name)) { error("carry-over", `scene ${n}`, `declares a start for "${name}", which isn't a machine`); continue; }
+      const list = solved.changes.get(name);
+      const before = list.filter((c) => byId.get(c.id).scene < n), first = list.find((c) => byId.get(c.id).scene === n);
+      const left = before.length ? before[before.length - 1].to : solved.initial[name];
+      if (left !== state) error("carry-over", `scene ${n}`, `starts ${name} "${state}", but the scenes before it leave it "${left}"${before.length ? ` (${before[before.length - 1].id})` : ""}`);
+      const late = first && before.find((c) => c.time > first.time || (c.time === first.time && c.seq > first.seq));
+      if (late) error("carry-over", late.id, `changes ${name} at ${late.time.toFixed(2)}, after scene ${n} has (${first.id} at ${first.time.toFixed(2)})`);
+    }
+  }
+
+  // cover: every swipe of the cat's is timed with a kitchen noise: `with` a
+  // mark that has a sound, of an event in the kitchen then.
+  for (const e of events) {
+    if (e.does !== "swipes") continue;
+    const ref = e.with != null ? Events.parseRef(e.with) : null, x = ref && byId.get(ref.id);
+    const sound = x && ref.mark && x.sounds && x.sounds[ref.mark];
+    if (!sound) { error("cover", e.id, `swipes ${e.with != null ? `with ${e.with}` : `after ${e.after}`}, which is no sound: a swipe goes with a kitchen noise (a mark with a sound)`); continue; }
+    const pm = Story.placeMachines[x.actor];
+    const inKitchen = pm ? Events.stateAt(solved, pm, e.start) === "in the kitchen" : Story.kitchenProps.includes(x.actor);
+    if (!inKitchen) error("cover", e.id, `swipes with ${e.with} ("${sound}"), but ${x.actor} isn't in the kitchen`);
+  }
+
+  // words: the card says one line aloud; a smile only once he is content.
+  const speakers = events.filter((e) => e.says != null);
+  if (speakers.length > 1) for (const e of speakers.slice(1)) error("words", e.id, `says "${e.says}", but the card's one spoken line is ${speakers[0].id}'s`);
+  for (const e of events) if (e.does === "smiles" && Events.stateAt(solved, "robot mood", e.start) !== "content")
+    error("smiles", e.id, `smiles while he is ${Events.stateAt(solved, "robot mood", e.start)}; only content smiles`);
+
   // holds: resolved from their anchors, they don't overlap.
   const holds = [];
   for (const n of Object.keys(Story.scenes)) holds.push(...(Story.scenes[n].holds || []));
   try {
-    for (const o of Clock.overlaps(Clock.resolve(holds, solved)))
+    for (const o of Clock.overlaps(Clock.resolve(Clock.kept(holds, cut), solved)))
       error("holds", Clock.describe(o.b.anchor), `starts at ${o.b.at.toFixed(2)}, inside the hold at ${Clock.describe(o.a.anchor)} (${o.a.at.toFixed(2)} to ${(o.a.skip ? o.a.at + o.a.skip : o.a.at + o.a.rate * o.a.for).toFixed(2)})`);
   } catch (x) { error("holds", "-", x.message); }
 

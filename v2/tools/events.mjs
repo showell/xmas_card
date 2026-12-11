@@ -20,7 +20,7 @@ for (const n of Object.keys(Story.scenes).map(Number).sort((a, b) => a - b)) {
   const from = Math.min(...list.map((e) => e.start)), to = Math.max(...list.map((e) => e.end));
   console.log(`\nSCENE ${n}: story ${s(from)} to ${s(to)} (${s(to - from)} s); movie ${s(clock.movieAt(from))} to ${s(clock.movieAt(to))} (${s(clock.movieAt(to) - clock.movieAt(from))} s); ${list.length} events`);
   for (const e of list) {
-    const kind = e.reason != null ? `choice, ${e.reason}` : e.answers != null ? `reply to ${e.answers}` : `consequence of ${e.of}`;
+    const kind = e.reason != null ? `choice, ${e.reason}` : e.answers != null ? `reply to ${e.answers}` : e.of != null ? `consequence of ${e.of}` : `consequence, because ${e.because}`;
     const flags = [e.story && "story", e.heard && `heard: ${e.heard}`, e.offscreen && `offscreen: ${e.offscreen}`, e.problem && `problem: ${e.problem}`, e.solves && `solves: ${e.solves}`, e.layer && e.layer !== "body" && `layer: ${e.layer}`].filter(Boolean);
     console.log(`${e.id.padEnd(6)} ${s(e.start).padStart(7)} to ${s(e.end).padStart(7)}  movie ${s(clock.movieAt(e.start)).padStart(7)}  ${e.actor}: ${e.name}`);
     console.log(`         ${kind}${flags.length ? "; " + flags.join("; ") : ""}`);

@@ -227,6 +227,13 @@ Story.scenes[2] = {
 
   computed: { "flung": { at: "2.8" } },
 
+  // Where scene 1 left everything this scene moves (the check carry-over).
+  starts: {
+    "tree": "lying open", "netting": "heap", "shears": "on the lawn", "front door": "open",
+    "robot place": "outdoors", "robot body": "standing", "robot mood": "hasty",
+    "dog place": "outdoors", "dog attitude": "watching",
+  },
+
   holds: [
     { with: "2.3", plus: 0.4, for: 1.2, rate: 0.5, why: "the jam" },
     { with: "2.6", for: 1.3, rate: 0, cam: { push: 0.1 }, why: "the fuming, held, before the charge" },

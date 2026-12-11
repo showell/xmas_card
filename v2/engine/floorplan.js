@@ -47,6 +47,37 @@ const FloorPlan = (() => {
     "push spot": [12.6, 14.0],      // he holds the tip here; the base, 2 m ahead, meets the door line
     "charge spot": [12.6, 12.5],    // 1.5 m back from `push spot`, where the charge starts
     "cab door": [1.5, 13.2],        // outside the driver's door, where he steps down (1.4)
+    // Added for scenes 3 to 8 (lane1-notes.md, "Scenes 3 to 8").
+    "rug approach": [14.91, 21.86], // 3.1 pushes the bundle up to the rug along the line to the stand
+    "beside the rug": [15.74, 22.42], // where 3.1 stops, the bundle's base 2 m on toward the stand
+    "tree tip end": [16.74, 23.09], // where 3.4b stops: the bundle's base is then at the stand
+    "hop spot": [16.85, 22.5],      // where he hops clear of the spring (3.7)
+    "at the stand": [17.75, 23.35], // kneeling at the stand: the screws, the books
+    "tree front": [17.5, 22.55],    // where he decorates, within a lean of the box and the branches
+    "behind him": [17.29, 22.24],   // where the dog lies down, between him and the box (3.11)
+    "by the rug": [16.75, 22.7],    // where the stray stops rolling, at the rug's south-east edge
+    "off the rug": [16.1, 22.55],   // where the dog startles to when the tree leans (3.18a)
+    "clear of the tree": [18.5, 22.05], // where his tiptoe away ends (3.28)
+    "by the side table": [14.45, 23.15], // beside the side table (the plan's mark is its top)
+    "squeezed out": [17.3, 22.1],   // where he backs out from under the branches (5.10)
+    "by the table": [8.4, 21.75],   // the kitchen table's south-east corner (the plan's mark is its top)
+    "kitchen side": [10.3, 23.9],   // where he stops inside the kitchen, behind her (5.13)
+    "counter west": [9.2, 24.85],   // where she carves, west of him at the counter
+    "off the chair": [15.0, 23.9],  // where the cat lands off the armchair (6.6)
+    "tree foot": [17.45, 24.0],     // the cat's take-off, west of the tree
+    "branch": [17.95, 24.0],        // the cat's branch, low on the tree's west side
+    "tree south": [17.8, 22.85],    // where the cat lands, leaping down south of the tree (7.3)
+    "chair front": [15.0, 23.75],   // where the cat leaps back onto the armchair from
+    "arch side": [13.2, 17.8],      // in the hall, just short of the arch
+    "in the arch": [14.3, 18.6],    // just through the arch, where he stops dead (7.5)
+    "by the armchair": [15.0, 23.7], // where he pats the cat
+    "chair south": [14.4, 23.42],   // where the cat lands off the south arm, east of the side table
+    "west wall": [13.85, 21.0],     // the cat's way along the living room's west wall
+    "hall middle": [12.6, 18.6],    // where the cat stops in the hall, fled
+    "by the dog": [17.1, 23.75],    // where she kneels to the dog under the tree
+    "dog's south-east": [17.85, 23.0], // where he crouches to pet the dog (8.12)
+    "behind him, at the dog": [18.3, 22.6], // where she plucks the pink off his back (8.14)
+    "at the tree": [18.55, 23.05],  // where she hangs the pink and the green
   };
 
   // Place boxes: floor areas that a place state means, finer than a room
@@ -70,7 +101,13 @@ const FloorPlan = (() => {
   }));
   // Where an actor must stand to swing a door: the box (x0 to x1, z0 to z1,
   // edges included) from the step outside to just inside the hall.
-  const reach = { "front door": { x0: 11.6, x1: 13.6, z0: 15.0, z1: 17.2 } };
+  const reach = {
+    "front door": { x0: 11.6, x1: 13.6, z0: 15.0, z1: 17.2 },
+    // The kitchen's doors (scenes 5 and 6): in front of the fridge, and in
+    // front of the oven, `oven side` included.
+    "fridge door": { x0: 6.75, x1: 7.6, z0: 20.9, z1: 21.9 },
+    "oven door": { x0: 7.0, x1: 9.0, z0: 24.0, z1: 25.3 },
+  };
 
   // The walls: each room's four sides, less the openings on them. A wall is
   // a line (`x` or `z` fixed) and a span `a` to `b` along it.
@@ -173,11 +210,11 @@ const FloorPlan = (() => {
         if (fa * fb > 0) continue;
         if (fa === 0 && fb === 0) {
           const lo = Math.min(A[1 - key], B[1 - key]), hi = Math.max(A[1 - key], B[1 - key]);
-          if (hi >= w.a && lo <= w.b) out.push({ what: `the ${w.room}'s wall`, segment: i });
+          if (hi >= w.a && lo <= w.b) out.push({ what: `the ${w.room}'s wall`, segment: i, wall: true });
           continue;
         }
         const along = A[1 - key] + (B[1 - key] - A[1 - key]) * (fa / (fa - fb));
-        if (along >= w.a && along <= w.b) out.push({ what: `the ${w.room}'s wall at ${w.x != null ? "x" : "z"} ${line}`, segment: i });
+        if (along >= w.a && along <= w.b) out.push({ what: `the ${w.room}'s wall at ${w.x != null ? "x" : "z"} ${line}`, segment: i, wall: true });
       }
       for (const b of obstacles) if (segmentEntersBox(A, B, b)) out.push({ what: b.name, segment: i });
     }

@@ -4,7 +4,7 @@
 // Each case edits a fresh copy of scenes 1 and 2 and looks for one message
 // (or its absence) naming the planted event.
 //   node v2/tools/check.test.mjs
-import { load } from "./load.mjs";
+import { load, SCRIPTS } from "./load.mjs";
 import { check } from "./check.mjs";
 
 const ev = (S, id) => {
@@ -21,12 +21,20 @@ const setAnchor = (e, kind, ref) => { delete e.after; delete e.with; e[kind] = r
 const slipOut = (plus) => ({ id: "2.32", name: "the dog slips out", actor: "dog", with: "2.30", plus, reason: "friendly: after the snow",
   changes: ["dog place: in the living room -> in the hall -> outdoors"], law: "gallop", path: ["arch", "hall", "doorstep"] });
 
+// Scenes 1 and 2 only: the lane-1 cases edit them and nothing after them.
+const SCENES_1_2 = SCRIPTS.filter((s) => !/scene[3-9]\.js$/.test(s));
 // The check's answer after an edit (of the Story, with the globals beside
-// it for an edit that needs the floor plan).
-function checked(edit) {
-  const g = load();
+// it for an edit that needs the floor plan). `all` loads every scene, and
+// `cut` checks with those optional groups cut.
+function checked(edit, { all = false, cut = [] } = {}) {
+  const g = load(all ? {} : { scripts: SCENES_1_2 });
+  // Scenes 1 and 2 alone: only their problems (the later scenes raise the rest).
+  if (!all) {
+    const raised = new Set(g.Events.gather(g.Story).map((e) => e.problem).filter(Boolean));
+    for (const k of Object.keys(g.Story.problems)) if (!raised.has(k)) delete g.Story.problems[k];
+  }
   edit(g.Story, g);
-  return check(g);
+  return check(g, { cut });
 }
 
 const R10 = (() => {
@@ -41,8 +49,8 @@ let passed = 0, failed = 0;
 // `refuse` must produce a message (an error or a warning) matching
 // `pattern`; `accept`, the near miss, must pass: no error at all, and no
 // message matching `pattern`.
-function plant(name, pattern, refuse, accept) {
-  const r = checked(refuse), a = checked(accept);
+function plant(name, pattern, refuse, accept, opts) {
+  const r = checked(refuse, opts), a = checked(accept, opts);
   const bad = [...r.errors, ...r.warnings].filter((m) => pattern.test(m));
   const wrong = [...a.errors, ...a.warnings.filter((m) => pattern.test(m))];
   if (bad.length && !wrong.length) { passed++; console.log(`ok   ${name}: ${bad[0]}`); }
@@ -51,7 +59,7 @@ function plant(name, pattern, refuse, accept) {
 // `f` (given fresh globals) must throw a message matching `pattern`;
 // `nearMiss` must not throw.
 function refuses(name, pattern, f, nearMiss) {
-  const threw = (fn) => { try { fn(load()); return null; } catch (x) { return x.message; } };
+  const threw = (fn) => { try { fn(load({ scripts: SCENES_1_2 })); return null; } catch (x) { return x.message; } };
   const bad = threw(f), good = threw(nearMiss);
   if (bad && pattern.test(bad) && good === null) { passed++; console.log(`ok   ${name}: ${bad}`); }
   else { failed++; console.log(`FAIL ${name}: refused ${bad ? (pattern.test(bad) ? "found" : "with another message: " + bad) : "NOT found"}; near miss ${good ? "WRONGLY refused: " + good : "accepted"}`); }
@@ -300,6 +308,32 @@ refuses("Clock.make refuses overlapping holds", /^the hold at b starts inside th
   (g) => g.Clock.make(clockHolds(1.2)), (g) => g.Clock.make(clockHolds(1.6)));
 plant("a hold with no rate", /^holds: - the hold at 1\.4 has no rate/,
   (S) => { S.scenes[1].holds.push({ with: "1.4", for: 0.5 }); }, (S) => { S.scenes[1].holds.push({ with: "1.4", for: 0.5, rate: 0 }); });
+
+// Scenes 3 to 8: these load every scene (`all`).
+const ALL = { all: true }, CUT_GAG = { all: true, cut: ["the blame gag"] };
+plant("carry-over: a declared start the scenes before don't leave", /^carry-over: scene 3 starts tree "lying open", but the scenes before it leave it "carried bagged"/,
+  (S) => { S.scenes[3].starts.tree = "lying open"; }, (S) => { S.scenes[3].starts.truck = "parked"; }, ALL);
+plant("carry-over: a machine changed with no declared start", /^carry-over: scene 3 changes stand screws but doesn't declare its start/,
+  (S) => { delete S.scenes[3].starts["stand screws"]; }, (S) => { S.scenes[3].starts["cat paw"] = "clean"; }, ALL);
+const loosen = { id: "3.32", name: "the screws work loose", actor: "tree", with: "3.28", of: "3.27", changes: ["stand screws: uneven -> loose"], length: 0.2 };
+plant("carry-over: an earlier scene changes a machine after this scene has", /^carry-over: 3\.32 changes stand screws at [\d.]+, after scene 3 has \(3\.10/,
+  (S) => { S.machines.find((m) => m.name === "stand screws").moves.push("uneven -> loose"); S.scenes[2].events.push({ ...loosen }); },
+  (S) => { S.machines.find((m) => m.name === "stand screws").moves.push("uneven -> loose"); S.scenes[3].events.push({ ...loosen }); }, ALL);
+plant("whenCut naming no optional group", /^anchors: 3\.29 whenCut names "the dance", which no event declares optional/,
+  (S) => { ev(S, "3.29").whenCut = { "the dance": { changes: ["dog attitude: alert -> watching"] } }; },
+  (S) => { ev(S, "3.29").whenCut["the blame gag"].reason = "loyal: back to his rug"; }, ALL);
+plant("the cut version's own changes (whenCut) are checked", /^moves: 3\.29 moves dog attitude from "blamed", but it is "alert"/,
+  (S) => { delete ev(S, "3.29").whenCut; }, (S) => { ev(S, "3.29").whenCut["the blame gag"].reason = "loyal: back to his rug"; }, CUT_GAG);
+const hop = (S, law, to) => (S.scenes[3].starts["cat place"] = "armchair", [
+  { id: "3.32", name: "the cat hops down", actor: "cat", with: "3.30", reason: "mischievous: a stretch", changes: ["cat place: armchair -> floor"], law, path: [to] },
+  { id: "3.33", name: "the cat hops back up", actor: "cat", after: "3.32", reason: "cunning: back on watch", changes: ["cat place: floor -> armchair"], law: "leap", path: ["armchair"] },
+]);
+plant("a gallop through the armchair; a leap clears it", /^walls: 3\.32 takes cat through armchair: seat/,
+  (S) => S.scenes[3].events.push(...hop(S, "gallop", "off the chair")), (S) => S.scenes[3].events.push(...hop(S, "leap", "off the chair")), ALL);
+plant("a leap never clears a wall", /^walls: 3\.32 takes cat through the living room's wall/,
+  (S) => S.scenes[3].events.push(...hop(S, "leap", "kitchen side")), (S) => S.scenes[3].events.push(...hop(S, "leap", "chair front")), ALL);
+plant("a walk that meets someone who isn't in its way", /^solve: 3\.12 : never comes within 0\.45 m of wife/,
+  (S) => { ev(S, "3.12").args.meets = "wife"; }, (S) => { ev(S, "3.15").length = 1.7; }, ALL);
 
 console.log(`check tests: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

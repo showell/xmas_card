@@ -200,6 +200,72 @@ test("walk: an opening crossed twice is published twice", () => {
   assert("@front door" in law.marks && "@front door 2" in law.marks && law.crossings.length === 2, Object.keys(law.marks).join(", "));
 });
 
+// Scenes 3 to 8: tiptoe, meets, leap, roll, hang, climb.
+test("tiptoe: ends at the path's ends; length is the path over 0.5 m/s x tempo", () => {
+  const law = Laws.tiptoe({ path: BENT }, 1.3);
+  assert(nearPt(law.at(0).pos, BENT[0]) && nearPt(law.at(1).pos, BENT[3]), "ends");
+  assert(near(law.length, law.path.length / (0.5 * 1.3)), `length ${law.length}`);
+  const step = biggestStep((a, b) => dist(law.at(a).pos, law.at(b).pos), 1000);
+  assert(step <= law.path.length / 1000 + EPS, `a step of ${step} m`);
+});
+test("meets: a walk stops where it first comes within reach of a point, and publishes @name there", () => {
+  const C = [0, 3], law = Laws.walk({ path: [[0, 0], [0, 5]], names: [null, "far"], meets: { at: C, name: "dog", within: 0.45 } }, 1);
+  assert(nearPt(law.end, [0, 2.55]) && nearPt(law.at(1).pos, [0, 2.55]), `ends at ${law.end}`);
+  assert(near(law.marks["@dog"], law.length) && !("@far" in law.marks), Object.keys(law.marks).join(", "));
+  // Round a corner: the first approach on the second piece.
+  const bent = Laws.walk({ path: [[0, 0], [2, 0], [2, 2]], meets: { at: [1.5, 1.5], name: "dog", within: 0.6 } }, 1);
+  assert(near(dist(bent.end, [1.5, 1.5]), 0.6) && near(bent.end[0], 2), `round the corner, ends at ${bent.end}`);
+  let threw = null;
+  try { Laws.walk({ path: [[0, 0], [0, 5]], meets: { at: [3, 3], name: "dog", within: 0.45 } }, 1); } catch (x) { threw = x.message; }
+  assert(/never comes within 0.45 m of dog/.test(threw || ""), `a path that never meets: ${threw}`);
+  threw = null;
+  try { Laws.walk({ path: [[0, 0], [0, 5]], meets: { at: [0, 0.2], name: "dog", within: 0.45 } }, 1); } catch (x) { threw = x.message; }
+  assert(/starts within/.test(threw || ""), `a path that starts at him: ${threw}`);
+});
+test("leap: ends, a parabola from take-off to landing, airborne, its length from its distance", () => {
+  const law = Laws.leap({ path: [[14.25, 24.2], [15.0, 23.9]], names: [null, "off the chair"], up: 0.45, down: 0, rise: 0.3 }, 1.15);
+  assert(nearPt(law.at(0).pos, [14.25, 24.2]) && nearPt(law.at(1).pos, [15.0, 23.9]), "ends");
+  assert(near(law.at(0).height, 0.45) && near(law.at(1).height, 0), `heights ${law.at(0).height}, ${law.at(1).height}`);
+  assert(near(law.at(0.5).height, 0.225 + 0.3), `top ${law.at(0.5).height}`);
+  assert(law.airborne === true && near(law.length, (0.3 + law.path.length / 5) / 1.15), `length ${law.length}`);
+  assert(near(law.marks["@off the chair"], law.length), "@ at the landing");
+  assert(law.crossings.some((c) => c.name === "the armchair"), JSON.stringify(law.crossings));
+  let threw = false;
+  try { Laws.leap({ path: [[0, 0], [1, 0], [2, 0]] }, 1); } catch { threw = true; }
+  assert(threw, "a leap through three points accepted");
+  threw = false;
+  try { Laws.seq([Laws.leap({ path: [[0, 0], [1, 0]] }, 1)]); } catch { threw = true; }
+  assert(threw, "a leap inside a seq accepted");
+});
+test("roll: ends, slows evenly to a stop, length twice the path over its starting speed", () => {
+  const law = Laws.roll({ path: [[0, 0], [0, 1.2]] }, 1);
+  assert(nearPt(law.at(0).pos, [0, 0]) && nearPt(law.at(1).pos, [0, 1.2]), "ends");
+  assert(near(law.length, 2), `length ${law.length}`);
+  const early = dist(law.at(0).pos, law.at(0.1).pos), late = dist(law.at(0.9).pos, law.at(1).pos);
+  assert(early > late * 5, `not slowing: ${early} then ${late}`);
+});
+test("hang: n hangs, #hangk and #hookk in order, the pauses between, nothing moved on the floor", () => {
+  const law = Laws.hang({ n: 4, between: 0.5 }, 0.75), one = 1.1 / 0.75, gap = 0.5 / 0.75;
+  assert(near(law.length, 4 * one + 3 * gap), `length ${law.length}`);
+  for (let k = 1; k <= 4; k++) {
+    assert(near(law.marks[`#hang${k}`], (k - 1) * (one + gap)), `#hang${k} at ${law.marks[`#hang${k}`]}`);
+    assert(near(law.marks[`#hook${k}`] - law.marks[`#hang${k}`], 0.6 * one), `#hook${k}`);
+  }
+  assert(us(400).every((u) => !("pos" in law.at(u))), "a hang moves him on the floor");
+  assert(law.at(0).hang === 1 && law.at(1).hang === 4 && law.at(1).hooked, "ends");
+  assert(near(Laws.hang({}, 1).length, 1.1) && "#hook1" in Laws.hang({}, 1).marks, "one hang");
+});
+test("climb: the feet on the floor or a branch at u 0 and 1, eased between", () => {
+  const law = Laws.climb({ from: 0.8, to: 1.9 }, 1.15);
+  assert(near(law.at(0).height, 0.8) && near(law.at(1).height, 1.9), "ends");
+  assert(near(law.length, 1.1 / (0.8 * 1.15)), `length ${law.length}`);
+  const step = biggestStep((a, b) => Math.abs(law.at(a).height - law.at(b).height), 1000);
+  assert(step <= 1.5 * 1.1 / 1000 + EPS, `a step of ${step}`);
+  let threw = false;
+  try { Laws.climb({ from: 1, to: 1 }, 1); } catch { threw = true; }
+  assert(threw, "a climb of no height accepted");
+});
+
 test("the same u gives the same answer twice, every law", () => {
   const laws = {
     written: Laws.written({ length: 1 }, 1.3), drive: Laws.drive({ length: 3.2 }, 1.3),
@@ -207,7 +273,11 @@ test("the same u gives the same answer twice, every law", () => {
     drag: Laws.drag({ path: BENT, holds: "tip", tree: "ahead" }, 1), carry: Laws.carry({ path: BENT, holds: "middle", tree: "ahead" }, 1),
     swing: Laws.swing({ length: 0.45 }, 1), spring: Laws.spring({}, 1), fall: Laws.fall({ back: 1, dir: [1, 0] }, 1),
     tug: Laws.tug({ n: 3 }, 1), snap: Laws.snap({ creep: 1 }, 1), ongoing: Laws.ongoing(),
+    tiptoe: Laws.tiptoe({ path: BENT }, 1.3), leap: Laws.leap({ path: [[0, 0], [1, 1]], up: 0.5 }, 1.15), roll: Laws.roll({ path: BENT }, 1),
+    hang: Laws.hang({ n: 3, between: 0.4 }, 0.75), climb: Laws.climb({ to: 1.8 }, 1.15),
+    meets: Laws.walk({ path: BENT, meets: { at: [12, 12], name: "dog", within: 0.45 } }, 1),
   };
+  for (const name of Object.keys(Laws.LAWS)) assert(name in laws, `no same-u test for ${name}`);
   for (const [name, law] of Object.entries(laws)) for (const u of [0, 0.13, 0.5, 0.77, 1]) {
     // Scramble any shared state between the two calls.
     law.at(1 - u);

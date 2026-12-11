@@ -30,7 +30,12 @@
 
 const Events = (() => {
   const FIELDS = ["id", "name", "actor", "at", "after", "with", "plus", "law", "args", "length", "fixed", "path", "from", "parts", "until",
-    "changes", "reason", "answers", "of", "because", "story", "seen", "heard", "offscreen", "optional", "orElse", "layer", "line", "problem", "solves", "attempts", "does", "acts", "scene"];
+    "changes", "reason", "answers", "of", "because", "story", "seen", "heard", "offscreen", "optional", "orElse", "layer", "line", "problem", "solves", "attempts", "does", "acts", "scene",
+    // Scenes 3 to 8: `whenCut: { "<group>": { field: value } }` replaces
+    // fields when that optional group is cut (a change that differs);
+    // `sounds: { "#pull2": "OW!" }` the comic lettering at a mark ("start"
+    // or "end" for a written length); `says`, the one spoken line.
+    "whenCut", "sounds", "says"];
   const PART_FIELDS = ["law", "args", "length", "path"];
   const LAYERS = ["body", "head", "face", "voice"];
   // A plus over this many story seconds is hand timing, and warns.
@@ -38,6 +43,9 @@ const Events = (() => {
   // An `of` or `answers` names an event in this event's own anchor chain
   // that ended no more than this many story seconds before it starts.
   const CAUSE_WINDOW = 3.0;
+  // A path that `meets` a character stops this far (metres) from him: the
+  // closest two actors may be (story-plan.md section 4).
+  const CONTACT = 0.45;
 
   // "1.16#pull2" -> { id: "1.16", mark: "#pull2" }; "1.16" -> { id, mark: null }.
   function parseRef(ref) {
@@ -139,9 +147,15 @@ const Events = (() => {
 
   // Drops the optional groups named in `cut`; an event anchored on a
   // dropped event takes its `orElse` anchor (an anchor object).
+  // An event's `whenCut` for a cut group replaces its fields; a `whenCut`
+  // naming a group no event declares optional fails.
   function applyCut(events, cut) {
+    const groups = new Set(events.filter((e) => e.optional).map((e) => e.optional));
+    for (const e of events) for (const g of Object.keys(e.whenCut || {})) if (!groups.has(g)) throw new Error(`${e.id}: whenCut names "${g}", which no event declares optional`);
     const dropped = new Set(events.filter((e) => e.optional && cut.includes(e.optional)).map((e) => e.id));
-    return events.filter((e) => !dropped.has(e.id)).map((e) => {
+    return events.filter((e) => !dropped.has(e.id)).map((e0) => {
+      let e = e0;
+      for (const g of cut) if (e.whenCut && e.whenCut[g]) e = { ...e, ...e.whenCut[g] };
       const a = anchorOf(e);
       if (!a.ref || !dropped.has(parseRef(a.ref).id)) return e;
       if (!e.orElse) throw new Error(`${e.id}: its anchor ${a.ref} is cut and it has no orElse`);
@@ -266,6 +280,12 @@ const Events = (() => {
         if (!start) fail(asker, `is a ${name} with nowhere to start`);
         args.path = [start, ...spec.path.map((w) => place(w, asker))];
         args.names = [spec.from != null ? nameOf(spec.from) : null, ...spec.path.map(nameOf)];
+        // `meets: "dog"`: the path stops where it first comes within
+        // CONTACT of where the dog is at this event's start (`@dog`).
+        if (args.meets != null) {
+          if (!story.characters[args.meets]) fail(asker, `meets "${args.meets}", who isn't a character`);
+          args.meets = { at: positionWhileSolving(args.meets, currentStart, asker), name: args.meets, within: CONTACT };
+        }
       }
       if (name === "fall") {
         const target = args.toward != null ? args.toward : args.awayFrom;

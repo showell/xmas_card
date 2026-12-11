@@ -31,7 +31,18 @@ const Laws = (() => {
     gallop: { speed: 4.0, stride: 2.0 },
     drag: { speed: 0.7, stride: 0.5 },
     carry: { speed: 1.0, stride: 0.6 },
+    // Scenes 3 to 8: on tiptoe, not trusting the tree (3.28).
+    tiptoe: { speed: 0.5, stride: 0.3 },
   };
+  // A hang: reach, hook, let go, step back (HANG seconds at tempo 1), the
+  // hook at HOOK_SHARE of it.
+  const HANG = 1.1, HOOK_SHARE = 0.6;
+  // The cat's climb, metres of height per second at tempo 1.
+  const CLIMB_SPEED = 0.8;
+  // A leap: LEAP_BASE seconds plus a second for every LEAP_SPEED metres.
+  const LEAP_BASE = 0.3, LEAP_SPEED = 5.0;
+  // A roll: the starting speed (metres per second); it slows evenly to a stop.
+  const ROLL_SPEED = 1.2;
   // The tree's length from base to tip, bagged or open (bag spot's base and
   // tip are 2.0 m apart).
   const TREE_LENGTH = 2.0;
@@ -65,10 +76,21 @@ const Laws = (() => {
   // opening it crosses (a second pass is `@name 2`), and lists the
   // crossings in order as `crossings`: [{ name, time }]. `backward` turns
   // the facing round.
+  //
+  // `meets: { at: [x, z], name, within }` stops the path where it first
+  // comes within `within` metres of a point (a character lying still: his
+  // heel meets the dog, 3.12), and publishes `@name` there.
   function pathLaw(gait) {
-    return ({ path, names = [], backward = false }, tempo) => {
-      const G = GAITS[gait], P = FloorPlan.path(path), L = P.length / (G.speed * tempo);
+    return ({ path, names = [], backward = false, meets = null }, tempo) => {
+      const G = GAITS[gait];
+      let P = FloorPlan.path(path);
+      if (meets) P = untilNear(P, meets);
+      const L = P.length / (G.speed * tempo);
       const marks = {}, at = (d) => (P.length > 0 ? (d / P.length) * L : 0);
+      if (meets) {
+        names = names.slice(0, P.points.length);
+        names[P.points.length - 1] = meets.name;
+      }
       const mark = (name, t) => {
         let key = `@${name}`;
         for (let k = 2; key in marks && marks[key] !== t; k++) key = `@${name} ${k}`;
@@ -81,8 +103,82 @@ const Laws = (() => {
         const d = clamp01(u) * P.length, p = FloorPlan.pointAt(P, d);
         return { pos: [p.x, p.z], facing: backward ? p.facing + Math.PI : p.facing, phase: (d / G.stride) % 1, distance: d };
       };
-      return { length: L, marks, crossings, at: atU, path: P, track: P, distanceAt: (u) => clamp01(u) * P.length, end: path[path.length - 1] };
+      return { length: L, marks, crossings, at: atU, path: P, track: P, distanceAt: (u) => clamp01(u) * P.length, end: P.points[P.points.length - 1] };
     };
+  }
+
+  // The path up to where it first comes within `within` metres of `at`: on
+  // each straight piece, the smaller root of |A + t (B - A) - C| = within.
+  function untilNear(P, { at: C, within, name }) {
+    const pts = P.points;
+    if (Math.hypot(pts[0][0] - C[0], pts[0][1] - C[1]) <= within) throw new Error(`starts within ${within} m of ${name}`);
+    for (let i = 1; i < pts.length; i++) {
+      const A = pts[i - 1], B = pts[i], dx = B[0] - A[0], dz = B[1] - A[1], fx = A[0] - C[0], fz = A[1] - C[1];
+      const a = dx * dx + dz * dz, b = 2 * (fx * dx + fz * dz), c = fx * fx + fz * fz - within * within, disc = b * b - 4 * a * c;
+      if (a === 0 || disc < 0) continue;
+      const t = (-b - Math.sqrt(disc)) / (2 * a);
+      if (t >= 0 && t <= 1) return FloorPlan.path([...pts.slice(0, i), [A[0] + dx * t, A[1] + dz * t]]);
+    }
+    throw new Error(`never comes within ${within} m of ${name}`);
+  }
+
+  // A leap: a straight flight over the floor from one point to the next
+  // (exactly two), its height a parabola from `up` (where it takes off) to
+  // `down` (where it lands) with `rise` metres above the straight line at
+  // the middle. It publishes `@` marks and crossings as a path law does,
+  // and says `airborne`: it clears furniture (never walls or doors).
+  function leap({ path, names = [], up = 0, down = 0, rise = 0.3 }, tempo) {
+    if (path.length !== 2) throw new Error(`a leap goes from one point to one point, got ${path.length} points`);
+    const P = FloorPlan.path(path), L = (LEAP_BASE + P.length / LEAP_SPEED) / tempo;
+    const marks = {};
+    if (names[1]) marks[`@${names[1]}`] = L;
+    const crossings = FloorPlan.crossings(P).map((c) => ({ name: c.name, machine: c.machine, time: (c.distance / (P.length || 1)) * L }));
+    for (const c of crossings) if (!(`@${c.name}` in marks)) marks[`@${c.name}`] = c.time;
+    const at = (u) => {
+      const v = clamp01(u), p = FloorPlan.pointAt(P, v * P.length);
+      return { pos: [p.x, p.z], facing: p.facing, height: up + (down - up) * v + 4 * rise * v * (1 - v) };
+    };
+    return { length: L, marks, crossings, at, path: P, track: P, distanceAt: (u) => clamp01(u) * P.length, end: path[1], airborne: true };
+  }
+
+  // A roll: along a path, starting at ROLL_SPEED and slowing evenly to a
+  // stop at its end (distance L (1 - (1 - u)^2)); a prop's, so no tempo of
+  // a character's (the solver passes 1).
+  function roll({ path, names = [] }, tempo) {
+    const P = FloorPlan.path(path), L = (2 * P.length) / (ROLL_SPEED * tempo);
+    const dist = (u) => { const v = clamp01(u); return P.length * (1 - (1 - v) * (1 - v)); };
+    const marks = {};
+    if (names[path.length - 1]) marks[`@${names[path.length - 1]}`] = L;
+    const at = (u) => { const p = FloorPlan.pointAt(P, dist(u)); return { pos: [p.x, p.z], facing: p.facing, spin: dist(u) / 0.04 }; };
+    return { length: L, marks, at, path: P, end: path[path.length - 1] };
+  }
+
+  // Hanging ornaments: `n` hangs, each a reach, a hook and a step back
+  // (HANG seconds), with `between` seconds (a sigh) before every hang but
+  // the first. `#hangk` is the k-th hang's start (the reach into the box),
+  // `#hookk` the moment it hooks on. Nothing moves on the floor.
+  function hang({ n = 1, between = 0 }, tempo) {
+    if (!(Number.isInteger(n) && n > 0)) throw new Error(`hang: n is a whole number of hangs, got ${n}`);
+    if (!(between >= 0)) throw new Error(`hang: between is seconds, got ${between}`);
+    const one = HANG / tempo, gap = between / tempo, L = n * one + (n - 1) * gap, marks = {};
+    for (let k = 1; k <= n; k++) {
+      const s = (k - 1) * (one + gap);
+      marks[`#hang${k}`] = s;
+      marks[`#hook${k}`] = s + HOOK_SHARE * one;
+    }
+    const at = (u) => {
+      const t = clamp01(u) * L, k = Math.min(n, Math.floor(t / (one + gap)) + 1), local = t - (k - 1) * (one + gap);
+      return local <= one ? { hang: k, phase: local / one, hooked: local >= HOOK_SHARE * one } : { hang: k, phase: 1, hooked: true, between: (local - one) / gap };
+    };
+    return { length: L, marks, at };
+  }
+
+  // The cat climbing in the tree: from `from` metres up to `to`, eased, at
+  // CLIMB_SPEED; he stays over one floor point, so nothing moves on the floor.
+  function climb({ from = 0, to }, tempo) {
+    if (!(to >= 0 && from >= 0) || to === from) throw new Error(`climb: from and to are two different heights, got ${from} and ${to}`);
+    const L = Math.abs(to - from) / (CLIMB_SPEED * tempo);
+    return { length: L, marks: {}, at: (u) => ({ height: from + (to - from) * smooth(clamp01(u)) }) };
   }
 
   // Dragging or carrying the tree: as a path law, plus the tree's base and
@@ -194,6 +290,7 @@ const Laws = (() => {
     let t = 0, cursor = from;
     const starts = [], places = [], marks = {}, crossings = [];
     for (const p of parts) {
+      if (p.airborne) throw new Error("a leap goes in its own event, not in a seq");
       starts.push(t);
       places.push(cursor);
       for (const c of p.crossings || []) crossings.push({ name: c.name, time: t + c.time });
@@ -265,12 +362,12 @@ const Laws = (() => {
   }
 
   const LAWS = {
-    written, drive, swing, spring, fall, tug, snap, ongoing,
-    walk: pathLaw("walk"), trot: pathLaw("trot"), run: pathLaw("run"), gallop: pathLaw("gallop"),
-    drag: treeLaw("drag"), carry: treeLaw("carry"),
+    written, drive, swing, spring, fall, tug, snap, ongoing, hang, climb,
+    walk: pathLaw("walk"), trot: pathLaw("trot"), run: pathLaw("run"), gallop: pathLaw("gallop"), tiptoe: pathLaw("tiptoe"),
+    drag: treeLaw("drag"), carry: treeLaw("carry"), leap, roll,
   };
   // The laws whose args include a `path`.
-  const PATH_LAWS = ["walk", "trot", "run", "gallop", "drag", "carry"];
+  const PATH_LAWS = ["walk", "trot", "run", "gallop", "tiptoe", "drag", "carry", "leap", "roll"];
 
-  return { ...LAWS, LAWS, PATH_LAWS, GAITS, TREE_LENGTH, seq, truncate };
+  return { ...LAWS, LAWS, PATH_LAWS, GAITS, TREE_LENGTH, HANG, HOOK_SHARE, CLIMB_SPEED, seq, truncate };
 })();

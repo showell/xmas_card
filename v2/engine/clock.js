@@ -13,7 +13,10 @@
 "use strict";
 
 const Clock = (() => {
-  const FIELDS = ["with", "after", "plus", "for", "rate", "cam", "skipTo", "why"];
+  // `optional` names the group a hold goes with (the blame gag's holds go
+  // when it is cut); `Clock.kept(holds, cut)` drops those.
+  const FIELDS = ["with", "after", "plus", "for", "rate", "cam", "skipTo", "why", "optional"];
+  const kept = (holds, cut = []) => holds.filter((h) => !(h.optional && cut.includes(h.optional)));
 
   // The holds with their anchors resolved to story seconds, sorted by `at`:
   // each { at, for, rate, cam, why, anchor } or { at, skip, why, anchor }.
@@ -104,5 +107,5 @@ const Clock = (() => {
     return out;
   }
 
-  return { resolve, make, overlaps, describe };
+  return { resolve, make, overlaps, describe, kept };
 })();
