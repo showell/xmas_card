@@ -94,7 +94,8 @@ what to watch for in the scenes still to come.
 
 ## The cut and the tools
 
-- `CARD.cut` ends the timeline (now 53.4 s, him bagged like a log), holds
+- `CARD.cut` ends the timeline (a story second; see "Timing pass" for the
+  movie's), holds
   the frame, then the card. `tools/cutcheck.mjs` fails if the shot at
   `cut.end` isn't a world shot. Keep it passing when you move the cut.
 - `tools/frames.mjs <card> <out> name:second...` renders frames (a name
@@ -192,6 +193,64 @@ length on screen and the beat it shows. FLAG marks a shot under 2 s;
 | 160.3 | 1.2 (+1.5 held) | the two-shot, again | the cut's last frame | |
 
 31 of 63 shots are under 2 s; 14 of them are early cuts on a story element.
+
+### The fix: holds, two clocks
+
+- **Two clocks.** Every time in `script.js` is a story second, as before.
+  `CARD.holds` is where the movie's clock runs ahead: at story second `at`
+  the movie spends `for` seconds while the story runs at `rate` (0 holds
+  still). Snow, steam, breathing, tails, blinks and stars run on the movie's
+  clock (`s.t`), so a held frame still moves; his head sways a touch in a
+  hold (player.js). A hold's `cam` pushes in slowly and stays there to the
+  shot's end (`Scene1.live`). `CARD.clockAt(movie)` and `CARD.movieAt(story)`
+  convert; the player, the beat strip and `showAt` (so `tools/frames.mjs`)
+  take movie seconds. `tools/pops.mjs` steps story seconds, which is right:
+  a hold adds no motion of the story's own.
+- **Keep a hold's story stretch (`at` to `at + rate * for`) inside its
+  shot**, or the cut lands inside the hold.
+- **Folded shots:** "back on his feet" (35.7), "on to the corner" (65.85)
+  and "off to the box" (104.2) are gone; the shot before runs on. The dog's
+  bolt starts at 23.75 and the scoop at 44.5.
+
+After, on screen (movie seconds per shot; every flagged row):
+
+| start | shot | before | after | how |
+|---|---|---|---|---|
+| 13.1 | close on the unwrapping | 1.9 | 2.1 | the fumble at half speed for 0.4 s |
+| 15.0 | the snag, closer | 1.2 | 2.1 | 0.4 speed, a slight push |
+| 16.2 | close, again | 1.5 | 2.1 | 0.4 speed |
+| 17.7 | the dog watches | 0.8 | 2.15 | his head tilt at quarter speed, a push-in |
+| 18.5 | the scissors | 1.8 | 2.05 | half speed |
+| 23.75 | the dog bolts | 0.85 | 2.1 | starts earlier; held worried, a push; the gallop at half speed |
+| 24.75 | back on his feet, close | 0.95 | 2.15 | held dazed, the stars still circling, a push |
+| 28.6 | at the door | 1.4 | 2.1 | the push at half speed |
+| 30.0 | the shoves | 1.8 | 2.1 | the first shove at half speed |
+| 31.8 | fuming, close | 0.8 | 2.1 | held, steam rising, a push-in |
+| 32.6 | at the door, wide | 1.6 | 2.08 | the strain at 0.4 speed |
+| 34.2 | flung | 1.5 | 2.2 | runs on to 36.4 (the next shot folded) |
+| 36.4 | he turns to the netting | 0.5 | 2.1 | held, a push |
+| 36.9 | the netting, over his shoulder | 1.4 | 2.12 | 0.4 speed, so its push-in is slower |
+| 38.3 | he looks at the stuck tree | 1.1 | 2.1 | held, a push and a slight tilt up |
+| 44.5 | scooping up the netting | 0.8 | 2.05 | starts earlier; half speed |
+| 62.6 | in through the arch | 1.55 | 2.05 | half speed |
+| 64.15 | a scratch for the dog | 1.7 | 2.55 | runs on to 66.7 (the next shot folded) |
+| 66.7 | the snip | 0.65 | 2.17 | held a beat, then the snip and the spring at a third speed |
+| 67.35 | the cat's ear | 0.5 | 2.42 | a fifth speed and a push-in: asleep, one ear flick, his tail curling |
+| 67.85 | thumbs up, the dog looks up | 0.55 | 2.05 | quarter speed |
+| 80.1 | the wedge | 1.6 | 2.08 | 0.4 speed |
+| 93.45 | the pull | 1.56 | 2.06 | the creep at half speed |
+| 103.4 | clink, on his back | 0.8 | 2.5 | held a second, a push; runs on to the call |
+| 152.2 | the dash back | 1.4 | 2.04 | 0.6 speed, the pan with it |
+| 153.6 | footsteps | 1.3 | 2.07 | 0.3 speed |
+| 157.5 | the two-shot | 1.3 | 2.3 | held, a slight push |
+| 158.8 | the cat's slit eye | 1.5 | 2.2 | held, a slight push, the tail curling |
+
+The holds add 23.0 s: the cut lands at movie second 184.5 (was 161.5),
+and the card ends at 188.5 (was 165.5). Still short: "hand to face,
+held" is 1.1 s, but it is the end of the aha push-in, one framing for 2.1 s.
+
+The cat's tail: curled asleep or faking it, its tip curls up in front of
+his nose and back down, a 5 s round on the movie's clock (`curledCat`).
 
 ## Handoff: round 4, finished (the card lane, r16)
 

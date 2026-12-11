@@ -38,6 +38,10 @@
       // Holding on the cut's last frame, the snow and steam keep moving.
       s.t = t; if (s.pose) s.pose.time = t;
       s.hold = clock.hold ? clock : null;
+      // In a hold he isn't a statue: his head sways a touch, easing in and
+      // out with the hold so nothing jumps at its ends.
+      const he = s.pose || (s.he && s.he.pose);
+      if (he && s.hold) he.headTilt = (he.headTilt || 0) + 0.035 * Math.sin(t * 1.9) * Math.sin(Math.PI * s.hold.u);
       scene.draw(ctx, s, W, H);
     } else Placeholder.draw(ctx, story, beat, W, H);
     if (CUT && t > CUT_AT + CUT.hold) toBeContinued(Motion.progress(t, CUT_AT + CUT.hold, CUT_AT + CUT.hold + 0.6));
