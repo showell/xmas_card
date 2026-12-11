@@ -385,7 +385,7 @@ const Scene1 = {
         s.base = { x: 1680, y: M.lerp(Scene1.lyingY(Tree.wrapped), Scene1.holdY, M.smooth(M.clamp((u - 0.1) / 0.1, 0, 1))) };
         if (u > 0.1) both({ x: 1668, y: s.base.y });
       } else {
-        s.base = { x: M.lerp(1680, 2020, M.smooth((u - 0.2) / 0.65)), y: Scene1.holdY };
+        s.base = { x: M.lerp(1680, 2100, M.smooth((u - 0.2) / 0.65)), y: Scene1.holdY };
         pose.x = s.base.x - 40; walking(pose.x);
         const duck = Math.exp(-Math.pow((pose.x + 15 - Scene1.door.x) / 40, 2));
         pose.lean = 0.1 + 0.55 * duck; pose.hip -= 6 * duck;
@@ -761,9 +761,17 @@ const Scene1 = {
     if (!Tr || s.story < CARD.scene1.parked + 0.3) return;
     // He's one figure, at the depth of his middle.
     // Once he's in at the front door, he's with the inside of the house.
-    const mine = rline.at(s.pose.x, G - 60)[2] > World.DOOR.z + 0.2 ? behind : prims;
+    // In there he is seen only through the doorway, and once the door starts
+    // to swing shut he's gone down the hall, so it never closes through him.
+    const isIn = rline.at(s.pose.x, G - 60)[2] > World.DOOR.z + 0.2;
+    if (isIn && s.story >= CARD.indoors.doorShut) return;
+    const opening = isIn ? [[World.DOOR.x0, 0, World.DOOR.z], [World.DOOR.x1, 0, World.DOOR.z], [World.DOOR.x1, World.DOOR.h, World.DOOR.z], [World.DOOR.x0, World.DOOR.h, World.DOOR.z]].map(cam.project) : null;
+    if (opening && opening.some((q) => !q)) return;
+    const mine = isIn ? behind : prims;
     mine.push({ d: cam.depth(rline.at(s.pose.x, G - 60)), at: rline.at(s.pose.x, G - 60), draw: (ctx) => {
-      ctx.save(); use(ctx, Tr);
+      ctx.save();
+      if (opening) { ctx.beginPath(); opening.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.closePath(); ctx.clip(); }
+      use(ctx, Tr);
       // Lying, the shadow is under his torso, and long.
       if (Math.abs(s.pose.tilt) > 0.5) Scene1.shadow(ctx, Robot.localToWorld(s.pose, G, { x: 0, y: -s.pose.hip - 30 }).x, 75);
       else Scene1.shadow(ctx, s.pose.x, 30);
