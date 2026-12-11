@@ -402,10 +402,25 @@ const Scene1 = {
         s.base = { x: 1680, y: M.lerp(Scene1.lyingY(Tree.wrapped), Scene1.holdY, M.smooth(M.clamp((u - 0.1) / 0.1, 0, 1))) };
         if (u > 0.1) both({ x: 1668, y: s.base.y });
       } else {
-        s.base = { x: M.lerp(1680, 2080, M.smooth(Math.min(1, (u - 0.2) / 0.8))), y: Scene1.holdY };
-        pose.x = s.base.x - 40; walking(pose.x);
+        // In to just past the doorway; there, arms full, a quick backward
+        // kick of his heel shuts the door behind him (CARD.indoors.doorShut
+        // is the moment it lands); then on down the hall.
+        const shut = CARD.indoors.doorShut, t0 = K.slide + 0.2 * (K.end - K.slide), stop = shut - 0.3, STOP = 1972;
+        // (He stays there behind the shut door; indoors takes him on.)
+        const bx = M.lerp(1680, STOP, M.smooth(p(t0, stop)));
+        s.base = { x: bx, y: Scene1.holdY };
+        pose.x = s.base.x - 40;
+        walking(pose.x);
         const duck = Math.exp(-Math.pow((pose.x + 15 - Scene1.door.x) / 40, 2));
         pose.lean = 0.1 + 0.55 * duck; pose.hip -= 6 * duck;
+        if (t >= stop) {
+          // Feet settle under him; then the kick: the near heel swings back
+          // and up to the door, and down.
+          const w = M.smooth(p(stop, shut - 0.2)), k = Math.max(0, Math.sin(Math.PI * p(shut - 0.2, shut + 0.2)));
+          const f = pose.feet;
+          pose.feet = [{ dx: M.lerp(f[0].dx, 4, w), lift: M.lerp(f[0].lift, 0, w) }, { dx: M.lerp(f[1].dx, -6, w) + (-38) * k, lift: M.lerp(f[1].lift, 0, w) + 18 * k }];
+          pose.lean += 0.15 * k;
+        }
         both({ x: s.base.x - 12, y: s.base.y });
         s.whistle = true;
       }
@@ -778,16 +793,21 @@ const Scene1 = {
     if (!Tr || s.story < CARD.scene1.parked + 0.3) return;
     // He's one figure, at the depth of his middle.
     // Once he's in at the front door, he's with the inside of the house.
-    // In there he is seen only through the doorway, and once the door starts
-    // to swing shut he's gone down the hall, so it never closes through him.
+    // In there he is seen only through the doorway, less the door as it
+    // swings shut in front of him (his heel kicks it shut); once it's shut,
+    // he isn't drawn.
     const isIn = rline.at(s.pose.x, G - 60)[2] > World.DOOR.z + 0.2;
-    if (isIn && s.story >= CARD.indoors.doorShut) return;
+    const open = World.doorOpen(s.story);
+    if (isIn && s.story >= CARD.indoors.doorShut && open < 0.01) return;
     const opening = isIn ? [[World.DOOR.x0, 0, World.DOOR.z], [World.DOOR.x1, 0, World.DOOR.z], [World.DOOR.x1, World.DOOR.h, World.DOOR.z], [World.DOOR.x0, World.DOOR.h, World.DOOR.z]].map(cam.project) : null;
     if (opening && opening.some((q) => !q)) return;
+    const panel = isIn && open < 0.99 ? World.doorPanel((95 * Math.PI / 180) * open).map(cam.project) : null;
     const mine = isIn ? behind : prims;
     mine.push({ d: cam.depth(rline.at(s.pose.x, G - 60)), at: rline.at(s.pose.x, G - 60), draw: (ctx) => {
       ctx.save();
-      if (opening) { ctx.beginPath(); opening.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.closePath(); ctx.clip(); }
+      const poly = (pts) => pts.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)));
+      if (opening) { ctx.beginPath(); poly(opening); ctx.closePath(); ctx.clip(); }
+      if (panel && panel.every((q) => q)) { ctx.beginPath(); poly(opening); ctx.closePath(); poly(panel); ctx.closePath(); ctx.clip("evenodd"); }
       use(ctx, Tr);
       // Lying, the shadow is under his torso, and long.
       if (Math.abs(s.pose.tilt) > 0.5) Scene1.shadow(ctx, Robot.localToWorld(s.pose, G, { x: 0, y: -s.pose.hip - 30 }).x, 75);

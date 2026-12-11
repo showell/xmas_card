@@ -795,7 +795,7 @@ const World = (() => {
   }
 
   return {
-    DOOR, CEIL, INSIDE, houses, boxes, treeFigures, inTruck, doorDepth, roomAt, interiorShot, box, doorOpen,
+    DOOR, CEIL, INSIDE, houses, boxes, treeFigures, inTruck, doorDepth, roomAt, interiorShot, box, doorOpen, doorPanel,
     // A thing made of boxes (`box`), as one figure for the painter.
     thing: (cam, parts) => furniturePrim(cam, { name: "thing", parts }),
 

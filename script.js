@@ -30,7 +30,7 @@ const CARD = {
     { start: 68.4, end: 72, scene: 1, drawn: true, title: "The smart way",
       see: "This time he starts at the TIP: the netting slides down the tree toward the trunk and the branches fold back flat as it goes, easy. At the trunk, a knot; he dusts his hands; a suspicious glance at it: it holds." },
     { start: 72, end: 75, scene: 1, drawn: true, title: "In with ease",
-      see: "Up on his shoulder, whistling; the bundle slides through the door, he ducks the lintel; the door swings shut behind him." },
+      see: "Up on his shoulder, whistling; the bundle slides through the door, he ducks the lintel; just inside, arms full, he kicks the door shut behind him with his heel." },
     { start: 75, end: 80.8, scene: 2, drawn: true, title: "Inside",
       see: "The first look inside, the living room: he backs in through the arch, dragging the bundle by its trunk to the corner, whistling. On the way past the dog, curled on his rug but still uneasy, head up, ears back, he stops, turns, crouches and gives him a fond scratch on the head; the dog settles, his eyes close, and he dozes off, his tail thumping on the floor. On to the corner; snip; it springs open, and this time he hops clear: a smug thumbs-up. On the armchair the cat's ear twitches; on his rug the dog lifts his head." },
     { start: 80.8, end: 92.9, scene: 2, drawn: true, title: "Standing it up",
@@ -236,7 +236,7 @@ const CARD = {
       pos: [8.4, 1.4, 14.6], at: [12.4, 0.6, 14.2], fov: 72 },
     { start: 72.45, name: "in with ease",
       camera: "from the lawn just south-west of the front door (the at-the-door camera)", technique: "wide",
-      why: "The same view as the failed shoves, so the easy slide through the door is the payoff.",
+      why: "The same view as the failed shoves, so the easy slide through the door is the payoff, and his heel kicks the door shut behind him.",
       pos: [9.0, 1.6, 11.0], at: [12.4, 0.8, 14.6], fov: 66 },
     // Inside (indoors.js): the living room.
     { start: 75, name: "inside: in through the arch",
@@ -500,6 +500,8 @@ const CARD = {
     { at: 56.6, for: 0.6 },
     { at: 57.4, for: 0.5, cam: { push: 0.05 } },
     { at: 57.4, for: 1.5, rate: 0.5 },
+    // Just inside, the heel kick that shuts the door: slowed, a push-in.
+    { at: 74.1, for: 1.0, rate: 0.5, cam: { push: 0.3 } },
     { at: 75.4, for: 1.0, rate: 0.5 },
     { at: 79.12, for: 0.6, rate: 0.4 },
     { at: 79.45, for: 1.05 },
