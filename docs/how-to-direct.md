@@ -13,9 +13,9 @@ password. Type the password you were given and press **Enter**. Your
 browser keeps it (and may offer to save it too), so next time the card
 opens straight into director's mode.
 
-Director's mode puts the picture on the left, as big as your screen
-allows, with a thin slider under it, and everything else in a column on
-the right, so the whole picture stays in view while you type. Anyone
+Director's mode puts the picture on the left, with a thin slider under
+it, and everything else in a column on the right, so the whole picture
+stays in view while you type. Anyone
 without the password presses Just watch and sees the plain card, with
 none of this. The **Just watch** link at the bottom of the column does
 the same for you, for the rest of that visit.
@@ -36,20 +36,23 @@ outlined.
 
 1. Pause on the frame you want to talk about. Step back and forth with
    the arrows until it's the exact moment.
-2. Press **Comment**. A panel opens in the column showing what you're
-   looking at: the time, the shot's name, where the camera is, what kind
-   of shot it is, and why it was chosen.
-3. Type your note and press **Send**.
+2. Press **Comment**. The column turns over to your note: what you're
+   looking at (the time, the shot's name, where the camera is, what kind
+   of shot it is, and why it was chosen) and a big box to write in.
+3. Type your note and press **Send**. **Cancel** throws the note away;
+   **Close** (or Esc) puts it aside for later. Either way the list of
+   beats comes back.
 
-If the panel says **Not sent**, your note isn't lost: it is kept in your
-browser and listed under the panel, with the reason.
+If the column says **Not sent**, your note isn't lost: it is kept in your
+browser and listed in the column, with the reason.
 
 - **server unreachable**: the note couldn't reach the server (no
   connection, or the server is down). Press **Retry** later.
 - **wrong password**: the server didn't accept your password. The
   welcome comes back saying "That password didn't work."; type it again,
-  press Enter, then press **Retry**. ("Forget my password", at the bottom
-  of the column, also brings the welcome back.)
+  press Enter, then press **Retry**. (**Log out**, at the bottom of the
+  column, forgets the password in this browser and brings the welcome
+  back.)
 - **note too long**: shorten it, or split it into two notes.
 
 ## Watching a daily
