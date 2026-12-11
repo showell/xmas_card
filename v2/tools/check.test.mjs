@@ -188,6 +188,15 @@ plant("a walk through the truck", /^walls: 1\.8 takes robot through the parked t
 plant("a walk through a wall", /^walls: 1\.7b takes wife through the (hall|study)'s wall/,
   (S) => { const e = ev(S, "1.7b"); e.path = ["fridge"]; e.changes = [{ change: "wife place: in the hall -> in the kitchen", at: "@fridge" }]; },
   (S) => { const e = ev(S, "1.7b"); e.path = ["hall", "kitchen door", "fridge"]; e.changes = [{ change: "wife place: in the hall -> in the kitchen", at: "@kitchen door" }]; });
+// A path corner `depth` metres past a wall or into an obstacle (negative:
+// short of it), at the floor plan's mark "spike".
+const spiked = (S, g, place, path) => { g.FloorPlan.marks.spike = place; ev(S, path.id).path = path.points; };
+plant("a corner 1 cm through the hall's wall (review R7a)", /^walls: 2\.22 takes dog through the hall's wall at x 11\.6/,
+  (S, g) => spiked(S, g, [11.6 - 0.01, 17.5], { id: "2.22", points: ["doorstep", "hall", "spike", "arch", "rug"] }),
+  (S, g) => spiked(S, g, [11.6 + 0.01, 17.5], { id: "2.22", points: ["doorstep", "hall", "spike", "arch", "rug"] }));
+plant("a corner 1 cm into the parked truck (review R7b)", /^walls: 2\.2 takes dog through the parked truck/,
+  (S, g) => spiked(S, g, [4.0 - 0.01, 12.0], { id: "2.2", points: ["spike", "doorside"] }),
+  (S, g) => spiked(S, g, [4.0 + 0.01, 12.0], { id: "2.2", points: ["spike", "doorside"] }));
 plant("the carried tree's end through a wall (review T8)", /^walls: 2\.30 takes the tree's (base|tip) through the (hall|living room)'s wall/,
   (S) => { ev(S, "2.30").path = ["doorstep", "hall", "door east"]; }, (S) => { ev(S, "2.30").path = ["push spot", "doorstep", "hall"]; });
 

@@ -8,6 +8,13 @@
 // `tempo` divides every length. The solver passes the robot's mood tempo
 // (or 1 for a `fixed` written length) and each other character's own tempo;
 // props move at tempo 1.
+//
+// A law that moves its mover in straight pieces (the path laws, a fall, a
+// seq of them, any of them cut short) also gives `track`, the exact
+// polyline its `pos` runs along (a FloorPlan.path), `distanceAt(u)`, metres
+// along it at u, and `crossings`, each opening or place box the track
+// crosses: { name, machine, time }. The checks test the track itself
+// against walls and doors, never samples of it.
 "use strict";
 
 const Laws = (() => {
@@ -68,13 +75,13 @@ const Laws = (() => {
         marks[key] = t;
       };
       names.forEach((n, i) => { if (n && i > 0) mark(n, at(P.at[i])); });
-      const crossings = FloorPlan.crossings(P).map((c) => ({ name: c.name, time: at(c.distance) }));
+      const crossings = FloorPlan.crossings(P).map((c) => ({ name: c.name, machine: c.machine, time: at(c.distance) }));
       for (const c of crossings) mark(c.name, c.time);
       const atU = (u) => {
         const d = clamp01(u) * P.length, p = FloorPlan.pointAt(P, d);
         return { pos: [p.x, p.z], facing: backward ? p.facing + Math.PI : p.facing, phase: (d / G.stride) % 1, distance: d };
       };
-      return { length: L, marks, crossings, at: atU, path: P, end: path[path.length - 1] };
+      return { length: L, marks, crossings, at: atU, path: P, track: P, distanceAt: (u) => clamp01(u) * P.length, end: path[path.length - 1] };
     };
   }
 
@@ -137,7 +144,14 @@ const Laws = (() => {
       const lift = v > IMPACT ? 0.06 * Math.sin((Math.PI * (v - IMPACT)) / (1 - IMPACT)) : 0;
       return { pos: [from[0] + dir[0] * s, from[1] + dir[1] * s], angle, lift };
     };
-    return { length: L, marks: { "#impact": L * IMPACT }, at, end };
+    // The slide is straight, so its track is one piece; a crossing at d
+    // metres is at the u where smooth(u) x back = d (smooth rises, so a
+    // bisection finds it).
+    const track = FloorPlan.path([from, end]), marks = { "#impact": L * IMPACT };
+    const uAt = (d) => { let lo = 0, hi = 1; for (let k = 0; k < 60; k++) { const mid = (lo + hi) / 2; if (smooth(mid) * back < d) lo = mid; else hi = mid; } return (lo + hi) / 2; };
+    const crossings = back > 0 ? FloorPlan.crossings(track).map((c) => ({ name: c.name, machine: c.machine, time: uAt(c.distance) * L })) : [];
+    for (const c of crossings) marks[`@${c.name}`] = c.time;
+    return { length: L, marks, crossings, at, end, track, distanceAt: (u) => smooth(clamp01(u)) * back };
   }
 
   // `n` pulls that don't move the thing: each a strain and a give. `#pullk`
@@ -191,16 +205,35 @@ const Laws = (() => {
       if (p.end) cursor = p.end;
     }
     const L = t;
-    const at = (u) => {
+    const partAt = (u) => {
       const time = clamp01(u) * L;
       let i = 0;
       while (i < parts.length - 1 && time >= starts[i] + parts[i].length) i++;
-      const local = parts[i].length > 0 ? (time - starts[i]) / parts[i].length : 1;
+      return { i, local: parts[i].length > 0 ? (time - starts[i]) / parts[i].length : 1 };
+    };
+    const at = (u) => {
+      const { i, local } = partAt(u);
       const out = { part: i, ...parts[i].at(local) };
       if (!out.pos && places[i]) out.pos = places[i];
       return out;
     };
-    return { length: L, marks, crossings, at, end: cursor || undefined, parts };
+    const out = { length: L, marks, crossings, at, end: cursor || undefined, parts };
+    // The track: the moving parts' tracks end to end (each starts where the
+    // last stopped).
+    if (parts.some((p) => p.track)) {
+      const points = [], before = [];
+      let run = 0;
+      for (const p of parts) {
+        before.push(run);
+        if (!p.track) continue;
+        for (const q of p.track.points) { const prev = points[points.length - 1]; if (!prev || prev[0] !== q[0] || prev[1] !== q[1]) points.push(q); }
+        run += p.track.length;
+      }
+      if (points.length < 2) points.push(points[0]);
+      out.track = FloorPlan.path(points);
+      out.distanceAt = (u) => { const { i, local } = partAt(u); return before[i] + (parts[i].distanceAt ? parts[i].distanceAt(local) : 0); };
+    }
+    return out;
   }
 
   // A law cut short at `length` (by `until`): the same motion, its u scaled,
@@ -219,6 +252,15 @@ const Laws = (() => {
     if (law.crossings) out.crossings = law.crossings.filter((c) => c.time <= length);
     if (law.parts) out.parts = undefined;
     if (law.end) out.end = (at(1).pos || law.end);
+    if (law.track && Number.isFinite(law.length)) {
+      // The track up to where the cut stops.
+      const d = law.distanceAt(scale), T = law.track, points = [T.points[0]];
+      for (let i = 1; i < T.points.length && T.at[i] < d; i++) points.push(T.points[i]);
+      const p = FloorPlan.pointAt(T, d);
+      points.push([p.x, p.z]);
+      out.track = FloorPlan.path(points);
+      out.distanceAt = (u) => law.distanceAt(clamp01(u) * scale);
+    }
     return out;
   }
 

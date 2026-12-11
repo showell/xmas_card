@@ -176,6 +176,23 @@ test("truncate: a cut a hair past the end is the end; a real overrun fails", () 
   try { Laws.truncate(law, law.length + 1e-6); } catch { threw = true; }
   assert(threw, "an overrun of 1e-6 s accepted");
 });
+test("track: a path law's track is its path; a fall's is its slide, with its crossings timed exactly", () => {
+  const w = Laws.walk({ path: BENT }, 1);
+  assert(w.track.points === BENT && near(w.distanceAt(0.5), w.track.length / 2), "walk track");
+  const f = Laws.fall({ back: 1.0, dir: [0, 1], from: [12.6, 15.5] }, 1), c = f.crossings[0];
+  assert(f.crossings.length === 1 && c.name === "front door" && c.machine === "front door", JSON.stringify(f.crossings));
+  assert(near(f.at(c.time / f.length).pos[1], 16), `the fall is at z ${f.at(c.time / f.length).pos[1]} at its crossing`);
+  assert(near(f.marks["@front door"], c.time) && nearPt(f.track.points[1], [12.6, 16.5]), "fall marks and track");
+});
+test("track: a seq's track is its moving parts' end to end; a cut one stops where it stops", () => {
+  const s = Laws.seq([Laws.walk({ path: [[0, 0], [0, 2]] }, 1), Laws.written({ length: 1 }, 1), Laws.walk({ path: [[0, 2], [3, 2]] }, 1)], [0, 0]);
+  assert(JSON.stringify(s.track.points) === "[[0,0],[0,2],[3,2]]", JSON.stringify(s.track.points));
+  for (const u of us(50)) { const d = s.distanceAt(u), p = s.at(u).pos, q = s.track.points; const on = d <= 2 ? [0, d] : [d - 2, 2]; assert(nearPt(p, on), `at u ${u}: ${p} vs ${on}`); }
+  const cut = Laws.truncate(s, s.length * 0.9);
+  assert(nearPt(cut.track.points[cut.track.points.length - 1], cut.at(1).pos) && cut.track.points.length === 3, JSON.stringify(cut.track.points));
+  const early = Laws.truncate(s, 0.5);
+  assert(early.track.points.length === 2 && nearPt(early.track.points[1], early.at(1).pos), JSON.stringify(early.track.points));
+});
 test("walk: an opening crossed twice is published twice", () => {
   const law = Laws.walk({ path: [[12.6, 15.0], [12.6, 17.0], [12.6, 15.0]] }, 1);
   assert("@front door" in law.marks && "@front door 2" in law.marks && law.crossings.length === 2, Object.keys(law.marks).join(", "));

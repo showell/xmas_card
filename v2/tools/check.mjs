@@ -10,9 +10,10 @@ import { load } from "./load.mjs";
 
 // Two floor positions this close (metres) are the same place.
 const EPS = 1e-9;
-// A moving body, and a carried or dragged tree's base and tip, are checked
-// along this many straight pieces of their track.
-const TRACK_PIECES = 200;
+// A carried or dragged tree's base and tip are sampled so neither moves
+// more than TRACK_STEP metres between samples (a piece stops halving at
+// MIN_PIECE of u). A body's own track is exact, never sampled.
+const TRACK_STEP = 0.02, MIN_PIECE = 1e-6;
 // Places are held to rooms every this many story seconds inside a move,
 // and this close either side of a crossing (on the line itself, a point
 // belongs to the room world.js gives it, not to either side).
@@ -122,15 +123,24 @@ export function check(g, { cut = [] } = {}) {
     }
   }
 
-  // The tracks an event moves: its mover's body, and a carried or dragged
-  // tree's base and tip, each as points at u from 0 to 1.
-  const tracksOf = (e) => {
-    if (!e.mover || !e.motion.end) return [];
-    const us = Array.from({ length: TRACK_PIECES + 1 }, (_, i) => i / TRACK_PIECES), first = e.motion.at(0);
-    const out = [{ what: e.mover, us, pts: us.map((u) => e.motion.at(u).pos) }];
-    if (first.base) for (const end of ["base", "tip"]) out.push({ what: `the tree's ${end}`, us, pts: us.map((u) => e.motion.at(u)[end]) });
-    return out;
+  // The tracks an event moves. Its mover's body runs along its law's
+  // `track`, straight pieces, tested exactly. A carried or dragged tree's
+  // base and tip curve round corners, so they are sampled: points at u from
+  // 0 to 1, each piece halved until neither end moves more than TRACK_STEP.
+  const sampledEnd = (e, end) => {
+    const pt = (u) => e.motion.at(u)[end], us = [0], pts = [pt(0)];
+    const split = (u0, p0, u1, p1) => {
+      if (Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) > TRACK_STEP && u1 - u0 > MIN_PIECE) {
+        const um = (u0 + u1) / 2, pm = pt(um);
+        split(u0, p0, um, pm); split(um, pm, u1, p1);
+      } else { us.push(u1); pts.push(p1); }
+    };
+    const n = Math.max(1, Math.ceil(e.motion.track.length / TRACK_STEP));
+    for (let i = 1; i <= n; i++) split((i - 1) / n, pts[pts.length - 1], i / n, pt(i / n));
+    return { what: `the tree's ${end}`, us, pts };
   };
+  const bodyTrack = (e) => (e.mover && e.motion.track ? e.motion.track : null);
+  const treeEnds = (e) => (bodyTrack(e) && e.motion.at(0).base ? ["base", "tip"].map((end) => sampledEnd(e, end)) : []);
   const timeAtU = (e, u) => e.start + u * (e.end - e.start);
 
   // doors: a door's swing has its own anchor as its cause, an event of a
@@ -172,7 +182,14 @@ export function check(g, { cut = [] } = {}) {
     return s === "open" ? null : `while it is ${s}`;
   };
   for (const e of events) {
-    for (const tr of tracksOf(e)) {
+    if (!bodyTrack(e)) continue;
+    const reported = new Set();
+    for (const c of e.motion.crossings || []) {
+      if (!c.machine || reported.has(c.name)) continue;
+      const t = e.start + c.time, why = doorBars(c.machine, t);
+      if (why) { reported.add(c.name); error("doors", e.id, `takes ${e.mover} through the ${c.name} at ${t.toFixed(2)} ${why}`); }
+    }
+    for (const tr of treeEnds(e)) {
       const reported = new Set();
       for (let i = 1; i < tr.pts.length; i++) {
         const A = tr.pts[i - 1], B = tr.pts[i], L = Math.hypot(B[0] - A[0], B[1] - A[1]);
@@ -187,12 +204,15 @@ export function check(g, { cut = [] } = {}) {
   }
 
   // walls: no track passes through a wall, furniture or an obstacle.
-  for (const e of events) for (const tr of tracksOf(e)) {
-    const seen = new Set();
-    for (const b of FloorPlan.blocked(FloorPlan.path(tr.pts))) {
-      if (seen.has(b.what)) continue;
-      seen.add(b.what);
-      error("walls", e.id, `takes ${tr.what} through ${b.what} (near ${fmt(tr.pts[b.segment - 1])})`);
+  for (const e of events) {
+    if (!bodyTrack(e)) continue;
+    for (const tr of [{ what: e.mover, pts: e.motion.track.points }, ...treeEnds(e)]) {
+      const seen = new Set();
+      for (const b of FloorPlan.blocked(FloorPlan.path(tr.pts))) {
+        if (seen.has(b.what)) continue;
+        seen.add(b.what);
+        error("walls", e.id, `takes ${tr.what} through ${b.what} (near ${fmt(tr.pts[b.segment - 1])})`);
+      }
     }
   }
 
