@@ -204,7 +204,7 @@ const CARD = {
       pos: [14.7, 1.7, 12.3], at: [8.5, 0.2, 10.8], fov: 50, camTo: { fov: 30 } },
     { start: 50.7, name: "he looks at the stuck tree",
       camera: "from the lawn south-west of him, at his height", technique: "medium",
-      why: "His look from the netting to the stuck tree, kept short on purpose: it is the third look at that tree.",
+      why: "His look from the netting to the stuck tree, slowed so it lands though it is the third look at that tree.",
       pos: [10.4, 1.5, 9.6], at: [12.9, 1.0, 13.2], fov: 56 },
     { start: 51.8, name: "the idea",
       camera: "from the lawn south-west of him, wider, with room above him", technique: "medium",
@@ -458,7 +458,8 @@ const CARD = {
     { at: 4.3, for: 1.0, rate: 0.5 },
     // The pat: the payoff of the greeting, slowed.
     { at: 14.0, for: 1.0, rate: 0.5 },
-    { at: 18, for: 0.4, rate: 0.5 },
+    // The three tugs at half speed, so each reads as a heave, not a flicker.
+    { at: 18, for: 1.7, rate: 0.5 },
     // The scissors out of the hatch; each snip given its beat; the steam;
     // the dog's tilt; the hard snips and the bend.
     { at: 19.3, for: 1.6, rate: 0.4, cam: { push: 0.08 } },
@@ -482,7 +483,10 @@ const CARD = {
     { at: 48.8, for: 1.6, rate: 0.3, cam: { push: 0.08 } },
     { at: 49.28, for: 0.45 },
     { at: 49.6, for: 1.2, rate: 0.4 },
+    { at: 50.8, for: 0.9, rate: 0.4 },
     { at: 51.2, for: 0.4, cam: { push: 0.12, look: [0, 0.05, 0] } },
+    // The aha push-in, slowed so it carries.
+    { at: 54.85, for: 1.7, rate: 0.4 },
     { at: 56.6, for: 0.6 },
     { at: 57.4, for: 0.5, cam: { push: 0.05 } },
     { at: 57.4, for: 1.5, rate: 0.5 },
@@ -502,7 +506,7 @@ const CARD = {
     { at: 112.74, for: 0.8, rate: 0.25 },
     { at: 112.95, for: 3.0, rate: 0.5, cam: { push: 0.1 } },
     { at: 117.25, for: 0.6, cam: { push: 0.06 } },
-    { at: 120.9, skip: 1.2 },
+    { at: 120.9, skip: 1.15 },
     // The hook: slowed, then held, a slow push-in.
     { at: 124.9, for: 0.8, rate: 0.4 },
     { at: 125.25, for: 1.0, cam: { push: 0.08 } },
