@@ -372,11 +372,17 @@ const CARD = {
       camera: "low, from the room's south-west, moving slowly in toward the tree", technique: "push-in",
       why: "A slow push-in as the ornaments fall, wide enough for the dog below flinching at each.",
       pos: [15.95, 1.1, 20.9], at: [17.7, 0.85, 24.0], fov: 58, camTo: { at: [17.7, 0.95, 24.0], fov: 54 }, camFor: 14.0 },
-    // The last one drops into the frame onto the dog's ear: close on him;
-    // then the cat on the treetop, pleased, and the dog below, one two-shot.
-    { start: 169.05, name: "the ornament on the dog's ear",
+    // The last one, aimed: the cat high in the branches looks down at the
+    // dog, nudges it, and it drops onto the dog's ear, both in one frame;
+    // then close on the dog with it hanging there; then the cat on the
+    // treetop, pleased, and the dog below.
+    { start: 167.7, name: "the last one, aimed",
+      camera: "low, from the room's south side, the tree's side and the dog below it", technique: "two-shot",
+      why: "The cat looks straight down at the dog, nudges the last ornament off and it drops onto the dog's ear, all in one frame: an aim, not luck.",
+      pos: [17.45, 0.95, 20.8], at: [17.6, 1.02, 23.7], fov: 66 },
+    { start: 169.6, name: "the ornament on the dog's ear",
       camera: "low and close on the dog, from beside the rug", technique: "close-up",
-      why: "The last ornament lands on the dog's ear: the frame-up takes shape.",
+      why: "The ornament hanging from the dog's ear: the frame-up takes shape.",
       pos: [16.3, 0.75, 22.85], at: [16.95, 0.5, 23.72], fov: 40 },
     { start: 170.8, name: "the cat on the treetop",
       camera: "from the room's south-west at standing height, a slight move in", technique: "two-shot",
@@ -516,7 +522,7 @@ const CARD = {
     // The treetop: the payoff, held.
     // The cat aims the last one; it lands on the dog's ear, held.
     { at: 168.2, for: 1.2, rate: 0.4 },
-    { at: 169.6, for: 0.5, cam: { push: 0.05 } },
+    { at: 169.6, for: 0.85, cam: { push: 0.05 } },
     { at: 172.7, for: 1.0, cam: { push: 0.05 } },
     { at: 185.4, for: 1.6, rate: 0.6 },
     { at: 193.2, for: 0.7, cam: { push: 0.05 } },

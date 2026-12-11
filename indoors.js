@@ -717,6 +717,17 @@ const Indoors = (() => {
     const o = onTree(tree, ORN[i].f, ORN[i].ang, 0.92);
     return { w: [o.q[0] - SIDE[0] * 0.22, o.q[1] - 0.21, o.q[2] - SIDE[1] * 0.22], dir: SIDE, orn: o.q };
   }
+  // Where the dog sits watching the cat, shrunk back from the tree (as
+  // afterCall moves him), and the tip of his ear there, where the last
+  // ornament lands and hangs.
+  const DOG_BACK = add2(DOG_WATCH, norm2(sub2(DOG_WATCH, S2)), 0.14);
+  const DOG_EAR = [DOG_BACK[0] + 0.07, 0.5, DOG_BACK[1] + 0.02];
+  // The cat's spot for the last one: just behind it, facing the dog.
+  function aimSpot(tree) {
+    const i = KNOCKED[KNOCKED.length - 1], o = onTree(tree, ORN[i].f, ORN[i].ang, 0.92);
+    const toDog = norm2(sub2(DOG_BACK, [o.q[0], o.q[2]]));
+    return { w: [o.q[0] - toDog[0] * 0.2, o.q[1] - 0.21, o.q[2] - toDog[1] * 0.2], dir: toDog, orn: o.q };
+  }
   function afterCall(t, K, s) {
     const p = (a, b) => M.progress(t, a, b), bump = (c, w) => Math.max(0, 1 - Math.abs(t - c) / w);
     const tree = { base: [S[0], 0.3, S[2]], axis: [0, 1, 0], net: 0, open: 1, orns: [] };
@@ -760,14 +771,14 @@ const Indoors = (() => {
     s.cat = cat(t, K, tree);
     // The ornaments: on the tree until the cat knocks each off; then
     // falling, then in pieces on the floor (the last onto the dog's ear).
-    const dogHead = [DOG_WATCH[0] + 0.1, 0.62, DOG_WATCH[1]];
     [0, 1, 2, 3, 4, 5, 6, 8].forEach((i) => {
       const k = KNOCKED.indexOf(i), tf = k < 0 ? Infinity : K.knocks[k], o = onTree(tree, ORN[i].f, ORN[i].ang, 0.92);
       if (t < tf) { tree.orns.push(i); return; }
       const out = norm2([o.q[0] - o.c[0], o.q[2] - o.c[2]]), last = k === KNOCKED.length - 1;
-      const land = last ? dogHead : [o.q[0] + out[0] * 0.35, 0.03, o.q[2] + out[1] * 0.35];
+      // The last, nudged off toward the dog, drops in an arc onto his ear.
+      const land = last ? DOG_EAR : [o.q[0] + out[0] * 0.35, 0.03, o.q[2] + out[1] * 0.35];
       const f = M.clamp((t - tf) / 0.55, 0, 1);
-      if (f < 1) s.falls.push({ w: [0, 1, 2].map((j) => M.lerp(o.q[j], land[j], j === 1 ? M.easeIn(f) : f)), c: ORN[i].c });
+      if (f < 1) s.falls.push({ w: [0, 1, 2].map((j) => M.lerp(o.q[j], land[j], j === 1 ? M.easeIn(f) : last ? Math.sin((Math.PI / 2) * f) : f)), c: ORN[i].c });
       else if (!last) {
         // Some pieces skitter across the floor to where the dog will sit.
         const to = SKITTER[i], g = to ? M.easeOut(M.clamp((t - tf - 0.55) / 0.35, 0, 1)) : 0;
@@ -786,7 +797,7 @@ const Indoors = (() => {
     const from = toWatch < 0.98 ? DOG_SIT : DOG_WATCH, to = toWatch < 0.98 ? DOG_WATCH : wreck, k = toWatch < 0.98 ? toWatch : toWreck;
     const atWreck = toWreck >= 0.98;
     s.dog = { kind: "dog", p: lerp2(add2(from, norm2(sub2(from, S2)), 0.12 * flinch), to, k), y: 0, dir: moving ? norm2(sub2(to, from)) : atWreck ? WRECK_FACE : norm2(sub2(S2, from)),
-      opts: { pose: moving ? "trot" : "sit", u: t * 2.6, worried: t > K.climb ? 1 : 0, tilt: atWreck ? 0.1 + 0.5 * M.smooth(p(K.fakeNap + 6.4, K.fakeNap + 7.2)) : 0, hook: t > KL + 0.45 ? ORN[KNOCKED[KNOCKED.length - 1]].c : null } };
+      opts: { pose: moving ? "trot" : "sit", u: t * 2.6, worried: t > K.climb ? 1 : 0, tilt: atWreck ? 0.1 + 0.5 * M.smooth(p(K.fakeNap + 6.4, K.fakeNap + 7.2)) : 0, hook: t >= KL + 0.55 ? ORN[KNOCKED[KNOCKED.length - 1]].c : null } };
     // He looks up at the cat, until he's among the wreckage: then down at it.
     s.dogLook = toWreck > 0.98 ? [SKITTER[5][0], 0.03, SKITTER[5][1]] : t > K.leapUp - 0.9 ? s.cat.w : null;
     // Loyal: after the second smash he turns west, toward the kitchen,
@@ -971,6 +982,9 @@ const Indoors = (() => {
     }
     let w, pose = "sit", dir = toTree, rot = 0, u = 0, paw = 0, swipe = 0, nod = 0;
     const kt = K.knocks, last = kt.length - 1, spots = KNOCKED.map((i) => knockSpot(tree, i));
+    // The last one, aimed: he sits behind it, facing the dog below, so the
+    // nudge sends it his way (aimSpot).
+    spots[last] = aimSpot(tree);
     const LAND = onTree(tree, 0.1, ORN[KNOCKED[0]].ang - 0.25, 0.85).q, TOP = onTree(tree, 0.74, ACAT, 0.8).q;
     const hopTo = (a, b, u0, arc) => [M.lerp(a[0], b[0], u0), M.lerp(a[1], b[1], u0) + arc * Math.sin(Math.PI * u0), M.lerp(a[2], b[2], u0)];
     const climbEnd = K.climb + 3.0, DASH0 = [17.5, 0, 22.75], DASH1 = [15.0, 0, 23.0];
