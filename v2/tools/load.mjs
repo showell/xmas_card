@@ -12,6 +12,7 @@ const ROOT = join(V2, "..");
 // The scripts, in load order.
 export const SCRIPTS = [
   join(ROOT, "motion.js"),
+  join(ROOT, "tree.js"),
   join(ROOT, "world.js"),
   join(V2, "engine/floorplan.js"),
   join(V2, "engine/machines.js"),
@@ -46,4 +47,4 @@ export function load({ scripts = SCRIPTS } = {}) {
 }
 
 // Only the engine (no scene files): for the law tests.
-export const ENGINE_SCRIPTS = SCRIPTS.slice(0, 8);
+export const ENGINE_SCRIPTS = SCRIPTS.slice(0, SCRIPTS.indexOf(join(V2, "engine/clock.js")) + 1);

@@ -153,7 +153,8 @@ const Stage = (() => {
   function hookPoint(name, high) {
     const i = Story.ornaments.indexOf(name), b = ((-175 + i * 7.5) * Math.PI) / 180;
     const y = (high ? ORNAMENT.high : ORNAMENT.low) + 0.05 * (i % 3);
-    const r = TREE_R.open * (1 - (y - STANDING.y0) / STANDING.height) + 0.05, s = FloorPlan.marks.stand;
+    // On the drawn tree's surface (its tier there), the ornament just outside it.
+    const r = tierRadius({ net: 0, netTip: 0, open: 1 }, (y - STANDING.y0) / STANDING.height) + ORNAMENT.w / 2 + 0.01, s = FloorPlan.marks.stand;
     return [s[0] + r * Math.sin(b), y, s[1] + r * Math.cos(b)];
   }
   // The hook an ornament last hung from, before `story`: [x, y, z].
@@ -270,8 +271,10 @@ const Stage = (() => {
 
   // The solid things outdoors that hide what's behind them: the houses (to
   // their roof ridge), the garage and the hedges.
+  let occludersKept = null;
   function occluders() {
-    const out = [];
+    if (occludersKept) return occludersKept;
+    const out = (occludersKept = []);
     for (const h of World.houses) out.push({ name: h.name, x0: h.x0, x1: h.x1, y0: 0, y1: h.h + 2.6, z0: h.z0, z1: h.z1, his: h.name === "his house" });
     for (const b of World.boxes) if (b.y1 > 0.5) out.push({ name: b.name, x0: b.x0, x1: b.x1, y0: b.y0, y1: b.y1, z0: b.z0, z1: b.z1 });
     return out;
@@ -380,22 +383,80 @@ const Stage = (() => {
   // The truck as the boxes that hide things: the cab and hood, and the bed
   // to its walls' tops (world.js's truckParts, parked), carried by the truck curve.
   const TRUCK_PARTS = [{ x0: 2.2, x1: 4.0, y0: 0, y1: 1.9, z0: 12.6, z1: 14.8 }, { x0: 2.2, x1: 4.0, y0: 0, y1: 0.95, z0: 10.4, z1: 12.6 }];
-  // The tree as boxes that hide things: its axis cut in TREE_SLICES, each
-  // slice a box round its piece at the piece's wider radius (the open or
-  // bagged radius at the base, TIP_R at the tip).
-  const TREE_SLICES = 4;
+  // The tree as the solids that hide things: world.js's treeFigures draws
+  // it as TREE_TIERS frusta from base to tip, each rim a circle square to
+  // the trunk of radius treeRadius; the check uses the same frusta. Each
+  // tier is { frustum: { a, b, ra, rb } } with its bounding box (x0..z1)
+  // for the screen tests. (world.js also presses rims flat on the floor and
+  // squeezes them at the doorway; a ray to a thing above the floor never
+  // meets the pressed part, and the doorway squeeze is left out.)
+  const TREE_TIERS = 14;
+  function treeRadius(t, f) {
+    const wrapped = f < t.net || f > 1 - t.netTip;
+    return (Tree.halfWidth(Math.min(f, 0.999)) / 100) * 1.35 * (wrapped ? Tree.wrapped : t.open);
+  }
+  // The drawn radius at share f of the way up: between its tier's two rims.
+  function tierRadius(t, f) {
+    const i = Math.min(TREE_TIERS - 1, Math.max(0, Math.floor(f * TREE_TIERS))), u = f * TREE_TIERS - i;
+    return treeRadius(t, i / TREE_TIERS) * (1 - u) + treeRadius(t, (i + 1) / TREE_TIERS) * u;
+  }
   function treeBoxes(solved, story) {
     const t = treeAt(solved, story), out = [];
-    for (let i = 0; i < TREE_SLICES; i++) {
-      const a = t.base.map((v, k) => v + ((t.tip[k] - v) * i) / TREE_SLICES), b = t.base.map((v, k) => v + ((t.tip[k] - v) * (i + 1)) / TREE_SLICES);
-      const r = t.r + ((TIP_R - t.r) * i) / TREE_SLICES, ry = t.standing ? 0 : r;
-      out.push({ x0: Math.min(a[0], b[0]) - r, x1: Math.max(a[0], b[0]) + r, y0: Math.max(0, Math.min(a[1], b[1]) - ry), y1: Math.max(a[1], b[1]) + ry, z0: Math.min(a[2], b[2]) - r, z1: Math.max(a[2], b[2]) + r });
+    const at = (f) => t.base.map((v, k) => v + (t.tip[k] - v) * f);
+    for (let i = 0; i < TREE_TIERS; i++) {
+      const a = at(i / TREE_TIERS), b = at((i + 1) / TREE_TIERS), ra = treeRadius(t, i / TREE_TIERS), rb = treeRadius(t, (i + 1) / TREE_TIERS), r = Math.max(ra, rb);
+      out.push({ x0: Math.min(a[0], b[0]) - r, x1: Math.max(a[0], b[0]) + r, y0: Math.min(a[1], b[1]) - r, y1: Math.max(a[1], b[1]) + r, z0: Math.min(a[2], b[2]) - r, z1: Math.max(a[2], b[2]) + r, frustum: { a, b, ra, rb } });
     }
     return out;
   }
+  // Where segment c-p first enters frustum q (axis a to b, radius ra at a
+  // and rb at b), as a share of its length, or null if it misses: the
+  // points at axial share s in 0..1 within r(s) of the axis. Squared
+  // distance from the axis less r(s) squared is a quadratic in the
+  // segment's share; its first stretch at or under 0 inside the slab is the entry.
+  function segmentThroughFrustum(c, p, q) {
+    const a0 = q.b[0] - q.a[0], a1 = q.b[1] - q.a[1], a2 = q.b[2] - q.a[2], L2 = a0 * a0 + a1 * a1 + a2 * a2;
+    if (L2 < 1e-12) return null;
+    const d0 = p[0] - c[0], d1 = p[1] - c[1], d2 = p[2] - c[2], w0 = c[0] - q.a[0], w1 = c[1] - q.a[1], w2 = c[2] - q.a[2];
+    // s(t) = s0 + s1 t; the offset from the axis is (W + D t) - ax s(t) = E + F t.
+    const s0 = (w0 * a0 + w1 * a1 + w2 * a2) / L2, s1 = (d0 * a0 + d1 * a1 + d2 * a2) / L2;
+    const e0 = w0 - a0 * s0, e1 = w1 - a1 * s0, e2 = w2 - a2 * s0, f0 = d0 - a0 * s1, f1 = d1 - a1 * s1, f2 = d2 - a2 * s1;
+    // r(s(t)) = g0 + g1 t.
+    const dr = q.rb - q.ra, g0 = q.ra + dr * s0, g1 = dr * s1;
+    const A = f0 * f0 + f1 * f1 + f2 * f2 - g1 * g1, B = 2 * (e0 * f0 + e1 * f1 + e2 * f2 - g0 * g1), C0 = e0 * e0 + e1 * e1 + e2 * e2 - g0 * g0;
+    const h = (t) => (A * t + B) * t + C0;
+    // The slab 0 <= s <= 1, and the segment 0..1.
+    let lo = 0, hi = 1;
+    if (Math.abs(s1) < 1e-12) { if (s0 < 0 || s0 > 1) return null; }
+    else { const ta = -s0 / s1, tb = (1 - s0) / s1; lo = Math.max(lo, Math.min(ta, tb)); hi = Math.min(hi, Math.max(ta, tb)); }
+    if (lo >= hi) return null;
+    // The roots of h inside lo..hi split it; the first piece where h <= 0 (and r >= 0) is inside.
+    const cuts = [lo];
+    if (Math.abs(A) > 1e-12) {
+      const disc = B * B - 4 * A * C0;
+      if (disc >= 0) for (const t of [(-B - Math.sqrt(disc)) / (2 * A), (-B + Math.sqrt(disc)) / (2 * A)].sort((x, y) => x - y)) if (t > lo && t < hi) cuts.push(t);
+    } else if (Math.abs(B) > 1e-12) { const t = -C0 / B; if (t > lo && t < hi) cuts.push(t); }
+    cuts.push(hi);
+    for (let i = 0; i + 1 < cuts.length; i++) {
+      const m = (cuts[i] + cuts[i + 1]) / 2;
+      if (h(m) <= 0 && g0 + g1 * m >= 0) return { t0: cuts[i], t1: cuts[i + 1] };
+    }
+    return null;
+  }
+  // Whether world point x lies inside frustum q.
+  function inFrustum(x, q) {
+    const ax = [0, 1, 2].map((k) => q.b[k] - q.a[k]), L2 = ax[0] ** 2 + ax[1] ** 2 + ax[2] ** 2;
+    const w = [0, 1, 2].map((k) => x[k] - q.a[k]), s = (w[0] * ax[0] + w[1] * ax[1] + w[2] * ax[2]) / L2;
+    if (s < 0 || s > 1) return false;
+    const off = Math.hypot(...[0, 1, 2].map((k) => w[k] - ax[k] * s));
+    return off <= q.ra + (q.rb - q.ra) * s;
+  }
+  // Where segment c-p first enters a solid (a box or a tree tier), or null.
+  const enters = (c, p, b) => (b.frustum ? segmentThroughBox(c, p, b) && segmentThroughFrustum(c, p, b.frustum) : segmentThroughBox(c, p, b));
   // A thing as the boxes that hide (and are hit by) a view's rays.
   function solidOf(solved, name, story) {
-    if (name === "tree") return treeBoxes(solved, story);
+    // The netting on the tree is the tree's own shape (the tree draws it).
+    if (name === "tree" || (name === "netting" && NET_ON_TREE.includes(Events.stateAt(solved, "netting", story)))) return treeBoxes(solved, story);
     if (name === "truck") return TRUCK_PARTS.map((b) => { const pts = []; for (const x of [b.x0, b.x1]) for (const y of [b.y0, b.y1]) for (const z of [b.z0, b.z1]) pts.push(World.inTruck(story, [x, y, z])); return boundsOfPoints(pts); });
     const b = bounds(solved, name, story);
     return b ? [b] : [];
@@ -410,7 +471,7 @@ const Stage = (() => {
     }
     return solidsKept.map;
   }
-  const inside = (p, b) => p[0] >= b.x0 && p[0] <= b.x1 && p[1] >= b.y0 && p[1] <= b.y1 && p[2] >= b.z0 && p[2] <= b.z1;
+  const inside = (p, b) => (b.frustum ? inFrustum(p, b.frustum) : p[0] >= b.x0 && p[0] <= b.x1 && p[1] >= b.y0 && p[1] <= b.y1 && p[2] >= b.z0 && p[2] <= b.z1);
   // Rays across a thing's screen box, COVER_GRID by COVER_GRID, and how far a ray reaches (metres).
   const COVER_GRID = 9, RAY = 80;
 
@@ -447,12 +508,12 @@ const Stage = (() => {
       const a = (sx - cam.W / 2) / F, c = (cam.H / 2 - sy) / F;
       const far = [0, 1, 2].map((k) => C[k] + (f[k] + r[k] * a + u[k] * c) * RAY);
       let t = Infinity;
-      for (const b of own) { const h = segmentThroughBox(C, far, b); if (h && h.t0 < t) t = h.t0; }
+      for (const b of own) { const h = enters(C, far, b); if (h && h.t0 < t) t = h.t0; }
       if (t === Infinity) continue;
       hits++;
       if (sx < 0 || sx > cam.W || sy < 0 || sy > cam.H) { out++; continue; }
       let hider = null, near = t;
-      for (const o of others) { const h = segmentThroughBox(C, far, o.b); if (h && h.t0 < near) { hider = o.what; near = h.t0; } }
+      for (const o of others) { const h = enters(C, far, o.b); if (h && h.t0 < near) { hider = o.what; near = h.t0; } }
       if (!hider) {
         const p = [0, 1, 2].map((k) => C[k] + (far[k] - C[k]) * t * 0.999);
         if (hidden(C, p, story)) hider = "a wall";
@@ -530,5 +591,5 @@ const Stage = (() => {
     }
   }
 
-  return { get THINGS() { return things(); }, SIZES, bounds, shown, hidden, throughWall, figures, treeAt, treeFootprint, treeBoxes, coverage, centreOf, boxAround, segmentThroughBox };
+  return { get THINGS() { return things(); }, SIZES, bounds, shown, hidden, throughWall, figures, treeAt, treeFootprint, treeBoxes, segmentThroughFrustum, coverage, centreOf, boxAround, segmentThroughBox };
 })();

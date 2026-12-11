@@ -463,7 +463,19 @@ plant("shots: a split whose panes don't tile the frame", /^shots: - shot 5a has 
   const g = load({ scripts: SCENES_1_2 });
   ownSetups(g);
   const solved = g.Movie.make(g.Story, {}).solved;   // the movie sets up world.js's card (the door) too
-  const story = 3.0;
+  // The stage: the first half second he stands on the lawn with nothing
+  // else within 3 m either side of the camera's line to him (6 m south of
+  // him) and no building between (in the cab, the truck's bed hides half of him).
+  const clear = (story) => {
+    if (g.Events.stateAt(solved, "robot place", story) !== "outdoors" || g.Events.stateAt(solved, "robot body", story) !== "standing") return false;
+    const m = g.Stage.centreOf(g.Stage.bounds(solved, "robot", story));
+    if (g.Stage.hidden([m[0], m[1], m[2] - 6], m, story)) return false;
+    const near = (b) => b.x1 > m[0] - 3 && b.x0 < m[0] + 3 && b.z1 > m[2] - 7 && b.z0 < m[2] + 1;
+    return g.Stage.THINGS.every((n) => n === "robot" || !near(g.Stage.bounds(solved, n, story) || { x0: 1e9, x1: 1e9, z0: 1e9, z1: 1e9 }))
+      && g.Stage.treeBoxes(solved, story).every((b) => !near(b)) && !near(g.Stage.bounds(solved, "truck", story));
+  };
+  let story = 0;
+  while (!clear(story)) { story += 0.5; if (story > solved.end) throw new Error("covered tests: no story second with him alone on the lawn"); }
   const robot = g.Stage.bounds(solved, "robot", story), mid = g.Stage.centreOf(robot);
   const view = (pos, at, fov) => g.Camera.make({ pos, at, fov }, 960, 540);
   const looking = (dx) => view([mid[0] + dx, mid[1], mid[2] - 6], [mid[0] + dx, mid[1], mid[2]], 30);
@@ -486,11 +498,34 @@ plant("shots: a split whose panes don't tile the frame", /^shots: - shot 5a has 
   // Cropped: aimed so the frame's edge cuts him; the near miss, aimed nearer him.
   const across = (share) => { const w = 2 * 6 * Math.tan((30 * Math.PI) / 360), half = w / 2; return looking(half + (robot.x1 - robot.x0) * (0.5 - share) - (robot.x1 - robot.x0) / 2 + (robot.x1 - robot.x0) / 2); };
   c = measure(across(0.5), []);
-  pass("cropped: half of him past the frame's edge", c.out > 0.4, covered(c));
+  pass("cropped: half of him past the frame's edge", c.out > 0.4 && c.out < 0.6 && c.covered === 0, covered(c));
   c = measure(across(0.65), []);
-  pass("cropped: a near miss, 35% past the edge", c.out >= 0.3 && c.out <= 0.4, covered(c));
+  pass("cropped: a near miss, 35% past the edge", c.out >= 0.3 && c.out <= 0.4 && c.covered === 0, covered(c));
   c = measure(looking(0), []);
   pass("covered: nothing nearer, nothing out", c.covered === 0 && c.out === 0, covered(c));
+  // The boundaries. A slab nearer than him whose edge is on the camera's
+  // line through his middle hides half of him (the middle column of rays
+  // grazes it and isn't hidden: 4 of 9).
+  const cut = (x1, name = "a crate") => ({ name, parts: [{ x0: robot.x0 - 2, x1, y0: 0, y1: 3, z0: robot.z0 - 1.2, z1: robot.z0 - 1.0 }] });
+  c = measure(looking(0), [cut(mid[0])]);
+  pass("covered: half of him behind a nearer box", Math.abs(c.covered - 4 / 9) < 1e-9 && c.out === 0 && c.by === "a crate", covered(c));
+  // Its edge on the line from the camera to his west edge: it touches him on screen and hides none of him.
+  const C = looking(0).C, edgeAt = (z) => C[0] + ((robot.x0 - C[0]) * (z - C[2])) / (robot.z0 - C[2]);
+  c = measure(looking(0), [cut(edgeAt(robot.z0 - 1.0))]);
+  pass("covered: a box whose edge meets his on screen hides none of him", c.covered === 0 && c.out === 0, covered(c));
+  // A board seen exactly edge on, along the camera's line to his middle: no thickness on screen.
+  c = measure(looking(0), [{ name: "a board", parts: [{ x0: mid[0], x1: mid[0], y0: 0, y1: 3, z0: robot.z0 - 3, z1: robot.z0 - 1 }] }]);
+  pass("covered: a board seen edge on hides none of him", c.covered === 0, covered(c));
+  // Behind him, a box hides nothing; around his middle, it is part of him.
+  c = measure(looking(0), [{ name: "a wall behind", parts: [{ x0: robot.x0 - 2, x1: robot.x1 + 2, y0: 0, y1: 3, z0: robot.z1 + 0.5, z1: robot.z1 + 0.7 }] }]);
+  pass("covered: a box behind him hides none of him", c.covered === 0, covered(c));
+  // The tree's tiers (the drawn frusta): a segment through the middle enters at the near rim's side, one past the rim misses.
+  const fr = { a: [0, 0, 0], b: [0, 1, 0], ra: 0.5, rb: 0.25 };
+  const thru = g.Stage.segmentThroughFrustum([-2, 0.5, 0], [2, 0.5, 0], fr), past = g.Stage.segmentThroughFrustum([-2, 0.9, 0.4], [2, 0.9, 0.4], fr);
+  pass("covered: a ray through a tree tier enters at its side", thru && Math.abs(thru.t0 - (2 - 0.375) / 4) < 1e-9, JSON.stringify(thru));
+  pass("covered: a ray past a tree tier's rim misses it", past === null, JSON.stringify(past));
+  const up = g.Stage.segmentThroughFrustum([0.1, -1, 0], [0.1, 3, 0], fr);
+  pass("covered: a ray up a tree tier's axis enters at its base", up && Math.abs(up.t0 - 0.25) < 1e-9 && Math.abs(up.t1 - 0.5) < 1e-9, JSON.stringify(up));
 }
 // The check over the story: 1b shot from behind the truck's cab, at head
 // height (the cab hides him) and from up a ladder (he shows over it).
