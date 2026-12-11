@@ -33,6 +33,9 @@ function checked(edit, { all = false, cut = [], camera = false } = {}) {
   if (!all) {
     const raised = new Set(g.Events.gather(g.Story).map((e) => e.problem).filter(Boolean));
     for (const k of Object.keys(g.Story.problems)) if (!raised.has(k)) delete g.Story.problems[k];
+    // And only the set-ups that leave on one of their events.
+    const ids = new Set(g.Events.gather(g.Story).map((e) => e.id));
+    g.Story.crew.setups = g.Story.crew.setups.filter((u) => ids.has(String(u.leaves.with || u.leaves.after).split(/[#@]/)[0]));
   }
   edit(g.Story, g);
   return check(g, { cut, camera });
@@ -440,7 +443,7 @@ cam("shows: a wall hides the cat; the front window's glass doesn't", /^shows: 2i
   (S, g) => { S.scenes[2].shots.push({ ...sillShot }); Object.assign(g.World.INSIDE.windows[0], { a: 14.1, b: 15.5 }); }, true);
 const hallOperator = (S, at) => { S.crew.operators.H = { rig: "tripod", start: "hallway", outdoors: false }; S.crew.positions.hallway = at; };
 plant("crew in frame: an operator seen through the arch; a wall hides one", /^crew in frame: 3a has operator H in frame/,
-  (S) => hallOperator(S, [13.0, 1.5, 18.0]), (S) => hallOperator(S, [12.0, 1.5, 21.5]), ALL_CAM);
+  (S) => hallOperator(S, [13.0, 1.5, 18.0]), (S) => hallOperator(S, [12.0, 1.5, 23.0]), ALL_CAM);
 const paneOf = (S, id, op) => shotOf(S, id).panes.find((p) => p.operator === op);
 plant("shows: a pane's claim is held to its own pane", /^shows: 5c\/F claims ornament box, which (is hidden|is behind|is \d+% inside)/,
   (S) => paneOf(S, "5c", "F").shows.push("ornament box"), (S) => paneOf(S, "5a", "G").shows.push("ornament box"), ALL_CAM);
