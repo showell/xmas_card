@@ -340,3 +340,26 @@ exports ORN, onTree, standFor, toWorld for them).
 - Times after story 75.1 moved +3.0 s and after the old 97.9 +2.4 s; the
   scratch shift kept every data list in step (beats, shots, indoors keys,
   holds, the cut).
+
+## Round 3: the turkey stretch, one split-screen grammar (the plan)
+
+Story seconds. The old stretch switched layouts five times and cut between
+the rooms; now it follows one grammar, and the kitchen and the living room
+never cut against each other.
+
+| story | shot | what it does |
+|---|---|---|
+| 121.3-127.4 | split, side by side: kitchen left, living room right | Two rooms, two things going on; the kitchen has the action, so the eye goes there. She points him at the oven and hands him the mitts; the oven opens and steams (123.3). In the calm living room the dog lifts his head and sniffs toward the kitchen, nose working, ears up (124.0-126.2): a reaction to the turkey. Then the cat wakes and stretches (125.8). |
+| 127.4-133.0 | the cat takes the frame, the kitchen a box at the left | His trick starts (the crouch, the leap, the climb): his pane grows to full frame, the kitchen shrinks to an inset at the left (0.7 s); the camera pans with him from the chair to the tree. The inset keeps the fogged groping going. |
+| 133.0-151.9 | the mischief: the kitchen box closes | The inset shrinks to nothing (0.5 s); the living room alone, a slow push-in as he knocks them off one by one. |
+| 151.9-156.0 | the dog's ear, close; the cat on the treetop | The last one lands on the dog's ear; the cat, pleased. |
+| 156.0-164.5 | fade (0.7 s) back to the kitchen | The last heave, CLANG, she wipes his fogged eye, the turkey on the counter, and he sets off, simmering. She is busy throughout: points, hands the mitts, fans the steam, coaches each heave with her fists. |
+| 164.5-166.8 | following him, low, from behind (`follow`, `followCam`) | Out of the kitchen and up the hall, steam rising, fists clenched, clank clank. |
+| 166.8-172.1 | the dash back; the fake nap | The cat hears him, dashes back to the armchair, settles smug. |
+| 172.1-174.3 | following him into the living room | The camera comes through the arch behind him: the tree, the dog in the wreckage. |
+| 174.3-177.2 (cut) | the cat's slit eye; the two-shot | The slit eye watching him; the dog in the wreckage, the smug cat behind. |
+
+The kitchen events after the mischief moved +6 s (CLANG at 156.8) so they
+play after the fade; the cat's dash, the fake nap and the end moved with
+them. The flat figure, followed from behind, still shows his front (he is
+drawn facing the camera's side); it reads as him walking up the hall.

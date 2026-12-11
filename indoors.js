@@ -574,7 +574,29 @@ const Indoors = (() => {
   const TABLE = [13.95, 23.15], TABLESPOT = [14.65, 23.0];
   const TO_KITCHEN = [TABLESPOT, [14.3, 18.4], [12.6, 18.2], [12.6, 23.1], [11.0, 23.1], [8.4, 24.5]];
   const OVEN_SPOT = [8.4, 24.5], WIFE0 = [7.3, 24.4], STAGGER = [8.6, 23.3], COUNTER_SPOT = [10.0, 24.75];
-  const BACK = [[10.0, 24.75], [11.0, 23.1], [12.6, 23.1], [12.6, 18.4], [13.9, 18.0]];
+  const BACK = [[10.0, 24.75], [11.0, 23.1], [12.6, 23.1], [12.6, 18.4], [13.9, 18.0], [15.0, 19.6]];
+  // A camera following a walker along a path, low and from behind: on the
+  // path 1.8 m back, never before its start (so it goes round the corners
+  // after him and never through a wall behind it), a little to
+  // one side, looking past him.
+  function followCam(pts, at) {
+    const segs = pts.slice(1).map((q, i) => ({ a: pts[i], b: q, L: len2(sub2(q, pts[i])) }));
+    let best = { e: Infinity, d: 0 }, run = 0;
+    for (const sg of segs) {
+      const v = sub2(sg.b, sg.a), u = M.clamp(((at[0] - sg.a[0]) * v[0] + (at[1] - sg.a[1]) * v[1]) / (sg.L * sg.L), 0, 1);
+      const e = len2(sub2(at, add2(sg.a, v, u)));
+      if (e < best.e) best = { e, d: run + u * sg.L };
+      run += sg.L;
+    }
+    const pointAt = (d) => {
+      if (d < 0) return add2(segs[0].a, norm2(sub2(segs[0].b, segs[0].a)), d);
+      for (const sg of segs) { if (d <= sg.L) return add2(sg.a, norm2(sub2(sg.b, sg.a)), d); d -= sg.L; }
+      const sg = segs[segs.length - 1]; return add2(sg.b, norm2(sub2(sg.b, sg.a)), d);
+    };
+    const c = pointAt(Math.max(0, best.d - 1.8)), ahead = pointAt(best.d + 1.2), f = norm2(sub2(ahead, c)), right = [-f[1], f[0]];
+    const pos = add2(c, right, 0.3);
+    return { pos: [pos[0], 0.45, pos[1]], at: [ahead[0], 0.8, ahead[1]] };
+  }
   const IN_OVEN = [8.3, 0.42, 25.2], ON_COUNTER = [10.0, 0.97, 25.65];
   const WIFE = { paint: "#a9d8c8", trim: "#4a7a6a", dark: "#86b5a5", wife: true };
   // The ornaments the cat knocks off, in order (CARD.indoors.knocks says
@@ -665,9 +687,13 @@ const Indoors = (() => {
     const from = toWatch < 0.98 ? DOG_SIT : DOG_WATCH, to = toWatch < 0.98 ? DOG_WATCH : wreck, k = toWatch < 0.98 ? toWatch : toWreck;
     const atWreck = toWreck >= 0.98;
     s.dog = { kind: "dog", p: lerp2(add2(from, norm2(sub2(from, S2)), 0.12 * flinch), to, k), y: 0, dir: moving ? norm2(sub2(to, from)) : atWreck ? WRECK_FACE : norm2(sub2(S2, from)),
-      opts: { pose: moving ? "trot" : "sit", u: t * 2.6, worried: t > K.climb ? 1 : 0, tilt: atWreck ? 0.1 + 0.5 * M.smooth(p(K.fakeNap + 5.5, K.fakeNap + 6.3)) : 0, hook: t > KL + 0.45 ? ORN[KNOCKED[KNOCKED.length - 1]].c : null } };
+      opts: { pose: moving ? "trot" : "sit", u: t * 2.6, worried: t > K.climb ? 1 : 0, tilt: atWreck ? 0.1 + 0.5 * M.smooth(p(K.fakeNap + 6.4, K.fakeNap + 7.2)) : 0, hook: t > KL + 0.45 ? ORN[KNOCKED[KNOCKED.length - 1]].c : null } };
     // He looks up at the cat, until he's among the wreckage: then down at it.
-    s.dogLook = toWreck > 0.98 ? [SKITTER[5][0], 0.03, SKITTER[5][1]] : s.cat.w;
+    s.dogLook = toWreck > 0.98 ? [SKITTER[5][0], 0.03, SKITTER[5][1]] : t > K.leapUp - 0.9 ? s.cat.w : null;
+    // The turkey smell: the oven opens, and he lifts his nose and sniffs
+    // toward the kitchen, ears up, for a couple of seconds.
+    const sn = M.smooth(p(K.sniff, K.sniff + 0.35)) * (1 - M.smooth(p(K.sniff + 1.9, K.sniff + 2.3)));
+    if (sn > 0) { s.dog.opts.tilt = -0.28 * sn + 0.05 * sn * Math.sin(t * 13); s.dog.opts.worried = 0; }
   }
 
   function kitchen(t, K, s, p, bump) {
@@ -721,9 +747,13 @@ const Indoors = (() => {
     } else if (t < K.leaves) {
       he = stand(t, COUNTER_SPOT, [0, 1], { mitts: true, smile: true }); hipsHands(he.pose); s.turkey = ON_COUNTER;
     } else {
-      he = pathWalk(t, K.leaves, K.fakeNap + 4.4, BACK, { stride: 24, lift: 6 });
+      // Back to the living room, simmering: steam, cross, stiff-armed,
+      // fists; the camera follows low behind him (`s.follow`).
+      he = pathWalk(t, K.leaves, K.backIn, BACK, { stride: 24, lift: 6 });
+      he.pose.mood = "cross"; he.pose.steam = 0.7; he.pose.armSwing = 0.3; he.pose.lean = 0.08;
       s.turkey = ON_COUNTER;
       if (Math.sin(t * 6) > 0.3) s.say.push({ text: "clank", w: [he.a.p[0], 1.7, he.a.p[1]] });
+      s.follow = followCam(BACK, he.a.p);
     }
     if (t >= K.heave - 0.9 && t < K.clang) s.turkey = IN_OVEN;
     if (t >= K.ovenOpen && t < K.heave - 0.9) s.turkey = IN_OVEN;
@@ -734,9 +764,21 @@ const Indoors = (() => {
     if (t > K.steam && t < K.steam + 1) s.say.push({ text: "hssss!", w: [8.3, 1.0, 25.0] });
     // She: points at the oven, watches, hands on hips; wipes his eye; claps.
     if (t < K.wipe - 0.4) {
+      // She runs it: points him at the oven, hands him the mitts, fans the
+      // steam off him, then coaches every heave with her fists.
       wife = stand(t, WIFE0, [1, 0], WIFE);
-      if (t > S0 + 0.2 && t < S0 + 1.6) wife.pose.hands = [null, toPx(wife.a, [8.3, 0.6, 25.3])];
-      else if (t > K.heave) hipsHands(wife.pose);
+      if (t > S0 + 0.2 && t < S0 + 0.9) wife.pose.hands = [null, toPx(wife.a, [8.3, 0.6, 25.3])];
+      else if (t > S0 + 0.9 && t < S0 + 1.4) {
+        wife.pose.hands = [null, toPx(wife.a, [M.lerp(WIFE0[0], he.a.p[0], 0.6), 1.0, M.lerp(WIFE0[1], he.a.p[1], 0.6)])];
+        if (t < S0 + 1.3) wife.items = [{ kind: "mitt" }];
+      } else if (t > K.steam && t < K.heave - 0.9) {
+        const f = Math.sin(t * 12) * 8;
+        wife.pose.hands = [{ local: true, x: 18, y: -84 - f }, { local: true, x: 24, y: -84 + f }]; wife.pose.lean = 0.1;
+      } else if (t >= K.heave - 0.9 && t < K.clang) {
+        const tug = Math.max(0, Math.sin((t - K.heave) * 5));
+        wife.pose.hands = [{ local: true, x: 14, y: -66 - 20 * tug }, { local: true, x: 20, y: -66 - 20 * tug }];
+        wife.pose.lean = 0.15 * tug; wife.pose.hip = 52 - 3 * tug; wife.pose.mood = "strain";
+      } else if (t >= K.clang) { wife.pose.hands = [{ local: true, x: 6, y: -104 }, { local: true, x: 12, y: -104 }]; wife.pose.smile = true; }
     } else if (t < K.wipe) {
       wife = walk(t, K.wipe - 0.4, K.wipe, WIFE0, [7.75, 23.3], { face: [1, 0] });
     } else {
@@ -762,7 +804,7 @@ const Indoors = (() => {
     const onChair = (opts) => ({ kind: "cat", p: CHAIR, y: 0.45, dir: [1, 0], bias: 0.3, opts, w: [CHAIR[0], 0.55, CHAIR[1]] });
     if (t < K.split + 1.1) return onChair({ pose: "curled", eye: t > K.atOven - 2 ? 1 : t > K.goes + 0.2 ? 0.3 : 0 });
     if (t < K.leapUp) {
-      const s0 = K.split + 2.6;
+      const s0 = K.leapUp - 2.5;
       if (t < s0) return onChair({ pose: "curled", eye: 1 });
       if (t < s0 + 1.6) { const u = p(s0, s0 + 1.6); return onChair({ pose: "stand", to: "stretch", k: Math.sin(Math.PI * Math.min(1, u * 1.3)), eye: 1 }); }
       if (t < K.leapUp - 0.9) return onChair({ pose: "sit", eye: 1 });
@@ -844,7 +886,7 @@ const Indoors = (() => {
       // Close on it again (159.8): the slit once more, watching us; then,
       // back in the two-shot, the tail lifts as the cut ends.
       const lift = rise(F + 0.3, F + 1.0) * (1 - rise(F + 1.2, F + 1.8)) + rise(F + 5.6, F + 6.3) * (1 - rise(F + 7.0, F + 7.6));
-      const eye = 0.15 * (rise(F + 1.3, F + 1.45) * (1 - rise(F + 2.1, F + 2.25)) + rise(F + 4.2, F + 4.35) * (1 - rise(F + 5.1, F + 5.25)));
+      const eye = 0.15 * (rise(F + 1.3, F + 1.45) * (1 - rise(F + 2.1, F + 2.25)) + rise(F + 4.9, F + 5.05) * (1 - rise(F + 5.8, F + 5.95)));
       return onChair({ pose: "curled", smug: M.smooth(M.clamp(since / 0.6, 0, 1)), eye, flick: lift, look: 0.6 });
     }
     const twitch = t > K.catDown - 0.6 && t < K.catDown ? 1 : 0;
@@ -948,6 +990,8 @@ const Indoors = (() => {
           ball(ctx, q.x + o[0], q.y + o[1] + (it.hand != null ? 8 : 0), 7, it.c);
         } else if (it.kind === "turkey") {
           const q = Robot.handAt(pose, G, 1); turkey(ctx, q.x - 4, q.y - 6, 20);
+        } else if (it.kind === "mitt") {
+          const q = Robot.handAt(pose, G, 1); ctx.fillStyle = "#d63a2f"; ctx.beginPath(); ctx.roundRect(q.x - 2, q.y - 9, 14, 16, 6); ctx.fill();
         } else if (it.kind === "towel") {
           const q = Robot.handAt(pose, G, 1); ctx.fillStyle = "#f4f4f4"; ctx.fillRect(q.x - 6, q.y - 4, 12, 18); ctx.strokeStyle = "#c0392b"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(q.x - 6, q.y + 10); ctx.lineTo(q.x + 6, q.y + 10); ctx.stroke();
         } else if (it.kind === "books") {
@@ -1158,13 +1202,23 @@ const Indoors = (() => {
         return World.drawMap(ctx, s, W, H, flat, shot.panes ? flat.find((f) => f.name.startsWith(shot.name)) : shot, { robot: [s.he.a.p[0], 0, s.he.a.p[1]], base: T.base, tip });
       }
       if (!shot.panes) {
-        // An impact shakes the frame (drawn a little large so no edge shows)
-        // and may flash it white.
-        if (s.shake) {
+        // A follow shot takes its camera from the walker (`s.follow`).
+        let cam = Scene1.live(shot, s);
+        if (shot.follow && s.follow) cam = { ...cam, pos: s.follow.pos, at: s.follow.at };
+        // A shot with `fadeIn` dissolves in over the shot before it.
+        const prev = CARD.shots[CARD.shots.indexOf(shot) - 1];
+        if (shot.fadeIn && prev && !prev.panes && s.story < shot.start + shot.fadeIn) {
+          paint(ctx, s, Scene1.eased(prev, s.story), W, H);
+          const c = paneCanvas(W, H);
+          paint(c.getContext("2d"), s, cam, W, H);
+          ctx.globalAlpha = M.smooth(M.progress(s.story, shot.start, shot.start + shot.fadeIn)); ctx.drawImage(c, 0, 0); ctx.globalAlpha = 1;
+        } else if (s.shake) {
+          // An impact shakes the frame (drawn a little large so no edge
+          // shows) and may flash it white.
           const k = s.shake, dx = k * Math.sin(s.story * 97), dy = k * Math.cos(s.story * 83);
           ctx.save(); ctx.translate(W / 2 + dx, H / 2 + dy); ctx.scale(1.03, 1.03); ctx.translate(-W / 2, -H / 2);
-          paint(ctx, s, Scene1.live(shot, s), W, H); ctx.restore();
-        } else paint(ctx, s, Scene1.live(shot, s), W, H);
+          paint(ctx, s, cam, W, H); ctx.restore();
+        } else paint(ctx, s, cam, W, H);
         if (s.flash) { ctx.fillStyle = `rgba(255,255,255,${0.6 * s.flash})`; ctx.fillRect(0, 0, W, H); }
         return;
       }
