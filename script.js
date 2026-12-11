@@ -32,7 +32,7 @@ const CARD = {
     { start: 72, end: 75, scene: 1, drawn: true, title: "In with ease",
       see: "Up on his shoulder, whistling; the bundle slides through the door, he ducks the lintel; the door swings shut behind him." },
     { start: 75, end: 80.8, scene: 2, drawn: true, title: "Inside",
-      see: "The first look inside, the living room: he backs in through the arch, dragging the bundle by its trunk to the corner, whistling. On the way past the dog asleep on his rug he stops, turns, crouches and gives him a fond scratch on the head; still asleep, the dog's tail thumps on the floor. On to the corner; snip; it springs open, and this time he hops clear: a smug thumbs-up. On the armchair the cat's ear twitches; on his rug the dog lifts his head." },
+      see: "The first look inside, the living room: he backs in through the arch, dragging the bundle by its trunk to the corner, whistling. On the way past the dog, curled on his rug but still uneasy, head up, ears back, he stops, turns, crouches and gives him a fond scratch on the head; the dog settles, his eyes close, and he dozes off, his tail thumping on the floor. On to the corner; snip; it springs open, and this time he hops clear: a smug thumbs-up. On the armchair the cat's ear twitches; on his rug the dog lifts his head." },
     { start: 80.8, end: 92.9, scene: 2, drawn: true, title: "Standing it up",
       see: "The red stand in the corner. He walks the tree up hand over hand and drops the trunk in; kneels to tighten the screws. He lets go and backs away admiring it, all the way across the room, until his heel knocks the open ornament box: one ornament jumps out and rolls to the paws of the dog, resting on his rug, whose head comes up. He turns, sees the dog with the ornament, and wags a finger at him, 'tsk tsk!'; the dog's head hangs, ears back. We saw who did it. Behind him the tree leans at the dog, who scoots off his rug (guilty, as he sees it). Then he turns: '!', the tree. He dashes over and pushes it back, lets go: it leans again." },
     { start: 92.9, end: 101.3, scene: 2, drawn: true, title: "The books",
@@ -241,12 +241,12 @@ const CARD = {
     // Inside (indoors.js): the living room.
     { start: 75, name: "inside: in through the arch",
       camera: "high in the living room's corner by the arch, looking across the room", technique: "establishing",
-      why: "The first look inside: the room, the dog asleep on his rug, the cat's armchair and the tree's corner.",
+      why: "The first look inside: the room, the dog curled uneasy on his rug, the cat's armchair and the tree's corner.",
       pos: [17.2, 1.9, 16.3], at: [16.6, 0.7, 22.0], fov: 80 },
     // On the way past, a fond scratch on the sleeping dog's head; his tail thumps.
     { start: 76.55, name: "a scratch for the dog",
       camera: "low, from the living room's back corner, looking back at the rug", technique: "two-shot",
-      why: "Him and the sleeping dog close together for the fond scratch and the thumping tail.",
+      why: "Him and the uneasy dog close together for the fond scratch that settles him to sleep, his tail thumping.",
       pos: [17.9, 1.15, 25.4], at: [16.6, 0.5, 23.1], fov: 60 },
     { start: 79.1, name: "the snip",
       camera: "from the room's east side, looking at the tree's corner", technique: "medium",

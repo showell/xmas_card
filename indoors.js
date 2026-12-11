@@ -145,8 +145,12 @@ const Indoors = (() => {
       const b = add2(he.a.p, dt, -0.35);
       if (t >= s0 && t < s1) { const b1 = add2(PAST_DOG, d1, -0.35); b[0] = b1[0]; b[1] = b1[1]; }
       tree = { base: [b[0], 0.42, b[1]], axis: [-dt[0] * 0.99, -0.12, -dt[1] * 0.99], net: 1, open: 1 };
-      // Asleep, his tail thumps on the floor while he's scratched.
-      s.dog.opts.thump = M.smooth(p(s0 + 0.5, s0 + 0.7)) * (1 - M.smooth(p(s1 + 0.1, s1 + 0.4)));
+      // Still uneasy after the sproing outside: curled on his rug, head up,
+      // brow knit, ears back. The scratch settles him: his head sinks to
+      // his paws, his eyes close, and asleep, his tail thumps on the floor.
+      const calm = M.smooth(p(s0 + 0.4, s0 + 1.3));
+      s.dog.opts = calm < 0.98 ? { pose: "lying", up: 0.6 * (1 - calm), worried: 1 - calm, shut: calm > 0.7 } : { pose: "sleep" };
+      s.dog.opts.thump = M.smooth(p(s0 + 0.9, s0 + 1.1)) * (1 - M.smooth(p(s1 + 0.1, s1 + 0.4)));
     } else if (t < K.stand) {
       const open = t < K.spring ? Tree.wrapped : Scene1.spring(t - K.spring), y = (G - Scene1.lyingY(open)) / 100;
       tree = { base: [lying[0], y, lying[1]], axis: [-d[0], -0.05, -d[1]], net: t < K.spring ? 1 : 0, open: t < K.spring ? 1 : open };
