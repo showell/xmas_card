@@ -63,6 +63,10 @@ These hold for every persona and every round.
    - `node tools/pops.mjs <card folder>` lists frame-to-frame jumps and
      foot slides (scene 1).
    - `node tools/cutcheck.mjs <card folder>` checks the cut's held frame.
+   - `node tools/beats.mjs` prints the beat sheet: every beat and shot
+     with its movie and story seconds and its words (camera, technique,
+     why), worked out from `script.js`. `node tools/shotcheck.mjs`
+     checks every shot has its words.
 3. **Judge** with your persona's questions below.
 4. **Report** in the shape at the end of this page.
 
@@ -145,6 +149,8 @@ after), a map frame for each shot in the stretch (a "map" name), and
 - Are there **abrupt cuts**: a cut in the middle of a motion, a cut to a
   nearly identical framing (a jump cut), a cut that hides a jump in a
   character's position?
+- Do each shot's words (camera, technique, why, in the beat sheet) say
+  what its frames show? A word that is wrong is a finding.
 - Split screen and box-in-box: is the grammar the same everywhere (which
   side holds which room, how panes open and close), and does the eye know
   where to look?
