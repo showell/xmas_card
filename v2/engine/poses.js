@@ -565,8 +565,12 @@ const Poses = (() => {
     // 8.14: her near hand to the ornament on his back, and it comes away in it.
     pluck(c) {
       if (c.part.index === 0) return;
-      const mv = (c.e.moves || []).find((m) => m.to === "in her hand"), W = mv && middleOf(c.solved, mv.machine, Math.min(c.story, mv.time - 0.01));
-      if (W) handTo(c, [W[0], W[1] + 0.08 * ramp(c.part.local, 0.6, 1), W[2]], 1);
+      // Where the art draws it on his back (his `back` spot), so her hand
+      // closes round the ball itself.
+      const R = person(c.solved, "robot", c.story, c.movie);
+      if (!R.pose || !R.a) return;
+      const W = toWorld(R.a, Robot.spot(R.pose, G, "back"));
+      handTo(c, [W[0], W[1] + 0.1 * ramp(c.part.local, 0.6, 1), W[2]], 1);
     },
   };
 

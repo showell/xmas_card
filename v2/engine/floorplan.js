@@ -106,7 +106,7 @@ const FloorPlan = (() => {
     "east of the dog": [17.9, 23.2],
     "south-east of the dog": [18.0, 21.95], // she turns west here, so she crosses in front of the dog and him only once the lick and the pet are done
     "south of him": [15.4, 22.1],
-    "at his back": [15.55, 22.65],  // where she plucks the pink off his back, south-west of him: left of him and the pink as D sees them
+    "at his back": [15.8, 22.85],   // where she plucks the pink off his back, south-west of him and within her reach of it: left of him and the pink as D sees them
     "at the tree": [18.55, 23.05],  // where she hangs the pink and the green
     "beside the dog, by the tree": [17.5, 23.6], // the end: him, the dog and her left to right as D sees them, the tree beyond
     // The cat's sill in the living room's front window (world.js's window

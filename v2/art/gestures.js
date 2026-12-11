@@ -208,7 +208,10 @@ const Gestures = (() => {
     "7.7": { eye: 0.5, look: 0.8 },
     "7.7b": { g: "look", look: "dog", bang: "!" },
     "7.8a": { g: "pickUp" },
-    "7.8": { g: "lecture", look: "dog" },
+    // Turned toward the dog's side of D's frame (east of him), so the finger
+    // wags at the dog on screen; facing the dog himself (north-east) turns his
+    // back to D.
+    "7.8": { g: "lecture", look: "east of the dog" },
     "7.9": { worried: 1 },
     // ---- scene 8 ----
     "8.1": { g: "idle" },
