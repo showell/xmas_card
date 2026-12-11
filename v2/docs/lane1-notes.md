@@ -107,3 +107,21 @@ Story changes in this round:
 - **1.6a:** now `of` 1.6, waving in the open doorway. Its old cause, 1.3a, is outside its anchor chain once 1.6 anchors on him.
 - **1.9 and 2.30:** a brisk, purposeful stride, never whistling. The plan no longer says "whistling" anywhere (fixed by the orchestrator).
 - **The review's T8:** the carried tree's base passes through the arch, which is legal. It's the tip that swings through the house front by the door's west jamb, as he turns.
+
+## After the second review
+
+| class | rule as built |
+|---|---|
+| doors | A swing's cause must act on that door: `acts: "front door"` and a door act in `does` from `Story.doorActs` (opens, shoves: open; shuts, heels: shut), toward the state the swing ends in. An act on a door with no swing fails. A track crosses a door only while it is open and no swing of it is under way; a door machine's change takes no `at`, so it flips at the swing's end. |
+| setbacks | "At a setback" bounds the whole `of` walk: the setback reached ended within `CAUSE_WINDOW` of the mood event's start. A character's consequence must do an involuntary act from `Story.involuntary`; anything else is a choice with a reason (1.24, the toss, now is). |
+| held causes | `because: "front door: open"` is a consequence of a state held at the event's start, checked against the machine then (1.6a). |
+| places | `Story.placeRegions` maps each place state to a room, "outdoors" or a place box (`FloorPlan.placeBoxes`: the cab, the armchair, the tree). Box edges are crossed like openings. 1.4 steps down to a new mark, `cab door` (1.5, 13.2). Continuity looks at the start and either side of every change and crossing; that is complete because every moving law reports its crossings exactly, so the 0.1 s steps are gone. |
+| tracks | Path laws, falls and seqs of them give `track` (the exact polyline), `distanceAt(u)` and `crossings`; truncate cuts the track. Walls and doors test a body's track exactly. Only a carried or dragged tree's ends are sampled, each piece halved until neither moves more than 2 cm. |
+| who | A character's event moves only its own body; a prop's event moves only the characters `Story.propMovers` allows it (the tree flings him, 2.8). |
+| the solve | Every read the solve makes (a state, a position, with its time and asker) is read again from the finished story; any difference fails, naming the asker. |
+| tests | Each near miss must pass with no error at all. |
+
+Story changes in this round: 2.27 is "he studies the tree"; 2.29's
+reason is a quick knot and a dust of the hands (the suspicious glance is
+gone, here and in story-plan.md); the shipped consequences name their
+involuntary act.
