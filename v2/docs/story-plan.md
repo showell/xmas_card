@@ -98,8 +98,8 @@ move is made by an actor's event or by a law.
 | scissors | `in the hatch`, `in his hand`, `bent`, `on the lawn` | in the hatch -> in his hand -> bent -> on the lawn |
 | shears | `in the truck bed`, `in his hands`, `on the lawn` | in order |
 | magnetism | `on`, `off` | on -> off, once. `off` is final. |
-| each ornament (`red`, `purple`, `blue`, `orange`, `gold`, `silver`, `pink`, `green`, `white`, `stray`) | `in the box`, `in his hand`, `hung`, `rolling`, `by the rug`, `stuck to him`, `on his back`, `falling`, `smashed`, `on the dog's ear`, `in her hand` | in the box -> in his hand -> hung; in the box -> rolling -> by the rug (the stray, his heel); hung -> stuck to him (magnetism `on` only) -> in his hand (it drops when the magnetism goes off) -> hung; hung -> on his back (the hook, mechanical); hung -> falling -> smashed; hung -> falling -> on the dog's ear; on the dog's ear -> in her hand |
-| ornament box | `full`, `knocked`, `empty`, `on the side table` | in order |
+| each ornament (`red`, `purple`, `blue`, `orange`, `gold`, `silver`, `pink`, `green`, `white`, `stray`) | `in the box`, `in his hand`, `hung`, `rolling`, `by the rug`, `stuck to him`, `on his back`, `falling`, `smashed`, `on the dog's ear`, `in her hand` | in the box -> in his hand -> hung; in the box -> rolling -> by the rug (the stray, when he trips over the dog); hung -> stuck to him (magnetism `on` only) -> in his hand (it drops when the magnetism goes off) -> hung; hung -> on his back (the hook, mechanical); hung -> falling -> smashed; hung -> falling -> on the dog's ear; on the dog's ear -> in her hand |
+| ornament box | `full`, `knocked`, `empty`, `on the side table` | in order; `full -> empty` directly only when the optional blame gag is cut |
 | books | `on the side table`, `in his hand`, `under the stand` | per book, in order |
 | mitts | `on the counter`, `in her hands`, `on his hands`, `on the counter` again | in order (he has none on when he first grabs the pan) |
 | turkey | `roasting`, `done`, `in his mitts`, `on the counter`, `carved` | in order; `roasting -> done` is seen as steam from the oven's vent |
@@ -110,7 +110,7 @@ move is made by an actor's event or by a law.
 | wife: place | `in the hall`, `in the kitchen`, `in the living room` | follows her paths |
 | wife: doing | `idle`, `at the door`, `at the fridge`, `at the oven`, `helping`, `carving`, `reading the room`, `rewarding` | any to any, by her own events only |
 | dog: place | `in the hall`, `outdoors`, `in the living room` | follows his paths; the front door must be open to cross it |
-| dog: attitude | `eager`, `watching`, `startled`, `frightened`, `uneasy`, `dozing`, `alert`, `blamed`, `flinching`, `pleading`, `lectured`, `rewarded` | any to any, but every move is an event (most are replies) |
+| dog: attitude | `eager`, `watching`, `startled`, `frightened`, `uneasy`, `dozing`, `alert`, `underfoot` (lying right behind him, oblivious; the optional blame gag), `blamed` (puzzled: he doesn't know what he did), `flinching`, `pleading`, `lectured`, `rewarded` | any to any, but every move is an event (most are replies) |
 | cat: place | `armchair`, `floor`, `in the tree`, `treetop`, `hall` | armchair -> floor -> in the tree -> treetop -> floor -> armchair -> floor -> hall |
 | cat: attitude | `asleep`, `awake`, `scheming`, `pleased`, `faking`, `caught`, `fled` | asleep -> awake -> scheming -> pleased -> faking -> caught -> fled |
 
@@ -133,8 +133,11 @@ any later event whose state change undoes its fix fails the build (after
 His goofs, the mishaps that make the story: he untwines the tree too early
 (scene 1), he leaves his magnetism on (scene 4), he underestimates the
 heavy turkey (scene 6), and he trusts the cat (scenes 7 and 8). The blame
-gag in scene 3 (his own heel knocks the ornament out, and he blames the
-dog) is the setup for the last one.
+gag in scene 3 (he backs into the dog, who has settled right behind him,
+the box goes over, and he blames the dog alone) is the setup for the
+last one. It is **optional**: events 3.11 to 3.17 carry `optional: "the
+blame gag"`, and cutting them breaks no machine, problem or carry-over
+(see scene 3).
 
 ## 4. The map: marks and the crew
 
@@ -369,14 +372,15 @@ old heap outdoors stay there for good.
 | 3.8 | cat's ear twitches | cat | with 3.6 +0.2 | w 1.0 | | reply; story (the cat, introduced) |
 | 3.9 | dog lifts his head | dog | with 3.6 +0.3 | w 1.2 | dog: dozing -> alert | reply |
 | 3.10 | robot stands the tree up | robot | after 3.7 +0.6 | w 3.0 (hand over hand, the trunk into the stand, kneels, the screws) | tree: lying open -> in the stand, upright | hasty |
-| 3.11 | robot backs away admiring | robot | after 3.10 | walk backward toward `box` | | hasty: admires it instead of looking where he steps |
-| 3.12 | robot's heel knocks the box | robot | after 3.11 | w 0.3 | box: full -> knocked; stray: in the box -> rolling | reply (the law); story (we see who did it) |
-| 3.13 | stray rolls to the dog | stray | with 3.12 | roll, `box` -> `rug` | stray: rolling -> by the rug | |
-| 3.14 | dog looks at the stray | dog | after 3.13 | w 0.8 | | reply |
-| 3.15 | robot blames the dog | robot | after 3.14 | w 1.6 (turns, "tsk tsk!", a finger wag) | dog: alert -> blamed | hasty: blames the nearest suspect without looking; story |
-| 3.16 | dog hangs his head | dog | with 3.15 +0.4 | w 1.4 | | reply; story (held) |
-| 3.17 | tree leans at the dog | tree | after 3.15 +0.2 | swing (a slow lean, 15 degrees) | tree: upright -> leaning | problem: the tree won't stand straight; story |
-| 3.18 | dog scoots off his rug | dog | with 3.17 +0.3 | trot 0.5 m | | reply (guilty, as he sees it) |
+| 3.11 | dog settles behind him | dog | with 3.10 +1.5 | trot from `rug` to just behind him (between him and `box`), lies down | dog: alert -> underfoot | loyal: wants to be near him, oblivious to where that is; optional |
+| 3.12 | robot backs away admiring | robot | after 3.10 | walk backward toward `box` | | hasty: admires it instead of looking where he steps; optional |
+| 3.13 | robot trips over the dog | robot | after 3.12 (when his heel meets the dog) | fall (a stagger, arms windmilling, not down), 0.9 | box: full -> knocked; stray: in the box -> rolling; dog: underfoot -> startled | reply (the law); story (we see both causes: the dog underfoot and his haste); optional |
+| 3.14 | stray rolls to the dog | stray | with 3.13 +0.3 | roll, `box` -> the dog's paws | stray: rolling -> by the rug | optional |
+| 3.15 | robot blames the dog | robot | after 3.13 | w 1.6 (turns, a stern finger wag, "tsk tsk!") | dog: startled -> blamed | hasty: fair to be cross, but he overreacts and takes none of the blame himself; story; optional |
+| 3.16 | dog tilts his head, puzzled | dog | with 3.15 +0.4 | w 1.4 | | reply (he was only lying there); story; optional |
+| 3.17 | dog slinks back to his rug | dog | after 3.15 | trot to `rug`, lies down, ears back | dog: blamed -> blamed | reply; optional |
+| 3.18 | tree leans at the dog | tree | after 3.17 +0.2 (without the blame gag: after 3.10 +1.0) | swing (a slow lean, 15 degrees) | tree: upright -> leaning | problem: the tree won't stand straight; story |
+| 3.18a | dog scoots off his rug | dog | with 3.18 +0.3 | trot 0.5 m | | reply (startled again) |
 | 3.19 | robot sees the tree | robot | after 3.18 | w 0.6, "!" | | reply |
 | 3.20 | robot pushes it back | robot | after 3.19 | run to `stand`, w 0.8 | tree: leaning -> upright | hasty |
 | 3.21 | tree leans again | tree | after 3.20 +0.3 | swing | tree: upright -> leaning; mood: hasty -> frustrated | story |
@@ -390,6 +394,18 @@ old heap outdoors stay there for good.
 | 3.29 | dog goes back to his rug | dog | with 3.28 | trot 0.5 m, lies down | dog: blamed -> watching | loyal: forgives at once |
 | 3.30 | robot decorates quickly | robot | after 3.28 | hang x4 (`gold`, `silver`, `white`, `green`; low ones crouched, high ones on tiptoe) | each: in the box -> hung | hasty |
 | 3.31 | dog follows each ornament | dog | with 3.30 | (its length) | | reply: his head follows each like a ball |
+
+**The blame gag is optional.** Events 3.11 to 3.17 are marked `optional:
+"the blame gag"`. The dog is partly at fault (loyal, he lay down right
+behind a man walking backward) and the robot partly (hasty, he didn't
+look); the robot's crossness is fair, but he overreacts and takes none of
+the blame. It sets up the ending, where he lectures the dog for something
+the dog didn't do at all. Cut, the scene still holds: 3.18 anchors to its
+fallback (`after 3.10 +1.0`), the box stays `full` until the decorating
+(so the box machine gains the move `full -> empty` used only when the gag
+is cut), the stray stays in the box and is hung with the others, and the
+dog goes from `alert` to `watching` at 3.29. The checks run on both
+versions (`check.mjs` and `check.mjs` with the group cut).
 
 **Ends in:** tree firm, four hung; box knocked, open, the rest inside;
 stray by the rug; robot at the tree, hasty; dog on his rug, watching; cat
@@ -586,7 +602,7 @@ inside, which the viewer saw in 2e. That is the story reason.
 |---|---|---|---|---|---|---|---|
 | 3a. the living room | 3.1 +0 | D @ `corner` | 16.0, 0.75, 23.0 | 64 | establishing | dog, cat, the tree's corner; then robot | The first look inside, held wide: the dog uneasy on his rug, the cat asleep on the armchair, the empty corner; he comes in from the left with the bundle. |
 | 3b. the scratch and the snip | 3.3 +0 | E @ `rug south` | 16.6, 0.5, 23.8 | 76 | wide | robot, dog, cat, the tree | Low and wide from in front of the rug: the scratch that settles the dog, the snip, the hop clear, and the cat's ear twitch, all in one frame and close enough to read. |
-| 3c. standing it up | 3.10 +0 | D @ `corner` | 16.4, 0.8, 23.2 | 62 | wide | robot, dog, cat, the tree, box | The whole room for the stand, the heel on the box, the blame, the lean and the push back: we see who did it, and the wrong one blamed. |
+| 3c. standing it up | 3.10 +0 | D @ `corner` | 16.4, 0.8, 23.2 | 62 | wide | robot, dog, cat, the tree, box | The whole room for the stand, the dog settling behind him, the trip and the box, the blame, the lean and the push back: we see who did it, and the wrong one blamed. |
 | 3d. the books | 3.22 +0 | D @ `corner`, panning | 15.6, 0.8, 23.3 | 62 | wide, pan | robot, dog, cat, the tree, books | A small pan left with him to the side table beside the sleeping cat and back; everyone stays in. |
 | 3e. decorating | 3.28 +0 | E @ `rug south` | 16.9, 0.75, 23.9 | 72 | wide | robot, dog, cat, the tree, box | The dog in front following each ornament like a ball, him behind at the tree, the cat asleep at the left. |
 
@@ -665,8 +681,8 @@ forward at a cut.
 | 2.31 +0 | 1.0 | 0.5 | push 0.2 | the heel kick |
 | 3.1 +0 | 1.5 | 0.5 | | the room, held wide before he comes in |
 | 3.8 +0 | 1.6 | 0.3 | | the cat's ear, his introduction |
-| 3.12 +0 | 1.6 | 0.4 | | the heel on the box: we see who did it |
-| 3.16 +0 | 0.8 | 0.25 | | the dog's hung head |
+| 3.13 +0 | 1.6 | 0.4 | | the trip over the dog and the box going over: we see both causes (optional, with the gag) |
+| 3.16 +0 | 0.8 | 0.25 | | the dog's puzzled head tilt (optional, with the gag) |
 | 4.3 end | 0.6 | 0 | | CLINK |
 | 4.7 +0 | 2.0 | 0.5 | push 0.1 | "...magnetic.", sinking in |
 | 4.9 +0.6 | 0.8 | 0 | | the three dropped into his hand |
@@ -759,10 +775,12 @@ whistling, and stops to give the dog a scratch. The dog dozes off, tail
 thumping. Snip: the tree springs open, and this time he hops clear. The
 cat's ear twitches.
 
-*Standing it up.* He stands the tree up in its stand and backs away
-admiring it, into the ornament box. One ornament rolls to the dog's paws.
-He turns: "tsk tsk!" The dog's head hangs. Behind him the tree leans at
-the dog, who scoots. "!" He pushes it back; it leans again.
+*Standing it up.* He stands the tree up in its stand. The dog pads over
+and settles right behind him. He backs away admiring the tree, trips over
+the dog, and the ornament box goes over; one ornament rolls to the dog's
+paws. He turns: a stern finger, "tsk tsk!" The dog tilts his head,
+puzzled, and slinks back to his rug. Behind him the tree leans at the
+dog, who scoots. "!" He pushes it back; it leans again.
 
 *The books.* Two books from the side table, right beside the sleeping cat.
 One under the stand's foot: upright. It leans the other way. A palm. The
@@ -849,6 +867,7 @@ and pats him too; the dog licks his hand. The three of them by the tree.
 | 4 | The run to the door is cut with skips. | One wide from the window holds the whole escapade. | The dog watching the whole of it is the point. |
 | 5 | Indoors uses close-ups of the cat's ear, the wedge, the dial panel, the cat's eye and the dog's ear. | The living room is all wides with the robot, the dog and the cat in frame; the one close-up is the first ornament's pull. | The living-room stretch keeps all three in frame. |
 | 6 | Books from the bookshelf on the east wall. | Books from the side table beside the sleeping cat. | Keeps everyone in frame, and gives the cat a beat (an ear flick) before his scene. |
+| 6a | His heel knocks the box while the dog rests on his rug, and he blames the dog: the dog is wholly innocent. | The dog, loyal and oblivious, settles right behind him; he trips over the dog and the box goes over; he blames the dog alone (a stern finger; the dog puzzled). Marked optional. | More plausible: partly the dog's fault, partly his haste; his crossness is fair, his overreaction isn't. It isn't central, so it can be cut. |
 | 7 | He peels the ornaments off, then a tight insert of the dial panel. | He cups his hand under them and turns the dial; they drop into his palm. | The fix reads in the wide, and the drop is the proof that the magnetism is off. |
 | 8 | The split opens after the call, through a doll's-house cutaway; then box in a box, then the box closes. | The split opens at the re-hang and holds both rooms through the mischief; no cutaway, no box in a box. | The kitchen shows how long the re-hang takes; the split is used only where the viewer is omniscient; the cutaway was a camera no crew could hold. |
 | 9 | The cat breaks the ornaments in a quiet house, and nobody hears. | Every swipe is timed to a kitchen noise (the oven's bang, his grunts and yelp, the oven shut again). | Cunning, and it fixes a hole in the story logic; the split shows the cause and the swipe together. |
