@@ -1,10 +1,14 @@
 // Scene 2: The doorway and the re-bag. He shoves the open tree at the door
-// head on, and it jams and flings him; the penny drops; he bags it again
-// from the wrong end, it sproings, the netting traps him and the dog bolts
-// inside; he wriggles free, bags it from the tip, and it slides through.
+// head on, and it jams and flings him; the penny drops; at the heap he
+// switches his magnetism on for the shears; he bags it again and lets go
+// for a thumbs-up before the knot, it sproings, the netting traps him and
+// the dog bolts inside; he wriggles free, bags it from the trunk again,
+// ties the knot first this time, and it slides through.
 //
-// Read it as scene1.js says. Through this scene he works from the tree's
-// tip, with its base toward the door.
+// Read it as scene1.js says. He drags and pulls the tree by its tip, with
+// its base toward the door, and bags it from the base both times: netting
+// slid on from the trunk folds the branches flat with the grain. The first
+// try fails on haste, not physics.
 "use strict";
 
 Story.scenes[2] = {
@@ -145,19 +149,19 @@ Story.scenes[2] = {
 
       law: "drag", args: { holds: "tip", tree: "behind", backward: true }, from: "push spot", path: ["bag tip"] },
 
-    { id: "2.18", name: "he bags it from the base", actor: "robot", after: "2.17",
-      reason: "hasty: starts at the trunk, the wrong end",
+    { id: "2.18", name: "he bags it from the base, the trunk end", actor: "robot", after: "2.17",
+      reason: "hasty: the netting on fast, from the trunk",
       changes: ["netting: in his hands -> half on, from the base", "tree: lying open -> half bagged"],
 
       law: "seq", parts: [{ law: "walk", path: ["bag base"] }, { length: 2.4 }] },
 
-    { id: "2.19", name: "he gives a thumbs-up", actor: "robot", after: "2.18",
-      reason: "hasty: counts it done",
+    { id: "2.19", name: "he lets go of the netting to give a thumbs-up, before he's tied the knot", actor: "robot", after: "2.18",
+      reason: "hasty: counts it done before the knot",
 
       length: 0.6 },
 
-    { id: "2.20", name: "the tree sproings open again", actor: "tree", after: "2.19", plus: 0.3,
-      of: "2.18",
+    { id: "2.20", name: "the tree sproings open again, the netting untied", actor: "tree", after: "2.19", plus: 0.3,
+      of: "2.19",
       changes: ["tree: half bagged -> lying open", "netting: half on, from the base -> flying"],
       story: true,
 
@@ -205,22 +209,27 @@ Story.scenes[2] = {
       length: 2.2 },
 
     { id: "2.27", name: "he studies the tree", actor: "robot", after: "2.26",
-      reason: "resourceful: looks at it properly this time",
+      reason: "resourceful: works out what went wrong: the knot",
       changes: ["robot mood: frustrated -> resourceful"],
 
       length: 1.0 },
 
-    { id: "2.28", name: "he bags it from the tip, the branches folding flat", actor: "robot", after: "2.27",
-      reason: "resourceful: the branches fold flat that way",
-      changes: ["netting: heap -> on the tree, from the tip", "tree: lying open -> lying bagged"],
-      solves: "the open tree won't fit the door",
+    { id: "2.28", name: "he bags it from the trunk again, holding the netting shut, the branches folding flat", actor: "robot", after: "2.27",
+      reason: "resourceful: the same end, but he keeps hold of it this time",
+      changes: ["netting: heap -> half on, from the base", "tree: lying open -> half bagged"],
       story: true,
 
-      law: "seq", parts: [{ law: "walk", path: ["bag tip"] }, { length: 3.0 }] },
+      law: "seq", parts: [{ law: "walk", path: ["bag base"] }, { length: 3.0 }] },
 
-    { id: "2.29", name: "he ties the knot, dusts his hands, and steps to the middle of the bundle", actor: "robot", after: "2.28",
+    { id: "2.29", name: "he ties the knot first, dusts his hands, and steps to the middle of the bundle", actor: "robot", after: "2.28",
       reason: "hasty: a quick knot, a dust of the hands, done",
-      changes: ["robot mood: resourceful -> hasty"],
+      changes: [
+        { change: "netting: half on, from the base -> on the tree, tied", at: "start" },
+        { change: "tree: half bagged -> lying bagged", at: "start" },
+        "robot mood: resourceful -> hasty",
+      ],
+      solves: "the open tree won't fit the door",
+      story: true,
 
       law: "seq", parts: [{ length: 1.2 }, { law: "walk", path: ["bag middle"] }] },
 
@@ -292,7 +301,7 @@ Story.scenes[2] = {
     { id: "2d", title: "the re-bag", with: "2.17",
       operator: "C", position: "path east", aim: [11.9, 0.6, 13.9], fov: 72,
       technique: "wide",
-      why: "The wrong-end re-bag, the sproing, the dog's bolt in through the open door, the net over him, in one frame.",
+      why: "The re-bag from the trunk, the thumbs-up before the knot, the sproing, the dog's bolt in through the open door, the net over him, in one frame.",
       shows: ["robot", "tree", "netting", "front door", { what: "dog", until: { with: "2.22@front door" } }] },
     { id: "2e", title: "tangled", with: "2.23",
       operator: "B", position: "lawn east", aim: [12.4, 0.4, 13.4], fov: 32,
@@ -302,7 +311,7 @@ Story.scenes[2] = {
     { id: "2f", title: "the smart way", with: "2.27",
       operator: "C", position: "path east", aim: [11.8, 0.6, 13.6], fov: 72,
       technique: "wide",
-      why: "The same view as the wrong way, so the right way reads against it.",
+      why: "The same view as the first try, so the knot tied first reads against the thumbs-up.",
       shows: ["robot", "tree", "netting", "front door"] },
     { id: "2h", title: "in with ease", with: "2.30",
       operator: "B", position: "lawn east", aim: [12.4, 0.9, 14.6], fov: 56,

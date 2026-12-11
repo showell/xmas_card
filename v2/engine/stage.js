@@ -38,7 +38,7 @@ const Stage = (() => {
     shears: { state: "on the lawn", w: 0.45, h: 0.08, color: "#9a6b3a" },
   };
   // Netting states in which it is on the tree, or on him.
-  const NET_ON_TREE = ["tight on the tree", "half on, from the base", "on the tree, from the tip"];
+  const NET_ON_TREE = ["tight on the tree", "half on, from the base", "on the tree, tied"];
   const NET_ON_HIM = ["in his hands", "flying", "on him"];
   // Every thing the stage knows: what a shot may show, what an event's
   // actor is on screen.
@@ -69,11 +69,12 @@ const Stage = (() => {
     // A spring under way opens it from 0 to 1; else open if its state is.
     const spring = solved.events.find((e) => e.actor === "tree" && e.law === "spring" && e.start <= story && story < e.end && e.moves.some((m) => m.machine === "tree" && m.to === "lying open"));
     const open = spring ? Math.max(0.2, spring.motion.at((story - spring.start) / (spring.end - spring.start)).value) : TREE_OPEN.includes(state) ? 1 : 0.2;
-    const tipping = solved.events.find((e) => e.start <= story && story < e.end && (e.moves || []).some((m) => m.machine === "netting" && m.to === "on the tree, from the tip"));
+    // The second re-bag slides the netting on from the trunk (2.28).
+    const bagging = solved.events.find((e) => e.start <= story && story < e.end && (e.moves || []).some((m) => m.machine === "netting" && m.from === "heap" && m.to === "half on, from the base"));
     return {
       base, tip, open, state, r: TREE_OPEN.includes(state) || open > 0.2 ? TREE_R.open : TREE_R.bagged,
-      net: net === "tight on the tree" ? 1 : net === "half on, from the base" ? 0.66 : 0,
-      netTip: net === "on the tree, from the tip" ? 1 : tipping ? (story - tipping.start) / (tipping.end - tipping.start) : 0,
+      net: net === "tight on the tree" || net === "on the tree, tied" ? 1 : bagging ? 0.66 * (story - bagging.start) / (bagging.end - bagging.start) : net === "half on, from the base" ? 0.66 : 0,
+      netTip: 0,
     };
   }
 

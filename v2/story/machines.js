@@ -50,6 +50,7 @@ const Story = (() => {
         "in the truck -> carried bagged -> lying bagged -> lying open",
         "lying open <-> jammed",
         "lying open <-> half bagged",
+        "half bagged -> lying bagged",
         "lying open -> lying bagged",
         "lying bagged -> carried bagged",
         "lying open -> in the stand, leaning",
@@ -57,11 +58,13 @@ const Story = (() => {
         "in the stand, upright -> in the stand, firm",
       ], final: "in the stand, firm" },
     { name: "netting", initial: "tight on the tree",
-      states: ["tight on the tree", "heap", "in his hands", "half on, from the base", "flying", "on him", "on the tree, from the tip"],
+      states: ["tight on the tree", "heap", "in his hands", "half on, from the base", "flying", "on him", "on the tree, tied"],
+      // Both re-bags start at the trunk, so the branches fold flat with the
+      // grain; the first flies off because he lets go before the knot.
       moves: [
         "tight on the tree -> heap",
         "heap -> in his hands -> half on, from the base -> flying -> on him -> heap",
-        "heap <-> on the tree, from the tip",
+        "heap -> half on, from the base -> on the tree, tied -> heap",
       ] },
     { name: "scissors", initial: "in the hatch", states: ["in the hatch", "in his hand", "bent", "on the lawn"], moves: ["in the hatch -> in his hand -> bent -> on the lawn"] },
     // Off the lawn, the shears come up to his palm only by the magnet: he

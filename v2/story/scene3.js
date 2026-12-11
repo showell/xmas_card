@@ -54,7 +54,7 @@ Story.scenes[3] = {
 
     { id: "3.5", name: "he snips the netting, at arm's length", actor: "robot", after: "3.4b",
       reason: "resourceful: snips standing clear this time",
-      changes: ["netting: on the tree, from the tip -> heap", "shears: in his hatch -> in his hands -> in his hatch"],
+      changes: ["netting: on the tree, tied -> heap", "shears: in his hatch -> in his hands -> in his hatch"],
       story: true,
 
       length: 0.5 },
@@ -262,7 +262,7 @@ Story.scenes[3] = {
   // Where scene 2 left everything this scene moves.
   starts: {
     "robot place": "in the hall", "robot body": "standing", "robot mood": "hasty",
-    "tree": "carried bagged", "netting": "on the tree, from the tip", "shears": "in his hatch",
+    "tree": "carried bagged", "netting": "on the tree, tied", "shears": "in his hatch",
     "dog attitude": "frightened", "stand screws": "loose", "ornament box": "full", "stray": "in the box",
     "book 1": "on the side table", "book 2": "on the side table",
     "gold": "in the box", "silver": "in the box", "white": "in the box", "green": "in the box",
