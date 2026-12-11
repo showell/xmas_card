@@ -85,6 +85,11 @@ const FloorPlan = (() => {
     "dog's south-east": [17.25, 23.0], // where he crouches to pet the dog (8.12)
     "behind him, at the dog": [17.7, 22.6], // where she plucks the pink off his back (8.14)
     "at the tree": [18.55, 23.05],  // where she hangs the pink and the green
+    // The cat's sill in the living room's front window (world.js's window
+    // at z 16, x 14.0 to 15.4): he watches the lawn from it in scenes 1
+    // and 2, and leaves it for the armchair in scene 3.
+    "sill": [14.7, 16.2],
+    "below the sill": [14.7, 16.9], // where he lands, leaping down from it (3.9a)
   };
 
   // Place boxes: floor areas that a place state means, finer than a room
@@ -95,6 +100,7 @@ const FloorPlan = (() => {
   const placeBoxes = {
     "the cab": { x0: 1.8, x1: 2.6, z0: 12.6, z1: 13.8 },          // the driver's seat and door, round the `cab` mark
     "the armchair": { x0: 13.8, x1: 14.7, z0: 23.7, z1: 24.7 },   // its seat (world.js's armchair)
+    "the front window sill": { x0: 14.0, x1: 15.4, z0: 16.0, z1: 16.45 }, // the living room's front window, its deep sill
     "the tree": { x0: 17.7, x1: 19.1, z0: 23.5, z1: 24.9 },       // the tree skirt round the stand
   };
 

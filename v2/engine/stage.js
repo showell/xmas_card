@@ -102,7 +102,9 @@ const Stage = (() => {
     if (name === "robot") return robotBox(solved, story);
     if (SIZES[name]) {
       const p = Events.positionAt(solved, name, story), S = SIZES[name];
-      const seat = name === "cat" && Events.stateAt(solved, "cat place", story) === "armchair" ? 0.45 : 0;
+      const place = name === "cat" ? Events.stateAt(solved, "cat place", story) : null;
+      // The armchair's seat, or the front window's sill (seen through the window).
+      const seat = place === "armchair" ? 0.45 : place === "on the sill" ? 1.0 : 0;
       return boxAround([p[0], seat, p[1]], S.w, S.h);
     }
     if (name === "tree") {

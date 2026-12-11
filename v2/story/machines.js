@@ -15,7 +15,7 @@ const Story = (() => {
     robot: { traits: ["hasty", "resourceful"], tempo: "mood", start: "cab" },
     wife: { traits: ["sensible", "wise"], tempo: 1.0, start: "door east" },
     dog: { traits: ["loyal", "friendly"], tempo: 1.0, start: "hall" },
-    cat: { traits: ["mischievous", "cunning"], tempo: 1.15, start: "armchair" },
+    cat: { traits: ["mischievous", "cunning"], tempo: 1.15, start: "sill" },
   };
   // The ornaments (scenes 3 to 8): twelve for the tree, and the stray the
   // blame gag spills. Each is its own machine, named by its colour.
@@ -89,8 +89,10 @@ const Story = (() => {
       moves: ["in the hall <-> outdoors", "in the hall <-> in the living room"] },
     { name: "dog attitude", initial: "alert", anyToAny: true,
       states: ["eager", "watching", "startled", "frightened", "uneasy", "dozing", "alert", "underfoot", "blamed", "curious", "flinching", "pleading", "cowering", "lectured", "rewarded"] },
-    { name: "cat place", initial: "armchair", states: ["armchair", "floor", "in the tree", "treetop", "hall"],
-      moves: ["armchair -> floor -> in the tree -> treetop -> floor -> armchair", "floor -> hall"] },
+    // He starts on the front window's sill, resting and watching the lawn,
+    // never mentioned until scene 3 (3.4a), when he leaves it for the armchair.
+    { name: "cat place", initial: "on the sill", states: ["on the sill", "armchair", "floor", "in the tree", "treetop", "hall"],
+      moves: ["on the sill -> floor", "armchair -> floor -> in the tree -> treetop -> floor -> armchair", "floor -> hall"] },
     { name: "cat attitude", initial: "resting", states: ["resting", "scheming", "pleased", "innocent", "caught", "fled"],
       moves: ["resting -> scheming -> pleased -> innocent -> caught -> fled"] },
     { name: "cat paw", initial: "clean", states: ["clean", "glittery"], moves: ["clean -> glittery"] },
@@ -142,7 +144,7 @@ const Story = (() => {
     "robot place": { "in the cab": "the cab", "outdoors": "outdoors", "in the hall": "hall", "in the living room": "living room", "in the kitchen": "kitchen" },
     "wife place": { "in the hall": "hall", "in the kitchen": "kitchen", "in the living room": "living room" },
     "dog place": { "in the hall": "hall", "outdoors": "outdoors", "in the living room": "living room" },
-    "cat place": { "armchair": "the armchair", "floor": "living room", "in the tree": "the tree", "treetop": "the tree", "hall": "hall" },
+    "cat place": { "on the sill": "the front window sill", "armchair": "the armchair", "floor": "living room", "in the tree": "the tree", "treetop": "the tree", "hall": "hall" },
   };
 
   // Who may open or shut a door: the cause of a door's swing is an event of

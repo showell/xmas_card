@@ -1,6 +1,7 @@
 // Scene 3: Indoors, decorating, and the blame gag. He pushes the bundle in
 // past the dog's rug and gives the dog a scratch, while the cat on the
-// armchair watches, awake; he snips it open in the corner and hops clear
+// front window's sill (there since the card began) watches, awake; at the
+// tree's spring the cat moves to the armchair, nearer the tree; he snips it open in the corner and hops clear
 // this time; he screws it into the stand, fast and uneven. (With the blame
 // gag: the dog lies down right behind him, he backs into him admiring the
 // tree, the ornament box goes over, and he blames the dog.) The tree leans;
@@ -40,7 +41,7 @@ Story.scenes[3] = {
 
       length: 1.5 },
 
-    { id: "3.4a", name: "the cat watches them, head on his paws, eyes open", actor: "cat", with: "3.3",
+    { id: "3.4a", name: "the cat watches them from the front window's sill, head on his paws, eyes open", actor: "cat", with: "3.3",
       answers: "3.3",
       story: true,
 
@@ -80,6 +81,24 @@ Story.scenes[3] = {
       answers: "3.6",
 
       length: 0.8, layer: "head" },
+
+    // The cat moves nearer the tree: the sill, the floor, the armchair.
+    { id: "3.9a", name: "the cat leaps down from the sill", actor: "cat", after: "3.9",
+      reason: "mischievous: the tree's in, and he wants a closer seat",
+      changes: ["cat place: on the sill -> floor"],
+
+      law: "leap", path: ["below the sill"], args: { up: 1.0 } },
+
+    { id: "3.9b", name: "the cat pads down the room's west side, unhurried", actor: "cat", after: "3.9a",
+      reason: "cunning: along the wall, out of their way",
+
+      law: "trot", path: ["chair front"] },
+
+    { id: "3.9c", name: "the cat leaps onto the armchair", actor: "cat", after: "3.9b",
+      reason: "cunning: the armchair has the tree, the box and the side table all in view",
+      changes: ["cat place: floor -> armchair"],
+
+      law: "leap", path: ["armchair"], args: { down: 0.45 } },
 
     { id: "3.10", name: "he stands the tree up and screws it into the stand", actor: "robot", after: "3.7", plus: 0.5,
       reason: "hasty: screws it in fast and uneven",
@@ -265,7 +284,7 @@ Story.scenes[3] = {
   starts: {
     "robot place": "in the hall", "robot body": "standing", "robot mood": "hasty",
     "tree": "carried bagged", "netting": "on the tree, tied", "shears": "in his hatch",
-    "dog attitude": "frightened", "stand screws": "loose", "ornament box": "full", "stray": "in the box",
+    "cat place": "on the sill", "dog attitude": "frightened", "stand screws": "loose", "ornament box": "full", "stray": "in the box",
     "book 1": "on the side table", "book 2": "on the side table",
     "gold": "in the box", "silver": "in the box", "white": "in the box", "green": "in the box",
   },

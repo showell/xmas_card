@@ -239,7 +239,7 @@ plant("a dip into the hall with no place change (review R9)", /^continuity: 2\.2
 plant("a place changed while standing still", /^continuity: 2\.31 has robot in the hall at [\d.]+, but robot place is "in the living room"/,
   (S) => { ev(S, "2.31").changes = ["robot place: in the hall -> in the living room"]; },
   (S) => { S.scenes[2].events.push({ id: "2.32", name: "he goes through", actor: "robot", after: "2.31a", reason: "hasty: in with it", changes: ["robot place: in the hall -> in the living room"], law: "walk", path: ["arch"] }); });
-plant("a character's start outside its first place", /^continuity: - has cat in the living room at 0\.00, but cat place is "armchair" \(in the armchair\)/,
+plant("a character's start outside its first place", /^continuity: - has cat in the living room at 0\.00, but cat place is "on the sill" \(in the front window sill\)/,
   (S) => { S.characters.cat.start = "rug"; },
   (S) => { S.characters.cat.start = "rug"; S.machines.find((m) => m.name === "cat place").initial = "floor"; });
 plant("a place state with no region", /^continuity: - cat place's states "on the mantel" name no region/,
@@ -340,7 +340,7 @@ plant("whenCut naming no optional group", /^anchors: 3\.29 whenCut names "the da
   (S) => { ev(S, "3.29").whenCut["the blame gag"].reason = "loyal: back to his rug"; }, ALL);
 plant("the cut version's own changes (whenCut) are checked", /^moves: 3\.29 moves dog attitude from "blamed", but it is "alert"/,
   (S) => { delete ev(S, "3.29").whenCut; }, (S) => { ev(S, "3.29").whenCut["the blame gag"].reason = "loyal: back to his rug"; }, CUT_GAG);
-const hop = (S, law, to) => (S.scenes[3].starts["cat place"] = "armchair", [
+const hop = (S, law, to) => ([
   { id: "3.32", name: "the cat hops down", actor: "cat", with: "3.30", reason: "mischievous: a stretch", changes: ["cat place: armchair -> floor"], law, path: [to] },
   { id: "3.33", name: "the cat hops back up", actor: "cat", after: "3.32", reason: "cunning: back on watch", changes: ["cat place: floor -> armchair"], law: "leap", path: ["armchair"] },
 ]);
