@@ -206,7 +206,7 @@ Story.scenes[8] = {
       shows: ["wife", "robot", "cat", { what: "tree", until: { with: "8.5p" } }] },
     { id: "8c", title: "the cat out, the slice, the three by the tree", with: "8.6a", plus: 1.0,
       operator: "D", position: "corner", aim: [14.64, 0.9, 21.34], fov: 76,
-      move: { with: "8.10", to: { after: "8.12" }, aim: [16.4, 0.9, 23.0], fov: 58 },
+      move: { with: "8.10", to: { with: "8.11" }, aim: [16.4, 0.9, 23.0], fov: 58 },
       technique: "wide",
       why: "Back to the corner: the cat runs along the wall and out at the arch at the left; she goes round in front of him and kneels to the dog beyond him, the slice, his nod and his first smile; the camera closes in for the pet, her pluck from his back and the pink and the green hung high, and holds the three of them by the tree: him, the dog and her, left to right.",
       shows: ["wife", "robot", "dog", "tree"] },
