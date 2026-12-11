@@ -291,9 +291,10 @@ Story.scenes[3] = {
 
   holds: [
     { with: "3.1", plus: 0.6, for: 1.5, rate: 0.5, why: "the room, held wide before he comes in" },
-    { with: "3.4a", for: 1.2, rate: 0.5, why: "the cat, introduced, watching" },
+    { with: "3.4a", for: 1.0, rate: 0.5, why: "the cat, introduced, watching" },
+    { with: "3.4", for: 1.5, rate: 0.4, why: "the dog dozing off, slowed: two seconds of it before he pushes on past the rug" },
     { with: "3.13", for: 1.6, rate: 0.4, optional: "the blame gag", why: "the trip and the box going over" },
-    { with: "3.16", for: 0.8, rate: 0.25, optional: "the blame gag", why: "the puzzled tilt" },
+    { with: "3.16", for: 1.2, rate: 0.25, optional: "the blame gag", why: "the puzzled tilt: two seconds of it before he slinks off behind him" },
     // 3.22's skip note: the walk back to the stand is cut around.
     { after: "3.23", skipTo: { after: "3.22" }, why: "the walk back to the stand, cut: from the books in his hand to the wedge" },
   ],
@@ -311,7 +312,7 @@ Story.scenes[3] = {
       operator: "G", position: "fireside", aim: [16.6, 0.6, 23.6], fov: 70,
       technique: "wide",
       why: "Low from the fireside: he fetches the books from the side table right beside the cat, who watches them go.",
-      shows: ["robot", "dog", "cat"] },
+      shows: ["robot", "dog", { what: "cat", from: { with: "3.22@by the side table" } }] },
     { id: "3c", title: "the wedges, and decorating", after: "3.23", crosses: "the skip: he is back at the stand, east of the dog and the cat",
       operator: "D", position: "corner", aim: [15.19, 0.8, 21.82], fov: 64,
       technique: "wide",

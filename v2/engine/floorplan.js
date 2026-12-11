@@ -59,14 +59,14 @@ const FloorPlan = (() => {
     "rug approach": [14.92, 21.84], // 3.1 pushes the bundle up to the rug along the line to the stand
     "beside the rug": [15.75, 22.40], // where 3.1 stops, the bundle's base 2 m on toward the stand
     "tree tip end": [16.75, 23.07], // where 3.4b stops: the bundle's base is then at the stand
-    "hop spot": [16.85, 22.5],      // where he hops clear of the spring (3.7)
+    "hop spot": [16.15, 22.55],     // where he hops clear of the spring (3.7): west, across D's lens from the heap he snipped, not in front of it
     "at the stand": [17.75, 23.35], // kneeling at the stand: the screws, the books
     "tree front": [17.5, 22.55],    // where he decorates, within a lean of the box and the branches
     "behind him": [17.1, 22.4],     // where the dog lies down, between him and the box (3.11); clear of his path when he slinks back to the rug
     "by the rug": [16.35, 22.65],   // where the stray stops rolling, at the rug's south edge: his lecture mark, so that D sees the cat, her, him and the dog apart
     "off the rug": [16.38, 22.55],  // where the dog startles to when the tree leans (3.18a); east of the line from G at the fireside through the cat, so every camera sees the cat west of him
     "clear of the tree": [18.5, 22.05], // where his tiptoe away ends (3.28)
-    "by the side table": [14.45, 23.15], // beside the side table (the plan's mark is its top)
+    "by the side table": [14.3, 22.65], // south of the side table (the plan's mark is its top), so G sees the cat on the armchair past him
     "side table south": [14.22, 22.55], // where he puts the empty box on the side table, from its south: D in the corner sees the cat on the armchair past him (5.12)
     "the long way out": [15.16, 20.01], // his way from the side table to the arch (5.13): the walk as long as from the old side-table mark
     "squeezed out": [17.3, 22.1],   // where he backs out from under the branches (5.10)
