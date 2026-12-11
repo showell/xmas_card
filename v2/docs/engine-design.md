@@ -282,6 +282,8 @@ each cut.
 | off screen | a state changes while no live shot shows its actor or prop by projection, and the event has no `heard` or `offscreen` | error |
 | two seconds | a `story: true` event has under 2 movie seconds from its start in shots that show its actor (or its `seen`) by projection | error |
 | shows | a shot's `shows` item is less than 60% inside the frame (its bounding box from feet to head), at any 0.1-movie-second sample of the shot | error |
+| covered (strict) | a `story: true` event's actor (or its `seen`) is more than 40% covered by nearer things (figures, props, furniture, walls) or more than 40% outside its frame or pane, at any 0.2-movie-second sample of its seconds (start to end, at least 2 s), in the view that shows it best; and each stage thing its changes move (the prop the beat is about), from 1 movie second before each change to 1 after. A payoff's actor is always held here, whatever its shot claims | error |
+| covered (scenery) | a shot's `shows` item reads (40% covered or cropped at most) in under half of its samples while its view is full: scenery such as the front door while the tree is carried past it need not read every moment, only most of the shot | error |
 | line | at a cut, two characters both shots show swap left and right (projected 0.1 s either side), unless the shot says `crosses: "<why>"` | error |
 | crew in frame | an off-duty operator, the director's chair, or any point of a set-up walk projects inside a live frame and isn't hidden behind a building | error |
 | crew | an operator live in two places, a set-up that doesn't fit (1.0 m/s plus 3 s, story clock), a set-up through a shut door, a camera inside a prop's footprint | error |

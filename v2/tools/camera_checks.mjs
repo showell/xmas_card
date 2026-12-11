@@ -29,6 +29,11 @@ export const LINE_GAP = 0.1;
 // EXIT_LEAD story seconds before the crossing (going through a door, he is
 // meant to pass behind its jambs), unless that is within TWO_SECONDS.
 export const MOST_COVERED = 0.4, MOST_OUT = 0.4, COVER_STEP = 0.2, EXIT_LEAD = 0.5;
+// A shot's shows item that no beat is about (scenery) must read in at
+// least this share of its samples.
+export const SCENERY_SHARE = 0.5;
+// A prop a story beat changes must read this many movie seconds either side of its change.
+export const PROP_WINDOW = 1.0;
 // Within one shot: a dolly (metres) and a zoom (degrees of field of view).
 export const MOST_DOLLY = 1.0, MOST_ZOOM = 20;
 // Two characters' middles closer than this (metres) overlap.
@@ -200,13 +205,19 @@ export function checkCamera(g, { cut = [] } = {}, error, warn) {
     }
   }
 
-  // covered and cropped: through every story event's movie seconds (its
-  // start to its end, at least TWO_SECONDS, holds included), the thing it
-  // names (its actor or its seen) in the view that shows it best, and every
-  // shows item of each full view on screen, at most MOST_COVERED covered by
-  // nearer things, furniture or walls, and at most MOST_OUT outside its frame
-  // or pane (Stage.coverage). Sampled every COVER_STEP; each event's thing
-  // and each take's item is reported once, at its first failing sample.
+  // covered and cropped, in two tiers. Read: at most MOST_COVERED covered
+  // by nearer things, furniture or walls, and at most MOST_OUT outside its
+  // frame or pane (Stage.coverage), sampled every COVER_STEP.
+  //  - Strict: through every story event's movie seconds (its start to its
+  //    end, at least TWO_SECONDS, holds included), its thing (its actor or
+  //    its seen) reads at every sample, and every stage thing its changes
+  //    move (the prop the beat is about) PROP_WINDOW either side of each
+  //    change, in the view that shows each best.
+  //    Each is reported once, at its first failing sample.
+  //  - Scenery: each other shows item of a take reads in at least
+  //    SCENERY_SHARE of its samples while its view is full (the front door
+  //    while the tree is carried past it). A payoff's actor is strict above,
+  //    whatever its shot's shows say.
   const coverCache = new Map();
   const coverIn = (k, vi, name) => {
     const key = `${k} ${vi} ${name}`;
@@ -214,37 +225,46 @@ export function checkCamera(g, { cut = [] } = {}, error, warn) {
     return coverCache.get(key);
   };
   const badness = (c) => (c ? Math.max(c.covered / MOST_COVERED, c.out / MOST_OUT) : Infinity);
-  const describe = (c) => (c.covered > MOST_COVERED ? `${Math.round(c.covered * 100)}% covered (most by ${c.by})` : `${Math.round(c.out * 100)}% outside its frame`);
-  const coverReported = new Set();
+  const describe = (c) => (!c ? "not in view" : c.covered > MOST_COVERED ? `${Math.round(c.covered * 100)}% covered (most by ${c.by})` : `${Math.round(c.out * 100)}% outside its frame`);
   for (const e of solved.events) {
     if (!e.story) continue;
-    const what = thingOf(e);
-    if (!what) continue;
-    // A walk out through a doorway ends its actor's seconds EXIT_LEAD before the crossing.
-    const exit = e.mover === what && e.motion && (e.motion.crossings || []).find((c) => FloorPlan.openings.some((o) => o.name === c.name));
-    const m0 = clock.shownAt(e.start), m1 = Math.max(m0 + TWO_SECONDS, clock.shownAt(exit ? Math.min(e.end, e.start + exit.time - EXIT_LEAD) : e.end));
-    let actorDone = false;
-    for (let m = Math.ceil(m0 / COVER_STEP - 1e-9) * COVER_STEP; m < Math.min(m1, movie.length) - 1e-9; m += COVER_STEP) {
-      const k = frameIndex(m), fr = frames[k];
-      // The actor, in its best view (a view that doesn't show it at all is the two-seconds check's).
-      if (!actorDone) {
+    const actor = thingOf(e);
+    if (!actor) continue;
+    // Its actor through its seconds; each prop it changes from PROP_WINDOW before its change to PROP_WINDOW after.
+    const spans = [{ what: actor }];
+    for (const [machine, list] of solved.changes) {
+      if (machine === actor || !Stage.THINGS.includes(machine)) continue;
+      for (const mv of list) if (mv.id === e.id) { const mc = clock.movieAt(mv.time); spans.push({ what: machine, from: Math.max(0, mc - PROP_WINDOW), to: mc + PROP_WINDOW }); }
+    }
+    const done = new Set();
+    for (const { what, from, to } of spans) {
+      if (done.has(what)) continue;
+      // A walk out through a doorway ends its actor's seconds EXIT_LEAD before the crossing.
+      const exit = e.mover === what && e.motion && (e.motion.crossings || []).find((c) => FloorPlan.openings.some((o) => o.name === c.name));
+      const m0 = from != null ? from : clock.shownAt(e.start), m1 = to != null ? to : Math.max(m0 + TWO_SECONDS, clock.shownAt(exit ? Math.min(e.end, e.start + exit.time - EXIT_LEAD) : e.end));
+      for (let m = Math.ceil(m0 / COVER_STEP - 1e-9) * COVER_STEP; m < Math.min(m1, movie.length) - 1e-9; m += COVER_STEP) {
+        const k = frameIndex(m), fr = frames[k];
+        // Its best view (a view that doesn't show it at all is the two-seconds check's).
         let best = null;
         fr.views.forEach((view, vi) => { const c = coverIn(k, vi, what); if (c && c.out < 1 && (!best || badness(c) < badness(best))) best = c; });
-        if (best && badness(best) > 1) { actorDone = true; error("covered", e.id, `has ${what} ${describe(best)} at movie ${fmt(fr.f.movie)} (shot ${fr.f.shot.id})`); }
+        if (best && badness(best) > 1) { done.add(what); error("covered", e.id, `has ${what} ${describe(best)} at movie ${fmt(fr.f.movie)} (shot ${fr.f.shot.id})`); break; }
       }
-      // What the shot on screen claims.
-      fr.views.forEach((view, vi) => {
-        if (!view.v.full) return;
-        const t = view.v.take;
-        for (const item of t.showing) {
-          if (m < item.from || m >= item.until || !Stage.THINGS.includes(item.what)) continue;
-          const key = `${nameOf(t)} ${item.what}`;
-          if (coverReported.has(key)) continue;
-          const c = coverIn(k, vi, item.what);
-          if (c && badness(c) > 1) { coverReported.add(key); error("covered", nameOf(t), `claims ${item.what}, ${describe(c)} at movie ${fmt(fr.f.movie)}, in ${e.id}'s seconds`); }
-        }
-      });
     }
+  }
+  for (const t of crew.takes) for (const item of t.showing) {
+    if (!Stage.THINGS.includes(item.what)) continue;
+    let n = 0, good = 0, worst = null, worstAt = 0;
+    for (let m = Math.ceil(item.from / COVER_STEP - 1e-9) * COVER_STEP; m < item.until - 1e-9; m += COVER_STEP) {
+      const k = frameIndex(m), fr = frames[k];
+      if (fr.f.shot !== t.shot) continue;
+      const vi = fr.views.findIndex((x) => x.v.take === t);
+      if (vi < 0 || !fr.views[vi].v.full) continue;
+      const c = coverIn(k, vi, item.what);
+      n++;
+      if (badness(c) <= 1) good++;
+      else if (!worst || badness(c) > badness(worst)) { worst = c; worstAt = fr.f.movie; }
+    }
+    if (n && good / n < SCENERY_SHARE) error("covered", nameOf(t), `claims ${item.what}, which reads in only ${Math.round((good / n) * 100)}% of its samples (at least ${Math.round(SCENERY_SHARE * 100)}%; worst ${describe(worst)} at movie ${fmt(worstAt)})`);
   }
 
   // off screen: every state change is seen (its actor, its seen, or the
