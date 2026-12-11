@@ -495,7 +495,8 @@ const Scene1 = {
     let near = { ...k.near }, far = { ...k.far };
     s.base = { x: 1012, y: Scene1.lyingY(Tree.wrapped) };
     // Three tugs at the knot: he leans back, the tree drags after him.
-    const tug = u > 1.4 && u < 2.6 ? Math.pow(Math.max(0, Math.sin(((u - 1.4) / 1.2) * 3 * Math.PI)), 2) : 0;
+    // Each a quick heave back, then an eased lean in again, no snap.
+    const ph = ((u - 1.4) / 1.2) * 3 % 1, tug = u > 1.4 && u < 2.6 ? (ph < 0.35 ? M.smooth(ph / 0.35) : 1 - M.smooth((ph - 0.35) / 0.65)) : 0;
     near.x -= 30 * tug; far.x -= 30 * tug; pose.lean -= 0.45 * tug; s.base.x -= 30 * tug;
     if (tug > 0.6) s.say = { text: "tug!", x: pose.x - 10, y: G - 150 };
     // Picking at the knot.
@@ -919,16 +920,17 @@ const Scene1 = {
     if (t < K.toDoor) {
       // Watching: sat down, then the reactions, each on its gag.
       const step = ramp(uAt(9.9), uAt(10.6)), stepping = t > uAt(9.9) && t < uAt(10.6);
-      const p = seg(WATCH, WATCH2, step);
+      // At the steam from his head ("the dog reacts"), a little shuffle back where he sits.
+      const p = seg(WATCH, WATCH2, 0.35 * ramp(uAt(7.5), uAt(8.0)) + 0.65 * step);
       // Up on his feet when the scissors bend (a step back), down again
       // once they're tossed; up at SNIP, and down again once the robot is
       // up out of the snow.
       const rise = 1 - ramp(g + 3.3, g + 3.7) + ramp(uAt(9.8), uAt(10.2)) * (1 - ramp(uAt(11.2), uAt(11.6))) + ramp(uAt(14.2), uAt(14.6)) - ramp(K.getUp, K.getUp + 0.5);
       // Head tilts: at the tugs, at the hatch, the other way at the first
       // snips, and at the hard ones.
-      const tilt = 0.3 * bump(uAt(1.3), uAt(2.8)) + 0.3 * bump(uAt(3.1), uAt(4.4)) - 0.3 * bump(uAt(4.8), uAt(6.4)) + 0.4 * bump(uAt(7.8), uAt(9.6)) - 0.4 * bump(uAt(10.6), uAt(11.9)) + 0.3 * bump(K.sit + 0.3, K.getUp);
-      const perk = 0.2 + 0.5 * bump(uAt(1.3), uAt(2.8)) + 0.8 * bump(uAt(3.1), uAt(4.4)) + 0.7 * bump(uAt(6.8), uAt(7.6)) + 0.7 * bump(uAt(10.6), uAt(11.9)) + 0.8 * ramp(uAt(14.3), uAt(14.6));
-      const worried = Math.min(1, 0.6 * bump(uAt(6.8), uAt(8.2)) + 0.8 * bump(uAt(9.6), uAt(12.8)) + ramp(uAt(14.3), uAt(14.7))) * (1 - 0.4 * ramp(K.getUp, K.toDoor));
+      const tilt = 0.45 * bump(uAt(1.3), uAt(2.8)) + 0.3 * bump(uAt(3.1), uAt(4.4)) - 0.3 * bump(uAt(4.8), uAt(6.4)) + 0.4 * bump(uAt(7.8), uAt(9.6)) - 0.4 * bump(uAt(10.6), uAt(11.9)) + 0.3 * bump(K.sit + 0.3, K.getUp);
+      const perk = 0.2 + 0.5 * bump(uAt(1.3), uAt(2.8)) + 0.8 * bump(uAt(3.1), uAt(4.4)) + 0.7 * bump(uAt(10.6), uAt(11.9)) + 0.8 * ramp(uAt(14.3), uAt(14.6));
+      const worried = Math.min(1, 1.3 * bump(uAt(6.9), uAt(8.9)) + 0.8 * bump(uAt(9.6), uAt(12.8)) + ramp(uAt(14.3), uAt(14.7))) * (1 - 0.4 * ramp(K.getUp, K.toDoor));
       // His head follows the run for the shears: round to watch, and back.
       const east = dirTo(WATCH2, on(1400, 0)), v1 = M.progress(t, uAt(12.25), uAt(12.7)), v2 = M.progress(t, uAt(13.2), uAt(13.65));
       const dir = turnTo(turnTo(face, east, v1), face, v2);
