@@ -23,7 +23,7 @@ const FloorPlan = (() => {
     "doorstep": [12.6, 15.3],
     "doorside": [13.9, 15.5],
     "bag tip": [12.6, 11.6],
-    "bag base": [12.6, 13.6],
+    "bag base": [12.6, 14.1],       // the trunk end, 0.5 m past the bundle's base, so he bags it beside the branches, not inside them, and C sees the knot past him
     "hall": [12.6, 16.8],
     "arch": [13.6, 17.8],
     "rug": [16.1, 23.2],
@@ -42,8 +42,13 @@ const FloorPlan = (() => {
     // Added by lane 1 (lane1-notes.md): places the plan's events need and
     // its table doesn't name.
     "door east": [13.2, 16.5],      // the wife, inside, east of the door, before 1.3
+    "threshold": [12.75, 16.25],    // the wife in the open doorway, where 1a sees her wave and shiver (1.6, 1.6a), once the dog is out
+    "snip spot": [7.96, 11.88],     // where he snips the netting (1.28): past the bundle's base end, not inside it, so the spring and the heap read from B
+    "bowled": [8.33, 12.81],        // the way the spring bowls him (1.30): across B's lens, clear of the heap and the shears he drops
+    "by the heap": [7.36, 11.88],   // where he stands at the heap for the magnetism (2.16): west of it, so A sees the shears and the heap past his side
     "truck corner": [1.9, 10.1],    // the truck's south-west corner, walked around
     "bag middle": [12.6, 12.6],     // the middle of the tree at `bag spot`, where he shoulders it
+    "west of the bag": [12.0, 13.1], // his way from the trunk end to the middle (2.29) on the bundle's far side from C, never in front of it
     "push spot": [12.6, 14.0],      // he holds the tip here; the base, 2 m ahead, meets the door line
     "charge spot": [12.6, 12.5],    // 1.5 m back from `push spot`, where the charge starts
     "cab door": [1.5, 13.2],        // outside the driver's door, where he steps down (1.4)

@@ -58,7 +58,7 @@ Story.scenes[1] = {
     { id: "1.6", name: "his wife waves to him across the lawn", actor: "wife", after: "1.4", plus: 0.5,
       answers: "1.4",
 
-      length: 0.6 },
+      law: "seq", parts: [{ law: "walk", path: ["threshold"] }, { length: 0.6 }] },
 
     { id: "1.6a", name: "his wife shivers in the open doorway", actor: "wife", after: "1.6",
       because: "front door: open", does: "shivers",
@@ -69,7 +69,7 @@ Story.scenes[1] = {
       reason: "sensible: it's snowing",
       acts: "front door", does: "shuts",
 
-      length: 0.2 },
+      law: "seq", parts: [{ law: "walk", path: ["door east"] }, { length: 0.2 }] },
 
     { id: "1.7a", name: "the front door swings shut", actor: "front door", after: "1.7",
       of: "1.7",
@@ -198,7 +198,7 @@ Story.scenes[1] = {
       reason: "resourceful: the right tool",
       changes: [{ change: "shears: in the truck bed -> in his hands", at: "@tailgate" }],
 
-      law: "walk", path: ["tailgate", "lawn spot"] },
+      law: "walk", path: ["tailgate", "snip spot"] },
 
     { id: "1.27", name: "the dog's head follows him", actor: "dog", with: "1.26",
       answers: "1.26",
@@ -225,7 +225,7 @@ Story.scenes[1] = {
       changes: ["robot body: standing -> lying", "robot mood: resourceful -> hasty"],
       story: true,
 
-      law: "fall", args: { back: 1.0, toward: "dog" } },
+      law: "fall", args: { back: 1.0, toward: "bowled" } },
 
     { id: "1.31", name: "the dog jumps up, startled", actor: "dog", with: "1.29", plus: 0.15,
       answers: "1.29",
@@ -313,7 +313,7 @@ Story.scenes[1] = {
   shots: [
     { id: "1a", title: "the street", with: "1.1",
       operator: "A", position: "window", aim: [8.0, 1.0, 13.8], fov: 46,
-      move: { with: "1.1", to: { after: "1.3a" }, aim: [7.6, 1.0, 12.8], fov: 30 },
+      move: { with: "1.1", plus: 1.0, to: { after: "1.3a" }, aim: [7.6, 1.0, 12.8], fov: 30 },
       technique: "establishing",
       why: "Opens the place and holds it: he gets out, she lets the dog out, waves and shuts the door, and he carries the bundle while the dog trots over, all in one frame.",
       shows: [{ what: "truck", from: { after: "1.1" } }, { what: "robot", from: { after: "1.1" } }, "front door", { what: "tree", from: { after: "1.1" } },
@@ -339,6 +339,11 @@ Story.scenes[1] = {
       move: { with: "1.36", to: { after: "1.36" }, aim: [10.4, 0.9, 13.4] },
       technique: "two-shot",
       why: "The snip and the spring land with the dog in frame; dazed beside the dog who stayed, then the pan with his run to the door and back: the whole escapade, the dog watching.",
-      shows: ["robot", "dog", "tree", { what: "front door", from: { after: "1.36" } }] },
+      shows: ["robot", "dog", "tree"] },
+    { id: "1f", title: "the door and back", with: "1.37",
+      operator: "C", position: "path east", aim: [11.5, 0.9, 14.2], fov: 64,
+      technique: "wide",
+      why: "From beside the path, the door past his side: the shove, the door swinging open, and his run back for the tree (from B he stood in front of the door).",
+      shows: ["robot", "front door"] },
   ],
 };

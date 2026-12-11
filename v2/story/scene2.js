@@ -116,7 +116,7 @@ Story.scenes[2] = {
         { change: "robot mood: resourceful -> hasty", at: "start" },
       ],
 
-      law: "walk", path: ["lawn spot"] },
+      law: "walk", path: ["by the heap"] },
 
     // The magnetism goes on here, where we see it: the shears 1.28 dropped
     // lie at his feet, and rather than bend for them he thumbs the slider on
@@ -233,7 +233,7 @@ Story.scenes[2] = {
       solves: "the open tree won't fit the door",
       story: true,
 
-      law: "seq", parts: [{ length: 1.2 }, { law: "walk", path: ["bag middle"] }] },
+      law: "seq", parts: [{ length: 1.2 }, { law: "walk", path: ["west of the bag", "bag middle"] }] },
 
     { id: "2.30", name: "he carries it in, and it slides through", actor: "robot", after: "2.29",
       reason: "hasty: a brisk stride, straight through",
@@ -288,7 +288,7 @@ Story.scenes[2] = {
       operator: "C", position: "path east", aim: [12.0, 0.7, 14.0], fov: 74,
       technique: "wide",
       why: "The last of the drag, the jam, the shoves, the fuming, the charge and the fling, the dog sitting by the house.",
-      shows: ["robot", "tree", "front door", "dog"] },
+      shows: ["robot", "tree", { what: "front door", until: { with: "2.3" } }, "dog"] },
     { id: "2b", title: "the penny drops", with: "2.10",
       operator: "B", position: "lawn east", aim: [10.8, 0.6, 13.66], fov: 84,
       move: { with: "2.13", to: { after: "2.15" }, aim: [11.8, 0.6, 13.0], fov: 66 },
@@ -296,7 +296,7 @@ Story.scenes[2] = {
       why: "He and the heap he looks at are both in frame, so the look reads; the slow push carries the idea and the palm.",
       shows: ["robot", "tree", "dog", { what: "netting", until: { with: "2.13" } }] },
     { id: "2c", title: "the slider, the shears and the netting", after: "2.16",
-      operator: "A", position: "window", aim: [6.6, 0.4, 11.3], fov: 10,
+      operator: "A", position: "window", aim: [7.6, 0.35, 11.9], fov: 18,
       technique: "insert",
       why: "At the heap he thumbs the slider on his forearm, the shears CLINK up into his palm, and he gathers the netting: the walks there and back are cut.",
       shows: ["robot", "netting"] },

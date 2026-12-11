@@ -40,8 +40,8 @@ Story.crew = {
   // (an event or a mark, on the story clock), along `via` (floor points,
   // [x, z]) if a straight line would cross a hedge or a wall.
   setups: [
-    { operator: "B", to: "lawn east", leaves: { with: "1.1" }, why: "B crosses the lawn just ahead of 1a's narrowing frame edge" },
-    { operator: "C", to: "path east", leaves: { with: "1.1" }, why: "C moves up beside the path just ahead of 1a's narrowing frame edge" },
+    { operator: "B", to: "lawn east", leaves: { with: "1.1", plus: 0.9 }, why: "B crosses the lawn just ahead of 1a's narrowing frame edge" },
+    { operator: "C", to: "path east", leaves: { with: "1.1", plus: 1.0 }, why: "C moves up beside the path just ahead of 1a's narrowing frame edge" },
     { operator: "G", to: "sofa west", leaves: { with: "7.6", plus: 0.5 }, via: [[19.3, 19.4], [15.3, 17.2]], why: "G crosses the room in the skip of his walk to the armchair (7.6), so no frame of D's sees the walk" },
   ],
 };

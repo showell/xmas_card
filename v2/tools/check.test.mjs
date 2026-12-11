@@ -484,19 +484,21 @@ plant("shots: a split whose panes don't tile the frame", /^shots: - shot 5a has 
     g.World.INSIDE.furniture = [...saved, ...extra];
     try { return g.Stage.coverage(cam, solved, "robot", story); } finally { g.World.INSIDE.furniture = saved; }
   };
-  // A slab 1 m nearer than him, from his west side to `share` of his width.
-  const slab = (share, name = "a crate") => ({ name, parts: [{ x0: robot.x0 - 1, x1: robot.x0 + (robot.x1 - robot.x0) * share, y0: 0, y1: 3, z0: robot.z0 - 1.2, z1: robot.z0 - 1.0 }] });
+  // A slab 1 m nearer than him, from west of him to the camera's line through `share` of his front's width.
+  const C0 = looking(0).C, onLine = (x, z) => C0[0] + ((x - C0[0]) * (z - C0[2])) / (robot.z0 - C0[2]);
+  const slab = (share, name = "a crate") => ({ name, parts: [{ x0: robot.x0 - 2, x1: onLine(robot.x0 + (robot.x1 - robot.x0) * share, robot.z0 - 1.0), y0: 0, y1: 3, z0: robot.z0 - 1.2, z1: robot.z0 - 1.0 }] });
   const pass = (name, ok, said) => { if (ok) passed++; else { failed++; console.log(`FAIL ${name}: ${said}`); } };
   const covered = (c) => `${(c.covered * 100).toFixed(0)}% covered, ${(c.out * 100).toFixed(0)}% out`;
-  // The slab hides more of him than its share of his width: it is nearer, so its edge falls further across him.
-  let c = measure(looking(0), [slab(0.4)]);
+  // The rays run through the middles of 9 columns of him: a slab over 60% of him hides 5 of them, over 35%, 3.
+  let c = measure(looking(0), [slab(0.6)]);
   pass("covered: a slab over half of him", c.covered > 0.4 && c.by === "a crate", covered(c));
-  c = measure(looking(0), [slab(0.2)]);
+  c = measure(looking(0), [slab(0.35)]);
   pass("covered: a near miss, a slab over 35% or less of him", c.covered >= 0.3 && c.covered <= 0.4, covered(c));
-  c = measure(looking(0), [{ ...slab(0.4, "fireplace") }]);
+  c = measure(looking(0), [{ ...slab(0.6, "fireplace") }]);
   pass("covered: a wall slab (the chimney breast's kind) names itself", c.covered > 0.4 && c.by === "fireplace", covered(c));
   // Cropped: aimed so the frame's edge cuts him; the near miss, aimed nearer him.
-  const across = (share) => { const w = 2 * 6 * Math.tan((30 * Math.PI) / 360), half = w / 2; return looking(half + (robot.x1 - robot.x0) * (0.5 - share) - (robot.x1 - robot.x0) / 2 + (robot.x1 - robot.x0) / 2); };
+  // His front (what the frame's edge cuts) is nearer than his middle by half his depth.
+  const across = (share) => { const half = (6 - (robot.z1 - robot.z0) / 2) * Math.tan((30 * Math.PI) / 360); return looking(half + (robot.x1 - robot.x0) * (0.5 - share)); };
   c = measure(across(0.5), []);
   pass("cropped: half of him past the frame's edge", c.out > 0.4 && c.out < 0.6 && c.covered === 0, covered(c));
   c = measure(across(0.65), []);
@@ -527,9 +529,9 @@ plant("shots: a split whose panes don't tile the frame", /^shots: - shot 5a has 
   const up = g.Stage.segmentThroughFrustum([0.1, -1, 0], [0.1, 3, 0], fr);
   pass("covered: a ray up a tree tier's axis enters at its base", up && Math.abs(up.t0 - 0.25) < 1e-9 && Math.abs(up.t1 - 0.5) < 1e-9, JSON.stringify(up));
 }
-// The check over the story: 1b shot from behind the truck's cab, at head
-// height (the cab hides him) and from up a ladder (he shows over it).
-const behindCab = (y) => (S) => { S.crew.positions.plant = [3.1, y, 17.5]; Object.assign(shotOf(S, "1b"), { position: "plant", aim: [3.1, 0.8, 9.0], fov: 50, crosses: "a plant" }); delete shotOf(S, "1b").move; };
+// The check over the story: 1b shot past the truck's cab at him on the
+// lawn, at head height (the cab hides him) and from up a ladder (he shows over it).
+const behindCab = (y) => (S) => { S.crew.positions.plant = [1.0, y, 15.2]; Object.assign(shotOf(S, "1b"), { position: "plant", aim: [6.57, 0.8, 11.31], fov: 50, crosses: "a plant" }); delete shotOf(S, "1b").move; };
 cam("covered: 1b's robot behind the truck's cab", /^covered: (1\.\S+ has robot|1b claims robot,) \d+% covered \(most by truck\)/, behindCab(1.4), behindCab(5.0), true);
 
 console.log(`check tests: ${passed} passed, ${failed} failed`);
