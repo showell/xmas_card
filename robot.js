@@ -63,12 +63,14 @@ const Robot = {
 
   // Spots on his body an ornament can stick to, in the world: "chest",
   // "head", "brow" (the top front corner of his head, clear of the eye),
-  // "belly" and "back".
+  // "belly", "back" and "bolt".
   spot(pose, ground, name) {
     const J = Robot.joints(pose, ground);
     const fwd = { x: Math.cos(pose.lean), y: Math.sin(pose.lean) };
     const at = (base, up, out) => ({ x: base.x + J.up.x * up + fwd.x * out, y: base.y + J.up.y * up + fwd.y * out });
-    const local = { chest: at(J.hip, 30, 17), belly: at(J.hip, 12, 17), back: at(J.hip, 26, -17), head: at(J.neck, 14, 16), brow: at(J.neck, 27, 13) }[name];
+    // "bolt" is the bolt on his back's edge; "back" is where an ornament
+    // hooked on it hangs, against his back below it.
+    const local = { chest: at(J.hip, 30, 17), belly: at(J.hip, 12, 17), bolt: at(J.hip, 42, -16), back: at(J.hip, 30, -25), head: at(J.neck, 14, 16), brow: at(J.neck, 27, 13) }[name];
     return Robot.localToWorld(pose, ground, local);
   },
 

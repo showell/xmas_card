@@ -56,7 +56,7 @@ const Indoors = (() => {
   const ORN = [
     { f: 0.18, ang: A0 - 0.7, c: "#c0392b" }, { f: 0.62, ang: A0 + 0.3, c: "#f2c230" }, { f: 0.22, ang: A0 + 0.6, c: "#2e6da4" },
     { f: 0.45, ang: A0 - 0.2, c: "#8e44ad" }, { f: 0.68, ang: A0 - 0.5, c: "#3c8d4a" }, { f: 0.38, ang: A0 + 0.1, c: "#e67e22" },
-    { f: 0.3, ang: A0 + 1.0, c: "#c0392b" }, { f: 0.36, ang: A0 + 0.62, c: "#e0559a" }, { f: 0.28, ang: A0 - 1.1, c: "#f2c230" },
+    { f: 0.3, ang: A0 + 1.0, c: "#c0392b" }, { f: 0.25, ang: A0 + 0.35, c: "#e0559a" }, { f: 0.28, ang: A0 - 1.1, c: "#f2c230" },
   ];
   const basis = (ax) => {
     let p1 = [ax[1] * 1 - ax[2] * 0, ax[2] * 0 - ax[0] * 1, 0]; // ax x (0,0,1)
@@ -363,8 +363,8 @@ const Indoors = (() => {
   const SNAP = [0, 3, 2], PULL = [1.5, 0.45, 0.32], SNAP_FLY = 0.06;
   // After the fix, the order they go back on (CARD.indoors.rehangs): the
   // orange one first, the test, up close; then the three that snapped and
-  // the three still in the box; the last, low, right under the pink one (7)
-  // that will hook onto his back.
+  // the three still in the box; the last, low, crouched in under the
+  // branches, beside the pink one (7) that will hook onto his back.
   const REHANG = [5, 3, 0, 7, 8, 6, 2];
   // An ornament hanging on its branch: the hook on the branch `top`, the
   // string down to the ball's centre `c`. A `pull` (from the magnetic gag)
@@ -512,18 +512,30 @@ const Indoors = (() => {
         lookAt = o.q;
       }
     } else if (t < K.call) {
-      // Up from the crouch and round for the box, in a hurry: his back
-      // brushes the branch just above, and the ornament on it hooks onto a
-      // bolt on his back (K.snag). He doesn't notice.
-      const st = standFor(tree, 2, 0.12), BOXSPOT = [17.0, 21.95], away = norm2(sub2(BOXSPOT, st.p));
-      if (t < K.rise + 0.45) {
-        const k = M.clamp((t - K.rise) / 0.3, 0, 1);
-        he = stand(t, st.p, k < 0.5 ? st.face : away);
+      // Out from under the branches with his back to the tree, in a hurry:
+      // still crouched, he turns round (K.rise) and squeezes along under
+      // them (K.squeeze) to the pink one (7); then he straightens up (K.up),
+      // and the bolt on his back rises into its hook and lifts it off the
+      // branch (K.snag). He doesn't notice: off to the box, it on his back.
+      const st = standFor(tree, 2, 0.12), st7 = standFor(tree, 7, 0.12), out = [-st7.face[0], -st7.face[1]], BOXSPOT = [17.0, 21.95];
+      const leave = K.up + 0.45;
+      if (t < K.squeeze) {
+        const k = M.clamp((t - K.rise) / 0.25, 0, 1);
+        he = stand(t, st.p, k < 0.5 ? st.face : [-st.face[0], -st.face[1]], { hip: 34, lean: 0.35 });
         he.pose.turn = Math.max(0.45, Math.abs(Math.cos(Math.PI * k)));
-        const up = M.smooth(p(K.rise, K.rise + 0.4));
-        he.pose.hip = M.lerp(32, 52, up); he.pose.lean = 0.35 * (1 - up);
+        he.pose.lean = M.lerp(0.35, 0.3, k);
+      } else if (t < K.up) {
+        // Shuffling sideways, ducked under the branches, back to them.
+        const u = p(K.squeeze, K.up), q = lerp2(st.p, st7.p, M.smooth(u));
+        he = stand(t, q, lerp2([-st.face[0], -st.face[1]], out, u), { hip: 34, lean: 0.3 });
+        const step = Math.sin(Math.PI * ((u * 3) % 1));
+        he.pose.feet = [{ dx: -7, lift: (Math.floor(u * 3) % 2 ? 0 : 4 * step) }, { dx: 7, lift: (Math.floor(u * 3) % 2 ? 4 * step : 0) }];
+      } else if (t < leave) {
+        // Up: the bolt on his back rises into the hook.
+        const u = M.smooth(p(K.up, K.up + 0.4));
+        he = stand(t, st7.p, out, { hip: M.lerp(34, 52, u), lean: 0.3 * (1 - u) });
       } else if (t < K.call - 0.5) {
-        he = walk(t, K.rise + 0.45, K.call - 0.5, st.p, BOXSPOT, { stride: 24 });
+        he = walk(t, leave, K.call - 0.5, st7.p, BOXSPOT, { stride: 24, turnFrom: out });
         he.pose.smile = true;
       } else {
         he = stand(t, BOXSPOT, sub2(BOX, BOXSPOT), { hip: M.lerp(52, 40, M.smooth(p(K.call - 0.5, K.call - 0.2))), lean: 0.5 * M.smooth(p(K.call - 0.5, K.call - 0.2)) });
@@ -570,11 +582,12 @@ const Indoors = (() => {
         continue;
       }
       if (i === 7 && t >= K.snag) {
-        // Hooked off its branch by his back as he rises: carried along,
-        // a short lift, then hanging from a bolt on his back.
-        const f = M.clamp((t - K.snag) / 0.3, 0, 1);
-        if (f < 1) s.flying.push({ i, from: hangAt(tree, i, null, t).c, spot: "back", f, hook: true });
-        else he.items.push({ kind: "orn", c: ORN[i].c, spot: "back" });
+        // Its hook caught on the bolt on his back as he rose: it hangs
+        // there from then on, swinging a little; the branch it was on is
+        // dragged up with it, lets go and springs back.
+        const e = t - K.snag;
+        he.items.push({ kind: "orn", c: ORN[i].c, spot: "back", swing: 5 * Math.sin(e * 9) * Math.exp(-e * 2.5) });
+        if (e < 0.7) tree.pull[i] = { to: toWorld(he.a, Robot.spot(he.pose, G, "bolt")), lean: 0, shake: 0, bend: 0.62 * Math.cos(e * 22) * Math.exp(-e * 6) };
         continue;
       }
       if (holding && holding.i === i) he.items.push({ kind: "orn", c: ORN[i].c, hand: 1 });
@@ -1153,11 +1166,16 @@ const Indoors = (() => {
       for (const it of he.items || []) {
         if (it.kind === "orn") {
           const q = it.spot ? Robot.spot(pose, G, it.spot) : Robot.handAt(pose, G, it.hand);
-          // On his back it hangs by its hook from a bolt there, out past his
-          // back's edge.
-          const o = it.off || (it.spot === "back" ? [-9, 0] : [0, 0]);
-          if (it.spot === "back") q.x += o[0], o[0] = 0;
-          if (it.spot === "back") { ctx.strokeStyle = "#8a7a3a"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(q.x, q.y - 7); ctx.lineTo(q.x, q.y - 13); ctx.stroke(); ctx.fillStyle = Robot.trim; ctx.beginPath(); ctx.arc(q.x, q.y - 14, 2, 0, 7); ctx.fill(); }
+          if (it.spot === "back") {
+            // On his back it hangs by its hook from a bolt on his back's
+            // edge, against his back, swinging a little.
+            const b = Robot.spot(pose, G, "bolt"), x = q.x + (it.swing || 0);
+            ctx.fillStyle = Robot.trim; ctx.beginPath(); ctx.arc(b.x, b.y, 2.2, 0, 7); ctx.fill();
+            ctx.strokeStyle = "#8a7a3a"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(x, q.y - 7); ctx.stroke();
+            ball(ctx, x, q.y, 7, it.c);
+            continue;
+          }
+          const o = it.off || [0, 0];
           ball(ctx, q.x + o[0], q.y + o[1] + (it.hand != null ? 8 : 0), 7, it.c);
         } else if (it.kind === "turkey") {
           const q = Robot.handAt(pose, G, 1); turkey(ctx, q.x - 4, q.y - 6, 20);
@@ -1328,7 +1346,7 @@ const Indoors = (() => {
     if (s.box) boxPrim(prims, cam, s);
     for (const f of s.flying) {
       // A snap goes straight, in a few frames, speed lines behind it.
-      const to = toWorld(s.he.a, Robot.spot(s.he.pose, G, f.spot)), e = f.snap || f.hook ? f.f : M.easeIn(f.f), arc = f.snap || f.hook ? 0 : 0.25;
+      const to = toWorld(s.he.a, Robot.spot(s.he.pose, G, f.spot)), e = f.snap ? f.f : M.easeIn(f.f), arc = f.snap ? 0 : 0.25;
       const w = [0, 1, 2].map((k) => M.lerp(f.from[k], to[k], e) + (k === 1 ? arc * Math.sin(Math.PI * f.f) : 0));
       prims.push({ d: cam.depth(w) - 0.2, at: w, draw: (ctx) => {
         const q = cam.project(w); if (!q) return;
