@@ -228,7 +228,8 @@ const CARD = {
     { at: 21.69, for: 0.5 },
     { at: 21.9, for: 1.8, rate: 0.25, cam: { push: 0.12, fov: -4 } },
     { at: 23.9, for: 0.95, rate: 0.4 },
-    { at: 27.8, for: 1.1, cam: { push: 0.06 } },
+    // The bolt at a bit under half speed, so it reads: he keeps running.
+    { at: 27.8, for: 2.0, rate: 0.45, cam: { push: 0.06 } },
     { at: 28.8, for: 1.2, cam: { push: 0.06 } },
     { at: 33, for: 1.4, rate: 0.5 },
     { at: 34.05, for: 0.6, rate: 0.5 },
