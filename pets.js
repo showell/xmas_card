@@ -410,8 +410,10 @@ const Pets = (() => {
       ctx.beginPath(); ctx.arc(0.8, -0.2, 0.9, Math.PI, 2.2 * Math.PI); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(0, -0.2); ctx.lineTo(0, 3.2); ctx.stroke();
       ctx.fillStyle = "#c9b458"; ctx.fillRect(-1.1, 3, 2.2, 1.3);
-      ctx.fillStyle = hook; ctx.beginPath(); ctx.arc(0, 6.9, 3.1, 0, 7); ctx.fill();
-      ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.beginPath(); ctx.arc(-1.0, 5.9, 0.9, 0, 7); ctx.fill();
+      // Big enough to read at a glance: it is the evidence.
+      ctx.fillStyle = hook; ctx.beginPath(); ctx.arc(0, 8.6, 4.8, 0, 7); ctx.fill();
+      ctx.strokeStyle = "rgba(0,0,0,0.35)"; ctx.lineWidth = 0.6; ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.beginPath(); ctx.arc(-1.6, 7.0, 1.3, 0, 7); ctx.fill();
       ctx.restore();
     }
     ctx.restore();

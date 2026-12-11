@@ -242,13 +242,13 @@ const Poses = (() => {
       if (state(solved, "turkey", story) === "in his mitts") out.items.push({ kind: "turkey" });
       out.boxInHands = false;
     } else {
-      // Her ornaments, the latest taken in her near hand (the one that
-      // reaches and hangs), any earlier one in the other, so two never
-      // share a hand and the one she just took keeps its colour.
-      const held = Story.ornaments.filter((name) => state(solved, name, story) === "in her hand")
-        .map((name) => ({ name, took: Math.max(...solved.changes.get(name).filter((m) => m.to === "in her hand" && m.time <= story).map((m) => m.time)) }))
-        .sort((a, b) => b.took - a.took);
-      held.forEach((h, i) => out.items.push({ kind: "orn", name: h.name, hand: i === 0 ? 1 : 0 }));
+      // Her ornaments ride in her far hand, so the near one is free to
+      // reach (the pluck off his back); in a hang, the one she hangs next is
+      // in her near hand, the one that goes up to the hook. Two never share
+      // a hand, so each keeps its colour.
+      const b = now(solved, "wife", story).body, bg = b && Gestures.of(b.event);
+      const next = bg && bg.g === "hang" ? hungBy(solved, b.event).find((n) => state(solved, n, story) === "in her hand") : null;
+      for (const name of Story.ornaments) if (state(solved, name, story) === "in her hand") out.items.push({ kind: "orn", name, hand: name === next ? 1 : 0 });
       const mitts = state(solved, "mitts", story);
       if (mitts === "on her hands") pose.mitts = true;
       if (mitts === "in her hands") out.items.push({ kind: "mitts" });
@@ -562,7 +562,12 @@ const Poses = (() => {
     lookUp(c) { c.pose.headTilt = (c.pose.headTilt || 0) - 0.4 * bump(c.u, 0, 1.2); },
     unhook(c) { if (c.part.index === 0) return; const W = target(c.solved, "dog head", c.story); handTo(c, W, 1); c.pose.hip -= 16; c.pose.lean += 0.35; },
     give(c) { const W = target(c.solved, "dog head", c.story), k = ramp(c.u, 0, 0.7); handTo(c, [W[0], M.lerp(0.9, 0.08, k), W[2]], 1); c.pose.hip -= 22 * k; c.pose.lean += 0.45 * k; },
-    pluck(c) { if (c.part.index === 0) return; const R = pos(c.solved, "robot", c.story); handTo(c, [R[0], 1.0, R[1]], 1); },
+    // 8.14: her near hand to the ornament on his back, and it comes away in it.
+    pluck(c) {
+      if (c.part.index === 0) return;
+      const mv = (c.e.moves || []).find((m) => m.to === "in her hand"), W = mv && middleOf(c.solved, mv.machine, Math.min(c.story, mv.time - 0.01));
+      if (W) handTo(c, [W[0], W[1] + 0.08 * ramp(c.part.local, 0.6, 1), W[2]], 1);
+    },
   };
 
   // ---- the dog ----

@@ -188,7 +188,7 @@ Story.scenes[8] = {
   holds: [
     { with: "8.5p", for: 1.2, rate: 0.5, why: "her look reaching the paw" },
     { after: "8.5a", for: 1.0, rate: 0, why: "caught: the cat and his own glittering paw" },
-    { with: "8.6", for: 1.4, rate: 0.5, why: "the leap off the chair" },
+    { with: "8.6", for: 1.8, rate: 0.5, why: "the leap off the chair" },
     { with: "8.11", for: 1.6, rate: 0, cam: { push: 0.05 }, why: "the first smile" },
     { after: "8.16", for: 3.0, rate: 0, cam: { push: 0.04 }, why: "the end, held: his smile, the three of them by the tree" },
     // 8.1's skip note: her hall walk, in no view.
@@ -212,7 +212,7 @@ Story.scenes[8] = {
       move: { with: "8.5", to: { after: "8.5p" }, aim: [14.35, 0.7, 23.35], fov: 42 },
       technique: "two-shot",
       why: "From the south, her hand on his arm, and he turns to her; then in closer as she reads the room: her look up at the empty high hooks, across to the cat's glittering paw, and his own look down at it; she steps toward the armchair and the cat bolts off it.",
-      shows: ["wife", "robot", "cat", { what: "tree", until: { with: "8.5p" } }] },
+      shows: ["wife", "robot", { what: "cat", until: { with: "8.6a" } }, { what: "tree", until: { with: "8.5p" } }] },
     { id: "8c", title: "the cat out", with: "8.6a@west wall",
       operator: "D", position: "corner", aim: [14.3, 0.7, 20.98], fov: 56,
       technique: "wide",
@@ -246,7 +246,7 @@ Story.scenes[8] = {
       shows: ["wife", "pink", "green"] },
     { id: "8g", title: "the three by the tree", with: "8.16",
       operator: "D", position: "corner", aim: [16.9, 0.85, 23.4], fov: 34,
-      move: { with: "8.16@beside the dog, by the tree", to: { after: "8.16" }, aim: [17.34, 0.9, 23.38], fov: 24, dolly: [-0.25, -0.1, 0.6] },
+      move: { with: "8.16@beside the dog, by the tree", to: { after: "8.16" }, aim: [17.1, 1.05, 23.4], fov: 28, dolly: [-0.25, -0.1, 0.6] },
       technique: "push-in",
       why: "She steps back beside him and the dog, and the camera pushes in on the three of them by the tree: him, still smiling, the dog and her, left to right; held, then the title card.",
       shows: ["wife", "robot", "dog"] },
