@@ -197,7 +197,7 @@ const Poses = (() => {
       if (hg && hg.g) { const fn = PERSON[hg.g]; if (!fn) throw new Error(`poses: no gesture "${hg.g}" (event ${head.event.id})`); fn(hc, hg); }
       if (hg && hg.stub) out.captions.push({ text: hg.stub, id: head.event.id });
     }
-    if (face) { const fg = Gestures.of(face.event); if (fg && fg.g) PERSON[fg.g]({ solved, story, movie, e: face.event, u: face.u, who, pose, out, p, dir, a: out.a, ges: fg }, fg); }
+    for (const l of [face, layers.voice]) { const fg = l && Gestures.of(l.event); if (fg && fg.g) PERSON[fg.g]({ solved, story, movie, e: l.event, u: l.u, who, pose, out, p, dir, a: out.a, ges: fg }, fg); }
     // His first smile is 8.11's, and he keeps it: never before.
     if (who === "robot" && mood === "content" && story >= Gestures.smileFrom(solved)) pose.smile = true;
     out.pose = pose;
@@ -287,6 +287,8 @@ const Poses = (() => {
     pat(c, g) {
       if (c.part && c.part.count > 1 && c.part.index === 0) return;
       const W = target(c.solved, g.on || "dog head", c.story);
+      // Out of his reach where the story puts them: the pat is captioned.
+      if (Math.hypot(W[0] - c.p[0], W[2] - c.p[1]) > 1.0 && !c.out.captions.some((x) => x.id === c.e.id)) c.out.captions.push({ text: c.e.name, id: c.e.id, far: true });
       if (!g.standing) Object.assign(c.pose, { hip: 30, lean: 0.35, feet: [{ dx: -14, lift: 0 }, { dx: 14, lift: 0 }] });
       const pat = g.scratch ? 0.03 * Math.sin(c.movie * 22) : 0.05 * Math.abs(Math.sin(c.movie * 7));
       handTo(c, [W[0], W[1] + 0.06 + pat, W[2]], 1);

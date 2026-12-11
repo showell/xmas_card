@@ -136,7 +136,7 @@ const ArtFigures = (() => {
     const carried = t.state === "carried bagged" || (robot && !robot.hidden && ["carry", "drag"].includes((Events.at(solved, "robot", story).body || { event: {} }).event.law));
     const depth = carried && robot && !robot.hidden ? cam.depth([robot.a.p[0], 0.6, robot.a.p[1]]) + 0.05 : null;
     const netted = net > 0.95 && !t.standing && t.state !== "in the truck";
-    return { t, net, depth, knot: netted ? t.tip : null };
+    return { t, net, depth, knot: netted ? t.tip : null, bagging };
   }
 
   function knotPrim(cam, w) {
@@ -325,7 +325,7 @@ const ArtFigures = (() => {
     const treeMid = t.base.map((v, k) => (v + t.tip[k]) / 2);
     for (const name of Story.ornaments) { const p = ornamentPrim(solved, story, cam, name, robot, treeMid); if (p) place(p, p.at); }
     // The netting in a heap; the scissors and the shears on the lawn (the shears flying up to his palm, 2.16b).
-    if (state(solved, "netting", story) === "heap") { const w = Stage.centreOf(Stage.bounds(solved, "netting", story)); place(lyingPrim(cam, w, (ctx, x) => Scene1.netting(ctx, { x, y: G })), w); }
+    if (state(solved, "netting", story) === "heap" && !tp.bagging) { const w = Stage.centreOf(Stage.bounds(solved, "netting", story)); place(lyingPrim(cam, w, (ctx, x) => Scene1.netting(ctx, { x, y: G })), w); }
     if (state(solved, "scissors", story) === "on the lawn") { const w = Stage.centreOf(Stage.bounds(solved, "scissors", story)); place(lyingPrim(cam, w, (ctx, x) => Scene1.tool(ctx, { kind: "bent", at: { x, y: G - 4 }, facing: 1, spin: 0.3, open: 0.2 })), w); }
     if (robot.extras.flying) { const f = robot.extras.flying; place(lyingPrim(cam, f.w, (ctx, x) => Scene1.tool(ctx, { kind: f.kind, at: { x, y: G - f.w[1] * 100 }, facing: 1, spin: f.spin, open: 0.2 })), f.w); }
     const shearsSnap = under(solved, "shears", story, "snap");
