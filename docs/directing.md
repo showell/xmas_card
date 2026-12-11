@@ -50,6 +50,16 @@ A director needs three more things, in plain words:
 | **technique**: what kind of shot | establishing shot |
 | **why**: one line of rationale | "shows the house, the drive and the truck before the struggle starts" |
 
+**The standing camera rule (the director's note): prefer the wide.**
+When several characters can share one wide frame, they do. Close-ups
+only for a story detail (the ornament snap, the lever, the scissors).
+Split screens only for omniscience (two rooms at once). A scene opens on
+its wide and holds it; the cameras are a crew standing at real spots in
+the one world (the neighbour's upstairs window, the living room's corner
+by the arch), so a new wide reuses one of those spots before inventing
+another. `docs/review-personas.md` holds the camera and story camera
+personas to it.
+
 A second example, from inside: camera "low, from the corner behind the
 rug"; technique "two-shot"; why "the dog in front and the cat behind in
 one frame, so we see the frame-up and who did it".

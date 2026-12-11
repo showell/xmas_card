@@ -8,10 +8,15 @@ back to you. This page is everything you need to do your part.
 ## Opening director's mode
 
 Open the card's usual link. Everyone gets the same welcome, with a big
-blue **Just watch** button; under it, small, is the place for your
-password. Type the password you were given and press **Enter**. Your
-browser keeps it (and may offer to save it too), so next time the card
-opens straight into director's mode.
+blue **Just watch** button; under it, small, is the place for your name
+and your password. Type your name (it goes with every note you send, so
+everyone can see who wrote what) and the password you were given, and
+press **Enter**. Your browser keeps both (and may offer to save them
+too), so next time the card opens straight into director's mode. If you
+signed in before names were asked, the card asks for your name once.
+
+The bottom of the column says **Directing as** your name, beside **Log
+out**.
 
 Director's mode puts the picture on the left, with a thin slider under
 it, and everything else in a column on the right, so the whole picture
@@ -37,14 +42,18 @@ the picture and its slider.
 
 Under the slider is a thin strip with a small yellow mark at each note
 already written, yours and the rest of the team's. Point at a mark to see
-the note's first line; click it to jump to that frame, paused, with the
-whole note shown in the column (its time, its shot and when it was sent).
+who wrote the note and its first line; click it to jump to that frame,
+paused, with the whole note shown in the column (its time, who wrote it,
+its shot and when it was sent). A note from before names were asked says
+"(no name)".
 **New note here** starts a note of your own on the same frame; **Close**
 (or Esc) goes back to the beats.
 
-**My notes**, in the column, lists the same notes in time order, each
-with its time, its shot and its first line; click one to jump to it.
-A note you send shows up there, and on the strip, at once. **Reload**
+**My notes**, in the column, lists your own notes in time order, each
+with its time, who wrote it, its shot and its first line; click one to
+jump to it. **Everyone** lists the whole team's notes the same way, and
+**Mine** goes back to yours. A note you send shows up there, and on the
+strip, at once. **Reload**
 reads the list from the server again, to see what others have added.
 
 ## Leaving a note
@@ -66,8 +75,8 @@ browser and listed in the column, with the reason.
 - **wrong password**: the server didn't accept your password. The
   welcome comes back saying "That password didn't work."; type it again,
   press Enter, then press **Retry**. (**Log out**, at the bottom of the
-  column, forgets the password in this browser and brings the welcome
-  back.)
+  column, forgets your name and the password in this browser and brings
+  the welcome back.)
 - **note too long**: shorten it, or split it into two notes.
 
 ## Watching a daily
@@ -175,8 +184,7 @@ Close enough to read a face and hands, far enough to see what they're
 doing. Most of the action is told in these.
 
 **Close-up.** A face, a hand, one thing, big. For a feeling you need to
-read: his face steaming before he charges the door, the cat asleep with
-one ear twitching.
+read: his face steaming before he charges the door.
 
 **Extreme close-up.** A small detail filling the frame: an eye, a knot,
 one ornament trembling on its branch before it snaps onto him.
@@ -191,11 +199,12 @@ tilt as the netting snags on the robot's antenna.
 
 **Two-shot.** Two characters in one frame, so you see them together and
 one reacting to the other. The card uses these a lot: the robot greeting
-the dog; the dog in the wreckage in front with the smug cat behind.
+the dog; the dog watching him shove the front door open.
 
 **Over the shoulder.** The camera behind one character, looking past
 them at what they see. You see through his eyes: the netting lying on the
-lawn as the idea starts to form.
+lawn as the idea starts to form; or, at the cut's last frame, past his
+back at the dog in the wreckage and the smug cat.
 
 **Tracking shot.** The camera moves along with a character, as if
 walking with them: following him, low and from behind, as he comes back
