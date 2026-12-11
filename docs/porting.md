@@ -499,3 +499,29 @@ Tools for this round lived in the lane's scratch folder: a time shift
 for script.js (every story time at or after a second, moved), a strip
 renderer, and a probe that loads the scripts in Node to print where
 things are.
+## Camera pass: prefer the wide (the director's standing note)
+
+Times are movie seconds; the cut still lands at 227.7.
+
+- **The opening holds wide for 8.8 s** (was 6.8 plus a 2 s tailgate
+  shot, now folded in): the lens narrows from 46 to 25 degrees over the
+  first 4.5 story seconds, centred between the truck and the front door,
+  so his wife letting the dog out and his sliding the bundle out of the
+  bed both play with him in frame. The hold at story 2.9 lost its `cam`.
+- **Scene 1, the dog kept in:** the side-on shoves folded into "at the
+  door"; "flung" folded into "at the door, wide again" (fov 74); "he
+  turns to the netting" and "scooping up the netting" re-aimed;
+  "he looks at the stuck tree" and "the idea" merged into one wide.
+- **The living room: the robot, the dog and the cat share every frame**
+  but the ornament pull, the clink and the magnetism panel. The cat's
+  ear close-up and the thumbs-up are one wide; the clink shot ends at
+  the peel and "...magnetic." plays wide; the wedge, the bookshelf, the
+  lean, the decorating, the test and the hook are re-aimed or moved to
+  an existing spot (the arch corner, the standing-it-up camera, the
+  clink camera turned west).
+- **The ending:** the dash back and the fake nap keep the dog in; the
+  slit eye is shot from behind the armchair with him and the dog beyond;
+  the last frame is over his shoulder (the ornament on his back) at the
+  dog and the cat.
+- Split screens: all three are the kitchen and the living room at once.
+
