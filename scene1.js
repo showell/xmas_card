@@ -417,7 +417,6 @@ const Scene1 = {
     const flat = { x: s.base.x + Tree.length, y: s.base.y };
     const resting = level < 1 ? Tree.tipResting(s.base, 1, Scene1.floorAt) : flat;
     s.tip = { x: M.lerp(resting.x, flat.x, level), y: M.lerp(resting.y, flat.y, level) };
-    if (s.tipLift) s.tip = { x: s.tip.x, y: s.tip.y - s.tipLift };
     s.cam = 0;
     s.story = t;
     // His depth in the street shots, metres from the street: along the
@@ -484,30 +483,24 @@ const Scene1 = {
     const tug = u > 1.4 && u < 2.6 ? Math.pow(Math.max(0, Math.sin(((u - 1.4) / 1.2) * 3 * Math.PI)), 2) : 0;
     near.x -= 30 * tug; far.x -= 30 * tug; pose.lean -= 0.45 * tug; s.base.x -= 30 * tug;
     if (tug > 0.6) s.say = { text: "tug!", x: pose.x - 10, y: G - 150 };
-    // The netting caught on his fingers: he shakes his hand.
-    if (u > 3.4 && u < 4.6) near.x += Math.sin(u * 40) * 9;
     // Picking at the knot.
     if (u > 11.3 && u < 12.0) { near.y += Math.sin(u * 30) * 3; far.x += Math.sin(u * 26) * 3; }
     // Strain on the shears.
     if (u > 14.3 && u < 14.5) { near.x += Math.sin(u * 70) * 2; far.x += Math.sin(u * 70) * 2; }
     pose.hands = [far, near];
-    const tipAt = { x: s.base.x + Tree.length, y: s.base.y };
-    // A loop of netting pulled out of the knot, hooked on his fingers as his
-    // hand comes up off it; the other hand picks it off and it drops back
-    // to the bundle. Then hooked on his antenna as he straightens from
-    // peering at the knot, lifting the tip, until his head shakes it off.
-    // `s.strand` is [the knot's end, the hook end, how far it has let go].
-    if (u > 2.6 && u < 5.25) s.strand = [tipAt, Robot.handAt(pose, G, 1), M.smooth(M.progress(u, 4.9, 5.25))];
-    if (u > 6.0 && u < 8.05) {
-      const J = Robot.joints(pose, G);
-      const top = Robot.localToWorld(pose, G, { x: J.neck.x + J.up.x * 36, y: J.neck.y + J.up.y * 36 });
-      s.tipLift = 22 * M.smooth(M.progress(u, 6.0, 6.8)) * (1 - M.smooth(M.progress(u, 7.7, 8.0)));
-      s.strand = [{ x: tipAt.x, y: tipAt.y - s.tipLift }, top, M.smooth(M.progress(u, 7.75, 8.05))];
-    }
-    if (u > 7.2 && u < 8.0) pose.headTilt += Math.sin((u - 7.2) * 30) * 0.25 * (1 - (u - 7.2) / 0.8);
-    // The tools: scissors that don't cut (and bend), tossed; then shears.
-    if (u > 8.4 && u < 10.7) s.tool = { kind: u > 10.2 ? "bent" : "scissors", at: Robot.handAt(pose, G, 1), open: Math.abs(Math.sin(u * 9)), facing: pose.facing };
-    if (u > 8.9 && u < 10.2 && Math.sin(u * 9) > 0.5) s.say = { text: "snip?", x: pose.x + 55, y: G - 135, mid: true };
+    // The tools. The scissors from the hatch on his chest, his tool stash
+    // (`s.hatch`, how far its lid is open). Two snips at the knot, each a
+    // close of the blades on the twine: nothing; he lifts it to look, and
+    // his head vents a puff of steam. Then three hard ones, straining, and
+    // the dull blades bend; a bigger puff; tossed; then shears.
+    s.hatch = M.smooth(M.progress(u, 3.2, 3.45)) * (1 - M.smooth(M.progress(u, 3.85, 4.1)));
+    const snip1 = M.progress(u, 4.8, 6.2), snip2 = M.progress(u, 7.8, 9.6);
+    let open = 0.3;
+    if (snip1 > 0 && snip1 < 1) open = 0.15 + 0.6 * Math.abs(Math.cos(snip1 * 2 * Math.PI));
+    if (snip2 > 0 && snip2 < 1) { open = 0.1 + 0.7 * Math.abs(Math.cos(snip2 * 3 * Math.PI)); near.x += Math.sin(u * 60) * 1.5; }
+    if (u > 3.6 && u < 10.7) s.tool = { kind: u > 9.8 ? "bent" : "scissors", at: Robot.handAt(pose, G, 1), open, facing: pose.facing };
+    if (snip1 > 0 && snip1 < 1 && open < 0.3) s.say = { text: "snip?", x: pose.x + 55, y: G - 135, mid: true };
+    if (snip2 > 0 && snip2 < 1 && open < 0.3) s.say = { text: "hnnf!", x: pose.x + 55, y: G - 135, mid: true };
     if (u > 12.1 && u < 12.8) s.say = { text: "Shears!", x: pose.x, y: G - 130 };
     if (u >= 10.7 && u < 11.8) {
       const f = (u - 10.7) / 1.1;
@@ -539,27 +532,22 @@ const Scene1 = {
       { t: 1.0, x: 1160, hip: 40, lean: 0.42, near: on(1186), far: on(1172) },
       { t: 1.4, ...atKnot },
       { t: 2.6, ...atKnot, mood: "strain", steam: 0 },
-      // Snagged on his fingers: the netting stretched from the knot to his
-      // hand; he shakes it, the other hand picks it off.
-      { t: 3.1, x: 1168, hip: 50, lean: 0.1, near: { x: 1186, y: G - 104 }, far: { x: 1176, y: G - 84 }, mood: "puzzled" },
-      { t: 4.6, x: 1168, hip: 50, lean: 0.1, near: { x: 1186, y: G - 104 }, far: { x: 1176, y: G - 84 } },
-      { t: 4.9, x: 1168, hip: 50, lean: 0.1, near: { x: 1186, y: G - 102 }, far: { x: 1185, y: G - 100 } },
-      { t: 5.3, ...atKnot, mood: "puzzled", steam: 0 },
-      // Down close to peer at the knot, hands on it; up: the antenna caught.
-      { t: 6.0, x: 1172, hip: 44, lean: 0.9, headTilt: 0.2, near: knot, far: on(1190) },
-      { t: 6.4, hip: 48, lean: 0.5, headTilt: 0.1, mood: "puzzled" },
-      { t: 6.8, hip: 44, lean: 0.8, headTilt: 0.3 },
-      { t: 7.2, hip: 46, lean: 0.1, headTilt: -0.2, mood: "puzzled" },
-      { t: 7.5, hip: 44, lean: 0.3, headTilt: 0 },
-      // A wipe of the brow with one hand; the other stays on the netting.
-      { t: 7.8, near: { x: 1186, y: G - 108 } },
-      { t: 8.1, near: { x: 1166, y: G - 106 }, steam: 0 },
-      { t: 8.4, ...atKnot },
-      // Scissors at the knot: snip, snip, nothing; they bend; he stares,
-      // and over the shoulder they go, his other hand never letting go.
-      { t: 8.9, ...atKnot, hip: 34, lean: 0.55, mood: "puzzled" },
-      { t: 10.0, mood: "strain" },
-      { t: 10.2, ...atKnot, hip: 34, lean: 0.55 },
+      // Up, a hand to the hatch on his chest, his tool stash: scissors.
+      { t: 3.0, x: 1168, hip: 50, lean: 0.05, headTilt: 0.2, near: { x: 1176, y: G - 92 }, far: { x: 1170, y: G - 60 }, mood: "calm", steam: 0 },
+      { t: 3.4, near: { x: 1180, y: G - 96 } },
+      { t: 3.9, near: { x: 1182, y: G - 94 }, headTilt: 0.25 },
+      { t: 4.2, near: { x: 1196, y: G - 70 }, headTilt: 0.1 },
+      // Down to the knot, the blades on it: snip, snip. Nothing.
+      { t: 4.6, ...atKnot, mood: "calm", headTilt: 0, steam: 0 },
+      { t: 6.2, ...atKnot, mood: "puzzled" },
+      // He lifts the netting to look: not a strand cut. A puff of steam.
+      { t: 6.6, x: 1168, hip: 44, lean: 0.35, headTilt: 0.3, near: { x: 1200, y: G - 50 }, far: { x: 1196, y: G - 46 }, mood: "puzzled" },
+      { t: 7.2, steam: 0.9, mood: "cross" },
+      // Harder: down low, everything he has, three snips; the blades bend.
+      { t: 7.6, ...atKnot, hip: 34, lean: 0.55, mood: "strain", steam: 0.2, headTilt: 0 },
+      { t: 9.6, ...atKnot, hip: 34, lean: 0.55, mood: "strain", steam: 0.4 },
+      // He stares at them, and the bigger puff.
+      { t: 10.2, ...atKnot, near: { x: 1212, y: G - 66 }, far: on(1196), headTilt: 0.2, mood: "strain", steam: 1.0 },
       { t: 10.5, ...atKnot, near: { x: 1212, y: G - 66 }, far: on(1196), headTilt: 0.2, mood: "strain", steam: 0.6 },
       { t: 10.7, near: { x: 1150, y: G - 118 }, headTilt: 0 },
       { t: 10.95, near: knot },
@@ -805,7 +793,7 @@ const Scene1 = {
         Scene1.netting(ctx, { x: Motion.lerp(hand.x, s.base.x, k), y: Motion.lerp(hand.y, s.base.y, k) }, false, s.netShrink == null ? 1 : s.netShrink);
       }
       if (s.bagged) Scene1.bag(ctx, s.pose, s.bagged, s.bagFrom, s.bagSlip || 0);
-      if (s.strand) Scene1.strandOf(ctx, s.strand);
+      if (s.hatch > 0.01) Scene1.hatch(ctx, s.pose, s.hatch);
       for (const sp of s.springs) Scene1.puff(ctx, s.story - sp.t, sp.x);
       if (s.stars) Scene1.stars(ctx, s.t, s.pose);
       if (s.whistle) Scene1.notes(ctx, s.t, s.pose);
@@ -828,8 +816,8 @@ const Scene1 = {
   // the front path, then trots across the lawn to meet the tree, which is
   // why it goes down on the lawn (the greeting, a pat). Then he sits a safe
   // way off, beyond the bundle, and watches it all for us: a head tilt at
-  // the tugs and the snag, up on his feet at the antenna, a step back, a
-  // worried brow; his head follows the scissors and the run for the
+  // the tugs, the hatch and the snips, up on his feet when the scissors
+  // bend, a step back, a worried brow; his head follows the run for the
   // shears; at SNIP he's up, and when the tree springs he jumps, startled,
   // but stays: loyal, he watches the door opened, follows the drag to the
   // house and sits by it for the doorway gag, then moves to watch the
@@ -903,21 +891,24 @@ const Scene1 = {
     };
     if (t < K.toDoor) {
       // Watching: sat down, then the reactions, each on its gag.
-      const step = ramp(uAt(6.9), uAt(7.6)), stepping = t > uAt(6.9) && t < uAt(7.6);
+      const step = ramp(uAt(9.9), uAt(10.6)), stepping = t > uAt(9.9) && t < uAt(10.6);
       const p = seg(WATCH, WATCH2, step);
-      // Up on his feet at the antenna, down again at the scissors; up at
-      // SNIP, and down again once the robot is up out of the snow.
-      const rise = 1 - ramp(g + 3.3, g + 3.7) + ramp(uAt(6.0), uAt(6.4)) * (1 - ramp(uAt(8.7), uAt(9.1))) + ramp(uAt(14.2), uAt(14.6)) - ramp(K.getUp, K.getUp + 0.5);
-      const tilt = 0.3 * bump(uAt(1.3), uAt(2.8)) - 0.28 * bump(uAt(3.0), uAt(4.9)) + 0.42 * bump(uAt(6.6), uAt(8.3)) - 0.4 * bump(uAt(10.6), uAt(11.9)) + 0.3 * bump(K.sit + 0.3, K.getUp);
-      const perk = 0.2 + 0.5 * bump(uAt(1.3), uAt(2.8)) + 0.8 * bump(uAt(5.8), uAt(7.2)) + 0.7 * bump(uAt(10.6), uAt(11.9)) + 0.8 * ramp(uAt(14.3), uAt(14.6));
-      const worried = Math.min(1, 0.6 * bump(uAt(6.9), uAt(9.6)) + 0.8 * bump(uAt(11.1), uAt(12.8)) + ramp(uAt(14.3), uAt(14.7))) * (1 - 0.4 * ramp(K.getUp, K.toDoor));
+      // Up on his feet when the scissors bend (a step back), down again
+      // once they're tossed; up at SNIP, and down again once the robot is
+      // up out of the snow.
+      const rise = 1 - ramp(g + 3.3, g + 3.7) + ramp(uAt(9.8), uAt(10.2)) * (1 - ramp(uAt(11.2), uAt(11.6))) + ramp(uAt(14.2), uAt(14.6)) - ramp(K.getUp, K.getUp + 0.5);
+      // Head tilts: at the tugs, at the hatch, the other way at the first
+      // snips, and at the hard ones.
+      const tilt = 0.3 * bump(uAt(1.3), uAt(2.8)) + 0.3 * bump(uAt(3.1), uAt(4.4)) - 0.3 * bump(uAt(4.8), uAt(6.4)) + 0.4 * bump(uAt(7.8), uAt(9.6)) - 0.4 * bump(uAt(10.6), uAt(11.9)) + 0.3 * bump(K.sit + 0.3, K.getUp);
+      const perk = 0.2 + 0.5 * bump(uAt(1.3), uAt(2.8)) + 0.8 * bump(uAt(3.1), uAt(4.4)) + 0.7 * bump(uAt(6.8), uAt(7.6)) + 0.7 * bump(uAt(10.6), uAt(11.9)) + 0.8 * ramp(uAt(14.3), uAt(14.6));
+      const worried = Math.min(1, 0.6 * bump(uAt(6.8), uAt(8.2)) + 0.8 * bump(uAt(9.6), uAt(12.8)) + ramp(uAt(14.3), uAt(14.7))) * (1 - 0.4 * ramp(K.getUp, K.toDoor));
       // His head follows the run for the shears: round to watch, and back.
       const east = dirTo(WATCH2, on(1400, 0)), v1 = M.progress(t, uAt(12.25), uAt(12.7)), v2 = M.progress(t, uAt(13.2), uAt(13.65));
       const dir = turnTo(turnTo(face, east, v1), face, v2);
       // Bowled toward him by the spring: a startled hop, and he stays put.
       const hop = 14 * bump(K.spring + 0.05, K.spring + 0.35);
       const opts = { pose: "sit", rise: M.clamp(rise, 0, 1), tilt, perk: M.clamp(perk, 0, 1), worried, wag: worried > 0.2 ? 0 : 0.15, hop };
-      if (stepping) Object.assign(opts, { pose: "trot", u: -t * 2.2, stride: 0.5 * bump(uAt(6.9), uAt(7.6)) });
+      if (stepping) Object.assign(opts, { pose: "trot", u: -t * 2.2, stride: 0.5 * bump(uAt(9.9), uAt(10.6)) });
       return { p, dir, turning: (v1 > 0 && v1 < 1) || (v2 > 0 && v2 < 1), opts };
     }
     if (t < K.push + 0.8) {
@@ -1236,33 +1227,16 @@ const Scene1 = {
     if (bumpAt) { ctx.fillStyle = "#c0392b"; ctx.font = "bold 22px sans-serif"; ctx.textAlign = "center"; ctx.fillText("bump!", bumpAt.x, bumpAt.y); ctx.textAlign = "left"; }
   },
 
-  // A loop of netting pulled out of the knot `a` and hooked over `b` (his
-  // fingers, his antenna): two strands of the dark green mesh sagging
-  // under their own weight, one more than the other, with the mesh's
-  // diamonds and cream twine between them, and a small loop round the
-  // hook. `free` 0..1: let go, the hook end drops back to the knot.
-  strandOf(ctx, [a, b0, free = 0]) {
-    const L = Motion.lerp, e = Motion.easeIn(free);
-    const b = { x: L(b0.x, a.x, e), y: L(b0.y, a.y, e) + 30 * Math.sin(Math.PI * free) };
-    const len = Math.hypot(b.x - a.x, b.y - a.y);
-    if (len < 3) return;
-    // It sags down, and where it hangs steep it bows out sideways too.
-    const nx = (b.y - a.y) / len, ny = -(b.x - a.x) / len, steep = Math.abs(b.y - a.y) / len;
-    const at = (sag, u) => { const k = 4 * sag * u * (1 - u); return { x: L(a.x, b.x, u) + nx * k * steep * 0.8, y: L(a.y, b.y, u) + k * (1 - 0.5 * steep) + ny * k * steep * 0.8 }; };
-    const s1 = 0.16 * len + 5, s2 = 0.05 * len + 2;
-    const curve = (sag) => { ctx.beginPath(); for (let i = 0; i <= 16; i++) { const p = at(sag, i / 16); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); } };
-    ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
-    // The mesh between the two strands: diagonals both ways.
-    ctx.strokeStyle = "rgba(29,82,38,0.75)"; ctx.lineWidth = 1.2;
-    const n = Math.max(3, Math.round(len / 9));
-    for (let i = 0; i < n; i++) {
-      const p = at(s1, i / n), q = at(s2, (i + 1) / n), r = at(s2, i / n), w = at(s1, (i + 1) / n);
-      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.moveTo(r.x, r.y); ctx.lineTo(w.x, w.y); ctx.stroke();
-    }
-    ctx.strokeStyle = "#1d5226"; ctx.lineWidth = 2.4; curve(s1); ctx.stroke(); curve(s2); ctx.stroke();
-    ctx.strokeStyle = "rgba(239,230,204,0.9)"; ctx.lineWidth = 1; ctx.setLineDash([5, 4]); curve(s1); ctx.stroke(); ctx.setLineDash([]);
-    // Round the hook.
-    if (free < 0.5) { ctx.strokeStyle = "#1d5226"; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.ellipse(b.x, b.y, 6, 4, 0, 0, 7); ctx.stroke(); }
+  // His tool stash: a hatch in his chest, its lid swung up `open` (0..1),
+  // the dark inside showing, a glint of tools.
+  hatch(ctx, pose, open) {
+    const q = Robot.spot(pose, GROUND, "chest"), f = pose.facing * Robot.turnScale(pose);
+    ctx.save(); ctx.translate(q.x, q.y); ctx.scale(f, 1);
+    ctx.fillStyle = "#1f2732"; ctx.fillRect(-2, -6, 13, 11);
+    ctx.strokeStyle = "#9aa3ab"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(1, 3); ctx.lineTo(8, -3); ctx.stroke();
+    // The lid, hinged at the top, swinging up and out.
+    ctx.fillStyle = "#b8c6d4"; ctx.strokeStyle = Robot.trim; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.rect(-2, -6 - 11 * open, 13, 11 * (1 - 0.15 * open)); ctx.fill(); ctx.stroke();
     ctx.restore();
   },
 
