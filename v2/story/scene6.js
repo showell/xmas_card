@@ -244,4 +244,28 @@ Story.scenes[6] = {
     { after: "6.18", for: 1.0, rate: 0, cam: { push: 0.05 }, why: "the treetop: who did it, who'll be blamed" },
     { after: "6.20", for: 0.6, rate: 0, why: "down without a sound" },
   ],
+
+  shots: [
+    // The hall walk is skipped (5.13@arch to the kitchen door): he comes
+    // in at the right of the kitchen pane, as he went out at the left of
+    // the living room's. F pans onto the oven and the counter.
+    { id: "6a", title: "the hot pan, the cat", with: "5.13@arch",
+      technique: "split-screen",
+      why: "The cause and the cover side by side: the oven's BANG, the grab, the HNNGs and the OWs at the left; the cat rising, crossing and climbing at the right.",
+      panes: [
+        { operator: "F", position: "kitchen corner", aim: [10.0, 0.9, 24.8], fov: 72, at: [0, 0.5],
+          shows: [{ what: "robot", from: { after: "5.13" } }, "wife", "oven door"] },
+        { operator: "G", position: "fireside", aim: [16.8, 0.8, 23.6], fov: 50, at: [0.5, 1],
+          shows: ["dog", "cat", "tree"] },
+      ] },
+    { id: "6b", title: "the mischief", with: "6.6", plus: 1.0, closes: { after: "6.21", over: 0.5, to: 1 },
+      technique: "split-screen",
+      why: "G pushes in on the tree for the swipes, each on a kitchen noise at the left; the careful carry and the oven's last BANG land with the aimed drop. He marches out of the kitchen at the pane's right edge, the cat dashes back to the armchair at the right, and as she finishes carving the split closes onto the living room.",
+      panes: [
+        { operator: "F", position: "kitchen corner", aim: [10.0, 0.9, 24.8], fov: 72, at: [0, 0.5],
+          shows: [{ what: "robot", until: { with: "7.1", plus: 1.0 } }, "wife", "oven door"] },
+        { operator: "G", position: "fireside", aim: [17.1, 1.0, 23.9], fov: 48, at: [0.5, 1],
+          shows: ["dog", "cat", "tree"] },
+      ] },
+  ],
 };

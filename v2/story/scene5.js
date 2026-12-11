@@ -193,4 +193,28 @@ Story.scenes[5] = {
     { with: "5.10", for: 1.0, rate: 0.35, why: "the hook taking the pink" },
     { with: "5.13@arch", skipTo: { with: "5.13@kitchen door" }, why: "the hall walk, in no pane" },
   ],
+
+  // The split (opened in 5a, at his thumbs-up): F in the kitchen's
+  // south-east corner at the left, G at the fireside at the right.
+  shots: [
+    { id: "5b", title: "the call, and the hook", with: "5.9",
+      technique: "split-screen",
+      why: "Her call at the left; at the right G closes in on his back as he backs out from under the branches, so the pink one's hook taking the bolt reads.",
+      panes: [
+        { operator: "F", position: "kitchen corner", aim: [7.6, 0.9, 23.4], fov: 72, at: [0, 0.5],
+          shows: ["wife", "oven door"] },
+        { operator: "G", position: "fireside", aim: [16.8, 0.8, 23.6], fov: 50, at: [0.5, 1],
+          move: { with: "5.9", to: { with: "5.10" }, aim: [17.3, 0.9, 22.4], fov: 34 },
+          shows: ["robot", { what: "pink", from: { with: "5.10" } }] },
+      ] },
+    { id: "5c", title: "the box, and out", with: "5.11",
+      technique: "split-screen",
+      why: "The right pane wide again: the empty box onto the side table, the cat's head coming up at it, and he goes out at the left toward the kitchen.",
+      panes: [
+        { operator: "F", position: "kitchen corner", aim: [7.6, 0.9, 23.4], fov: 72, at: [0, 0.5],
+          shows: ["wife", "oven door"] },
+        { operator: "G", position: "fireside", aim: [16.8, 0.8, 23.6], fov: 50, at: [0.5, 1],
+          shows: [{ what: "robot", until: { with: "5.13" } }, "dog", "cat", "ornament box"] },
+      ] },
+  ],
 };

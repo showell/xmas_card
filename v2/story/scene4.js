@@ -134,5 +134,16 @@ Story.scenes[4] = {
       technique: "medium",
       why: "The purple and the blue snap on, his long look, the glowing plate, the cupped hand and the drop, and the orange that stays, with the dog and the cat in.",
       shows: ["robot", "dog", "cat", "red"] },
+    // The split opens on his thumbs-up, so the kitchen is in its pane when
+    // the re-hang and her errand start together.
+    { id: "5a", title: "the split opens", with: "4.12", plus: 0.7, opens: 0.6,
+      technique: "split-screen",
+      why: "From here the viewer sees both rooms: her whole errand at the left (the kitchen is west), his long re-hang at the right.",
+      panes: [
+        { operator: "F", position: "kitchen corner", aim: [7.6, 0.9, 23.4], fov: 72, at: [0, 0.5],
+          shows: ["wife", "fridge door", "oven door"] },
+        { operator: "G", position: "fireside", aim: [16.8, 0.8, 23.6], fov: 50, at: [0.5, 1],
+          shows: ["robot", "dog", "cat", "tree"] },
+      ] },
   ],
 };

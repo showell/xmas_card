@@ -303,7 +303,7 @@ Story.scenes[3] = {
   shots: [
     { id: "3a", title: "the living room", with: "3.1", plus: 0.6,
       operator: "D", position: "corner", aim: [15.51, 0.9, 19.31], fov: 85,
-      move: { with: "3.9b", to: { after: "3.9b" }, aim: [15.19, 0.8, 21.82], fov: 65 },
+      move: { with: "3.9b", to: { after: "3.9b" }, aim: [15.09, 0.8, 21.74], fov: 65 },
       technique: "establishing",
       why: "The room held wide, from the cat on the front window's sill to the dog on his rug: he pushes the bundle in through the arch, the scratch, the snip and the spring all in one frame; as the cat pads off the sill to the armchair the camera pans with him onto the tree, and holds the stand-up, the trip, the blame and the leans.",
       shows: ["robot", "dog", "cat", { what: "tree", until: { with: "3.10" } }] },

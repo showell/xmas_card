@@ -29,8 +29,10 @@
 // Opening, each pane eases from where its operator was in the shot before
 // (the same operator at the same position), or from nothing at its own
 // outer edge. Closing, the `to` pane grows to the whole frame and the
-// others shrink to nothing at their outer edges. A pane's lens is the
-// horizontal field of view across its own width, whatever that is.
+// others shrink to nothing at their outer edges. A pane's lens (`fov`) is
+// the horizontal field of view across its written width; easing, the pane
+// is a window onto that picture at the same scale, so it shows less or more
+// of it, never a zoom.
 "use strict";
 
 const Crew = (() => {
@@ -150,8 +152,11 @@ const Crew = (() => {
       const s = t.shot, final = t.at || [0, 1], nothing = final[0] === 0 && final[1] < 1 ? [0, 0] : final[1] === 1 && final[0] > 0 ? [1, 1] : final;
       let r = final;
       if (s.panes && s.opens && s.before) {
+        // From its operator's own part of the frame before, or the whole
+        // frame if the shot before was a full frame of the same room.
         const was = s.before.takes.find((x) => x.operator === t.operator && x.position === t.position);
-        const from = was ? (was.at || [0, 1]) : nothing, u = smooth(clamp01((m - s.movieStart) / s.opens));
+        const sameRoom = !was && !s.before.panes && FloorPlan.roomAt([s.before.pos[0], s.before.pos[2]]) === FloorPlan.roomAt([t.pos[0], t.pos[2]]);
+        const from = was ? (was.at || [0, 1]) : sameRoom ? [0, 1] : nothing, u = smooth(clamp01((m - s.movieStart) / s.opens));
         r = [from[0] + (final[0] - from[0]) * u, from[1] + (final[1] - from[1]) * u];
       }
       if (s.closes && m >= s.closeFrom) {
@@ -165,8 +170,9 @@ const Crew = (() => {
     // written width (a pane easing open or shrinking shut is not).
     function viewsOf(s, m) {
       return s.takes.map((t) => {
-        const rect = rectOf(t, m), want = (t.at || [0, 1])[1] - (t.at || [0, 1])[0];
-        return { take: t, operator: t.operator, rect, full: rect[1] - rect[0] >= want - 1e-9, camera: cameraOf(t, m) };
+        const rect = rectOf(t, m), want = (t.at || [0, 1])[1] - (t.at || [0, 1])[0], have = rect[1] - rect[0];
+        const c = cameraOf(t, m), half = Math.atan((Math.tan((c.fov * Math.PI) / 360) * have) / want);
+        return { take: t, operator: t.operator, rect, full: have >= want - 1e-9, camera: { ...c, fov: (half * 360) / Math.PI } };
       }).filter((v) => v.rect[1] - v.rect[0] > 1e-6);
     }
 

@@ -20,7 +20,7 @@ Story.crew = {
     // walls hide F, and D's frames keep their right edge west of G, who
     // stands against the east wall north of D.
     "corner": [19.5, 1.65, 16.3],           // the living room's south-east corner, south of the bookshelf: it sees the front window's sill and the tree's corner both
-    "fireside": [19.55, 0.6, 19.6],         // between the bookshelf and the fireplace
+    "fireside": [19.75, 0.6, 19.2],          // between the bookshelf and the fireplace, south enough that the cat on the armchair stays west of everyone by the rug
     "kitchen corner": [11.1, 1.5, 21.0],    // the kitchen's south-east corner
   },
   // Each operator: the rig, where they stand when the card starts, and
