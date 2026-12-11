@@ -22,6 +22,13 @@ export const CHANGE_WINDOW = 0.5;
 // judged this many movie seconds either side of it.
 export const LINE_CHARACTERS = ["robot", "wife", "dog", "cat"];
 export const LINE_GAP = 0.1;
+// A story beat's thing, and a shows item while a beat plays, may be at most
+// this share covered by nearer things, and at most this share outside its
+// frame or pane; sampled every COVER_STEP movie seconds (a multiple of STEP).
+// A beat that walks its actor out through a doorway stops being checked
+// EXIT_LEAD story seconds before the crossing (going through a door, he is
+// meant to pass behind its jambs), unless that is within TWO_SECONDS.
+export const MOST_COVERED = 0.4, MOST_OUT = 0.4, COVER_STEP = 0.2, EXIT_LEAD = 0.5;
 // Within one shot: a dolly (metres) and a zoom (degrees of field of view).
 export const MOST_DOLLY = 1.0, MOST_ZOOM = 20;
 // Two characters' middles closer than this (metres) overlap.
@@ -190,6 +197,53 @@ export function checkCamera(g, { cut = [] } = {}, error, warn) {
       const fr = frames[frameIndex(m)];
       error("two seconds", e.id, `has ${what} off screen at movie ${fmt(m)}, ${(m - m0).toFixed(1)} s after it starts (shot ${fr.f.shot.id}: ${shownShare(fr, what).why})`);
       break;
+    }
+  }
+
+  // covered and cropped: through every story event's movie seconds (its
+  // start to its end, at least TWO_SECONDS, holds included), the thing it
+  // names (its actor or its seen) in the view that shows it best, and every
+  // shows item of each full view on screen, at most MOST_COVERED covered by
+  // nearer things, furniture or walls, and at most MOST_OUT outside its frame
+  // or pane (Stage.coverage). Sampled every COVER_STEP; each event's thing
+  // and each take's item is reported once, at its first failing sample.
+  const coverCache = new Map();
+  const coverIn = (k, vi, name) => {
+    const key = `${k} ${vi} ${name}`;
+    if (!coverCache.has(key)) { const fr = frames[k]; coverCache.set(key, Stage.coverage(fr.views[vi].cam, solved, name, fr.f.story)); }
+    return coverCache.get(key);
+  };
+  const badness = (c) => (c ? Math.max(c.covered / MOST_COVERED, c.out / MOST_OUT) : Infinity);
+  const describe = (c) => (c.covered > MOST_COVERED ? `${Math.round(c.covered * 100)}% covered (most by ${c.by})` : `${Math.round(c.out * 100)}% outside its frame`);
+  const coverReported = new Set();
+  for (const e of solved.events) {
+    if (!e.story) continue;
+    const what = thingOf(e);
+    if (!what) continue;
+    // A walk out through a doorway ends its actor's seconds EXIT_LEAD before the crossing.
+    const exit = e.mover === what && e.motion && (e.motion.crossings || []).find((c) => FloorPlan.openings.some((o) => o.name === c.name));
+    const m0 = clock.shownAt(e.start), m1 = Math.max(m0 + TWO_SECONDS, clock.shownAt(exit ? Math.min(e.end, e.start + exit.time - EXIT_LEAD) : e.end));
+    let actorDone = false;
+    for (let m = Math.ceil(m0 / COVER_STEP - 1e-9) * COVER_STEP; m < Math.min(m1, movie.length) - 1e-9; m += COVER_STEP) {
+      const k = frameIndex(m), fr = frames[k];
+      // The actor, in its best view (a view that doesn't show it at all is the two-seconds check's).
+      if (!actorDone) {
+        let best = null;
+        fr.views.forEach((view, vi) => { const c = coverIn(k, vi, what); if (c && c.out < 1 && (!best || badness(c) < badness(best))) best = c; });
+        if (best && badness(best) > 1) { actorDone = true; error("covered", e.id, `has ${what} ${describe(best)} at movie ${fmt(fr.f.movie)} (shot ${fr.f.shot.id})`); }
+      }
+      // What the shot on screen claims.
+      fr.views.forEach((view, vi) => {
+        if (!view.v.full) return;
+        const t = view.v.take;
+        for (const item of t.showing) {
+          if (m < item.from || m >= item.until || !Stage.THINGS.includes(item.what)) continue;
+          const key = `${nameOf(t)} ${item.what}`;
+          if (coverReported.has(key)) continue;
+          const c = coverIn(k, vi, item.what);
+          if (c && badness(c) > 1) { coverReported.add(key); error("covered", nameOf(t), `claims ${item.what}, ${describe(c)} at movie ${fmt(fr.f.movie)}, in ${e.id}'s seconds`); }
+        }
+      });
     }
   }
 

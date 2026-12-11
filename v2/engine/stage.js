@@ -376,6 +376,93 @@ const Stage = (() => {
     return { share: s.inside, box: s, why: s.inside < 1 ? `is ${Math.round(s.inside * 100)}% inside the frame` : "is in the frame" };
   }
 
+  // The truck as the boxes that hide things: the cab and hood, and the bed
+  // to its walls' tops (world.js's truckParts, parked), carried by the truck curve.
+  const TRUCK_PARTS = [{ x0: 2.2, x1: 4.0, y0: 0, y1: 1.9, z0: 12.6, z1: 14.8 }, { x0: 2.2, x1: 4.0, y0: 0, y1: 0.95, z0: 10.4, z1: 12.6 }];
+  // The tree as boxes that hide things: its axis cut in TREE_SLICES, each
+  // slice a box round its piece at the piece's wider radius (the open or
+  // bagged radius at the base, TIP_R at the tip).
+  const TREE_SLICES = 4;
+  function treeBoxes(solved, story) {
+    const t = treeAt(solved, story), out = [];
+    for (let i = 0; i < TREE_SLICES; i++) {
+      const a = t.base.map((v, k) => v + ((t.tip[k] - v) * i) / TREE_SLICES), b = t.base.map((v, k) => v + ((t.tip[k] - v) * (i + 1)) / TREE_SLICES);
+      const r = t.r + ((TIP_R - t.r) * i) / TREE_SLICES, ry = t.standing ? 0 : r;
+      out.push({ x0: Math.min(a[0], b[0]) - r, x1: Math.max(a[0], b[0]) + r, y0: Math.max(0, Math.min(a[1], b[1]) - ry), y1: Math.max(a[1], b[1]) + ry, z0: Math.min(a[2], b[2]) - r, z1: Math.max(a[2], b[2]) + r });
+    }
+    return out;
+  }
+  // A thing as the boxes that hide (and are hit by) a view's rays.
+  function solidOf(solved, name, story) {
+    if (name === "tree") return treeBoxes(solved, story);
+    if (name === "truck") return TRUCK_PARTS.map((b) => { const pts = []; for (const x of [b.x0, b.x1]) for (const y of [b.y0, b.y1]) for (const z of [b.z0, b.z1]) pts.push(World.inTruck(story, [x, y, z])); return boundsOfPoints(pts); });
+    const b = bounds(solved, name, story);
+    return b ? [b] : [];
+  }
+  // Every thing's boxes at one story second, kept for the next call at the same second.
+  let solidsKept = { solved: null, story: NaN, map: null };
+  function solidsAt(solved, story) {
+    if (solidsKept.solved !== solved || solidsKept.story !== story) {
+      const map = new Map();
+      for (const name of [...things(), "truck"]) map.set(name, solidOf(solved, name, story));
+      solidsKept = { solved, story, map };
+    }
+    return solidsKept.map;
+  }
+  const inside = (p, b) => p[0] >= b.x0 && p[0] <= b.x1 && p[1] >= b.y0 && p[1] <= b.y1 && p[2] >= b.z0 && p[2] <= b.z1;
+  // Rays across a thing's screen box, COVER_GRID by COVER_GRID, and how far a ray reaches (metres).
+  const COVER_GRID = 9, RAY = 80;
+
+  // How a view shows thing `name` at `story`, by rays through a grid across
+  // its screen box (the rays that meet the thing count): `out`, the share
+  // outside the frame (its own part of it: cam.W by cam.H); `covered`, the
+  // share in the frame with something nearer on the ray: another thing's
+  // boxes (the tree's slices, the truck's parts), furniture, or a wall, a
+  // ceiling or a building (`hidden`); and `by`, what covers it most. A box
+  // round its middle, or with its middle inside its box, is part of it, or
+  // it is part of that (the netting on the tree, an ornament in his hand, him
+  // in the cab), and doesn't hide it. Null if it isn't on the stage or is
+  // behind the camera.
+  function coverage(cam, solved, name, story) {
+    const solids = solidsAt(solved, story), own = solids.get(name) || [];
+    if (!own.length) return null;
+    const whole = boundsOfPoints(own.flatMap((b) => [[b.x0, b.y0, b.z0], [b.x1, b.y1, b.z1]]));
+    const s = Camera.boxOnScreen(cam, whole);
+    if (s.behind) return null;
+    const mid = centreOf(whole), others = [];
+    // Only a box whose screen box meets its own can hide it.
+    const meets = (b) => { const o = Camera.boxOnScreen(cam, b); return o.behind || (o.x1 > s.x0 && o.x0 < s.x1 && o.y1 > s.y0 && o.y0 < s.y1); };
+    for (const [other, boxes] of solids) {
+      // The front door's panel is drawn by world.js and hides by `hidden`.
+      if (other === name || other === "front door") continue;
+      for (const b of boxes) if (!inside(mid, b) && !inside(centreOf(b), whole) && meets(b)) others.push({ what: other, b });
+    }
+    for (const fu of World.INSIDE.furniture) for (const b of fu.parts) if (meets(b)) others.push({ what: fu.name, b });
+    const { C, f, r, u, F } = cam;
+    let hits = 0, out = 0, covered = 0;
+    const by = {};
+    for (let i = 0; i < COVER_GRID; i++) for (let j = 0; j < COVER_GRID; j++) {
+      const sx = s.x0 + ((s.x1 - s.x0) * (i + 0.5)) / COVER_GRID, sy = s.y0 + ((s.y1 - s.y0) * (j + 0.5)) / COVER_GRID;
+      const a = (sx - cam.W / 2) / F, c = (cam.H / 2 - sy) / F;
+      const far = [0, 1, 2].map((k) => C[k] + (f[k] + r[k] * a + u[k] * c) * RAY);
+      let t = Infinity;
+      for (const b of own) { const h = segmentThroughBox(C, far, b); if (h && h.t0 < t) t = h.t0; }
+      if (t === Infinity) continue;
+      hits++;
+      if (sx < 0 || sx > cam.W || sy < 0 || sy > cam.H) { out++; continue; }
+      let hider = null, near = t;
+      for (const o of others) { const h = segmentThroughBox(C, far, o.b); if (h && h.t0 < near) { hider = o.what; near = h.t0; } }
+      if (!hider) {
+        const p = [0, 1, 2].map((k) => C[k] + (far[k] - C[k]) * t * 0.999);
+        if (hidden(C, p, story)) hider = "a wall";
+      }
+      if (hider) { covered++; by[hider] = (by[hider] || 0) + 1; }
+    }
+    if (!hits) return null;
+    const most = Object.keys(by).sort((x, y) => by[y] - by[x])[0] || null;
+    return { out: out / hits, covered: covered / hits, by: most, box: s };
+  }
+
   // A figure inside his house seen from outdoors through a front window:
   // drawn just in front of the window's painted glass (world.js draws it
   // 1 m nearer than its wall), clipped to the pane, with the glass's tint
@@ -442,5 +529,5 @@ const Stage = (() => {
     }
   }
 
-  return { get THINGS() { return things(); }, SIZES, bounds, shown, hidden, throughWall, figures, treeAt, treeFootprint, centreOf, boxAround, segmentThroughBox };
+  return { get THINGS() { return things(); }, SIZES, bounds, shown, hidden, throughWall, figures, treeAt, treeFootprint, treeBoxes, coverage, centreOf, boxAround, segmentThroughBox };
 })();
