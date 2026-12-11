@@ -311,3 +311,32 @@ in the side shot; the gallop's gathered pose is stiff; up close the
 boughs poke past the tree's outline (it reads as a fir, but it's busy).
 Scratch tools for probing world points are easy to rebuild (Indoors
 exports ORN, onTree, standFor, toWorld for them).
+
+## Round 3: blame, the box, the magnetism panel
+
+- **Always blamed, foreshadowed (story 72.1-79.1).** The old beat (the tree
+  leans at the dog, he wags a finger at the dog) didn't say why he'd blame
+  the dog. Now the viewer sees the real cause and he doesn't: admiring the
+  tree, he backs across the room and his heel knocks the ornament box
+  (`K.bump`); one ornament jumps out and rolls to the resting dog's paws;
+  the dog's head comes up to look at it; he turns, sees the dog with the
+  ornament, and wags a finger, "tsk tsk!"; the dog's head hangs. Behind him
+  the tree leans at the dog, who scoots off his rug (guilty, from where he
+  stands); he turns, "!", and dashes to catch the tree. It reads without
+  words: we saw his heel do it. The loose ornament stays by the rug until
+  the decorating (`BUMP`, `STRAY_C`).
+- **The box is open** (`boxPrim`): the ornaments not yet taken show in it,
+  so he plainly takes them out of it, and it's empty when he sets it aside.
+- **The realisation lingers:** a held look down at himself (1.2 s, a
+  push), then "...magnetic." held 0.9 s.
+- **He turns his magnetism down (story 100.9, `K.dial`), tight on his
+  forearm:** a panel on his near forearm (`Robot.dialPanel`): a magnet, three
+  amber bars, a slider and an amber light. His far hand draws the slider
+  down; the bars go out one by one and the light dims; held 0.6 s. Down, not
+  off: one ornament still leaps onto his back later. The peeled ornaments
+  stick to his belly meanwhile, to free his hands.
+- **The re-hang is quick:** the arm's-length hangs play at double speed
+  (a hold with rate 2).
+- Times after story 75.1 moved +3.0 s and after the old 97.9 +2.4 s; the
+  scratch shift kept every data list in step (beats, shots, indoors keys,
+  holds, the cut).

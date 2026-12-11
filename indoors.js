@@ -77,6 +77,10 @@ const Indoors = (() => {
   }
 
   const BOX = [17.0, 21.5]; // the ornament box, on the floor
+  // Where he stands when, backing away from the tree, his heel knocks the
+  // box; and where the ornament that jumps out of it comes to rest, by the
+  // dog's paws, and its colour.
+  const BUMP = [17.22, 21.81], STRAY_C = "#e0b020";
   const DOG_RUG = [16.1, 23.2], DOG_SCOOT = [15.3, 22.4], DOG_SIT = [16.5, 22.2];
   const DOG_WATCH = [16.9, 23.7]; // where he sits while the cat is at the tree
   const CHAIR = [14.25, 24.2]; // the cat's armchair, the seat 0.45 up
@@ -164,6 +168,21 @@ const Indoors = (() => {
       ({ he, tree } = standing(t, K, s, { lying, d, perp, Q }));
     }
     s.he = he; s.tree = tree;
+    // The ornament box: open, the ornaments not yet taken showing in it. A
+    // knock jolts it, and one jumps out and rolls to the dog's paws (where it
+    // stays till the decorating, when it's back in the box, out of sight).
+    const taken = [0, 1, 2, 3, 4].map((k) => K.hang[k] + 0.3).concat([K.magnetic + 0.19], K.armHang.slice(3));
+    s.box.inside = ORN.map((o, i) => (t < taken[i] ? o.c : null)).filter((c) => c);
+    if (t < K.bump || t >= K.decorate) s.box.inside.push(STRAY_C);
+    s.box.y = t >= K.bump ? 0.035 * Math.max(0, Math.sin(Math.PI * M.clamp((t - K.bump) / 0.18, 0, 1))) : 0;
+    if (t >= K.bump && t < K.decorate) {
+      const e = t - K.bump, REST = add2(DOG_RUG, norm2(sub2(S2, DOG_RUG)), 0.52), mid = lerp2(BOX, REST, 0.3);
+      let w;
+      if (e < 0.35) { const u = e / 0.35, q = lerp2(BOX, mid, u); w = [q[0], M.lerp(0.2, 0.06, u) + 0.3 * Math.sin(Math.PI * u), q[1]]; }
+      else { const q = lerp2(mid, REST, M.easeOut(M.clamp((e - 0.35) / 0.9, 0, 1))); w = [q[0], 0.06, q[1]]; }
+      s.falls = [{ w, c: STRAY_C }];
+      if (t < K.wag) s.dogLook = w;
+    }
     return s;
   }
 
@@ -191,7 +210,10 @@ const Indoors = (() => {
     s.dog.p = lerp2(DOG_RUG, DOG_SCOOT, scoot);
     const trotting = scoot > 0.02 && scoot < 0.98;
     s.dog.dir = trotting ? norm2(sub2(DOG_SCOOT, DOG_RUG)) : norm2(sub2(S2, s.dog.p));
-    s.dog.opts = trotting ? { pose: "trot", u: t * 2.6, worried: 1 } : { pose: "lying", up: 1, worried: t > K.lean1 && t < K.decorate ? 1 : 0, tilt: t > K.lean2 && t < K.books ? 0.3 : 0 };
+    // His head goes back down on his paws while the tree goes up, and jerks
+    // up at the clatter of the box.
+    const headUp = t < K.bump + 0.1 ? 1 - 0.85 * M.smooth(p(K.raise, K.raise + 0.8)) : M.smooth(p(K.bump + 0.1, K.bump + 0.3));
+    s.dog.opts = trotting ? { pose: "trot", u: t * 2.6, worried: 1 } : { pose: "lying", up: t < K.lean1 ? headUp : 1, worried: t > K.lean1 && t < K.decorate ? 1 : 0, tilt: t > K.lean2 && t < K.books ? 0.3 : 0 };
     // Wagged at, he hangs his head, ears back, until it's plain it was the tree.
     const shame = M.smooth(p(K.wag + 0.3, K.wag + 0.7)) * (1 - M.smooth(p(K.sees + 0.3, K.sees + 0.8)));
     if (shame > 0 && !trotting) { s.dog.opts.tilt = 0.45 * shame; s.dog.opts.worried = 1; }
@@ -216,40 +238,41 @@ const Indoors = (() => {
       const tr = Math.sin(t * 40) * 0.02;
       handsTo(he, [S[0] + tr, 0.32, S[2]], [S[0], 0.28 + tr, S[2]]);
       tree.depthBehind = true;
-    } else if (t < K.showDog) {
-      he = walk(t, K.letGo, K.showDog, add2(S2, d, -0.55), F0, { face: d });
+    } else if (t < K.bump) {
+      // Always blamed. Admiring the tree, he backs away from it, smiling,
+      // all the way across the room, and his heel knocks the ornament box.
+      he = walk(t, K.letGo, K.bump, add2(S2, d, -0.55), BUMP, { face: d, stride: 20 });
       he.pose.hip = M.lerp(30, 52, M.smooth(p(K.letGo, K.letGo + 0.3))); he.pose.smile = true;
     } else if (t < K.sees) {
-      // Done: he turns to show the dog, thumbs up, his back to the tree. It
-      // leans at the dog, who scoots off his rug; he sees only the dog
-      // bolting, and wags a finger at him.
-      const toDog = norm2(sub2(s.dog.p, F0)), k = M.clamp((t - K.showDog) / 0.25, 0, 1);
-      he = stand(t, F0, k < 0.5 ? d : toDog, { smile: t < K.lean1 + 0.5 });
+      // Clatter: one ornament jumps out of the box and rolls to the dog's
+      // paws. The dog's head comes up; he turns, sees the dog with the
+      // ornament, and wags a finger at him. Behind him the tree leans at the
+      // dog, who scoots off his rug: guilty, plainly.
+      const toDog = norm2(sub2(s.dog.p, BUMP)), k = M.clamp((t - K.bump - 0.4) / 0.3, 0, 1);
+      he = stand(t, BUMP, k < 0.5 ? d : toDog, { mood: t < K.bump + 0.4 ? "puzzled" : "calm" });
       he.pose.turn = Math.max(0.45, Math.abs(Math.cos(Math.PI * k)));
-      if (t < K.lean1 + 0.5) {
-        // Arm out at the dog, thumb up: look, done. The dog looks back, wagging.
-        const w = M.smooth(p(K.showDog + 0.2, K.showDog + 0.45));
-        he.pose.hands[1] = { local: true, x: M.lerp(-6, 36, w), y: M.lerp(-30, -he.pose.hip - 30, w) }; he.pose.thumb = w > 0.6;
-        s.dogLook = [F0[0], 1.0, F0[1]]; if (!trotting) s.dog.opts.wag = 0.7 * w;
-      } else if (t < K.wag) {
-        he.pose.mood = "puzzled"; he.pose.headTilt = -0.15;
-      } else {
+      const jolt = 1 - M.clamp((t - K.bump) / 0.25, 0, 1);
+      he.pose.hip = 52 - 5 * jolt; he.pose.lean = -0.15 * jolt;
+      if (t < K.wag) { if (t > K.bump + 0.8) he.pose.headTilt = 0.12; }
+      else {
         he.pose.mood = "cross"; hipsHands(he.pose);
         const u = M.smooth(p(K.wag, K.wag + 0.2));
         he.pose.hands[1] = { local: true, x: M.lerp(-6, 26, u), y: M.lerp(-he.pose.hip - 2, -he.pose.hip - 46, u) };
         he.pose.finger = u > 0.6 ? 0.45 * Math.sin((t - K.wag) * 16) : null;
-        if (t > K.wag + 0.25 && t < K.sees - 0.2) s.say.push({ text: "tsk tsk!", w: [F0[0] + toDog[0] * 0.5, 1.2, F0[1] + toDog[1] * 0.5] });
+        if (t > K.wag + 0.25 && t < K.sees - 0.2) s.say.push({ text: "tsk tsk!", w: [BUMP[0] + toDog[0] * 0.5, 1.2, BUMP[1] + toDog[1] * 0.5] });
       }
     } else if (t < K.push) {
-      // Then he turns, and sees it was the tree.
-      const toDog = norm2(sub2(DOG_SCOOT, F0)), k = M.clamp((t - K.sees) / 0.25, 0, 1);
-      he = stand(t, F0, k < 0.5 ? toDog : d, { mood: "puzzled" });
-      he.pose.turn = Math.max(0.45, Math.abs(Math.cos(Math.PI * k)));
-      const u = M.smooth(p(K.sees + 0.2, K.sees + 0.35));
-      he.pose.hands = [{ local: true, x: 10, y: -50 - 70 * u }, { local: true, x: 16, y: -50 - 70 * u }];
-      he.pose.bang = t > K.sees + 0.2;
+      // Then he turns, sees the tree leaning, and dashes to catch it.
+      const toDog = norm2(sub2(DOG_SCOOT, BUMP)), k = M.clamp((t - K.sees) / 0.25, 0, 1);
+      if (t < K.sees + 0.45) {
+        he = stand(t, BUMP, k < 0.5 ? toDog : d, { mood: "puzzled" });
+        he.pose.turn = Math.max(0.45, Math.abs(Math.cos(Math.PI * k)));
+        const u = M.smooth(p(K.sees + 0.2, K.sees + 0.35));
+        he.pose.hands = [{ local: true, x: 10, y: -50 - 70 * u }, { local: true, x: 16, y: -50 - 70 * u }];
+        he.pose.bang = true;
+      } else he = walk(t, K.sees + 0.45, K.push, BUMP, add2(S2, d, -0.7), { face: d, stride: 34, lift: 9 });
     } else if (t < K.letGo2) {
-      he = walk(t, K.push, K.push + 0.25, F0, add2(S2, d, -0.7), { face: d });
+      he = stand(t, add2(S2, d, -0.7), d);
       he.pose.mood = "strain"; he.pose.lean = 0.3;
       const tp = [S[0] + tree.axis[0] * 0.9, 0.3 + tree.axis[1] * 0.9, S[2] + tree.axis[2] * 0.9];
       handsTo(he, tp, [tp[0], tp[1] - 0.15, tp[2]]);
@@ -418,7 +441,7 @@ const Indoors = (() => {
         he.pose.hands = [null, { x: M.lerp(sp.x, sp.x + 30, Math.max(0, v - 0.5) * 2), y: sp.y }];
       }
       // He gets it: a tap on his chest, the penny drops, a look at us.
-      if (t > K.getsIt) { he.pose.bang = t < K.getsIt + 0.5; he.pose.mood = "aha"; he.pose.headTilt = 0; s.say.push({ text: "...magnetic.", box: true, w: [he.a.p[0] - he.a.dir[0] * 0.25, 1.3, he.a.p[1] - he.a.dir[1] * 0.25] }); }
+      if (t > K.getsIt && t < K.dial) { he.pose.bang = t < K.getsIt + 0.5; he.pose.mood = "aha"; he.pose.headTilt = 0; s.say.push({ text: "...magnetic.", box: true, w: [he.a.p[0] - he.a.dir[0] * 0.25, 1.3, he.a.p[1] - he.a.dir[1] * 0.25] }); }
     } else if (t < K.admire2) {
       const order = [0, 2, 3, 6, 7, 8], k = Math.min(5, Math.floor((t - K.armHang[0]) / 0.7));
       if (t < K.armHang[0]) { he = stand(t, standFor(tree, 5, 0.3).p, standFor(tree, 5, 0.3).face); }
@@ -503,8 +526,24 @@ const Indoors = (() => {
     if (t >= K.peel && t < K.arms) {
       const held = stuck.filter((i, k) => t >= K.peel + 0.33 * k + 0.16);
       if (held.length) {
+        // Turning his magnetism down: the near forearm comes up in front of
+        // him, its panel up; the far hand takes the slider and draws it
+        // down, the bars and the light going with it; then both come down.
+        const up = t < K.dial ? 0 : M.smooth(p(K.dial, K.dial + 0.4)) * (1 - M.smooth(p(K.dial + 2.0, K.dial + 2.35)));
         he.pose.hands[0] = { local: true, x: 16, y: -he.pose.hip - 22 };
-        held.forEach((i, k) => he.items.push({ kind: "orn", c: ORN[i].c, hand: 0, off: [(k - 1) * 9, -k * 4] }));
+        if (t >= K.dial) {
+          he.pose.dial = 1 - 0.8 * M.smooth(p(K.dial + 0.75, K.dial + 1.45));
+          he.pose.headTilt = 0.3 * up; he.pose.mood = "calm";
+          const grip = M.smooth(p(K.dial + 0.3, K.dial + 0.6)) * (1 - M.smooth(p(K.dial + 1.8, K.dial + 2.1)));
+          he.pose.hands[1] = { local: true, x: M.lerp(4, 30, up), y: M.lerp(-he.pose.hip + 6, -he.pose.hip - 48, up) };
+          const knob = Robot.dialGrip(he.pose, G);
+          he.pose.hands[0] = { local: true, x: M.lerp(16, knob.x, grip), y: M.lerp(-he.pose.hip - 22, knob.y, grip) };
+          if (t > K.dial + 1.6) he.pose.smile = true;
+        }
+        // To free his hands for the panel he lets them stick to his belly
+        // again (he's still magnetic, after all).
+        if (t >= K.dial - 0.05) held.forEach((i, k) => he.items.push({ kind: "orn", c: ORN[i].c, spot: "belly", off: [(k - 1) * 4, (k - 1) * 9] }));
+        else held.forEach((i, k) => he.items.push({ kind: "orn", c: ORN[i].c, hand: 0, off: [(k - 1) * 9, -k * 4] }));
       }
     }
     // The impact: a white flash on the cut to him, and the frame shakes at
@@ -802,7 +841,7 @@ const Indoors = (() => {
       // slowly, deliberately, and goes down; then one eye opens to a slit,
       // watching, and shuts again; later the tail lifts once more.
       const since = t - (K.catDown + 1.7), F = K.fakeNap, rise = (a, b) => M.smooth(p(a, b));
-      // Close on it again (155.3): the slit once more, watching us; then,
+      // Close on it again (159.8): the slit once more, watching us; then,
       // back in the two-shot, the tail lifts as the cut ends.
       const lift = rise(F + 0.3, F + 1.0) * (1 - rise(F + 1.2, F + 1.8)) + rise(F + 5.6, F + 6.3) * (1 - rise(F + 7.0, F + 7.6));
       const eye = 0.15 * (rise(F + 1.3, F + 1.45) * (1 - rise(F + 2.1, F + 2.25)) + rise(F + 4.2, F + 4.35) * (1 - rise(F + 5.1, F + 5.25)));
@@ -1002,8 +1041,15 @@ const Indoors = (() => {
 
   function boxPrim(prims, cam, s) {
     const b = s.box, x = b.p[0], z = b.p[1], y = b.y;
-    const parts = [World.box("ornament box", x - 0.22, x + 0.22, z - 0.16, z + 0.16, y, y + 0.16, "#c8a26a", { top: "#e2c48e" })];
-    prims.push({ ...World.thing(cam, parts), at: [x, y + 0.1, z] });
+    // Open: the inside dark, the ornaments in it showing above the rim.
+    const parts = [World.box("ornament box", x - 0.22, x + 0.22, z - 0.16, z + 0.16, y, y + 0.16, "#c8a26a", { top: "#6e5432" })];
+    const th = World.thing(cam, parts), inside = b.inside || [];
+    const balls = inside.map((c, k) => ({ c, w: [x - 0.15 + 0.1 * (k % 4) + 0.05 * (Math.floor(k / 4) % 2), y + 0.17, z - 0.1 + 0.1 * Math.floor(k / 4)] }))
+      .sort((a, b2) => cam.depth(b2.w) - cam.depth(a.w));
+    prims.push({ ...th, at: [x, y + 0.1, z], draw: (ctx) => {
+      th.draw(ctx);
+      for (const o of balls) { const q = cam.project(o.w); if (q) ball(ctx, q.x, q.y, Math.max(2, (cam.F * 0.045) / cam.view(o.w)[2]), o.c); }
+    } });
   }
 
   // Kitchen things: the turkey, the oven door (hinged at the bottom), steam.

@@ -120,6 +120,39 @@ const Robot = {
     ctx.restore();
   },
 
+  // His magnetism control, on the near forearm (`dial` 0..1, how strong): a
+  // magnet, three level bars, a slider and an amber light. A point on the
+  // panel, `a` along the forearm from its middle and `o` up off it, in his
+  // own frame.
+  panelPoint(arm, a, o) {
+    const dx = arm.end.x - arm.joint.x, dy = arm.end.y - arm.joint.y, n = Math.hypot(dx, dy) || 1, v = { x: dx / n, y: dy / n };
+    const m = { x: (arm.joint.x + arm.end.x) / 2, y: (arm.joint.y + arm.end.y) / 2 };
+    return { x: m.x + v.x * a + v.y * o, y: m.y + v.y * a - v.x * o };
+  },
+  // Where his far hand takes the slider: just above its knob, so the bars
+  // and the light stay in view.
+  dialGrip(pose, ground) {
+    return Robot.panelPoint(Robot.joints(pose, ground).arms[1], 1 + 6 * pose.dial, 6.5);
+  },
+  dialPanel(ctx, arm, dial) {
+    const P = (a, o) => Robot.panelPoint(arm, a, o);
+    const ang = Math.atan2(arm.end.y - arm.joint.y, arm.end.x - arm.joint.x), c = P(0, 2);
+    ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(ang);
+    ctx.fillStyle = "#2b3440"; ctx.strokeStyle = "#cfd8e2"; ctx.lineWidth = 0.6;
+    ctx.beginPath(); ctx.roundRect(-10, -5, 20, 8, 1.5); ctx.fill(); ctx.stroke();
+    // The magnet: a red horseshoe, silver tips.
+    ctx.strokeStyle = "#d63a2f"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(-7, -1.6, 1.8, Math.PI * 0.5, Math.PI * 1.5, true); ctx.stroke();
+    ctx.fillStyle = "#e8eef4"; ctx.fillRect(-7.2, -4.2, 1.6, 1); ctx.fillRect(-7.2, 0.0, 1.6, 1);
+    // Three bars, lit by strength.
+    for (let k = 0; k < 3; k++) { ctx.fillStyle = dial > k / 3 + 0.05 ? "#f2b632" : "#4a5562"; ctx.fillRect(-4 + k * 1.8, -0.5 - k * 1.1, 1.3, 1.6 + k * 1.1); }
+    // The slider: its track, the knob at the strength.
+    ctx.fillStyle = "#11161c"; ctx.fillRect(1, -1.8, 7, 1.2);
+    ctx.fillStyle = "#e8eef4"; ctx.fillRect(1 + 6 * dial - 0.6, -3.2, 1.6, 4);
+    // The light: amber, bright with the strength.
+    ctx.fillStyle = `rgba(255,190,60,${0.15 + 0.85 * dial})`; ctx.beginPath(); ctx.arc(9, -3.2, 1.3, 0, 7); ctx.fill();
+    ctx.restore();
+  },
+
   // The body, head and near leg: after the far limbs, before a carried load.
   drawBody(ctx, pose, ground) {
     const S = Robot.size;
@@ -156,6 +189,9 @@ const Robot = {
     const arm = J.arms[1];
     Robot.limb(ctx, J.shoulder, arm.joint, arm.end, (pose.paint || Robot.paint), 9);
     Robot.hand(ctx, arm.end, pose);
+    // The magnetism panel on this forearm, and the far hand at its slider,
+    // drawn over it (the far arm itself stays behind).
+    if (pose.dial != null) { Robot.dialPanel(ctx, arm, pose.dial); Robot.hand(ctx, J.arms[0].end, pose); }
     // A finger up, wagging (`finger`, its tilt in radians), for a telling-off.
     if (pose.finger != null) {
       ctx.save(); ctx.translate(arm.end.x, arm.end.y); ctx.rotate(pose.finger);
