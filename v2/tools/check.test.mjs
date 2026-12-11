@@ -320,7 +320,7 @@ cam("shows: a thing the stage doesn't know", /^shows: 1b shows "snowman"/,
   (S) => shotOf(S, "1b").shows.push("snowman"), (S) => shotOf(S, "1b").shows.push("truck"));
 cam("line: B across the line", /^line: 1b swaps dog and robot left and right across the cut from 1a/,
   (S) => { S.crew.positions["lawn east"] = [8.4, 2.4, 15.8]; Object.assign(shotOf(S, "1b"), { aim: [8.3, 0.4, 11.6], fov: 84 }); },
-  (S) => { S.crew.positions["lawn east"] = [8.4, 2.4, 15.8]; Object.assign(shotOf(S, "1b"), { aim: [8.3, 0.4, 11.6], fov: 84, crosses: "the plant's near miss" }); for (const id of ["1c", "1e", "2a"]) shotOf(S, id).crosses = "back across, the plant's near miss"; }, true);
+  (S) => { S.crew.positions["lawn east"] = [8.4, 2.4, 15.8]; Object.assign(shotOf(S, "1b"), { aim: [8.3, 0.4, 11.6], fov: 84, crosses: "the plant's near miss" }); for (const n of [1, 2]) for (const s of S.scenes[n].shots) if (s.id !== "1a" && s.id !== "1b") s.crosses = "lawn east moved, the plant's near miss"; }, true);
 cam("crew in frame: the director's chair in 1a's wide", /^crew in frame: 1a has the director's chair in frame/,
   (S) => { S.crew.chair = [15.6, 0, 4.9]; }, (S) => { S.crew.chair = [17.45, 0, 4.9]; });
 cam("crew in frame: B's set-up walked through 1a's wide", /^crew in frame: 1a has operator B \(walking a set-up\) in frame/,
