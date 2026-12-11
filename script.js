@@ -162,7 +162,9 @@ const CARD = {
     { start: 156.0, name: "back in the kitchen", fadeIn: 0.7, pos: [10.6, 1.4, 21.9], at: [8.4, 0.8, 24.4], fov: 64 },
     // Following him, low, from behind: out of the kitchen, up the hall,
     // simmering (indoors.js sets the camera, `follow`).
-    { start: 165.7, name: "following him up the hall", follow: true, pos: [11.0, 0.45, 24.0], at: [12.6, 0.75, 20.0], fov: 62 },
+    // He sets off from the counter: low, from behind, a step back, so he
+    // walks away from us, out of the kitchen and round into the hall.
+    { start: 163.75, name: "he sets off, simmering, from behind", pos: [8.1, 0.8, 24.4], at: [10.8, 0.85, 23.4], fov: 70 },
     // His clanking steps: the cat's ears go up; the dash back, full frame:
     // low, panning with him across the floor in front of the dog and up
     // onto the armchair.
@@ -171,7 +173,7 @@ const CARD = {
     // Behind him again as he comes into the living room; the cat's slit
     // eye on him; the two-shot the cut ends on: the dog in the wreckage in
     // front, the smug cat on the armchair behind.
-    { start: 173.3, name: "following him into the living room", follow: true, pos: [12.6, 0.45, 19.5], at: [13.9, 0.75, 18.0], fov: 62 },
+    { start: 173.3, name: "following him into the living room", follow: true, pos: [12.6, 0.45, 19.5], at: [13.9, 0.75, 18.0], fov: 80 },
     { start: 175.5, name: "the cat's slit eye, watching him", pos: [14.75, 0.95, 23.0], at: [14.3, 0.62, 24.2], fov: 40 },
     { start: 177.0, name: "the dog in the wreckage, the cat behind", pos: [19.0, 0.65, 20.6], at: [16.08, 0.29, 23.33], fov: 24 },
   ],

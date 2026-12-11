@@ -563,9 +563,9 @@ const Indoors = (() => {
 
   // A walk along a path of floor points, between seconds t0 and t1, easing
   // in and out at its ends; he narrows through each corner.
-  function pathWalk(t, t0, t1, pts, { stride = 28, lift = 7 } = {}) {
+  function pathWalk(t, t0, t1, pts, { stride = 28, lift = 7, ease = M.smooth } = {}) {
     const lens = pts.slice(1).map((q, i) => len2(sub2(q, pts[i]))), total = lens.reduce((a, b) => a + b, 0);
-    const dist = total * M.smooth(M.progress(t, t0, t1));
+    const dist = total * ease(M.progress(t, t0, t1));
     let k = 0, before = 0;
     while (k < lens.length - 1 && before + lens[k] < dist) { before += lens[k]; k++; }
     const dir = norm2(sub2(pts[k + 1], pts[k])), p = add2(pts[k], dir, dist - before);
@@ -761,10 +761,12 @@ const Indoors = (() => {
     } else {
       // Back to the living room, simmering: steam, cross, stiff-armed,
       // fists; the camera follows low behind him (`s.follow`).
-      he = pathWalk(t, K.leaves, K.backIn, BACK, { stride: 24, lift: 6 });
-      he.pose.mood = "cross"; he.pose.steam = 0.7; he.pose.armSwing = 0.3; he.pose.lean = 0.08; he.pose.fromBehind = true;
+      // He storms off: straight into his stride, easing only at the end.
+      he = pathWalk(t, K.leaves, K.backIn, BACK, { stride: 24, lift: 6, ease: (u) => M.lerp(u, M.smooth(u), u) });
+      he.pose.mood = "cross"; he.pose.steam = 0.7; he.pose.lean = 0.08; he.pose.fromBehind = true;
       s.turkey = ON_COUNTER;
-      if (Math.sin(t * 6) > 0.3) s.say.push({ text: "clank", w: [he.a.p[0], 1.7, he.a.p[1]] });
+      // "clank" at each footfall, beside his head, where the low follow sees it.
+      if (Math.abs(he.pose.armSwing || 0) > 0.75) s.say.push({ text: "clank", w: [he.a.p[0] - 0.3 * he.a.dir[1], 1.35, he.a.p[1] + 0.3 * he.a.dir[0]] });
       s.follow = followCam(BACK, he.a.p);
     }
     if (t >= K.heave - 0.9 && t < K.clang) s.turkey = IN_OVEN;

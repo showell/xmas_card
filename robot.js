@@ -294,10 +294,14 @@ const Robot = {
 
   // Seen from behind (the camera behind his facing): drawn square on to
   // the camera, origin between his feet, y up negative. No face: the back
-  // of his head and its antenna, his back panel, both arms hanging, fists,
-  // the legs stepping (from `feet`), and steam off his head.
+  // of his head and its antenna, his back panel, both arms swinging,
+  // fists, the legs stepping (from `feet`), and steam off his head. Walking
+  // (`armSwing`, the stride's phase), his shoulders dip side to side and his
+  // upper body bobs; cross, his shoulders hunch up round his head.
   backView(ctx, pose) {
-    const S = Robot.size, hip = pose.hip, top = -hip - S.torso, headTop = top - S.neck - S.headH, paint = pose.paint || Robot.paint;
+    const S = Robot.size, hip = pose.hip, paint = pose.paint || Robot.paint;
+    const ph = pose.armSwing || 0, hunch = pose.mood === "cross" ? 4 : 0;
+    const top = -hip - S.torso - 2.5 * Math.abs(ph), headTop = top - S.neck - S.headH + hunch;
     ctx.lineCap = "round"; ctx.lineJoin = "round";
     pose.feet.forEach((f, i) => {
       const x = i ? 8 : -8, lift = f.lift;
@@ -305,13 +309,16 @@ const Robot = {
       ctx.beginPath(); ctx.moveTo(x, -hip); ctx.lineTo(x * 1.1, -hip / 2 - lift * 0.6); ctx.lineTo(x, -lift - 3); ctx.stroke();
       ctx.fillStyle = Robot.trim; ctx.fillRect(x - 7, -lift - 6, 14, 7);
     });
-    // The arms, hanging, swinging a little with the stride (seen end on).
-    const swing = Motion.clamp(((pose.feet[1].lift || 0) - (pose.feet[0].lift || 0)) / 7, -1, 1);
+    // The upper body leans with the stride: the shoulder over the planted
+    // leg dips.
+    ctx.save(); ctx.translate(0, -hip); ctx.rotate(0.07 * ph); ctx.translate(0, hip);
+    // The arms swing with the stride, seen end on: the fist going back
+    // (toward us) rises and grows, the one going forward drops and shrinks.
     for (const side of [-1, 1]) {
-      const sh = { x: side * 18, y: top + 8 }, hand = { x: side * 22, y: top + 50 - 5 * swing * side };
+      const back = ph * side, sh = { x: side * 18, y: top + 8 - hunch }, hand = { x: side * (23 + 2 * Math.abs(ph)), y: top + 48 - 9 * back };
       ctx.strokeStyle = side < 0 ? Robot.dark : paint; ctx.lineWidth = 8;
-      ctx.beginPath(); ctx.moveTo(sh.x, sh.y); ctx.lineTo(side * 21, top + 30); ctx.lineTo(hand.x, hand.y); ctx.stroke();
-      ctx.fillStyle = Robot.trim; ctx.beginPath(); ctx.arc(hand.x, hand.y, 5.5, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(sh.x, sh.y); ctx.lineTo(side * 22, top + 28 - 4 * back); ctx.lineTo(hand.x, hand.y); ctx.stroke();
+      ctx.fillStyle = Robot.trim; ctx.beginPath(); ctx.arc(hand.x, hand.y, 6 + 1.5 * back, 0, 7); ctx.fill();
     }
     // The torso from behind: a back panel with vents, the belt.
     ctx.fillStyle = paint; ctx.strokeStyle = Robot.trim; ctx.lineWidth = 2;
@@ -320,12 +327,13 @@ const Robot = {
     ctx.strokeStyle = Robot.trim; ctx.lineWidth = 1.5;
     for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(-6, top + 12 + k * 5); ctx.lineTo(6, top + 12 + k * 5); ctx.stroke(); }
     ctx.fillStyle = Robot.trim; ctx.fillRect(-S.width / 2, -hip - 4, S.width, 6);
-    // The back of his head: a plate with two screws, the antenna on top.
-    ctx.fillStyle = Robot.trim; ctx.fillRect(-4, top - S.neck - 1, 8, S.neck + 2);
+    // The back of his head: plain, three vent slots across it, a bolt in
+    // each corner (nothing that could read as a face), the antenna on top.
+    ctx.fillStyle = Robot.trim; ctx.fillRect(-4, top - S.neck - 1 + hunch, 8, S.neck + 2 - hunch);
     ctx.fillStyle = paint; ctx.strokeStyle = Robot.trim; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.roundRect(-S.headW / 2, headTop, S.headW, S.headH, 5); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = Robot.dark; ctx.fillRect(-8, headTop + 7, 16, 11);
-    ctx.fillStyle = Robot.trim; for (const x of [-5, 5]) { ctx.beginPath(); ctx.arc(x, headTop + 12.5, 1.4, 0, 7); ctx.fill(); }
+    ctx.lineWidth = 2.2; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(-9, headTop + 9 + k * 4); ctx.lineTo(9, headTop + 9 + k * 4); ctx.stroke(); }
+    ctx.fillStyle = Robot.trim; for (const [x, y] of [[-11, 4], [11, 4], [-11, S.headH - 4], [11, S.headH - 4]]) ctx.fillRect(x - 1.5, headTop + y - 1.5, 3, 3);
     ctx.beginPath(); ctx.moveTo(0, headTop); ctx.lineTo(0, headTop - 12); ctx.stroke();
     const blink = pose.mood === "cross" && Math.sin(pose.time * 20) > 0;
     ctx.fillStyle = blink ? "#ff3030" : pose.mood === "cross" ? "#902020" : "#f2c230";
@@ -337,6 +345,7 @@ const Robot = {
       ctx.fillStyle = `rgba(235,240,245,${0.85 * (1 - age)})`;
       ctx.beginPath(); ctx.arc(drift, headTop - 6 - age * 45, 4 + age * 9, 0, 7); ctx.fill();
     }
+    ctx.restore();
     return { back: { x: 4, y: top + 22 } };
   },
 
