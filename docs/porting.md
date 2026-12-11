@@ -444,3 +444,41 @@ a `skip` (CARD.holds) to the last. The dog's sniff is a bigger lift with
   his shoulders dip, his fists swing and his shoulders hunch; the back of
   his head has vent slots and corner bolts, nothing like a face. `fov` is
   horizontal: the follow shots use 80.
+
+## Round 5: the story review (branch story-r5)
+
+Story seconds below are today's; `node tools/beats.mjs` has the movie's.
+
+- **The front door has one state function**, `World.doorOpen(story)`:
+  shut at the start; his wife opens it to let the dog out and shuts it
+  against the snow (CARD.scene1 `wifeOpens`, `wifeShuts`; she is drawn
+  through the opening, `Scene1.wifeFigure`); he opens it for the tree
+  (`openDoor`) and it stays open until it swings shut behind him
+  (`indoors.doorShut`). It swings in 95 degrees, so it reads open from
+  the lawn.
+- **A new beat, "Door open" (29.7-39.2):** up from the snow he runs to
+  the shut door, shoves it open, and hurries back for the tree (keys
+  `toDoor`, `openDoor`, `doorBack`; a skip at each cut over part of the
+  run). Every time from the old 30.8 on moved +8.4 s.
+- **The dog stays outside** until the re-bag's SPROING
+  (`Scene1.rebagSproing`): he watches the door opened, sits by the
+  house for the doorway gag (`DOORSIDE`), south of the tree for the
+  re-bag (`BAGSIDE`), and gallops in through the open door. Indoors he
+  is curled on his rug, uneasy, and dozes off under the scratch.
+- **The unwrapping, per the director's note:** no netting snag. He takes
+  scissors from a hatch in his chest (`s.hatch`, `Scene1.hatch`), two
+  slow snips fail, a puff of steam; three hard snips and the dull blades
+  bend; a bigger puff.
+- **The magnetism goes all the way off.** The test: the orange one (in
+  his hand through the snaps, so it never hangs unpulled) is hung up
+  close, it stays, a thumbs-up (`rehang`, `rehangs`, `thumbs`); the rest
+  quickly (`REHANG`), the last one crouched under the pink one (ORN 7),
+  which hooks onto a bolt on his back as he rises (`rise`, `snag`).
+- He leaves the kitchen pleased and whistling and steams only at the
+  wreckage; the mitts go down on the counter; the dog whines toward the
+  kitchen; the cat aims the last ornament.
+
+Tools for this round lived in the lane's scratch folder: a time shift
+for script.js (every story time at or after a second, moved), a strip
+renderer, and a probe that loads the scripts in Node to print where
+things are.
