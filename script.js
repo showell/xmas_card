@@ -234,7 +234,7 @@ const CARD = {
       camera: "side on, west of the front step (the re-bagging camera)", technique: "wide",
       why: "The same view as the re-bag, so the right way reads against the wrong one.",
       pos: [8.4, 1.4, 14.6], at: [12.4, 0.6, 14.2], fov: 72 },
-    { start: 72, name: "in with ease",
+    { start: 72.45, name: "in with ease",
       camera: "from the lawn just south-west of the front door (the at-the-door camera)", technique: "wide",
       why: "The same view as the failed shoves, so the easy slide through the door is the payoff.",
       pos: [9.0, 1.6, 11.0], at: [12.4, 0.8, 14.6], fov: 66 },

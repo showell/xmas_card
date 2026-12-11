@@ -963,7 +963,10 @@ const Scene1 = {
     const at = [d.p[0], 0.3, d.p[1]];
     // Turning through end on to the camera, he narrows, so the flip of
     // which way he faces on screen doesn't pop.
-    const side = Math.abs(d.dir[0] * cam.r[0] + d.dir[1] * cam.r[2]), squash = d.turning ? Math.max(0.35, Math.min(1, side / 0.5)) : 1;
+    // Never thinner than a three-quarter view, though: at least 0.6 as wide
+    // as side on, however the plane and the turn narrow him together.
+    const side = Math.abs(d.dir[0] * cam.r[0] + d.dir[1] * cam.r[2]), wideNow = Math.hypot(Tr.a, Tr.b) / Tr.scale;
+    const squash = d.turning ? Math.min(1, Math.max(0.6 / Math.max(wideNow, 0.01), 0.35, Math.min(1, side / 0.5))) : 1;
     const hop = d.opts.hop || 0;
     // Going in at the door, the part of him past the wall's plane shows only
     // through the opening, so the jamb and the dark hall take him in stages.
