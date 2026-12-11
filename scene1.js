@@ -492,13 +492,17 @@ const Scene1 = {
     if (u > 14.3 && u < 14.5) { near.x += Math.sin(u * 70) * 2; far.x += Math.sin(u * 70) * 2; }
     pose.hands = [far, near];
     const tipAt = { x: s.base.x + Tree.length, y: s.base.y };
-    // A strand of netting from the tip to his hand, then to his antenna.
-    if (u > 2.8 && u < 4.9) s.strand = [tipAt, Robot.handAt(pose, G, 1)];
-    if (u > 6.0 && u < 7.2) {
+    // A loop of netting pulled out of the knot, hooked on his fingers as his
+    // hand comes up off it; the other hand picks it off and it drops back
+    // to the bundle. Then hooked on his antenna as he straightens from
+    // peering at the knot, lifting the tip, until his head shakes it off.
+    // `s.strand` is [the knot's end, the hook end, how far it has let go].
+    if (u > 2.6 && u < 5.25) s.strand = [tipAt, Robot.handAt(pose, G, 1), M.smooth(M.progress(u, 4.9, 5.25))];
+    if (u > 6.0 && u < 8.05) {
       const J = Robot.joints(pose, G);
       const top = Robot.localToWorld(pose, G, { x: J.neck.x + J.up.x * 36, y: J.neck.y + J.up.y * 36 });
-      s.tipLift = 22 * Math.sin(M.progress(u, 6.0, 7.2) * Math.PI);
-      s.strand = [{ x: tipAt.x, y: tipAt.y - s.tipLift }, top];
+      s.tipLift = 22 * M.smooth(M.progress(u, 6.0, 6.8)) * (1 - M.smooth(M.progress(u, 7.7, 8.0)));
+      s.strand = [{ x: tipAt.x, y: tipAt.y - s.tipLift }, top, M.smooth(M.progress(u, 7.75, 8.05))];
     }
     if (u > 7.2 && u < 8.0) pose.headTilt += Math.sin((u - 7.2) * 30) * 0.25 * (1 - (u - 7.2) / 0.8);
     // The tools: scissors that don't cut (and bend), tossed; then shears.
@@ -1232,13 +1236,34 @@ const Scene1 = {
     if (bumpAt) { ctx.fillStyle = "#c0392b"; ctx.font = "bold 22px sans-serif"; ctx.textAlign = "center"; ctx.fillText("bump!", bumpAt.x, bumpAt.y); ctx.textAlign = "left"; }
   },
 
-  // A strand of netting pulled out from the bundle: a thick green mesh band.
-  strandOf(ctx, [a, b]) {
-    ctx.lineCap = "round";
-    ctx.strokeStyle = "#2f6b37"; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-    ctx.strokeStyle = "rgba(245,240,225,0.95)"; ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
-    ctx.beginPath(); ctx.moveTo(a.x, a.y - 2); ctx.lineTo(b.x, b.y - 2); ctx.moveTo(a.x, a.y + 2); ctx.lineTo(b.x, b.y + 2); ctx.stroke();
-    ctx.setLineDash([]);
+  // A loop of netting pulled out of the knot `a` and hooked over `b` (his
+  // fingers, his antenna): two strands of the dark green mesh sagging
+  // under their own weight, one more than the other, with the mesh's
+  // diamonds and cream twine between them, and a small loop round the
+  // hook. `free` 0..1: let go, the hook end drops back to the knot.
+  strandOf(ctx, [a, b0, free = 0]) {
+    const L = Motion.lerp, e = Motion.easeIn(free);
+    const b = { x: L(b0.x, a.x, e), y: L(b0.y, a.y, e) + 30 * Math.sin(Math.PI * free) };
+    const len = Math.hypot(b.x - a.x, b.y - a.y);
+    if (len < 3) return;
+    // It sags down, and where it hangs steep it bows out sideways too.
+    const nx = (b.y - a.y) / len, ny = -(b.x - a.x) / len, steep = Math.abs(b.y - a.y) / len;
+    const at = (sag, u) => { const k = 4 * sag * u * (1 - u); return { x: L(a.x, b.x, u) + nx * k * steep * 0.8, y: L(a.y, b.y, u) + k * (1 - 0.5 * steep) + ny * k * steep * 0.8 }; };
+    const s1 = 0.16 * len + 5, s2 = 0.05 * len + 2;
+    const curve = (sag) => { ctx.beginPath(); for (let i = 0; i <= 16; i++) { const p = at(sag, i / 16); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); } };
+    ctx.save(); ctx.lineCap = "round"; ctx.lineJoin = "round";
+    // The mesh between the two strands: diagonals both ways.
+    ctx.strokeStyle = "rgba(29,82,38,0.75)"; ctx.lineWidth = 1.2;
+    const n = Math.max(3, Math.round(len / 9));
+    for (let i = 0; i < n; i++) {
+      const p = at(s1, i / n), q = at(s2, (i + 1) / n), r = at(s2, i / n), w = at(s1, (i + 1) / n);
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.moveTo(r.x, r.y); ctx.lineTo(w.x, w.y); ctx.stroke();
+    }
+    ctx.strokeStyle = "#1d5226"; ctx.lineWidth = 2.4; curve(s1); ctx.stroke(); curve(s2); ctx.stroke();
+    ctx.strokeStyle = "rgba(239,230,204,0.9)"; ctx.lineWidth = 1; ctx.setLineDash([5, 4]); curve(s1); ctx.stroke(); ctx.setLineDash([]);
+    // Round the hook.
+    if (free < 0.5) { ctx.strokeStyle = "#1d5226"; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.ellipse(b.x, b.y, 6, 4, 0, 0, 7); ctx.stroke(); }
+    ctx.restore();
   },
 
   // A puff of snow and needles thrown off when the branches burst open, `dt`
