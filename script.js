@@ -1,62 +1,64 @@
-// The card's running order, as data. Each beat has a start and an end in
-// seconds, the scene it belongs to, what we see, and whether the rough cut
-// draws it yet. Nothing here draws: the scene modules and the player read it.
+// The card's script, as data: the one source of the story, the shots and
+// the timing. Each beat has a start and an end in seconds, the scene it
+// belongs to, what we see, and whether the rough cut draws it yet. Nothing
+// here draws: the scene modules and the player read it. `node
+// tools/beats.mjs` prints it as a beat sheet, every time worked out.
 "use strict";
 
 const CARD = {
   beats: [
     { start: 0, end: 5.9, scene: 1, drawn: true, title: "Home with the tree",
-      see: "From the neighbour's upstairs window: the truck pulls in off the street, nose first up the driveway, the tree in its bed wrapped tight in netting. Out he gets, and the dog comes out of the front door." },
+      see: "From the neighbour's upstairs window: the truck pulls in off the street, nose first up the driveway, the tree in its bed wrapped tight in netting. Out he gets, and a moment later the dog comes out of the open front door, barking, 'woof! woof!', and waits on the path." },
     { start: 5.9, end: 12.5, scene: 1, drawn: true, title: "Easy carry",
-      see: "The narrow bundle slides out of the bed and up onto his shoulder. He whistles across the lawn; the dog trots out to meet him." },
+      see: "Close at the tailgate, he slides the narrow bundle out (the dog out of frame, two seconds); from across the lawn, the dog waiting by the door, he hoists it onto his shoulder and comes across the lawn, whistling, and the dog trots across to meet him. He sees the dog, stops whistling, smiles, and sets the bundle down right there on the lawn, well away from the door." },
     { start: 12.5, end: 17.1, scene: 1, drawn: true, title: "Hi, buddy",
-      see: "He sees the dog and sets the bundle down right there on the lawn to greet him: a crouch, a pat on the head, 'hi, buddy!'. The dog trots off to sit and watch; he rubs his hands and turns back to the bundle." },
+      see: "Close on the two of them: he crouches and pats the dog's head, 'hi, buddy!', the dog's tail going; the dog trots off a safe way beyond the bundle and sits to watch; he rubs his hands and turns back to the bundle." },
     { start: 17.1, end: 27.1, scene: 1, drawn: true, title: "The unwrapping",
-      see: "Right there on the lawn, the dog watching, tilting his head at each gag: a knot that won't give, netting snagged on his fingers and his antenna, scissors that bend, a wipe of the brow, pruning shears. SNIP." },
+      see: "He starts on the netting where it lies. The dog is our witness, in the frame with him: tugs that drag the bundle but not the knot (a head tilt); the netting snagged on his fingers (a tilt the other way), then on his antenna (up on his feet, a step back, a worried brow, a long tilt, close on the dog with him behind); scissors that bend and get tossed (his head follows them); a wipe of the brow; off past the dog for the pruning shears (his head follows him); SNIP, and the dog is up." },
     { start: 27.1, end: 30.8, scene: 1, drawn: true, title: "Sprung",
-      see: "The tree springs open to full width and bowls him into the snow. Stars." },
+      see: "The tree bursts open and bowls him a metre back into the snow, toward the dog, who bolts back into the house. Stars. He sits up slowly and looks up at the huge tree." },
     { start: 30.8, end: 40.4, scene: 1, drawn: true, title: "The doorway",
-      see: "The door revealed. The wide end jams, three shoves, it springs back, steam and a stomp, a charge, a strain; it flings him off." },
+      see: "The door revealed. He drags the tree across the lawn to the front path and pushes it at the door head on: the wide tiers jam on both jambs and the wall. Three shoves, each a push and a stop; it springs back, steam and a stomp, a charge, a strain, and it flings him flat on his back, stars." },
     { start: 40.4, end: 50.5, scene: 1, drawn: true, title: "The penny drops",
-      see: "He looks at the netting on the lawn, at the stuck tree; the idea in a thought bubble (the open tree bumps the frame, the wrapped bundle slides through); 'aha!'; palm over his eye. He scoops up the netting." },
+      see: "He looks at the netting heap on the lawn (over his shoulder), at the stuck tree; the idea in a thought bubble (the open tree bumps the frame, the wrapped bundle slides through); 'aha!'; a slow hand over his face, held. Then he scoops up the netting." },
     { start: 50.5, end: 57.7, scene: 1, drawn: true, title: "Re-bagging",
-      see: "He hugs the branches in and the netting crawls two-thirds up; a thumbs-up; SPROING: the tree bursts open and the netting flies onto HIM. Bagged, two stiff hops, over like a log." },
+      see: "Beside the tree he hugs its branches in; the tree narrows and the netting crawls two-thirds up. Almost: a smile, a thumbs-up to us, a beat of stillness. SPROING: the branches burst out, shoving him back a stumble; the netting flies off the tree and drops over HIM, cinched tight like the tree was, one eye peeking out. Two stiff hops, and over he goes like a log beside the wide-open tree." },
     { start: 57.7, end: 60, scene: 1, drawn: true, title: "Wriggling free",
-      see: "A blink; he inches like a caterpillar, the bag slips off over his head; he gets up fuming and glares at the tree." },
+      see: "A beat lying there; a blink. He inches along like a caterpillar, the bag rides up over his head and off; he sits up, kicks it off his feet, steam, and glares at the tree." },
     { start: 60, end: 63.6, scene: 1, drawn: true, title: "The smart way",
-      see: "From the tip this time: the netting slides down toward the trunk and the branches fold back flat. A knot, a dusting of hands, a suspicious look: it holds." },
+      see: "This time he starts at the TIP: the netting slides down the tree toward the trunk and the branches fold back flat as it goes, easy. At the trunk, a knot; he dusts his hands; a suspicious glance at it: it holds." },
     { start: 63.6, end: 66.6, scene: 1, drawn: true, title: "In with ease",
-      see: "The bundle slides through the door; he ducks the lintel; the door swings shut behind him." },
+      see: "Up on his shoulder, whistling; the bundle slides through the door, he ducks the lintel; the door swings shut behind him." },
     { start: 66.6, end: 72.4, scene: 2, drawn: true, title: "Inside",
-      see: "In through the arch, dragging the bundle by its trunk to the corner, whistling; on the way past he stops for a fond scratch on the sleeping dog's head, whose tail thumps. Snip: it springs open and he hops clear. The cat's ear twitches; the dog lifts his head. Thumbs up." },
+      see: "The first look inside, the living room: he backs in through the arch, dragging the bundle by its trunk to the corner, whistling. On the way past the dog asleep on his rug he stops, turns, crouches and gives him a fond scratch on the head; still asleep, the dog's tail thumps on the floor. On to the corner; snip; it springs open, and this time he hops clear: a smug thumbs-up. On the armchair the cat's ear twitches; on his rug the dog lifts his head." },
     { start: 72.4, end: 84.5, scene: 2, drawn: true, title: "Standing it up",
-      see: "He walks the tree up hand over hand into the stand and kneels to tighten it. He turns to show the dog, thumbs up; behind him it leans at the dog, who scoots off his rug. He wags a finger at the dog, whose head hangs; then he sees it was the tree. He pushes it back; it leans again." },
+      see: "The red stand in the corner. He walks the tree up hand over hand and drops the trunk in; kneels to tighten the screws. He lets go and backs away admiring it, all the way across the room, until his heel knocks the open ornament box: one ornament jumps out and rolls to the paws of the dog, resting on his rug, whose head comes up. He turns, sees the dog with the ornament, and wags a finger at him, 'tsk tsk!'; the dog's head hangs, ears back. We saw who did it. Behind him the tree leans at the dog, who scoots off his rug (guilty, as he sees it). Then he turns: '!', the tree. He dashes over and pushes it back, lets go: it leans again." },
     { start: 84.5, end: 92.9, scene: 2, drawn: true, title: "The books",
-      see: "Books from the shelf, one wedged under the stand's foot: upright! Then it leans the other way. Hand to face. The second book: it holds. He backs away on tiptoe." },
+      see: "To the bookshelf for two books; he kneels and wedges one under the stand's foot: upright! He steps back, hands on hips; it leans slowly the other way. Hand to face. A second book: it stays. He backs away on tiptoe, not trusting it." },
     { start: 92.9, end: 99.9, scene: 3, drawn: true, title: "Decorating",
-      see: "Crouching to the low branches, tiptoe to the high ones. The dog follows each ornament like a ball; the cat naps." },
+      see: "The box of ornaments on the floor. He crouches for the low branches (knees bent, back flat, the way a robot crouches) and goes up on tiptoe for the high ones; the dog, sat by the box, follows each ornament with his head like a ball; the cat naps on the armchair." },
     { start: 99.9, end: 109.7, scene: 3, drawn: true, title: "Magnetic",
-      see: "He leans in close. Close on one ornament: it trembles, leans toward him, and SNAPS onto his chest. A second, quicker; a third, quickest. He peels them off, and gets it." },
+      see: "He leans in close to hang one. Close on the red ornament on its branch, his metal shoulder at the edge of the frame: it trembles, leans toward him on its string, holds there; SNAP, it flies onto his chest (a flash, the frame shakes, CLINK!). From the side: the purple one leans and snaps onto his head, quicker; the blue onto his belly, quickest. He peels them off into his hand and looks down at them, a long look; then '...magnetic.', hand to his brow, held while it sinks in (his head tilts, a slow push-in). He bends and sets them down under the branches. Tight on his forearm: a panel with a magnet on it, three amber bars and a slider. He pulls the slider down; the bars go out one by one, the light dims. Down, not off." },
     { start: 109.7, end: 116.7, scene: 3, drawn: true, title: "Arm's length",
-      see: "He hangs them leaning away at arm's length, and they stay. Proud, he turns away; one leaps onto his back. He doesn't notice." },
+      see: "He hangs the rest leaning away at full stretch, one foot off the floor (two shown, then a cut to the last); they stay. Proud, he steps back to admire. As he turns away, one ornament leaps onto his back (a close insert: clink); he doesn't notice." },
     { start: 116.7, end: 119.5, scene: 4, drawn: true, title: "The call",
-      see: "From the kitchen: 'Dear! The turkey!' He sets the empty box on the side table by the armchair; the cat's eye opens a slit." },
+      see: "From the kitchen, a bubble through the arch: 'Dear! The turkey!' He sets the empty ornament box on the side table by the armchair; as he goes, the cat's eye opens a slit." },
     { start: 119.5, end: 127.7, scene: 4, drawn: true, title: "Through the house",
-      see: "The roof off: out through the arch, up the hall, in at the kitchen door; his wife at the oven. The cat's head lifts." },
+      see: "The cutaway, the roof off, from high in the south: out through the arch, up the hall, in at the kitchen door; his wife at the oven. The camera cranes down; the living room is still in the frame, and the cat's head lifts." },
     { start: 127.7, end: 173.9, scene: 4, drawn: true, title: "Split screen",
-      see: "Kitchen | living room: mitts, steam fogging his eye, a turkey that won't budge | the cat climbs the tree and bats the ornaments off; the dog watches, worried. Side by side, a box in a box, a swap." },
+      see: "The heart of the idea, one grammar. Side by side: the kitchen at the left, where the action is, the living room calm at the right; she points him at the oven, puts the mitts in his hands, the oven opens, steam fogs his eye, she fans it off him | the dog lifts his nose and sniffs toward the kitchen; the cat wakes and stretches. The cat takes the frame: the living room grows to full frame, the kitchen shrinks to a box at the bottom left (he gropes, blind); the cat hops off the armchair, bounds across, leaps onto the tree low down, and climbs. The mischief: the kitchen box closes; the cat swipes the ornaments off one by one and they smash, the dog below flinching at each; the last drops onto the dog's ear; the cat on the treetop, pleased, the dog below. Back in the kitchen, a fade: he heaves, a foot up on the oven, she pumps her fists, CLANG, the turkey comes out and he staggers; she wipes his eye with a towel; the turkey thumps onto the counter. Low, from behind: he walks away from us, out of the kitchen and into the hall, steam rising, fists clenched, clank, clank, the ornament still on his back." },
     { start: 173.9, end: 185.4, scene: 4, drawn: true, title: "The fake nap",
-      see: "Footsteps: the cat dashes back to the armchair, one eye cracked. The dog stands among the wreckage, a hook on his ear." },
+      see: "Low, panning with the cat: he gallops across the floor in front of the dog and springs onto the armchair. Close on the armchair: he settles smugly, curled, eyes shut, the tip of his tail curling; one eye opens to a slit, watching, and shuts again. Behind our guy as he comes in through the arch: the tree, the dog in the wreckage. The cat's slit eye, watching him. The cut ends on the two of them, low from the corner: the dog sitting on his rug in front, worried, glass shards between his paws, an ornament hanging from his ear on its hook; the smug cat on the armchair behind." },
     { start: 185.4, end: 193.4, scene: 5, drawn: false, title: "The lecture",
-      see: "He comes back, sees the damage, and lectures the dog sternly, finger wagging. Ears droop. (The ornament still on his back.)" },
+      see: "He comes in through the arch and stops dead; steam. He turns on the dog and lectures him, finger wagging; the dog's ears and tail droop. (The ornament is still on his back, in view.)" },
     { start: 193.4, end: 198.4, scene: 5, drawn: false, title: "She knows",
-      see: "The wife walks in. She didn't see it, but she knows. She catches his wagging arm to stop the lecture." },
+      see: "She comes in behind him and takes it in: the dog, the cat's cracked eye. She didn't see it, but she knows. She catches his wagging arm." },
     { start: 198.4, end: 203.4, scene: 5, drawn: false, title: "The cat bolts",
-      see: "She turns to the cat. The cat knows she's on to it: it leaps off the armchair and escapes from the room." },
+      see: "She turns to the armchair; the cat's eye snaps open; it bolts out through the arch and away down the hall." },
     { start: 203.4, end: 209.4, scene: 5, drawn: false, title: "First slice",
-      see: "She gives the dog the turkey's first slice and pets him lovingly. His tail goes wild." },
+      see: "She brings in the turkey; the first slice goes to the dog, and a pet; his tail goes wild. He pats the dog too, sheepish." },
     { start: 209.4, end: 218.4, scene: 6, drawn: false, title: "Family photo",
-      see: "She puts the star on his antenna: he's the second tree. The family photo, ornaments and all. Merry Christmas." },
+      see: "The tree redone. She has the star, and puts it on his antenna: he's the second tree, the ornament still on his back. By the tree: him, her, the dog with his slice, the cat peeking round the arch. A flash; the frame freezes as a photo. Merry Christmas." },
   ],
 
   // Scene 1's moves: the second each one starts. scene1.js asks these and
@@ -67,88 +69,266 @@ const CARD = {
     shove: 34, recoil: 35.6, fume: 36.1, backUp: 36.8, charge: 37.1, strain: 37.7, bounce: 38.2,
     realize: 40.4, fetch: 49, rebag: 50.5, wriggle: 57.7, tipFirst: 60, slide: 63.6, end: 66.6,
   },
-  // Scene 1's cameras: each shot from its start second until the next: a
+  // The kinds of shot, a fixed list: every shot names one by its id, so a
+  // word means the same thing every time. The plain meanings are what
+  // director's mode and the beat sheet show; docs/how-to-direct.md says
+  // more about each.
+  techniques: [
+    { id: "establishing", name: "establishing shot", meaning: "wide, opens a place: where are we?" },
+    { id: "wide", name: "wide shot", meaning: "the whole action and its surroundings" },
+    { id: "medium", name: "medium shot", meaning: "a character from about the waist up, or a group" },
+    { id: "close-up", name: "close-up", meaning: "a face, a hand, one thing, big" },
+    { id: "extreme-close-up", name: "extreme close-up", meaning: "a detail: an eye, a knot, an ornament" },
+    { id: "insert", name: "insert", meaning: "a short close-up of a thing, cut into the action" },
+    { id: "reaction", name: "reaction shot", meaning: "someone responding to what just happened" },
+    { id: "two-shot", name: "two-shot", meaning: "two characters in one frame" },
+    { id: "over-the-shoulder", name: "over the shoulder", meaning: "past one character, at what they see" },
+    { id: "tracking", name: "tracking shot", meaning: "the camera moves with a character" },
+    { id: "pan", name: "pan", meaning: "the camera turns to follow" },
+    { id: "push-in", name: "push-in", meaning: "the camera moves slowly closer, for emphasis" },
+    { id: "cutaway", name: "cutaway (doll's house)", meaning: "the roof off, the house from above" },
+    { id: "split-screen", name: "split screen", meaning: "two places side by side" },
+    { id: "box-in-box", name: "box in a box", meaning: "one place full frame, another in a small box" },
+  ],
+
+  // The cameras: each shot from its start second until the next: a
   // position and a point it looks at, in world.js's metres (x east, y up, z
   // north), and a field of view in degrees. The layout is the map at the
   // top of world.js (press M or add ?map to see it with the cameras).
+  // Beside the numbers, each shot says in words what they do, for the
+  // directors: `camera` (where we watch from), `technique` (an id from
+  // CARD.techniques) and `why` (one sentence). Director's mode and
+  // tools/beats.mjs read these words from the shot itself, the object that
+  // drives the camera, so whoever changes a camera has its words on the
+  // same line; tools/shotcheck.mjs fails on a shot without them.
   shots: [
-    { start: 0, name: "the neighbour's upstairs window", pos: [6.0, 5.6, -15.8], at: [7.5, 1.2, 12.0], fov: 46 },
+    { start: 0, name: "the neighbour's upstairs window",
+      camera: "high, from the neighbour's upstairs window across the street", technique: "establishing",
+      why: "Shows the street, the house, the driveway and the truck before anything happens, and lets the dog come out of the door in the same frame.",
+      pos: [6.0, 5.6, -15.8], at: [7.5, 1.2, 12.0], fov: 46 },
     // The dog comes out of the front door just after he gets out of the cab.
-    { start: 5.5, name: "at the tailgate", pos: [7.6, 1.6, 8.4], at: [3.1, 0.9, 10.0], fov: 56 },
+    { start: 5.5, name: "at the tailgate",
+      camera: "at the back of the truck, about his shoulder height, looking along the bed", technique: "medium",
+      why: "Close enough to see the bundle slide out of the bed; the dog is left out of frame for these two seconds.",
+      pos: [7.6, 1.6, 8.4], at: [3.1, 0.9, 10.0], fov: 56 },
     // The hoist and the carry, with the door in view behind: the dog
     // waiting on the path, then trotting across the lawn to meet him, and
     // he sets the bundle down. (The tailgate shot, without the dog, is kept
     // to 2 s.)
-    { start: 7.5, name: "across the lawn", pos: [8.9, 1.7, 2.2], at: [6.6, 0.8, 10.5], fov: 72 },
+    { start: 7.5, name: "across the lawn",
+      camera: "from the south-east corner of the lawn, looking back across it to the truck and the door", technique: "wide",
+      why: "The hoist, the carry and the dog trotting over all read in one frame, with the door they are heading for behind.",
+      pos: [8.9, 1.7, 2.2], at: [6.6, 0.8, 10.5], fov: 72 },
     // One unbroken two-shot: hi, buddy (a pat), the dog off to sit and
     // watch, and the unwrapping starts right there.
-    { start: 13.1, name: "close on the lawn: hi, buddy", pos: [11.2, 1.35, 7.9], at: [9.0, 0.5, 11.6], fov: 60 },
-    { start: 19, name: "the snag, closer", pos: [10.3, 1.1, 9.0], at: [9.2, 0.75, 11.1], fov: 58 },
-    { start: 20.2, name: "close on the unwrapping, again", pos: [11.2, 1.35, 7.9], at: [9.0, 0.5, 11.6], fov: 60 },
+    { start: 13.1, name: "close on the lawn: hi, buddy",
+      camera: "close, from the lawn's south side, a little above them", technique: "two-shot",
+      why: "The greeting causes everything after it, so it plays unbroken with the robot and the dog together, and the unwrapping starts in the same frame.",
+      pos: [11.2, 1.35, 7.9], at: [9.0, 0.5, 11.6], fov: 60 },
+    { start: 19, name: "the snag, closer",
+      camera: "closer, low, from in front of him", technique: "medium",
+      why: "Close enough to read the netting snagged on his fingers, with the dog still in the back of the frame.",
+      pos: [10.3, 1.1, 9.0], at: [9.2, 0.75, 11.1], fov: 58 },
+    { start: 20.2, name: "close on the unwrapping, again",
+      camera: "close, from the lawn's south side, a little above them (the hi-buddy camera)", technique: "two-shot",
+      why: "Back to the two of them for the antenna snag, so the dog jumping up reads as his reaction.",
+      pos: [11.2, 1.35, 7.9], at: [9.0, 0.5, 11.6], fov: 60 },
     // The dog's reaction to the antenna snag, low from his side, the
     // robot in the frame with him: up, a step back, a long head tilt.
-    { start: 21.7, name: "the dog reacts", pos: [12.4, 0.85, 10.9], at: [9.45, 0.55, 12.0], fov: 62 },
-    { start: 22.5, name: "the scissors, closer", pos: [10.3, 1.0, 9.1], at: [9.3, 0.65, 11.1], fov: 54 },
-    { start: 24.3, name: "close on the unwrapping, last", pos: [11.2, 1.35, 7.9], at: [9.0, 0.5, 11.6], fov: 60 },
+    { start: 21.7, name: "the dog reacts",
+      camera: "low, at the dog's height, from his side, the robot behind him", technique: "reaction",
+      why: "The dog large in front with his worried head tilt, and the cause of it fighting the netting behind him.",
+      pos: [12.4, 0.85, 10.9], at: [9.45, 0.55, 12.0], fov: 62 },
+    { start: 22.5, name: "the scissors, closer",
+      camera: "closer, low, from in front of him", technique: "medium",
+      why: "Close enough to see the scissors bend, with the dog watching from behind.",
+      pos: [10.3, 1.0, 9.1], at: [9.3, 0.65, 11.1], fov: 54 },
+    { start: 24.3, name: "close on the unwrapping, last",
+      camera: "close, from the lawn's south side, a little above them (the hi-buddy camera)", technique: "two-shot",
+      why: "The two-shot again for the fuming, the run for the shears and the snip, so the dog never leaves the frame.",
+      pos: [11.2, 1.35, 7.9], at: [9.0, 0.5, 11.6], fov: 60 },
     // The tree bowls him toward the dog, who bolts back in at the door:
     // the robot, the tree, the dog and the door all in the frame.
-    { start: 27.75, name: "the dog bolts", pos: [10.4, 1.4, 7.6], at: [10.6, 0.6, 13.8], fov: 56 },
-    { start: 28.75, name: "back on his feet, close", pos: [9.9, 1.3, 7.6], at: [8.5, 0.5, 10.8], fov: 60 },
-    { start: 29.7, name: "the door revealed", pos: [9.6, 2.2, 3.0], at: [11.2, 1.0, 12.5], fov: 58 },
-    { start: 32.6, name: "at the door", pos: [9.0, 1.6, 11.0], at: [12.4, 0.8, 14.6], fov: 66 },
-    { start: 34, name: "the shoves, from the side", pos: [9.6, 1.2, 15.0], at: [12.6, 0.8, 15.4], fov: 60 },
-    { start: 35.8, name: "fuming, close", pos: [10.6, 1.4, 13.2], at: [12.6, 1.3, 15.0], fov: 58 },
-    { start: 36.6, name: "at the door, wide again", pos: [9.0, 1.6, 11.0], at: [12.4, 0.8, 14.6], fov: 70 },
-    { start: 38.2, name: "flung", pos: [9.8, 1.5, 11.6], at: [13.4, 0.6, 14.0], fov: 60 },
-    { start: 40.4, name: "he turns to the netting", pos: [10.4, 1.5, 9.6], at: [13.0, 1.0, 12.8], fov: 56 },
-    { start: 40.9, name: "the netting, over his shoulder", pos: [14.7, 1.7, 12.3], at: [8.5, 0.2, 10.8], fov: 50, camTo: { fov: 30 } },
-    { start: 42.3, name: "he looks at the stuck tree", pos: [10.4, 1.5, 9.6], at: [12.9, 1.0, 13.2], fov: 56 },
-    { start: 43.4, name: "the idea", pos: [10.0, 1.6, 9.0], at: [12.8, 1.5, 12.6], fov: 66 },
-    { start: 46.4, name: "aha", pos: [10.0, 1.6, 9.0], at: [12.8, 1.5, 12.6], fov: 66, camTo: { pos: [11.9, 1.3, 10.8], at: [13.3, 0.95, 12.3], fov: 48 } },
-    { start: 47.4, name: "hand to face, held", pos: [11.9, 1.3, 10.8], at: [13.3, 0.95, 12.3], fov: 48 },
-    { start: 49, name: "scooping up the netting", pos: [10.9, 1.3, 8.4], at: [8.7, 0.5, 10.9], fov: 56 },
-    { start: 49.8, name: "re-bagging, side on", pos: [8.4, 1.3, 14.4], at: [12.4, 0.6, 14.0], fov: 74 },
-    { start: 56.2, name: "bagged, close", pos: [10.6, 1.1, 14.2], at: [12.1, 0.0, 12.65], fov: 64 },
-    { start: 59.9, name: "the smart way, side on", pos: [8.4, 1.4, 14.6], at: [12.4, 0.6, 14.2], fov: 72 },
-    { start: 63.6, name: "in with ease", pos: [9.0, 1.6, 11.0], at: [12.4, 0.8, 14.6], fov: 66 },
+    { start: 27.75, name: "the dog bolts",
+      camera: "from the lawn's west side, looking north toward the front door", technique: "reaction",
+      why: "The robot bowled over, the tree and the dog bolting in at the door share one frame, so the bolt reads as a reaction to the fall.",
+      pos: [10.4, 1.4, 7.6], at: [10.6, 0.6, 13.8], fov: 56 },
+    { start: 28.75, name: "back on his feet, close",
+      camera: "close, from just south-west of him on the lawn", technique: "medium",
+      why: "Holds on him dazed under the circling stars before he gets up.",
+      pos: [9.9, 1.3, 7.6], at: [8.5, 0.5, 10.8], fov: 60 },
+    { start: 29.7, name: "the door revealed",
+      camera: "far back across the lawn, from the south, a little above head height", technique: "wide",
+      why: "Shows the whole front of the house and the door the huge tree has to go through, which sets up the next gag.",
+      pos: [9.6, 2.2, 3.0], at: [11.2, 1.0, 12.5], fov: 58 },
+    { start: 32.6, name: "at the door",
+      camera: "from the lawn just south-west of the front door", technique: "wide",
+      why: "The tree against the door frame, with the whole jam in view.",
+      pos: [9.0, 1.6, 11.0], at: [12.4, 0.8, 14.6], fov: 66 },
+    { start: 34, name: "the shoves, from the side",
+      camera: "side on, along the house's wall, west of the door", technique: "medium",
+      why: "Side on, each shove and stop reads as the tree's wide end hits the frame.",
+      pos: [9.6, 1.2, 15.0], at: [12.6, 0.8, 15.4], fov: 60 },
+    { start: 35.8, name: "fuming, close",
+      camera: "close, a little south-west of him at the door", technique: "close-up",
+      why: "His face and the steam, held, so his anger lands before the charge.",
+      pos: [10.6, 1.4, 13.2], at: [12.6, 1.3, 15.0], fov: 58 },
+    { start: 36.6, name: "at the door, wide again",
+      camera: "from the lawn just south-west of the front door, a wider lens", technique: "wide",
+      why: "Wide again so the charge and the strain have room.",
+      pos: [9.0, 1.6, 11.0], at: [12.4, 0.8, 14.6], fov: 70 },
+    { start: 38.2, name: "flung",
+      camera: "from the lawn south-west of the door, looking past the tree", technique: "wide",
+      why: "The fling lands him flat beside the tree, both in view.",
+      pos: [9.8, 1.5, 11.6], at: [13.4, 0.6, 14.0], fov: 60 },
+    { start: 40.4, name: "he turns to the netting",
+      camera: "from the lawn south-west of him, at his height", technique: "medium",
+      why: "His turn toward the netting, slowed, so we know where his look is going.",
+      pos: [10.4, 1.5, 9.6], at: [13.0, 1.0, 12.8], fov: 56 },
+    { start: 40.9, name: "the netting, over his shoulder",
+      camera: "behind him, over his shoulder, looking back across the lawn, the lens narrowing", technique: "over-the-shoulder",
+      why: "We see what he sees: the netting he threw away, the camera narrowing in on it.",
+      pos: [14.7, 1.7, 12.3], at: [8.5, 0.2, 10.8], fov: 50, camTo: { fov: 30 } },
+    { start: 42.3, name: "he looks at the stuck tree",
+      camera: "from the lawn south-west of him, at his height", technique: "medium",
+      why: "His look from the netting to the stuck tree, kept short on purpose: it is the third look at that tree.",
+      pos: [10.4, 1.5, 9.6], at: [12.9, 1.0, 13.2], fov: 56 },
+    { start: 43.4, name: "the idea",
+      camera: "from the lawn south-west of him, wider, with room above him", technique: "medium",
+      why: "Room for the thought bubble, so the idea (wrapped slides through, open jams) reads beside him.",
+      pos: [10.0, 1.6, 9.0], at: [12.8, 1.5, 12.6], fov: 66 },
+    { start: 46.4, name: "aha",
+      camera: "starts where the idea's camera was and moves in close to him", technique: "push-in",
+      why: "The move in carries the 'aha!' to his face.",
+      pos: [10.0, 1.6, 9.0], at: [12.8, 1.5, 12.6], fov: 66, camTo: { pos: [11.9, 1.3, 10.8], at: [13.3, 0.95, 12.3], fov: 48 } },
+    { start: 47.4, name: "hand to face, held",
+      camera: "close on him, where the push-in ended", technique: "close-up",
+      why: "The palm over his eye, held: the payoff of the realisation.",
+      pos: [11.9, 1.3, 10.8], at: [13.3, 0.95, 12.3], fov: 48 },
+    { start: 49, name: "scooping up the netting",
+      camera: "from the lawn south-west of the netting, looking back toward the truck", technique: "medium",
+      why: "Shows him crouching for the netting where it lies.",
+      pos: [10.9, 1.3, 8.4], at: [8.7, 0.5, 10.9], fov: 56 },
+    { start: 49.8, name: "re-bagging, side on",
+      camera: "side on, west of the front step, along the house's wall", technique: "wide",
+      why: "The whole tree and him in one frame for the hug, the sproing and the bag flying onto him.",
+      pos: [8.4, 1.3, 14.4], at: [12.4, 0.6, 14.0], fov: 74 },
+    { start: 56.2, name: "bagged, close",
+      camera: "close, looking down on him from beside the step", technique: "close-up",
+      why: "Close on him trussed in the netting, so the hops, the fall and the blink read.",
+      pos: [10.6, 1.1, 14.2], at: [12.1, 0.0, 12.65], fov: 64 },
+    { start: 59.9, name: "the smart way, side on",
+      camera: "side on, west of the front step (the re-bagging camera)", technique: "wide",
+      why: "The same view as the re-bag, so the right way reads against the wrong one.",
+      pos: [8.4, 1.4, 14.6], at: [12.4, 0.6, 14.2], fov: 72 },
+    { start: 63.6, name: "in with ease",
+      camera: "from the lawn just south-west of the front door (the at-the-door camera)", technique: "wide",
+      why: "The same view as the failed shoves, so the easy slide through the door is the payoff.",
+      pos: [9.0, 1.6, 11.0], at: [12.4, 0.8, 14.6], fov: 66 },
     // Inside (indoors.js): the living room.
-    { start: 66.6, name: "inside: in through the arch", pos: [17.2, 1.9, 16.3], at: [16.6, 0.7, 22.0], fov: 80 },
+    { start: 66.6, name: "inside: in through the arch",
+      camera: "high in the living room's corner by the arch, looking across the room", technique: "establishing",
+      why: "The first look inside: the room, the dog asleep on his rug, the cat's armchair and the tree's corner.",
+      pos: [17.2, 1.9, 16.3], at: [16.6, 0.7, 22.0], fov: 80 },
     // On the way past, a fond scratch on the sleeping dog's head; his tail thumps.
-    { start: 68.15, name: "a scratch for the dog", pos: [17.9, 1.15, 25.4], at: [16.6, 0.5, 23.1], fov: 60 },
-    { start: 70.7, name: "the snip", pos: [19.3, 1.3, 20.6], at: [17.9, 0.5, 23.3], fov: 60 },
-    { start: 71.35, name: "the cat's ear", pos: [15.7, 1.0, 22.4], at: [14.25, 0.55, 24.2], fov: 40 },
-    { start: 71.85, name: "thumbs up, the dog looks up", pos: [16.0, 1.5, 18.4], at: [17.8, 0.8, 23.2], fov: 64 },
-    { start: 72.4, name: "standing it up", pos: [18.5, 1.7, 17.4], at: [17.6, 1.0, 23.4], fov: 66 },
+    { start: 68.15, name: "a scratch for the dog",
+      camera: "low, from the living room's back corner, looking back at the rug", technique: "two-shot",
+      why: "Him and the sleeping dog close together for the fond scratch and the thumping tail.",
+      pos: [17.9, 1.15, 25.4], at: [16.6, 0.5, 23.1], fov: 60 },
+    { start: 70.7, name: "the snip",
+      camera: "from the room's east side, looking at the tree's corner", technique: "medium",
+      why: "The snip and the spring, with the dog and the cat asleep behind, about to be woken.",
+      pos: [19.3, 1.3, 20.6], at: [17.9, 0.5, 23.3], fov: 60 },
+    { start: 71.35, name: "the cat's ear",
+      camera: "low and close, beside the armchair", technique: "close-up",
+      why: "Introduces the cat: asleep, one ear flick, slowed so a first-time viewer sees him.",
+      pos: [15.7, 1.0, 22.4], at: [14.25, 0.55, 24.2], fov: 40 },
+    { start: 71.85, name: "thumbs up, the dog looks up",
+      camera: "from the room's south side, between the arch and the tree", technique: "two-shot",
+      why: "His smug thumbs-up and the dog lifting his head, in one frame.",
+      pos: [16.0, 1.5, 18.4], at: [17.8, 0.8, 23.2], fov: 64 },
+    { start: 72.4, name: "standing it up",
+      camera: "from the room's south-east, above head height, across to the tree's corner", technique: "wide",
+      why: "The whole room: the tree in its stand, the dog on his rug and the open box on the floor, set up for the blame gag.",
+      pos: [18.5, 1.7, 17.4], at: [17.6, 1.0, 23.4], fov: 66 },
     // Always blamed: the tree leans at the dog, who scoots; he wags a finger
     // at the dog, whose ears droop; then he sees it was the tree.
     // From his side, so the box sits beside his heel, not in front of him.
-    { start: 77.2, name: "tsk tsk: at the dog", pos: [19.3, 1.5, 18.95], at: [17.15, 0.7, 23.0], fov: 62 },
+    { start: 77.2, name: "tsk tsk: at the dog",
+      camera: "from his side, in the room's south-east, at his height", technique: "two-shot",
+      why: "From his side, so the box beside his heel shows it was he who knocked the ornament out, not the dog.",
+      pos: [19.3, 1.5, 18.95], at: [17.15, 0.7, 23.0], fov: 62 },
     // Side on as the ornament rolls to the dog and he turns on him: him, the dog with the ornament at his
     // paws, and the tree behind them, all clear of each other.
-    { start: 78.3, name: "tsk tsk: side on, the dog and the ornament", pos: [14.3, 1.35, 20.1], at: [16.85, 0.75, 22.9], fov: 64 },
-    { start: 81.25, name: "standing it up, again", pos: [18.5, 1.7, 17.4], at: [17.6, 1.0, 23.4], fov: 66 },
-    { start: 84.5, name: "to the bookshelf", pos: [14.2, 1.6, 19.5], at: [19.0, 0.9, 20.5], fov: 72 },
-    { start: 87.1, name: "the wedge", pos: [17.9, 0.9, 21.7], at: [18.2, 0.35, 24.0], fov: 62 },
-    { start: 88.7, name: "it leans the other way", pos: [16.0, 1.5, 19.4], at: [18.4, 1.0, 23.8], fov: 60 },
-    { start: 92.9, name: "decorating", pos: [15.0, 1.25, 19.3], at: [18.0, 0.85, 23.6], fov: 66 },
+    { start: 78.3, name: "tsk tsk: side on, the dog and the ornament",
+      camera: "side on from the west, by the armchair", technique: "two-shot",
+      why: "Him, the dog with the ornament at his paws and the leaning tree behind, all clear of each other, so we see the wrong one blamed.",
+      pos: [14.3, 1.35, 20.1], at: [16.85, 0.75, 22.9], fov: 64 },
+    { start: 81.25, name: "standing it up, again",
+      camera: "from the room's south-east, above head height (the standing-it-up camera)", technique: "wide",
+      why: "The whole room again as he turns, sees it was the tree and pushes it back.",
+      pos: [18.5, 1.7, 17.4], at: [17.6, 1.0, 23.4], fov: 66 },
+    { start: 84.5, name: "to the bookshelf",
+      camera: "from the room's west side by the armchair, looking east at the bookshelf", technique: "wide",
+      why: "Takes in the bookshelf and the tree together as he fetches the books.",
+      pos: [14.2, 1.6, 19.5], at: [19.0, 0.9, 20.5], fov: 72 },
+    { start: 87.1, name: "the wedge",
+      camera: "low, near the floor by the stand", technique: "close-up",
+      why: "Close on the book going under the stand's foot.",
+      pos: [17.9, 0.9, 21.7], at: [18.2, 0.35, 24.0], fov: 62 },
+    { start: 88.7, name: "it leans the other way",
+      camera: "from the room's south side, at his height, toward the tree's corner", technique: "medium",
+      why: "Him and the tree together for the lean the other way, the hand to the face and the second book.",
+      pos: [16.0, 1.5, 19.4], at: [18.4, 1.0, 23.8], fov: 60 },
+    { start: 92.9, name: "decorating",
+      camera: "from the room's south-west, toward the tree's corner, the dog in front", technique: "wide",
+      why: "The dog in front following each ornament like a ball, with the tree and him behind.",
+      pos: [15.0, 1.25, 19.3], at: [18.0, 0.85, 23.6], fov: 66 },
     // The magnetic gag: close on the purple one by his head as it trembles
     // and leans toward him; SNAP onto his head; then from the side for the
     // next two, quicker, and his reactions.
-    { start: 100.45, name: "the pull, extreme close", pos: [18.3, 0.74, 22.55], at: [18.1, 0.72, 23.6], fov: 56, camTo: { fov: 44 }, camFor: 1.5 },
-    { start: 102.01, name: "clink: from the side", pos: [19.6, 1.1, 22.3], at: [18.05, 0.88, 23.8], fov: 48 },
+    { start: 100.45, name: "the pull, extreme close",
+      camera: "tight beside the tree at ornament height, his shoulder at the frame's edge, the lens narrowing", technique: "extreme-close-up",
+      why: "Close enough to see one ornament tremble and lean toward him before it snaps.",
+      pos: [18.3, 0.74, 22.55], at: [18.1, 0.72, 23.6], fov: 56, camTo: { fov: 44 }, camFor: 1.5 },
+    { start: 102.01, name: "clink: from the side",
+      camera: "from the tree's east side, beside him, at his height", technique: "medium",
+      why: "From the side for the next two snaps, onto his head and his belly, and his '...magnetic.', held.",
+      pos: [19.6, 1.1, 22.3], at: [18.05, 0.88, 23.8], fov: 48 },
     // He turns his magnetism down: tight on the panel on his forearm.
-    { start: 107.3, name: "the magnetism panel, close", pos: [18.50, 0.98, 23.22], at: [17.95, 0.89, 23.71], fov: 30 },
-    { start: 109.3, name: "arm's length", pos: [15.0, 1.25, 19.3], at: [18.0, 0.85, 23.6], fov: 66 },
+    { start: 107.3, name: "the magnetism panel, close",
+      camera: "tight on his forearm", technique: "insert",
+      why: "Close enough to read the panel and see the bars go out as he turns his magnetism down.",
+      pos: [18.50, 0.98, 23.22], at: [17.95, 0.89, 23.71], fov: 30 },
+    { start: 109.3, name: "arm's length",
+      camera: "from the room's south-west, toward the tree's corner (the decorating camera)", technique: "wide",
+      why: "Back to the decorating view as he hangs them at arm's length.",
+      pos: [15.0, 1.25, 19.3], at: [18.0, 0.85, 23.6], fov: 66 },
     // Two hung, then a cut (and a skip, CARD.holds) to the last one.
-    { start: 111.35, name: "arm's length, the last one", pos: [16.0, 1.3, 20.6], at: [18.0, 0.9, 23.6], fov: 56 },
-    { start: 115.2, name: "clink, on his back", pos: [19.3, 1.2, 23.0], at: [16.4, 0.9, 23.2], fov: 44 },
+    { start: 111.35, name: "arm's length, the last one",
+      camera: "closer, south-west of the tree, at his height", technique: "medium",
+      why: "Closer on the last one hung leaning away, and his pride.",
+      pos: [16.0, 1.3, 20.6], at: [18.0, 0.9, 23.6], fov: 56 },
+    { start: 115.2, name: "clink, on his back",
+      camera: "close behind him, from the tree's east side, the armchair beyond", technique: "insert",
+      why: "One ornament leaps onto his back, close, so we see it and he doesn't.",
+      pos: [19.3, 1.2, 23.0], at: [16.4, 0.9, 23.2], fov: 44 },
     // The turkey: the call, the walk through the house (a cutaway, the
     // roof off, craning toward the kitchen), then the split screen.
-    { start: 116.7, name: "the call", pos: [16.4, 1.9, 18.8], at: [15.6, 0.7, 23.2], fov: 70 },
-    { start: 119.5, name: "through the house (cutaway)", cutaway: true, pos: [17.5, 10, 10.5], at: [11.8, 0, 22.0], fov: 60, camTo: { pos: [15.5, 8.5, 13.5] } },
+    { start: 116.7, name: "the call",
+      camera: "high, from the room's south side near the arch", technique: "wide",
+      why: "The bubble from the kitchen, the box set down by the armchair and the cat's eye opening a slit, all in one view.",
+      pos: [16.4, 1.9, 18.8], at: [15.6, 0.7, 23.2], fov: 70 },
+    { start: 119.5, name: "through the house (cutaway)",
+      camera: "high in the south, above the house with the roof off, craning lower", technique: "cutaway",
+      why: "Follows him through the house to the kitchen while the living room stays in the frame.",
+      cutaway: true, pos: [17.5, 10, 10.5], at: [11.8, 0, 22.0], fov: 60, camTo: { pos: [15.5, 8.5, 13.5] } },
     // The split screen, one grammar. It opens side by side: the kitchen at
     // the left, where the action is; the living room calm at the right.
-    { start: 127.7, name: "split: kitchen | living room", under: { cutaway: true, pos: [15.5, 8.5, 13.5], at: [11.8, 0, 22.0], fov: 60 }, panes: [
+    { start: 127.7, name: "split: kitchen | living room",
+      camera: "two cameras: in the kitchen by the oven, and low in the living room facing the armchair and the dog", technique: "split-screen",
+      why: "Both rooms at once, the kitchen at the left where the action is and the living room calm at the right.",
+      under: { cutaway: true, pos: [15.5, 8.5, 13.5], at: [11.8, 0, 22.0], fov: 60 }, panes: [
       { name: "kitchen", pos: [9.9, 1.35, 22.85], at: [8.1, 0.85, 24.8], fov: 54, rect: [-478, 0, 478, 540], rectTo: [0, 0, 478, 540], rectFor: 0.7 },
       { name: "living room: the armchair and the dog", pos: [15.7, 1.3, 19.9], at: [15.75, 0.5, 24.0], fov: 60, rect: [960, 0, 478, 540], rectTo: [482, 0, 478, 540], rectFor: 0.7 },
     ] },
@@ -156,42 +336,78 @@ const CARD = {
     // a box at the left; the camera goes with him from the chair to the tree.
     // Under the panes, the living room full frame, so no gap shows while
     // its pane grows over the kitchen's.
-    { start: 133.8, name: "the cat takes the frame, the kitchen boxed at the left", under: { pos: [15.7, 1.3, 19.9], at: [15.75, 0.5, 24.0], fov: 60 }, panes: [
+    { start: 133.8, name: "the cat takes the frame, the kitchen boxed at the left",
+      camera: "the living-room camera, moving in with the cat from the armchair to the tree; the kitchen in a small box at the bottom left", technique: "box-in-box",
+      why: "The cat becomes the subject while the box keeps the robot's blind groping going.",
+      under: { pos: [15.7, 1.3, 19.9], at: [15.75, 0.5, 24.0], fov: 60 }, panes: [
       { name: "living room: the chair to the tree", pos: [15.7, 1.3, 19.9], at: [15.75, 0.5, 24.0], fov: 60, camTo: { pos: [16.1, 1.2, 21.3], at: [17.25, 0.75, 24.1], fov: 40 }, camFor: 3.2, rect: [482, 0, 478, 540], rectTo: [0, 0, 960, 540], rectFor: 0.5 },
       { name: "kitchen inset", pos: [9.9, 1.35, 22.85], at: [8.1, 0.85, 24.8], fov: 54, rect: [0, 0, 478, 540], rectTo: [24, 336, 320, 180], rectFor: 0.7 },
     ] },
     // He is the subject now: the kitchen box closes, and the living room
     // eases out to take in the whole tree for the mischief.
-    { start: 139.4, name: "the mischief: the kitchen box closes", panes: [
+    { start: 139.4, name: "the mischief: the kitchen box closes",
+      camera: "the living-room camera easing out to take in the whole tree; the kitchen box shrinking to nothing", technique: "box-in-box",
+      why: "The kitchen box closes, so all eyes are on the cat's mischief.",
+      panes: [
       { name: "living room", pos: [16.1, 1.2, 21.3], at: [17.25, 0.75, 24.1], fov: 40, camTo: { pos: [15.95, 1.1, 20.9], at: [17.7, 0.85, 24.0], fov: 58 }, camFor: 2.0, rect: [0, 0, 960, 540] },
       { name: "kitchen inset, closing", pos: [9.9, 1.35, 22.85], at: [8.1, 0.85, 24.8], fov: 54, rect: [24, 336, 320, 180], rectTo: [184, 426, 0, 0], rectFor: 0.5 },
     ] },
     // A slow push in as he works his way round the tree, wide enough for
     // the dog below, flinching, and the ornaments landing.
-    { start: 143.4, name: "the mischief, pushing in", pos: [15.95, 1.1, 20.9], at: [17.7, 0.85, 24.0], fov: 58, camTo: { at: [17.7, 0.95, 24.0], fov: 54 }, camFor: 14.0 },
+    { start: 143.4, name: "the mischief, pushing in",
+      camera: "low, from the room's south-west, moving slowly in toward the tree", technique: "push-in",
+      why: "A slow push-in as the ornaments fall, wide enough for the dog below flinching at each.",
+      pos: [15.95, 1.1, 20.9], at: [17.7, 0.85, 24.0], fov: 58, camTo: { at: [17.7, 0.95, 24.0], fov: 54 }, camFor: 14.0 },
     // The last one drops into the frame onto the dog's ear: close on him;
     // then the cat on the treetop, pleased, and the dog below, one two-shot.
-    { start: 158.15, name: "the ornament on the dog's ear", pos: [16.3, 0.75, 22.85], at: [16.95, 0.5, 23.72], fov: 40 },
-    { start: 159.9, name: "the cat on the treetop", pos: [15.2, 1.2, 19.6], at: [17.4, 1.1, 24.0], fov: 56, camTo: { at: [17.45, 1.0, 24.0], fov: 51 }, camFor: 2.5 },
+    { start: 158.15, name: "the ornament on the dog's ear",
+      camera: "low and close on the dog, from beside the rug", technique: "close-up",
+      why: "The last ornament lands on the dog's ear: the frame-up takes shape.",
+      pos: [16.3, 0.75, 22.85], at: [16.95, 0.5, 23.72], fov: 40 },
+    { start: 159.9, name: "the cat on the treetop",
+      camera: "from the room's south-west at standing height, a slight move in", technique: "two-shot",
+      why: "The dog below and the pleased cat on the treetop in one frame: who did it, and who will be blamed.",
+      pos: [15.2, 1.2, 19.6], at: [17.4, 1.1, 24.0], fov: 56, camTo: { at: [17.45, 1.0, 24.0], fov: 51 }, camFor: 2.5 },
     // The mischief done, a fade back to the kitchen: the last heave, CLANG,
     // the eye wiped, the turkey on the counter, and off he goes.
-    { start: 162.4, name: "back in the kitchen", fadeIn: 0.7, pos: [10.6, 1.4, 21.9], at: [8.4, 0.8, 24.4], fov: 64 },
+    { start: 162.4, name: "back in the kitchen",
+      camera: "in the kitchen, from by the hall door, looking at the oven", technique: "two-shot",
+      why: "Him and his wife for the last heave, the CLANG and the wiped eye, faded in from the living room.",
+      fadeIn: 0.7, pos: [10.6, 1.4, 21.9], at: [8.4, 0.8, 24.4], fov: 64 },
     // Following him, low, from behind: out of the kitchen, up the hall,
     // simmering (indoors.js sets the camera, `follow`).
     // He sets off from the counter: low, from behind, a step back, so he
     // walks away from us, out of the kitchen and round into the hall.
-    { start: 170.15, name: "he sets off, simmering, from behind", pos: [8.1, 0.8, 24.4], at: [10.8, 0.85, 23.4], fov: 70 },
+    { start: 170.15, name: "he sets off, simmering, from behind",
+      camera: "low in the kitchen by the oven, behind him", technique: "medium",
+      why: "He walks away from us out of the kitchen, so his back, the steam and the ornament on it show.",
+      pos: [8.1, 0.8, 24.4], at: [10.8, 0.85, 23.4], fov: 70 },
     // His clanking steps: the cat's ears go up; the dash back, full frame:
     // low, panning with him across the floor in front of the dog and up
     // onto the armchair.
-    { start: 174.4, name: "the dash back", pos: [16.2, 0.55, 20.9], at: [17.1, 0.3, 22.9], fov: 52, camTo: { at: [14.5, 0.45, 24.1] }, camFor: 1.25 },
-    { start: 175.8, name: "the fake nap", pos: [15.0, 1.4, 19.6], at: [16.0, 0.8, 23.8], fov: 66, camTo: { pos: [14.75, 0.95, 23.0], at: [14.3, 0.62, 24.2], fov: 40 }, camFor: 2.2 },
+    { start: 174.4, name: "the dash back",
+      camera: "low on the living-room floor, turning with the cat from the tree to the armchair", technique: "pan",
+      why: "The camera turns with the cat's gallop past the dog and up onto the armchair.",
+      pos: [16.2, 0.55, 20.9], at: [17.1, 0.3, 22.9], fov: 52, camTo: { at: [14.5, 0.45, 24.1] }, camFor: 1.25 },
+    { start: 175.8, name: "the fake nap",
+      camera: "starts wide on the armchair and moves in close to the cat", technique: "push-in",
+      why: "The move in lands on the cat settling smug, eyes shut, faking it.",
+      pos: [15.0, 1.4, 19.6], at: [16.0, 0.8, 23.8], fov: 66, camTo: { pos: [14.75, 0.95, 23.0], at: [14.3, 0.62, 24.2], fov: 40 }, camFor: 2.2 },
     // Behind him again as he comes into the living room; the cat's slit
     // eye on him; the two-shot the cut ends on: the dog in the wreckage in
     // front, the smug cat on the armchair behind.
-    { start: 179.7, name: "following him into the living room", follow: true, pos: [12.6, 0.45, 19.5], at: [13.9, 0.75, 18.0], fov: 80 },
-    { start: 181.9, name: "the cat's slit eye, watching him", pos: [14.75, 0.95, 23.0], at: [14.3, 0.62, 24.2], fov: 40 },
-    { start: 183.4, name: "the dog in the wreckage, the cat behind", pos: [19.0, 0.65, 20.6], at: [16.08, 0.29, 23.33], fov: 24 },
+    { start: 179.7, name: "following him into the living room",
+      camera: "low behind him, moving with him through the arch", technique: "tracking",
+      why: "We come in with him and see what he sees: the tree and the dog in the wreckage.",
+      follow: true, pos: [12.6, 0.45, 19.5], at: [13.9, 0.75, 18.0], fov: 80 },
+    { start: 181.9, name: "the cat's slit eye, watching him",
+      camera: "low and close on the armchair", technique: "close-up",
+      why: "The slit eye watching him tells us the nap is fake.",
+      pos: [14.75, 0.95, 23.0], at: [14.3, 0.62, 24.2], fov: 40 },
+    { start: 183.4, name: "the dog in the wreckage, the cat behind",
+      camera: "low from the room's east corner, a long lens", technique: "two-shot",
+      why: "The worried dog in front and the smug cat behind: the frame-up in one frame, and the cut's last.",
+      pos: [19.0, 0.65, 20.6], at: [16.08, 0.29, 23.33], fov: 24 },
   ],
   // Indoors (indoors.js): the second each move starts, from the door
   // swinging shut behind him to the fake nap.
@@ -299,6 +515,22 @@ CARD.movieAt = (story) => {
     if (story < h.at) break;
     if (h.skip) { if (story < h.at + h.skip) return h.at + ahead; ahead -= h.skip; continue; }
     if (story < h.at + r * h.for) return h.at + ahead + (story - h.at) / r;
+    ahead += h.for * (1 - r);
+  }
+  return story + ahead;
+};
+
+// The first movie second whose story second is `story` or later: where a
+// shot or a beat that starts at story second `story` first shows. Unlike
+// CARD.movieAt it counts a hold that holds `story` still from the hold's
+// start, since that hold is already on screen. tools/beats.mjs reads it.
+CARD.shownAt = (story) => {
+  let ahead = 0;
+  for (const h of CARD.holds) {
+    const at = h.at + ahead, r = h.rate || 0;
+    if (story <= h.at) return story + ahead;
+    if (h.skip) { if (story < h.at + h.skip) return at; ahead -= h.skip; continue; }
+    if (r > 0 && story <= h.at + r * h.for) return at + (story - h.at) / r;
     ahead += h.for * (1 - r);
   }
   return story + ahead;
