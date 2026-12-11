@@ -57,7 +57,7 @@ function plant(name, pattern, refuse, accept, opts = {}) {
   const onlyItsCheck = !!opts.onlyItsCheck;
   const r = checked(refuse, opts), a = checked(accept, opts);
   const bad = [...r.errors, ...r.warnings].filter((m) => pattern.test(m));
-  const its = pattern.source.match(/^\^([a-z ]+):/)[1];
+  const its = pattern.source.match(/^\^([a-z -]+):/)[1];
   const wrong = [...a.errors.filter((m) => !onlyItsCheck || m.startsWith(`${its}:`)), ...a.warnings.filter((m) => pattern.test(m))];
   if (bad.length && !wrong.length) { passed++; console.log(`ok   ${name}: ${bad[0]}`); }
   else { failed++; console.log(`FAIL ${name}: refused ${bad.length ? "found" : "NOT found"}; near miss ${wrong.length ? "WRONGLY refused: " + wrong[0] : "accepted"}`); }

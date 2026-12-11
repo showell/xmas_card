@@ -13,7 +13,7 @@ const Movie = (() => {
     Adapter.install(solved);
     const holds = [];
     for (const n of Object.keys(story.scenes)) holds.push(...(story.scenes[n].holds || []));
-    const clock = Clock.make(Clock.resolve(holds, solved));
+    const clock = Clock.make(Clock.resolve(Clock.kept(holds, cut), solved));
     const length = clock.movieAt(solved.end) + TAIL;
     const crew = Crew.plan(story, solved, clock, length);
     // What is on screen at movie second m.
