@@ -350,7 +350,9 @@ const Poses = (() => {
     situp(c, g) {
       const k = M.smooth(c.u);
       if (g.dazed) c.out.extras.stars = true;
-      c.pose.tilt = M.lerp(-Math.PI / 2 + 0.05, 0, k);
+      // The sitting pose, tipped back on the lawn and rocking up.
+      Object.assign(c.pose, ROBOT_BODY.sitting());
+      c.pose.tilt = M.lerp(-1.25, 0, k);
     },
     getup(c) {
       const k = M.smooth(c.u);
