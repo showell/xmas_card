@@ -102,13 +102,15 @@ const Story = (() => {
     { name: "stand screws", initial: "loose", states: ["loose", "uneven"], moves: ["loose -> uneven"] },
     // The magnet in his chest plate glows only while his magnetism is on.
     { name: "chest plate", initial: "dark", states: ["dark", "glowing"], moves: [["dark -> glowing", { when: "magnetism: on" }], "glowing -> dark"] },
-    { name: "ornament box", initial: "full", states: ["full", "knocked", "empty", "on the side table"],
-      moves: ["full -> knocked -> empty -> on the side table", "full -> empty"] },
+    // Knocked over by the blame gag, he rights it as he blames the dog (3.15).
+    { name: "ornament box", initial: "full", states: ["full", "knocked", "righted", "empty", "on the side table"],
+      moves: ["full -> knocked -> righted -> empty -> on the side table", "full -> empty"] },
     { name: "book 1", initial: "on the side table", states: ["on the side table", "in his hand", "under the stand"], moves: ["on the side table -> in his hand -> under the stand"] },
     { name: "book 2", initial: "on the side table", states: ["on the side table", "in his hand", "under the stand"], moves: ["on the side table -> in his hand -> under the stand"] },
     // The plan's mitts start "in her hands"; here they hang by the oven
     // until she takes them (5.7).
-    { name: "mitts", initial: "by the oven", states: ["by the oven", "in her hands", "on his hands", "on the counter"], moves: ["by the oven -> in her hands -> on his hands -> on the counter"] },
+    // She pulls them on (5.7), slips them off to hold them out to him (6.1b).
+    { name: "mitts", initial: "by the oven", states: ["by the oven", "on her hands", "in her hands", "on his hands", "on the counter"], moves: ["by the oven -> on her hands -> in her hands -> on his hands -> on the counter"] },
     { name: "turkey", initial: "roasting", states: ["roasting", "done", "in the oven, gripped", "in his mitts", "on the counter", "carved"],
       moves: ["roasting -> done -> in the oven, gripped -> in his mitts -> on the counter -> carved"] },
     { name: "plate", initial: "in the kitchen", states: ["in the kitchen", "in her hand", "with the dog"], moves: ["in the kitchen -> in her hand -> with the dog"] },
@@ -182,8 +184,6 @@ const Story = (() => {
     // He walks in on the wreck (7.5a); she sets the tree right (8.15).
     "the wrecked tree": { owner: "robot", stays: { machine: "green", is: "hung high" }, until: "the end" },
     "he trusts the cat": { owner: "robot", stays: { machine: "cat attitude", is: "fled" }, until: "the end" },
-    // A magnet pulls only while it is on (the guards on "stuck to him" and
-    // "glowing"); off is final, so no magnetic effect can follow the fix.
   };
 
   return { characters, props, propMovers, machines, placeMachines, placeRegions, doorOpeners, doorActs, involuntary, kitchenProps, frontDoorSwing, problems, ornaments, scenes: {} };

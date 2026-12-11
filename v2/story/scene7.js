@@ -15,9 +15,9 @@
 
 Story.scenes[7] = {
   events: [
-    { id: "7.1", name: "he heads back to finish the tree, at a brisk stride", actor: "robot", after: "6.20", plus: 0.5,
-      reason: "hasty: back to finish the tree, the stray still to pick up",
-      whenCut: { "the blame gag": { reason: "hasty: back to finish the tree" } },
+    { id: "7.1", name: "he marches back to finish the tree, proud and heavy-footed after the turkey: CLANK, CLANK", actor: "robot", after: "6.20", plus: 0.5,
+      reason: "hasty: a proud, heavy march back to the tree, the stray still to pick up",
+      whenCut: { "the blame gag": { reason: "hasty: a proud, heavy march back to the tree" } },
       changes: ["robot place: in the kitchen -> in the hall"],
       sounds: { start: "CLANK, CLANK" },
 
@@ -76,6 +76,8 @@ Story.scenes[7] = {
       reason: "hasty: the cat sits there good as gold",
       problem: "he trusts the cat",
       story: true,
+
+      skip: "the walk from the arch to the armchair: from his first step to the pat",
 
       law: "seq", parts: [{ law: "walk", path: ["by the armchair"] }, { length: 1.4 }] },
 

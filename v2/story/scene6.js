@@ -7,7 +7,8 @@
 // living room, the cat crosses to the tree and climbs, and every swipe
 // goes with a kitchen noise: the gold on the second OW (his paw comes away
 // glittery), the silver and the white and the red on the HNNGs. The dog
-// pads over to the shards, whines toward the kitchen, and cowers; at the
+// pads over to the shards, whines toward the kitchen, and backs off to
+// his rug to cower; at the
 // last BANG his head turns, and the cat drops the green onto his ear.
 //
 // Read it as scene1.js says. A swipe (`does: "swipes"`) goes `with` a
@@ -31,8 +32,9 @@ Story.scenes[6] = {
 
       law: "swing", length: 0.6 },
 
-    { id: "6.1b", name: "she stands back, the mitts held out to him", actor: "wife", with: "6.1a",
+    { id: "6.1b", name: "she stands back, slips the mitts off and holds them out to him", actor: "wife", with: "6.1a",
       reason: "sensible: room for him at the oven, and the mitts ready",
+      changes: ["mitts: on her hands -> in her hands"],
 
       law: "walk", path: ["oven side"] },
 
@@ -153,13 +155,13 @@ Story.scenes[6] = {
 
       length: 1.0 },
 
-    { id: "6.13a", name: "the dog cowers under the branches, ears flat", actor: "dog", after: "6.12a",
+    { id: "6.13a", name: "the dog backs away from the falling ornaments to the edge of his rug, his safe place, and cowers there, ears flat", actor: "dog", after: "6.12a",
       answers: "6.12",
       changes: ["dog attitude: pleading -> cowering"],
 
-      length: 1.0 },
+      law: "trot", path: ["rug east edge"] },
 
-    { id: "6.13b", name: "the cat looks straight down at the dog, and waits", actor: "cat", after: "6.12",
+    { id: "6.13b", name: "the cat creeps out along the branch over the rug, looks straight down at the dog, and waits", actor: "cat", after: "6.12",
       reason: "cunning: the carry is quiet, so he waits for the next bang",
 
       length: 1.0, layer: "head" },
@@ -202,7 +204,7 @@ Story.scenes[6] = {
 
       length: 1.2, layer: "head" },
 
-    { id: "6.18", name: "the cat climbs to the treetop and sits, pleased", actor: "cat", after: "6.16",
+    { id: "6.18", name: "the cat climbs to the treetop and sits, smug: chin up, a flick of the tail, never a smile", actor: "cat", after: "6.16",
       reason: "mischievous: the top of the tree, for the view",
       changes: ["cat place: in the tree -> treetop", "cat attitude: scheming -> pleased"],
       story: true,
@@ -230,7 +232,7 @@ Story.scenes[6] = {
   ],
 
   starts: {
-    "robot mood": "hasty", "turkey": "done", "mitts": "in her hands", "oven door": "shut", "wife doing": "at the oven",
+    "robot mood": "hasty", "turkey": "done", "mitts": "on her hands", "oven door": "shut", "wife doing": "at the oven",
     "cat place": "armchair", "cat attitude": "scheming", "cat paw": "clean", "dog attitude": "watching",
     "gold": "hung high", "silver": "hung high", "white": "hung high", "red": "hung high", "green": "hung high",
   },

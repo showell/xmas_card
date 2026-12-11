@@ -60,7 +60,7 @@ Story.scenes[4] = {
 
       law: "snap", args: { creep: 0.1 } },
 
-    { id: "4.6", name: "he looks down at the three on him, a long look", actor: "robot", after: "4.5a",
+    { id: "4.6", name: "he goes cross-eyed up at the purple on his brow, then looks down at the red and the blue on his chest and belly: a long look", actor: "robot", after: "4.5a",
       of: "4.3", does: "gapes",
       changes: ["robot mood: hasty -> frustrated"],
       story: true,

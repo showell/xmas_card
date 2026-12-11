@@ -122,9 +122,9 @@ Story.scenes[3] = {
 
       law: "roll", from: "box", path: ["by the rug"] },
 
-    { id: "3.15", name: "he blames the dog: a stern finger, a grunt", actor: "robot", after: "3.13",
+    { id: "3.15", name: "he rights the box with a grunt and blames the dog: a stern finger", actor: "robot", after: "3.13",
       reason: "hasty: fair to be cross, but he overreacts and takes none of the blame",
-      changes: ["dog attitude: startled -> blamed"],
+      changes: ["dog attitude: startled -> blamed", "ornament box: knocked -> righted"],
       story: true, optional: "the blame gag",
 
       length: 1.6 },
@@ -188,6 +188,8 @@ Story.scenes[3] = {
         { change: "book 2: on the side table -> in his hand", at: "@by the side table" },
         "robot mood: frustrated -> resourceful",
       ],
+
+      skip: "the walk back to the stand: from the books in his hand (after 3.23's look) to the wedge",
 
       law: "seq", parts: [{ law: "walk", path: ["by the side table"] }, { length: 0.6 }, { law: "walk", path: ["at the stand"] }] },
 

@@ -82,30 +82,32 @@ Story.scenes[2] = {
       changes: ["robot mood: frustrated -> resourceful"],
       story: true,
 
-      length: 1.2 },
+      length: 0.6 },
 
     { id: "2.12", name: "he looks at the stuck tree", actor: "robot", after: "2.11",
       reason: "resourceful: a look at what's wrong",
 
-      length: 1.0 },
+      length: 0.5 },
 
-    { id: "2.13", name: "he has the idea: wrapped, it would slide through", actor: "robot", after: "2.12",
+    // The idea is quick: a grunt and a think, and the bulb.
+    { id: "2.13", name: "he grunts and thinks: wrapped, it would slide through", actor: "robot", after: "2.12",
       of: "2.12", does: "realizes",
+      sounds: { start: "HMM" },
       story: true,
 
-      length: 2.5 },
+      length: 0.6 },
 
     { id: "2.14", name: "a light goes on over his head", actor: "robot", after: "2.13",
       of: "2.13", does: "light bulb",
       story: true,
 
-      length: 0.8 },
+      length: 0.5 },
 
     { id: "2.15", name: "he palms his face", actor: "robot", after: "2.14",
       of: "2.13", does: "palms face",
       story: true,
 
-      length: 1.4 },
+      length: 0.8 },
 
     { id: "2.16", name: "he goes to the heap of netting", actor: "robot", after: "2.15",
       reason: "hasty: the idea's good, so now",
@@ -267,7 +269,7 @@ Story.scenes[2] = {
     { with: "2.3", plus: 0.4, for: 1.2, rate: 0.5, why: "the jam" },
     { with: "2.6", for: 1.3, rate: 0, cam: { push: 0.1 }, why: "the fuming, held, before the charge" },
     { after: "2.8", for: 0.8, rate: 0, why: "flat on his back" },
-    { with: "2.11", for: 1.6, rate: 0.3, why: "the look at the heap" },
+    { with: "2.11", for: 0.8, rate: 0.5, why: "the look at the heap" },
     { with: "2.15", for: 0.6, rate: 0, why: "the palm" },
     { with: "2.22@front door", for: 1.0, rate: 0.4, why: "the dog through the doorway" },
     { after: "2.21", for: 0.8, rate: 0, why: "trussed, one eye peeking" },

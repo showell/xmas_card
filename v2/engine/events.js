@@ -34,8 +34,11 @@ const Events = (() => {
     // Scenes 3 to 8: `whenCut: { "<group>": { field: value } }` replaces
     // fields when that optional group is cut (a change that differs);
     // `sounds: { "#pull2": "OW!" }` the comic lettering at a mark ("start"
-    // or "end" for a written length); `says`, the one spoken line.
-    "whenCut", "sounds", "says"];
+    // or "end" for a written length); `says`, the one spoken line;
+    // `skip: "<what to cut>"`, a note to the shots lane that the event
+    // holds setup walking it should cut around (a skip landing on a cut),
+    // for scenes with no shots yet.
+    "whenCut", "sounds", "says", "skip"];
   const PART_FIELDS = ["law", "args", "length", "path"];
   const LAYERS = ["body", "head", "face", "voice"];
   // A plus over this many story seconds is hand timing, and warns.
@@ -89,6 +92,7 @@ const Events = (() => {
       if (!actors.has(e.actor)) err(e.id, `has an unknown actor "${e.actor}"`);
       if (e.layer != null && !LAYERS.includes(e.layer)) err(e.id, `has an unknown layer "${e.layer}"`);
       for (const p of e.parts || []) for (const k of Object.keys(p)) if (!PART_FIELDS.includes(k)) err(e.id, `has a part with an unknown field "${k}"`);
+      if (e.skip != null && !(typeof e.skip === "string" && /\S/.test(e.skip))) err(e.id, `has skip ${JSON.stringify(e.skip)}: a skip note is words for the shots lane, saying what to cut`);
       if (e.from != null && !Laws.PATH_LAWS.includes(e.law)) err(e.id, `has from on a ${e.law || "written"} law; from goes only on a path law (${Laws.PATH_LAWS.join(", ")})`);
     });
     const refOk = (e, ref, what) => {

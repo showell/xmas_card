@@ -1,6 +1,6 @@
 // Scene 5: The re-hang, with the kitchen. He hangs the three again, looks
 // into the box (still more) and sighs, and grinds through the rest, each
-// slower; meanwhile, in the kitchen, his wife gets a dish from the fridge
+// slower than the last, all of them shown; meanwhile, in the kitchen, his wife gets a dish from the fridge
 // and sets it on the table, pulls on the mitts, opens the oven and tries
 // the pan: too heavy for her. She shuts the oven and calls him, the card's
 // one spoken line. He backs out from under the branches in a hurry, and
@@ -68,7 +68,7 @@ Story.scenes[5] = {
 
       length: 1.2 },
 
-    { id: "5.5", name: "he hangs the rest low, each slower, a sigh between; the pink crouched under the branches", actor: "robot", after: "5.4",
+    { id: "5.5", name: "he hangs the rest low, each slower than the last, a sigh between; the pink crouched under the branches", actor: "robot", after: "5.4",
       reason: "hasty: grinding through it",
       changes: [
         { change: "teal: in the box -> in his hand -> hung low", at: ["#hang1", "#hook1"] },
@@ -76,11 +76,11 @@ Story.scenes[5] = {
         { change: "cream: in the box -> in his hand -> hung low", at: ["#hang3", "#hook3"] },
         { change: "robot body: standing -> crouched", at: "#hang4" },
         { change: "pink: in the box -> in his hand -> hung low", at: ["#hang4", "#hook4"] },
-        "ornament box: knocked -> empty",
+        "ornament box: righted -> empty",
       ],
       solves: "the long re-hang",
       whenCut: { "the blame gag": {
-        args: { n: 5, between: 0.6, how: "low, slower each time" },
+        args: { n: 5, between: 0.6, slowing: 0.8, how: "low, slower each time" },
         changes: [
           { change: "teal: in the box -> in his hand -> hung low", at: ["#hang1", "#hook1"] },
           { change: "bronze: in the box -> in his hand -> hung low", at: ["#hang2", "#hook2"] },
@@ -91,7 +91,8 @@ Story.scenes[5] = {
           "ornament box: full -> empty",
         ] } },
 
-      law: "hang", args: { n: 4, between: 0.6, how: "low, slower each time" } },
+      // Each hang's tempo is 0.8 of the last's (the law's `slowing`).
+      law: "hang", args: { n: 4, between: 0.6, slowing: 0.8, how: "low, slower each time" } },
 
     { id: "5.6", name: "the dog's head follows each ornament", actor: "dog", with: "5.5",
       answers: "5.5",
@@ -99,9 +100,10 @@ Story.scenes[5] = {
       law: "ongoing", until: { after: "5.5" }, layer: "head" },
 
     // The kitchen: the pan.
-    { id: "5.7", name: "she goes to the oven and pulls on the mitts", actor: "wife", with: "5.5#hang3",
+    { id: "5.7", name: "she goes to the oven and pulls on the mitts", actor: "wife", with: "5.5#hang4",
       reason: "sensible: time to check the turkey",
-      changes: ["wife doing: cooking -> at the oven", "mitts: by the oven -> in her hands"],
+      whenCut: { "the blame gag": { with: "5.5#hang5" } },
+      changes: ["wife doing: cooking -> at the oven", "mitts: by the oven -> on her hands"],
 
       law: "seq", parts: [{ law: "walk", path: ["at the oven"] }, { length: 0.6 }] },
 
@@ -181,14 +183,13 @@ Story.scenes[5] = {
     "robot place": "in the living room", "robot body": "standing", "robot mood": "hasty",
     "red": "in his hand", "purple": "in his hand", "blue": "in his hand",
     "teal": "in the box", "bronze": "in the box", "cream": "in the box", "pink": "in the box",
-    "ornament box": "knocked", "stray": "by the rug",
+    "ornament box": "righted", "stray": "by the rug",
     "wife doing": "cooking", "mitts": "by the oven", "turkey": "roasting", "fridge door": "shut", "oven door": "shut",
     "cat attitude": "resting",
   },
   whenCut: { "the blame gag": { starts: { "ornament box": "full", "stray": "in the box" } } },
 
   holds: [
-    { with: "5.5#hang2", skipTo: { with: "5.5#hang4" }, why: "the clock jumps: two more hung" },
     { with: "5.10", for: 1.0, rate: 0.35, why: "the hook taking the pink" },
     { with: "5.13@arch", skipTo: { with: "5.13@kitchen door" }, why: "the hall walk, in no pane" },
   ],

@@ -255,6 +255,18 @@ test("hang: n hangs, #hangk and #hookk in order, the pauses between, nothing mov
   assert(law.at(0).hang === 1 && law.at(1).hang === 4 && law.at(1).hooked, "ends");
   assert(near(Laws.hang({}, 1).length, 1.1) && "#hook1" in Laws.hang({}, 1).marks, "one hang");
 });
+test("hang: slowing makes each hang, and the sigh before it, slower than the last by the factor", () => {
+  const law = Laws.hang({ n: 4, between: 0.5, slowing: 0.8 }, 1.3);
+  const span = (k) => law.marks[`#hang${k + 1}`] - law.marks[`#hang${k}`];
+  for (let k = 1; k <= 2; k++) assert(near(span(k + 1), span(k) / 0.8), `hang ${k + 1} isn't 1/0.8 of hang ${k}: ${span(k)}, ${span(k + 1)}`);
+  assert(near(law.marks["#hook1"], 0.6 * 1.1 / 1.3), "the first hang at the full tempo");
+  assert(near(law.length, [0, 1, 2, 3].reduce((s, k) => s + (1.1 + (k ? 0.5 : 0)) / (1.3 * 0.8 ** k), 0)), `length ${law.length}`);
+  const hangs = us(400).map((u) => law.at(u).hang);
+  assert(hangs.every((h, i) => i === 0 || h >= hangs[i - 1]) && law.at(1).hang === 4 && law.at(1).hooked, "the hangs in order, ending hooked");
+  assert(near(Laws.hang({ n: 4, between: 0.5, slowing: 1 }, 1.3).length, Laws.hang({ n: 4, between: 0.5 }, 1.3).length), "slowing 1 is no slowing");
+  let threw = null; try { Laws.hang({ n: 2, slowing: 1.2 }, 1); } catch (x) { threw = x.message; }
+  assert(threw && /slowing/.test(threw), "a slowing over 1 (each faster) is refused");
+});
 test("climb: the feet on the floor or a branch at u 0 and 1, eased between", () => {
   const law = Laws.climb({ from: 0.8, to: 1.9 }, 1.15);
   assert(near(law.at(0).height, 0.8) && near(law.at(1).height, 1.9), "ends");

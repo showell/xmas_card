@@ -17,8 +17,12 @@
 
 Story.scenes[8] = {
   events: [
-    { id: "8.1", name: "his wife brings the first slice, and walks in on the lecture", actor: "wife", with: "7.8",
-      reason: "sensible: the first slice goes to the one who lifted the pan",
+    // She hears his HMPH! from the kitchen: she was carving the first slice
+    // for him, thanks for the pan, and brings it in to see what's wrong.
+    { id: "8.1", name: "his wife hears his HMPH!, and brings in the first slice she carved for him", actor: "wife", with: "7.8", plus: 0.3,
+      answers: "7.8",
+      heard: "his HMPH! from the living room",
+      skip: "her hall walk, from the kitchen door to the arch, in no pane (as 5.13's): she reaches the arch about 4 s in",
       changes: [
         { change: "plate: in the kitchen -> in her hand", at: "start" },
         { change: "wife doing: carving -> bringing the slice", at: "start" },
@@ -100,20 +104,30 @@ Story.scenes[8] = {
 
     { id: "8.9", name: "she gives the dog the first slice", actor: "wife", after: "8.8",
       reason: "wise: the wronged one first",
-      changes: ["plate: in her hand -> with the dog", "dog attitude: lectured -> rewarded", { change: "wife doing: reading the room -> rewarding", at: "start" }],
+      changes: ["plate: in her hand -> with the dog", { change: "wife doing: reading the room -> rewarding", at: "start" }],
       story: true,
 
       length: 1.4 },
 
-    { id: "8.10", name: "he looks at the dog, at her, and nods", actor: "robot", after: "8.9",
+    { id: "8.9a", name: "the dog gobbles the slice and thumps his tail", actor: "dog", after: "8.9",
+      answers: "8.9",
+      changes: ["dog attitude: lectured -> rewarded"],
+      sounds: { start: "GULP", end: "THUMP THUMP" },
+      story: true,
+
+      length: 1.5 },
+
+    { id: "8.10", name: "he looks at the dog, at her, and nods", actor: "robot", after: "8.9a",
       answers: "8.9",
       changes: ["robot mood: sheepish -> content"],
       story: true,
 
       length: 1.2 },
 
-    { id: "8.11", name: "he smiles, his first smile in the card", actor: "robot", after: "8.10",
-      of: "8.10", does: "smiles",
+    // The dog's happiness is what makes him smile (a reply: the cause is
+    // the dog's event, not his own).
+    { id: "8.11", name: "he smiles at the dog's thumping tail, his first smile in the card", actor: "robot", after: "8.10",
+      answers: "8.9a", does: "smiles",
       story: true,
 
       length: 1.4, layer: "face" },
@@ -139,7 +153,7 @@ Story.scenes[8] = {
       law: "seq", parts: [{ law: "walk", path: ["south of the dog", "behind the dog", "behind him, at the dog"] }, { length: 0.8 }] },
 
     { id: "8.15", name: "she hangs the pink one and the green one on the tree", actor: "wife", after: "8.14",
-      reason: "sensible: back where they belong, up high",
+      reason: "sensible: the bare top needs them",
       changes: [
         { change: "pink: in her hand -> hung high", at: "#hook1" },
         { change: "green: in her hand -> hung high", at: "#hook2" },
@@ -165,6 +179,7 @@ Story.scenes[8] = {
 
   holds: [
     { with: "8.5p", for: 1.2, rate: 0.5, why: "her look reaching the paw" },
+    { after: "8.5a", for: 1.0, rate: 0, why: "caught: the cat and his own glittering paw" },
     { with: "8.6", for: 0.8, rate: 0.5, why: "the leap off the chair" },
     { with: "8.11", for: 1.6, rate: 0, cam: { push: 0.05 }, why: "the first smile" },
     { with: "8.16", for: 2.5, rate: 0, cam: { push: 0.05 }, why: "the end, held" },

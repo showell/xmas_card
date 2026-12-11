@@ -155,20 +155,34 @@ const Laws = (() => {
 
   // Hanging ornaments: `n` hangs, each a reach, a hook and a step back
   // (HANG seconds), with `between` seconds (a sigh) before every hang but
-  // the first. `#hangk` is the k-th hang's start (the reach into the box),
-  // `#hookk` the moment it hooks on. Nothing moves on the floor.
-  function hang({ n = 1, between = 0 }, tempo) {
+  // the first. `slowing` (0 to 1) makes each hang slower than the last: the
+  // k-th hang, and the sigh before it, run at tempo x slowing^(k-1) (5.5's
+  // long re-hang). `#hangk` is the k-th hang's start (the reach into the
+  // box), `#hookk` the moment it hooks on. Nothing moves on the floor.
+  function hang({ n = 1, between = 0, slowing = 1 }, tempo) {
     if (!(Number.isInteger(n) && n > 0)) throw new Error(`hang: n is a whole number of hangs, got ${n}`);
     if (!(between >= 0)) throw new Error(`hang: between is seconds, got ${between}`);
-    const one = HANG / tempo, gap = between / tempo, L = n * one + (n - 1) * gap, marks = {};
+    if (!(slowing > 0 && slowing <= 1)) throw new Error(`hang: slowing is a tempo factor over 0 and at most 1, got ${slowing}`);
+    const ones = [], gaps = [], starts = [], marks = {};
+    let s = 0;
     for (let k = 1; k <= n; k++) {
-      const s = (k - 1) * (one + gap);
+      const t = tempo * Math.pow(slowing, k - 1), gap = k > 1 ? between / t : 0, one = HANG / t;
+      s += gap;
+      ones.push(one); gaps.push(gap); starts.push(s);
       marks[`#hang${k}`] = s;
       marks[`#hook${k}`] = s + HOOK_SHARE * one;
+      s += one;
     }
+    const L = s;
+    // Hang k runs from starts[k-1] for ones[k-1]; the sigh after it is the
+    // next hang's gap.
     const at = (u) => {
-      const t = clamp01(u) * L, k = Math.min(n, Math.floor(t / (one + gap)) + 1), local = t - (k - 1) * (one + gap);
-      return local <= one ? { hang: k, phase: local / one, hooked: local >= HOOK_SHARE * one } : { hang: k, phase: 1, hooked: true, between: (local - one) / gap };
+      const t = clamp01(u) * L;
+      let k = n;
+      while (k > 1 && t < starts[k - 1] - gaps[k - 1]) k--;
+      const local = t - starts[k - 1], one = ones[k - 1];
+      if (local < 0) return { hang: k - 1, phase: 1, hooked: true, between: (local + gaps[k - 1]) / gaps[k - 1] };
+      return { hang: k, phase: Math.min(1, local / one), hooked: local >= HOOK_SHARE * one };
     };
     return { length: L, marks, at };
   }

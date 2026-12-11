@@ -86,6 +86,9 @@ plant("from on a seq", /^anchors: 2\.29 has from on a seq law/,
 plant("a computed place named like a mark", /^solve: scene 2 computes "hall", which is already a mark/,
   (S) => { S.scenes[2].computed.hall = { at: "2.8" }; }, (S) => { S.scenes[2].computed["flung again"] = { at: "2.8" }; });
 
+plant("a skip note that isn't words", /^anchors: 1\.26 has skip true: a skip note is words/,
+  (S) => { ev(S, "1.26").skip = true; }, (S) => { ev(S, "1.26").skip = "the walk to the truck and back"; });
+
 // hand timing: the boundary is 0.5 s
 plant("hand timing over 0.5", /^hand timing: 1\.19 /, (S) => { ev(S, "1.19").plus = 0.51; }, (S) => { ev(S, "1.19").plus = 0.5; });
 
