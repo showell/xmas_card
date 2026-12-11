@@ -41,7 +41,9 @@ console.log("\nHOLDS AND SKIPS");
 for (const h of clock.holds) console.log(`${Clock.describe(h.anchor).padEnd(22)} story ${s(h.at)}  movie ${s(clock.shownAt(h.at))}  ${h.skip ? `skip ${s(h.skip)}` : `for ${h.for}, rate ${h.rate}`}  ${h.why || ""}`);
 
 console.log("\nSHOTS (movie seconds; what each claims to show)");
+// A take: its operator, position, lens and what it claims; a split lists its panes, left to right.
+const take = (t) => `${t.operator} @ ${t.position}, fov ${t.fov}${t.move ? " (moves)" : ""}: ${t.shows.map((x) => (typeof x === "string" ? x : x.what)).join(", ")}`;
 for (const sh of Movie.make(Story).crew.shots)
-  console.log(`${sh.id.padEnd(3)} ${s(sh.movieStart).padStart(7)} to ${s(sh.movieEnd).padStart(7)}  ${sh.operator} @ ${sh.position}, fov ${sh.fov}${sh.move ? " (moves)" : ""}  ${sh.title}: ${sh.shows.map((x) => (typeof x === "string" ? x : x.what)).join(", ")}`);
+  console.log(`${sh.id.padEnd(3)} ${s(sh.movieStart).padStart(7)} to ${s(sh.movieEnd).padStart(7)}  ${sh.title}${sh.panes ? " (split)" : ""}  ${sh.takes.map(take).join("  |  ")}`);
 
 console.log(`\nTOTAL: story ${s(solved.end)} s, movie ${s(clock.movieAt(solved.end))} s, ${solved.events.length} events`);

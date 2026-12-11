@@ -431,5 +431,24 @@ cam("overlap: the dog watches from too close", /^overlap: dog\/robot are 0\.\d+ 
 cam("adapter: a front-door swing world.js can't draw", /^adapter: .*1\.3a swings for 0\.50 s/,
   (S) => { ev(S, "1.3a").length = 0.5; }, (S) => { ev(S, "1.3a").length = 0.45; ev(S, "1.3").length = 0.25; });
 
+// The house's walls and glass (Stage.hidden), and the split's panes.
+const ALL_CAM = { all: true, camera: true };
+// A long lens on the cat on the front window's sill, from the lawn, as the door shuts.
+const sillShot = { id: "2i", title: "the sill", after: "2.31a", operator: "B", position: "lawn east", aim: [14.7, 1.2, 16.0], fov: 24, technique: "insert", why: "a plant", shows: ["cat"] };
+cam("shows: a wall hides the cat; the front window's glass doesn't", /^shows: 2i claims cat, which is hidden behind a building/,
+  (S, g) => { S.scenes[2].shots.push({ ...sillShot }); Object.assign(g.World.INSIDE.windows[0], { a: 15.5, b: 16.9 }); },
+  (S, g) => { S.scenes[2].shots.push({ ...sillShot }); Object.assign(g.World.INSIDE.windows[0], { a: 14.1, b: 15.5 }); }, true);
+const hallOperator = (S, at) => { S.crew.operators.H = { rig: "tripod", start: "hallway", outdoors: false }; S.crew.positions.hallway = at; };
+plant("crew in frame: an operator seen through the arch; a wall hides one", /^crew in frame: 3a has operator H in frame/,
+  (S) => hallOperator(S, [13.0, 1.5, 18.0]), (S) => hallOperator(S, [12.0, 1.5, 21.5]), ALL_CAM);
+const paneOf = (S, id, op) => shotOf(S, id).panes.find((p) => p.operator === op);
+plant("shows: a pane's claim is held to its own pane", /^shows: 5c\/F claims ornament box, which (is hidden|is behind|is \d+% inside)/,
+  (S) => paneOf(S, "5c", "F").shows.push("ornament box"), (S) => paneOf(S, "5a", "G").shows.push("ornament box"), ALL_CAM);
+plant("two seconds: a pane easing open shows only part of its picture", /^two seconds: 5\.2 has wife off screen/,
+  (S) => { shotOf(S, "5a").opens = 3.0; }, (S) => { shotOf(S, "5a").opens = 0.8; }, ALL_CAM);
+plant("shots: a split whose panes don't tile the frame", /^shots: - shot 5a has panes that don't tile the frame left to right \(one starts at 0\.55, not 0\.5\)/,
+  (S) => { paneOf(S, "5a", "G").at = [0.55, 1]; },
+  (S) => { paneOf(S, "5a", "G").at = [0.55, 1]; paneOf(S, "5a", "F").at = [0, 0.55]; }, { ...ALL_CAM, onlyItsCheck: true });
+
 console.log(`check tests: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
