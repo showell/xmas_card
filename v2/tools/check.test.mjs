@@ -81,8 +81,8 @@ plant("a path on the head layer (review T5)", /^solve: 1\.17 moves dog on the he
   (S) => { const a = ev(S, "1.17"); a.law = "trot"; a.path = ["greet"]; delete a.length; a.layer = "body"; });
 
 // kinds, and causes in the anchor chain within the window
-plant("no kind", /^kinds: 1\.4 declares no kind/, (S) => { delete ev(S, "1.4").reason; }, (S) => { delete ev(S, "1.4").reason; ev(S, "1.4").of = "1.1"; });
-plant("two kinds", /^kinds: 1\.4 declares 2 kinds/, (S) => { ev(S, "1.4").answers = "1.2"; }, (S) => { delete ev(S, "1.4").reason; ev(S, "1.4").of = "1.1"; });
+plant("no kind", /^kinds: 1\.4 declares no kind/, (S) => { delete ev(S, "1.4").reason; }, (S) => { ev(S, "1.4").reason = "hasty: out at once"; });
+plant("two kinds", /^kinds: 1\.4 declares 2 kinds/, (S) => { ev(S, "1.4").answers = "1.2"; }, (S) => { const e = ev(S, "1.4"); delete e.reason; e.of = "1.1"; e.does = "falls"; });
 plant("a trait not his", /^kinds: 1\.4 gives the reason "sensible"/,
   (S) => { ev(S, "1.4").reason = "sensible: tidy"; }, (S) => { ev(S, "1.4").reason = "hasty: quick"; });
 plant("a reason with no words", /^kinds: 1\.4 has reason "hasty"/, (S) => { ev(S, "1.4").reason = "hasty"; }, (S) => { ev(S, "1.4").reason = "hasty: x"; });
@@ -96,11 +96,26 @@ plant("a prop's choice", /^kinds: 1\.29 is a prop's event, so it must be a conse
   (S) => { delete ev(S, "1.29").of; ev(S, "1.29").reason = "hasty: pop"; }, (S) => { ev(S, "1.29").plus = 0.2; });
 plant("a cause outside the anchor chain", /^kinds: 1\.6 answers 1\.5, which isn't in its anchor chain/,
   (S) => { ev(S, "1.6").answers = "1.5"; }, (S) => { ev(S, "1.6").answers = "1.1"; });
-plant("a choice laundered as an old consequence (review T1)", /^kinds: 2\.31 is of 1\.1, which (isn't in its anchor chain|ended)/,
-  (S) => { const e = ev(S, "2.31"); delete e.reason; e.of = "1.1"; }, (S) => { const e = ev(S, "2.31"); delete e.reason; e.of = "2.30"; });
+const blink = (of) => ({ id: "2.30x", name: "he blinks", actor: "robot", after: "2.30", of, does: "blinks", layer: "face", length: 0.4 });
+plant("a consequence of an old event (review T1)", /^kinds: 2\.30x is of 1\.1, which (isn't in its anchor chain|ended)/,
+  (S) => ins(S, "2.30", blink("1.1")), (S) => ins(S, "2.30", blink("2.30")));
+plant("a choice written as a consequence (review M3: 1.24)", /^kinds: 1\.24 is a consequence \(of 1\.23\), so it must be an involuntary act/,
+  (S) => { const e = ev(S, "1.24"); delete e.reason; e.of = "1.23"; },
+  (S) => { const e = ev(S, "1.24"); delete e.reason; e.of = "1.23"; e.does = "blinks"; e.layer = "face"; delete e.changes; });
+plant("a glare written as a consequence (review N3: 2.27)", /^kinds: 2\.27 is a consequence \(of 2\.26\), so it must be an involuntary act \(does: .*\), not "glares"/,
+  (S) => { const e = ev(S, "2.27"); delete e.reason; e.of = "2.26"; e.does = "glares"; },
+  (S) => { const e = ev(S, "2.27"); delete e.reason; e.of = "2.26"; e.does = "blinks"; });
+plant("frustration 30 s after its setback, through an of chain (review R1)", /^moves: 2\.32 robot mood: hasty -> frustrated needs at a setback to him: its setback, 2\.23, ended/,
+  (S) => {
+    for (const id of ["2.25", "2.26", "2.27", "2.28", "2.29", "2.29a", "2.30", "2.31"]) { const e = ev(S, id); delete e.reason; e.of = e.after; }
+    S.scenes[2].events.push({ id: "2.32", name: "he fumes, for no reason", actor: "robot", after: "2.31a", of: "2.31", does: "fumes", changes: ["robot mood: hasty -> frustrated"], length: 1.0 });
+  },
+  (S) => { ev(S, "2.5").length = 2.5; });
+plant("the setback walk is bounded as a whole: 3.5 s refused, 2.5 s accepted", /^moves: 2\.6 robot mood: hasty -> frustrated needs at a setback to him: its setback, 2\.4, ended 3\.50 s/,
+  (S) => { ev(S, "2.5").length = 3.5; }, (S) => { ev(S, "2.5").length = 2.5; });
 plant("frustration long after its setback (review T2)", /^kinds: 2\.32 is of 1\.20/,
-  (S) => { S.scenes[2].events.push({ id: "2.32", name: "he fumes", actor: "robot", after: "2.31a", of: "1.20", changes: ["robot mood: hasty -> frustrated"], length: 1.0 }); },
-  (S) => { S.scenes[2].events.push({ id: "2.32", name: "he blinks", actor: "robot", after: "2.31a", of: "2.31", length: 0.5, layer: "face" }); });
+  (S) => { S.scenes[2].events.push({ id: "2.32", name: "he fumes", actor: "robot", after: "2.31a", of: "1.20", does: "fumes", changes: ["robot mood: hasty -> frustrated"], length: 1.0 }); },
+  (S) => { S.scenes[2].events.push({ id: "2.32", name: "he blinks", actor: "robot", after: "2.31a", of: "2.31", does: "blinks", length: 0.5, layer: "face" }); });
 plant("the cause window: over 3 s refused, under accepted", /^kinds: 1\.34 is of 1\.29, which ended [\d.]+ s before it starts/,
   (S) => { ev(S, "1.33").length = 4.0; }, (S) => { ev(S, "1.33").length = 3.5; });
 

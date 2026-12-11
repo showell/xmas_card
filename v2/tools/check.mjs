@@ -84,6 +84,7 @@ export function check(g, { cut = [] } = {}) {
     if (!cause) { error("kinds", e.id, `${what} an unknown event "${ref}"`); continue; }
     if (e.answers != null && cause.actor === e.actor) error("kinds", e.id, `answers ${ref}, its own actor's event; a reply answers another actor`);
     if (e.of != null && ch && cause.actor !== e.actor && Story.characters[cause.actor]) error("kinds", e.id, `is of ${ref}, another character's event; that is a reply (answers)`);
+    if (e.of != null && ch && !Story.involuntary.includes(e.does)) error("kinds", e.id, `is a consequence (of ${ref}), so it must be an involuntary act (does: ${Story.involuntary.join(", ")}), not ${e.does == null ? "nothing" : `"${e.does}"`}; a choice needs a reason`);
     if (cause.start > e.start) error("kinds", e.id, `${what} ${ref}, which starts later`);
     else if (!chainOf(e).has(ref)) error("kinds", e.id, `${what} ${ref}, which isn't in its anchor chain (${[...chainOf(e)].join(" <- ") || "none"})`);
     else if (cause.end < e.start - Events.CAUSE_WINDOW) error("kinds", e.id, `${what} ${ref}, which ended ${(e.start - cause.end).toFixed(2)} s before it starts (more than ${Events.CAUSE_WINDOW} s)`);
@@ -93,12 +94,16 @@ export function check(g, { cut = [] } = {}) {
   // then; each move allowed for this event, its guard holding.
   const owns = (name, owner) => Story.problems[name] != null && Story.problems[name].owner === owner;
   const isSetback = (x, owner) => (x.problem != null && owns(x.problem, owner)) || (x.attempts != null && owns(x.attempts, owner) && x.solves !== x.attempts);
-  // At a setback: the event is one, or its `of` chain reaches one (each
-  // link held to the anchor chain and the window by kinds).
-  const isSetbackFor = (e, owner) => {
-    for (let x = e, seen = new Set(); x && !seen.has(x.id); seen.add(x.id), x = x.of != null ? byId.get(x.of) : null)
-      if (isSetback(x, owner)) return true;
-    return false;
+  // At a setback: the event is one, or its `of` chain reaches one that
+  // ended within the cause window of the event's start (the whole walk is
+  // bounded, not each link). Returns null if so, else why not.
+  const notAtSetback = (e, owner) => {
+    for (let x = e, seen = new Set(); x && !seen.has(x.id); seen.add(x.id), x = x.of != null ? byId.get(x.of) : null) {
+      if (!isSetback(x, owner)) continue;
+      if (x === e || x.end >= e.start - Events.CAUSE_WINDOW) return null;
+      return `its setback, ${x.id}, ended ${(e.start - x.end).toFixed(2)} s before it starts, more than ${Events.CAUSE_WINDOW} s`;
+    }
+    return "no setback in its of chain";
   };
   for (const [name, list] of solved.changes) {
     const m = solved.machines.get(name);
@@ -107,11 +112,12 @@ export function check(g, { cut = [] } = {}) {
       const e = byId.get(mv.id);
       if (mv.from !== state) { error("moves", e.id, `moves ${name} from "${mv.from}", but it is "${state}" then`); state = mv.to; continue; }
       const owner = m.by ? m.by.actors[0] : null, answered = e.answers != null ? byId.get(e.answers) : null;
+      const whyNotSetback = owner ? notAtSetback(e, owner) : "the machine has no owner";
       const wrong = Machines.check(m, mv.from, mv.to, {
         event: e, time: mv.time, stateAt: (mm, t) => Events.stateAt(solved, mm, t),
-        answeredActor: answered ? answered.actor : null, setback: owner ? isSetbackFor(e, owner) : false,
+        answeredActor: answered ? answered.actor : null, setback: whyNotSetback === null,
       });
-      if (wrong) error("moves", e.id, wrong);
+      if (wrong) error("moves", e.id, /needs at a setback/.test(wrong) ? `${wrong}: ${whyNotSetback}` : wrong);
       state = mv.to;
     }
   }

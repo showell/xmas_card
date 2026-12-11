@@ -99,6 +99,10 @@ const Story = (() => {
   // the door to. Running up to a door or waving at it is not an act on it.
   const doorOpeners = ["robot", "wife"];
   const doorActs = { opens: "open", shoves: "open", shuts: "shut", heels: "shut" };
+  // What a character's consequence may do (`does`): involuntary acts only,
+  // the body or face reacting to what happened. Anything a character
+  // decides, a glare or a toss included, is a choice and needs a reason.
+  const involuntary = ["falls", "sits up", "blinks", "shivers", "fumes", "gapes", "realizes", "light bulb", "palms face"];
   // The front door's swing, world.js's own (its doorOpen swings for 0.45 s).
   const frontDoorSwing = 0.45;
 
@@ -112,5 +116,5 @@ const Story = (() => {
     "tangled in the netting": { owner: "robot", stays: { machine: "netting", not: "on him" }, until: "the end" },
   };
 
-  return { characters, props, machines, placeMachines, placeRooms, doorOpeners, doorActs, frontDoorSwing, problems, scenes: {} };
+  return { characters, props, machines, placeMachines, placeRooms, doorOpeners, doorActs, involuntary, frontDoorSwing, problems, scenes: {} };
 })();

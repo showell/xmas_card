@@ -61,7 +61,7 @@ Story.scenes[1] = {
       length: 0.6 },
 
     { id: "1.6a", name: "his wife shivers in the open doorway", actor: "wife", after: "1.6",
-      of: "1.6",
+      of: "1.6", does: "shivers",
 
       length: 0.5 },
 
@@ -162,7 +162,7 @@ Story.scenes[1] = {
       law: "tug", args: { n: 2 } },
 
     { id: "1.21", name: "he lets off steam", actor: "robot", after: "1.20",
-      of: "1.20",
+      of: "1.20", does: "fumes",
       changes: ["robot mood: hasty -> frustrated"],
       story: true,
 
@@ -183,7 +183,7 @@ Story.scenes[1] = {
       law: "tug", args: { n: 3 } },
 
     { id: "1.24", name: "he tosses the scissors over his shoulder", actor: "robot", after: "1.23",
-      of: "1.23",
+      reason: "hasty: tosses them over his shoulder",
       changes: ["scissors: bent -> on the lawn"],
 
       length: 0.6 },
@@ -221,7 +221,7 @@ Story.scenes[1] = {
       law: "spring" },
 
     { id: "1.30", name: "the tree bowls him over", actor: "robot", with: "1.29",
-      of: "1.29",
+      of: "1.29", does: "falls",
       changes: ["robot body: standing -> lying", "robot mood: resourceful -> hasty"],
       story: true,
 
@@ -241,14 +241,14 @@ Story.scenes[1] = {
       length: 0.8 },
 
     { id: "1.33", name: "he sits up, dazed, under stars", actor: "robot", after: "1.30",
-      of: "1.30",
+      of: "1.30", does: "sits up",
       changes: ["robot body: lying -> sitting"],
       story: true,
 
       length: 1.4 },
 
     { id: "1.34", name: "he looks up at how big the tree is now", actor: "robot", after: "1.33",
-      of: "1.29",
+      of: "1.29", does: "gapes",
       story: true,
 
       length: 0.8 },

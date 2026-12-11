@@ -39,7 +39,7 @@ Story.scenes[2] = {
       law: "spring", args: { amount: 0.4 } },
 
     { id: "2.6", name: "he fumes and stomps", actor: "robot", after: "2.5",
-      of: "2.5",
+      of: "2.5", does: "fumes",
       changes: ["robot mood: hasty -> frustrated"],
       story: true,
 
@@ -68,7 +68,7 @@ Story.scenes[2] = {
       length: 0.5 },
 
     { id: "2.10", name: "he sits up", actor: "robot", after: "2.8",
-      of: "2.8",
+      of: "2.8", does: "sits up",
       changes: ["robot body: lying -> sitting"],
 
       length: 1.0 },
@@ -86,19 +86,19 @@ Story.scenes[2] = {
       length: 1.0 },
 
     { id: "2.13", name: "he has the idea: wrapped, it would slide through", actor: "robot", after: "2.12",
-      of: "2.12",
+      of: "2.12", does: "realizes",
       story: true,
 
       length: 2.5 },
 
     { id: "2.14", name: "a light goes on over his head", actor: "robot", after: "2.13",
-      of: "2.13",
+      of: "2.13", does: "light bulb",
       story: true,
 
       length: 0.8 },
 
     { id: "2.15", name: "he palms his face", actor: "robot", after: "2.14",
-      of: "2.13",
+      of: "2.13", does: "palms face",
       story: true,
 
       length: 1.4 },
@@ -159,14 +159,14 @@ Story.scenes[2] = {
       length: 1.0 },
 
     { id: "2.24", name: "he topples over like a log", actor: "robot", after: "2.23",
-      of: "2.23",
+      of: "2.23", does: "falls",
       changes: ["robot body: tangled -> lying", "robot mood: hasty -> frustrated"],
       story: true,
 
       law: "fall" },
 
     { id: "2.25", name: "he blinks", actor: "robot", after: "2.24",
-      of: "2.24",
+      of: "2.24", does: "blinks",
 
       length: 0.8 },
 
