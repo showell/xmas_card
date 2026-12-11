@@ -1235,9 +1235,10 @@ const Indoors = (() => {
     const main = list[list.length - 1];
     const facing = ({ o }) => (o.q[0] - o.c[0]) * (cam.C[0] - o.q[0]) + (o.q[1] - o.c[1]) * (cam.C[1] - o.q[1]) + (o.q[2] - o.c[2]) * (cam.C[2] - o.q[2]) > 0;
     const balls = (T.orns || []).map((i) => ({ ...hangAt(T, i, T.pull && T.pull[i], s.t), color: ORN[i].c })).filter(facing);
-    // The branches the ornaments hang from (there whether or not one hangs).
-    const hooks = ORN.map((_, i) => ({ ...hangAt(T, i, T.pull && T.pull[i], s.t), i })).filter(facing)
-      .concat(BOUGHS.map(([f, ang], k) => { const o = onTree(T, f, ang, 0.95); return { o, top: [o.q[0], o.q[1] + HANG, o.q[2]], c: o.q, i: 20 + k }; }).filter(facing));
+    // The branches the ornaments hang from (there whether or not one hangs);
+    // none while it's still wrapped in its netting.
+    const hooks = (T.net > 0.5 ? [] : ORN).map((_, i) => ({ ...hangAt(T, i, T.pull && T.pull[i], s.t), i })).filter(facing)
+      .concat((T.net > 0.5 ? [] : BOUGHS).map(([f, ang], k) => { const o = onTree(T, f, ang, 0.95); return { o, top: [o.q[0], o.q[1] + HANG, o.q[2]], c: o.q, i: 20 + k }; }).filter(facing));
     prims.push({ d: main.d, at: [T.base[0], 0.8, T.base[2]], draw: (ctx) => {
       for (const part of list) part.draw(ctx);
       for (const h of hooks) { const top = cam.project(h.top), r = (cam.F * 0.06) / cam.view(h.c)[2]; if (top && r > 12) {
