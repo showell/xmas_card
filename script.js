@@ -16,15 +16,15 @@ const CARD = {
     { start: 17.1, end: 27.1, scene: 1, drawn: true, title: "The unwrapping",
       see: "He starts on the netting where it lies. The dog is our witness, in the frame with him: tugs that drag the bundle but not the knot (a head tilt); the netting snagged on his fingers (a tilt the other way), then on his antenna (up on his feet, a step back, a worried brow, a long tilt, close on the dog with him behind); scissors that bend and get tossed (his head follows them); a wipe of the brow; off past the dog for the pruning shears (his head follows him); SNIP, and the dog is up." },
     { start: 27.1, end: 29.7, scene: 1, drawn: true, title: "Sprung",
-      see: "The tree bursts open and bowls him a metre back into the snow, toward the dog, who bolts back into the house. Stars. He sits up slowly and looks up at the huge tree." },
+      see: "The tree bursts open and bowls him a metre back into the snow, toward the dog, who jumps up, startled, but stays. Stars. He sits up slowly and looks up at the huge tree." },
     { start: 29.7, end: 39.2, scene: 1, drawn: true, title: "Door open",
-      see: "He turns to the house: the front door is shut. Straight over to it at a run, a shove, and it swings wide open; he leaves it open and hurries back across the lawn for the tree." },
+      see: "He turns to the house: the front door is shut. Straight over to it at a run, a shove, and it swings wide open; he leaves it open and hurries back across the lawn for the tree. The dog, sat on the lawn, watches it all." },
     { start: 39.2, end: 48.8, scene: 1, drawn: true, title: "The doorway",
-      see: "He drags the tree across the lawn to the front path and pushes it at the door head on: the wide tiers jam on both jambs and the wall. Three shoves, each a push and a stop; it springs back, steam and a stomp, a charge, a strain, and it flings him flat on his back, stars." },
+      see: "He drags the tree across the lawn to the front path (the dog trots after and sits by the house to watch) and pushes it at the door head on: the wide tiers jam on both jambs and the wall. Three shoves, each a push and a stop; it springs back, steam and a stomp, a charge, a strain, and it flings him flat on his back, stars." },
     { start: 48.8, end: 58.9, scene: 1, drawn: true, title: "The penny drops",
       see: "He looks at the netting heap on the lawn (over his shoulder), at the stuck tree; the idea in a thought bubble (the open tree bumps the frame, the wrapped bundle slides through); 'aha!'; a slow hand over his face, held. Then he scoops up the netting." },
     { start: 58.9, end: 66.1, scene: 1, drawn: true, title: "Re-bagging",
-      see: "Beside the tree he hugs its branches in; the tree narrows and the netting crawls two-thirds up. Almost: a smile, a thumbs-up to us, a beat of stillness. SPROING: the branches burst out, shoving him back a stumble; the netting flies off the tree and drops over HIM, cinched tight like the tree was, one eye peeking out. Two stiff hops, and over he goes like a log beside the wide-open tree." },
+      see: "Beside the tree he hugs its branches in; the tree narrows and the netting crawls two-thirds up. Almost: a smile, a thumbs-up to us, a beat of stillness. SPROING: the branches burst out, shoving him back a stumble; the netting flies off the tree and drops over HIM, cinched tight like the tree was, one eye peeking out. That's enough for the dog: he bolts in through the open door. Two stiff hops, and over he goes like a log beside the wide-open tree." },
     { start: 66.1, end: 68.4, scene: 1, drawn: true, title: "Wriggling free",
       see: "A beat lying there; a blink. He inches along like a caterpillar, the bag rides up over his head and off; he sits up, kicks it off his feet, steam, and glares at the tree." },
     { start: 68.4, end: 72, scene: 1, drawn: true, title: "The smart way",
@@ -150,11 +150,11 @@ const CARD = {
       camera: "close, from the lawn's south side, a little above them (the hi-buddy camera)", technique: "two-shot",
       why: "The two-shot again for the fuming, the run for the shears and the snip, so the dog never leaves the frame.",
       pos: [11.2, 1.35, 7.9], at: [9.0, 0.5, 11.6], fov: 60 },
-    // The tree bowls him toward the dog, who bolts back in at the door:
+    // The tree bowls him toward the dog, who jumps up, startled, and stays:
     // the robot, the tree, the dog and the door all in the frame.
-    { start: 27.75, name: "the dog bolts",
+    { start: 27.75, name: "the dog jumps",
       camera: "from the lawn's west side, looking north toward the front door", technique: "reaction",
-      why: "The robot bowled over, the tree and the dog bolting in at the door share one frame, so the bolt reads as a reaction to the fall.",
+      why: "The robot bowled over toward the dog, who jumps up startled, in one frame, so the jump reads as a reaction to the fall.",
       pos: [10.4, 1.4, 7.6], at: [10.6, 0.6, 13.8], fov: 56 },
     { start: 28.75, name: "back on his feet, close",
       camera: "close, from just south-west of him on the lawn", technique: "medium",
@@ -164,11 +164,11 @@ const CARD = {
       camera: "far back across the lawn, from the south, a little above head height", technique: "wide",
       why: "Shows the whole front of the house and its shut door, the one the huge tree has to go through, as he runs over to open it.",
       pos: [9.6, 2.2, 3.0], at: [11.2, 1.0, 12.5], fov: 58 },
-    // He opens the door and leaves it open: the at-the-door camera.
+    // He opens the door and leaves it open, the dog watching in front.
     { start: 31.7, name: "he opens the door",
-      camera: "from the lawn just south-west of the front door", technique: "medium",
-      why: "Close enough to see his shove swing the door wide open, the door the tree will need.",
-      pos: [9.0, 1.6, 11.0], at: [12.4, 0.8, 14.6], fov: 66 },
+      camera: "from the lawn south-west of the front door, behind the dog", technique: "two-shot",
+      why: "The dog in front watching and, past him, the shove that swings the door wide open, the door the tree will need.",
+      pos: [8.0, 1.5, 9.8], at: [12.0, 0.8, 14.6], fov: 60 },
     // Back across the lawn for the tree, the door left open behind him.
     { start: 34.6, name: "back for the tree",
       camera: "from the lawn's east side, looking back across it to the tree", technique: "wide",
@@ -224,7 +224,7 @@ const CARD = {
       pos: [10.9, 1.3, 8.4], at: [8.7, 0.5, 10.9], fov: 56 },
     { start: 58.2, name: "re-bagging, side on",
       camera: "side on, west of the front step, along the house's wall", technique: "wide",
-      why: "The whole tree and him in one frame for the hug, the sproing and the bag flying onto him.",
+      why: "The whole tree and him in one frame for the hug, the sproing, the bag flying onto him and the dog bolting in at the open door.",
       pos: [8.4, 1.3, 14.4], at: [12.4, 0.6, 14.0], fov: 74 },
     { start: 64.6, name: "bagged, close",
       camera: "close, looking down on him from beside the step", technique: "close-up",
@@ -463,7 +463,7 @@ const CARD = {
     { at: 21.69, for: 0.5 },
     { at: 21.9, for: 1.8, rate: 0.25, cam: { push: 0.12, fov: -4 } },
     { at: 23.9, for: 0.95, rate: 0.4 },
-    // The bolt at a bit under half speed, so it reads: he keeps running.
+    // The spring and the dog's startled jump, at a bit under half speed.
     { at: 27.8, for: 2.0, rate: 0.45, cam: { push: 0.06 } },
     { at: 28.8, for: 1.2, cam: { push: 0.06 } },
     // The run to the door and back: a cut and a skip over part of each

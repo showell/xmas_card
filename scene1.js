@@ -17,6 +17,7 @@ const Scene1 = {
   holdY: GROUND - 92, // the trunk's height while he pushes it
   jam: 1885, // where the base is when the open tree sticks: its wide tiers right at the wall round the door
   grip: 88, // how far up the bundle from its base he shoulders it, its balance point
+  rebagSproing: 3.2, // seconds into the re-bag when the branches burst out of the netting
 
   // Where the tree rests: the truck's bed over the bed, the ground elsewhere.
   floorAt(x) {
@@ -267,7 +268,7 @@ const Scene1 = {
       // HIM, cinched tight. Bagged like the tree was: two stiff hops, and he
       // tips over like a log; one eye blinks through the mesh. (The cut
       // holds on that.) Then he wriggles out and the long squeeze gets it on.
-      const r = t - K.rebag, R = 3.2, F = R + 0.1;
+      const r = t - K.rebag, R = Scene1.rebagSproing, F = R + 0.1;
       s.level = false;
       let c, open = 1;
       if (r < 2.0) { const u = M.smooth(r / 2.0); c = 0.66 * u; open = M.lerp(1, 0.72, u); }
@@ -825,8 +826,12 @@ const Scene1 = {
   // way off, beyond the bundle, and watches it all for us: a head tilt at
   // the tugs and the snag, up on his feet at the antenna, a step back, a
   // worried brow; his head follows the scissors and the run for the
-  // shears; at SNIP he's up, and when the tree springs he bolts back
-  // inside. In the house he isn't drawn (indoors.js has him from there). A
+  // shears; at SNIP he's up, and when the tree springs he jumps, startled,
+  // but stays: loyal, he watches the door opened, follows the drag to the
+  // house and sits by it for the doorway gag, then moves to watch the
+  // re-bag. Its SPROING, with the robot flung back toward him, is one too
+  // many: he bolts in through the open door. In the house he isn't drawn
+  // (indoors.js has him from there). A
   // point on the lawn ([x, z]), the way he faces, and Pets.dog's options;
   // `turning` while he turns (dogFigure narrows him through it).
   dogAt(t) {
@@ -847,7 +852,7 @@ const Scene1 = {
     const bump = (a, b) => Math.max(0, Math.sin(Math.PI * M.progress(t, a, b)));
     const ramp = (a, b) => M.smooth(M.progress(t, a, b));
     const uAt = (u) => K.snip + (u * (K.spring - K.snip)) / 15; // the second of an unwrapping key
-    const out = 3.7, onPath = out + 1.2, met = K.setDown - 0.1, g = K.greet, bolt = K.spring + 0.75, gone = bolt + 0.85;
+    const out = 3.7, onPath = out + 1.2, met = K.setDown - 0.1, g = K.greet, sproing = K.rebag + Scene1.rebagSproing, bolt = sproing + 0.25, gone = bolt + 1.1;
     if (t < out || t > gone) return null;
     if (t < onPath) {
       // Out of the door and down the path a little, trotting.
@@ -882,29 +887,69 @@ const Scene1 = {
       const v = M.progress(t, g + 3.0, g + 3.3);
       return { p: WATCH, dir: turnTo(dirTo(GREET, WATCH), face, v), turning: true, opts: { pose: "stand", wag: 0.3 } };
     }
-    if (t < bolt) {
+    // Where he watches the doorway from (on the lawn west of the path, clear
+    // of the tree), and the re-bag (nearer the path, south of the tree, so
+    // the re-bag's camera sees him clear of it); the door he looks at; the
+    // tree's trunk end; the doorway's west half, past the tree's tip.
+    const DOORSIDE = [10.0, 14.6], BAGSIDE = [10.3, 13.1], DOOR = [12.6, 15.4], TRUNK = [7.6, 10.4], BAGGED = [12.0, 14.6], DOOROUT2 = [12.25, 15.3];
+    const tr = (a, b, t0, t1, more = {}) => {
+      // A trot from a to b, easing in and out of the stride.
+      const u = M.progress(t, t0, t1), v = M.progress(t, t0, t0 + 0.25);
+      return { p: seg(a, b, M.smooth(u)), dir: v < 1 ? turnTo(face, dirTo(a, b), v) : dirTo(a, b), turning: v > 0 && v < 1, opts: { pose: "trot", u: t * 2.6, stride: Math.min(M.progress(t, t0, t0 + 0.2), 1 - M.progress(t, t1 - 0.25, t1)), ...more } };
+    };
+    if (t < K.toDoor) {
       // Watching: sat down, then the reactions, each on its gag.
       const step = ramp(uAt(6.9), uAt(7.6)), stepping = t > uAt(6.9) && t < uAt(7.6);
       const p = seg(WATCH, WATCH2, step);
-      // Up on his feet at the antenna, down again at the scissors; up at SNIP.
-      const rise = 1 - ramp(g + 3.3, g + 3.7) + ramp(uAt(6.0), uAt(6.4)) * (1 - ramp(uAt(8.7), uAt(9.1))) + ramp(uAt(14.2), uAt(14.6));
-      const tilt = 0.3 * bump(uAt(1.3), uAt(2.8)) - 0.28 * bump(uAt(3.0), uAt(4.9)) + 0.42 * bump(uAt(6.6), uAt(8.3)) - 0.4 * bump(uAt(10.6), uAt(11.9));
+      // Up on his feet at the antenna, down again at the scissors; up at
+      // SNIP, and down again once the robot is up out of the snow.
+      const rise = 1 - ramp(g + 3.3, g + 3.7) + ramp(uAt(6.0), uAt(6.4)) * (1 - ramp(uAt(8.7), uAt(9.1))) + ramp(uAt(14.2), uAt(14.6)) - ramp(K.getUp, K.getUp + 0.5);
+      const tilt = 0.3 * bump(uAt(1.3), uAt(2.8)) - 0.28 * bump(uAt(3.0), uAt(4.9)) + 0.42 * bump(uAt(6.6), uAt(8.3)) - 0.4 * bump(uAt(10.6), uAt(11.9)) + 0.3 * bump(K.sit + 0.3, K.getUp);
       const perk = 0.2 + 0.5 * bump(uAt(1.3), uAt(2.8)) + 0.8 * bump(uAt(5.8), uAt(7.2)) + 0.7 * bump(uAt(10.6), uAt(11.9)) + 0.8 * ramp(uAt(14.3), uAt(14.6));
-      const worried = Math.min(1, 0.6 * bump(uAt(6.9), uAt(9.6)) + 0.8 * bump(uAt(11.1), uAt(12.8)) + ramp(uAt(14.3), uAt(14.7)));
+      const worried = Math.min(1, 0.6 * bump(uAt(6.9), uAt(9.6)) + 0.8 * bump(uAt(11.1), uAt(12.8)) + ramp(uAt(14.3), uAt(14.7))) * (1 - 0.4 * ramp(K.getUp, K.toDoor));
       // His head follows the run for the shears: round to watch, and back.
       const east = dirTo(WATCH2, on(1400, 0)), v1 = M.progress(t, uAt(12.25), uAt(12.7)), v2 = M.progress(t, uAt(13.2), uAt(13.65));
       const dir = turnTo(turnTo(face, east, v1), face, v2);
-      // Bowled toward him by the spring: a startled hop.
+      // Bowled toward him by the spring: a startled hop, and he stays put.
       const hop = 14 * bump(K.spring + 0.05, K.spring + 0.35);
       const opts = { pose: "sit", rise: M.clamp(rise, 0, 1), tilt, perk: M.clamp(perk, 0, 1), worried, wag: worried > 0.2 ? 0 : 0.15, hop };
       if (stepping) Object.assign(opts, { pose: "trot", u: -t * 2.2, stride: 0.5 * bump(uAt(6.9), uAt(7.6)) });
       return { p, dir, turning: (v1 > 0 && v1 < 1) || (v2 > 0 && v2 < 1), opts };
     }
-    // The bolt: a flat-out gallop back to the door and in, ears flying.
-    const u = M.progress(t, bolt, gone), a = u < 0.7 ? WATCH2 : DOOROUT, b = u < 0.7 ? DOOROUT : DOORIN, k = u < 0.7 ? u / 0.7 : (u - 0.7) / 0.3;
+    if (t < K.push + 0.8) {
+      // Sat where he was, he turns to watch him run to the door and open
+      // it (ears up), and round again as he comes back for the tree.
+      const v1 = M.progress(t, K.toDoor + 0.2, K.toDoor + 0.6), v2 = M.progress(t, K.doorBack + 1.6, K.doorBack + 2.0);
+      const dir = turnTo(turnTo(face, dirTo(WATCH2, DOOR), v1), dirTo(WATCH2, TRUNK), v2);
+      return { p: WATCH2, dir, turning: (v1 > 0 && v1 < 1) || (v2 > 0 && v2 < 1), opts: { pose: "sit", worried: 0.4, perk: 0.3 + 0.6 * bump(K.openDoor - 0.2, K.openDoor + 1.0), tilt: 0.25 * bump(K.openDoor, K.openDoor + 1.2), wag: 0.1 } };
+    }
+    if (t < K.push + 2.6) return tr(WATCH2, DOORSIDE, K.push + 0.8, K.push + 2.6, { wag: 0.3 });
+    if (t < K.fetch - 1.6) {
+      // Sat by the house, watching the doorway: up at the spring-back,
+      // a jump at the fling, worried after.
+      const v = M.progress(t, K.push + 2.6, K.push + 2.9);
+      const rise = bump(K.recoil - 0.05, K.fume + 0.4) + bump(K.bounce, K.bounce + 1.2);
+      const worried = Math.min(1, 0.3 + 0.7 * ramp(K.recoil, K.recoil + 0.2)) * (1 - 0.5 * ramp(K.realize + 3, K.realize + 5));
+      return { p: DOORSIDE, dir: turnTo(dirTo(WATCH2, DOORSIDE), dirTo(DOORSIDE, DOOR), v), turning: v > 0 && v < 1,
+        opts: { pose: "sit", rise: M.clamp(rise, 0, 1), worried, perk: 0.3 + 0.6 * bump(K.shove, K.recoil + 0.5), tilt: 0.3 * bump(K.fume, K.charge) - 0.3 * bump(K.realize + 1, K.realize + 4), hop: 12 * bump(K.bounce + 0.05, K.bounce + 0.3) } };
+    }
+    if (t < K.fetch - 0.4) return tr(DOORSIDE, BAGSIDE, K.fetch - 1.6, K.fetch - 0.4, { wag: 0.2, worried: 0.4 });
+    if (t < sproing) {
+      // Sat south of the tree for the re-bag, head tilting at the hug,
+      // ears up and a wag at the thumbs-up.
+      const v = M.progress(t, K.fetch - 0.4, K.fetch - 0.1);
+      return { p: BAGSIDE, dir: turnTo(dirTo(DOORSIDE, BAGSIDE), dirTo(BAGSIDE, BAGGED), v), turning: v > 0 && v < 1,
+        opts: { pose: "sit", worried: 0.3 * (1 - ramp(K.rebag + 2.0, K.rebag + 2.3)), tilt: 0.3 * bump(K.rebag + 0.4, K.rebag + 1.8), perk: 0.3 + 0.6 * ramp(K.rebag + 2.0, K.rebag + 2.3), wag: 0.5 * ramp(K.rebag + 2.0, K.rebag + 2.3) } };
+    }
+    if (t < bolt) {
+      // SPROING, the netting flying, him flung back this way: a startled hop up.
+      return { p: BAGSIDE, dir: dirTo(BAGSIDE, BAGGED), opts: { pose: "sit", rise: ramp(sproing, sproing + 0.15), worried: 1, perk: 1, hop: 16 * bump(sproing, bolt) } };
+    }
+    // The bolt: a flat-out gallop through the open door and in, ears flying.
+    const u = M.progress(t, bolt, gone), a = u < 0.65 ? BAGSIDE : DOOROUT2, b = u < 0.65 ? DOOROUT2 : DOORIN, k = u < 0.65 ? u / 0.65 : (u - 0.65) / 0.35;
     // He spins round to run, and swings in square to the door at the step.
-    const v = M.progress(t, bolt, bolt + 0.15), w = M.progress(u, 0.62, 0.78);
-    const heading = turnTo(turnTo(face, dirTo(WATCH2, DOOROUT), v), dirTo(DOOROUT, DOORIN), w);
+    const v = M.progress(t, bolt, bolt + 0.15), w = M.progress(u, 0.58, 0.74);
+    const heading = turnTo(turnTo(dirTo(BAGSIDE, BAGGED), dirTo(BAGSIDE, DOOROUT2), v), dirTo(DOOROUT2, DOORIN), w);
     return { p: seg(a, b, k), dir: heading, turning: v < 1 || (w > 0 && w < 1), opts: { pose: "gallop", u: t * 3.4, worried: 1 } };
   },
   dogFigure(prims, cam, story, t) {
