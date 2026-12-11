@@ -1,0 +1,100 @@
+// The cast, the machines and the problems: story-plan.md sections 1 to 3,
+// written out as data. Scene files add their events to `Story.scenes`.
+//
+// Lane 1 writes the machines scenes 1 and 2 touch (and the cat's and the
+// magnetism, whose states those scenes end in); the props of scenes 3 to 8
+// (ornaments, box, books, mitts, turkey, plate, fridge and oven doors, the
+// kitchen clock) come with their scenes.
+"use strict";
+
+const Story = (() => {
+  // The characters: their two traits (a choice's reason names one), their
+  // tempo (the robot's comes from his mood), and where each stands when the
+  // card starts. Anything else that has events is a prop.
+  const characters = {
+    robot: { traits: ["hasty", "resourceful"], tempo: "mood", start: "cab" },
+    wife: { traits: ["sensible", "wise"], tempo: 1.0, start: "door east" },
+    dog: { traits: ["loyal", "friendly"], tempo: 1.0, start: "hall" },
+    cat: { traits: ["mischievous", "cunning"], tempo: 1.15, start: "armchair" },
+  };
+  const props = ["front door", "truck", "tree", "netting", "scissors", "shears"];
+
+  // The robot's mood moves and their guards (story-plan.md section 2). Every
+  // mood move is on one of his own events (`by`).
+  const mood = {
+    name: "robot mood", initial: "hasty", by: { actors: ["robot"] },
+    states: ["hasty", "frustrated", "resourceful", "sheepish", "content"],
+    moves: [
+      "hasty -> frustrated",
+      "frustrated -> resourceful",
+      "resourceful -> hasty",
+      ["resourceful -> frustrated", { rule: "a reply" }],
+      ["frustrated -> hasty", { rule: "a reply to another actor" }],
+      ["frustrated -> sheepish", { rule: "scene 8" }],
+      ["sheepish -> content", { rule: "scene 8" }],
+    ],
+  };
+
+  const machines = [
+    { name: "front door", initial: "shut", states: ["shut", "open"], moves: ["shut <-> open"], by: { actors: ["front door"], law: "swing" } },
+    { name: "truck", initial: "driving", states: ["driving", "parked"], moves: ["driving -> parked"] },
+    { name: "tree", initial: "in the truck",
+      states: ["in the truck", "carried bagged", "lying bagged", "lying open", "jammed", "half bagged", "in the stand, leaning", "in the stand, upright", "in the stand, firm"],
+      moves: [
+        "in the truck -> carried bagged -> lying bagged -> lying open",
+        "lying open <-> jammed",
+        "lying open <-> half bagged",
+        "lying open -> lying bagged",
+        "lying bagged -> carried bagged",
+        "lying open -> in the stand, leaning",
+        "in the stand, leaning <-> in the stand, upright",
+        "in the stand, upright -> in the stand, firm",
+      ], final: "in the stand, firm" },
+    { name: "netting", initial: "tight on the tree",
+      states: ["tight on the tree", "heap", "in his hands", "half on, from the base", "flying", "on him", "on the tree, from the tip"],
+      moves: [
+        "tight on the tree -> heap",
+        "heap -> in his hands -> half on, from the base -> flying -> on him -> heap",
+        "heap <-> on the tree, from the tip",
+      ] },
+    { name: "scissors", initial: "in the hatch", states: ["in the hatch", "in his hand", "bent", "on the lawn"], moves: ["in the hatch -> in his hand -> bent -> on the lawn"] },
+    { name: "shears", initial: "in the truck bed", states: ["in the truck bed", "in his hands", "on the lawn", "in his hatch"],
+      moves: ["in the truck bed -> in his hands -> on the lawn -> in his hatch", "in his hatch <-> in his hands"] },
+    { name: "magnetism", initial: "on", states: ["on", "off"], moves: ["on -> off"], final: "off" },
+    { name: "robot place", initial: "in the cab", states: ["in the cab", "outdoors", "in the hall", "in the living room", "in the kitchen"],
+      moves: ["in the cab -> outdoors", "outdoors <-> in the hall", "in the hall <-> in the living room", "in the hall <-> in the kitchen"] },
+    { name: "robot body", initial: "standing", states: ["standing", "crouched", "sitting", "lying", "tangled"],
+      moves: ["standing <-> crouched", "standing -> lying -> sitting -> standing", "standing -> tangled -> lying"] },
+    mood,
+    { name: "wife place", initial: "in the hall", states: ["in the hall", "in the kitchen", "in the living room"],
+      moves: ["in the hall <-> in the kitchen", "in the hall <-> in the living room"] },
+    { name: "wife doing", initial: "cooking", anyToAny: true, by: { actors: ["wife"] },
+      states: ["idle", "at the door", "cooking", "at the oven", "helping", "carving", "bringing the slice", "reading the room", "rewarding"] },
+    { name: "dog place", initial: "in the hall", states: ["in the hall", "outdoors", "in the living room"],
+      moves: ["in the hall <-> outdoors", "in the hall <-> in the living room"] },
+    { name: "dog attitude", initial: "alert", anyToAny: true,
+      states: ["eager", "watching", "startled", "frightened", "uneasy", "dozing", "alert", "underfoot", "blamed", "curious", "flinching", "pleading", "cowering", "lectured", "rewarded"] },
+    { name: "cat place", initial: "armchair", states: ["armchair", "floor", "in the tree", "treetop", "hall"],
+      moves: ["armchair -> floor -> in the tree -> treetop -> floor -> armchair", "floor -> hall"] },
+    { name: "cat attitude", initial: "resting", states: ["resting", "scheming", "pleased", "innocent", "caught", "fled"],
+      moves: ["resting -> scheming -> pleased -> innocent -> caught -> fled"] },
+    { name: "cat paw", initial: "clean", states: ["clean", "glittery"], moves: ["clean -> glittery"] },
+  ];
+
+  // Which machine holds each character's room, for the continuity check: a
+  // path's place change must name the room the path ends in.
+  const placeMachines = { robot: "robot place", wife: "wife place", dog: "dog place", cat: "cat place" };
+  // The room names world.js uses, as each place machine spells them.
+  const placeNames = { "outdoors": "outdoors", "hall": "in the hall", "living room": "in the living room", "kitchen": "in the kitchen" };
+
+  // The problems (story-plan.md section 3): what must stay true once solved,
+  // and until when (`"the end"`, or an anchor: `{ after: id }`).
+  const problems = {
+    "the knot": { stays: { machine: "netting", not: "tight on the tree" }, until: "the end" },
+    "the door is shut": { stays: { machine: "front door", is: "open" }, until: { after: "2.30" } },
+    "the open tree won't fit the door": { stays: { machine: "tree", not: "jammed" }, until: "the end" },
+    "tangled in the netting": { stays: { machine: "netting", not: "on him" }, until: "the end" },
+  };
+
+  return { characters, props, machines, placeMachines, placeNames, problems, scenes: {} };
+})();
