@@ -972,9 +972,10 @@ const Scene1 = {
     prims.push({ d: cam.depth(at), at, draw: (ctx) => {
       const body = () => { ctx.save(); ctx.setTransform(Tr.a, Tr.b, Tr.c, Tr.d, Tr.e, Tr.f); ctx.translate(1000, 0); ctx.scale(squash, 1); ctx.translate(-1000, 0); Scene1.shadow(ctx, 1000, 32); Pets.dog(ctx, 1000, G - hop, t, d.opts); ctx.restore(); };
       const half = (inside) => { ctx.save(); ctx.setTransform(Tr.a, Tr.b, Tr.c, Tr.d, Tr.e, Tr.f); ctx.beginPath(); if (inside) ctx.rect(wallX, -1e4, 1e5, 3e4); else ctx.rect(wallX - 1e5, -1e4, 1e5, 3e4); ctx.restore(); };
-      // Out of the door, he barks at the truck: in the wide shot it says
-      // where to look.
-      const bark = story >= 3.9 && story < 5.4 ? cam.project([d.p[0], 0.75, d.p[1]]) : null;
+      // Out of the door, he barks at the truck: it says where to look. Once
+      // he's on the step, and off to his west side, clear of the doorway
+      // and his wife in it.
+      const bark = story >= 4.2 && story < 5.4 ? cam.project([d.p[0] - 1.0, 0.8, d.p[1]]) : null;
       if (bark) {
         ctx.save(); ctx.font = "bold italic 24px sans-serif"; ctx.textAlign = "center"; ctx.lineJoin = "round";
         ctx.strokeStyle = "#fff"; ctx.lineWidth = 5; ctx.strokeText("woof! woof!", bark.x, bark.y - 10);
@@ -994,7 +995,8 @@ const Scene1 = {
   wifeFigure(behind, cam, story, t) {
     const K = CARD.scene1, M = Motion, G = GROUND, D = World.DOOR;
     if (story < K.wifeOpens - 0.1 || story > K.wifeShuts + 0.6) return;
-    const P = [12.3, 16.45];
+    // On the latch side (east), clear of the door as it swings in.
+    const P = [12.75, 16.45];
     const line = { at: (px, py) => [P[0], (G - py) / 100, P[1] - (px - 1000) / 100], dir: [0, 0, -1] };
     const Tr = World.stageTransform(cam, line, 1000, true);
     const hole = [[D.x0, 0, D.z], [D.x1, 0, D.z], [D.x1, D.h, D.z], [D.x0, D.h, D.z]].map((q) => cam.project(q));
@@ -1003,8 +1005,11 @@ const Scene1 = {
     // the path after the dog.
     const bumpOf = (x, a, b) => Math.max(0, Math.sin(Math.PI * M.progress(x, a, b)));
     const reach = Math.max(bumpOf(story, K.wifeOpens - 0.1, K.wifeOpens + 0.55), bumpOf(story, K.wifeShuts - 0.15, K.wifeShuts + 0.5));
-    const pose = { x: 1000, facing: 1, turn: 1, hip: 52, lean: 0.08 * reach, feet: [{ dx: -7, lift: 0 }, { dx: 7, lift: 0 }], tilt: 0, steam: 0, mood: "calm", time: t,
-      hands: [null, reach > 0.05 ? { local: true, x: M.lerp(-6, 30, reach), y: M.lerp(-50, -88, reach) } : null],
+    // Once the dog is out, a little shiver at the snow blowing in, arms
+    // hugged to her; then she shuts it.
+    const brr = bumpOf(story, K.wifeShuts - 0.6, K.wifeShuts - 0.05), hug = brr > 0.05 && reach < 0.3;
+    const pose = { x: 1000 + 1.6 * brr * Math.sin(t * 75), facing: 1, turn: 1, hip: 52 - 3 * brr, lean: 0.08 * reach, feet: [{ dx: -7, lift: 0 }, { dx: 7, lift: 0 }], tilt: 0, steam: 0, mood: "calm", time: t,
+      hands: hug ? [{ local: true, x: 14, y: -84 }, { local: true, x: 16, y: -80 }] : [null, reach > 0.05 ? { local: true, x: M.lerp(-6, 30, reach), y: M.lerp(-50, -88, reach) } : null],
       headTilt: 0.15 * M.smooth(M.progress(story, K.wifeOpens + 0.6, K.wifeOpens + 1.0)), paint: "#a9d8c8", trim: "#4a7a6a", dark: "#86b5a5", wife: true };
     behind.push({ d: cam.depth([P[0], 1, P[1]]), at: [P[0], 1, P[1]], draw: (ctx) => {
       ctx.save();

@@ -8,7 +8,7 @@
 const CARD = {
   beats: [
     { start: 0, end: 5.9, scene: 1, drawn: true, title: "Home with the tree",
-      see: "From the neighbour's upstairs window: the truck pulls in off the street, nose first up the driveway, the tree in its bed wrapped tight in netting. Out he gets; his wife opens the front door, the dog trots out barking, 'woof! woof!', and waits on the path, and she shuts the door again against the snow." },
+      see: "From the neighbour's upstairs window: the truck pulls in off the street, nose first up the driveway, the tree in its bed wrapped tight in netting. As he gets out, the lens narrows in on the front door: his wife opens it, the dog trots out barking, 'woof! woof!', and she gives a little shiver at the snow and shuts the door again." },
     { start: 5.9, end: 12.5, scene: 1, drawn: true, title: "Easy carry",
       see: "Close at the tailgate, he slides the narrow bundle out (the dog out of frame, two seconds); from across the lawn, the dog waiting by the door, he hoists it onto his shoulder and comes across the lawn, whistling, and the dog trots across to meet him. He sees the dog, stops whistling, smiles, and sets the bundle down right there on the lawn, well away from the door." },
     { start: 12.5, end: 17.1, scene: 1, drawn: true, title: "Hi, buddy",
@@ -105,8 +105,8 @@ const CARD = {
   // same line; tools/shotcheck.mjs fails on a shot without them.
   shots: [
     { start: 0, name: "the neighbour's upstairs window",
-      camera: "high, from the neighbour's upstairs window across the street", technique: "establishing",
-      why: "Shows the street, the house, the driveway and the truck before anything happens, and lets his wife let the dog out of the front door, and shut it, in the same frame.",
+      camera: "high, from the neighbour's upstairs window across the street, the lens then narrowing in on the front door", technique: "establishing",
+      why: "Shows the street, the house, the driveway and the truck before anything happens, then narrows in on the front door so we see his wife let the dog out, shiver and shut it against the snow.",
       pos: [6.0, 5.6, -15.8], at: [7.5, 1.2, 12.0], fov: 46 },
     // His wife lets the dog out of the front door just after he gets out
     // of the cab, and shuts it again.
@@ -454,6 +454,10 @@ const CARD = {
   // shot. A `skip` instead jumps the story ahead that many seconds, at a cut.
   // In order of `at`.
   holds: [
+    // The truck parked, the lens narrows in on the front door, the story at
+    // half speed: his wife opens it, the dog trots out, she shivers and
+    // shuts it.
+    { at: 2.9, for: 1.6, rate: 0.5, cam: { look: [5.05, -0.35, 3.6], fov: -32 } },
     // The dog comes out of the front door, given time to read.
     { at: 4.3, for: 1.0, rate: 0.5 },
     // The pat: the payoff of the greeting, slowed.
