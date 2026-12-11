@@ -210,7 +210,14 @@ length on screen and the beat it shows. FLAG marks a shot under 2 s;
   shot**, or the cut lands inside the hold.
 - **Folded shots:** "back on his feet" (35.7), "on to the corner" (65.85)
   and "off to the box" (104.2) are gone; the shot before runs on. The dog's
-  bolt starts at 23.75 and the scoop at 44.5.
+  bolt starts at 23.75.
+- **Slow the payoff, not the setup.** Hold on the snag, the bend, the
+  pause after "snip!"; play snaps, springs and gallops at full speed.
+- **A cut can hide a jump** (he teleports at story 45.0 and 104.9, at a
+  move's start). Before moving a cut, check the frames either side of the
+  old one; pops.mjs doesn't know where the cuts are.
+- **The awake, still dog** breathes, drifts his head and blinks every 3.7 s
+  on the movie's clock (`Pets.dog`), so a hold on him isn't frozen.
 
 After, on screen (movie seconds per shot; every flagged row):
 
@@ -218,36 +225,39 @@ After, on screen (movie seconds per shot; every flagged row):
 |---|---|---|---|---|
 | 13.1 | close on the unwrapping | 1.9 | 2.1 | the fumble at half speed for 0.4 s |
 | 15.0 | the snag, closer | 1.2 | 2.1 | 0.4 speed, a slight push |
-| 16.2 | close, again | 1.5 | 2.1 | 0.4 speed |
+| 16.2 | close, again | 1.5 | 2.67 | the antenna snag (its payoff) at 0.3 speed, then held 0.5 s |
 | 17.7 | the dog watches | 0.8 | 2.15 | his head tilt at quarter speed, a push-in |
-| 18.5 | the scissors | 1.8 | 2.05 | half speed |
-| 23.75 | the dog bolts | 0.85 | 2.1 | starts earlier; held worried, a push; the gallop at half speed |
+| 18.5 | the scissors | 1.8 | 2.37 | the bend and the toss at 0.4 speed |
+| 23.75 | the dog bolts | 0.85 | 2.1 | starts earlier; held worried 1.1 s, a push; the gallop at full speed |
 | 24.75 | back on his feet, close | 0.95 | 2.15 | held dazed, the stars still circling, a push |
 | 28.6 | at the door | 1.4 | 2.1 | the push at half speed |
 | 30.0 | the shoves | 1.8 | 2.1 | the first shove at half speed |
 | 31.8 | fuming, close | 0.8 | 2.1 | held, steam rising, a push-in |
 | 32.6 | at the door, wide | 1.6 | 2.08 | the strain at 0.4 speed |
 | 34.2 | flung | 1.5 | 2.2 | runs on to 36.4 (the next shot folded) |
-| 36.4 | he turns to the netting | 0.5 | 2.1 | held, a push |
+| 36.4 | he turns to the netting | 0.5 | 2.07 | the turn itself at 0.3 speed, a push, then held 0.45 s |
 | 36.9 | the netting, over his shoulder | 1.4 | 2.12 | 0.4 speed, so its push-in is slower |
-| 38.3 | he looks at the stuck tree | 1.1 | 2.1 | held, a push and a slight tilt up |
-| 44.5 | scooping up the netting | 0.8 | 2.05 | starts earlier; half speed |
+| 38.3 | he looks at the stuck tree | 1.1 | 1.5 | held 0.4 s, a push and a slight tilt up (kept short on purpose: the third look at that tree) |
+| 43.4 | hand to face, held | 1.6 | 2.2 | held 0.6 s on the palm |
+| 45.0 | scooping up the netting | 0.8 | 2.05 | held 0.5 s crouched, a push, then half speed |
 | 62.6 | in through the arch | 1.55 | 2.05 | half speed |
 | 64.15 | a scratch for the dog | 1.7 | 2.55 | runs on to 66.7 (the next shot folded) |
-| 66.7 | the snip | 0.65 | 2.17 | held a beat, then the snip and the spring at a third speed |
-| 67.35 | the cat's ear | 0.5 | 2.42 | a fifth speed and a push-in: asleep, one ear flick, his tail curling |
+| 66.7 | the snip | 0.65 | 2.06 | the reach at 0.4 speed; held 1.05 s on "snip!"; the spring at full speed |
+| 67.35 | the cat's ear | 0.5 | 2.42 | a fifth speed and a push-in: asleep, one ear flick (about 1.5 s), his tail curling |
 | 67.85 | thumbs up, the dog looks up | 0.55 | 2.05 | quarter speed |
 | 80.1 | the wedge | 1.6 | 2.08 | 0.4 speed |
 | 93.45 | the pull | 1.56 | 2.06 | the creep at half speed |
 | 103.4 | clink, on his back | 0.8 | 2.5 | held a second, a push; runs on to the call |
 | 152.2 | the dash back | 1.4 | 2.04 | 0.6 speed, the pan with it |
-| 153.6 | footsteps | 1.3 | 2.07 | 0.3 speed |
-| 157.5 | the two-shot | 1.3 | 2.3 | held, a slight push |
+| 153.6 | footsteps | 1.3 | 2.1 | half speed |
+| 157.5 | the two-shot | 1.3 | 2.3 | held, a push; the dog breathes, his head drifts, he blinks |
 | 158.8 | the cat's slit eye | 1.5 | 2.2 | held, a slight push, the tail curling |
 
-The holds add 23.0 s: the cut lands at movie second 184.5 (was 161.5),
-and the card ends at 188.5 (was 165.5). Still short: "hand to face,
-held" is 1.1 s, but it is the end of the aha push-in, one framing for 2.1 s.
+The holds add 24.3 s: the cut lands at movie second 185.8 (was 161.5),
+and the card ends at 189.8 (was 165.5). Still short on purpose: the
+stuck-tree look, 1.5 s. Still loose: the clink on his back runs on about
+0.8 s after he walks out (the armchair, the cat asleep); starting the call
+earlier would show him jump at story 104.9.
 
 The cat's tail: curled asleep or faking it, its tip curls up in front of
 his nose and back down, a 5 s round on the movie's clock (`curledCat`).

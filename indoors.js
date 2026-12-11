@@ -157,7 +157,7 @@ const Indoors = (() => {
       }
       // One ear flick, short: the close on him holds this stretch at a fifth
       // speed (CARD.holds), so on screen it is about a second.
-      s.cat.opts.twitch = p(K.spring + 0.25, K.spring + 0.29) * (1 - p(K.spring + 0.41, K.spring + 0.45));
+      s.cat.opts.twitch = p(K.spring + 0.25, K.spring + 0.29) * (1 - p(K.spring + 0.5, K.spring + 0.55));
       const up = M.smooth(p(K.spring + 0.2, K.spring + 0.6));
       s.dog.opts = up > 0 ? { pose: "lying", up, wag: up, tilt: 0.25 * up } : { pose: "sleep" };
     } else {
