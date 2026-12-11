@@ -549,7 +549,11 @@ const Poses = (() => {
     dish(c) { c.out.items.push({ kind: "plate", empty: true }); c.pose.hands[1] = local(22, -c.pose.hip - 30); },
     pullMitts(c) { if (c.part.index === 1) { c.pose.hands = [local(18, -c.pose.hip - 30), local(20 + 4 * Math.sin(c.movie * 14), -c.pose.hip - 28)]; } },
     call(c) { c.out.says.push("Dear! The turkey!"); c.pose.hands[1] = local(12, -c.pose.hip - 86); },
-    holdMitts(c) { c.pose.hands = [local(26, -c.pose.hip - 32), local(28, -c.pose.hip - 30)]; },
+    // 6.4a: the mitts tugged off, hands together at her chest, then held out to him.
+    holdMitts(c) {
+      const k = ramp(c.u, 0.25, 0.5);
+      c.pose.hands = [local(M.lerp(8, 26, k), -c.pose.hip - M.lerp(48, 32, k)), local(M.lerp(12, 28, k) + (1 - k) * 3 * Math.sin(c.movie * 16), -c.pose.hip - M.lerp(46, 30, k))];
+    },
     // 6.9: she walks over, pulls the mitts onto his hands, steps back.
     mittsOn(c) {
       if (c.part.index !== 1) return;

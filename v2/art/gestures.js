@@ -168,7 +168,8 @@ const Gestures = (() => {
     // ---- scene 6 ----
     "6.1": { g: "reach", at: "oven", low: true },
     "6.1a": {},
-    "6.1b": { g: "holdMitts" },
+    "6.1b": {},
+    "6.4a": { g: "holdMitts", look: "robot" },
     "6.2": { stretch: true },
     "6.3": { g: "grab", look: "oven" },
     "6.4": { g: "strain", look: "oven" },
@@ -248,7 +249,6 @@ const Gestures = (() => {
     "4.6": { text: "he goes cross-eyed at the purple on his brow" },
     "5.2b": { text: "she takes out a dish" },
     "5.7": { text: "she pulls on the mitts", part: 1 },
-    "6.1b": { text: "she slips off the mitts and holds them out" },
     "6.9": { text: "she pulls the mitts onto his hands", part: 1 },
     "8.9a": { text: "the dog gobbles the slice" },
     "8.13": { text: "the dog licks his hand" },

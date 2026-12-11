@@ -32,9 +32,8 @@ Story.scenes[6] = {
 
       law: "swing", length: 0.6 },
 
-    { id: "6.1b", name: "she stands back, slips the mitts off and holds them out to him", actor: "wife", with: "6.1a",
+    { id: "6.1b", name: "she stands back from the oven, the mitts still on", actor: "wife", with: "6.1a",
       reason: "sensible: room for him at the oven, and the mitts ready",
-      changes: ["mitts: on her hands -> in her hands"],
 
       law: "walk", path: ["oven side"] },
 
@@ -44,8 +43,8 @@ Story.scenes[6] = {
 
       length: 1.0 },
 
-    { id: "6.3", name: "he barges past the mitts and grabs the pan bare-handed", actor: "robot", after: "6.1a", plus: 0.2,
-      reason: "hasty: barges past the mitts",
+    { id: "6.3", name: "he barges past her mitts and grabs the pan bare-handed", actor: "robot", after: "6.1a", plus: 0.2,
+      reason: "hasty: barges past her mitts",
       changes: ["turkey: done -> in the oven, gripped"],
       problem: "the pan is hot",
       story: true,
@@ -104,8 +103,15 @@ Story.scenes[6] = {
 
       law: "trot", path: ["under the tree"] },
 
-    // The mitts.
-    { id: "6.9", name: "she calmly pulls the mitts onto his hands", actor: "wife", after: "6.4",
+    // The mitts: only after his first OW does she offer them, calmly.
+    { id: "6.4a", name: "on his first OW she calmly slips off the mitts and holds them out to him", actor: "wife", with: "6.4#pull2", plus: 0.3,
+      answers: "6.4",
+      changes: [{ change: "mitts: on her hands -> in her hands", at: "start" }],
+      story: true,
+
+      length: 1.4 },
+
+    { id: "6.9", name: "she calmly pulls the mitts onto his hands", actor: "wife", after: "6.4a",
       reason: "sensible: mitts for anything hot",
       changes: ["mitts: in her hands -> on his hands"],
       solves: "the pan is hot",
@@ -239,6 +245,7 @@ Story.scenes[6] = {
 
   holds: [
     { with: "6.4#pull2", for: 0.8, rate: 0.5, why: "the first OW and the steam" },
+    { with: "6.4a", plus: 0.2, for: 0.8, rate: 0.5, why: "the mitts held out, calmly" },
     { with: "6.9", for: 1.0, rate: 0.5, why: "the mitts handed over, calmly" },
     { with: "6.16", plus: 0.4, for: 1.2, rate: 0.4, why: "the aimed drop onto the dog's ear" },
     { after: "6.18", for: 1.0, rate: 0, cam: { push: 0.05 }, why: "the treetop: who did it, who'll be blamed" },
@@ -263,9 +270,11 @@ Story.scenes[6] = {
           move: { with: "6.6a", to: { after: "6.6a" }, aim: [16.9, 0.7, 23.86] },
           shows: ["dog", "cat"] },
       ] },
+    // In tight on the oven as he grabs the pan (6.6b is a hair after he
+    // reaches it): the grab, the OW, and only then her mitts held out.
     { id: "6b", title: "the mischief", with: "6.6b",
       technique: "split-screen",
-      why: "Close on the tree for the swipes, each on a kitchen noise at the left: HNNG, OW, the mitts; the dog pads over to the shards, flinches and whines.",
+      why: "Tight on the oven at the left: he grabs the hot pan bare-handed, OW!, and only then she calmly slips off her mitts and holds them out. Close on the tree at the right for the swipes, each on a kitchen noise: the cat climbs in, the dog pads over to the shards, flinches and whines.",
       panes: [
         { operator: "F", position: "kitchen corner", aim: [8.45, 0.9, 24.64], fov: 36, at: [0, 0.5],
           shows: ["robot", "wife"] },
