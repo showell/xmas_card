@@ -262,6 +262,39 @@ earlier would show him jump at story 104.9.
 The cat's tail: curled asleep or faking it, its tip curls up in front of
 his nose and back down, a 5 s round on the movie's clock (`curledCat`).
 
+## Scene 1, the dog as witness (the plan)
+
+The dog is the lawn sequence's second character. He comes out to meet
+the tree, he is why the bundle goes down on the lawn (the robot stops to
+greet him), and then he watches every gag for us until the tree springs
+and he bolts. The camera rule: the camera follows the story, so the two
+of them share the frame unless the story needs them apart. Story seconds
+below are the new ones; 4.0 s of greeting goes in at the old 13.1 (the
+start of the unwrapping), and everything after it moves +4.0.
+
+| story | shot | the dog | why this framing | on screen |
+|---|---|---|---|---|
+| 0.0-5.5 | the neighbour's upstairs window (runs 0.5 s longer) | Out of the open front door at 3.7, just after the robot steps out of the cab (3.5); down the front path, stops, tail going, looking at the truck. | The establishing shot: both are introduced in one frame, the truck at left, the door at right. A slower stretch (a hold at half speed) gives the dog his two seconds. | about 6.0 |
+| 5.5-8.7 | at the tailgate | Out of frame. | The lugging is a closer shot on the robot and the bundle; the owner allows the dog out of frame here. | 3.2 |
+| 8.7-13.1 | across the lawn | Trots across the lawn from the path to meet him (9.1-12.4). The robot stops whistling and smiles at 11.6 and sets the bundle down (12.5). | Wide, with the door behind: the dog's whole approach and the robot's reaction read in one frame. | 4.4 |
+| 13.1-19.0 | close on the lawn: "hi, buddy" and the start of the unwrapping (one shot) | Stands in front of him, just beyond the bundle; the robot crouches and pats his head ("hi, buddy!"), the dog's tail wags hard and his ears perk; he trots off to a spot a safe metre or so away and sits; the robot turns back to the bundle and starts on it right there. At the tugs, a head tilt. | The greeting is the cause of everything that follows, so it plays in one unbroken two-shot; the old close camera, aimed between them. | 5.9 + 0.2 |
+| 19.0-20.2 | the snag, closer | Sitting, behind and right; tilts his head the other way at the snagged fingers. | Re-aimed so he stays in the back of the frame. | 2.1 |
+| 20.2-21.7 | close, again | The antenna snag: he gets up, ears up. | The two-shot again. | 2.67 |
+| 21.7-22.5 | the dog reacts (was "the dog watches") | A step back, a worried brow, a long head tilt (the old quarter-speed hold). | Now a low two-shot from his side: the dog large in front, the robot behind him, fighting the netting. | 2.15 |
+| 22.5-24.3 | the scissors, closer | Sits again; his head follows the bent scissors over the robot's shoulder. | Re-aimed to keep him in. | 2.37 |
+| 24.3-27.75 | close on the unwrapping, last | Ears down, worried, at the fuming; his head follows the robot as he runs past for the shears; at SNIP he's up on his feet. | The two-shot. | 3.45 |
+| 27.75-28.75 | the dog bolts | The tree bursts and bowls the robot toward him: held worried, then the gallop to the door and in. | Re-framed from the lawn's west side so the sprawled robot, the tree and the door are all in: the bolt reads as a reaction to the robot's fall. | 2.1 |
+
+After the bolt the dog is indoors (the existing shots from "back on his
+feet" on are unchanged, moved +4.0).
+
+The rules kept: at least 2 s on screen per story beat; the holds land on
+payoffs (the pat, the head tilts, the bolt's held worry), not setups; the
+dog is never a statue (he breathes, blinks, his head drifts, his tail
+wags or tucks), and his moves are small: tilts, ears, one step back, a
+sit. Depth: he stays north of the bundle (behind it from every camera on
+the south side of the line), out of the truck and the house.
+
 ## Handoff: round 4, finished (the card lane, r16)
 
 All of round 4 is built (see git log, f42c0fc to the docs commit). The
