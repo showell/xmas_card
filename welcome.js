@@ -1,7 +1,8 @@
 // The welcome: what every visitor sees first, over the card's first frame,
 // with the card paused until they choose. A big "Just watch" plays the card;
 // under it, small, a director enters their name and the password and gets
-// director's mode (director.js, loaded only then). The name (trimmed, at most
+// director's mode (director.js, or the page's `data-director`, loaded only
+// then). It serves the card (index.html, v2) and the old card (old.html). The name (trimmed, at most
 // NAME_MOST characters) goes with every note, so several directors can note
 // the card and each note says who wrote it.
 //
@@ -27,6 +28,10 @@
   const NAME_MOST = 40;
   const WATCH_STORE = "xmas-card.director.just-watch";
   const params = new URLSearchParams(location.search);
+  // The director's mode this page loads: the old card's director.js, or the
+  // file the page's script tag names (`data-director`, v2/director.js on the
+  // card), relative to the page.
+  const DIRECTOR = (document.currentScript && document.currentScript.dataset.director) || "director.js";
 
   const css = document.createElement("style");
   css.textContent = `
@@ -63,7 +68,7 @@
     if (directorLoaded) return;
     directorLoaded = true;
     const tag = document.createElement("script");
-    tag.src = "director.js";
+    tag.src = DIRECTOR;
     document.body.appendChild(tag);
   }
 
