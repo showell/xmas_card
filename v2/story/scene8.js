@@ -28,12 +28,14 @@ Story.scenes[8] = {
         { change: "wife doing: carving -> bringing the slice", at: "start" },
         "wife place: in the kitchen -> in the hall -> in the living room",
       ],
-      story: true,
 
       law: "walk", path: ["kitchen door", "arch", "beside him"] },
 
     { id: "8.2", name: "she sees the lecture", actor: "wife", with: "8.1@arch",
       answers: "7.8",
+      // The story beat is her walking in on the lecture (story-plan.md: "story
+      // from @arch"); her start in the kitchen is heard, not seen.
+      story: true,
 
       length: 0.6, layer: "head" },
 
@@ -183,5 +185,26 @@ Story.scenes[8] = {
     { with: "8.6", for: 0.8, rate: 0.5, why: "the leap off the chair" },
     { with: "8.11", for: 1.6, rate: 0, cam: { push: 0.05 }, why: "the first smile" },
     { with: "8.16", for: 2.5, rate: 0, cam: { push: 0.05 }, why: "the end, held" },
+    // 8.1's skip note: her hall walk, in no view.
+    { with: "8.1@kitchen door", skipTo: { with: "8.1@arch" }, why: "her hall walk, cut: from the kitchen door to the arch" },
+  ],
+
+  shots: [
+    { id: "8a", title: "she walks in", with: "8.1@arch",
+      operator: "D", position: "corner", aim: [14.64, 0.9, 21.34], fov: 76,
+      technique: "wide",
+      why: "She comes in at the left with the plate, on the lecture; her hand on his arm, and he turns to her.",
+      shows: ["wife", "robot", "dog", "cat"] },
+    { id: "8b", title: "she reads the room", with: "8.5",
+      operator: "G", position: "fireside", aim: [17.0, 1.1, 23.6], fov: 66,
+      technique: "wide",
+      why: "Low, so the tree's top fills the right of the frame: her look up at the empty high hooks, then across to the cat's glittering paw, and his own look down at it.",
+      shows: ["wife", "tree", "cat", "robot", "dog"] },
+    { id: "8c", title: "the bolt, the slice, the three by the tree", with: "8.5b",
+      operator: "D", position: "corner", aim: [14.64, 0.9, 21.34], fov: 76,
+      move: { with: "8.10", to: { after: "8.12" }, aim: [16.0, 0.9, 22.36], fov: 56 },
+      technique: "wide",
+      why: "She steps toward the armchair and the cat bolts out at the left, toward the arch; the slice for the dog, his nod and his first smile; the camera closes in for the pet, her pluck and the pink and the green hung high, and holds the three of them by the tree.",
+      shows: ["wife", "robot", "dog", "tree", { what: "cat", until: { with: "8.6a" } }] },
   ],
 };

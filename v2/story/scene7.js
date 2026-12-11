@@ -126,5 +126,32 @@ Story.scenes[7] = {
     { with: "7.5a", for: 2.0, rate: 0.3, why: "stopped dead: the proud stride cut short, the shards" },
     { with: "7.7", for: 1.0, rate: 0.5, why: "the cat leaning into the pat" },
     { after: "7.7b", for: 0.8, rate: 0, why: "the evidence the cat pointed him to: the green on the dog's ear" },
+    // 7.6's skip note: the walk from the arch to the armchair is cut around.
+    { with: "7.6", plus: 0.5, skipTo: { with: "7.6@by the armchair" }, why: "the walk to the armchair, cut: from his first step to the pat" },
+  ],
+
+  shots: [
+    // The split closed onto G's pane (6b): the same picture at the same
+    // scale, now the whole frame (fov 48 across half the width is 83 across all of it).
+    { id: "7a", title: "the innocent pose", after: "6.21", plus: 0.5,
+      operator: "G", position: "fireside", aim: [17.1, 1.0, 23.9], fov: 83,
+      technique: "wide",
+      why: "The cat, back on the armchair (his dash ended the split), settles neat as if he had never moved, beside the wreck under the tree.",
+      shows: ["cat", "dog", "tree"] },
+    { id: "7b", title: "the wreck", with: "7.5",
+      operator: "D", position: "corner", aim: [14.64, 0.9, 21.34], fov: 76,
+      technique: "wide",
+      why: "He comes in through the arch at the left and stops dead: the cat looking on, the dog in the wreckage.",
+      shows: [{ what: "robot", from: { with: "7.5" } }, "dog", "cat", "tree"] },
+    { id: "7c", title: "the pat", with: "7.6", plus: 0.5, crosses: "the skip: he is at the armchair, beside the cat",
+      operator: "G", position: "fireside", aim: [16.6, 0.6, 23.6], fov: 70,
+      technique: "wide",
+      why: "Low and wide: the pat for the cat, the lean into it, the sidelong glance, and his look following it to the green on the dog's ear.",
+      shows: ["robot", "cat", "dog"] },
+    { id: "7d", title: "the lecture", with: "7.8a",
+      operator: "D", position: "corner", aim: [16.54, 0.9, 22.64], fov: 38,
+      technique: "medium",
+      why: "From behind him: the finger wagged at the dog, the jab at the green on his ear, and the pink one swinging from the bolt on his back the whole time; the cat looks on at the left.",
+      shows: ["robot", "dog", "cat", "pink"] },
   ],
 };
