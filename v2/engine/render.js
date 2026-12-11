@@ -123,7 +123,7 @@ const Render = (() => {
       cam = World.render(ctx, { story: f.story, t: m }, v.camera, w, H,
         (front, c, back) => { specs = Stage.figures(movie.solved, f.story, c, front, back, m); });
       overlay(ctx, cam, movie.solved, f.story, m, specs, w, H);
-      if (hit.flash) { ctx.fillStyle = `rgba(255,255,255,${0.55 * hit.flash})`; ctx.fillRect(-20, -20, w + 40, H + 40); }
+      if (hit.flash) { ctx.fillStyle = `rgba(255,255,255,${0.3 * hit.flash})`; ctx.fillRect(-20, -20, w + 40, H + 40); }
       ctx.restore();
       if (x0 > 0) { ctx.fillStyle = "#fff"; ctx.fillRect(x0 - RULE / 2, 0, RULE, H); }
     }
