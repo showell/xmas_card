@@ -161,13 +161,32 @@ const Stage = (() => {
     const hung = solved.changes.get(name).filter((c) => c.time <= story && (c.to === "hung high" || c.to === "hung low"));
     return hookPoint(name, !hung.length || hung[hung.length - 1].to === "hung high");
   }
+  // Which way he faces (radians, 0 north, toward east positive): the way
+  // his last path took him; lecturing (`does: "lectures"`), toward the dog.
+  const BACK = 0.4;
+  function robotFacing(solved, story) {
+    let last = null;
+    for (const e of solved.events) if (e.actor === "robot" && e.start <= story && (e.layer || "body") === "body" && (!last || e.start >= last.start)) last = e;
+    if (last && last.does === "lectures") { const p = Events.positionAt(solved, "robot", story), d = Events.positionAt(solved, "dog", story); return Math.atan2(d[0] - p[0], d[1] - p[1]); }
+    let best = null;
+    for (const e of solved.events) {
+      if (e.actor !== "robot" || e.start > story || !e.motion || !e.motion.at || (best && e.start < best.start)) continue;
+      const m = e.motion.at(Math.min(1, Math.max(0, (story - e.start) / Math.max(1e-9, e.end - e.start))));
+      if (m && m.facing != null) best = { start: e.start, facing: m.facing };
+    }
+    return best ? best.facing : 0;
+  }
   // An ornament's box at `story`, or null while it is in the box.
   function ornamentBox(solved, name, story) {
     const state = Events.stateAt(solved, name, story), w = ORNAMENT.w;
     const on = (b, y) => boxAround([(b.x0 + b.x1) / 2, y, (b.z0 + b.z1) / 2], w, w);
     if (state === "in the box") return null;
     if (state === "hung high" || state === "hung low") return boxAround(hookPoint(name, state === "hung high"), w, w);
-    if (["in his hand", "stuck to him", "dangling from his back", "held up"].includes(state)) return on(robotBox(solved, story), ORNAMENT.chest);
+    if (state === "dangling from his back") {
+      const r = robotBox(solved, story), f = robotFacing(solved, story), c = centreOf(r);
+      return boxAround([c[0] - BACK * Math.sin(f), ORNAMENT.chest, c[2] - BACK * Math.cos(f)], w, w);
+    }
+    if (["in his hand", "stuck to him", "held up"].includes(state)) return on(robotBox(solved, story), ORNAMENT.chest);
     if (state === "in her hand") return on(bounds(solved, "wife", story), ORNAMENT.chest);
     if (state === "on the dog's ear") { const d = bounds(solved, "dog", story); return on(d, d.y1 - w / 2); }
     if (state === "falling") {
@@ -366,7 +385,8 @@ const Stage = (() => {
     const room = World.roomAt(mid[0], mid[2]);
     const out = [];
     for (const w of World.INSIDE.windows) {
-      if (w.z !== World.DOOR.z || w.a < room.x0 || w.b > room.x1) continue;
+      // Only a front window of the figure's own room.
+      if (w.z !== World.DOOR.z || room.z0 !== w.z || w.a < room.x0 || w.b > room.x1) continue;
       const z = w.z - GLASS.off, quad = [[w.a, w.y0, z], [w.b, w.y0, z], [w.b, w.y1, z], [w.a, w.y1, z]].map((q) => cam.project(q));
       if (quad.some((q) => !q)) continue;
       const centre = [(w.a + w.b) / 2, (w.y0 + w.y1) / 2, z];
@@ -391,7 +411,9 @@ const Stage = (() => {
       if (name === "truck" || name === "front door") continue;        // world.js draws them
       if (name === "tree") {
         const t = treeAt(solved, story), inHouse = World.roomAt(t.base[0], t.base[2]) && World.roomAt(t.tip[0], t.tip[2]);
-        World.treeFigures(front, cam, t.base, t.tip, { net: t.net, netTip: t.netTip, open: t.open, behind: back, door: !inHouse });
+        // Wholly inside, from outdoors: in the back layer, so the house front
+        // (and the door, once shut) paints over it.
+        World.treeFigures(inHouse && !indoor ? back : front, cam, t.base, t.tip, { net: t.net, netTip: t.netTip, open: t.open, behind: back, door: !inHouse });
         continue;
       }
       // Netting on the tree is drawn by the tree; on him or in his hands, it is part of his box.
