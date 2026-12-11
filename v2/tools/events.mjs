@@ -5,7 +5,7 @@
 //   node v2/tools/events.mjs
 import { load } from "./load.mjs";
 
-const { Events, Clock, FloorPlan, Story } = load();
+const { Events, Clock, FloorPlan, Story, Movie } = load();
 const solved = Events.solve(Story);
 const holds = [];
 for (const n of Object.keys(Story.scenes)) holds.push(...(Story.scenes[n].holds || []));
@@ -39,5 +39,9 @@ for (const [name, w] of Object.entries(solved.computed)) {
 
 console.log("\nHOLDS AND SKIPS");
 for (const h of clock.holds) console.log(`${Clock.describe(h.anchor).padEnd(22)} story ${s(h.at)}  movie ${s(clock.shownAt(h.at))}  ${h.skip ? `skip ${s(h.skip)}` : `for ${h.for}, rate ${h.rate}`}  ${h.why || ""}`);
+
+console.log("\nSHOTS (movie seconds; what each claims to show)");
+for (const sh of Movie.make(Story).crew.shots)
+  console.log(`${sh.id.padEnd(3)} ${s(sh.movieStart).padStart(7)} to ${s(sh.movieEnd).padStart(7)}  ${sh.operator} @ ${sh.position}, fov ${sh.fov}${sh.move ? " (moves)" : ""}  ${sh.title}: ${sh.shows.map((x) => (typeof x === "string" ? x : x.what)).join(", ")}`);
 
 console.log(`\nTOTAL: story ${s(solved.end)} s, movie ${s(clock.movieAt(solved.end))} s, ${solved.events.length} events`);

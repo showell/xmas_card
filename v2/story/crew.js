@@ -1,0 +1,44 @@
+// The crew (story-plan.md section 4): a real crew on the map, invisible.
+// Each operator has one camera and stands at a named position; a shot is
+// an operator at a position with an aim and a lens. Between positions an
+// operator walks a set-up, only while not live, at 1.0 m/s on the story
+// clock plus 3 s. The director sits in his chair throughout. All are real
+// entities, so a later stinger can reveal them.
+//
+// Positions are [x, y, z] metres: y is the camera's height. An operator's
+// body stands under it (engine/crew.js gives its box).
+"use strict";
+
+Story.crew = {
+  positions: {
+    "window": [6.0, 5.6, -15.8],            // the upstairs front window across the street
+    "east lawn corner": [21.0, 1.35, 9.0],  // inside the east hedge, outside 1a's wide frame
+    "lawn east": [14.8, 1.35, 9.2],         // the front yard east of the path
+    "east lawn north": [21.0, 1.2, 12.0],   // inside the east hedge, outside 1a's wide frame
+    "path east": [16.6, 1.3, 13.0],         // east of the front path, near the house
+    "corner": [19.1, 1.65, 17.1],           // the living room's south-east corner
+    "south-west corner": [14.0, 0.6, 16.5], // the living room's corner south of the arch
+    "fireside": [19.55, 0.6, 19.6],         // between the bookshelf and the fireplace
+    "kitchen corner": [11.1, 1.5, 21.0],    // the kitchen's south-east corner
+  },
+  // Each operator: the rig, where they stand when the card starts, and
+  // whether they work outdoors (the outdoor crew never goes indoors).
+  operators: {
+    A: { rig: "tripod", start: "window", outdoors: true },
+    B: { rig: "handheld", start: "east lawn corner", outdoors: true },
+    C: { rig: "handheld", start: "east lawn north", outdoors: true },
+    D: { rig: "tripod", start: "corner", outdoors: false },
+    E: { rig: "low rig", start: "south-west corner", outdoors: false },
+    G: { rig: "low rig", start: "fireside", outdoors: false },
+    F: { rig: "tripod", start: "kitchen corner", outdoors: false },
+  },
+  // The director's chair: video village on the pavement, [x, y, z].
+  chair: [17.5, 0, 4.9],
+  // Set-ups: an operator's walk to a new position, leaving at an anchor
+  // (an event or a mark, on the story clock), along `via` (floor points,
+  // [x, z]) if a straight line would cross a hedge or a wall.
+  setups: [
+    { operator: "B", to: "lawn east", leaves: { with: "1.1" }, why: "B crosses the lawn just ahead of 1a's narrowing frame edge" },
+    { operator: "C", to: "path east", leaves: { with: "1.1" }, why: "C moves up beside the path just ahead of 1a's narrowing frame edge" },
+  ],
+};

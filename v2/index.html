@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Christmas card, v2: the camera plan</title>
+<!-- The v2 card with placeholder figures (a labelled box per character and
+     prop; the tree drawn by world.js): the story solved from v2/story, shot
+     by the crew in story/crew.js and each scene's shots. Space plays and
+     pauses; Left and Right step a tenth of a second; C (or ?caption) shows
+     the shot, its operator and both clocks. It loads the old card's world
+     (../motion.js, ../tree.js, ../world.js) through the adapter, and never
+     the old card's script.js. -->
+<style>
+  body { margin: 0; background: #111822; color: #dde6ef; font: 14px sans-serif; }
+  main { width: 960px; margin: 0 auto 12px; }
+  canvas { display: block; background: #000; }
+  .controls { display: flex; gap: 10px; align-items: center; margin: 8px 0; }
+  #scrub { flex: 1; }
+  #error { color: #ff8a80; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<main>
+  <canvas id="stage" width="960" height="540"></canvas>
+  <div class="controls">
+    <button id="play">Play</button>
+    <input id="scrub" type="range" min="0" step="0.01" value="0">
+    <span id="clock"></span>
+  </div>
+  <div id="error"></div>
+</main>
+<script src="../motion.js"></script>
+<script src="../tree.js"></script>
+<script src="../world.js"></script>
+<script src="engine/floorplan.js"></script>
+<script src="engine/machines.js"></script>
+<script src="engine/laws.js"></script>
+<script src="engine/mood.js"></script>
+<script src="engine/events.js"></script>
+<script src="engine/clock.js"></script>
+<script src="engine/camera.js"></script>
+<script src="engine/adapter.js"></script>
+<script src="engine/stage.js"></script>
+<script src="engine/crew.js"></script>
+<script src="engine/movie.js"></script>
+<script src="engine/render.js"></script>
+<script src="story/machines.js"></script>
+<script src="story/crew.js"></script>
+<script src="story/scene1.js"></script>
+<script src="story/scene2.js"></script>
+<script src="player.js"></script>
+</body>
+</html>

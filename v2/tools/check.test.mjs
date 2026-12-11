@@ -24,9 +24,10 @@ const slipOut = (plus) => ({ id: "2.32", name: "the dog slips out", actor: "dog"
 // Scenes 1 and 2 only: the lane-1 cases edit them and nothing after them.
 const SCENES_1_2 = SCRIPTS.filter((s) => !/scene[3-9]\.js$/.test(s));
 // The check's answer after an edit (of the Story, with the globals beside
-// it for an edit that needs the floor plan). `all` loads every scene, and
-// `cut` checks with those optional groups cut.
-function checked(edit, { all = false, cut = [] } = {}) {
+// it for an edit that needs the floor plan). `all` loads every scene,
+// `cut` checks with those optional groups cut, and `camera` adds the
+// camera checks.
+function checked(edit, { all = false, cut = [], camera = false } = {}) {
   const g = load(all ? {} : { scripts: SCENES_1_2 });
   // Scenes 1 and 2 alone: only their problems (the later scenes raise the rest).
   if (!all) {
@@ -34,7 +35,7 @@ function checked(edit, { all = false, cut = [] } = {}) {
     for (const k of Object.keys(g.Story.problems)) if (!raised.has(k)) delete g.Story.problems[k];
   }
   edit(g.Story, g);
-  return check(g, { cut });
+  return check(g, { cut, camera });
 }
 
 const R10 = (() => {
@@ -49,10 +50,15 @@ let passed = 0, failed = 0;
 // `refuse` must produce a message (an error or a warning) matching
 // `pattern`; `accept`, the near miss, must pass: no error at all, and no
 // message matching `pattern`.
-function plant(name, pattern, refuse, accept, opts) {
+// `opts` goes to `checked`; `opts.onlyItsCheck`: the near miss need only
+// pass the planted check (for a plant whose near miss moves a camera that
+// other shots share).
+function plant(name, pattern, refuse, accept, opts = {}) {
+  const onlyItsCheck = !!opts.onlyItsCheck;
   const r = checked(refuse, opts), a = checked(accept, opts);
   const bad = [...r.errors, ...r.warnings].filter((m) => pattern.test(m));
-  const wrong = [...a.errors, ...a.warnings.filter((m) => pattern.test(m))];
+  const its = pattern.source.match(/^\^([a-z ]+):/)[1];
+  const wrong = [...a.errors.filter((m) => !onlyItsCheck || m.startsWith(`${its}:`)), ...a.warnings.filter((m) => pattern.test(m))];
   if (bad.length && !wrong.length) { passed++; console.log(`ok   ${name}: ${bad[0]}`); }
   else { failed++; console.log(`FAIL ${name}: refused ${bad.length ? "found" : "NOT found"}; near miss ${wrong.length ? "WRONGLY refused: " + wrong[0] : "accepted"}`); }
 }
@@ -363,6 +369,52 @@ plant("a second spoken line", /^words: 5\.8 says "Dear! The turkey!", but the ca
   (S) => { ev(S, "3.19").says = "Oh no!"; }, (S) => { ev(S, "3.19").sounds = { start: "!" }; }, ALL);
 plant("a smile before he is content", /^smiles: 3\.28 smiles while he is hasty/,
   (S) => { ev(S, "3.28").does = "smiles"; }, (S) => { ev(S, "3.28").does = "tiptoes"; }, ALL);
+
+// The camera checks (camera_checks.mjs): each planted error beside a near
+// miss that passes every check, lane 1's and the camera's.
+const shotOf = (S, id) => {
+  for (const n of Object.keys(S.scenes)) { const s = (S.scenes[n].shots || []).find((x) => x.id === id); if (s) return s; }
+  throw new Error(`no shot ${id}`);
+};
+const cam = (name, pattern, refuse, accept, onlyItsCheck = false) => plant(name, pattern, refuse, accept, { camera: true, onlyItsCheck });
+
+cam("shows: the robot at the frame's edge", /^shows: 2a claims robot, which is 5\d% inside the frame/,
+  (S) => Object.assign(shotOf(S, "2a"), { aim: [12.0, 0.7, 14.2], fov: 70 }),
+  (S) => Object.assign(shotOf(S, "2a"), { aim: [12.0, 0.7, 14.1], fov: 74 }));
+cam("shows: a thing the stage doesn't know", /^shows: 1b shows "snowman"/,
+  (S) => shotOf(S, "1b").shows.push("snowman"), (S) => shotOf(S, "1b").shows.push("truck"));
+cam("line: B across the line", /^line: 1b swaps dog and robot left and right across the cut from 1a/,
+  (S) => { S.crew.positions["lawn east"] = [8.4, 2.4, 15.8]; Object.assign(shotOf(S, "1b"), { aim: [8.3, 0.4, 11.6], fov: 84 }); },
+  (S) => { S.crew.positions["lawn east"] = [8.4, 2.4, 15.8]; Object.assign(shotOf(S, "1b"), { aim: [8.3, 0.4, 11.6], fov: 84, crosses: "the plant's near miss" }); for (const n of [1, 2]) for (const s of S.scenes[n].shots) if (s.id !== "1a" && s.id !== "1b") s.crosses = "lawn east moved, the plant's near miss"; }, true);
+cam("crew in frame: the director's chair in 1a's wide", /^crew in frame: 1a has the director's chair in frame/,
+  (S) => { S.crew.chair = [15.6, 0, 4.9]; }, (S) => { S.crew.chair = [17.45, 0, 4.9]; });
+cam("crew in frame: B's set-up walked through 1a's wide", /^crew in frame: 1a has operator B \(walking a set-up\) in frame/,
+  (S) => { S.crew.setups.find((u) => u.operator === "B").via = [[12.0, 6.0]]; },
+  (S) => { S.crew.setups.find((u) => u.operator === "B").via = [[19.0, 9.6]]; });
+cam("crew: a set-up that arrives late", /^crew: 1d needs C at path east at story [\d.]+, but the set-up from east lawn north \([\d.]+ m\) arrives at/,
+  (S) => { S.crew.setups.find((u) => u.operator === "C").leaves = { after: "1.25" }; },
+  (S) => { S.crew.setups.find((u) => u.operator === "C").leaves = { with: "1.20" }; });
+cam("crew: a set-up through the hedge", /^crew: C walks the set-up to path east through east hedge/,
+  (S) => { S.crew.operators.C.start = "east yard"; S.crew.positions["east yard"] = [23.0, 1.2, 12.0]; },
+  (S) => { S.crew.operators.C.start = "east yard"; S.crew.positions["east yard"] = [21.3, 1.2, 12.0]; });
+cam("camera moves: a dolly over 1 m", /^camera moves: 1b dollies 1\.\d+ m/,
+  (S) => { shotOf(S, "1b").move.dolly = [-0.75, -0.05, 0.33]; }, (S) => { shotOf(S, "1b").move.dolly = [-0.5, -0.05, 0.22]; });
+cam("camera moves: a zoom over 20 degrees", /^camera moves: 1a zooms 2[1-9]/,
+  (S) => { shotOf(S, "1a").move.fov = 24; }, (S) => { shotOf(S, "1a").move.fov = 28; });
+cam("holds: a skip that lands on no cut", /^holds: 1\.26 \+0\.5 skips the story at movie [\d.]+, where no shot starts/,
+  (S) => { shotOf(S, "1d").plus = 0.3; }, (S) => { shotOf(S, "1d").plus = 0; });
+cam("two seconds: the door cut away from as it opens", /^two seconds: 1\.37a has front door off screen/,
+  (S) => { S.scenes[1].shots.push({ id: "1f", title: "the lawn", after: "1.37a", operator: "A", position: "window", aim: [6.6, 0.4, 11.3], fov: 20, technique: "wide", why: "a plant", shows: ["truck"] }); },
+  (S) => { S.scenes[1].shots.push({ id: "1f", title: "the door", after: "1.37a", operator: "A", position: "window", aim: [12.6, 1.0, 16.0], fov: 10, technique: "wide", why: "a plant", shows: ["front door"] }); });
+cam("off screen: the dog's fright at the end of his bolt, unseen", /^off screen: 2\.22 changes dog attitude \(watching -> frightened\)/,
+  (S) => { ev(S, "2.22").changes[1] = "dog attitude: watching -> frightened"; },
+  (S) => { ev(S, "2.22").changes[1] = { change: "dog attitude: watching -> frightened", at: "@doorstep" }; });
+cam("off screen: her walk to the kitchen, unmarked", /^off screen: 1\.7b changes wife place/,
+  (S) => { delete ev(S, "1.7b").offscreen; }, (S) => { delete ev(S, "1.7b").offscreen; ev(S, "1.7b").heard = "her steps, behind the shut door"; });
+cam("overlap: the dog watches from too close", /^overlap: dog\/robot are 0\.\d+ m apart|^overlap: dog stands inside the tree's footprint/,
+  (S, g) => { g.FloorPlan.marks.watch = [7.0, 12.0]; }, (S, g) => { g.FloorPlan.marks.watch = [10.0, 12.6]; });
+cam("adapter: a front-door swing world.js can't draw", /^adapter: .*1\.3a swings for 0\.50 s/,
+  (S) => { ev(S, "1.3a").length = 0.5; }, (S) => { ev(S, "1.3a").length = 0.45; ev(S, "1.3").length = 0.25; });
 
 console.log(`check tests: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
