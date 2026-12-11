@@ -63,12 +63,14 @@ const Robot = {
 
   // Spots on his body an ornament can stick to, in the world: "chest",
   // "head", "brow" (the top front corner of his head, clear of the eye),
-  // "belly" and "back".
+  // "belly", "back" and "bolt".
   spot(pose, ground, name) {
     const J = Robot.joints(pose, ground);
     const fwd = { x: Math.cos(pose.lean), y: Math.sin(pose.lean) };
     const at = (base, up, out) => ({ x: base.x + J.up.x * up + fwd.x * out, y: base.y + J.up.y * up + fwd.y * out });
-    const local = { chest: at(J.hip, 30, 17), belly: at(J.hip, 12, 17), back: at(J.hip, 26, -17), head: at(J.neck, 14, 16), brow: at(J.neck, 27, 13) }[name];
+    // "bolt" is the bolt on his back's edge; "back" is where an ornament
+    // hooked on it hangs, against his back below it.
+    const local = { chest: at(J.hip, 30, 17), belly: at(J.hip, 12, 17), bolt: at(J.hip, 42, -16), back: at(J.hip, 30, -25), head: at(J.neck, 14, 16), brow: at(J.neck, 27, 13) }[name];
     return Robot.localToWorld(pose, ground, local);
   },
 
@@ -208,10 +210,14 @@ const Robot = {
     ctx.restore();
     Robot.steam(ctx, pose, ground, J);
     if (pose.bang) {
-      // The penny drops: a "!" over his head.
+      // The penny drops: a "!" over his head, or the words given ("aha!").
       const p = Robot.localToWorld(pose, ground, { x: J.neck.x + J.up.x * 52, y: J.neck.y + J.up.y * 52 });
-      ctx.fillStyle = "#e8b923"; ctx.strokeStyle = "#7a5a10"; ctx.lineWidth = 2; ctx.font = "bold 64px sans-serif";
-      ctx.strokeText("!", p.x - 9, p.y); ctx.fillText("!", p.x - 9, p.y);
+      const text = typeof pose.bang === "string" ? pose.bang : "!";
+      ctx.fillStyle = "#e8b923"; ctx.strokeStyle = "#7a5a10"; ctx.lineWidth = 2; ctx.font = text === "!" ? "bold 64px sans-serif" : "bold 44px sans-serif";
+      // Never mirrored, whichever way the figure's drawn.
+      ctx.save(); const m = ctx.getTransform();
+      if (m.a * m.d - m.b * m.c < 0) { ctx.translate(p.x, p.y); ctx.scale(-1, 1); ctx.translate(-p.x, -p.y); }
+      ctx.textAlign = "center"; ctx.strokeText(text, p.x, p.y); ctx.fillText(text, p.x, p.y); ctx.restore();
     }
   },
 

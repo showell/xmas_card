@@ -101,6 +101,9 @@ happened, then compare.
 - Does any hold drag: a still moment that goes on after you've got it?
 - Do you always know where you are (outside, which room) and who is who?
 - Is anything on screen that pulls the eye away from the story?
+- **Does every prop read as what it is at first sight?** A strand of
+  netting that reads as a stick, or a knot that reads as a bone, is a
+  finding.
 
 ## 2. The comic director
 
@@ -126,6 +129,9 @@ call to the cut.
   it; too hidden loses it.
 - Is any gag stepped on: cut away from before it lands, or crowded by the
   next one?
+- **Is every setup paid off, and does every payoff have a setup on
+  screen?** Once a payoff is gone, cut its setup too (a line like "down,
+  not off" with nothing after it to pay it off is a finding).
 
 ## 3. The camera (the cinematographer)
 
@@ -180,6 +186,9 @@ frame.
 - When the camera leaves the protagonist, does it come back to him, or is
   he lost?
 - Does a reaction shot show the right reaction, at the moment it matters?
+- **Does a secondary character leave the scene only on a beat we see,**
+  and come back in a state that fits how they left? (A dog that fled in
+  fright isn't asleep seconds later.)
 
 ## 5. Realism and depth
 
@@ -205,6 +214,64 @@ a foot on the floor, a cat on a branch) and every cut; the output of
 - **Anatomy:** do the robot, the dog and the cat keep their proportions,
   joints that bend the right way, and a believable weight?
 
+## 6. Story logic
+
+**Who:** a story editor who reads the cut as a chain of causes. Added
+after the round-5 story review.
+
+**Judges:** whether each thing that happens has a cause on screen, and
+whether the chain holds from the first frame to the cut. The card's
+spine, in the owner's words: our guy makes goofs but also solves
+problems, and as soon as he solves one he has another (untwining the
+tree too early, leaving his magnetism on, the heavy turkey, trusting the
+cat). His mishaps are the story line.
+
+**Renders:** a 0.5-second strip of the whole cut; 0.25-second strips at
+every change of a prop's state; a frame either side of every cut where
+a prop is in view.
+
+**Pass/fail questions:**
+
+- **Track every prop's state through the whole cut, doors included.**
+  For each (the front door, the netting, the ornament box, the mitts,
+  the ornament on his back), write down who changed it and when. Nothing
+  changes state off screen without a cause, and no one passes through a
+  closed door.
+- **A solved problem stays solved.** Once he fixes something, no later
+  gag may hinge on that fix failing. (Once his magnetism is off, no
+  ornament may leap to him.)
+- **Each new problem follows from the last solution,** and every emotion
+  has a cause the viewer saw. (He can't storm off angry before he has
+  seen what there is to be angry about.)
+
+## 7. Character
+
+**Who:** a writer who knows each character from the inside. Added after
+the round-5 story review.
+
+**Judges:** whether each character's choices fit their decision model,
+not only whether the moment is funny.
+
+| character | decision model |
+|---|---|
+| the husband (the robot) | hasty but somewhat resourceful |
+| his wife | sensible and wise |
+| the dog | loyal and friendly |
+| the cat | mischievous and cunning |
+
+**Renders:** 0.25-second strips around every choice a character makes:
+an action started, a reaction, a look.
+
+**Pass/fail questions:**
+
+- **Does each action pass its character's decision model?** Ask "would
+  they choose this?", not only "is it funny?". The wife closes the door
+  behind the dog because it's snowing; the dog stays to watch, and goes
+  for help (a whine toward the kitchen) before he shrinks back; the cat
+  aims, it doesn't get lucky; the husband rushes, then finds a way.
+- Does each choice show on screen, so a first-time viewer can tell what
+  the character wanted?
+
 ---
 
 ## The report
@@ -212,7 +279,7 @@ a foot on the floor, a cat on a branch) and every cut; the output of
 Each persona reports in this shape, at most a page:
 
 ```
-Persona: <one of the five>
+Persona: <one of the seven>
 Cut: <commit hash>, cut at movie second <n>
 Rendered: <which strips, at what spacing>
 Verdict: PUBLISH AS WIP | HOLD

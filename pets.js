@@ -425,8 +425,9 @@ const Pets = (() => {
   // knits the brow, drops the ears and tucks the tail; `hook`, a colour, an
   // ornament hanging from his ear; `perk` 0..1 pricks his ears up (alert);
   // `rise` 0..1 takes a sit up to standing; `stride` 0..1 scales a trot's
-  // steps (0 is standing), so he can come to a stop.
-  function dog(ctx, x, ground, t, { pose = "lying", up = 0, look = null, wag = 0, worried = 0, hook = null, u = 0, tilt = 0, facing = 1, thump = 0, perk = 0, rise = 0, stride = 1 } = {}) {
+  // steps (0 is standing), so he can come to a stop; `shut` closes his
+  // eyes (dozing off).
+  function dog(ctx, x, ground, t, { pose = "lying", up = 0, look = null, wag = 0, worried = 0, hook = null, u = 0, tilt = 0, facing = 1, thump = 0, perk = 0, rise = 0, stride = 1, shut = false } = {}) {
     ctx.save(); ctx.translate(x, ground); ctx.scale(facing, 1);
     const D = DOG_D;
     let P;
@@ -463,7 +464,7 @@ const Pets = (() => {
     // The head turns toward `look`, and tilts.
     let nod = P.nod + tilt + (still ? 0.04 * Math.sin(t * 0.9) : 0);
     if (look && pose !== "sleep") nod += M.clamp(Math.atan2(look.y - (ground + P.head.y), (look.x - x) * facing - P.head.x), -0.9, 0.7) * 0.8;
-    dogHead(ctx, P.head, nod, pose === "sleep" || blink, worried, hook, t, pose === "gallop" ? 1 : 0, perk);
+    dogHead(ctx, P.head, nod, pose === "sleep" || blink || shut, worried, hook, t, pose === "gallop" ? 1 : 0, perk);
     ctx.restore();
     if (pose === "sleep") { ctx.fillStyle = "#99a"; ctx.font = "10px sans-serif"; ctx.fillText("z", x + 20 * facing, ground - 30 - (t * 6) % 10); }
   }
