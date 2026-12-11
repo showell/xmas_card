@@ -5,6 +5,9 @@
 // then a "to be continued" card (`?full` plays past it). It starts playing on load. `showAt(t)`
 // pauses on movie second `t`, for the frame tool. The player's clock is the
 // movie's; CARD.clockAt turns it into the story's, through the holds.
+// With `?director` in the address it loads director.js (director's mode),
+// which drives the player through `window.Player`; without it nothing more
+// is loaded or shown.
 "use strict";
 
 (() => {
@@ -28,10 +31,23 @@
   let debug = new URLSearchParams(location.search).has("debug");
   Scene1.showMap = new URLSearchParams(location.search).has("map");
 
+  // What is on screen at movie second `m`: the story's clock, the beat, the
+  // shot (the very object whose camera draws it, from Scene1.shotAt, as the
+  // scenes ask it; none on a placeholder or the "to be continued" card) and
+  // whether the card is up.
+  function frameAt(m) {
+    const clock = CUT && m >= CUT_AT ? { story: CUT.end } : CARD.clockAt(m);
+    const beat = CARD.beatAt(clock.story);
+    const card = !!CUT && m > CUT_AT + CUT.hold;
+    const shot = beat.drawn && !card ? Scene1.shotAt(clock.story) : null;
+    return { movie: m, story: clock.story, clock, beat, shot, card };
+  }
+
   function render() {
-    const clock = CUT && t >= CUT_AT ? { story: CUT.end } : CARD.clockAt(t);
+    const frame = frameAt(t);
+    const clock = frame.clock;
     const story = clock.story;
-    const beat = CARD.beatAt(story);
+    const beat = frame.beat;
     const scene = beat.drawn ? DRAWN[beat.scene] : null;
     if (scene) {
       const s = scene.at(story);
@@ -55,6 +71,7 @@
     slider.value = t;
     clock.textContent = `${t.toFixed(1)} / ${LENGTH.toFixed(1)} s`;
     for (const el of strip.children) el.classList.toggle("on", el.beat === beat);
+    if (Player.onFrame) Player.onFrame(frame);
   }
 
   function toBeContinued(fade) {
@@ -93,13 +110,34 @@
     el.onclick = () => { playing = false; seek(CUT_AT + CUT.hold); };
     strip.appendChild(el);
   }
+  // What director.js may do to the player; `step` is what an arrow key moves.
+  const Player = {
+    get t() { return t; },
+    get playing() { return playing; },
+    length: LENGTH,
+    play(on) { if (on && t >= LENGTH) t = 0; playing = on; },
+    seek,
+    frameAt,
+    step: 0.1,
+    onFrame: null,
+  };
+  window.Player = Player;
+
   addEventListener("keydown", (e) => {
+    // Typing a note isn't steering the player.
+    if (e.target.closest && e.target.closest("textarea, input[type=text], input[type=password]")) return;
     if (e.code === "Space") { playing = !playing; e.preventDefault(); }
     if (e.code === "KeyD") { debug = !debug; render(); }
     if (e.code === "KeyM") { Scene1.showMap = !Scene1.showMap; render(); }
-    if (e.code === "ArrowLeft") { playing = false; seek(t - 0.1); }
-    if (e.code === "ArrowRight") { playing = false; seek(t + 0.1); }
+    if (e.code === "ArrowLeft") { playing = false; seek(t - Player.step); }
+    if (e.code === "ArrowRight") { playing = false; seek(t + Player.step); }
   });
+
+  if (new URLSearchParams(location.search).has("director")) {
+    const tag = document.createElement("script");
+    tag.src = "director.js";
+    document.body.appendChild(tag);
+  }
 
   window.showAt = (s) => { playing = false; seek(s); return CARD.beatAt(CARD.clockAt(s).story).title; };
   requestAnimationFrame(tick);
