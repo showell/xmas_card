@@ -46,7 +46,7 @@ Story.scenes[1] = {
       reason: "hasty: out before the engine's settled",
       changes: ["robot place: in the cab -> outdoors"],
 
-      length: 0.9 },
+      law: "seq", parts: [{ length: 0.6 }, { law: "walk", path: ["cab door"] }] },
 
     { id: "1.5", name: "the dog trots out", actor: "dog", after: "1.3a",
       reason: "friendly: out to meet him",

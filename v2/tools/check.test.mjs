@@ -206,6 +206,21 @@ plant("a path starting elsewhere", /^continuity: 1\.10 starts at greet/,
 plant("a path into a room with no place change", /^continuity: 2\.30 has robot in the hall/,
   (S) => { ev(S, "2.30").changes = ["tree: lying bagged -> carried bagged"]; },
   (S) => { ev(S, "2.30").changes = [{ change: "tree: lying bagged -> carried bagged", at: "start" }, { change: "robot place: outdoors -> in the hall", at: "@front door" }]; });
+plant("in the cab while he walks the lawn (review R2)", /^continuity: 1\.4 has robot outdoors at [\d.]+, but robot place is "in the cab" \(in the cab\)/,
+  (S) => { ev(S, "1.4").changes = []; ev(S, "1.35").changes = ["robot body: sitting -> standing", "robot place: in the cab -> outdoors"]; },
+  (S) => { ev(S, "1.4").changes = [{ change: "robot place: in the cab -> outdoors", at: "@the cab" }]; });
+plant("a dip into the hall with no place change (review R9)", /^continuity: 2\.2 has dog in the hall at [\d.]+, but dog place is "outdoors"/,
+  (S) => { ev(S, "2.2").path = ["doorstep", "hall", "doorstep", "doorside"]; },
+  (S) => { const e = ev(S, "2.2"); e.path = ["doorstep", "hall", "doorstep", "doorside"]; e.changes = ["dog place: outdoors -> in the hall -> outdoors"]; });
+plant("a place changed while standing still", /^continuity: 2\.31 has robot in the hall at [\d.]+, but robot place is "in the living room"/,
+  (S) => { ev(S, "2.31").changes = ["robot place: in the hall -> in the living room"]; },
+  (S) => { S.scenes[2].events.push({ id: "2.32", name: "he goes through", actor: "robot", after: "2.31a", reason: "hasty: in with it", changes: ["robot place: in the hall -> in the living room"], law: "walk", path: ["arch"] }); });
+plant("a character's start outside its first place", /^continuity: - has cat in the living room at 0\.00, but cat place is "armchair" \(in the armchair\)/,
+  (S) => { S.characters.cat.start = "rug"; },
+  (S) => { S.characters.cat.start = "rug"; S.machines.find((m) => m.name === "cat place").initial = "floor"; });
+plant("a place state with no region", /^continuity: - cat place's states "on the mantel" name no region/,
+  (S) => { const m = S.machines.find((x) => x.name === "cat place"); m.states.push("on the mantel"); m.moves.push("floor -> on the mantel"); },
+  (S) => { const m = S.machines.find((x) => x.name === "cat place"); m.states.push("on the mantel"); m.moves.push("floor -> on the mantel"); S.placeRegions["cat place"]["on the mantel"] = "living room"; });
 plant("a place changed before the crossing (review T6)", /^continuity: 2\.22 has dog outdoors at [\d.]+, but dog place is "in the (hall|living room)"/,
   (S) => { ev(S, "2.22").changes = [{ change: "dog place: outdoors -> in the hall -> in the living room", at: ["start", "start"] }, "dog attitude: watching -> frightened"]; },
   (S) => { ev(S, "2.22").changes = [{ change: "dog place: outdoors -> in the hall -> in the living room", at: ["@front door", "@the arch"] }, "dog attitude: watching -> frightened"]; });

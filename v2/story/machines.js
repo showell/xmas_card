@@ -81,16 +81,19 @@ const Story = (() => {
     { name: "cat paw", initial: "clean", states: ["clean", "glittery"], moves: ["clean -> glittery"] },
   ];
 
-  // Which machine holds each character's place, and the room (world.js's
-  // name, or "outdoors") each of its states is in. A path's place moves take
-  // effect as it crosses openings, and the continuity check holds every
-  // place machine to the room its character stands in.
+  // Which machine holds each character's place, and the region each of its
+  // states means: a room (world.js's name), "outdoors", or a place box
+  // (FloorPlan.placeBoxes). Several states may share a region ("in the
+  // tree" and "treetop" differ in height, not on the floor). A path's place
+  // moves take effect as it crosses an opening or one of its machine's
+  // boxes, and the continuity check holds every place machine to the region
+  // its character stands in: inside a box its machine names, else its room.
   const placeMachines = { robot: "robot place", wife: "wife place", dog: "dog place", cat: "cat place" };
-  const placeRooms = {
-    "robot place": { "in the cab": "outdoors", "outdoors": "outdoors", "in the hall": "hall", "in the living room": "living room", "in the kitchen": "kitchen" },
+  const placeRegions = {
+    "robot place": { "in the cab": "the cab", "outdoors": "outdoors", "in the hall": "hall", "in the living room": "living room", "in the kitchen": "kitchen" },
     "wife place": { "in the hall": "hall", "in the kitchen": "kitchen", "in the living room": "living room" },
     "dog place": { "in the hall": "hall", "outdoors": "outdoors", "in the living room": "living room" },
-    "cat place": { "armchair": "living room", "floor": "living room", "in the tree": "living room", "treetop": "living room", "hall": "hall" },
+    "cat place": { "armchair": "the armchair", "floor": "living room", "in the tree": "the tree", "treetop": "the tree", "hall": "hall" },
   };
 
   // Who may open or shut a door: the cause of a door's swing is an event of
@@ -116,5 +119,5 @@ const Story = (() => {
     "tangled in the netting": { owner: "robot", stays: { machine: "netting", not: "on him" }, until: "the end" },
   };
 
-  return { characters, props, machines, placeMachines, placeRooms, doorOpeners, doorActs, involuntary, frontDoorSwing, problems, scenes: {} };
+  return { characters, props, machines, placeMachines, placeRegions, doorOpeners, doorActs, involuntary, frontDoorSwing, problems, scenes: {} };
 })();

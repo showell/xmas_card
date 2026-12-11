@@ -14,10 +14,10 @@ const EPS = 1e-9;
 // more than TRACK_STEP metres between samples (a piece stops halving at
 // MIN_PIECE of u). A body's own track is exact, never sampled.
 const TRACK_STEP = 0.02, MIN_PIECE = 1e-6;
-// Places are held to rooms every this many story seconds inside a move,
-// and this close either side of a crossing (on the line itself, a point
-// belongs to the room world.js gives it, not to either side).
-const PLACE_STEP = 0.1, BESIDE = 1e-6;
+// Places are held to regions this close either side of a crossing or a
+// change (on the line itself, a point belongs to the room world.js gives
+// it, not to either side).
+const BESIDE = 1e-6;
 
 // Runs every check over the loaded globals. Returns { errors, warnings,
 // solved }, each message "check: id what's wrong".
@@ -217,30 +217,35 @@ export function check(g, { cut = [] } = {}) {
   }
 
   // continuity: a path written with a `from` starts where its actor is;
-  // every place machine agrees with the room its character stands in, at
-  // every place change and crossing (either side) and every 0.1 s of a move.
+  // every place machine agrees with the region its character stands in.
+  // A place machine's state changes only at its changes, and the region
+  // only where a track crosses an opening or a place box (every moving law
+  // reports its crossings exactly), so it is enough to look at the start,
+  // and either side of each change and each crossing.
   for (const e of events) {
     if (e.from == null || !e.mover || !e.motion.path) continue;
     const written = e.motion.path.points[0];
     if (Math.hypot(written[0] - e.position[0], written[1] - e.position[1]) > EPS)
       error("continuity", e.id, `starts at ${e.from} (${fmt(written)}), but ${e.mover} is at ${fmt(e.position)}`);
   }
+  const regionNames = new Set(["outdoors", ...FloorPlan.rooms.map((r) => r.name), ...Object.keys(FloorPlan.placeBoxes)]);
+  const where = (region) => (region === "outdoors" ? "outdoors" : region.startsWith("the ") ? `in ${region}` : `in the ${region}`);
   for (const [who, pm] of Object.entries(Story.placeMachines)) {
-    const rooms = Story.placeRooms[pm], times = [];
+    const regions = Story.placeRegions[pm], machine = solved.machines.get(pm);
+    const bad = machine.states.filter((s) => !regionNames.has(regions[s]));
+    if (bad.length) { error("continuity", "-", `${pm}'s states ${bad.map((s) => `"${s}"`).join(", ")} name no region (a room, outdoors or a place box)`); continue; }
+    const boxes = Object.values(regions).filter((r) => r in FloorPlan.placeBoxes);
+    const times = [{ t: 0, id: "-" }];
     for (const e of events) {
-      if (e.mover !== who || !e.motion.end) continue;
-      const cross = (e.motion.crossings || []).map((c) => e.start + c.time);
-      for (const t of cross) times.push({ t: t - BESIDE, id: e.id }, { t: t + BESIDE, id: e.id });
-      for (let t = e.start; t <= e.end; t += PLACE_STEP) if (!cross.some((c) => Math.abs(c - t) < BESIDE)) times.push({ t, id: e.id });
-      times.push({ t: e.end, id: e.id });
+      if (e.mover !== who) continue;
+      for (const c of e.motion.crossings || []) times.push({ t: e.start + c.time - BESIDE, id: e.id }, { t: e.start + c.time + BESIDE, id: e.id });
     }
     for (const mv of solved.changes.get(pm)) times.push({ t: mv.time - BESIDE, id: mv.id }, { t: mv.time + BESIDE, id: mv.id });
     const reported = new Set();
     for (const { t, id } of times.sort((a, b) => a.t - b.t)) {
       if (t < 0 || reported.has(id)) continue;
-      const state = Events.stateAt(solved, pm, t), want = rooms[state], room = FloorPlan.roomAt(Events.positionAt(solved, who, t));
-      if (want === undefined) { reported.add(id); error("continuity", id, `leaves ${pm} "${state}", which names no room`); }
-      else if (want !== room) { reported.add(id); error("continuity", id, `has ${who} ${room === "outdoors" ? "outdoors" : "in the " + room} at ${t.toFixed(2)}, but ${pm} is "${state}"`); }
+      const state = Events.stateAt(solved, pm, t), got = FloorPlan.regionAt(Events.positionAt(solved, who, t), boxes);
+      if (regions[state] !== got) { reported.add(id); error("continuity", id, `has ${who} ${where(got)} at ${t.toFixed(2)}, but ${pm} is "${state}" (${where(regions[state])})`); }
     }
   }
 

@@ -292,16 +292,18 @@ const Events = (() => {
         // it earlier, so a door is "open" only once it is fully open.
         if (at != null && doorMachines.has(parsed.machine)) fail(e.id, `changes ${parsed.machine} at ${JSON.stringify(at)}: a door's change takes effect at its swing's end, so it takes no at`);
         // When each step takes effect: written (one `at`, or a list with one
-        // per step); a mover's place, at the openings its path crosses; or
-        // the middle steps at the start and the last at the end.
+        // per step); a mover's place, at the openings and its machine's
+        // place boxes its track crosses; or the middle steps at the start and
+        // the last at the end.
         let ats;
         if (Array.isArray(at)) {
           if (at.length !== n) fail(e.id, `changes ${parsed.machine} in ${n} steps but gives ${at.length} at`);
           ats = at;
         } else if (at != null) ats = Array(n).fill(at);
         else if (e.mover && story.placeMachines[e.mover] === parsed.machine && e.motion.crossings) {
-          const cs = e.motion.crossings;
-          if (cs.length !== n) fail(e.id, `changes ${parsed.machine} in ${n} steps, but its path crosses ${cs.length} openings`);
+          const regions = Object.values(story.placeRegions[parsed.machine]);
+          const cs = e.motion.crossings.filter((c) => FloorPlan.openings.some((o) => o.name === c.name) || regions.includes(c.name));
+          if (cs.length !== n) fail(e.id, `changes ${parsed.machine} in ${n} steps, but its path crosses ${cs.length} openings or place boxes`);
           ats = cs.map((c) => c.time);
         }
         for (let i = 1; i <= n; i++) {

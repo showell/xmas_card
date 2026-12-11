@@ -46,6 +46,18 @@ const FloorPlan = (() => {
     "bag middle": [12.6, 12.6],     // the middle of the tree at `bag spot`, where he shoulders it
     "push spot": [12.6, 14.0],      // he holds the tip here; the base, 2 m ahead, meets the door line
     "charge spot": [12.6, 12.5],    // 1.5 m back from `push spot`, where the charge starts
+    "cab door": [1.5, 13.2],        // outside the driver's door, where he steps down (1.4)
+  };
+
+  // Place boxes: floor areas that a place state means, finer than a room
+  // ("in the cab" is inside the cab, not anywhere outdoors). Story.placeRegions
+  // maps each place state to a room, "outdoors" or one of these. Their
+  // edges are crossed like openings, so a path's place moves can be timed
+  // at them. The cat's are lane 1's first guess; scene 3 tunes them.
+  const placeBoxes = {
+    "the cab": { x0: 1.8, x1: 2.6, z0: 12.6, z1: 13.8 },          // the driver's seat and door, round the `cab` mark
+    "the armchair": { x0: 13.8, x1: 14.7, z0: 23.7, z1: 24.7 },   // its seat (world.js's armchair)
+    "the tree": { x0: 17.7, x1: 19.1, z0: 23.5, z1: 24.9 },       // the tree skirt round the stand
   };
 
   const rooms = World.INSIDE.rooms.map((r) => ({ name: r.name, x0: r.x0, x1: r.x1, z0: r.z0, z1: r.z1 }));
@@ -97,6 +109,18 @@ const FloorPlan = (() => {
     const r = World.roomAt(x, z);
     return r ? r.name : "outdoors";
   };
+  // The region a floor point is in: the first of `boxNames` (place boxes)
+  // holding it, edges included, else its room.
+  const regionAt = (p, boxNames = []) => {
+    for (const n of boxNames) { const b = placeBoxes[n]; if (p[0] >= b.x0 && p[0] <= b.x1 && p[1] >= b.z0 && p[1] <= b.z1) return n; }
+    return roomAt(p);
+  };
+  // Every line a path can cross: the openings, and each place box's four
+  // edges (named for the box, with no machine).
+  const crossable = [...openings];
+  for (const [name, b] of Object.entries(placeBoxes))
+    crossable.push({ name, z: b.z0, a: b.x0, b: b.x1, machine: null }, { name, z: b.z1, a: b.x0, b: b.x1, machine: null },
+      { name, x: b.x0, a: b.z0, b: b.z1, machine: null }, { name, x: b.x1, a: b.z0, b: b.z1, machine: null });
 
   // A path: its points and its length, with each point's distance along it.
   function path(points) {
@@ -118,11 +142,12 @@ const FloorPlan = (() => {
     return { x: A[0] + ux * s, z: A[1] + uz * s, facing: Math.atan2(ux, uz) };
   }
 
-  // Every opening the path crosses or touches, with the distance along it.
-  // A crossing at a shared point of two segments counts once.
+  // Every opening or place box edge the path crosses or touches, with the
+  // distance along it. A crossing at a shared point of two segments (or two
+  // edges of one box) counts once.
   function crossings(p) {
     const out = [];
-    for (const o of openings) {
+    for (const o of crossable) {
       const key = o.x != null ? 0 : 1, line = o.x != null ? o.x : o.z;
       for (let i = 1; i < p.points.length; i++) {
         const A = p.points[i - 1], B = p.points[i], fa = A[key] - line, fb = B[key] - line;
@@ -177,5 +202,5 @@ const FloorPlan = (() => {
     return true;
   }
 
-  return { marks, expected, rooms, openings, reach, walls, obstacles, roomAt, path, pointAt, crossings, blocked };
+  return { marks, expected, rooms, openings, placeBoxes, reach, walls, obstacles, roomAt, regionAt, path, pointAt, crossings, blocked };
 })();
