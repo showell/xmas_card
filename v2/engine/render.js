@@ -23,16 +23,19 @@ const Render = (() => {
     return e.marks[at] != null ? e.marks[at] : null;
   }
   // The sound effects sounding at `story`: { text, who, kind, age } for each
-  // event sound and gesture letter in the last SOUND_FOR story seconds.
+  // event sound and gesture letter in the last SOUND_FOR story seconds. One
+  // event's letterings take turns: each goes when the event's next one comes
+  // (three SHOVEs read as three, not a pile).
   function soundsAt(solved, story) {
     const out = [];
     for (const e of solved.events) {
       const g = Gestures.of(e), keys = Object.entries(e.sounds || {}).map(([at, text]) => ({ at, text, kind: "noise" }));
       if (g && g.letters) keys.push(...g.letters);
-      for (const k of keys) {
-        const t = keyTime(e, k.at);
-        if (t != null && story >= t && story < t + SOUND_FOR) out.push({ text: k.text, who: e.mover || e.actor, kind: k.kind, age: (story - t) / SOUND_FOR, id: e.id });
-      }
+      const timed = keys.map((k) => ({ k, t: keyTime(e, k.at) })).filter((x) => x.t != null).sort((a, b) => a.t - b.t);
+      timed.forEach(({ k, t }, i) => {
+        const next = i + 1 < timed.length ? timed[i + 1].t : Infinity;
+        if (story >= t && story < Math.min(t + SOUND_FOR, next)) out.push({ text: k.text, who: e.mover || e.actor, kind: k.kind, age: (story - t) / SOUND_FOR, id: e.id });
+      });
     }
     return out;
   }
