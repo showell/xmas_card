@@ -125,3 +125,103 @@ Story changes in this round: 2.27 is "he studies the tree"; 2.29's
 reason is a quick knot and a dust of the hands (the suspicious glance is
 gone, here and in story-plan.md); the shipped consequences name their
 involuntary act.
+
+## Scenes 3 to 8
+
+The story lane wrote scenes 3 to 8 as events. These are the choices it
+made where story-plan.md was ambiguous, or wrong when written as code.
+
+### The engine and the checks
+
+| rule | as built | why |
+|---|---|---|
+| laws | `tiptoe` (a gait, 0.5 m/s), `leap` (two points, a parabola, `airborne`), `roll` (slowing evenly to a stop), `hang` (`n` hangs, `between` pauses; `#hangk` at each reach into the box, `#hookk` at each hook), `climb` (a height, no floor move), and `meets` on any path law | 3.28, the cat's moves, the stray, the hangs, 3.12. Each has its test in laws.test.mjs, and the same-u test now covers every law in `Laws.LAWS`. |
+| contact | `args: { meets: "dog" }` stops a walk where it first comes within 0.45 m of where the dog lies at its start, and publishes `@dog` | The plan's "3.12@dog". An `until` can't do it: 3.13 anchored on 3.12's mark while 3.12 waits for 3.13 is a cycle. |
+| leaps | A leap clears furniture but never a wall or a door; a leap can't go in a seq | The cat leaps off and onto the armchair, whose seat is an obstacle. Seqs don't track which pieces are airborne. |
+| the cut | `whenCut: { "<group>": { field: value } }` replaces an event's fields, and a scene's `whenCut` its `starts`, when that group is cut; a `whenCut` naming no optional group fails. A hold may say `optional` | The plan's "the scene file's cut starting states": 3.29, 5.5, 7.1, 7.8a and 8.4 differ with the gag cut. |
+| carry-over | Every scene after the first declares `starts`: the state of each machine its events change. Each must be what the scenes before leave, and no earlier scene may change it again after this scene has | engine-design.md section 3. Scene 2 now declares its starts too. |
+| cover | A swipe (`does: "swipes"`) is `with` a mark that has a sound (`sounds`), of an event in the kitchen (a character there, or `Story.kitchenProps`) | The director: every swipe goes with a kitchen noise. |
+| words, smiles | At most one event `says` anything; `does: "smiles"` only while he is content | The director's rulings; the full checks over poses and bubbles stay lane 6's. |
+| doors | The fridge door and the oven door are doors with no opening: `FloorPlan.reach` gives where to stand, the machine has the door's name | 5.2 to 5.7b, 6.1, 6.15. |
+| tests | check.test.mjs's lane-1 cases load scenes 1 and 2 only (and only their problems); the new cases load every scene, some with the gag cut | The lane-1 cases edit scenes 1 and 2, and some (2.32, the dog slipping out) would break scene 3. |
+
+### The machines
+
+- **Ornaments** are thirteen machines named by colour (the stray is one).
+  Only a magnet pulls one onto him (`stuck to him` is guarded by
+  `magnetism: on`); the pink's hook on his back is a move of its own, with
+  no guard. The creeps (4.2) and snaps (4.4a, 4.5a) are `because:
+  "magnetism: on"`, so after 4.9 nothing magnetic can happen (planted).
+- **The chest plate** glows only while the magnetism is on (a guard).
+- **The stand's screws** (`loose`, `uneven`): 3.10 screws them uneven, and
+  the leans are because of that held state (3.18). The plan had "leaning
+  (barely) -> leaning", no move; 3.10 now ends `upright` and 3.18 leans it.
+- **The mitts** start `by the oven` (the plan: `in her hands`); she takes
+  them in 5.7.
+- **No kitchen clock** machine: its jumps are the skips', which are the
+  camera's (lane 5).
+
+### Problems added
+
+| problem | raised | solved | why |
+|---|---|---|---|
+| `the long re-hang` | 5.4, his look into the box | 5.5 | The plan's 5.4 was "a reply to 5.1", his own event, and his frustration needs a setback. |
+| `the wrecked tree` | 7.5a, he stops dead (because `gold: smashed`) | 8.15, she hangs the pink and the green | The same: 7.5's frustration needed a setback, and the wreck is one. |
+
+### The events
+
+- **3.1** pushes the bundle base first (`holds: "tip", tree: "ahead"`), as
+  he carried it in. Backing in (the screenplay) needs the tree behind him,
+  and the tree law extends its first segment backward at the start, which
+  puts its tip through the shut front door. The marks `rug approach`,
+  `beside the rug` and `tree tip end` lie on one line to the stand, so the
+  base runs on to the stand in 3.4b without a jump.
+- **3.2** is with 3.1's end, and **3.3** after 3.2: a reply's cause must be
+  in its anchor chain, within 3 s.
+- **3.18**'s cut anchor is after 3.10 +0.5 (the plan: +1.0, hand timing).
+- **3.21** is of 3.20 (the plan: of 3.10, which ended too long before);
+  **3.21b** is a consequence (fumes) of it, so the walk reaches 3.20's
+  failed attempt.
+- **3.25** is after 3.24 +0.5 (the plan: +0.8). **3.28**'s mood change is
+  at its start, so the tiptoe is at the hasty tempo.
+- **The box** stays at its mark; each hang's reach into it is `#hangk`.
+  Where he decorates (`tree front`, 17.5, 22.55) is within a lean of the
+  box and the outer branches; the stand is 1.9 m away, so the screws and
+  the books are done from `at the stand`.
+- **4.4 and 4.5**: the hang and the snap are separate events (the snap is
+  the ornament's). **4.6** is of 4.3, the first CLINK, which is the setback
+  (2.3 s before it). **4.12** is a choice (hasty), not a consequence.
+- **5.2 and 5.7** are split into her act, the door's swing and the rest:
+  a swing is a consequence of an act on the door, with no plus. **5.7**
+  goes `with 5.5#hang3`, so her call comes after his last hang (he waits
+  crouched about 2 s); with the plan's anchor (after 5.3) it came in the
+  middle of his hangs. The skip "5.1 end to 5.3" is gone: 5.3 starts before
+  5.1 ends, and a skip to its end would skip his sigh (5.4).
+- **6.1b** steps her back to `oven side` as the door drops, before he
+  comes; **5.13** stops at `kitchen side`, and **6.3** walks him in.
+- **6.6** is four events (leap off, gallop, leap in, climb): a leap can't go
+  in a seq. **6.13** is a choice (resourceful): lifting isn't involuntary.
+- **6.16** is the nudge itself, with the BANG (the plan put a 1 s look
+  first, which moved the drop off the noise); **6.13b** is the look down at
+  the dog, during the quiet carry; **6.15b** is the dog's head turning at
+  the bang.
+- **6.17** and **8.13** are on the head layer (body events would overlap).
+- **7.3** is three events (leap down, dash, leap up); **7.5** is the walk
+  through the arch and **7.5a** the stop; **7.8a** is his walk to the dog
+  (and, with the gag, the stray picked up), and **7.8** the lecture,
+  `ongoing` until 8.3.
+- **8.5** is two looks (the hooks; the cat and his paw), so 8.5a anchors on
+  the second without hand timing. **8.6** is the leap off the chair and
+  **8.6a** the run out through the arch. **8.14** walks her round the dog to
+  his back; **8.16** is her step back beside them (an event needs an actor).
+
+### Walks over 5 story seconds (for lane 3a)
+
+| event | what | story seconds | tempo |
+|---|---|---|---|
+| 3.1 | he pushes the bundle in | 7.3 | 1.3 |
+| 3.22 | he fetches the books (there and back) | 8.8 | 0.75 |
+| 5.13 | he goes to the kitchen | 8.8 | 1.3 |
+| 6.14 | the careful carry, on tiptoe | 5.4 | 0.6 |
+| 7.6 | he goes to the cat and pats him | 8.1 | 0.75 |
+| 8.1 | she brings the slice from the counter (the lecture runs as long) | 12.7 | 1.0 |
