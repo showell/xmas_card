@@ -153,6 +153,15 @@ const World = (() => {
   };
   let now = 0;
   const doorAngle = () => ((95 * Math.PI) / 180) * doorOpen(now);
+  // The door's panel at angle `a`, hinged on the west jamb: swung in, it
+  // lies back along the hall's west side, behind the wall west of the
+  // opening, so the cameras west of the door (the doorway gag, the re-bag)
+  // see the dark hall through the doorway, not the panel face on; and it
+  // never swings across the arch to the living room, east of the door.
+  const doorPanel = (a) => {
+    const { x0, h, z } = DOOR, px = x0 + Math.cos(a) * 0.95, pz = z + Math.sin(a) * 0.95;
+    return [[x0, 0, z + 0.02], [px, 0, pz], [px, h - 0.05, pz], [x0, h - 0.05, z + 0.02]];
+  };
   const roomAt = (x, z) => INSIDE.rooms.find((r) => x >= r.x0 && x < r.x1 && z >= r.z0 && z < r.z1) || null;
   // A shot is drawn as the inside when its camera is in a room, below the
   // ceiling, or it's a cutaway (the roof and upstairs off, a doll's house).
@@ -350,19 +359,18 @@ const World = (() => {
     // the hall a metre in.
     // The inside, as one far layer: a wide back wall well in (so nothing
     // beyond the house shows through), the hall a metre in, its sides, and
-    // the panel swung in on its east hinge with the wreath on it.
+    // the panel swung in on its west hinge (doorPanel) with the wreath on it.
     const hall = [];
     const flatFace = (pts, fill, stroke) => hall.push((ctx) => { const sp = screenPoly(cam, pts); if (sp) fillPoly(ctx, sp, fill, stroke); });
     flatFace([[x0 - 4, 0, z + 3], [x1 + 4, 0, z + 3], [x1 + 4, 4.5, z + 3], [x0 - 4, 4.5, z + 3]], "#1f1610");
     flatFace([[x0, 0, z + 1], [x1, 0, z + 1], [x1, h, z + 1], [x0, h, z + 1]], "#2a1d15");
     flatFace([[x0, 0, z], [x0, 0, z + 1], [x0, h, z + 1], [x0, h, z]], "#3a2a1e");
     flatFace([[x1, 0, z], [x1, 0, z + 1], [x1, h, z + 1], [x1, h, z]], "#3a2a1e");
-    const a = doorAngle(), px = x1 - Math.cos(a) * 0.95, pz = z + Math.sin(a) * 0.95;
+    const a = doorAngle(), panel = doorPanel(a), px = panel[1][0], pz = panel[1][2], hinge = panel[0][0];
     // Nearly shut, the panel is part of the front wall: it hides the hall.
-    const panel = [[x1, 0, z + 0.02], [px, 0, pz], [px, h - 0.05, pz], [x1, h - 0.05, z + 0.02]];
     if (a > 0.35) flatFace(panel, "#7a3b2a", "#4a2418");
     const shutPanel = a > 0.35 ? null : (ctx) => { const sp = screenPoly(cam, panel); if (sp) fillPoly(ctx, sp, "#7a3b2a", "#4a2418"); };
-    const w = [(x1 + px) / 2, 1.5, (z + pz) / 2];
+    const w = [(hinge + px) / 2, 1.5, (z + pz) / 2];
     const wreath = (ctx) => {
       const p = cam.project(w); if (!p) return;
       const r = (cam.F * 0.2) / cam.view(w)[2];
@@ -658,9 +666,8 @@ const World = (() => {
   // A piece of furniture as one figure: its boxes drawn far to near.
   function furniturePrim(cam, f) {
     if (f.panel) {
-      // The front door, swung in on its east hinge (doorAngle).
-      const { x1, h, z } = DOOR, a = doorAngle(), px = x1 - Math.cos(a) * 0.95, pz = z + Math.sin(a) * 0.95;
-      const pts = [[x1, 0, z + 0.02], [px, 0, pz], [px, h - 0.05, pz], [x1, h - 0.05, z + 0.02]];
+      // The front door, swung in on its west hinge (doorPanel).
+      const pts = doorPanel(doorAngle());
       return { d: cam.depth(centre(pts)), draw: (ctx) => { const sp = screenPoly(cam, pts); if (sp) fillPoly(ctx, sp, "#7a3b2a", "#4a2418"); } };
     }
     const mid = (b) => [(b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, (b.z0 + b.z1) / 2];
