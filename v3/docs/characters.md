@@ -140,7 +140,8 @@ mild smile at a revelation, and his one big smile at the very end.
    viewer. It's a subtle, calm stretch that lulls the viewer right before
    the climax.
 6. **The turkey.** His wife calls him to lift it; it's too heavy for
-   her. His walk TOWARD the kitchen is a high aerial shot with the roof
+   her. As he goes, the dog gets up to follow, and he waves him to stay
+   without really looking. His walk TOWARD the kitchen is a high aerial shot with the roof
    off, as in v1: it shows the viewer the house's geometry. It breaks
    physics but not movie convention. He hastily opens the oven himself
    and leans into the steam, and jerks back from the heat with a quick,
