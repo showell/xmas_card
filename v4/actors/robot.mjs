@@ -15,7 +15,9 @@ export const poseRates = { hip: 25, lean: 0.7, h0x: 120, h0y: 120, h1x: 120, h1y
 
 const UPRIGHT = { hip: 52, lean: 0, droop: 0 };
 const REACH = { hands: 1, h0x: 32, h0y: -42, h1x: 28, h1y: -38 };
-const CARRY_HANDS = { hands: 1, h0x: 26, h0y: -66, h1x: 22, h1y: -62 };
+// Carrying, the tree is clamped under his left arm at its middle (its
+// centre of gravity), along his side, on the side away from the camera.
+const CARRY_HANDS = { hands: 1, h0x: 10, h0y: -64, h1x: 4, h1y: -60 };
 const SET_DOWN = { hip: 40, lean: 0.35, hands: 1, h0x: 32, h0y: -26, h1x: 28, h1y: -22 };
 const HUNCHED = { hip: 42, lean: 0.45, hands: 1, h0x: 14, h0y: -24, h1x: 18, h1y: -22, droop: 0.5 };
 
@@ -89,11 +91,13 @@ export const tasks = {
     return { walk: { speed: left > 0.02 ? -Math.min(BACKING, Math.sqrt(2 * 1.2 * left)) : 0, heading: me.heading }, gait: CARRYING,
       pose: { ...UPRIGHT, lean: 0.2, ...REACH }, done: left <= 0.02 && Math.abs(me.speed) < 0.02 };
   },
-  // Hand over hand, he hauls it in to its middle and lifts it clear.
+  // Hand over hand, he hauls it in until its middle is at his side, under
+  // his arm, and lifts it clear: `along` and `side` place its middle
+  // relative to his hands (along -HANDS_AHEAD is level with him).
   "hauls it in and lifts it"(me, view, s) {
-    const g = view.world.tree.grip, done = Math.abs(g.along - s.along) < 1e-3 && Math.abs(g.y - s.y) < 1e-3 && g.side === 0 && g.turn === 0;
+    const g = view.world.tree.grip, done = g.along === s.along && g.y === s.y && g.side === s.side && g.turn === 0;
     return { walk: { speed: 0, heading: me.heading }, gait: CARRYING, pose: { ...UPRIGHT, ...CARRY_HANDS },
-      gripRates: { target: { along: s.along, y: s.y, side: 0, turn: 0 }, rates: { along: 0.6, y: 0.35, side: 0.3, turn: 0.5 } }, done };
+      gripRates: { target: { along: s.along, y: s.y, side: s.side, turn: 0 }, rates: { along: 0.6, y: 0.35, side: 0.6, turn: 0.5 } }, done };
   },
   // Carrying it, slower and turning slower; it swings round with him.
   "carries it"(me, view, s, mem) {

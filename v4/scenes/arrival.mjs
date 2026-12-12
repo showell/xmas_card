@@ -31,7 +31,7 @@ export const cast = {
     { do: "turn", heading: 0 },
     { do: "takes hold of the tree" },
     { do: "draws it out", metres: 0.9 },
-    { do: "hauls it in and lifts it", along: 0.45, y: 1.1 },
+    { do: "hauls it in and lifts it", along: -0.45, side: -0.45, y: 1.0 },
     { do: "carries it", to: SPOTS.halfway },
     { do: "sets it down", y: 0.32 },
     { do: "hunches over it", seconds: 1.5 },
