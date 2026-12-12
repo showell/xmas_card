@@ -52,7 +52,7 @@ thing that has it.
 | `props/` | the `tree` (in the bed, held, falling, and the rules for carrying it), the `truck` (its body, its seat, its look) and `truck_turn` (how it is driven in: the way in and the steering, behind a two-name API) |
 | `crew/` | camera 1: the `tripod` (the camera's body: it pans and zooms, smoothly, within its head's limits) and its `operator` (cameraman #1: he watches the set like an actor, follows his call sheet's cues, and sets where the frame's edges go; and when he rolls) |
 | `scenes/` | each scene's call sheet (`arrival.mjs`: the directions and their cues, who leads, when to cut) and its continuity (`arrival_continuity.mjs`: where everything is at "action" and at "cut") |
-| `draw/` | one stored frame through one camera (`draw.mjs`), the figures in v1's art (`figures.mjs`), the painter's helpers (`painter.mjs`) |
+| `draw/` | one stored frame through one camera (`draw.mjs`), the figures in v1's art (`figures.mjs`), the dog from a rig in the world, every angle but straight at the camera (`dog3d.mjs`; `tools/dog_sheet.mjs` draws his turnaround), the painter's helpers (`painter.mjs`) |
 | `tests/` | the story's invariants on the world (`story.test.mjs`: the tree taller than the door and shorter than the ceiling, the husband big, the frame holding the action) and each scene's continuity and end state |
 
 ## Rules learned on the opening scene

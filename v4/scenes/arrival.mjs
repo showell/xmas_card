@@ -84,8 +84,10 @@ export const cast = {
     { do: "faces", heading: 0 },
   ] },
   dog: { ...dog, steps: [
-    // Out to the south-west, and on that line until he is near the driveway.
-    { do: "goes out", heading: -0.75 * Math.PI, cue: (v) => dog.roomToGo(v.world.door), react: 0.2, until: (v, me) => fromDriveway([me.x, me.z]) <= TWO_FEET },
+    // Out on the slant, south-west, for a spot two feet from the driveway
+    // and two metres in from the street (room for his owner to work), and
+    // on that line until he is near the driveway.
+    { do: "goes out", toward: [ROOMS.driveway.x1 + TWO_FEET, ROOMS.driveway.z0 + 2.0], cue: (v) => dog.roomToGo(v.world.door), react: 0.2, until: (v, me) => fromDriveway([me.x, me.z]) <= TWO_FEET },
     { do: "lies down" },
   ] },
   cat: { ...cat, steps: [

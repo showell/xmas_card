@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- The dog's turnaround, for looking at the art: his rig (draw/dog3d.mjs)
+     at every heading from south-west round to north-east (the camera is to
+     the south, a little above, as in the scene), in each posture, close up. -->
+<html><body style="margin:0;background:#eef2f5">
+<canvas id="c" width="1600" height="900"></canvas>
+<script type="module">
+import { dogFigure } from "../draw/dog3d.mjs";
+import { project } from "../../v3/crew/projection.mjs";
+const ctx = document.getElementById("c").getContext("2d");
+const HEADINGS = [-0.75, -0.625, -0.5, -0.375, -0.25, -0.125, 0, 0.125, 0.25].map((k) => k * Math.PI);
+const ROWS = [["lying", 1, 0], ["move", 0, 0.15], ["stand", 0, 0]];
+const cellW = 1600 / HEADINGS.length, cellH = 300;
+for (const [r, [posture, down, odo]] of ROWS.entries()) HEADINGS.forEach((h, i) => {
+  // Each cell its own camera, 3.2 m south of him and 1.6 m up, looking at him.
+  const cam = project({ position: [0, 1.6, -3.2], aim: [0, 0.3, 0], fovDegrees: 22 }, cellW, cellH);
+  const o = { x: 0, z: 0, heading: h, speed: odo ? 1 : 0, odometer: odo, posture, pose: { wag: 0.3, down }, look: [Math.sin(h + 0.4) * 3, 1.2, Math.cos(h + 0.4) * 3] };
+  ctx.save(); ctx.translate(i * cellW, r * cellH);
+  ctx.strokeStyle = "#cbd3da"; ctx.strokeRect(0, 0, cellW, cellH);
+  dogFigure(cam, o, 0.3).draw(ctx);
+  ctx.fillStyle = "#333"; ctx.font = "13px sans-serif"; ctx.fillText(`${posture} ${(h / Math.PI).toFixed(3)}pi`, 6, 16);
+  ctx.restore();
+});
+window.ready = true;
+</script>
+</body></html>

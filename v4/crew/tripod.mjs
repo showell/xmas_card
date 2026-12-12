@@ -31,9 +31,9 @@ export function lens(cam) {
 }
 
 // The bearing (radians) of a point on the ground from the camera, and how
-// far below the horizon it is seen.
+// far below the horizon it is seen (a point `y` up from the ground there).
 export const bearing = ([x, z]) => Math.atan2(x - POSITION[0], z - POSITION[2]);
-export const below = ([x, z]) => Math.atan2(POSITION[1], Math.hypot(x - POSITION[0], z - POSITION[2]));
+export const below = ([x, z], y = 0) => Math.atan2(POSITION[1] - y, Math.hypot(x - POSITION[0], z - POSITION[2]));
 // Half the frame's height, as an angle, at a field of view (degrees across).
 export const halfHeight = (fov) => Math.atan(Math.tan((fov * RAD) / 2) * ASPECT);
 

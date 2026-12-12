@@ -26,7 +26,8 @@
 
 import { DT } from "../world/body.mjs";
 import { PLAN } from "../world/plan.mjs";
-import { POSITION, bearing, below, halfHeight } from "./tripod.mjs";
+import { POSITION, ASPECT, bearing, below, halfHeight } from "./tripod.mjs";
+import { HEIGHT } from "../actors/husband.mjs";
 import { isOutdoors } from "../world/places.mjs";
 import { ends } from "../props/tree.mjs";
 
@@ -36,8 +37,9 @@ const RAD = Math.PI / 180;
 // edge closes on its mark (seconds, a time constant); his body's half width.
 const MARGIN = 0.06, EASE = 1.5, HALF_WIDTH = 0.5;
 // The feet, as a share of the half height below the middle: a fifth of the
-// way up from the bottom is 0.6 of the way down from the middle.
-const FEET = 0.6;
+// way up from the bottom is 0.6 of the way down from the middle. When he
+// needs the room, as low as 0.85 (under a tenth of the way up).
+const FEET = 0.6, LOWEST_FEET = 0.85;
 // The marks for the right edge: just past what he keeps in frame (with a
 // margin), or just short of what he leaves out (the door, trim and all).
 const MARKS = {
@@ -71,11 +73,19 @@ export const tasks = {
     const m = MARKS[s.right], mark = bearing(m.at) + (m.keep ? margin : 0);
     me.right = me.right ?? cam.yaw + fov / 2;
     me.right += (mark - me.right) * (DT / (s.ease ?? EASE));
-    const fovDeg = (me.right - me.left) / RAD;
     const a = view.world.actors, feet = [[a.husband.x, a.husband.z]];
     if (isOutdoors([a.dog.x, a.dog.z])) feet.push([a.dog.x, a.dog.z]);
-    const lowest = Math.max(...feet.map(below));
-    return { frame: { yaw: (me.left + me.right) / 2, tilt: -(lowest - FEET * halfHeight(fovDeg)), fov: fovDeg }, done: s.until ? s.until(view) : false };
+    const lowest = Math.max(...feet.map((p) => below(p)));
+    // Tall enough, too, for him head to foot, his head no nearer the top
+    // than a twentieth of the frame: first the feet go lower (down to
+    // LOWEST_FEET); only if that isn't room enough does the frame widen,
+    // to the left, so the right edge stays on its mark.
+    const head = below([h.x, h.z], HEIGHT), span = lowest - head;
+    let left = me.left, hh = halfHeight((me.right - left) / RAD);
+    const feetAt = Math.max(FEET, Math.min(LOWEST_FEET, span / hh - 0.9));
+    if (span / hh - 0.9 > LOWEST_FEET) { hh = span / (LOWEST_FEET + 0.9); left = me.right - 2 * Math.atan(Math.tan(hh) / ASPECT); }
+    const fovDeg = (me.right - left) / RAD;
+    return { frame: { yaw: (left + me.right) / 2, tilt: -(lowest - feetAt * halfHeight(fovDeg)), fov: fovDeg }, done: s.until ? s.until(view) : false };
   },
 };
 

@@ -22,11 +22,9 @@ import { findWay, clearWay, isClear, room } from "../world/ways.mjs";
 export const name = "dog";
 // A dog speeds up and turns smoothly: no darting, no snapping round.
 export const gait = { accel: 2.2, decel: 3, yawRate: 3.0, yawAccel: 8 };
-// Lying down, he can shift round on his elbows, a little and slowly; his
-// head does the rest. His owner past this (radians off his nose), he gets
-// up, turns to face him, and lies down again.
-const LYING = { accel: 2.2, decel: 3, yawRate: 0.2, yawAccel: 1 };
-const BEHIND = 1.2;
+// Lying down, he shuffles round on his haunches to face his owner, very
+// gradually; his head leads (it turns as far as a neck allows: draw/dog3d.mjs).
+const LYING = { accel: 2.2, decel: 3, yawRate: 0.3, yawAccel: 1.2 };
 // His paces: a quick dart out of the door; then a trot to his owner.
 const RUN = 2.0, TROT = 0.96;
 // Where he looks when he watches his owner: his face.
@@ -34,7 +32,8 @@ const OWNER_FACE = 1.75;
 // Half his width and half his length; three feet, in metres; how far the
 // dart carries him past the threshold before he slows to a trot.
 const HALF_WIDTH = 0.15, HALF_LENGTH = 0.35, THREE_FEET = 0.914, DART = 1.5, ROOM = 0.1;
-export const poseRates = { wag: 3 };
+// `down`: 0 standing, 1 lying; he lies down (and gets up) in a little under a second.
+export const poseRates = { wag: 3, down: 1.5 };
 
 // Is the door open enough for him? Its free edge is clear of his way out
 // (straight out through the doorway) by his half width and a little room.
@@ -42,17 +41,17 @@ export const roomToGo = (door) => doorEdge(door.angle)[0] <= SPOTS["inside the d
 
 export function start(spot, heading, posture = "lying") {
   const [x, z] = SPOTS[spot];
-  return { x, z, heading, speed: 0, yaw: 0, odometer: 0, at: spot, posture, pose: { wag: 0 }, settledFor: 0 };
+  return { x, z, heading, speed: 0, yaw: 0, odometer: 0, at: spot, posture, pose: { wag: 0, down: posture === "lying" ? 1 : 0 }, settledFor: 0 };
 }
 
 export const tasks = {
   // From the living room: through the arch, past her legs, and out the
-  // door on the slant, along `heading` (never toward the camera: he is the
-  // watcher). A quick dart, slowing to a trot a metre and a half past the
-  // door; on he trots along the same line until `until` (view, me).
+  // door on the slant, straight for `toward` (never toward the camera: he
+  // is the watcher). A quick dart, slowing to a trot a metre and a half past
+  // the door; on he trots along the same line until `until` (view, me).
   "goes out"(me, view, s, mem) {
-    const [x, z] = SPOTS["past her"], far = 30;
-    mem.points = mem.points ?? [SPOTS["arch, front end"], [x, z], [x + Math.sin(s.heading) * far, z + Math.cos(s.heading) * far]];
+    const from = SPOTS["past her"], len = dist(from, s.toward), on = (len + 1) / len;
+    mem.points = mem.points ?? [SPOTS["arch, front end"], from, [from[0] + (s.toward[0] - from[0]) * on, from[1] + (s.toward[1] - from[1]) * on]];
     const out = followPath(me, mem.points, mem, RUN, gait);
     me.posture = "move";
     const events = [];
@@ -70,20 +69,16 @@ export const tasks = {
   },
 };
 
-// Down, he watches his owner, his head and eyes on his owner's face. He
-// shifts round on his elbows to keep his owner before him; if his owner
-// goes round behind him, he gets up, turns to face him, and lies down again.
-// He never walks a step.
+// Down, he watches his owner, his head and eyes on his owner's face, and
+// shuffles round, very gradually, to keep his owner before him. He never
+// gets up, and never walks a step.
 function watch(me, view) {
   const owner = view.world.actors.husband, here = [me.x, me.z];
-  const toOwner = headingTo(here, [owner.x, owner.z]), off = Math.abs(wrap(toOwner - me.heading));
+  const toOwner = headingTo(here, [owner.x, owner.z]);
   const look = [owner.x, OWNER_FACE, owner.z];
-  if (Math.abs(me.speed) > 0.02) { me.posture = "stand"; return { walk: { speed: 0, heading: me.heading }, look, pose: { wag: 0.4 } }; }
-  if (off > BEHIND) me.turning = true;
-  if (me.turning && off < 0.15 && Math.abs(me.yaw) < 0.2) me.turning = false;
-  if (me.turning) { me.posture = "stand"; return { walk: { speed: 0, heading: toOwner }, look, pose: { wag: 0.4 } }; }
+  if (Math.abs(me.speed) > 0.02) { me.posture = "stand"; return { walk: { speed: 0, heading: me.heading }, look, pose: { wag: 0.4, down: 0 } }; }
   me.posture = "lying";
-  return { walk: { speed: 0, heading: toOwner }, gait: LYING, look, pose: { wag: 0.3 } };
+  return { walk: { speed: 0, heading: toOwner }, gait: LYING, look, pose: { wag: 0.3, down: 1 } };
 }
 
 // What is in his way, as he perceives it: the truck, the tree (given a

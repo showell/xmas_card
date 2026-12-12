@@ -389,9 +389,7 @@ const Pets = (() => {
       tail: [pt(-29, -6), pt(-38, -2), pt(-46, 1), pt(-54, -1)], ears: 0 },
   };
 
-  // `eyes`, if given, is the direction (radians, in the head's frame) his
-  // pupils look.
-  function dogHead(ctx, c, nod, eyeShut, worried, hook, t, flying = 0, perk = 0, eyes = null) {
+  function dogHead(ctx, c, nod, eyeShut, worried, hook, t, flying = 0, perk = 0) {
     const lw = DOG_D.lw;
     ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(nod);
     // Skull and a long muzzle, a black nose, a brow when worried.
@@ -402,8 +400,7 @@ const Pets = (() => {
     if (eyeShut) { ctx.beginPath(); ctx.arc(3.5, -2.2, 2, 0.3, Math.PI - 0.3); ctx.stroke(); }
     else {
       ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.ellipse(3.6, -2.6, 2.4, 2.2, 0, 0, 7); ctx.fill();
-      const px = eyes === null ? 4.4 : 3.6 + 0.9 * Math.cos(eyes), py = eyes === null ? -2.4 : -2.6 + 0.9 * Math.sin(eyes);
-      ctx.fillStyle = "#2a1a0c"; ctx.beginPath(); ctx.arc(px, py, 1.6, 0, 7); ctx.fill();
+      ctx.fillStyle = "#2a1a0c"; ctx.beginPath(); ctx.arc(4.4, -2.4, 1.6, 0, 7); ctx.fill();
     }
     if (worried) { ctx.strokeStyle = DOG.dark; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(1.5, -5 + 1.0 * worried); ctx.lineTo(5.5, -6.5 - 0.6 * worried); ctx.stroke(); } // inside the skull's outline
     // The floppy ear, hanging down the side of the head from behind the eye,
@@ -437,14 +434,14 @@ const Pets = (() => {
   // The dog. Options: `pose` stand, trot or gallop (with `u` its phase; a
   // gallop flies the ears back), sit, lying
   // (head up by `up` 0..1, else resting on his paws), sleep; `look` a point
-  // (same pixels) the head turns to, and with `gaze` the eyes too; `tilt` a head tilt (radians);
+  // (same pixels) the head turns to; `tilt` a head tilt (radians);
   // `wag` 0..1; `thump` 0..1, the tail beating on the floor; `worried` 0..1
   // knits the brow, drops the ears and tucks the tail; `hook`, a colour, an
   // ornament hanging from his ear; `perk` 0..1 pricks his ears up (alert);
   // `rise` 0..1 takes a sit up to standing; `stride` 0..1 scales a trot's
   // steps (0 is standing), so he can come to a stop; `shut` closes his
   // eyes (dozing off).
-  function dog(ctx, x, ground, t, { pose = "lying", up = 0, look = null, gaze = false, wag = 0, worried = 0, hook = null, u = 0, tilt = 0, facing = 1, thump = 0, perk = 0, rise = 0, stride = 1, shut = false } = {}) {
+  function dog(ctx, x, ground, t, { pose = "lying", up = 0, look = null, wag = 0, worried = 0, hook = null, u = 0, tilt = 0, facing = 1, thump = 0, perk = 0, rise = 0, stride = 1, shut = false } = {}) {
     ctx.save(); ctx.translate(x, ground); ctx.scale(facing, 1);
     const D = DOG_D;
     let P;
@@ -479,14 +476,9 @@ const Pets = (() => {
     ctx.fillStyle = DOG.chest; ctx.beginPath(); ctx.ellipse(ch.x, ch.y, P.rS * 0.42, P.rS * 0.62, a, 0, 7); ctx.fill();
     near();
     // The head turns toward `look`, and tilts.
-    let nod = P.nod + tilt + (still ? 0.04 * Math.sin(t * 0.9) : 0), eyes = null;
-    if (look && pose !== "sleep") {
-      const toward = Math.atan2(look.y - (ground + P.head.y), (look.x - x) * facing - P.head.x);
-      nod += M.clamp(toward, -0.9, 0.7) * 0.8;
-      // `gaze`: his eyes go the rest of the way, toward what he looks at.
-      if (gaze) eyes = toward - nod;
-    }
-    dogHead(ctx, P.head, nod, pose === "sleep" || blink || shut, worried, hook, t, pose === "gallop" ? 1 : 0, perk, eyes);
+    let nod = P.nod + tilt + (still ? 0.04 * Math.sin(t * 0.9) : 0);
+    if (look && pose !== "sleep") nod += M.clamp(Math.atan2(look.y - (ground + P.head.y), (look.x - x) * facing - P.head.x), -0.9, 0.7) * 0.8;
+    dogHead(ctx, P.head, nod, pose === "sleep" || blink || shut, worried, hook, t, pose === "gallop" ? 1 : 0, perk);
     ctx.restore();
     if (pose === "sleep") { ctx.fillStyle = "#99a"; ctx.font = "10px sans-serif"; ctx.fillText("z", x + 20 * facing, ground - 30 - (t * 6) % 10); }
   }

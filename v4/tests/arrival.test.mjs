@@ -13,7 +13,8 @@ import * as dogMod from "../actors/dog.mjs";
 import { room } from "../world/ways.mjs";
 import { footprint } from "../props/truck.mjs";
 import { TOP_SPEED } from "../props/truck_turn.mjs";
-import { lens } from "../crew/tripod.mjs";
+import { lens, POSITION } from "../crew/tripod.mjs";
+import { HEAD_TURN } from "../draw/dog3d.mjs";
 import { project } from "../../v3/crew/projection.mjs";
 import { LYING_Y, ends } from "../props/tree.mjs";
 import * as scene from "../scenes/arrival.mjs";
@@ -153,15 +154,30 @@ test("three feet out, the dog heads for his owner, never runs into the truck, an
   assert.equal(roomAt(at), "lawn");
 });
 
-test("down, the dog watches his owner: his head on his owner's face, his owner always before him (he gets up to turn)", () => {
+test("down, the dog watches his owner: his head on his owner's face, turning gradually clockwise, SW round to NE, never getting up", () => {
   const down = F.findIndex((f) => f.actors.dog.down && f.actors.dog.posture === "lying");
   assert.ok(down > 0, "he lies down");
+  const sw = -0.75 * Math.PI, ne = 0.25 * Math.PI, h0 = F[down].actors.dog.heading, h1 = F[F.length - 1].actors.dog.heading;
+  assert.ok(Math.abs(wrap(h0 - sw)) < 0.3, `he lies down facing ${h0.toFixed(2)}, not south-west`);
+  assert.ok(Math.abs(wrap(h1 - ne)) < 0.4, `he ends facing ${h1.toFixed(2)}, not north-east`);
   for (let i = down; i < F.length; i++) {
     const f = F[i], d = f.actors.dog, h = f.actors.husband, seen = F[i - 1].actors.husband;
+    assert.equal(d.posture, "lying", `he gets up at ${f.t} s`);
     // He looks at his owner as he perceived him: at the start of this frame.
     assert.ok(dist([d.look[0], d.look[2]], [seen.x, seen.z]) < 1e-9 && d.look[1] > 1.5, `he looks away at ${f.t} s`);
+    // His owner within his neck's turn; his body turning clockwise only, and slowly.
     const off = Math.abs(wrap(Math.atan2(h.x - d.x, h.z - d.z) - d.heading));
-    assert.ok(off < 1.75 || d.posture === "stand", `his owner is behind him, and he lies there, at ${f.t} s`);
+    assert.ok(off <= HEAD_TURN + 0.05, `his owner is behind him at ${f.t} s`);
+    const turn = wrap(d.heading - F[i - 1].actors.dog.heading);
+    assert.ok(turn >= -1e-9 && turn <= 0.35 * DT, `he turns ${(turn / DT).toFixed(2)} rad/s at ${f.t} s`);
+  }
+});
+
+test("the dog never faces the camera", () => {
+  const out = F.findIndex((f) => isOutdoors([f.actors.dog.x, f.actors.dog.z]));
+  for (const f of F.slice(out)) {
+    const d = f.actors.dog, toCamera = Math.atan2(POSITION[0] - d.x, POSITION[2] - d.z);
+    assert.ok(Math.abs(wrap(d.heading - toCamera)) > 0.45, `the dog faces the camera at ${f.t} s`);
   }
 });
 
@@ -265,6 +281,8 @@ test("it ends as the next scene starts: parked, set down, hunched, the dog lying
   assert.equal(a.dog.posture, "lying");
   assert.equal(roomAt([a.dog.x, a.dog.z]), "lawn");
   assert.ok(fromDriveway([a.dog.x, a.dog.z]) <= 0.61, "the dog lies by the driveway");
+  const fromStreet = a.dog.z - PLAN.rooms.driveway.z0;
+  assert.ok(fromStreet > 1.2 && fromStreet < 3, `the dog lies ${fromStreet.toFixed(2)} m in from the street`);
   assert.equal(last.door.angle, 0);
   assert.ok(a.cat.y === 0 && roomAt([a.cat.x, a.cat.z]) === "living room", "the cat is on the floor");
   assert.equal(a.cat.step, scene.cast.cat.steps.length);
