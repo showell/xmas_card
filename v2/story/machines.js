@@ -88,13 +88,13 @@ const Story = (() => {
     { name: "dog place", initial: "in the hall", states: ["in the hall", "outdoors", "in the living room"],
       moves: ["in the hall <-> outdoors", "in the hall <-> in the living room"] },
     { name: "dog attitude", initial: "alert", anyToAny: true,
-      states: ["eager", "watching", "startled", "frightened", "uneasy", "settled", "alert", "underfoot", "blamed", "curious", "flinching", "pleading", "cowering", "lectured", "rewarded"] },
+      states: ["eager", "watching", "startled", "bolting", "frightened", "uneasy", "settled", "alert", "underfoot", "blamed", "curious", "flinching", "pleading", "cowering", "lectured", "rewarded"] },
     // He starts on the front window's sill, resting and watching the lawn,
     // never mentioned until scene 3 (3.4a), when he leaves it for the armchair.
     { name: "cat place", initial: "on the sill", states: ["on the sill", "armchair", "floor", "in the tree", "treetop", "hall"],
       moves: ["on the sill -> floor", "armchair -> floor -> in the tree -> treetop -> floor -> armchair", "floor -> hall"] },
-    { name: "cat attitude", initial: "resting", states: ["resting", "scheming", "pleased", "innocent", "caught", "fled"],
-      moves: ["resting -> scheming -> pleased -> innocent -> caught -> fled"] },
+    { name: "cat attitude", initial: "resting", states: ["resting", "scheming", "pleased", "innocent", "caught", "startled", "fled"],
+      moves: ["resting -> scheming -> pleased -> innocent -> caught -> startled -> fled"] },
     { name: "cat paw", initial: "clean", states: ["clean", "glittery"], moves: ["clean -> glittery"] },
     // Scenes 3 to 8.
     { name: "fridge door", initial: "shut", states: ["shut", "open"], moves: ["shut <-> open"], by: { actors: ["fridge door"], law: "swing" } },
@@ -163,6 +163,11 @@ const Story = (() => {
   // is timed `with` a mark that has a sound, of an event in the kitchen (a
   // character standing there, or one of these props).
   const kitchenProps = ["oven door", "fridge door"];
+  // Flights: a pet runs away only from a startle. Each flight state is
+  // reached only from `startled`, entered by an event timed with its cause
+  // and shown on screen at least STARTLE_SHOWN before the flight (the check
+  // `startle`, check.mjs and art_checks.mjs).
+  const flights = { "dog attitude": "bolting", "cat attitude": "fled" };
   // The front door's swing, world.js's own (its doorOpen swings for 0.45 s).
   const frontDoorSwing = 0.45;
 
@@ -188,5 +193,5 @@ const Story = (() => {
     "he trusts the cat": { owner: "robot", stays: { machine: "cat attitude", is: "fled" }, until: "the end" },
   };
 
-  return { characters, props, propMovers, machines, placeMachines, placeRegions, doorOpeners, doorActs, involuntary, kitchenProps, frontDoorSwing, problems, ornaments, scenes: {} };
+  return { characters, props, propMovers, machines, flights, placeMachines, placeRegions, doorOpeners, doorActs, involuntary, kitchenProps, frontDoorSwing, problems, ornaments, scenes: {} };
 })();

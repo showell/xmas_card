@@ -79,9 +79,15 @@ Story.scenes[8] = {
 
       law: "walk", path: ["by the armchair"], until: { with: "8.6" } },
 
-    { id: "8.6", name: "the cat bolts off the armchair before she reaches him", actor: "cat", with: "8.5b", plus: 0.3,
+    { id: "8.5s", name: "the cat startles as she comes: ears back, crouched", actor: "cat", with: "8.5b", plus: 0.1,
+      answers: "8.5b",
+      changes: [{ change: "cat attitude: caught -> startled", at: "start" }],
+
+      length: 0.6 },
+
+    { id: "8.6", name: "the cat bolts off the armchair before she reaches him", actor: "cat", after: "8.5s",
       reason: "cunning: gone before she gets there",
-      changes: ["cat place: armchair -> floor", { change: "cat attitude: caught -> fled", at: "start" }],
+      changes: ["cat place: armchair -> floor", { change: "cat attitude: startled -> fled", at: "start" }],
       solves: "he trusts the cat",
       story: true,
 

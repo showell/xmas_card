@@ -2,9 +2,9 @@
 // (or a split's panes); world.js draws the world and stage.js the figures
 // (the old card's art, v2/art/figures.js), once per pane, each in its own
 // part of the frame with a white rule between. Over each pane, comic
-// lettering for each sound (the events' own `sounds` and the gestures'
-// `letters`), her one line in a speech bubble, his thought bubble, and a
-// caption for each stubbed gesture. With `caption`, a strip at the bottom
+// lettering for each entry of the lettering list (story/lettering.js), her
+// one line in a speech bubble, his thought bubbles (pictures), and a
+// caption for each stubbed gesture (none are left; the check refuses one). With `caption`, a strip at the bottom
 // names the shot, its operators and the two clocks (for the frame tool and
 // the player's debug view).
 "use strict";
@@ -23,14 +23,15 @@ const Render = (() => {
     return e.marks[at] != null ? e.marks[at] : null;
   }
   // The sound effects sounding at `story`: { text, who, kind, age } for each
-  // event sound and gesture letter in the last SOUND_FOR story seconds. One
-  // event's letterings take turns: each goes when the event's next one comes
-  // (three SHOVEs read as three, not a pile).
+  // entry of the lettering list (story/lettering.js, the one home of words
+  // on screen) in the last SOUND_FOR story seconds; her line is a bubble,
+  // drawn from her pose. One event's letterings take turns: each goes when
+  // the event's next one comes.
   function soundsAt(solved, story) {
     const out = [];
     for (const e of solved.events) {
-      const g = Gestures.of(e), keys = Object.entries(e.sounds || {}).map(([at, text]) => ({ at, text, kind: "noise" }));
-      if (g && g.letters) keys.push(...g.letters);
+      const keys = Story.lettering.filter((l) => l.id === e.id && l.kind !== "speech");
+      if (!keys.length) continue;
       const timed = keys.map((k) => ({ k, t: keyTime(e, k.at) })).filter((x) => x.t != null).sort((a, b) => a.t - b.t);
       timed.forEach(({ k, t }, i) => {
         const next = i + 1 < timed.length ? timed[i + 1].t : Infinity;
@@ -92,7 +93,7 @@ const Render = (() => {
       if (!p) continue;
       const r = (rows[s.who] = (rows[s.who] || 0) + 1) - 1;
       ctx.save(); ctx.globalAlpha = s.age > 0.7 ? 1 - (s.age - 0.7) / 0.3 : 1;
-      Props.lettering(ctx, s.text, p.x + (r % 2 ? 40 : -10), p.y - 14 - r * size * 1.1 - 10 * s.age, { size: s.text.length > 10 ? size * 0.8 : size, kind: s.kind });
+      Props.lettering(ctx, s.text, p.x + (r % 2 ? 40 : -10), p.y - 14 - r * size * 1.1 - 10 * s.age, { size: s.text.length > 10 ? size * 0.8 : size, kind: s.kind === "cry" ? "voice" : "noise" });
       ctx.restore();
     }
     const caps = {};
@@ -170,5 +171,5 @@ const Render = (() => {
     }
     return { frame: f, cam };
   }
-  return { frame, soundsAt };
+  return { frame, soundsAt, keyTime };
 })();

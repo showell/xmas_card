@@ -42,6 +42,7 @@ Story.scenes[7] = {
 
     { id: "7.3b", name: "the dog's head turns after him", actor: "dog", with: "7.3a", plus: 0.3,
       answers: "7.3a",
+      glance: "cat",
 
       length: 0.6, layer: "head" },
 
@@ -136,7 +137,7 @@ Story.scenes[7] = {
     // so its slab stays out of the frame, long enough to hold the cat on
     // the armchair, the dog and the wreck under the tree together.
     { id: "7a", title: "the innocent pose", after: "6.21", plus: 0.5,
-      operator: "G", position: "fireside", aim: [16.06, 0.5, 23.93], fov: 34,
+      operator: "G", position: "fireside", aim: [15.31, 0.5, 23.23], fov: 34,
       technique: "wide",
       why: "The cat, back on the armchair (his dash ended the split), settles neat as if he had never moved; the dog with the green on his ear, and the wreck under the tree.",
       shows: ["cat", "dog"] },

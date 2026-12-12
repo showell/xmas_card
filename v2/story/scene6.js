@@ -63,6 +63,7 @@ Story.scenes[6] = {
     { id: "6.5", name: "the dog sniffs toward the kitchen", actor: "dog", with: "6.1a#bang", plus: 0.5,
       reason: "friendly: the turkey's smell reaches the room",
       sounds: { start: "sniff sniff" },
+      glance: "oven door",
 
       length: 2.0, layer: "head" },
 
@@ -149,6 +150,7 @@ Story.scenes[6] = {
     { id: "6.12a", name: "the dog whines toward the kitchen; nobody comes", actor: "dog", after: "6.12",
       reason: "loyal: goes for help",
       changes: ["dog attitude: flinching -> pleading"],
+      glance: "oven door",
       story: true,
 
       length: 1.6 },
@@ -193,6 +195,7 @@ Story.scenes[6] = {
 
     { id: "6.15b", name: "the dog's head turns to the kitchen at the bang", actor: "dog", with: "6.15a#bang",
       answers: "6.15a",
+      glance: "oven door",
 
       length: 0.6, layer: "head" },
 

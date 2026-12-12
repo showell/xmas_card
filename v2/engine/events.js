@@ -33,12 +33,14 @@ const Events = (() => {
     "changes", "reason", "answers", "of", "because", "story", "seen", "heard", "offscreen", "optional", "orElse", "layer", "line", "problem", "solves", "attempts", "does", "acts", "scene",
     // Scenes 3 to 8: `whenCut: { "<group>": { field: value } }` replaces
     // fields when that optional group is cut (a change that differs);
-    // `sounds: { "#pull2": "OW!" }` the comic lettering at a mark ("start"
-    // or "end" for a written length); `says`, the one spoken line;
+    // `sounds: { "#pull2": "OW!" }` what the story hears at a mark ("start"
+    // or "end" for a written length; lettered only if on Story.lettering);
+    // `says`, the one spoken line; `glance: "<thing or mark>"`, a pet's
+    // deliberate look away from the action (engine/gaze.js), at most 1 s;
     // `skip: "<what to cut>"`, a note to the shots lane that the event
     // holds setup walking it should cut around (a skip landing on a cut),
     // for scenes with no shots yet.
-    "whenCut", "sounds", "says", "skip"];
+    "whenCut", "sounds", "says", "skip", "glance"];
   const PART_FIELDS = ["law", "args", "length", "path"];
   const LAYERS = ["body", "head", "face", "voice"];
   // A plus over this many story seconds is hand timing, and warns.

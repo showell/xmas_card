@@ -2,13 +2,17 @@
 // kinds and reasons (with causes inside the anchor chain), moves (and
 // their guards), doors, walls, continuity (places included), problems and
 // holds (engine-design.md section 3); and, for scenes 3 to 8, carry-over,
-// cover (the cat's swipes on kitchen noises), words and smiles. Errors fail; warnings print. Every
+// cover (the cat's swipes on kitchen noises), words and smiles; the
+// lettering list, flights after startles and the face lists; then the
+// camera checks (camera_checks.mjs) and, with the drawing scripts loaded,
+// the art checks (art_checks.mjs). Errors fail; warnings print. Every
 // message names the event and what's wrong.
 //
 //   node v2/tools/check.mjs      (once whole, and once with each optional group cut)
 import { fileURLToPath } from "node:url";
 import { load } from "./load.mjs";
 import { checkCamera } from "./camera_checks.mjs";
+import { checkArt } from "./art_checks.mjs";
 
 // Two floor positions this close (metres) are the same place.
 const EPS = 1e-9;
@@ -24,12 +28,15 @@ const BESIDE = 1e-6;
 // line (the wall's depth); a body counts as in it within BODY of that;
 // a swing is sampled every DOORWAY_STEP story seconds.
 const DOORWAY = 0.15, BODY = 0.2, DOORWAY_STEP = 0.02;
+// A startle is on its cause within STARTLE_CUE story seconds, and shows for
+// at least STARTLE_FIRST before the flight.
+const STARTLE_CUE = 0.2, STARTLE_FIRST = 0.5;
 
 // Runs every check over the loaded globals. Returns { errors, warnings,
 // solved }, each message "check: id what's wrong".
 // `camera: false` runs the lane-1 checks alone (their tests edit the story's
 // timing, which moves it under the shots).
-export function check(g, { cut = [], camera = true } = {}) {
+export function check(g, { cut = [], camera = true, art = true } = {}) {
   const { Events, Clock, Machines, FloorPlan, Story } = g;
   const errors = [], warnings = [];
   const error = (check, id, msg) => errors.push(`${check}: ${id} ${msg}`);
@@ -395,11 +402,47 @@ export function check(g, { cut = [], camera = true } = {}) {
     if (!inKitchen) error("cover", e.id, `swipes with ${e.with} ("${sound}"), but ${x.actor} isn't in the kitchen`);
   }
 
-  // words: the card says one line aloud; a smile only once he is content.
+  // words: the card says one line aloud; the full smile (`does: "smiles"`)
+  // only at Story.faces.full, once he is content.
   const speakers = events.filter((e) => e.says != null);
   if (speakers.length > 1) for (const e of speakers.slice(1)) error("words", e.id, `says "${e.says}", but the card's one spoken line is ${speakers[0].id}'s`);
-  for (const e of events) if (e.does === "smiles" && Events.stateAt(solved, "robot mood", e.start) !== "content")
-    error("smiles", e.id, `smiles while he is ${Events.stateAt(solved, "robot mood", e.start)}; only content smiles`);
+  for (const e of events) if (e.does === "smiles" && (e.id !== Story.faces.full || Events.stateAt(solved, "robot mood", e.start) !== "content"))
+    error("smiles", e.id, `smiles while he is ${Events.stateAt(solved, "robot mood", e.start)}, but the card's full smile is ${Story.faces.full}'s, once he is content`);
+  // (A list entry of a scene not loaded, as in the lane-1 tests, is left alone.)
+  const loaded = (id) => Story.scenes[id.split(".")[0]] != null;
+  const known = new Set(Events.gather(Story).map((x) => x.id));
+  for (const kind of ["mild", "cross"]) for (const id of Object.keys(Story.faces[kind])) if (loaded(id) && !known.has(id)) warn("faces", id, `is on Story.faces.${kind}, but there is no such event`);
+
+  // lettering: the one list of words on screen (story/lettering.js). Each
+  // entry names an event (or one cut with its group), a key in it, a kind
+  // and why it earns its place; one cry at most; every spoken line listed.
+  const keyAt = (e, at) => (at === "start" ? e.start : at === "end" ? e.end : typeof at === "number" ? e.start + at * (e.end - e.start) : e.marks[at]);
+  for (const l of Story.lettering) {
+    if (!loaded(l.id)) continue;
+    const e = byId.get(l.id), name = `"${l.text}"`;
+    if (!e) { if (!known.has(l.id)) error("lettering", l.id, `letters ${name}, but there is no such event`); continue; }
+    if (keyAt(e, l.at) == null) error("lettering", l.id, `letters ${name} at "${l.at}", which isn't a key of the event (start, end, a share, or one of its marks: ${Object.keys(e.marks).join(", ") || "none"})`);
+    if (!Story.letteringKinds.includes(l.kind)) error("lettering", l.id, `letters ${name} as "${l.kind}", not one of ${Story.letteringKinds.join(", ")}`);
+    if (!l.why || !l.text) error("lettering", l.id, `letters ${name} with no ${l.text ? "why" : "text"}: each entry says why it earns its place`);
+    if (l.kind === "speech" && e.says !== l.text) error("lettering", l.id, `letters ${name} as speech, but the event says ${e.says == null ? "nothing" : `"${e.says}"`}`);
+  }
+  const cries = Story.lettering.filter((l) => l.kind === "cry" && byId.has(l.id));
+  for (const l of cries.slice(1)) error("lettering", l.id, `letters "${l.text}" as a cry, but the card's one cry is ${cries[0].id}'s ("${cries[0].text}")`);
+  for (const e of speakers) if (!Story.lettering.some((l) => l.id === e.id && l.kind === "speech" && l.text === e.says)) error("lettering", e.id, `says "${e.says}", which isn't on Story.lettering`);
+
+  // startle: a pet's flight state (Story.flights) is reached only from
+  // "startled", entered by an event timed with its cause (with it, or one
+  // of its marks, within STARTLE_CUE) at least STARTLE_FIRST before the flight.
+  for (const [machine, flight] of Object.entries(Story.flights)) for (const mv of solved.changes.get(machine) || []) {
+    if (mv.to !== flight) continue;
+    const e = byId.get(mv.id);
+    if (mv.from !== "startled") { error("startle", e.id, `takes ${machine} to "${flight}" from "${mv.from}": a flight comes only from a shown startle ("startled")`); continue; }
+    const into = (solved.changes.get(machine) || []).filter((c) => c.to === "startled" && c.time <= mv.time).pop(), s = into && byId.get(into.id);
+    if (!s) { error("startle", e.id, `flees from "startled", but no event startles ${e.actor}`); continue; }
+    const cause = s.answers != null ? s.answers : s.of, ref = s.with != null ? Events.parseRef(s.with) : null;
+    if (!ref || ref.id !== cause || (s.plus || 0) > STARTLE_CUE) error("startle", s.id, `startles ${e.actor}, but not on its cause: it must be with ${cause} (or a mark of it), within ${STARTLE_CUE} s`);
+    if (e.start - s.start < STARTLE_FIRST - 1e-9) error("startle", e.id, `flees ${(e.start - s.start).toFixed(2)} s after the startle (${s.id}); at least ${STARTLE_FIRST} s of startle first`);
+  }
 
   // holds: resolved from their anchors, they don't overlap.
   const holds = [];
@@ -409,8 +452,11 @@ export function check(g, { cut = [], camera = true } = {}) {
       error("holds", Clock.describe(o.b.anchor), `starts at ${o.b.at.toFixed(2)}, inside the hold at ${Clock.describe(o.a.anchor)} (${o.a.at.toFixed(2)} to ${(o.a.skip ? o.a.at + o.a.skip : o.a.at + o.a.rate * o.a.for).toFixed(2)})`);
   } catch (x) { error("holds", "-", x.message); }
 
-  // The camera checks (camera_checks.mjs), on a story that solved clean.
-  if (camera && !errors.length) checkCamera(g, { cut }, error, warn);
+  // The camera checks (camera_checks.mjs), on a story that solved clean;
+  // the art checks (art_checks.mjs) when the drawing scripts are loaded.
+  const clean = !errors.length;
+  if (camera && clean) checkCamera(g, { cut }, error, warn);
+  if (art && g.Poses && clean) checkArt(g, { cut }, error, warn);
 
   return { errors, warnings, solved };
 }
@@ -424,10 +470,11 @@ export function optionalGroups(g) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const runs = [[], ...optionalGroups(load()).map((o) => [o])];
+  const loadAll = () => load({ page: true });
   let total = 0, warned = 0;
   for (const cut of runs) {
     const label = cut.length ? `cut ${cut.join(", ")}` : "whole";
-    const { errors, warnings } = check(load(), { cut });
+    const { errors, warnings } = check(loadAll(), { cut });
     for (const w of warnings) console.log(`warning (${label}) ${w}`);
     for (const e of errors) console.log(`ERROR (${label}) ${e}`);
     total += errors.length; warned += warnings.length;

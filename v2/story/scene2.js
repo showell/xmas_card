@@ -177,9 +177,17 @@ Story.scenes[2] = {
 
       law: "seq", parts: [{ law: "fall" }, { length: 0.3 }] },
 
-    { id: "2.22", name: "the dog bolts inside", actor: "dog", with: "2.20", plus: 0.15,
+    // A flight is a startle first (the check `startle`): he jumps on the
+    // SPROING, ears back, and only then bolts.
+    { id: "2.21s", name: "the dog jumps on the sproing, ears back", actor: "dog", with: "2.20",
       answers: "2.20",
-      changes: ["dog place: outdoors -> in the hall -> in the living room", { change: "dog attitude: watching -> frightened", at: "start" }],
+      changes: [{ change: "dog attitude: watching -> startled", at: "start" }],
+
+      length: 0.6 },
+
+    { id: "2.22", name: "the dog bolts inside", actor: "dog", after: "2.21s",
+      answers: "2.20",
+      changes: ["dog place: outdoors -> in the hall -> in the living room", { change: "dog attitude: startled -> bolting -> frightened", at: "start" }],
       story: true, seen: "front door",
 
       law: "gallop", from: "doorside", path: ["doorstep", "hall", "arch", "rug"] },
@@ -303,8 +311,8 @@ Story.scenes[2] = {
       why: "Side on for the run-up: he backs off, charges, and the tree flings him flat; the dog flinches by the step.",
       shows: ["robot", "tree", "dog"] },
     { id: "2b", title: "the penny drops", with: "2.10",
-      operator: "B", position: "lawn east", aim: [10.4, 0.6, 13.2], fov: 68,
-      move: { with: "2.13", to: { after: "2.15" }, aim: [12.0, 0.7, 13.4], fov: 50 },
+      operator: "B", position: "lawn east", aim: [10.86, 0.6, 13.65], fov: 68,
+      move: { with: "2.13", to: { after: "2.15" }, aim: [12.47, 0.7, 13.68], fov: 50 },
       technique: "wide",
       why: "He and the heap he looks at are both in frame, so the look reads; the slow push in on him carries the idea and the palm (the dog sits off to the right, by the step).",
       shows: ["robot", "tree", { what: "netting", until: { with: "2.13" } }] },

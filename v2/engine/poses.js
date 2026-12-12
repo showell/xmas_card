@@ -159,7 +159,10 @@ const Poses = (() => {
     const mood = who === "robot" ? Mood.at(solved, story) : null;
     const pose = basePose(movie, ROBOT_BODY[bodyState] ? ROBOT_BODY[bodyState]() : {});
     if (who === "wife") Object.assign(pose, { paint: "#a9d8c8", trim: "#4a7a6a", dark: "#86b5a5", wife: true });
-    if (mood) {
+    // Neutral by default: frustrated, he frowns (and steams, and sags) only
+    // at a setback, for its length and Story.faces.frownFor after it.
+    const frown = mood === "frustrated" && atSetback(solved, story);
+    if (mood && (mood !== "frustrated" || frown)) {
       const man = Mood.manner(mood, movie, body ? body.u : null);
       pose.mood = MOODS[mood];
       pose.hip -= man.hipDrop * 40 + man.sigh * 3;
@@ -176,7 +179,6 @@ const Poses = (() => {
       const path = Laws.PATH_LAWS.includes(part.law) && part.law !== "leap" && part.law !== "roll";
       if (path) { dist = walked(e, u); if (part.args.backward || (e.args && e.args.backward)) dist = -dist; }
       ctx = { solved, story, movie, e, u, part, who, pose, out, p, dir, path, ges };
-      if (path) step(pose, part.law === "carry" || part.law === "drag" ? part.law : part.law, ges && ges.march);
     }
     // The way he faces: toward a gesture's target when it has one and he
     // isn't walking, else along his path.
@@ -199,6 +201,8 @@ const Poses = (() => {
     }
     out.a = frame(p, dir, dist);
     pose.x = out.a.X0;
+    // His feet step by the distance walked: planted, once his x is set.
+    if (ctx && ctx.path) step(pose, ctx.part.law, ges && ges.march);
     if (ctx) { ctx.a = out.a; ctx.dir = dir; }
     // Carried things by state (his hands, his chest, his back).
     personItems(solved, who, story, movie, out, pose);
@@ -216,9 +220,24 @@ const Poses = (() => {
     for (const l of [face, layers.voice]) { const fg = l && Gestures.of(l.event); if (fg && fg.g) PERSON[fg.g]({ solved, story, movie, e: l.event, u: l.u, who, pose, out, p, dir, a: out.a, ges: fg }, fg); }
     // His first smile is 8.11's, and he keeps it: never before.
     // Beaming for good from then: the brows soft, never the cross squint.
+    // A mild smile at the moments a gesture asks for one (Story.faces.mild),
+    // unless the moment is a strain.
+    if (who === "robot" && [body, head, face].some((l) => l && (Gestures.of(l.event) || {}).smile === "mild") && pose.mood !== "cross" && pose.mood !== "strain") pose.smile = true;
     if (who === "robot" && mood === "content" && story >= Gestures.smileFrom(solved)) { pose.smile = true; pose.beam = true; if (pose.mood === "cross" || pose.mood === "strain") pose.mood = "calm"; }
     out.pose = pose;
     return out;
+  }
+
+  // Whether `story` is at one of his setbacks: an event raising a problem
+  // of his, or a failed attempt at one, from its start to Story.faces.frownFor
+  // after its end.
+  const setbackCache = new WeakMap();
+  function atSetback(solved, story) {
+    if (!setbackCache.has(solved)) {
+      const own = (p) => p != null && Story.problems[p] && Story.problems[p].owner === "robot";
+      setbackCache.set(solved, solved.events.filter((e) => own(e.problem) || (own(e.attempts) && e.solves !== e.attempts)));
+    }
+    return setbackCache.get(solved).some((e) => story >= e.start && story <= e.end + Story.faces.frownFor);
   }
 
   // What he (or she) carries, from the machines' states.
@@ -299,7 +318,7 @@ const Poses = (() => {
       handTo(c, [t.base[0], t.base[1] + 0.1, t.base[2]], 0); handTo(c, [t.base[0], t.base[1], t.base[2]], 1);
       c.pose.lean = -0.2 * Math.sin(Math.PI * w); c.pose.mood = "strain";
     },
-    look(c, g) { c.pose.headTilt = (c.pose.headTilt || 0) + (g.up ? -0.35 : g.down ? 0.35 : 0) * bump(c.u, 0, 1.2); if (g.bang) c.out.extras.bang = c.u > 0.15 ? (g.bang === true ? "!" : g.bang) : null; },
+    look(c, g) { c.pose.headTilt = (c.pose.headTilt || 0) + (g.up ? -0.35 : g.down ? 0.35 : 0) * bump(c.u, 0, 1.2); },
     setdown(c) {
       const k = Math.sin(Math.PI * Math.min(1, c.u * 1.1));
       c.pose.hip -= 18 * k; c.pose.lean += 0.35 * k;
@@ -345,11 +364,10 @@ const Poses = (() => {
         c.out.extras.flying = { kind: "bent", w: [M.lerp(from[0], to[0], v), M.lerp(from[1], 0.05, v) + 0.5 * Math.sin(Math.PI * v), M.lerp(from[2], to[2], v)], spin: v * 9 };
       }
     },
-    // 1.25: a hand to his chin, a thought bubble of the shears in the truck, then "!".
+    // 1.25: a hand to his chin, a thought bubble of the shears in the truck.
     think(c) {
       c.pose.hands[1] = local(18, -c.pose.hip - 40); c.pose.headTilt = (c.pose.headTilt || 0) - 0.15; c.pose.mood = "puzzled";
       if (c.u > 0.15) c.out.extras.thought = "shears";
-      if (c.u > 0.75) c.out.extras.bang = "!";
     },
     fall(c, g) {
       const m = c.e.motion.at(c.u);
@@ -441,7 +459,7 @@ const Poses = (() => {
       if (w < 0.45) { const q = t.base.map((v, k) => v + (t.tip[k] - v) * 0.4); handTo(c, q, 0); handTo(c, [q[0], q[1] - 0.15, q[2]], 1); c.pose.lean = 0.2; }
       else { Object.assign(c.pose, { hip: 26, lean: 0.45, feet: [{ dx: -14, lift: 0 }, { dx: 14, lift: 0 }] }); const S = target(c.solved, "stand", c.story), a = c.movie * 10; handTo(c, [S[0] + 0.12 * Math.cos(a), 0.16 + 0.05 * Math.sin(a), S[2] + 0.12 * Math.sin(a)], 1); }
     },
-    stagger(c) { c.pose.tilt = 0.35 * Math.sin(c.u * Math.PI * 2.5) * (1 - c.u); c.pose.hands = [local(-20, -c.pose.hip - 80), local(26, -c.pose.hip - 84)]; c.out.extras.bang = c.u < 0.6 ? "!" : null; },
+    stagger(c) { c.pose.tilt = 0.35 * Math.sin(c.u * Math.PI * 2.5) * (1 - c.u); c.pose.hands = [local(-20, -c.pose.hip - 80), local(26, -c.pose.hip - 84)]; },
     finger(c, g) {
       if (g.rights && c.u < 0.4) { const B = target(c.solved, "box", c.story); handTo(c, B, 1); c.pose.hip = 34; c.pose.lean = 0.45; return; }
       c.pose.hands[1] = local(26, -c.pose.hip - 52); c.pose.finger = 0.45 * Math.sin(c.movie * 12); c.pose.mood = "cross";
@@ -530,8 +548,8 @@ const Poses = (() => {
       if (c.u < 0.5) c.out.extras.turkeyAt = toWorld(c.a, c.pose.hands[1]);
       c.pose.headTilt = (c.pose.headTilt || 0) + 0.25 * bump(c.u, 0.6, 1);
     },
-    // 7.5a: stopped dead, arms out, a "!".
-    stop(c) { c.pose.hands = [local(-14, -c.pose.hip - 30), local(30, -c.pose.hip - 30)]; c.out.extras.bang = "!"; },
+    // 7.5a: stopped dead, arms out.
+    stop(c) { c.pose.hands = [local(-14, -c.pose.hip - 30), local(30, -c.pose.hip - 30)]; },
     // 7.8a: the walk, a stoop for the stray, and up with it.
     pickUp(c) { if (c.part.index === 1) { const k = bump(c.part.local, 0, 1); Object.assign(c.pose, { hip: 52 - 22 * k, lean: 0.5 * k }); c.pose.hands[1] = local(24, -8 - 30 * (1 - k)); } },
     // 7.8: the lecture: the stray held up, a wagging finger, steam.
@@ -551,7 +569,7 @@ const Poses = (() => {
     shiver(c) { c.pose.hands = [local(14, -84), local(16, -80)]; c.pose.x += 1.6 * Math.sin(c.movie * 75); c.pose.hip -= 3; },
     dish(c) { c.out.items.push({ kind: "plate", empty: true }); c.pose.hands[1] = local(22, -c.pose.hip - 30); },
     pullMitts(c) { if (c.part.index === 1) { c.pose.hands = [local(18, -c.pose.hip - 30), local(20 + 4 * Math.sin(c.movie * 14), -c.pose.hip - 28)]; } },
-    call(c) { c.out.says.push("Dear! The turkey!"); c.pose.hands[1] = local(12, -c.pose.hip - 86); },
+    call(c) { c.out.says.push(c.e.says);c.pose.hands[1] = local(12, -c.pose.hip - 86); },
     // 6.4a: the mitts tugged off, hands together at her chest, then held out to him.
     holdMitts(c) {
       const k = ramp(c.u, 0.25, 0.5);
@@ -585,11 +603,40 @@ const Poses = (() => {
     },
   };
 
+  // ---- the pets' gaits ----
+
+  // Each pet gait's phase (pets.js's `u`) from the distance covered (metres,
+  // signed), so a paw on the floor stays where it is put (the check `gait`).
+  // The numbers are pets.js's: a trot swings each paw 9 px either side, so a
+  // pair stands planted for 0.18 m while the other swings; a gallop blends
+  // the gathered pose into the stretched one (the hind paws sweep back, in
+  // `rise` metres) and back (the front paws sweep back, in `fall`); the
+  // cat's walk swings each paw 6 px either side, four paws staggered, so
+  // its cycle is two sweeps, 0.24 m, on average.
+  const PET_GAITS = {
+    "dog trot": { kind: "sine", half: 0.18 },
+    "dog gallop": { kind: "mix", rise: 0.58, fall: 0.44 },
+    "cat walk": { kind: "linear", cycle: 0.24 },
+    "cat gallop": { kind: "mix", rise: 0.33, fall: 0.24 },
+  };
+  function petPhase(name, d) {
+    const G = PET_GAITS[name];
+    if (G.kind === "linear") return d / G.cycle;
+    if (G.kind === "sine") {
+      // In each half, the standing pair's paws run back linearly with d.
+      const n = d / G.half, k = Math.floor(n), s = n - k;
+      return (Math.PI / 2 + k * Math.PI + Math.acos(1 - 2 * s)) / (2 * Math.PI);
+    }
+    const cycle = G.rise + G.fall, k = Math.floor(d / cycle), r = d - k * cycle;
+    if (r < G.rise) return k + Math.acos(1 - 2 * (r / G.rise)) / (2 * Math.PI);
+    return k + 1 - Math.acos(2 * ((r - G.rise) / G.fall) - 1) / (2 * Math.PI);
+  }
+
   // ---- the dog ----
 
   const DOG_ATTITUDE = {
     alert: { pose: "stand", perk: 0.6 }, eager: { pose: "stand", wag: 0.8, perk: 0.4 }, watching: { pose: "sit", perk: 0.2, wag: 0.15 },
-    startled: { pose: "stand", worried: 0.8, perk: 1 }, frightened: { pose: "lying", worried: 1, up: 0.6 }, uneasy: { pose: "lying", worried: 0.6, up: 1 },
+    startled: { pose: "stand", worried: 0.8, perk: 1 }, bolting: { pose: "stand", worried: 1, perk: 1 }, frightened: { pose: "lying", worried: 1, up: 0.6 }, uneasy: { pose: "lying", worried: 0.6, up: 1 },
     settled: { pose: "lying", up: 0.2, worried: 0.2, thump: 0.6 }, underfoot: { pose: "lying", up: 0.6 }, blamed: { pose: "lying", worried: 1, up: 0.2 },
     curious: { pose: "stand", perk: 0.6, tilt: 0.25 }, flinching: { pose: "sit", worried: 1 }, pleading: { pose: "sit", worried: 0.7, perk: 0.3 },
     cowering: { pose: "lying", worried: 1, up: 0 }, lectured: { pose: "lying", worried: 1, up: 0.3 }, rewarded: { pose: "sit", wag: 1, perk: 0.6 },
@@ -603,15 +650,16 @@ const Poses = (() => {
     // Indoors, on his rug, a dog sits less: watching is lying, head up.
     if (place !== "outdoors" && att === "watching") opts = { pose: "lying", up: 1 };
     const layers = now(solved, "dog", story), body = layers.body, head = layers.head || layers.voice;
-    let dist = 0;
+    let dist = 0, moving = false;
     if (body) {
       const e = body.event, u = body.u, part = partAt(e, u), g = Gestures.of(e);
       if (["walk", "trot", "gallop", "run"].includes(part.law)) {
+        moving = true;
         dist = walked(e, u);
         const gait = part.law === "gallop" || part.law === "run" ? "gallop" : "trot";
-        const stride = Math.min(1, ramp(u, 0, 0.12) * 1.5, (1 - u) * 8);
-        opts = { ...opts, pose: gait, u: dist / (gait === "gallop" ? 2.0 : 0.9), stride: Math.max(0.15, stride), wag: gait === "trot" ? 0.5 : 0, up: 0 };
-        if (g && g.backward) { opts.u = -opts.u; dir = [-dir[0], -dir[1]]; }
+        // Backing off, he faces the other way and steps backward in his plane.
+        if (g && g.backward) { dist = -dist; dir = [-dir[0], -dir[1]]; }
+        opts = { ...opts, pose: gait, u: petPhase(`dog ${gait}`, dist), stride: 1, wag: gait === "trot" ? 0.5 : 0, up: 0 };
       }
       if (g) applyPet(opts, g, { solved, story, movie, e, u, p });
       if (g && g.stub) out.captions.push({ text: g.stub, id: e.id });
@@ -622,11 +670,30 @@ const Poses = (() => {
       if (g && g.stub) out.captions.push({ text: g.stub, id: head.event.id });
     }
     if (state(solved, "green", story) === "on the dog's ear") opts.hook = "#2e8b57";
+    // The gaze law (engine/gaze.js): unless he is on the move, he turns,
+    // head and body, to the action, or to a glance.
+    delete opts.lookAt;
+    const W = moving ? null : Gaze.at(solved, "dog", story);
+    if (W) dir = turnedFromWalk(solved, "dog", story, facingTo(p, W));
     out.a = frame(p, dir, dist);
-    // His head turns to what he looks at.
-    if (opts.lookAt) { const W = target(solved, opts.lookAt, story); if (W) opts.look = toPx(out.a, W); delete opts.lookAt; }
+    if (W) opts.look = toPx(out.a, W);
+    out.gaze = W;
     out.opts = opts;
     return out;
+  }
+  // A gaze's facing `want` (unit [x, z]), eased from the way his last walk
+  // left him over its first Gaze.TURN after it ends, so he doesn't pop round.
+  function turnedFromWalk(solved, who, story, want) {
+    let last = null;
+    for (const e of solved.events) if ((e.mover === who || e.actor === who) && (e.layer || "body") === "body" && Laws.PATH_LAWS.includes(e.law) && e.end <= story && e.end > story - Gaze.TURN && (!last || e.end > last.end)) last = e;
+    if (!last) return want;
+    const f0 = facingFrom(last.motion, 1);
+    if (f0 == null) return want;
+    const a1 = Math.atan2(want[0], want[1]), k = M.smooth((story - last.end) / Gaze.TURN);
+    let d = a1 - f0;
+    while (d > Math.PI) d -= 2 * Math.PI;
+    while (d < -Math.PI) d += 2 * Math.PI;
+    return dirOf(f0 + d * k);
   }
   // A pet gesture: options laid over the attitude's, with u.
   function applyPet(opts, g, c) {
@@ -650,7 +717,7 @@ const Poses = (() => {
 
   const CAT_ATTITUDE = {
     resting: { pose: "curled", eye: 1 }, scheming: { pose: "sit", eye: 1, twitch: 0.3 }, pleased: { pose: "sit", eye: 0.6, flick: 0.6 },
-    innocent: { pose: "sit", eye: 1, look: -0.4 }, caught: { pose: "sit", eye: 1, twitch: 1 }, fled: { pose: "stand", eye: 1 },
+    innocent: { pose: "sit", eye: 1, look: -0.4 }, caught: { pose: "sit", eye: 1, twitch: 1 }, startled: { pose: "crouch", eye: 1, twitch: 1 }, fled: { pose: "stand", eye: 1 },
   };
   function cat(solved, story, movie) {
     const out = { who: "cat", captions: [], says: [] };
@@ -662,6 +729,10 @@ const Poses = (() => {
     // On the armchair he faces into the room (east); on the sill, the lawn.
     if (place === "armchair" && !(now(solved, "cat", story).body)) dir = [1, 0];
     if (place === "on the sill") dir = [-1, 0];
+    // Still, he watches the action (the gaze law, engine/gaze.js); playing
+    // innocent, that is his con.
+    const stillGaze = !(now(solved, "cat", story).body) ? Gaze.at(solved, "cat", story) : null;
+    if (stillGaze) dir = turnedFromWalk(solved, "cat", story, facingTo(p, stillGaze));
     if ((place === "in the tree" || place === "treetop") && opts.pose === "curled") opts = { pose: "sit", eye: 1 };
     let dist = 0, inTree = place === "in the tree" || place === "treetop";
     const layers = now(solved, "cat", story), body = layers.body, head = layers.head;
@@ -672,14 +743,14 @@ const Poses = (() => {
       else if (law === "climb") { opts = { pose: "climb", u: (e.motion.at(u).height || 0) / 0.35, rot: -1.25, eye: 1 }; inTree = true; }
       else if (walking) {
         dist = walked(e, u);
-        opts = g.gallop || e.law === "gallop" || e.law === "run" ? { pose: "gallop", u: dist / 0.6, eye: 1 } : { pose: "walk", u: dist / 0.35, eye: 1 };
+        opts = g.gallop || e.law === "gallop" || e.law === "run" ? { pose: "gallop", u: petPhase("cat gallop", dist), eye: 1 } : { pose: "walk", u: petPhase("cat walk", dist), eye: 1 };
       }
       if (g.swipe) { opts.pose = "sit"; opts.paw = ramp(u, 0, 0.4); opts.swipe = ramp(u, 0.45, 0.7); }
       if (g.stretch) { opts.pose = "stretch"; opts.to = "sit"; opts.k = ramp(u, 0.6, 1); }
       if (g.innocent) { opts = { pose: "sit", eye: 1, look: -0.5 * ramp(u, 0, 0.3) }; }
       if (g.smug) { opts.flick = Math.abs(Math.sin(movie * 3)); opts.nod = -0.2; }
       // A creep: low along the branch, then still, his head down over the edge.
-      if (g.creep) opts = walking ? { pose: "walk", u: dist / 0.5, eye: 1, nod: 0.3 } : { pose: "crouch", eye: 1, nod: 0.7 * ramp(partAt(e, u).local, 0, 0.4), twitch: 0.5 };
+      if (g.creep) opts = walking ? { pose: "walk", u: petPhase("cat walk", dist), eye: 1, nod: 0.3 } : { pose: "crouch", eye: 1, nod: 0.7 * ramp(partAt(e, u).local, 0, 0.4), twitch: 0.5 };
       else if (g.crouch) { opts.pose = "crouch"; }
       if (g.stub) out.captions.push({ text: g.stub, id: e.id });
     }
@@ -693,11 +764,12 @@ const Poses = (() => {
       if (g.stub) out.captions.push({ text: g.stub, id: head.event.id });
     }
     out.a = frame(p, dir, dist);
+    out.gaze = stillGaze;
     out.y = y; out.inTree = inTree && !(body && body.event.law === "climb");
     out.glitter = state(solved, "cat paw", story) === "glittery";
     out.opts = opts;
     return out;
   }
 
-  return { person, dog, cat, frame, toPx, toWorld, lineOf, facingAt, target, partAt, PERSON, BASE };
+  return { person, dog, cat, petPhase, atSetback, PET_GAITS, frame, toPx, toWorld, lineOf, facingAt, target, partAt, PERSON, BASE };
 })();

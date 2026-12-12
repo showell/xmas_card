@@ -6,6 +6,7 @@
 //   node v2/tools/check.test.mjs
 import { load, SCRIPTS } from "./load.mjs";
 import { check } from "./check.mjs";
+import { checkArt } from "./art_checks.mjs";
 
 const ev = (S, id) => {
   for (const n of Object.keys(S.scenes)) { const e = S.scenes[n].events.find((x) => x.id === id); if (e) return e; }
@@ -252,11 +253,11 @@ plant("a place state with no region", /^continuity: - cat place's states "on the
   (S) => { const m = S.machines.find((x) => x.name === "cat place"); m.states.push("on the mantel"); m.moves.push("floor -> on the mantel"); },
   (S) => { const m = S.machines.find((x) => x.name === "cat place"); m.states.push("on the mantel"); m.moves.push("floor -> on the mantel"); S.placeRegions["cat place"]["on the mantel"] = "living room"; });
 plant("a list of at, one short", /^solve: 2\.22 changes dog place in 2 steps but gives 1 at/,
-  (S) => { ev(S, "2.22").changes = [{ change: "dog place: outdoors -> in the hall -> in the living room", at: ["@front door"] }, "dog attitude: watching -> frightened"]; },
-  (S) => { ev(S, "2.22").changes = [{ change: "dog place: outdoors -> in the hall -> in the living room", at: ["@front door", "@the arch"] }, "dog attitude: watching -> frightened"]; });
+  (S) => { ev(S, "2.22").changes = [{ change: "dog place: outdoors -> in the hall -> in the living room", at: ["@front door"] }, { change: "dog attitude: startled -> bolting -> frightened", at: "start" }]; },
+  (S) => { ev(S, "2.22").changes = [{ change: "dog place: outdoors -> in the hall -> in the living room", at: ["@front door", "@the arch"] }, { change: "dog attitude: startled -> bolting -> frightened", at: "start" }]; });
 plant("a place changed before the crossing (review T6)", /^continuity: 2\.22 has dog outdoors at [\d.]+, but dog place is "in the (hall|living room)"/,
-  (S) => { ev(S, "2.22").changes = [{ change: "dog place: outdoors -> in the hall -> in the living room", at: ["start", "start"] }, "dog attitude: watching -> frightened"]; },
-  (S) => { ev(S, "2.22").changes = [{ change: "dog place: outdoors -> in the hall -> in the living room", at: ["@front door", "@the arch"] }, "dog attitude: watching -> frightened"]; });
+  (S) => { ev(S, "2.22").changes = [{ change: "dog place: outdoors -> in the hall -> in the living room", at: ["start", "start"] }, { change: "dog attitude: startled -> bolting -> frightened", at: "start" }]; },
+  (S) => { ev(S, "2.22").changes = [{ change: "dog place: outdoors -> in the hall -> in the living room", at: ["@front door", "@the arch"] }, { change: "dog attitude: startled -> bolting -> frightened", at: "start" }]; });
 
 // the solver's audit: a mood read before an event solved later changed it
 // A small story of its own: the dog starts on the lawn, and W, a setback
@@ -388,7 +389,7 @@ plant("a swipe on a noise outside the kitchen", /^cover: 6\.16 swipes with 6\.15
   (S) => { S.kitchenProps = ["fridge door"]; }, (S) => { S.kitchenProps = ["oven door"]; }, ALL);
 plant("a second spoken line", /^words: 5\.8 says "Dear! The turkey!", but the card's one spoken line is 3\.19's/,
   (S) => { ev(S, "3.19").says = "Oh no!"; }, (S) => { ev(S, "3.19").sounds = { start: "!" }; }, ALL);
-plant("a smile before he is content", /^smiles: 3\.28 smiles while he is hasty/,
+plant("a full smile anywhere but the ending", /^smiles: 3\.28 smiles while he is hasty, but the card's full smile is 8\.11's/,
   (S) => { ev(S, "3.28").does = "smiles"; }, (S) => { ev(S, "3.28").does = "tiptoes"; }, ALL);
 
 // The camera checks (camera_checks.mjs): each planted error beside a near
@@ -398,6 +399,58 @@ const shotOf = (S, id) => {
   throw new Error(`no shot ${id}`);
 };
 const cam = (name, pattern, refuse, accept, onlyItsCheck = false) => plant(name, pattern, refuse, accept, { camera: true, onlyItsCheck });
+
+// The director's rules (lettering, startle, faces; and in art_checks.mjs
+// gaze, framing, blocking, gait), each planted beside a near miss.
+plant("lettering: an entry with no why", /^lettering: 1\.29 letters "SPROING!" with no why/,
+  (S) => { S.lettering.find((l) => l.id === "1.29").why = ""; }, (S) => { S.lettering.find((l) => l.id === "1.29").why = "a plant's near miss"; });
+plant("lettering: a second cry", /^lettering: 6\.4 letters "OW!" as a cry, but the card's one cry is 6\.4's/,
+  (S) => S.lettering.push({ id: "6.4", at: "#pull4", text: "OW!", kind: "cry", why: "a plant" }),
+  (S) => S.lettering.push({ id: "6.4", at: "#pull4", text: "OW!", kind: "noise", why: "a plant" }), ALL);
+plant("lettering: a key the event doesn't have", /^lettering: 2\.8 letters "SPROING!" at "#bang", which isn't a key/,
+  (S) => { S.lettering.find((l) => l.id === "2.8").at = "#bang"; }, (S) => { S.lettering.find((l) => l.id === "2.8").at = "#impact"; });
+plant("startle: a bolt with no startle first", /^startle: 2\.22 takes dog attitude to "bolting" from "watching"/,
+  (S) => { del(S, "2.21s"); Object.assign(ev(S, "2.22"), { with: "2.20", plus: 0.15 }); delete ev(S, "2.22").after; ev(S, "2.22").changes[1] = { change: "dog attitude: watching -> bolting -> frightened", at: "start" }; },
+  (S) => { ev(S, "2.21s").length = 0.7; });
+plant("startle: a bolt too soon after the startle", /^startle: 2\.22 flees 0\.30 s after the startle \(2\.21s\)/,
+  (S) => { delete ev(S, "2.22").after; Object.assign(ev(S, "2.22"), { with: "2.21s", plus: 0.3 }); },
+  (S) => { delete ev(S, "2.22").after; Object.assign(ev(S, "2.22"), { with: "2.21s", plus: 0.5 }); });
+plant("startle: a startle off its cause", /^startle: 2\.21s startles dog, but not on its cause/,
+  (S) => { ev(S, "2.21s").plus = 0.4; }, (S) => { ev(S, "2.21s").plus = 0.2; });
+
+// The art checks, over the drawn poses: each case loads every script
+// (the drawing ones too), edits, and looks for the planted message; the
+// near miss must not draw it (other checks are judged elsewhere).
+function drawn(edit) {
+  const g = load({ page: true });
+  edit(g.Story, g);
+  const errors = [];
+  checkArt(g, {}, (c, id, msg) => errors.push(`${c}: ${id} ${msg}`));
+  return errors;
+}
+function artPlant(name, pattern, refuse, accept) {
+  const bad = drawn(refuse).filter((m) => pattern.test(m)), wrong = drawn(accept).filter((m) => pattern.test(m));
+  if (bad.length && !wrong.length) { passed++; console.log(`ok   ${name}: ${bad[0]}`); }
+  else { failed++; console.log(`FAIL ${name}: refused ${bad.length ? "found" : "NOT found"}; near miss ${wrong.length ? "WRONGLY refused: " + wrong[0] : "accepted"}`); }
+}
+artPlant("lettering: a gesture's grunt not on the list", /^lettering: 2\.27 letters "hmm\.\.\." from its gesture/,
+  (S, g) => { g.Gestures.TABLE["2.27"].letters = [{ at: 0.4, text: "hmm...", kind: "grunt" }]; },
+  (S, g) => { S.lettering.push({ id: "2.27", at: 0.4, text: "hmm...", kind: "noise", why: "a plant's near miss" }); });
+artPlant("lettering: a \"!\" over him", /^lettering: 1\.34 puts "!" over him from its gesture/,
+  (S, g) => { g.Gestures.TABLE["1.34"].bang = "!"; }, (S, g) => { g.Gestures.TABLE["1.34"].up = true; });
+artPlant("faces: a mild smile at an unlisted moment", /^faces: 1\.16 smiles at movie/,
+  (S, g) => { g.Gestures.TABLE["1.16"].smile = "mild"; }, (S, g) => { g.Gestures.TABLE["1.16"].smile = "mild"; S.faces.mild["1.16"] = "a plant's near miss"; });
+artPlant("faces: a frown away from a setback", /^faces: 1\.15 frowns at movie/,
+  (S, g) => { g.Gestures.TABLE["1.15"] = { g: "fume" }; }, (S, g) => { g.Gestures.TABLE["1.15"] = { g: "fume" }; S.faces.cross["1.15"] = "a plant's near miss"; });
+// The dog's head turned away by a pose bug for 1.5 story seconds (refused) or 0.6 (a glance's length).
+const turnedAway = (from, len) => (S, g) => { const dog = g.Poses.dog; g.Poses.dog = (solved, s, m) => { const o = dog(solved, s, m); if (s >= from && s < from + len) o.a = { ...o.a, dir: [-o.a.dir[0], -o.a.dir[1]] }; return o; }; };
+artPlant("gaze: the dog looks away for 1.5 s", /^gaze: 3\.\d+ has the dog looking away from it/, turnedAway(150.0, 1.5), turnedAway(150.0, 0.6));
+artPlant("gait: a trot whose paws slide", /^gait: 1\.5 slides dog's planted feet/,
+  (S, g) => { g.Poses.PET_GAITS["dog trot"].half = 0.45; }, (S, g) => { g.Poses.PET_GAITS["dog trot"].half = 0.185; });
+artPlant("framing: the innocent pose pushed to the frame's edge", /^framing: 7a has the action/,
+  (S) => { shotOf(S, "7a").aim = [16.4, 0.5, 24.2]; }, (S) => { shotOf(S, "7a").aim = [15.33, 0.5, 23.25]; });
+artPlant("blocking: a walk to a place nothing uses", /^blocking: 7\.5 walks him to/,
+  (S, g) => { g.Gestures.TABLE["7.5a"] = { g: "stop" }; }, (S, g) => { g.Gestures.TABLE["7.5a"] = { g: "stop", look: "cat" }; });
 
 cam("shows: the robot at the frame's edge", /^shows: 2a claims robot, which is 5\d% inside the frame/,
   (S) => Object.assign(shotOf(S, "2a"), { aim: [12.0, 0.7, 14.2], fov: 70 }),
@@ -418,8 +471,9 @@ cam("crew: a set-up that arrives late", /^crew: 1d needs C at path east at story
 cam("crew: a set-up through the hedge", /^crew: C walks the set-up to path east through east hedge/,
   (S) => { S.crew.operators.C.start = "east yard"; S.crew.positions["east yard"] = [23.0, 1.2, 12.0]; },
   (S) => { S.crew.operators.C.start = "east yard"; S.crew.positions["east yard"] = [21.3, 1.2, 12.0]; });
-cam("camera moves: a dolly over 1 m", /^camera moves: 1b dollies 1\.\d+ m/,
-  (S) => { shotOf(S, "1b").move.dolly = [-0.75, -0.05, 0.33]; }, (S) => { shotOf(S, "1b").move.dolly = [-0.5, -0.05, 0.22]; });
+// 1b has no move of its own now; 1a's push-in carries the dolly.
+cam("camera moves: a dolly over 1 m", /^camera moves: 1a dollies 1\.\d+ m/,
+  (S) => { shotOf(S, "1a").move.dolly = [0.75, 0.05, 0.75]; }, (S) => { shotOf(S, "1a").move.dolly = [0.3, 0.0, 0.3]; }, true);
 cam("camera moves: a zoom over 20 degrees", /^camera moves: 1a zooms 2[1-9]/,
   (S) => { shotOf(S, "1a").move.fov = 22; }, (S) => { shotOf(S, "1a").move.fov = 26; });
 cam("holds: a skip that lands on no cut", /^holds: 1\.26 \+0\.5 skips the story at movie [\d.]+, where no shot starts/,
@@ -427,9 +481,9 @@ cam("holds: a skip that lands on no cut", /^holds: 1\.26 \+0\.5 skips the story 
 cam("two seconds: the door cut away from as it opens", /^two seconds: 1\.37a has front door off screen/,
   (S) => { S.scenes[1].shots.push({ id: "1f", title: "the lawn", after: "1.37a", operator: "A", position: "window", aim: [6.6, 0.4, 11.3], fov: 20, technique: "wide", why: "a plant", shows: ["truck"] }); },
   (S) => { S.scenes[1].shots.push({ id: "1f", title: "the door", after: "1.37a", operator: "A", position: "window", aim: [12.6, 1.0, 16.0], fov: 10, technique: "wide", why: "a plant", shows: ["front door"] }); });
-cam("off screen: the dog's fright at the end of his bolt, unseen", /^off screen: 2\.22 changes dog attitude \(watching -> frightened\)/,
-  (S) => { ev(S, "2.22").changes[1] = "dog attitude: watching -> frightened"; },
-  (S) => { ev(S, "2.22").changes[1] = { change: "dog attitude: watching -> frightened", at: "@doorstep" }; });
+cam("off screen: the dog's fright at the end of his bolt, unseen", /^off screen: 2\.22 changes dog attitude \(bolting -> frightened\)/,
+  (S) => { ev(S, "2.22").changes[1] = "dog attitude: startled -> bolting -> frightened"; },
+  (S) => { ev(S, "2.22").changes[1] = { change: "dog attitude: startled -> bolting -> frightened", at: "@doorstep" }; });
 cam("off screen: her walk to the kitchen, unmarked", /^off screen: 1\.7b changes wife place/,
   (S) => { delete ev(S, "1.7b").offscreen; }, (S) => { delete ev(S, "1.7b").offscreen; ev(S, "1.7b").heard = "her steps, behind the shut door"; });
 cam("overlap: the dog watches from too close", /^overlap: dog\/robot are 0\.\d+ m apart|^overlap: dog stands inside the tree's footprint/,

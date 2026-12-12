@@ -150,7 +150,7 @@ Story.scenes[4] = {
       technique: "split-screen",
       why: "From here the viewer sees both rooms: her whole errand at the left (the kitchen is west), and at the right G, who shot the magnet's pull, opens on him at the tree; the re-hang itself plays from D (5b), which sees the dog and the cat clear of him.",
       panes: [
-        { operator: "F", position: "kitchen corner", aim: [7.19, 0.9, 21.83], fov: 34, at: [0, 0.5],
+        { operator: "F", position: "kitchen corner", aim: [7.12, 0.9, 21.41], fov: 34, at: [0, 0.5],
           shows: ["wife", "fridge door"] },
         { operator: "G", position: "fireside", aim: [17.51, 0.8, 22.52], fov: 30, at: [0.5, 1],
           shows: ["robot"] },

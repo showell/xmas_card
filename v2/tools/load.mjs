@@ -17,10 +17,15 @@ const LISTED = (() => {
   return vm.runInContext("CARD_SCRIPTS", ctx);
 })();
 export const SCRIPTS = LISTED.filter((s) => !s.page).map((s) => join(ROOT, s.src));
-const GLOBALS = ["Motion", "World", "FloorPlan", "Machines", "Laws", "Mood", "Events", "Clock", "Camera", "Adapter", "Stage", "Crew", "Movie", "Story", "Screenplay"];
+// Every script, the drawing ones too (their functions run in Node; only
+// calls that paint need a canvas): for the art checks.
+export const ALL_SCRIPTS = LISTED.map((s) => join(ROOT, s.src));
+const GLOBALS = ["Motion", "World", "FloorPlan", "Machines", "Laws", "Mood", "Events", "Clock", "Camera", "Adapter", "Stage", "Gaze", "Crew", "Movie", "Story", "Screenplay",
+  "Poses", "Gestures", "Render", "Robot", "Pets", "GROUND"];
 
-// Every global defined after running `scripts` (by default all of them).
-export function load({ scripts = SCRIPTS } = {}) {
+// Every global defined after running `scripts` (by default the Node ones;
+// `page: true`, all of them).
+export function load({ page = false, scripts = page ? ALL_SCRIPTS : SCRIPTS } = {}) {
   const ctx = vm.createContext({ console });
   for (const s of scripts) vm.runInContext(readFileSync(s, "utf8"), ctx, { filename: s });
   const names = GLOBALS.filter((g) => vm.runInContext(`typeof ${g}`, ctx) !== "undefined");

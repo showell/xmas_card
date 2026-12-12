@@ -295,6 +295,19 @@ each cut.
 | smiles | a robot pose sets `smile` before 8.11 | error |
 | words | a speech bubble other than 5.8's, or a `line` quoting speech other than it | error |
 | privacy | an event, line, beat or doc contains a name from a deny list kept outside the repo, or names the dog | error |
+| lettering | a word on screen not on the lettering list (`story/lettering.js`, the one home: each entry its event, key, kind and why); an entry with no event, key or why; a second cry; a spoken line not listed; a gesture's `letters` or `bang`; a pose's "!" or caption | error |
+| startle | a pet's flight state (`Story.flights`: the dog's `bolting`, the cat's `fled`) reached from anything but `startled`; a startle not on its cause (within 0.2 s); a flight under 0.5 s after its startle; the startle on screen under 0.5 movie s | error |
+| faces | his face away from neutral but at the listed moments (`story/faces.js`): a mild smile outside a `mild` event, the beam before `full`, a frown away from a setback (2.5 s after it) and not a listed cross act | error |
+| gaze | on screen and still, the dog (and the cat) faces the action's focus (`engine/gaze.js`) more than 40 degrees off for over 1 movie s; a glance (`glance:`) is at most 0.4 story s | error |
+| framing | in a view, the action (the things of the beats under way) is centred outside the middle third for over 1 movie s | error |
+| blocking | a move of his ends more than 2.5 m from anything it or his next two events handle (6 m of what they look at); idle, he hides a beat's thing from the camera for over 1 s | error |
+| gait | in a walk, trot, gallop, tiptoe, carry or drag, planted feet slide over 25% of the distance covered (per stance, averaged) | error |
+
+The last seven are the director's rules of 12-12 (silent film, the dog
+watches the action, startles before flights, feet that step, a neutral
+face, blocking and framing). `tools/art_checks.mjs` runs the ones over
+drawn poses, with the drawing scripts loaded in Node (`load({ page: true
+})`); check.test.mjs plants each beside a near miss.
 
 The "forbidden" grep of the first draft is gone: the Proxies throw at run
 time instead. The two-seconds and off-screen checks use projection, not

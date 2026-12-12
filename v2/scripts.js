@@ -24,6 +24,7 @@ var CARD_SCRIPTS = [
   { src: "v2/engine/camera.js" },
   { src: "v2/engine/adapter.js" },
   { src: "v2/engine/stage.js" },
+  { src: "v2/engine/gaze.js" },
   { src: "v2/engine/crew.js" },
   { src: "v2/engine/movie.js" },
   { src: "v2/engine/render.js", page: true },
@@ -45,6 +46,8 @@ var CARD_SCRIPTS = [
   { src: "v2/story/scene6.js" },
   { src: "v2/story/scene7.js" },
   { src: "v2/story/scene8.js" },
+  { src: "v2/story/lettering.js" },
+  { src: "v2/story/faces.js" },
   { src: "v2/story/beats.js", page: true },
 ];
 

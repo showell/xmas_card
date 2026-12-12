@@ -172,8 +172,17 @@ Story.scenes[3] = {
 
       law: "swing", length: 0.8 },
 
-    { id: "3.18a", name: "the dog startles off his rug", actor: "dog", with: "3.18", plus: 0.3,
+    { id: "3.18s", name: "the dog flinches as the tree leans over him", actor: "dog", with: "3.18", plus: 0.1,
       answers: "3.18",
+      changes: [{ change: "dog attitude: blamed -> startled", at: "start" }],
+      whenCut: { "the blame gag": { changes: [{ change: "dog attitude: alert -> startled", at: "start" }] } },
+
+      length: 0.6 },
+
+    { id: "3.18a", name: "the dog startles off his rug", actor: "dog", after: "3.18s",
+      answers: "3.18",
+      changes: [{ change: "dog attitude: startled -> bolting -> blamed", at: "start" }],
+      whenCut: { "the blame gag": { changes: [{ change: "dog attitude: startled -> bolting -> alert", at: "start" }] } },
 
       law: "trot", path: ["off the rug"] },
 
