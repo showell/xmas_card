@@ -63,9 +63,11 @@ smile at the very end.
 4. **The heavy turkey.** His wife calls him to lift it. He grabs the
    pan bare-handed, strains, and steam vents from him. She hands him
    oven mitts, which solves it. He carries the turkey with exaggerated
-   care, and a tracking shot follows him from the oven to the kitchen
-   counter, where he sets it down. The turkey stays in the kitchen; nobody
-   carves it on screen.
+   care to the kitchen counter and sets it down. The turkey stays in the
+   kitchen; nobody carves it on screen. The kitchen was one simple task;
+   his main job is in the living room, so he heads straight back, and a
+   full tracking shot follows him all the way from the kitchen to the
+   living room, because he is the main character.
 5. **Trusting the cat.** He walks in on the wrecked tree and gives the
    innocent-looking cat an approving pat, with a mild smile. Then he
    sternly lectures the dog. He isn't a fool, and he isn't out to punish
@@ -96,9 +98,12 @@ kitchen.
 3. She calls him to lift the turkey, and she calmly hands him the mitts.
    Then, back in the kitchen, she preps the pets' dinner: a dog bone and
    a dish of cat food. We see her do it.
-4. She walks in with the dog bone in one hand and the cat's dish in the
-   other, meaning to feed the pets and find out what the racket is. She
-   walks in on the lecture and stops it. She works out the culprit
+4. She goes to the living room only once she surmises from the noise
+   that there's a problem. She comes with the dog bone in one hand and
+   the cat's dish in the other, meaning to feed the pets and find out
+   what the racket is. Her journey is not tracked: the editor cuts so we
+   see her enter the living room in a timely manner, and that is all.
+   She walks in on the lecture and stops it. She works out the culprit
    herself, so the clue is subtle: her eyes go from the empty high hooks,
    which are out of a dog's reach, to a single pine needle on the cat's
    paw. Don't overplay it. The cat sees that she knows, and bolts.
