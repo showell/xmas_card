@@ -18,7 +18,7 @@ import * as robot from "../actors/robot.mjs";
 import * as wife from "../actors/wife.mjs";
 import * as dog from "../actors/dog.mjs";
 import * as cat from "../actors/cat.mjs";
-import { SPOTS } from "../world/house.mjs";
+import { SPOTS, PLAN } from "../world/house.mjs";
 import { ends } from "../props/tree.mjs";
 
 export const name = "the arrival";
@@ -57,7 +57,7 @@ export const cast = {
 
 export function start() {
   return {
-    truck: { x: 34, z: 2.0, heading: -Math.PI / 2, speed: 5, curvature: 0 },
+    truck: { x: 34, z: PLAN.D.truck.lane, heading: -Math.PI / 2, speed: 5, curvature: 0 },
     tree: { x: 0, y: 0.75, z: 0, heading: 0, inBed: true, held: null, grip: { along: 0, y: 0.75 }, vy: 0, resting: false },
     door: { angle: 0, omega: 0, push: 0 },
     actors: {
@@ -105,7 +105,7 @@ export function endState(world) {
 // the driveway and the lawn. The cameraman is told to start rolling only
 // once the truck reaches the middle of his frame, so the movie never opens
 // on an empty street.
-export const camera = { position: [8.4, 5.6, -15.8], aim: [8.6, 1.9, 14.0], fovDegrees: 48 };
+export const camera = PLAN.camera;
 export function rolling(frame, cam) {
   const t = frame.truck, mid = [t.x - Math.sin(t.heading), 1.0, t.z - Math.cos(t.heading)];
   const p = cam.project(mid);

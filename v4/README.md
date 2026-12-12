@@ -35,11 +35,11 @@ scene's starting state, for continuity.
 
 | Folder | What it holds |
 |---|---|
-| `world/` | the frame loop (`sim.mjs`), how bodies move (`body.mjs`), and the house and lot (`house.mjs`): walls, the front door's hinge, and the paths between spots |
+| `world/` | every dimension of the house and lot in one place (`plan.mjs`: change a number there and the rooms, walls, front, spots, truck's parking and camera follow), the frame loop (`sim.mjs`), how bodies move (`body.mjs`), and the house as the world uses it (`house.mjs`: rooms, paths, walls) |
 | `actors/` | one module per actor: its gait, its pose limits, what it knows how to do, and its standing orders |
 | `props/` | the tree: in the bed, held, or falling to the ground |
 | `scenes/` | the call sheets, their cameras and their end states |
-| `draw/` | one stored frame through one camera, in v1's art (v3's copies) |
+| `draw/` | one stored frame through one camera (`draw.mjs`): the set and the house's exterior drawn from the plan (`set.mjs`, `exterior.mjs`), the figures in v1's art (`figures.mjs`), the painter's helpers (`painter.mjs`) |
 | `tests/` | continuity in every frame (nothing jumps, turns too fast, or passes through a wall) and each scene's end state |
 
 ## Running it

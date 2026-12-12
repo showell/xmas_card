@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { run } from "../world/sim.mjs";
 import { wrap, dist, DT } from "../world/body.mjs";
-import { crossesWall, roomAt, isOutdoors, FRONT_DOOR } from "../world/house.mjs";
+import { crossesWall, roomAt, isOutdoors, FRONT_DOOR, PLAN } from "../world/house.mjs";
 import { LYING_Y } from "../props/tree.mjs";
 import * as scene from "../scenes/arrival.mjs";
 
@@ -51,7 +51,7 @@ test("the dog keeps clear of the tree while it is carried or set down", () => {
 test("it ends as the next scene starts: parked, set down, hunched, the dog by him, the door shut, the cat on the sill, her in the kitchen", () => {
   const last = F[F.length - 1], a = last.actors;
   assert.equal(last.truck.speed, 0);
-  assert.ok(dist([last.truck.x, last.truck.z], [2.6, 13.6]) < 0.2, "the truck is parked in the driveway");
+  assert.ok(dist([last.truck.x, last.truck.z], PLAN.park) < 0.2, "the truck is parked in the driveway");
   assert.ok(last.tree.resting && !last.tree.held && last.tree.y === LYING_Y, "the tree lies on the ground");
   assert.equal(roomAt([last.tree.x, last.tree.z]), "lawn");
   assert.ok(a.robot.pose.hip < 45 && a.robot.pose.lean > 0.35, "he is hunched over it");
@@ -59,7 +59,7 @@ test("it ends as the next scene starts: parked, set down, hunched, the dog by hi
   assert.equal(a.dog.posture, "sit");
   assert.equal(roomAt([a.dog.x, a.dog.z]), "lawn");
   assert.equal(last.door.angle, 0);
-  assert.deepEqual([a.cat.x, a.cat.z], [14.7, 16.25]);
+  assert.deepEqual([a.cat.x, a.cat.z], PLAN.spots.sill);
   assert.equal(roomAt([a.wife.x, a.wife.z]), "kitchen");
   assert.deepEqual(take.end.tree.y, LYING_Y);
 });

@@ -4,7 +4,7 @@
 // tree is, how far his hands are from it) and chooses, every frame.
 
 import { followPath, headingTo, wrap, dist, dirOf } from "../world/body.mjs";
-import { path } from "../world/house.mjs";
+import { path, PLAN } from "../world/house.mjs";
 import { handsOf } from "../props/tree.mjs";
 
 export const name = "robot";
@@ -25,19 +25,10 @@ export function start(at) {
   return { x: at[0], z: at[1], heading: at[2], speed: 0, yaw: 0, odometer: 0, riding: true, pose: { ...UPRIGHT, hands: 0, h0x: 0, h0y: -40, h1x: 0, h1y: -40 }, mood: "calm" };
 }
 
-// The truck's way in: east to west along the street's north lane, a right
-// turn into the driveway, and up it to where he parks, nose north. Points
-// every quarter metre, for his steering to look ahead along.
-function drivePath() {
-  const pts = [];
-  for (let x = 40; x > 6.1; x -= 0.25) pts.push([x, 2.0]);
-  const R = 3.5, c = [6.1, 5.5];
-  for (let a = 0; a <= Math.PI / 2 + 1e-9; a += 0.25 / R) pts.push([c[0] - R * Math.sin(a), c[1] - R * Math.cos(a)]);
-  for (let z = 5.75; z <= 13.6 + 1e-9; z += 0.25) pts.push([2.6, z]);
-  return pts;
-}
-const DRIVE = drivePath();
-const ARC = [DRIVE.findIndex((p) => p[0] <= 6.1), DRIVE.findIndex((p) => p[1] >= 5.5)];
+// The truck's way in (plan.mjs): points every quarter metre for his
+// steering to look ahead along, and where its turn starts and ends.
+const DRIVE = PLAN.drive, D = PLAN.D;
+const ARC = [DRIVE.findIndex((p) => p[0] <= PLAN.park[0] + D.truck.turnRadius), DRIVE.findIndex((p) => p[1] >= D.truck.lane + D.truck.turnRadius)];
 
 export const tasks = {
   // Pure pursuit: he steers for a point a little way ahead along his way
