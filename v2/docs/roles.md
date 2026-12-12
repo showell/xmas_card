@@ -1,0 +1,342 @@
+# The roles on the set
+
+The card is built the way a film is made. Each role has its own module
+in the code, its own principles and its own checks. Each role reads
+what the role before it decided and never changes it. When a role can't
+do its job with what it was given, it reports back to the owning role;
+it never quietly patches around the problem.
+
+```
+showrunner's notes ─► director ─► actors, set and props ─► camera crew ─► editor ─► renderer
+                                   (the world over time)   (per-frame camera)  (edit list)
+                         ▲
+script supervisor ───────┘  (checks everything; routes each error to its owner)
+```
+
+The characters are in characters.md. This doc is how they get on screen.
+
+## The director
+
+**Job:** tells the story. The director places the characters in the
+action and chooses the camera angle and the type of shot that frames it.
+The director also thinks ahead for the editor, who will often need two
+shots of the same beat, or simultaneous shots of the kitchen and the
+living room.
+
+**Principles:**
+
+*Story first*
+
+1. Every shot answers one question: what should the viewer understand
+   right now? If a shot neither advances the story nor lets a beat sink
+   in, it goes.
+2. At every moment one action owns the frame. The director names it,
+   and the camera, the characters' eyes and the framing all serve it.
+3. Payoffs are held; setups are not. A payoff gets its full two seconds
+   on screen. A setup is brisk, and it doesn't telegraph what's coming.
+
+*Blocking (where the characters stand and move)*
+
+4. Every move has a motive. A character goes somewhere because the next
+   event needs them there, never just to make a shot work. Nobody
+   stands in the line of sight to the action.
+5. Everyone faces the action unless the story gives a reason not to.
+   Looking away lasts a moment, and it has a cause. The pets lead the
+   viewer's eye.
+6. The world is one continuous place. Positions, props and what each
+   character holds carry over across cuts.
+
+*Choosing the shot*
+
+7. Wide shots are the default. The story is four characters
+   interacting, so keep them in frame together. Cut closer only when a
+   detail is the story: the ornament creep, the pine needle.
+8. The camera follows slowly, and only for a reason. Slow pans and
+   dollies keep the action centred. Cutaways are rare, and each one
+   needs a reason.
+9. Keep the 180-degree line. Left stays left across cuts, so the door,
+   the tree and the kitchen never jump sides.
+10. The type of shot fits what it says:
+    - an establishing shot for where we are;
+    - a two-shot for a relationship;
+    - a close-up for a revelation;
+    - a tracking shot for a journey;
+    - a split screen only when the viewer knows more than the
+      characters do.
+
+*Thinking ahead for the editor*
+
+11. Where the edit will need it, cover a beat from more than one angle.
+    Cameras are invisible, and a scene can be shot in separate takes.
+12. Shoot simultaneous action on one shared clock, so the editor can
+    split, inset or cut between rooms freely.
+13. Timing belongs to the director, pacing to the editor. The director
+    gives each beat its real-world length, from the characters' moods.
+    The editor decides how much of it the viewer sees.
+
+**In the code:** the director is the controller.
+
+- **Input:** the story's events (who does what, and why) and the map.
+- **Output:** a shot plan. For each beat it gives the action, the
+  characters' marks and facings, the camera's subject, the type of
+  shot, which side of the line, the style of movement, the reason, and
+  the coverage the editor will need.
+- **What it leaves out:** no drawing and no physics.
+- **Checks:** its principles are checks on the shot plan.
+
+## The editor
+
+**Job:** turns the footage into the movie. The editor chooses which take
+we see, for how long, and when to cut. The editor never changes what
+happened.
+
+**Principles:**
+
+1. Story time and screen time are different clocks. A slow re-hang can
+   take minutes of story and seconds of screen.
+2. Every story beat gets about two seconds on screen to sink in.
+   Payoffs are held; setups move briskly.
+3. Cut on motion or on a look. A pet's gaze is a natural cut point.
+4. The rhythm follows the mood. Haste gets quicker cuts, frustration
+   gets longer holds, and the cat's strike is the fastest stretch in the
+   card.
+5. The viewer never loses the geography, and the editor never breaks
+   the 180-degree line.
+6. Don't telegraph. Cut to the result, not to a warning.
+7. Prefer the take that keeps everyone in frame. A cutaway is the
+   exception, and it needs a reason.
+8. A split screen appears only while the viewer knows more than the
+   characters. The editor opens it, closes it, chooses which side holds
+   the eye, and resolves it, for example with a fade back to one room.
+9. Every second has to earn its place. There's no length cap.
+
+**In the code:**
+
+- **Input:** the shot plan, the coverage and the story clock.
+- **Output:** the edit list, which is the movie's timeline. For every
+  movie second it names the take or the panes, plus any transitions.
+  The times are computed, never guessed.
+- **Missing coverage** is reported to the director as an error. The edit
+  never patches around it.
+- **Director's mode** reads the edit list.
+
+## The camera crew
+
+**Job:** carry out the director's shots in the 3D world. The director
+says what to frame and why. The crew works out how: position, height,
+lens, aim and movement, frame by frame.
+
+**Principles:**
+
+1. Cameras are invisible and free. They never appear in a shot or block
+   each other, because scenes can be shot in separate takes. A camera
+   can be on a tripod, panning, on a dolly or track of any length, or on
+   a crane. The only limits come from the story's world, such as walls.
+2. Frame the subject the director names.
+   - Centre the action and keep the group whole.
+   - Size the characters so the acting character reads clearly.
+   - Never cut a character off at the edge of the frame.
+3. Use height and depth. Keep the camera at eye level for the
+   characters' world. Go low for a pet's point of view and for the
+   intimate follow behind him. Put the room's depth behind the action.
+4. Movement is smooth, and it has a reason. Start and stop gently, with
+   no jerks or jumps. A still frame is fine when nothing moves.
+5. Leave room ahead of a moving or looking character.
+6. Anticipate a little, but never lead the story.
+7. Keep coverage on the director's side of the line.
+
+**The one exception to smooth movement:** the first sproing. The camera
+is up close on the bagged tree. When it springs open, the robot falls
+backward into the cameraman, and the whole frame shakes.
+
+**In the code:**
+
+- **Input:** the shot plan, plus the characters' positions over time.
+- **Output:** the camera's position, aim and field of view for every
+  frame of every take. That is all the renderer reads.
+- **When a shot can't be framed as asked,** the crew reports it to the
+  director. For example, a cat high in the tree and a dog on the floor
+  can't both be framed at the size asked. That is a staging question,
+  not a camera fix.
+
+## The actors
+
+**Job:** perform the director's blocking in character. The director says
+where a character goes and what it does. The actor decides how: gait,
+timing, expression and gesture, from the character's model and mood.
+
+**Principles:**
+
+1. Every choice fits the character's model (characters.md). Mood sets
+   the tempo.
+2. Silent-movie acting: the body tells it.
+   - Faces are mostly neutral.
+   - An expression is an event with a cause.
+3. Reactions come in order: see, react, act. A startle comes before any
+   flight, and a look comes before a realisation.
+4. Physical truth.
+   - Feet plant; nobody slides.
+   - A character turns before walking off.
+   - Weight shows in a lift or a carry.
+   - Physics breaks only for a deliberate joke.
+5. Stillness is a performance too. The cat's con is stillness.
+6. Supporting characters watch the action and never pull focus, except
+   during the cat's four-second strike.
+7. Hit the marks. If a mark can't be reached naturally, report it to
+   the director; don't fake it with a slide.
+
+**The cast's range:**
+
+- **The robot** is the only one who hams it up a little, and even he is
+  restrained.
+- **The wife** is the straight man.
+- **The pets** act like real cats and dogs.
+
+**In the code:**
+
+- Each character is a state machine. Its states are performances, and
+  an event changes its state.
+- **Output:** pose, facing, expression and gait phase for every frame.
+
+## Set and props
+
+**Job:** build the world and keep everything in it true. That covers
+the house, the yard, the street and the furniture, and every prop that
+moves:
+
+- the tree, its bag and twine, and the scissors;
+- the ornaments, their box and the star;
+- the turkey, its pan and the oven mitts;
+- the books;
+- the pine needle.
+
+**Principles:**
+
+1. There is one 2D floor plan for everything. Every camera sees the
+   same world.
+2. The geography serves the story.
+   - The door is narrower than the opened tree.
+   - The high hooks are out of a dog's reach.
+   - The window sill looks out on the lawn.
+3. Every prop is always somewhere, and it moves only through an event.
+   Nothing vanishes or teleports between cuts.
+4. Props remember what happened to them:
+   - the opened tree stays open;
+   - the knocked ornaments stay at the dog's paws;
+   - the star stays on his antenna;
+   - the pink ornament stays on his back until she takes it.
+5. Props obey the same physics as the actors. The exceptions are the
+   jokes: the tree springing open, and the magnetic creep while his
+   magnetism is on.
+6. Props are chosen carefully, because they mostly distract from the
+   action. The snow and the tree already say it's Christmas. The front
+   of the house gets a simple string of lights. He hung them himself, and
+   he isn't skilled enough for anything elaborate.
+7. **The books are a key prop.** They prop the tree from the side it
+   leans toward. They get more detail than other props: not intricate,
+   but more than a box. Show spines, covers and page edges, in a
+   slightly uneven stack.
+8. Clues are planted, not pointed at. The pine needle on the cat's paw
+   is small and true.
+
+**In the code:**
+
+- A world module holds the floor plan: rooms, walls, doors, the sill,
+  the furniture, and every prop with its place.
+- Props are state machines. For example, an ornament goes from the box,
+  to hanging on the tree, to stuck on the robot, to the floor.
+
+## Sound (and the lettering that stands in for it)
+
+**Job:** the silent movie's punctuation.
+
+**Principles:**
+
+1. No chatter.
+   - The robot grunts and sighs, and steam vents from him.
+   - The dog woofs.
+   - The cat is nearly silent.
+   - The wife's call to the kitchen is the only spoken line.
+2. A sound marks an event, not a mood, and it lands on that event's
+   frame.
+3. One sound at a time, except where chaos is the point: the cat's
+   strike.
+4. Pets sound like pets.
+5. Silence is a sound. A beat of quiet sharpens a realisation.
+6. For now, lettering stands in for sound.
+   - It mirrors the sound track: one short comic word per sound event,
+     and a speech bubble for her line.
+   - It is small and sits by its source.
+   - It is brief: gone in under a second, except her line.
+   - It never covers the action.
+   - Only words on the allow-list (story/lettering.js) may appear.
+
+**In the code:** sound is a track of events. Each sound comes from a
+story event and is never placed by hand. The lettering renders that
+track.
+
+## The script supervisor
+
+**Job:** keep the film consistent with itself and with the story. In
+the code, the script supervisor is the checks.
+
+**Principles:**
+
+1. **Continuity.** Positions, facings, what each character holds, props,
+   the star, the pink ornament and mood all carry across cuts.
+2. **State changes only through events.**
+3. **Each character knows only what they could know.**
+   - The dog saw the cat do it, but can't tell anyone.
+   - The robot didn't see the strike.
+   - The wife works it out from the clue.
+4. **Every action fits its character's model and mood.** Each action has
+   a stated reason, and an action without one fails the build.
+5. **Solved problems stay solved.** There are no magnetic gags after the
+   fix, and no bare hands on the turkey after the mitts.
+6. **The code is the script.** The beat sheet is generated from the
+   code, and its times are computed.
+7. **Every rule has an honest check.**
+   - Each rule traces back to the showrunner's notes. A rule nobody gave
+     is dropped, not worked around.
+   - Each check is proven once by a planted error that it catches.
+   - A check is never loosened to make an error go away.
+8. **Report everything, ranked:** the moment, the shot and the rule.
+9. **The supervisor fixes nothing.** Each error names the role that owns
+   it:
+   - blocking goes to the director;
+   - framing to the crew;
+   - a sliding foot to the actors;
+   - a vanished prop to set and props;
+   - a missing cut to the editor.
+
+## The showrunner
+
+**Job:** own the vision. The showrunner decides what the story is, who
+the characters are and what's funny. The showrunner gives notes on cuts
+and settles the story questions nobody else can. A co-director may join
+later, with no code needed.
+
+**What the other roles owe the showrunner:**
+
+1. **One question at a time, each with a lean,** and only questions
+   that are truly the showrunner's. Craft questions are settled from
+   these principles.
+2. **Every cut the showrunner sees is live**, after a cold review.
+   Stubs with captions beat storyboards.
+3. **A note is a class, not an instance.** It becomes a rule with a
+   check, routed to the role that owns it, so it never has to be given
+   twice.
+4. **Settled stays settled.** The decisions live in these docs, and a
+   fresh agent starts from them.
+5. **Director's mode is the showrunner's tool.**
+   - It opens on a landing page with a big "Just watch" button for every
+     visitor; a saved key goes straight to director's mode.
+   - It shows the full scene and uses horizontal space.
+   - Any frame can be paused and commented on. The comment says which
+     camera, what kind of shot, and why, correct by construction.
+   - The timeline shows past comments in place, along with the
+     director-only screenplay directions for each beat.
+
+**In the code:** director's mode and the generated beat sheet read the
+same shot plan, edit list and reasons the crew used. What the
+showrunner sees is what was built.
