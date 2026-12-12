@@ -11,7 +11,8 @@
 // Only the first event says `at`, and it says 0: every other time follows
 // from anchors and laws. `after: E` is E's end, `with: E` its start, and
 // `with: "E#mark"` the moment E's law publishes that mark. A move takes
-// effect at its event's end unless it says otherwise.
+// effect at its event's end unless it says otherwise. `after` an instant
+// event (no length) is refused: it would silently be `with`.
 //
 // Only a character is an event's actor (G8). A move physics carries on (the
 // sproing after his snip) is a consequence event, `of` the causing event:
@@ -114,7 +115,12 @@ function solveTimes(byName, resolvedArgs) {
     if (!("at" in e)) {
       const kind = "after" in e ? "after" : "with", ref = parseAnchorRef(e[kind]);
       const other = solve(ref.event, [...chain, name]);
-      if (kind === "after") anchorSeconds = other.endSeconds;
+      if (kind === "after") {
+        // After an instant is the instant itself: the two would be
+        // simultaneous without saying so.
+        if (other.law.lengthSeconds === 0) fail(ROLE, `${label}: is after "${ref.event}", whose law is instant (no length), so the two would be simultaneous; write with for simultaneous, or give "${ref.event}" a law with a length`);
+        anchorSeconds = other.endSeconds;
+      }
       else if (!ref.mark) anchorSeconds = other.startSeconds;
       else {
         if (!(ref.mark in other.law.marks)) fail(ROLE, `${label}: is with "${e[kind]}", but ${ref.event}'s law publishes ${Object.keys(other.law.marks).join(", ") || "no marks"}`);

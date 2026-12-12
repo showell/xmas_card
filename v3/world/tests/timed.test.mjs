@@ -70,6 +70,14 @@ test("every event has exactly one anchor, on another event, with no cycle", () =
   assertWorldError(solveWith((e) => { e.push({ ...named(e, "he sits up") }); }), "director", 'event "he sits up" is named twice');
 });
 
+test("after an instant event is refused: write with for simultaneous", () => {
+  // The third snip is instant, so "after" it would silently be "with" it.
+  const afterSnip = (e) => { const sproing = named(e, "the sproing"); delete sproing.with; sproing.after = "the third snip"; };
+  assertWorldError(solveWith(afterSnip), "director", 'is after "the third snip", whose law is instant (no length), so the two would be simultaneous; write with for simultaneous');
+  // The near miss: after the sproing, which has a length.
+  solveWith((e) => { const fall = named(e, "he is thrown back"); delete fall.with; fall.after = "the sproing"; fall.moves[0].at = "start"; })();
+});
+
 test("an event's law is a known law with its args", () => {
   assertWorldError(solveWith((e) => { named(e, "the sproing").law = "bounce"; }), "director", 'unknown law "bounce"');
   assertWorldError(solveWith((e) => { named(e, "the sproing").args = { seconds: 2 }; }), "director", "the spring law takes no args, got seconds");

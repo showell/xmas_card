@@ -133,7 +133,9 @@ test("an actor walks one path at a time, in the story's order", () => {
 });
 
 test("a door moves only by a character's swing, from beside its opening (G7)", () => {
-  assertWorldError(walkWith((s) => { delete named(s, "she opens the door").law; }), "director", "moves the door front door, which moves only by a character's swing");
+  // With no law her act is instant, so the dog's walk goes with it, not after it.
+  const instantOpen = (s) => { delete named(s, "she opens the door").law; const dog = named(s, "the dog goes out"); delete dog.after; dog.with = "she opens the door"; };
+  assertWorldError(walkWith(instantOpen), "director", "moves the door front door, which moves only by a character's swing");
   // The wife swings the front door from the living room.
   const fromAfar = (s) => {
     machineSpec(s, "wife place").initial = "in the living room";
