@@ -21,10 +21,13 @@ import * as cat from "../actors/cat.mjs";
 import { SPOTS } from "../world/places.mjs";
 import { PLAN } from "../world/plan.mjs";
 import { NORTH_LANE } from "../outside/road.mjs";
+import { headingTo } from "../world/body.mjs";
 import { ends } from "../props/tree.mjs";
 export { camera, rolling } from "../crew/camera.mjs";
 
 export const name = "the arrival";
+// How far she opens the front door for the dog: about 86 degrees.
+const DOOR_OPEN = 1.5;
 
 export const cast = {
   husband: { ...husband, steps: [
@@ -41,11 +44,11 @@ export const cast = {
   ] },
   wife: { ...wife, steps: [
     { do: "walk", to: "at the door", cue: (v) => v.heard.includes("the truck door"), react: 0.6 },
-    { do: "faces the knob" },
-    { do: "opens the door", to: "watching" },
-    { do: "faces", heading: Math.PI },
+    { do: "faces", heading: headingTo(SPOTS["at the door"], SPOTS.doorstep) },
+    { do: "opens the door", angle: DOOR_OPEN },
     // It's cold: the moment the dog is out, she shuts it behind him.
-    { do: "shuts the door", cue: (v) => v.world.actors.dog.z < PLAN.F - 0.35, react: 0.15 },
+    { do: "holds the door open", angle: DOOR_OPEN, until: (v) => v.world.actors.dog.z < PLAN.F - 0.35, react: 0.15 },
+    { do: "shuts the door" },
     { do: "walk", to: "by the oven" },
     { do: "faces", heading: 0 },
   ] },

@@ -16,12 +16,11 @@ export function place(hall, hallWidth, F) {
   door.stopRadians = (SIZE.swingDegrees * Math.PI) / 180;
   const spots = {
     doorstep: [door.mid, F - 0.7],
-    "inside the doorway": [door.mid - 0.05, F + 0.3],
-    // She opens the door from just behind its knob, stepping back as she
-    // pulls, to where the swinging door clears her and she is seen in the
-    // doorway, watching the dog go out.
-    "at the door": [door.b - 0.2, F + 0.75],
-    watching: [door.b - 0.2, F + 1.05],
+    "inside the doorway": [door.mid - 0.15, F + 0.3],
+    // Where she opens it, holds it and shuts it: on the knob's side, her
+    // hand on the knob through its whole swing, out of its way, and seen
+    // through the doorway (tests/arrival.test.mjs holds her to all three).
+    "at the door": [door.b - 0.15, F + 0.92],
   };
   return { door, opening: { name: "front doorway", z: F, a: door.a, b: door.b }, spots };
 }

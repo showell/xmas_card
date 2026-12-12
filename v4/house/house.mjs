@@ -61,7 +61,7 @@ export function place(x0, F) {
   const edges = [
     ["by the oven", "kitchen doorway, kitchen side"], ["kitchen doorway, kitchen side", "kitchen doorway, hall side"],
     ["kitchen doorway, hall side", "hall north"], ["hall north", "hall south"], ["hall south", "at the door"],
-    ["at the door", "watching"], ["watching", "hall south"],
+
     ["dog's bed", "hall south"], ["dog's bed", "dog waits"], ["hall south", "dog waits"],
     ["dog waits", "inside the doorway"], ["inside the doorway", "doorstep"],
   ];

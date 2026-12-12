@@ -8,6 +8,7 @@ import { wrap, dist, DT } from "../world/body.mjs";
 import { crossesWall, roomAt, isOutdoors } from "../world/places.mjs";
 import { PLAN } from "../world/plan.mjs";
 import { FRONT_DOOR } from "../house/door_opening.mjs";
+import { reachesKnob } from "../actors/wife.mjs";
 import { LYING_Y } from "../props/tree.mjs";
 import * as scene from "../scenes/arrival.mjs";
 
@@ -54,6 +55,40 @@ test("the swinging door never passes through anyone", () => {
   for (const f of F) for (const n of ["wife", "dog"]) {
     const a = f.actors[n];
     assert.ok(fromPanel([a.x, a.z], f.door.angle) > 0.2, `the door passes through the ${n} at ${f.t} s`);
+  }
+});
+
+test("the door never swings free: while it moves, her hand is on its knob, within reach", () => {
+  for (const f of F) {
+    if (Math.abs(f.door.omega) < 0.01) continue;
+    const w = f.actors.wife;
+    assert.ok(w.pose.reach > 0.9, `the door swings with no hand on it at ${f.t} s`);
+    assert.ok(reachesKnob(w, f.door.angle), `the knob is out of her reach at ${f.t} s`);
+  }
+});
+
+test("she is seen through the doorway while she opens, holds and shuts the door", () => {
+  for (const f of F) {
+    const w = f.actors.wife;
+    if (w.pose.reach < 0.9) continue;
+    assert.ok(w.x - 0.2 > PLAN.door.a && w.x + 0.2 < PLAN.door.b + 0.1, `she is behind the wall at ${f.t} s (x ${w.x.toFixed(2)})`);
+  }
+});
+
+test("it's cold: the door is shut within 1.5 s of the dog going out", () => {
+  const out = F.findIndex((f) => f.actors.dog.z < PLAN.F);
+  const shut = F.findIndex((f, i) => i > out && f.door.angle === 0);
+  assert.ok(out > 0 && shut > 0, "the dog goes out and the door shuts");
+  assert.ok(F[shut].t - F[out].t < 1.5, `the door shuts ${(F[shut].t - F[out].t).toFixed(2)} s after the dog is out`);
+});
+
+test("nobody walks through anybody: the wife, the dog and the husband keep apart", () => {
+  for (const f of F) {
+    const a = f.actors;
+    for (const [p, q] of [["wife", "dog"], ["husband", "dog"], ["husband", "wife"]]) {
+      if (a.husband.riding && p === "husband") continue;
+      assert.ok(dist([a[p].x, a[p].z], [a[q].x, a[q].z]) > 0.45, `the ${p} and the ${q} overlap at ${f.t} s`);
+    }
   }
 });
 

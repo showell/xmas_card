@@ -10,9 +10,10 @@ export const SIZE = { width: 2.0 };
 export function place(box, door, kitchenDoorway) {
   const F = box.z0;
   const spots = {
-    // The dog waits on the hinge side, clear of her and of the swing.
-    "dog waits": [box.x0 + 0.35, F + 1.9],
-    "hall south": [door.mid + 0.15, F + 2.2],
+    // The dog waits straight behind the doorway, clear of her and of the swing.
+    "dog waits": [door.mid - 0.15, F + 1.8],
+    // Her way to the door keeps to the hall's east side, past the waiting dog.
+    "hall south": [door.b + 0.2, F + 2.2],
     "dog's bed": [door.mid + 0.45, F + 3.2],
     "hall north": [door.mid, kitchenDoorway.a - 1.0],
     "kitchen doorway, hall side": [box.x0 + 0.6, (kitchenDoorway.a + kitchenDoorway.b) / 2],

@@ -21,7 +21,17 @@ export function stepDoor(world) {
   }
   door.omega *= Math.exp(-FRICTION * DT);
   door.omega += (door.push ?? 0) * DT;
+  // Shut against its frame, a push to shut it further does nothing.
+  if (door.angle === 0 && door.omega < 0) door.omega = 0;
   door.push = 0;
+}
+
+// A hand on the knob guiding the door toward an angle: the push it gives
+// this frame, a spring toward `target` damped by the door's own swing, no
+// harder than `most`. Aimed a little past shut, it latches the door.
+export function guide(door, target, { stiffness = 8, damping = 4, most = 6 } = {}) {
+  const push = stiffness * (target - door.angle) - damping * door.omega;
+  return Math.max(-most, Math.min(most, push));
 }
 
 // The door's free edge (where its knob is), at an angle.
