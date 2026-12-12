@@ -40,8 +40,12 @@ says otherwise.
    up and settles back to watch. (His startle itself falls in the
    knocked-over frames, where nothing reads.) The take runs on, unbroken: he
    opens the front door and tries to push the opened tree through it,
-   with the dog still there watching. The futile pushes are drawn out;
-   the scene breathes. The tree knocks him back (but not the second
+   with the dog still there watching. The futile pushes are drawn out,
+   in v1's escalation: three shoves, each a little harder, the tree
+   springing back each time; steam and a stomp; a running charge, his
+   last hasty idea. The scene breathes in the stares: after each failed
+   shove he stops and stares at the door, then at the tree, as if one of
+   them might give, with the dog watching in the same frame. The tree knocks him back (but not the second
    cameraman), and the director calls "cut!".
 
 5. **He looks back toward the rope.** The next action after the cut: he
