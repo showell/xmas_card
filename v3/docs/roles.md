@@ -167,6 +167,15 @@ lens, aim and movement, frame by frame.
    an arch near the front. The camera always points generally north,
    inside and out, so west (the kitchen, the truck) is always on the
    left. Exterior angles are chosen with special care.
+   - **Off-axis, but never north of the action.** After the establishing
+     shot, which points more or less due north, every camera points
+     generally north. The handheld exterior cameraman may stand east-south-east
+     or west-south-west of the action at times, especially while he is
+     forgetting that the tree still has to go through the door. A camera
+     behind him, with his face unseen, is fine when we are clearly in his
+     head, wondering with him whether the tree could go through the door.
+     But his reactions must be seen: the actor playing the robot knows
+     this, and turns toward the camera for them.
    - **Two exceptions, on purpose:** the camera points west only when he
      looks back toward the truck and sees the rope, and south only for
      the tracking shot of his walk back down the hall. Both are good
