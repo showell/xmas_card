@@ -39,12 +39,31 @@ decided.
    the world at the pane's story time, aim the pane's camera at it, and
    draw into the pane's rectangle. At most two panes.
 
+## A 2.5D world
+
+The world is a 2D floor plan with a height for every object: two and a
+half dimensions. Only falling things need real 3D, and the ornaments'
+falls are the one place that matters: they fall, bounce and roll under
+gravity in three dimensions. Nothing flies or swims, so nothing else
+needs a richer model. Things are held (in hands or a mouth), worn or
+attached (the pink ornament on his back, the star on his antenna, the
+pine needle on the cat's paw, the mitts on his hands: they move with
+their wearer and take no hands), resting on a place, or carried by a
+physics law.
+
 ## Where the checks sit
 
 The checks sit at the layers' boundaries:
 
 - The script supervisor reads world snapshots: the counts, continuity,
-  and the rules in machines.md.
+  and the rules in machines.md. Its backstop is one physics audit:
+  sampling the world at small fixed steps through the whole movie, it
+  checks physical truth on positions alone, however the story was
+  written. Nothing is inside a wall or a piece of furniture; nothing
+  moves unless it is held, worn or carried by a physics law that starts
+  where it was; every change of hands happens within reach, in height
+  too; every physics effect starts where its cause touched. The rules
+  at construction stay, as early and friendlier errors.
 - The camera crew checks framing from a snapshot, a camera and its pane.
 - The editor checks pacing on the layout's timeline.
 
