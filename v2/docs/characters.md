@@ -122,7 +122,7 @@ mild smile at a revelation, and his one big smile at the very end.
    character.
 7. **Trusting the cat.** He walks in on the knocked-off ornaments and
    lets out a frustrated sigh. He stares around in disbelief; the scene
-   is allowed to breathe here. A thought bubble may show him imagining
+   is allowed to breathe here. A brief thought bubble shows him imagining
    the dog knocking the tree. He glances at the innocent-looking cat,
    and then turns his frustration on the dog: a stern lecture, told in
    a wagging finger, pointing at the ornaments by the dog's paws, and a
@@ -239,8 +239,11 @@ to pounce on the tree.
 1. **The window sill.** While the robot and the dog are on the lawn, he
    rests on the living-room window sill, watching them.
 2. **The armchair.** Almost as soon as the tree comes into the house, he
-   moves to the armchair. From there he watches the decorating, the
-   static and the re-hang.
+   moves to the armchair, on screen, briefly, in a wide. He goes from the
+   sill to the armchair at a reasonable speed: he doesn't reveal his full
+   speed, but the move establishes that he is agile and aware of his
+   surroundings. From there he watches the decorating, the static and the
+   re-hang.
 3. **The strike.** While the robot is in the kitchen with the turkey,
    the split screen shows the cat attack the tree. This is the one place
    the action is quick: cats are nimble and can undo your work in about

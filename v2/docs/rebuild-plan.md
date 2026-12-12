@@ -351,7 +351,7 @@ yet do. Where an item names a v2 event, it is today's.
 5. **The cat moves from the sill to the armchair almost as soon as the tree
    comes in.** Today he moves at the indoor sproing (3.9 to 3.9c). From then
    on he watches from the armchair, which stands a real distance from the
-   tree. Whether the move plays on screen is open question 2.
+   tree. The move plays on screen, briefly, in a wide, at a reasonable speed: agile and aware, his full speed kept back.
 6. **The dog lies near the tree** and watches.
 7. **No decorating in this scene.** Today he hangs four ornaments here
    (3.30); the decorating starts in scene 3, from the box across the room.
@@ -437,8 +437,8 @@ yet do. Where an item names a v2 event, it is today's.
 
 1. **He walks in on the knocked-off ornaments** and lets out a frustrated
    sigh. He stares around in disbelief, and the scene is allowed to
-   breathe. The thought bubble of the dog knocking the tree is open
-   question 1.
+   breathe. A brief thought bubble shows him imagining the dog
+   knocking the tree.
 2. **He glances at the innocent-looking cat**, then turns his frustration on
    the dog: a stern lecture, told in a wagging finger, pointing at the
    ornaments by the dog's paws, and a head shake. He isn't a fool and isn't
@@ -582,22 +582,18 @@ slice.
 | 7 | Sound and the showrunner's tools | `sound/track.js`; director's mode and the beat sheet read the shot plan and the edit list | a comment saved in director's mode names the camera, the shot type and the reason from the plan; directorcheck.mjs passes |
 | 8 | Retire the old path | old crew.js, the scenes' `shots` and `holds`, old checks and tests; story-plan.md and engine-design.md brought into line with this doc, roles.md and characters.md | no file reads the old shot format; every doc agrees with roles.md |
 
-## Open questions (each with a lean)
+## Open questions
 
 **Decided (the orchestrator, file placement):** the director's and the
 editor's files take the seven scenes' numbers (`staging/scene1.js` covers
 the events of `story/scene1.js` and `story/scene2.js`); the event files and
 their ids stay as they are until slice 8, which proposes any renaming.
 
-1. **Does the thought bubble of the dog knocking the tree play in scene 6?**
-   characters.md says it "may". *Lean: yes, briefly; it shows the viewer
-   why the dog is a plausible suspect to him, and the thought bubble is
-   already the card's grammar at the first revelation.*
-2. **Does the cat's move from the sill to the armchair play on screen?**
-   characters.md says only that it comes almost as soon as the tree comes
-   in. *Lean: yes, briefly, in a wide; he is one of the four who share the
-   frame whenever they can, and seeing him settle far from the tree starts
-   the con.*
+None are open. The showrunner answered the last two, and characters.md
+now says both: the thought bubble of the dog knocking the tree plays,
+briefly, in scene 6; and the cat's move from the sill to the armchair
+plays on screen, briefly, in a wide, at a reasonable speed that shows him
+agile and aware without revealing his full speed.
 
 Settled by characters.md and removed from this list: the scissors (they cut
 on the third snip; no shears), the second sproing (at the careless re-bag
