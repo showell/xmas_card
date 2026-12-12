@@ -69,7 +69,7 @@ export function buildFloorPlan(world, spec) {
     if (inventory.kindOf(name) !== "fixtures") fail(ROLE, `floor plan: room "${name}" isn't a fixture in the inventory`);
     checkBox(`room "${name}"`, box);
     for (const [other, b] of rooms) if (overlaps(box, b)) fail(ROLE, `floor plan: rooms "${other}" and "${name}" overlap`);
-    rooms.set(name, box);
+    rooms.set(name, Object.freeze({ ...box }));
   }
   if (rooms.size === 0) fail(ROLE, "floor plan: at least one room");
 
@@ -81,7 +81,7 @@ export function buildFloorPlan(world, spec) {
     const room = rooms.get(place.room);
     if (!room) fail(ROLE, `fixture "${name}": its room "${place.room}" isn't a room of the plan`);
     if (!(place.x0 >= room.x0 && place.x1 <= room.x1 && place.z0 >= room.z0 && place.z1 <= room.z1)) fail(ROLE, `fixture "${name}" isn't inside its room "${place.room}"`);
-    fixturePlaces.set(name, place);
+    fixturePlaces.set(name, Object.freeze({ ...place }));
   }
   for (const f of inventory.fixtures) if (!rooms.has(f) && !fixturePlaces.has(f)) fail(ROLE, `fixture "${f}" has no place on the floor plan`);
 

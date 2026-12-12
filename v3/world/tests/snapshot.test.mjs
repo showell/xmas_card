@@ -115,3 +115,17 @@ test("counts are queries over states (machines.md 7.1)", () => {
   assertWorldError(() => count(solved, "high ones", ["hung low"], 0), "script supervisor", '"hung low" is a state of no machine in group "high ones"');
   assertWorldError(() => count(solved, "high ones", [], 0), "script supervisor", "states is a non-empty list");
 });
+test("world(t) is pure: a snapshot shares nothing mutable with the plan or the next snapshot", () => {
+  const solved = solveWith(() => {});
+  const snap = worldAt(solved, 0), point = snap.objects.get("ornament 1").place.point;
+  // Planted: a caller writes into a snapshot's point, and into the plan's mark.
+  assert.throws(() => { point[0] = 99; }, TypeError);
+  assert.throws(() => { solved.plan.marks.get("the box")[0] = 99; }, TypeError);
+  assert.throws(() => { snap.objects.get("robot").place.point[1] = 99; }, TypeError);
+  snap.objects.delete("robot");
+  // The near miss: the next snapshot is untouched.
+  const next = worldAt(solved, 0);
+  assert.deepEqual(next.objects.get("ornament 1").place.point, [3.8, 3.4]);
+  assert.ok(next.objects.has("robot"));
+  assert.notEqual(next.objects.get("ornament 1").place.point, solved.plan.marks.get("the box"));
+});

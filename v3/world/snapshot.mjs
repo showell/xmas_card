@@ -1,6 +1,9 @@
 // world(t): the snapshot of a solved story at story second t (architecture.md,
 // layer 1), a pure function of the solved story and t, so any moment can be
-// drawn on its own. It knows nothing of cameras, panes or frames.
+// drawn on its own. It knows nothing of cameras, panes or frames. It shares
+// nothing mutable with the plan or the solved story: every place and point
+// in it is a frozen copy (the plan's marks, rooms and fixtures are frozen
+// too), so a caller changing a snapshot changes no other.
 //
 //   worldAt(solved, t) -> { seconds, objects: Map(name -> object) }
 //
