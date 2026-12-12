@@ -243,7 +243,8 @@ moves:
      ornaments with his paws.
    - **Every prop move has a means.** Nearly always it is a hand or a
      paw: the robot and his wife each have two hands, the cat has paws
-     (he dislodges, never carries), and the dog has none. The rest is
+     (he dislodges, never carries), and the dog has his mouth, which
+     he uses once: to fetch the ornament that rolled furthest. The rest is
      physics: static electricity, gravity and the tree's spring. Hands
      are a limited resource: the tree and the turkey take both of his
      hands, and an ornament, a book, the bone or the cat's food takes

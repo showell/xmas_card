@@ -203,8 +203,9 @@ kitchen.
 **Who he is.** Loyal and friendly, but oblivious, like his owner. He is
 never named, so viewers can picture their own dog. He is the audience's
 stand-in: he watches the action, and we watch with him. Like the viewer,
-he has no agency: he never moves a prop or changes what happens, so
-he never fetches the rope or carries anything. He acts like a real dog,
+he has almost no agency: he never moves a prop or changes what
+happens, with one exception, his good deed after the strike. He never
+fetches the rope or carries anything else. He acts like a real dog,
 not like a person in a dog suit.
 
 **What he looks at.** He never looks away from the action for more than
@@ -233,7 +234,14 @@ startled.
    idea of framing another pet would never cross his mind, so he has no
    idea he's being framed. To the robot and to the viewer, he has to look
    like a plausible suspect.
-5. **Blamed, then rewarded.** He gets the lecture. Then he gets his bone
+5. **His good deed.** After the cat knocks the last ornament, he stops
+   retreating and starts helping to clean up the mess. He finds the
+   ornament that rolled furthest from the tree, fetches it in his mouth,
+   like a dog, and walks back to the tree with it. This is the one time
+   in the movie that he moves an object. The viewer sees him do a good
+   deed before he is accused; whether the robot sees the ornament in his
+   mouth doesn't matter.
+6. **Blamed, then rewarded.** He gets the lecture. Then he gets his bone
    from her and the robot's pat.
 
 ## The cat
