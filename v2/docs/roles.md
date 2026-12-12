@@ -61,8 +61,8 @@ living room.
     - a two-shot for a relationship;
     - a close-up for a revelation;
     - a tracking shot for a journey;
-    - a split screen only when the viewer knows more than the
-      characters do.
+    - a split screen for two places at once. The viewer is always
+      omniscient and can watch both rooms.
 
 *Thinking ahead for the editor*
 
@@ -105,8 +105,12 @@ happened.
 6. Don't telegraph. Cut to the result, not to a warning.
 7. Prefer the take that keeps everyone in frame. A cutaway is the
    exception, and it needs a reason.
-8. A split screen appears only while the viewer knows more than the
-   characters. The editor opens it, closes it, chooses which side holds
+8. The viewer is always omniscient, so a split screen can show two
+   places at once whenever both matter. It first opens during his
+   patient second re-hang: we see the real passage of time there, while
+   the kitchen action entertains the viewer. That stretch is subtle,
+   calm and unhurried; it lulls the viewer right before the climax. The
+   editor opens it, closes it, chooses which side holds
    the eye, and resolves it, for example with a fade back to one room.
 9. Every second has to earn its place. There's no length cap.
 

@@ -1,7 +1,9 @@
 # The characters
 
 This is the agreed cast. Where story-plan.md says otherwise, this doc
-wins, and the next lane brings story-plan.md into line with it.
+wins, and the next lane brings story-plan.md into line with it. The
+first version of the card (script.js at the repo's root) staged many of
+these beats well; where this doc is silent on staging, start from v1's.
 
 There are four characters: the robot (the husband), his wife, the dog
 and the cat. The story is about how they interact, so they share the
@@ -23,7 +25,11 @@ and when they do they still face the action. Each has a reason:
 ## The robot (the husband)
 
 **Who he is.** Hasty, but somewhat resourceful. He is the only actor who
-gets to ham it up a little, and even he is kept in check.
+gets to ham it up a little, and even he is kept in check. He has real
+robot muscles and is physically bigger than his wife: he carries the
+whole tree off the truck without effort. It's his lack of patience, not
+of muscle, that makes his work hard, which is what makes the doorway
+funny.
 
 **Mood sets his tempo.** His mood cycles from hasty to frustrated to
 resourceful, and back to hasty:
@@ -34,62 +40,76 @@ resourceful, and back to hasty:
 - **Resourceful:** slow and deliberate, then an "aha".
 
 **His face.** It is mostly neutral. It shows frustration at setbacks, a
-mild smile at a revelation and when he pats the cat, and his one big
-smile at the very end.
+mild smile at a revelation, and his one big smile at the very end.
 
 **His voice.** Silent-movie: grunts, sighs and thinking, never chatter.
 
 **His mishaps, in order:**
 
-1. **Unwrapping the tree too early.** He sets the bagged tree on the
-   lawn and tries to get the twine off: he tugs, then snips with the
-   dull scissors, and a couple of snips fail while his frustration
-   builds (he may ham it a little). The scissors cut the twine on the
-   third snip, and he drops them on the lawn, where they stay. The tree
-   springs open: the first sproing, earned by that struggle. The camera
-   is up close, and the sproing throws him backward into the cameraman,
-   so the whole frame shakes. This is the one place the camera is not
-   smooth; see roles.md.
-2. **The doorway.** He opens the front door to push the tree through it,
-   and the opened tree is wider than the door: he fails. He re-twines it
-   carelessly with the twine, and the tree springs open again and
-   entwines him in the bag himself: the second sproing, a pure comedy
-   beat. He gets free, re-twines the tree carefully, and gets it through
-   the door. He heels the door shut with his arms full.
-3. **Propping the tree.** Inside, the tree won't stand straight in its
+1. **Unwrapping the tree too early.** He carries the bagged tree off the
+   truck without effort and sets it on the lawn. He tries to get the
+   rope off: he tugs, then snips with the dull scissors, and a couple of
+   snips fail while his frustration builds (he may ham it a little). The
+   scissors cut the rope on the third snip, and he drops them on the
+   lawn, where they stay. The tree springs open: the first sproing,
+   earned by that struggle. The bag pops off onto the ground, and the
+   rope lies on the ground right where you'd expect. The camera is up
+   close, and the sproing throws him backward into the cameraman, so the
+   whole frame shakes. The cameraman is felt only as that shake, never
+   seen. This is the one place the camera is not smooth; see roles.md.
+2. **The doorway.** He opens the front door and drags the opened tree to
+   it, to push it through, and it's wider than the door: he fails. He
+   looks over at the bag and rope on the ground, and his first
+   revelation comes. He re-bags the tree carelessly, and it springs open
+   again and the bag lands on him, entwining him in it himself: the
+   second sproing, a pure comedy beat. He wriggles free, re-bags the tree
+   carefully, ties it with a bow, carries it through the door, and heels
+   the door shut with his arms full.
+3. **Propping the tree.** Inside, he pulls the bow and the tree opens
+   gently: a solved problem stays solved. It won't stand straight in its
    stand, so he props it with books from the shelf, from the side it
    leans toward.
-4. **His static charge.** He decorates the tree, and we see him put the
-   star on top. The pull that follows is static electricity, not a
-   switch or a cord, and it is never foreshadowed outdoors. Working on
-   the tree, his frustration builds and he paces in little stomping
-   circles on the living-room rug, shuffling his metal feet; small
-   crackles at his feet show the charge. When he steps back to the tree,
-   three ornaments drift off the branches toward him and snap onto him,
-   one after another. One of them is the pink ornament. Separately, the
-   star lands on his antenna as a quiet sight gag, which he doesn't
-   notice. It ends with a static zap when he touches the metal floor lamp
-   by the tree, and whatever only the static held drops then. The pink
-   ornament's hook is caught on his back and the star is caught on his
-   antenna, so both stay: the pink until she takes it at the ending, the
-   star for the rest of the card. The re-hang that follows is slow and
-   frustrating, and the split screen opens on it. After the zap there
-   are no more static gags.
-5. **The heavy turkey.** His wife calls him to lift it. He grabs the
-   pan bare-handed, strains, and steam vents from him. She hands him
-   oven mitts, which solves it. He carries the turkey with exaggerated
-   care to the kitchen counter and sets it down. The turkey stays in the
+4. **His static charge.** The box of ornaments sits across the room, and
+   he never moves it closer to the tree, so in his haste to get the job
+   done he shuffles back and forth across the rug again and again: a lot
+   of wasted motion. He puts the star on top, and he hangs the pink
+   ornament, the only pink one, with a small moment of its own. The
+   static builds naturally from all that hasty shuffling (small crackles
+   at his feet show it); it is never foreshadowed outdoors and needs no
+   switch or cord. Then the ornaments start drifting toward him: three
+   of them drift off the branches and snap onto him, one after another,
+   the pink one among them, and the static pulls the star off the
+   treetop onto his antenna, a quiet sight gag he doesn't notice. The
+   top stays bare for the rest of the card. It ends with a static zap
+   when he touches the metal floor lamp by the tree, and whatever only
+   the static held drops then. The pink ornament's hook is caught on his
+   back and the star is caught on his antenna, so both stay: the pink
+   until she takes it at the ending, the star for the rest of the card.
+   After the zap there are no more static gags.
+5. **The revelation and the patient re-hang.** He realises he made the
+   job far harder than it needed to be by not thinking first. He sets
+   the ornaments on a little table next to the tree, and this time he
+   re-hangs them patiently. The split screen opens here: we see the real
+   passage of time as he puts them back up, while the kitchen action
+   entertains the viewer. It's a subtle, calm stretch that lulls the
+   viewer right before the climax.
+6. **The turkey.** His wife calls him to lift it; it's too heavy for
+   her. He hastily grabs the hot pan bare-handed before she can hand him
+   the mitts, and jerks back from the heat, steam venting from him. With
+   the mitts on, he lifts it easily and carries it with exaggerated care
+   to the kitchen counter, and sets it down. The turkey stays in the
    kitchen; nobody carves it on screen. He leaves the mitts on the
    counter. The kitchen was one simple task; his main job is in the
    living room, so he heads straight back, and a full tracking shot
    follows him all the way from the kitchen to the living room, because
    he is the main character.
-6. **Trusting the cat.** He walks in on the wrecked tree and gives the
-   innocent-looking cat an approving pat, with a mild smile. Then he
-   sternly lectures the dog. He isn't a fool, and he isn't out to punish
-   the dog. He simply trusts the cat too much. His wife stops the
-   lecture. He accepts his mistake, and his one big smile comes as he
-   pets the dog.
+7. **Trusting the cat.** He walks in on the knocked-off ornaments and
+   lets out a frustrated sigh. He glances at the innocent-looking cat,
+   and then turns his frustration on the dog: a stern lecture, told in
+   a wagging finger, pointing at the ornaments by the dog's paws, and a
+   head shake. He isn't a fool, and he isn't out to punish the dog. He
+   simply trusts the cat too much. His wife stops the lecture. He accepts
+   his mistake, and his one big smile comes as he pets the dog.
 
 The old gag where he trips over the dog is cut.
 
@@ -119,14 +139,15 @@ kitchen.
 3. She calls him to lift the turkey, and she calmly hands him the mitts.
 4. While the two of them are at the turkey, she hears a tiny "cling
    cling cling" from the living room as the ornaments fall: subtle, but
-   clearly heard in the kitchen. She already suspects the cat. She
-   follows close behind him to the living room, carrying only the dog's
-   bone; the cat's food stays on the counter. We don't need to see her
-   pick up the bone, but the timing has to make sense. Her journey is
-   not tracked: the editor cuts so we see her enter the living room in a
-   timely manner, and that is all.
-5. She walks in on the lecture and stops it. She works out the culprit
-   herself, so the clue is subtle: her eyes go from the empty high hooks,
+   clearly heard in the kitchen. He is busy with the hot pan, steam
+   venting, and doesn't notice. We see her glance toward the living room:
+   a small, knowing look, because she already suspects the cat. She
+   follows a few beats after him, once she has picked up the dog's bone,
+   outside his tracking shot; the cat's food stays on the counter. Her
+   journey is not tracked: the editor cuts so we see her enter the
+   living room just as the lecture gets going.
+5. She walks in on the lecture and stops it. The clue confirms what she
+   suspected, and it is subtle: her eyes go from the empty high hooks,
    which are out of a dog's reach, to a single pine needle on the cat's
    paw. Don't overplay it. The cat sees that she knows, and bolts.
 6. She gives the dog his bone. As her husband smiles and pets the dog,
@@ -146,19 +167,20 @@ startled.
 
 **His beats:**
 
-1. **The lawn.** He comes out to greet the robot and watches the whole
-   tree escapade. The first sproing doesn't send him off. At the second
-   sproing, when the robot gets entwined, he startles visibly and runs
-   back inside through the open front door. A visible startle always
-   comes before he flees.
+1. **The lawn.** He comes out to greet the robot and watches the tree
+   escapade until the second sproing. The first sproing doesn't send him
+   off. At the second sproing, when the robot gets entwined, he startles
+   visibly and runs back inside through the open front door. A visible
+   startle always comes before he flees.
 2. **Indoors.** He watches the decorating.
-3. **The turkey.** He reacts to the smell a little.
-4. **The mischief.** He watches, stunned, as the cat wrecks the tree. He
-   is a witness who doesn't tattle. The knocked ornaments roll to his
-   paws. He knows something bad happened. But the idea of framing
-   another pet would never cross his mind, so he has no idea he's being
-   framed. To the robot and to the viewer, he has to look like a
-   plausible suspect.
+3. **The turkey.** He lies in the living room near the tree and sniffs a
+   little toward the kitchen at the smell.
+4. **The mischief.** He watches, stunned, as the cat knocks the
+   ornaments off. He is a witness who doesn't tattle. The knocked
+   ornaments roll to his paws. He knows something bad happened. But the
+   idea of framing another pet would never cross his mind, so he has no
+   idea he's being framed. To the robot and to the viewer, he has to look
+   like a plausible suspect.
 5. **Blamed, then rewarded.** He gets the lecture. Then he gets his bone
    from her and the robot's pat.
 
@@ -181,10 +203,10 @@ to pounce on the tree.
 3. **The strike.** While the robot is in the kitchen with the turkey,
    the split screen shows the cat attack the tree. This is the one place
    the action is quick: cats are nimble and can undo your work in about
-   four seconds. He knocks the ornaments off the high hooks in quick
-   succession, and they roll to the dog's paws. Then he settles back
-   into his innocent pose.
-4. **The con works.** The robot pats him.
+   four seconds. He knocks three ornaments off the high hooks in quick
+   succession (one cling each in the kitchen), and they roll to the
+   dog's paws. Then he settles back into his innocent pose.
+4. **The con works.** The robot never suspects him.
 5. **Caught.** The wife's eyes go from the empty hooks to the pine needle
    on his paw. He follows her eyes to his paw, knows he is caught, and
    bolts from the room.
@@ -196,5 +218,5 @@ to pounce on the tree.
 The robot, the wife and the dog are in the room; the cat has fled. The
 dog has his bone, with the knocked ornaments still at his paws. The
 robot is smiling and petting the dog, with the star still on his
-antenna, and the pink ornament is back on the tree. There is no family
-photo.
+antenna and the treetop bare, and the pink ornament is back on the
+tree. There is no family photo.
