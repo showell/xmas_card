@@ -279,15 +279,19 @@ to pounce on the tree.
 From the patient re-hang to the walk back, the four are in two rooms.
 Within a room, the order follows the story's pacing. Between the rooms,
 nothing passes but sound and smell, and every move across them waits on
-something a character heard or smelled:
+something a character heard or smelled. Sound arrives at once, but a
+character takes a beat to switch gears before acting on it. Smell wafts:
+it takes a while to drift from the kitchen to the living room.
 
 - **The call.** Her call for help with the turkey goes into the living
-  room, and he goes to the kitchen.
+  room. He hears it at once, but pauses a beat before he walks to the
+  kitchen, despite his usual haste.
 - **The commotion.** The cat starts his strike only when he hears the
   kitchen commotion: the oven door banged open and the robot's hiss at
   the steam.
 - **The smell.** The dog perks up only when he smells the turkey, which
-  first escapes at the robot's hasty opening of the oven.
+  first escapes at the robot's hasty opening of the oven and takes a while
+  to waft to him. It is a small touch of realism, not a story beat.
 - **The clings.** They both hear the ornaments fall and draw different
   conclusions. He knows only that something happened that he needs to
   address, and he heads back. She suspects the cat from the first cling,
