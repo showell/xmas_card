@@ -66,7 +66,7 @@ const Story = (() => {
         "heap -> in his hands -> half on, from the base -> flying -> on him -> heap",
         "heap -> half on, from the base -> on the tree, tied -> heap",
       ] },
-    { name: "scissors", initial: "in the hatch", states: ["in the hatch", "in his hand", "bent", "on the lawn"], moves: ["in the hatch -> in his hand -> bent -> on the lawn"] },
+    { name: "scissors", initial: "in the hatch", states: ["in the hatch", "in his hand", "on the lawn"], moves: ["in the hatch -> in his hand -> on the lawn"] },
     // Off the lawn, the shears come up to his palm only by the magnet: he
     // never bends for them (2.16b).
     { name: "shears", initial: "in the truck bed", states: ["in the truck bed", "in his hands", "on the lawn", "in his hatch"],

@@ -174,44 +174,13 @@ Story.scenes[1] = {
 
       length: 1.6 },
 
-    { id: "1.23", name: "he snips hard, and the blades bend", actor: "robot", after: "1.21",
+    { id: "1.28", name: "he snips a third time, and the dull scissors cut the twine", actor: "robot", after: "1.21",
       reason: "hasty: harder, not smarter",
-      changes: ["scissors: in his hand -> bent"],
-      attempts: "the knot",
-      story: true,
-
-      law: "tug", args: { n: 3 } },
-
-    { id: "1.24", name: "he tosses the scissors over his shoulder", actor: "robot", after: "1.23",
-      reason: "hasty: tosses them over his shoulder",
-      changes: ["scissors: bent -> on the lawn"],
-
-      length: 0.6 },
-
-    { id: "1.25", name: "he stops and thinks of the shears in the truck", actor: "robot", after: "1.24",
-      reason: "resourceful: the pruning shears in the truck bed",
-      changes: ["robot mood: frustrated -> resourceful"],
-
-      length: 0.9 },
-
-    { id: "1.26", name: "he fetches the shears", actor: "robot", after: "1.25",
-      reason: "resourceful: the right tool",
-      changes: [{ change: "shears: in the truck bed -> in his hands", at: "@tailgate" }],
-
-      law: "walk", path: ["tailgate", "snip spot"] },
-
-    { id: "1.27", name: "the dog's head follows him", actor: "dog", with: "1.26",
-      answers: "1.26",
-
-      law: "ongoing", until: { after: "1.26" }, layer: "head" },
-
-    { id: "1.28", name: "he snips the netting with the shears", actor: "robot", after: "1.26",
-      reason: "resourceful: the right tool for the knot",
-      changes: ["netting: tight on the tree -> heap", "shears: in his hands -> on the lawn"],
+      changes: ["netting: tight on the tree -> heap", "scissors: in his hand -> on the lawn"],
       solves: "the knot",
       story: true,
 
-      length: 0.5 },
+      law: "tug", args: { n: 1 } },
 
     { id: "1.29", name: "the tree springs open", actor: "tree", after: "1.28", plus: 0.1,
       of: "1.28",
@@ -222,7 +191,7 @@ Story.scenes[1] = {
 
     { id: "1.30", name: "the tree bowls him over", actor: "robot", with: "1.29",
       of: "1.29", does: "falls",
-      changes: ["robot body: standing -> lying", "robot mood: resourceful -> hasty"],
+      changes: ["robot body: standing -> lying"],
       story: true,
 
       law: "fall", args: { back: 1.0, toward: "bowled" } },

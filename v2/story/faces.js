@@ -14,7 +14,6 @@ Story.faces = {
   frownFor: 2.5,
   mild: {
     "1.13": "he pats the dog hello",
-    "1.25": "the idea: the shears in the truck",
     "2.14": "the light bulb: the magnet",
     "2.19": "the thumbs-up, pleased with his bagging",
     "3.3": "he scratches the dog behind the ears",

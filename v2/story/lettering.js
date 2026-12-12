@@ -20,7 +20,7 @@
 
 Story.letteringKinds = ["noise", "cry", "speech"];
 Story.lettering = [
-  { id: "1.28", at: 0.6, text: "SNIP!", kind: "noise", why: "the shears cut the twine: the cause of the spring" },
+  { id: "1.28", at: 0.6, text: "SNIP!", kind: "noise", why: "the dull scissors cut the twine at last: the cause of the spring" },
   { id: "1.29", at: 0.05, text: "SPROING!", kind: "noise", why: "the tree bursts open and flattens him: the first gag" },
   { id: "2.8", at: 0.05, text: "SPROING!", kind: "noise", why: "the jammed tree springs back and flings him" },
   { id: "2.16b", at: "#jump", text: "CLINK", kind: "noise", why: "the shears jump to his palm: the magnet's first showing, which scene 4 pays off" },
