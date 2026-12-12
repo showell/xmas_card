@@ -51,7 +51,7 @@
 //                                      final state ends in it (G3)
 
 import { fail, refuseUnknownFields } from "./errors.mjs";
-import { buildLaw, MOOD_TEMPO_FACTORS, PATH_LAWS, REACTION_BEAT_SECONDS, TEMPO_LAWS, waftSeconds, withTempo } from "./laws.mjs";
+import { BRANCH_HEIGHT_METRES, buildLaw, MOOD_TEMPO_FACTORS, PATH_LAWS, REACTION_BEAT_SECONDS, TEMPO_LAWS, waftSeconds, withTempo } from "./laws.mjs";
 import { distance } from "./geometry.mjs";
 import { initialStates, moveKey, parseMoveRef, PERCEPTION_FORMS, propsHeldBy } from "./machines.mjs";
 
@@ -226,11 +226,21 @@ function resolvePaths(world, plan, byName) {
     }
     for (const m of world.machines.values()) if (m.places !== null || m.openStates !== null) fail("set and props", `machine ${m.name} has ${m.places !== null ? "places" : "openStates"}, so the story needs a floor plan`);
     for (const e of byName.values()) if (PATH_LAWS.includes(e.law)) fail("set and props", `event "${e.name}" walks a path, so the story needs a floor plan`);
+    for (const e of byName.values()) if (e.law === "knock") fail("set and props", `event "${e.name}" knocks an ornament across the floor, so the story needs a floor plan`);
     return resolved;
   }
   for (const e of byName.values()) {
     if ("facing" in e && !plan.marks.has(e.facing)) fail(ROLE, `event "${e.name}": faces "${e.facing}", which isn't a mark of the floor plan`);
     if ("facing" in e && !world.placeMachineOf.has(e.actor)) fail(ROLE, `event "${e.name}": ${e.actor} faces a mark but has no place machine`);
+  }
+  // A knock's args name marks and a branch: { from: mark, height: "high branches", to: mark }.
+  for (const e of byName.values()) {
+    if (e.law !== "knock") continue;
+    const label = `event "${e.name}"`, args = e.args ?? {};
+    refuseUnknownFields(ROLE, `${label}, its args`, args, ["from", "height", "to"]);
+    for (const k of ["from", "to"]) if (!plan.marks.has(args[k])) fail(ROLE, `${label}: its knock's ${k} names ${JSON.stringify(args[k])}, which isn't a mark of the floor plan`);
+    if (!(args.height in BRANCH_HEIGHT_METRES)) fail(ROLE, `${label}: its knock falls from a branch (${Object.keys(BRANCH_HEIGHT_METRES).join(", ")}), got ${JSON.stringify(args.height)}`);
+    resolved.set(e.name, { from: plan.marks.get(args.from), heightMetres: BRANCH_HEIGHT_METRES[args.height], to: plan.marks.get(args.to) });
   }
   const standsAt = new Map();
   for (const [actor, m] of world.placeMachineOf) standsAt.set(actor, plan.marks.get(m.places.get(m.initial)));

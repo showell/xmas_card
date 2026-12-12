@@ -19,14 +19,15 @@
 // that event's, by name; drawing them comes later. A prop stands at its
 // state's mark, or, held, where its holder stands: `holder` is
 // { actor, hands }. A door stands in its opening. One place machine per
-// object keeps every prop in one place.
+// object keeps every prop in one place. While a knock carries a prop (the
+// knock law), it is where the law puts it, with its height above the floor.
 //
 //   count(solved, group, states, t) -> how many of the group's machines are
 //                                      in one of the states at t (machines.md 7.1)
 
 import { fail } from "./errors.mjs";
 import { PATH_LAWS } from "./laws.mjs";
-import { propsHeldBy } from "./machines.mjs";
+import { parseMoveRef, propsHeldBy } from "./machines.mjs";
 
 function checkSeconds(solved, t) {
   if (typeof t !== "number" || !Number.isFinite(t) || t < 0) fail("director", `a story time is seconds from 0, got ${JSON.stringify(t)}`);
@@ -104,6 +105,13 @@ export function worldAt(solved, t) {
         holder = { actor: p.heldBy, hands: p.hands };
         place = objects.get(p.heldBy).place;
       }
+    }
+    // While a knock carries it, it is where its law puts it, and how high.
+    for (const ev of solved.events.values()) {
+      if (ev.event.law !== "knock" || t < ev.startSeconds || t >= ev.endSeconds) continue;
+      if (!(ev.event.moves ?? []).some((m) => world.machines.get(parseMoveRef("director", ev.name, typeof m === "string" ? m : m.move).machine).owner === prop)) continue;
+      const at = ev.law.at((t - ev.startSeconds) / ev.law.lengthSeconds);
+      place = { room: plan.roomAt(at.point), point: at.point, heightMetres: at.heightMetres };
     }
     objects.set(prop, Object.freeze({ kind: "props", states: statesOf(prop), place, holder }));
   }

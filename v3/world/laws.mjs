@@ -7,7 +7,7 @@
 // Every length is a law's: an event never writes seconds. A pause between
 // events is named (`plus: "a beat"`), and its length is here, once.
 
-import { path as makePath, pointAlong } from "./geometry.mjs";
+import { isPoint, path as makePath, pointAlong } from "./geometry.mjs";
 
 // A character's beat to switch gears before acting on a sound it heard
 // (characters.md, "Between the two rooms": the sound arrives at once, but
@@ -94,7 +94,56 @@ function pathLaw(gait) {
   };
 }
 
-export const LAWS = { instant, pause, swing, spring, fall, walk: pathLaw("walk"), run: pathLaw("run"), carry: pathLaw("carry") };
+// A knocked ornament (roles.md, set and props 8: ornaments never break, and
+// their physics is the most realistic after the tree's). It falls from its
+// branch under gravity, bounces off the floor a few times, each bounce
+// keeping a share of its speed (the coefficient of restitution), and rolls
+// to rest under rolling friction exactly at its rest spot. Its speed along
+// the floor is solved backward from the rest spot: carried at a constant
+// speed v through the fall and the bounces (time T), then slowing at
+// a = friction * g, it covers v T + v^2 / 2a, which must be the distance.
+export const GRAVITY_METRES_PER_SECOND2 = 9.81;
+export const ORNAMENT_RESTITUTION = 0.35;
+export const ORNAMENT_BOUNCES = 2;
+export const ORNAMENT_ROLLING_FRICTION = 0.05;
+// The most speed a paw's knock gives an ornament along the floor.
+export const KNOCK_MAX_METRES_PER_SECOND = 1.5;
+// The heights of the branches, named once.
+export const BRANCH_HEIGHT_METRES = { "high branches": 1.6, "low branches": 0.7 };
+
+// { from: [x, z], heightMetres, to: [x, z] } -> its motion; "#cling" at the
+// first floor contact, "#rest" when it stops.
+function knock(args) {
+  const { from, heightMetres: h, to, ...rest } = args;
+  noArgs("knock", rest);
+  for (const p of [from, to]) if (!isPoint(p)) throw new Error(`the knock law's from and to are [x, z] in metres, got ${JSON.stringify(p)}`);
+  if (typeof h !== "number" || !(h > 0)) throw new Error(`the knock law falls from a height above the floor, got ${JSON.stringify(h)}`);
+  const g = GRAVITY_METRES_PER_SECOND2, e = ORNAMENT_RESTITUTION, a = ORNAMENT_ROLLING_FRICTION * g;
+  const fallSeconds = Math.sqrt((2 * h) / g), impact = g * fallSeconds;
+  const bounces = [];                       // each { start, up }: its start and its upward speed
+  let t = fallSeconds;
+  for (let i = 1; i <= ORNAMENT_BOUNCES; i++) { const up = impact * e ** i; bounces.push({ start: t, up }); t += (2 * up) / g; }
+  const airSeconds = t;
+  const distance = Math.hypot(to[0] - from[0], to[1] - from[1]);
+  const speed = a * (-airSeconds + Math.sqrt(airSeconds ** 2 + (2 * distance) / a));
+  if (speed > KNOCK_MAX_METRES_PER_SECOND) throw new Error(`the knock law can't reach its rest spot ${distance.toFixed(3)} m away: it needs ${speed.toFixed(3)} m/s along the floor, more than a knock gives (${KNOCK_MAX_METRES_PER_SECOND} m/s)`);
+  const rollSeconds = speed / a, lengthSeconds = airSeconds + rollSeconds;
+  const ux = distance > 0 ? (to[0] - from[0]) / distance : 0, uz = distance > 0 ? (to[1] - from[1]) / distance : 0;
+  return {
+    lengthSeconds, marks: { "#cling": fallSeconds, "#rest": lengthSeconds }, speedMetresPerSecond: speed,
+    at: (u) => {
+      const s = clamp01(u) * lengthSeconds;
+      let height = 0;
+      if (s < fallSeconds) height = h - (g * s * s) / 2;
+      else for (const b of bounces) if (s >= b.start && s < b.start + (2 * b.up) / g) { const r = s - b.start; height = b.up * r - (g * r * r) / 2; }
+      const roll = Math.min(Math.max(s - airSeconds, 0), rollSeconds);
+      const along = s < airSeconds ? speed * s : speed * airSeconds + speed * roll - (a * roll * roll) / 2;
+      return { point: [from[0] + ux * along, from[1] + uz * along], heightMetres: height };
+    },
+  };
+}
+
+export const LAWS = { instant, pause, swing, spring, fall, knock, walk: pathLaw("walk"), run: pathLaw("run"), carry: pathLaw("carry") };
 export const PATH_LAWS = ["walk", "run", "carry"];
 
 // Mood sets the tempo (characters.md, "Mood sets his tempo"): hasty is
