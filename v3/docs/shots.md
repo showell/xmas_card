@@ -48,19 +48,19 @@ says otherwise.
    them might give, with the dog watching in the same frame. The tree knocks him back (but not the second
    cameraman), and the director calls "cut!".
 
-5. **He looks back toward the rope.** The next action after the cut: he
-   looks back toward the bag and the rope. This is the one shot where the
-   camera points west. Over his shoulder: the camera is just behind him,
-   east of him, low and a little to one side, looking west past him. He
-   is in the near foreground on the right; the bag and the rope lie on
-   the lawn in the middle distance, with the truck beyond them. His
-   eyeline leads the frame. After the unbroken north-facing take, the
-   turn west disorients the viewer slightly, on purpose: something is
-   shifting in his head.
-
-6. **The revelation, played from the fling.** The tree has thrown him
-   back, south, away from the door. He sits up dazed facing south, so the
-   north-pointing camera has his face. He turns his head west toward the
-   bag and the rope (shot 5, over his shoulder), then turns back toward
-   the camera with the dawning "aha", and v1's hand over his face,
-   held. *(Whether v1's push-in to the aha stays: not yet decided.)*
+5. **The revelation, played from the fling.** Three beats after the cut.
+   - **He sits up.** The tree has thrown him back, south, away from the
+     door. He sits up dazed facing south, so the north-pointing camera
+     has his face.
+   - **He looks back toward the rope.** He turns his head west toward the
+     bag and the rope. This is the one shot where the camera points
+     west. Over his shoulder: the camera is just behind him, east of
+     him, low and a little to one side, looking west past him. He is in
+     the near foreground on the right; the bag and the rope lie on the
+     lawn in the middle distance, with the truck beyond them. His
+     eyeline leads the frame. After the unbroken north-facing take, the
+     turn west disorients the viewer slightly, on purpose: something is
+     shifting in his head.
+   - **The aha.** He turns back toward the camera with the dawning "aha",
+     then v1's hand over his face, held. *(Whether v1's push-in to the
+     aha stays: not yet decided.)*
