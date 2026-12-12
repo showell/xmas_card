@@ -225,25 +225,35 @@ moves:
    - The high branches are out of a dog's reach.
    - The armchair stands a real distance from the tree.
    - The window sill looks out on the lawn.
-3. Every prop is always somewhere, and it moves only through an event.
+3. **The movie's objects are a finite, closed list, of three kinds.**
+   - **Actors:** the four characters (the robot, his wife, the dog and the
+     cat) are the only objects that move of their own volition.
+   - **Fixtures:** the rooms, the armchair, the fridge, the sill and the
+     like never move at all.
+   - **Props:** everything else that moves (the truck, the tree, the rope,
+     the scissors, the door, the ornaments, the cat's food, the dog's bone,
+     the turkey and the rest) is moved by a character. Where physics
+     carries a move on, such as the tree springing open after his snip, it
+     still traces to that character's act.
+4. Every prop is always somewhere, and it moves only through an event.
    Nothing vanishes or teleports between cuts.
-4. Props remember what happened to them:
+5. Props remember what happened to them:
    - the opened tree stays open;
    - the knocked ornaments stay at the dog's paws;
    - the star stays on his antenna;
    - the pink ornament stays on his back until she takes it.
-5. Props obey the same physics as the actors. The exceptions are the
+6. Props obey the same physics as the actors. The exceptions are the
    jokes: the tree springing open, and the ornaments zapping to him
    (the first one drifting) while his static charge lasts.
-6. Props are chosen carefully, because they mostly distract from the
+7. Props are chosen carefully, because they mostly distract from the
    action. The snow and the tree already say it's Christmas. The front
    of the house gets a simple string of lights. He hung them himself, and
    he isn't skilled enough for anything elaborate.
-7. **The books are a key prop.** They prop the tree from the side it
+8. **The books are a key prop.** They prop the tree from the side it
    leans toward. They get more detail than other props: not intricate,
    but more than a box. Show spines, covers and page edges, in a
    slightly uneven stack.
-8. Clues are planted, not pointed at. The pine needle on the cat's paw
+9. Clues are planted, not pointed at. The pine needle on the cat's paw
    is small and true.
 
 **In the code:**

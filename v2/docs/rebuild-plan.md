@@ -511,7 +511,7 @@ These trace to roles.md or characters.md and are kept:
 | check | source |
 |---|---|
 | anchors, moves, kinds and reasons, problems, carry-over | supervisor principles 2, 4 and 5 |
-| doors, walls, continuity, overlap, camera place (a camera never inside a solid thing) | set principles 1 and 3, actors principle 4, crew principle 1 |
+| doors, walls, continuity, overlap, camera place (a camera never inside a solid thing) | set principles 1 and 4, actors principle 4, crew principle 1 |
 | hand timing | editor: times are computed, never guessed; supervisor principle 6 |
 | line | director 9, editor 5, crew 7 |
 | covered, blocking | director 4 |
@@ -557,7 +557,7 @@ shots, skips at cuts, doorways, the shot format.
 | split screens: each pane names the action that makes its place matter | director 10, editor 8 (the viewer is always omniscient) | 4 |
 | missing coverage (the editor's error to the director) | editor, in the code | 1 |
 | the one shake | the crew's exception | 1 (built) |
-| props that remember: the opened tree, the star on his antenna, the pink one on his back, the ornaments at the paws | set 4 | 3 and 5 |
+| props that remember: the opened tree, the star on his antenna, the pink one on his back, the ornaments at the paws | set 5 | 3 and 5 |
 | the ornament counts (the table in section c) | characters.md, the ornaments counted | 3 to 7 |
 | solved problems stay solved: no static gags after the zap, no bare hands on the turkey after the mitts | supervisor 5 | 3 and 5 |
 | each character knows only what he could know | supervisor 3 | 5 to 7 |
