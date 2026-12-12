@@ -126,8 +126,9 @@ mild smile at a revelation, and his one big smile at the very end.
 team and the continuity reviewer do): twelve in the box. About eight go
 up before the static; all eight zap to him and he peels seven back into
 the box, so the pink one rides on his back. He has eleven up before the
-turkey call. The cat knocks three off, leaving eight on the tree. She
-hangs the pink one, so the final image has nine on the tree and three at
+turkey call. The cat knocks seven of the eleven off, leaving four on the
+tree. She hangs the pink one, so the final image has five on the tree
+and seven at
 the dog's paws, with the treetop bare.
 
 The old gag where he trips over the dog is cut.
@@ -228,7 +229,7 @@ to pounce on the tree.
    the split screen shows the cat attack the tree. This is the one place
    the action is quick: cats are nimble and can undo your work in about
    four seconds. One leap from the chair takes him up into the tree; the
-   books hold it steady. He knocks three ornaments off the high branches
+   books hold it steady. He knocks seven of the eleven ornaments off the high branches
    in quick succession (one cling each in the kitchen), and they roll to
    the dog's paws. Then he is back on the chair in his innocent pose.
 4. **The con works.** The robot never suspects him.
