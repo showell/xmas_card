@@ -115,8 +115,9 @@ mild smile at a revelation, and his one big smile at the very end.
    the mitts on, he lifts it easily and carries it with exaggerated care
    to the kitchen counter, and sets it down. The turkey stays in the
    kitchen; nobody carves it on screen. He leaves the mitts on the
-   counter. The kitchen was one simple task; his main job is in the
-   living room, so he heads straight back. His walk BACK is an intimate
+   counter. He heard the clings, but all he knows is that something
+   happened in the living room that he needs to address, and his main
+   job is there anyway, so he heads straight back. His walk BACK is an intimate
    tracking shot that follows him all the way from the kitchen to the
    living room and puts us in his journey, because he is the main
    character.
@@ -171,10 +172,13 @@ kitchen.
 4. While the two of them are at the turkey, from his bare-handed grab
    until the mitts go on, she hears a tiny "cling cling cling" from the
    living room as the ornaments fall: subtle, but clearly heard in the
-   kitchen. He is busy with the hot pan, steam
-   venting, and doesn't notice. We see her glance toward the living room
-   with a raised eyebrow and a tiny head shake, because she already
-   suspects the cat; we have seen her prep the cat's meal. She follows
+   kitchen. He hears them too, but, busy with the
+   hot pan, steam venting, he knows only that something happened that he
+   needs to address. She has an idea right from the start. We see her
+   glance toward the living room with a raised eyebrow and a tiny head
+   shake, because she already suspects the cat; we have seen her prep
+   the cat's meal. She doesn't react as quickly as he does: she can't
+   stop the cat either way, and she can only clean up the mess. She follows
    fairly closely, a few beats after him, once she has picked up the
    dog's bone, outside his tracking shot; the cat's food stays on the counter. Her
    journey is not tracked: the editor cuts so we see her enter the
