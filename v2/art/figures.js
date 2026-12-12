@@ -410,7 +410,7 @@ const ArtFigures = (() => {
       place(lyingPrim(cam, w, (ctx, x) => { const y = G - w[1] * 100; Scene1.tool(ctx, { kind: "shears", a: { x: x - 34, y: y - 2 }, b: { x: x - 30, y: y - 9 }, facing: 1, open: 0.1 }); }), w);
     }
     // Indoors (scene 3 on): the stand and the books, the box, the kitchen, the plate by the dog.
-    if (story >= ev(solved, "3.1").start) {
+    if (ev(solved, "3.1") && story >= ev(solved, "3.1").start) {
       const list = [];
       standAndBooks(solved, story, cam, list);
       list.push(boxPrim(solved, story, cam, robot));
