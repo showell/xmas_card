@@ -10,6 +10,7 @@
 //     move: { with: "1.1", to: { after: "1.3a" }, aim: [...], fov: 30, dolly: [dx, dy, dz] },
 //     technique: "establishing", why: "...",
 //     shows: ["robot", { what: "wife", until: { after: "1.7a" } }],
+//     subject: "dog",                                 // a reaction shot's main subject (else the latest beat's thing)
 //     crosses: "<why>" }                              // a cut that may swap left and right
 //
 // A shot runs until the next shot starts. Its camera moves (`move`, eased
@@ -36,9 +37,9 @@
 "use strict";
 
 const Crew = (() => {
-  const SHOT_FIELDS = ["id", "title", "with", "after", "plus", "operator", "position", "aim", "fov", "move", "technique", "why", "shows", "crosses"];
+  const SHOT_FIELDS = ["id", "title", "with", "after", "plus", "operator", "position", "aim", "fov", "move", "technique", "why", "shows", "subject", "crosses"];
   const SPLIT_FIELDS = ["id", "title", "with", "after", "plus", "technique", "why", "panes", "opens", "closes", "crosses"];
-  const PANE_FIELDS = ["operator", "position", "aim", "fov", "move", "shows", "at"];
+  const PANE_FIELDS = ["operator", "position", "aim", "fov", "move", "shows", "subject", "at"];
   const CLOSE_FIELDS = ["with", "after", "plus", "over", "to"];
   const MOVE_FIELDS = ["with", "after", "plus", "to", "aim", "fov", "dolly"];
   const SHOW_FIELDS = ["what", "from", "until"];

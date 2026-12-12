@@ -10,11 +10,14 @@
 //    frown only at a setback (Poses.atSetback) or in a `cross` event.
 //  - gaze: on screen and not walking, the dog (and the cat, still) faces the action's focus (Gaze.focus) within GAZE_MOST,
 //    but for runs of at most AWAY_MOST movie seconds.
-//  - framing: each story beat's thing sits in the middle third of its best
-//    view through its first FRAMING_FOR movie seconds, but for runs of at
-//    most OFF_CENTRE_MOST (a pan catching up); and no character of a beat
-//    is cut by the frame's edge (part in, part out) for over OFF_CENTRE_MOST,
-//    but in a close-up.
+//  - framing: each view's main subject (the thing of the latest beat under
+//    way that it shows, or the shot's written `subject`) sits in the middle
+//    third, but for runs of at most PAN_MOST (a pan catching up); and no
+//    character of a beat is cut by the frame's edge (part in, part out) for
+//    over EDGE_MOST, but in a close-up.
+//  - size: a character subject stands at least SUBJECT_HEIGHT of the
+//    frame's height (WIDE_HEIGHT in one of the few establishing wides on
+//    Story.crew.wides), but for runs of at most PAN_MOST.
 //  - blocking: each of his moves ends within MOTIVE_REACH of something it
 //    or one of his next MOTIVE_NEXT events handles (LOOK_REACH of what they
 //    look at); a route he goes on with is judged at its end, and a try at
@@ -32,6 +35,14 @@ export const STEP = 0.1, SEEN_SHARE = 0.6;
 export const GAZE_MOST = 40, AWAY_MOST = 1.0;
 export const STARTLE_SHOWN = 0.5;
 export const FRAMING_FOR = 2.0, OFF_CENTRE_MOST = 1.0;
+// The subject's middle may leave the middle third, or its height fall short,
+// for at most PAN_MOST movie seconds; a beat's character may be cut by the
+// frame's edge for at most EDGE_MOST.
+export const PAN_MOST = 0.5, EDGE_MOST = 1.0;
+// A character subject's standing height on screen, as a share of the
+// frame's height; in an establishing wide (Story.crew.wides, at most
+// MOST_WIDES of them, each with its reason), WIDE_HEIGHT.
+export const SUBJECT_HEIGHT = 0.30, WIDE_HEIGHT = 0.15, MOST_WIDES = 3;
 export const MOTIVE_REACH = 2.5, LOOK_REACH = 6.0, MOTIVE_NEXT = 2, IDLE_COVER = 0.25;
 export const GAIT_STEP = 1 / 120, SLIDE_SHARE = 0.25, MIN_STANCE = 0.05;
 
@@ -99,41 +110,52 @@ export function checkArt(g, { cut = [] } = {}, error) {
     }
   }
 
-  // framing: in each view, the action (the things of the story beats under
-  // way: from each beat's start through at least FRAMING_FOR movie seconds,
-  // those this view shows) is centred: the middle of their screen boxes
-  // together sits in the middle third, but for runs of at most
-  // OFF_CENTRE_MOST (a pan catching up). Reported once per shot (or pane).
+  // framing and size, on each view's main subject (subjectsOf): its middle
+  // sits in the middle third, and a character subject stands at least
+  // SUBJECT_HEIGHT of the frame's height (WIDE_HEIGHT in a shot on
+  // Story.crew.wides), each but for runs of at most PAN_MOST (a pan catching
+  // up, a new beat's first moment). Reported once per shot (or pane).
   const beats = solved.events.filter((e) => e.story && Stage.THINGS.includes(e.seen != null ? e.seen : e.actor));
+  const actions = subjectEvents(g, solved);
+  const wides = Story.crew.wides || {};
+  if (Object.keys(wides).length > MOST_WIDES) report("size", "-", `lists ${Object.keys(wides).length} establishing wides on Story.crew.wides, more than ${MOST_WIDES}`);
+  for (const [id, why] of Object.entries(wides)) {
+    if (!movie.crew.shots.some((s) => s.id === id)) report("size", id, "is on Story.crew.wides, but no shot has that id");
+    if (!why) report("size", id, "is on Story.crew.wides with no reason");
+  }
   const runs = new Map(), clipRuns = new Map();
+  const runOn = (key, bad, m, what, msg) => {
+    const run = runs.get(key) || { t: 0, first: null };
+    if (!bad) { runs.set(key, { t: 0, first: null }); return; }
+    if (!run.first) run.first = { m, ...what };
+    run.t += STEP; runs.set(key, run);
+    if (run.t > PAN_MOST + 1e-9) msg(run.first);
+  };
   for (const fr of frames) {
     const m = fr.f.movie;
-    const live = beats.filter((e) => { const m0 = clock.shownAt(e.start); return m >= m0 - 1e-9 && m < Math.max(m0 + FRAMING_FOR, clock.shownAt(e.end)) - 1e-9; });
-    fr.f.views.forEach((v, i) => {
-      const key = `${fr.f.shot.id}${fr.f.views.length > 1 ? "/" + v.operator : ""}`, w = W * (v.rect[1] - v.rect[0]);
-      let x0 = Infinity, x1 = -Infinity, who = [];
+    const live = liveBeats(beats, clock, m);
+    for (const s of subjectsOf(g, solved, fr, liveBeats(actions, clock, m), W, H)) {
+      const { key, v } = s;
+      // A character of a beat part in, part out: cut by the frame's edge.
+      // (A close-up crops the body by design: it is exempt.)
       for (const e of live) {
-        const what = e.seen != null ? e.seen : e.actor, r = Stage.shown(fr.cams[i], solved, what, fr.f.story);
-        // A character of the beat part in, part out: cut by the frame's edge.
-        // (A close-up crops the body by design: it is exempt.)
+        const what = e.seen != null ? e.seen : e.actor, r = Stage.shown(fr.cams[s.i], solved, what, fr.f.story);
         const ck = `${key} ${what}`, cut = fr.f.shot.technique !== "close-up" && Story.characters[what] && r.box && !r.box.behind && r.box.inside > 0.02 && r.box.inside < 0.98;
         const cr = clipRuns.get(ck) || { t: 0, first: null, seen: -1 };
         if (!cut || cr.seen < m - STEP - 1e-6) { cr.t = 0; cr.first = null; }
         if (cut) {
           cr.seen = m; cr.t += STEP; if (!cr.first) cr.first = { m, inside: r.box.inside, id: e.id };
-          if (cr.t > OFF_CENTRE_MOST + 1e-9) report("framing", ck, `cuts ${what} (${cr.first.id}) at the frame's edge, ${Math.round(cr.first.inside * 100)}% in, from movie ${fmt(cr.first.m)} for over ${OFF_CENTRE_MOST} s`);
+          if (cr.t > EDGE_MOST + 1e-9) report("framing", ck, `cuts ${what} (${cr.first.id}) at the frame's edge, ${Math.round(cr.first.inside * 100)}% in, from movie ${fmt(cr.first.m)} for over ${EDGE_MOST} s`);
         }
         clipRuns.set(ck, cr);
-        if (r.share < SEEN_SHARE || !r.box) continue;
-        x0 = Math.min(x0, r.box.x0); x1 = Math.max(x1, r.box.x1); if (!who.includes(what)) who.push(what);
       }
-      const run = runs.get(key) || { t: 0, first: null };
-      const x = (x0 + x1) / 2 / w;
-      if (!who.length || (x >= 1 / 3 && x <= 2 / 3)) { runs.set(key, { t: 0, first: null }); return; }
-      if (!run.first) run.first = { m, x, who: who.join(" and ") };
-      run.t += STEP; runs.set(key, run);
-      if (run.t > OFF_CENTRE_MOST + 1e-9) report("framing", key, `has the action (${run.first.who}) centred at ${Math.round(run.first.x * 100)}% across from movie ${fmt(run.first.m)}, outside the middle third for over ${OFF_CENTRE_MOST} s`);
-    });
+      if (!v.full || !s.subject) continue;
+      const sub = { who: s.subject, id: s.id, x: s.x, h: s.h };
+      runOn(`centre ${key}`, s.x < 1 / 3 || s.x > 2 / 3, m, sub, (f) => report("framing", key, `has its subject, ${f.who} (${f.id}), centred at ${Math.round(f.x * 100)}% across from movie ${fmt(f.m)}, outside the middle third for over ${PAN_MOST} s`));
+      if (s.h == null) continue;
+      const least = fr.f.shot.id in wides ? WIDE_HEIGHT : SUBJECT_HEIGHT;
+      runOn(`size ${key}`, s.h < least, m, sub, (f) => report("size", key, `has its subject, ${f.who} (${f.id}), ${Math.round(f.h * 100)}% of the frame's height from movie ${fmt(f.m)} for over ${PAN_MOST} s (at least ${Math.round(least * 100)}%${least === WIDE_HEIGHT ? ", an establishing wide" : ""})`));
+    }
   }
 
   // blocking: every move of his goes somewhere the next thing he does
@@ -259,4 +281,50 @@ export function checkArt(g, { cut = [] } = {}, error) {
     if (mean > SLIDE_SHARE) report("gait", e.id, `slides ${who}'s planted feet ${Math.round(mean * 100)}% of the distance he covers, on average over ${shares.length} steps (at most ${Math.round(SLIDE_SHARE * 100)}%)`);
   }
   return movie;
+}
+
+// The story beats under way at movie second m: from each beat's start
+// through at least FRAMING_FOR movie seconds, or its end.
+export function liveBeats(beats, clock, m) {
+  return beats.filter((e) => { const m0 = clock.shownAt(e.start); return m >= m0 - 1e-9 && m < Math.max(m0 + FRAMING_FOR, clock.shownAt(e.end)) - 1e-9; });
+}
+
+// The events a view's subject is chosen from: the story beats, and the
+// body events seen on stage (not heard, not off screen).
+export function subjectEvents(g, solved) {
+  const { Stage } = g;
+  return solved.events.filter((e) => Stage.THINGS.includes(e.seen != null ? e.seen : e.actor)
+    && (e.story || ((e.layer || "body") === "body" && e.heard == null && e.offscreen == null)));
+}
+
+// Each view's main subject at a frame: the shot's (or pane's) written
+// `subject` (a reaction shot's), else the thing (actor, or `seen`) of the
+// latest-started live story beat that the view shows at all, else of the
+// latest-started live body event (`live` holds both kinds). Each view gives
+// { i, v, key, subject, id, x, h }: x its screen box's middle across the
+// view (0 to 1); h, for a character, its standing height on screen as a
+// share of the frame's height (its pose aside: a crouch or a fall reads at
+// the same size), else null.
+export function subjectsOf(g, solved, fr, live, W, H) {
+  const { Stage, Story } = g;
+  const byStart = [...live].sort((a, b) => (b.story ? 1 : 0) - (a.story ? 1 : 0) || b.start - a.start);
+  return fr.f.views.map((v, i) => {
+    const cam = fr.cams[i], key = `${fr.f.shot.id}${fr.f.views.length > 1 ? "/" + v.operator : ""}`;
+    const out = { i, v, key, subject: null, id: null, x: null, h: null };
+    const written = v.take.subject;
+    const picks = written ? [{ what: written, id: "its subject" }] : byStart.map((e) => ({ what: e.seen != null ? e.seen : e.actor, id: e.id }));
+    for (const p of picks) {
+      const r = Stage.shown(cam, solved, p.what, fr.f.story);
+      if (!r.box || r.box.behind || r.share <= 0) continue;
+      out.subject = p.what; out.id = p.id; out.x = r.box.cx / cam.W;
+      if (Story.characters[p.what]) {
+        const b = Stage.bounds(solved, p.what, fr.f.story), c = Stage.centreOf(b), S = Stage.SIZES[p.what];
+        const tall = typeof S.h === "number" ? S.h : S.h.standing;
+        const foot = cam.project([c[0], b.y0, c[2]]), head = cam.project([c[0], b.y0 + tall, c[2]]);
+        if (foot && head) out.h = Math.abs(foot.y - head.y) / H;
+      }
+      break;
+    }
+    return out;
+  });
 }
