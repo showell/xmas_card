@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<!-- The v4 card's player: scene 1a, the arrival. The scene is simulated once,
+     frame by frame, when the page loads (world/sim.mjs); playing only reads
+     the stored frames. Served over http (ES modules): see v4/README.md.
+
+     play.html          the player
+     play.html?t=12.8   opens paused at second 12.8
+     play.html?still    the picture alone (the frames tool's mode)
+
+     Keys: space plays and pauses; left and right step a frame (1/30 s),
+     with shift a second; home goes to the start. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xmas card v4: the arrival</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #ddd; font: 14px sans-serif; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #picture { display: block; background: #000; }
+  #bar { display: flex; gap: 10px; align-items: center; width: min(100vw, calc((100vh - 40px) * 16 / 9)); padding: 8px 0; box-sizing: border-box; }
+  #bar button { font: bold 14px sans-serif; width: 80px; padding: 4px 0; }
+  #scrub { flex: 1; }
+  #clock { font: 13px monospace; white-space: nowrap; }
+  body.still #bar { display: none; }
+</style>
+</head>
+<body>
+<canvas id="picture"></canvas>
+<div id="bar">
+  <button id="play">Play</button>
+  <input id="scrub" type="range" min="0" step="0.001" value="0">
+  <span id="clock"></span>
+</div>
+<script type="module">
+import { run } from "./world/sim.mjs";
+import * as scene from "./scenes/arrival.mjs";
+import { drawFrame } from "./draw/draw.mjs";
+
+const params = new URLSearchParams(location.search), still = params.has("still");
+if (still) document.body.classList.add("still");
+const take = run(scene), seconds = take.seconds;
+
+const canvas = document.getElementById("picture"), ctx = canvas.getContext("2d");
+const playButton = document.getElementById("play"), scrub = document.getElementById("scrub"), clock = document.getElementById("clock");
+scrub.max = String(seconds);
+
+function fit() {
+  const roomW = window.innerWidth, roomH = still ? window.innerHeight : window.innerHeight - 40;
+  const w = Math.max(160, Math.min(roomW, (roomH * 16) / 9)), h = (w * 9) / 16, dpr = window.devicePixelRatio || 1;
+  canvas.style.width = `${w}px`; canvas.style.height = `${h}px`;
+  canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+}
+
+let m = Math.max(0, Math.min(seconds, Number(params.get("t") ?? 0) || 0));
+let playing = false, startedAt = 0, startedFrom = 0;
+function show(at) {
+  m = Math.max(0, Math.min(seconds, at));
+  const f = take.frames[Math.min(take.frames.length - 1, Math.round(m / take.dt))];
+  drawFrame(f, scene.camera, ctx, canvas.width, canvas.height);
+  scrub.value = String(m);
+  clock.textContent = `${m.toFixed(2)} / ${seconds.toFixed(2)} s`;
+  return scene.name;
+}
+function tick(now) {
+  if (!playing) return;
+  const at = startedFrom + (now - startedAt) / 1000;
+  if (at >= seconds) { show(seconds); pause(); return; }
+  show(at);
+  requestAnimationFrame(tick);
+}
+function play() { if (m >= seconds) m = 0; playing = true; startedAt = performance.now(); startedFrom = m; playButton.textContent = "Pause"; requestAnimationFrame(tick); }
+function pause() { playing = false; playButton.textContent = "Play"; }
+const toggle = () => (playing ? pause() : play());
+playButton.addEventListener("click", toggle);
+scrub.addEventListener("input", () => { pause(); show(Number(scrub.value)); });
+window.addEventListener("resize", () => { fit(); show(m); });
+window.addEventListener("keydown", (e) => {
+  if (e.key === " ") { e.preventDefault(); toggle(); }
+  else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); pause(); show(m + (e.key === "ArrowRight" ? 1 : -1) * (e.shiftKey ? 1 : 1 / 30)); }
+  else if (e.key === "Home") { pause(); show(0); }
+});
+fit();
+show(m);
+window.movieSeconds = seconds;
+window.showAt = (at) => { pause(); return show(at); };
+window.ready = true;
+</script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+// Scene 1a, the arrival: every frame follows from the one before (nothing
+// jumps, turns faster than its body can, or passes through a wall), and the
+// scene ends in the state the next scene starts from.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { run } from "../world/sim.mjs";
+import { wrap, dist, DT } from "../world/body.mjs";
+import { crossesWall, roomAt, isOutdoors, FRONT_DOOR } from "../world/house.mjs";
+import { LYING_Y } from "../props/tree.mjs";
+import * as scene from "../scenes/arrival.mjs";
+
+const take = run(scene), F = take.frames;
+// Top speeds and turn rates, a little over each body's limits.
+const SPEED = { robot: 1.3, wife: 1.15, dog: 1.55, cat: 0.01 };
+const YAW = { robot: 2.45, wife: 2.45, dog: 4.05, cat: 3.05 };
+
+test("every actor moves continuously, at most its top speed and turn rate", () => {
+  for (let i = 1; i < F.length; i++) for (const n of Object.keys(SPEED)) {
+    const a = F[i - 1].actors[n], b = F[i].actors[n];
+    if (a.riding || b.riding) continue;
+    assert.ok(dist([a.x, a.z], [b.x, b.z]) <= SPEED[n] * DT + 1e-9, `${n} jumps at ${F[i].t} s`);
+    assert.ok(Math.abs(wrap(b.heading - a.heading)) <= YAW[n] * DT + 1e-9, `${n} turns too fast at ${F[i].t} s`);
+  }
+});
+
+test("nobody walks through a wall", () => {
+  for (let i = 1; i < F.length; i++) for (const n of ["robot", "wife", "dog"]) {
+    const a = F[i - 1].actors[n], b = F[i].actors[n];
+    assert.ok(!crossesWall([a.x, a.z], [b.x, b.z], F[i - 1].door.angle), `${n} goes through a wall at ${F[i].t} s`);
+  }
+});
+
+test("the tree and the door move continuously; the tree never sinks into the ground", () => {
+  for (let i = 1; i < F.length; i++) {
+    const a = F[i - 1].tree, b = F[i].tree;
+    assert.ok(Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) <= 5.2 * DT, `the tree jumps at ${F[i].t} s`);
+    assert.ok(Math.abs(wrap(b.heading - a.heading)) <= 2.45 * DT, `the tree turns too fast at ${F[i].t} s`);
+    assert.ok(b.y >= LYING_Y - 1e-9, `the tree is in the ground at ${F[i].t} s`);
+    const d0 = F[i - 1].door.angle, d1 = F[i].door.angle;
+    assert.ok(d1 >= 0 && d1 <= FRONT_DOOR.stopRadians + 1e-9 && Math.abs(d1 - d0) <= 3 * DT, `the door jumps at ${F[i].t} s`);
+  }
+});
+
+test("the dog keeps clear of the tree while it is carried or set down", () => {
+  for (const f of F) {
+    const d = f.actors.dog, tr = f.tree;
+    if (tr.held && isOutdoors([d.x, d.z])) assert.ok(dist([d.x, d.z], [tr.x, tr.z]) > 1.2, `the dog is under the tree at ${f.t} s`);
+  }
+});
+
+test("it ends as the next scene starts: parked, set down, hunched, the dog by him, the door shut, the cat on the sill, her in the kitchen", () => {
+  const last = F[F.length - 1], a = last.actors;
+  assert.equal(last.truck.speed, 0);
+  assert.ok(dist([last.truck.x, last.truck.z], [2.6, 13.6]) < 0.2, "the truck is parked in the driveway");
+  assert.ok(last.tree.resting && !last.tree.held && last.tree.y === LYING_Y, "the tree lies on the ground");
+  assert.equal(roomAt([last.tree.x, last.tree.z]), "lawn");
+  assert.ok(a.robot.pose.hip < 45 && a.robot.pose.lean > 0.35, "he is hunched over it");
+  assert.ok(dist([a.robot.x, a.robot.z], [last.tree.x, last.tree.z]) < 1.0, "over it");
+  assert.equal(a.dog.posture, "sit");
+  assert.equal(roomAt([a.dog.x, a.dog.z]), "lawn");
+  assert.equal(last.door.angle, 0);
+  assert.deepEqual([a.cat.x, a.cat.z], [14.7, 16.25]);
+  assert.equal(roomAt([a.wife.x, a.wife.z]), "kitchen");
+  assert.deepEqual(take.end.tree.y, LYING_Y);
+});
