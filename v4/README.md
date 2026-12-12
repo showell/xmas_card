@@ -90,15 +90,26 @@ thing that has it.
 - **Actors perceive and anticipate.** The dog sees his owner, the truck and
   the tree, and where his owner and the tree will be a moment on, and
   finds his way round them (`world/ways.mjs`).
+- **The dog is the watcher.** Our gaze follows his. From three feet out
+  the door to the end he looks at his owner, every frame: his gaze is his
+  own (the drawing only shows it), his body turns to keep his owner within
+  his neck's reach, the sim throws if it ever couldn't, and a test checks
+  every frame. He never faces the camera; he is drawn from a rig in the
+  world (`draw/dog3d.mjs`), so every other angle shows truly, the back of
+  his head included.
+- **Bodies do only what the animal can.** A cat twists in the air as he
+  leaps; he never spins round on the sill. A lying dog shuffles round
+  slowly.
 - **Look at consecutive frames wherever something moves.** A contact sheet
   of one frame a second hides a snap between two frames; the continuity
   tests catch the snaps the eye misses.
 
 ## Running it
 
-    node --test v4/tests/story.test.mjs v4/tests/arrival.test.mjs v4/tests/camera.test.mjs
+    node --test v4/tests/story.test.mjs v4/tests/arrival.test.mjs v4/tests/camera.test.mjs v4/tests/dog_art.test.mjs
     node v4/tools/run.mjs 1                       # the scene as text, a line a second
     node v4/tools/frames.mjs <out> 0 47 1         # PNGs and contact sheets
+    node v4/tools/dog_sheet.mjs <out.png>         # the dog's turnaround, close up
 
 To open `play.html`, serve the lane's root over http, because v4 imports
 v3's art.
