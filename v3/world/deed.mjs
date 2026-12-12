@@ -5,7 +5,7 @@
 // name the group and stand for the member the query chose. An actor's
 // `propMovesAtMost` (inventory.mjs) is checked over the whole story.
 //
-//   resolveDeedStep(ctx, e) -> resolves a fetch, set-down or lie-down event, or false
+//   resolveDeedStep(ctx, e, label, args) -> resolves a fetch, set-down or lie-down event, or false
 //   withChoices(world, byName, choices) -> the events with each choice put in
 //   checkFetchAfterRest(world, times)
 //   checkPropMoveCaps(world, moves)
@@ -98,11 +98,13 @@ export function resolveDeedStep(ctx, e, label, args) {
     }
     if (e.law === "lie down") {
       // The nearest spot to the mark where he lies on nothing (queries.mjs):
-      // clear of every prop a tumble or his mouth left on the floor, never
-      // a list the story chooses. The audit checks the spot against every prop.
+      // clear of every prop on the floor when he lies there, never a list the
+      // story chooses. Solved once, the story gives that list
+      // (`ctx.floorProps`, snapshot.mjs floorPropsAt, the audit's own); before
+      // that, the props a tumble or his mouth left on the floor.
       refuseUnknownFields(ROLE, `${label}, its args`, args, ["near"]);
       const near = markOf(args.near, "lies down near");
-      const ornaments = [...restOf.keys()].filter((m) => !taken.has(m) || placedAt.has(m)).map((m) => ({ machine: m, point: placedAt.get(m) ?? restOf.get(m), radius: radiusOf(world, world.machines.get(m).owner) }));
+      const ornaments = ctx.floorProps.get(e.name) ?? [...restOf.keys()].filter((m) => !taken.has(m) || placedAt.has(m)).map((m) => ({ machine: m, point: placedAt.get(m) ?? restOf.get(m), radius: radiusOf(world, world.machines.get(m).owner) }));
       const spot = lyingSpot({ near, room: plan.rooms.get(plan.roomAt(near)), solids: plan.solids, ornaments });
       if (!spot) fail(ROLE, `${label}: finds no spot near "${args.near}" where ${e.actor} lies on no prop`);
       resolved.set(e.name, { path: [standsAt.get(e.actor), spot] });

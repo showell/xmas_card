@@ -52,7 +52,7 @@ import { PHYSICS_MEANS } from "./machines.mjs";
 import { DOG_LYING_METRES } from "./queries.mjs";
 import { capacityFails, fallSpeedLimit, footprintFails, outsidePlace, placeRegion, radiusOf, REACH, reachGap, SAME_SECONDS, solidAt, solidsAt, standsOn, staticFails, touchFails, usesAt } from "./physics.mjs";
 import { lawCarries } from "./tumbles.mjs";
-import { actorPose, propPlace } from "./snapshot.mjs";
+import { actorPose, floorPropsAt, propPlace } from "./snapshot.mjs";
 
 export const AUDIT_STEP_SECONDS = 1 / 30;
 // No actor moves faster than this (to tune when drawn).
@@ -217,12 +217,7 @@ export function auditStory(solved) {
   for (const ev of solved.events.values()) {
     if (ev.event.law !== "lie down") continue;
     const t = ev.endSeconds, at = poseAt(ev.event.actor, t).point;
-    const onTheFloor = [];
-    for (const p of props) {
-      const { place, holder, wearer } = propPlace(solved, p, after(t), t, (a) => poseAt(a, t));
-      if (holder || wearer || place.opening !== undefined || place.enclosure !== undefined || place.inside !== undefined || place.heightMetres > REACH.mouth.highMetres) continue;
-      onTheFloor.push({ name: p, point: place.point, radius: radiusOf(world, p) });
-    }
+    const onTheFloor = floorPropsAt(solved, t).map((p) => ({ name: p.machine, point: p.point, radius: p.radius }));
     const why = footprintFails(at, DOG_LYING_METRES / 2, { room: plan.rooms.get(plan.roomAt(at)), solids: solidsAt(world, plan, after(t)), props: onTheFloor });
     if (why) report("a", ev.event.actor, t, `"${ev.name}": ${ev.event.actor} lies down; ${why}`);
   }

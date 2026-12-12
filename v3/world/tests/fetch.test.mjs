@@ -168,3 +168,16 @@ test("the fetch waits for the last rest", () => {
   // The near miss: after the second's rest.
   deed((s) => { early(s); s.events.find((e) => e.name === FETCH).after = "ornament 2 tumbles"; });
 });
+test("he lies clear of every prop on the floor, not only the knocked ones: the query and the audit read one list", () => {
+  const spot = deed().events.get(LIE_DOWN).law.path.points.at(-1);
+  // A toy on the floor right where he would lie: the query moves him off it.
+  const toy = (s) => {
+    s.inventory.props.push("toy"); s.plan.marks["the toy"] = [spot[0], spot[1]];
+    s.machines.push({ name: "toy", owner: "toy", movers: ["robot"], means: "hands 1", states: ["on the floor", "in his hand"], initial: "on the floor", moves: ["on the floor -> in his hand"],
+      places: { "on the floor": "the toy", "in his hand": { heldBy: "robot", hands: 1 } }, widths: { "on the floor": 0.2, "in his hand": 0.2 } });
+  };
+  const moved = deed(toy).events.get(LIE_DOWN).law.path.points.at(-1);
+  assert.ok(Math.hypot(moved[0] - spot[0], moved[1] - spot[1]) >= 0.35 + 0.1 - 1e-9, `he lies at ${moved}, on the toy at ${spot}`);
+  // The near miss: with no toy, he lies on that spot.
+  assert.deepEqual(deed().events.get(LIE_DOWN).law.path.points.at(-1), spot);
+});

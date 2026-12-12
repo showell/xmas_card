@@ -43,7 +43,7 @@ import { fail, refuseUnknownFields } from "./errors.mjs";
 import { frozenMap } from "./frozen.mjs";
 import { PATH_LAWS } from "./laws.mjs";
 import { WORN_SPOT_HEIGHT_METRES } from "./machines.mjs";
-import { HELD_HEIGHT_METRES, propsHeldBy, propsWornBy } from "./physics.mjs";
+import { HELD_HEIGHT_METRES, propsHeldBy, propsWornBy, radiusOf, REACH } from "./physics.mjs";
 import { sampleReaction } from "./reactions.mjs";
 import { lawCarries, tumblesOf } from "./tumbles.mjs";
 
@@ -157,6 +157,20 @@ export function propPlace(solved, prop, stateOf, t, placeOfActor, carried = true
     place = { room: plan.roomAt(at.point), point: at.point, heightMetres: at.heightMetres };
   }
   return { place: placed(place), holder, wearer };
+}
+
+// The props on the floor at t, what the dog lies clear of: every prop with
+// no holder or wearer, not in an opening or an enclosure, and no higher than
+// a mouth reaches: [{ machine: prop, point, radius }]. The lie-down query
+// (deed.mjs, from the story solved once) and the audit read the same list.
+export function floorPropsAt(solved, t) {
+  const out = [];
+  for (const p of solved.world.inventory.props) {
+    const { place, holder, wearer } = propPlace(solved, p, (m) => solved.stateAt(m, t), t, (a) => actorPose(solved, a, t));
+    if (holder || wearer || place.opening !== undefined || place.enclosure !== undefined || place.inside !== undefined || place.heightMetres > REACH.mouth.highMetres) continue;
+    out.push(Object.freeze({ machine: p, point: place.point, radius: radiusOf(solved.world, p) }));
+  }
+  return Object.freeze(out);
 }
 
 export function worldAt(solved, t) {

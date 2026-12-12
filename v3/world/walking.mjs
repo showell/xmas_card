@@ -4,7 +4,7 @@
 // crossed, no solid entered, carried props fit, doors open where crossed and
 // swung from beside them, and a place move ends inside its new place).
 //
-//   resolvePaths(world, plan, byName, restOf, shyEnds) -> { resolved, choices }
+//   resolvePaths(world, plan, byName, resolved, restOf, known) -> { resolved, choices }
 //   timedCrossings(plan, solvedEvent) -> [{ opening, seconds, from, into }]
 //   checkPlaceMoves(world, plan, times, moves) -> a path's last place move ends inside its region
 //   checkWalking(world, plan, times, stateBefore)
@@ -21,14 +21,14 @@ const ROLE = "director";
 
 // The paths: each path event's args resolved from its marks, from where
 // its actor stands: the end of its last path, or where its last shy left it
-// (`shyEnds`, from the shy simulation: solveStory solves again once it is
-// known), or its first place's mark. The dog's deed (deed.mjs) is resolved
+// (`known.shyEnds`, from the shy simulation: solveStory solves again once it
+// is known), or its first place's mark. The dog's deed (deed.mjs) is resolved
 // here too, in the story's order, from where the tumbles leave the ornaments
 // (`restOf`, their rest points, time-free) and where he sets the fetched one
 // down: `choices`, event name -> the machine its query chose. `resolved`
 // comes in holding the tumbles' args (tumbles.mjs) and goes out with every
 // path's too.
-export function resolvePaths(world, plan, byName, resolved, restOf, shyEnds = new Map()) {
+export function resolvePaths(world, plan, byName, resolved, restOf, { shyEnds, floorProps }) {
   const choices = new Map();
   for (const e of byName.values()) {
     if ("facing" in e && !plan.marks.has(e.facing)) fail(ROLE, `event "${e.name}": faces "${e.facing}", which isn't a mark of the floor plan`);
@@ -37,7 +37,7 @@ export function resolvePaths(world, plan, byName, resolved, restOf, shyEnds = ne
   for (const e of byName.values()) if (e.law === "shy") checkShyArgs(world, e);
   const standsAt = new Map();
   for (const [actor, m] of world.placeMachineOf) standsAt.set(actor, plan.marks.get(m.places.get(m.initial)));
-  const ctx = { world, plan, restOf, standsAt, resolved, choices, taken: new Set(), fetchedBy: new Map(), placedAt: new Map() };
+  const ctx = { world, plan, restOf, standsAt, resolved, choices, floorProps, taken: new Set(), fetchedBy: new Map(), placedAt: new Map() };
   for (const e of byName.values()) {
     if (e.law === "shy" && shyEnds.has(e.name)) standsAt.set(e.actor, shyEnds.get(e.name));
     if (e.law === "fling") { resolveFling(ctx, e); continue; }
