@@ -1,6 +1,6 @@
 # The card, v2: the engine design
 
-**Read [roles.md](roles.md) first.** The modules are being reorganised by role (director, editor, camera crew, actors, set and props, sound, script supervisor). The director's controller writes a shot plan; the crew, the editor and the checks read it; and every check names the role that owns its errors. Where this doc disagrees with roles.md, roles.md wins.
+**Read [roles.md](../../v3/docs/roles.md) first.** The modules are being reorganised by role (director, editor, camera crew, actors, set and props, sound, script supervisor). The director's controller writes a shot plan; the crew, the editor and the checks read it; and every check names the role that owns its errors. Where this doc disagrees with roles.md, roles.md wins.
 
 The engine that runs [story-plan.md](story-plan.md). No engine code exists
 yet; this page says what the modules are, how they fit, what they reuse

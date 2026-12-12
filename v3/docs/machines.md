@@ -6,12 +6,14 @@ ornaments' journeys and counts, follow from them and can't come out
 wrong. It is a design only: the code in `story/machines.js` still holds
 an older story, and a later lane rewrites it from this doc.
 
+**v3 note.** The v3 rewrite builds its own engine ([architecture.md](architecture.md)). Where this doc names `v2/engine/...`, that is v2's mechanism, the source to crib from, and the gaps in section 9 are what v3's engine must cover from the start.
+
 **Sources.** [characters.md](characters.md) is the story and has
 authority over everything here. [roles.md](roles.md) gives the roles; its
 "actors" and "set and props" sections say that characters and props are
 state machines, and set and props 3 gives the closed list of objects in
-three kinds, and the strength rules, that section 1 builds on. The mechanism is `engine/machines.js` (machines as data:
-states, moves, guards, `by`, `final`) and `engine/events.js` (events move
+three kinds, and the strength rules, that section 1 builds on. The mechanism is `v2/engine/machines.js` (machines as data:
+states, moves, guards, `by`, `final`) and `v2/engine/events.js` (events move
 machines; `stateAt`; door crossings), with the checks in
 `supervisor/check.mjs` ("moves" and "problems").
 
@@ -145,7 +147,7 @@ oven door and the mitts are the other props moved by two characters.
 
 This section gives the notation the rest of the doc uses.
 
-- **A machine** is as in `engine/machines.js`: `states`, `initial`,
+- **A machine** is as in `v2/engine/machines.js`: `states`, `initial`,
   `moves` and guards. A state with no move out is **absorbing**. Marking
   it `final` says the machine must end the card in it (see gap G3).
 - **Movers.** Every prop move names its movers, written `[robot]` after
@@ -1290,7 +1292,7 @@ design (F).
 
 ## 9. Gaps in the mechanism
 
-Each finding is something `engine/machines.js` or `engine/events.js`
+Each finding is something `v2/engine/machines.js` or `v2/engine/events.js`
 can't yet express, with the smallest change proposed.
 
 | # | gap | needed for | smallest change |

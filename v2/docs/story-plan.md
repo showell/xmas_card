@@ -1,6 +1,6 @@
 # The card, v2: the story plan
 
-**Superseded where they differ:** [characters.md](characters.md) (the agreed cast and their beats) and [roles.md](roles.md) (the roles on the set and their principles). They were agreed after this plan was written. Where this plan disagrees with them, they win. The known differences: the trip over the dog is cut; the cat's window sill and chair; the pine-needle clue (not glitter); the dog as a stunned witness with the ornaments at his paws; the wife stays in the kitchen; the first sproing knocks the camera; the crew is free and invisible (section 4's operators are retired).
+**Superseded where they differ:** [characters.md](../../v3/docs/characters.md) (the agreed cast and their beats) and [roles.md](../../v3/docs/roles.md) (the roles on the set and their principles). They were agreed after this plan was written. Where this plan disagrees with them, they win. The known differences: the trip over the dog is cut; the cat's window sill and chair; the pine-needle clue (not glitter); the dog as a stunned witness with the ornaments at his paws; the wife stays in the kitchen; the first sproing knocks the camera; the crew is free and invisible (section 4's operators are retired).
 
 This is the script of the v2 card, written the way the code will hold it:
 every character and prop is a state machine, and every change of state is

@@ -1,7 +1,11 @@
 # The rebuild by role: the plan
 
+**Superseded (12-12):** the card is being rewritten from scratch in `v3/`
+([architecture](../../v3/docs/architecture.md)). This plan is kept as v2's
+record and a source to crib from.
+
 This plan rebuilds the v2 card around the roles on the set
-([roles.md](roles.md)) and the agreed cast ([characters.md](characters.md)).
+([roles.md](../../v3/docs/roles.md)) and the agreed cast ([characters.md](../../v3/docs/characters.md)).
 Those two docs are the source of truth, in that order. Where they are
 silent on staging, v1's staging (script.js at the repo's root) is the base,
 as characters.md says. Where story-plan.md or engine-design.md differ from
@@ -32,13 +36,13 @@ doorway.
 **Slice 1's later staging work is parked** on the branch
 `v2-slice1-parked` (73a3d75). It is kept as reference, not as a base:
 the staging waits until the story's machines and events are rewritten to
-[machines.md](machines.md) (slices 2 and 3 in section f), and then
+[machines.md](../../v3/docs/machines.md) (slices 2 and 3 in section f), and then
 starts again from those events. What v2 itself holds of slice 1 (the
 controller, the computed cameras, the edit list, the runner by role)
 stays.
 
 **The order from here** (section f): the machines design (done:
-[machines.md](machines.md)); then the engine's mechanism gaps
+[machines.md](../../v3/docs/machines.md)); then the engine's mechanism gaps
 (machines.md section 9), with a plant per new guard form; then
 `story/machines.js` and the events rewritten to the design; and only
 then staging, cameras and cuts, scene by scene.
@@ -146,7 +150,7 @@ before it happens.
 | `engine/gaze.js` | `actors/gaze.js`, **keep** | to do | The pets watch the action. The cat faces it at all times. |
 | `art/figures.js` | **split**: characters to `actors/figures.js`, props to `set/figures.js` | to do | |
 | `story/faces.js` | `actors/faces.js`, **rewrite** | to do | Mostly neutral; frustration at setbacks; a mild smile at a revelation; his one big smile at the very end. |
-| `story/machines.js` (the characters) | `story/cast.js` | to do | The cast's traits, tempos and starting marks; the actors' machines rewritten to [machines.md](machines.md) in slice 3. |
+| `story/machines.js` (the characters) | `story/cast.js` | to do | The cast's traits, tempos and starting marks; the actors' machines rewritten to [machines.md](../../v3/docs/machines.md) in slice 3. |
 | `art/STUBS.md`, `tools/stubs.mjs` | `actors/`, **keep** | to do | Stubs with captions are allowed (showrunner principle 2), and listed. |
 
 ### Set and props
@@ -157,8 +161,8 @@ before it happens.
 | `engine/stage.js` | `set/stage.js`, **keep** | to do (the front window is already a thing) | Every thing's box at a story second, shared by the art and the checks. |
 | `art/props.js` | `set/props.js`, **rewrite parts** | the house lights built; the rest to do | Adds the pine needle (in place of the glitter), the star, the dog's bone and its jar, the cat's food, and more detailed books. Ornaments roll instead of shattering. The bag and rope are named as roles.md names them (today "netting" and "twine"), and the rope is shorter after the cut. |
 | `engine/adapter.js` | `set/world_seam.js`, **keep** | to do | The one seam to the old card's world.js. |
-| `engine/machines.js` | `core/machines.js`, **keep** | to do | The state-machine mechanism shared by actors and props. It has no role of its own. Slice 2 closes the gaps that [machines.md](machines.md) section 9 lists (G1 to G16), with `engine/events.js`. |
-| `story/machines.js` (the props) | `story/props.js` | to do | Rewritten to [machines.md](machines.md) in slice 3. |
+| `engine/machines.js` | `core/machines.js`, **keep** | to do | The state-machine mechanism shared by actors and props. It has no role of its own. Slice 2 closes the gaps that [machines.md](../../v3/docs/machines.md) section 9 lists (G1 to G16), with `engine/events.js`. |
+| `story/machines.js` (the props) | `story/props.js` | to do | Rewritten to [machines.md](../../v3/docs/machines.md) in slice 3. |
 
 ### Sound
 
@@ -325,7 +329,7 @@ the beat across its takes.
 Each scene lists what characters.md asks for that today's v2 events don't
 yet do. Where an item names a v2 event, it is today's. Slice 3 makes
 these changes in the events and machines, all scenes at once, from
-[machines.md](machines.md); each scene's staging slice then stages them.
+[machines.md](../../v3/docs/machines.md); each scene's staging slice then stages them.
 
 ### Scene 1: outdoors (today's scenes 1 and 2)
 
@@ -604,7 +608,7 @@ scenes converted so far; the published card is untouched until the last
 slice.
 
 The order is fixed: the story's machines come before any staging. The
-machines design is done ([machines.md](machines.md)). Then the engine
+machines design is done ([machines.md](../../v3/docs/machines.md)). Then the engine
 gains the mechanism the design needs, then the story's machines and
 events are rewritten to the design, and only then are staging, cameras
 and cuts built, scene by scene, on those events.
