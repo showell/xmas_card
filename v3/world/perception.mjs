@@ -75,7 +75,7 @@ export function senses({ world, plan, times, emissions, changes }) {
     const place = pm.places.get(states.get(pm.name));
     if (place.resting) return [plan.roomAt(restingPoint(world, times, object, seconds, states.get(pm.name)))];
     if (place.inside !== undefined) return [plan.enclosures.get(place.inside).room];
-    return typeof place === "string" ? [plan.roomAt(plan.marks.get(place))] : roomsOf(place.heldBy ?? place.wornBy, states, seconds);
+    return typeof place === "string" ? [plan.roomAt(plan.marks.get(place))] : roomsOf(place.heldBy ?? place.wornBy ?? place.on, states, seconds);
   };
   // A `when` or a quantifier reads only what the acting character could see.
   const outOfSight = (guard, m, states) => {

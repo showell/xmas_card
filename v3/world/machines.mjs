@@ -55,7 +55,9 @@
 // Places. A place machine gives every state a place on the floor plan: an
 // actor's is a mark, a prop's a mark, `{ heldBy: actor, hands }`,
 // `{ heldBy: actor, mouth: true }`, `{ wornBy: actor, at: spot }`,
-// `{ inside: fixture }` or `{ resting: true }`. A prop in a mouth is no wider
+// `{ on: prop, at?: [x, z, height] }` (riding on or in another prop: the tree
+// in the truck's bed, the bag on the tree he carries, the ornaments in their
+// box), `{ inside: fixture }` or `{ resting: true }`. A prop in a mouth is no wider
 // than that mouth holds. A worn prop (the pink ornament caught on his back,
 // the star on his antenna, the needle on the cat's paw, the mitts on his
 // hands) moves with its wearer at the spot's height (WORN_SPOT_HEIGHT_METRES)
@@ -68,6 +70,9 @@
 // Sizes. `widths: { state: metres }` on one of a prop's machines gives its
 // width in every state of that machine; a held prop is carried through an
 // opening only if it fits (events.mjs). So the opened tree jams in the door.
+// A furniture prop may give `heightMetres` beside its widths: it is solid up
+// to there, and its top is a surface a prop rides on (the box on the side
+// table); with none it is solid to the ceiling.
 //
 // Final states (G3). `final` names the state the machine must end the story
 // in, or a set of them ("on the floor | at the tree's foot"): the story ends
@@ -87,11 +92,13 @@ import { MOOD_TEMPO_FACTORS } from "./laws.mjs";
 import { frozenMap, frozenSet } from "./frozen.mjs";
 import { capacityFails } from "./physics.mjs";
 
-const MACHINE_FIELDS = ["name", "owner", "states", "initial", "moves", "movers", "means", "final", "places", "openStates", "setsTempo", "widths"];
+const MACHINE_FIELDS = ["name", "owner", "states", "initial", "moves", "movers", "means", "final", "places", "openStates", "setsTempo", "widths", "heightMetres"];
 const MOVE_FIELDS = ["move", "movers", "means", "guards"];
 // The spots a prop may be worn at, and each one's height above where its
-// wearer stands. "hands" needs a wearer with hands, "paw" one with a paw.
-export const WORN_SPOT_HEIGHT_METRES = Object.freeze({ hands: 0.9, back: 1.1, head: 1.6, antenna: 1.9, paw: 0.05 });
+// wearer stands. "hands" and "chest" need a wearer with hands (the robot's
+// chest hatch, his tool stash; the zapped ornaments clinging to his front),
+// "paw" one with a paw.
+export const WORN_SPOT_HEIGHT_METRES = Object.freeze({ hands: 0.9, chest: 1.2, back: 1.1, head: 1.6, antenna: 1.9, paw: 0.05 });
 // A prop move's means: a body's (its mover uses it) or physics' (a
 // consequence of the causing character's act, needing no free hand).
 export const PHYSICS_MEANS = ["static", "gravity", "spring"];
@@ -277,7 +284,7 @@ function buildMachine(inventory, spec) {
       const place = spec.places[s];
       if (typeof place === "string") continue;
       if (isActorMachine) fail(role, `${what}: place "${s}" has no mark; every place of an actor is a mark`);
-      if (place === null || typeof place !== "object" || Array.isArray(place)) fail(role, `${what}: place "${s}" is a mark, { heldBy: actor, hands }, { heldBy: actor, mouth: true }, { wornBy: actor, at: spot }, { inside: fixture } or { resting: true }, got ${JSON.stringify(place)}`);
+      if (place === null || typeof place !== "object" || Array.isArray(place)) fail(role, `${what}: place "${s}" is a mark, { heldBy: actor, hands }, { heldBy: actor, mouth: true }, { wornBy: actor, at: spot }, { on: prop, at? }, { inside: fixture } or { resting: true }, got ${JSON.stringify(place)}`);
       if (place.resting === true && Object.keys(place).length === 1) continue;   // where its tumble stopped
       if ("wornBy" in place) {
         // Worn or attached: it moves with its wearer and takes no hands.
@@ -285,8 +292,19 @@ function buildMachine(inventory, spec) {
         if (inventory.kindOf(place.wornBy) !== "actors") fail(role, `${what}: place "${s}" is worn by ${JSON.stringify(place.wornBy)}, which isn't an actor`);
         if (!(place.at in WORN_SPOT_HEIGHT_METRES)) fail(role, `${what}: place "${s}" is worn at ${JSON.stringify(place.at)}; the spots: ${Object.keys(WORN_SPOT_HEIGHT_METRES).join(", ")}`);
         const body = inventory.meansOf(place.wornBy);
-        if (place.at === "hands" && body.hands === 0) fail(role, `${what}: place "${s}" is worn on ${place.wornBy}'s hands, but ${place.wornBy} has no hands`);
+        if ((place.at === "hands" || place.at === "chest") && body.hands === 0) fail(role, `${what}: place "${s}" is worn on ${place.wornBy}'s ${place.at}, but ${place.wornBy} has no hands, and only a body with hands has a ${place.at} to wear it on`);
         if (place.at === "paw" && !body.paw) fail(role, `${what}: place "${s}" is worn on ${place.wornBy}'s paw, but ${place.wornBy} has no paw`);
+        continue;
+      }
+      if ("on" in place) {
+        // Riding on or in another prop (the tree in the truck's bed, the
+        // ornaments in their box): it moves with its carrier, `at` [x, z,
+        // height] from the carrier's place in the carrier's own frame (x to
+        // its right, z ahead), resting on the carrier's top if it has one.
+        refuseUnknownFields(role, `${what}, place "${s}"`, place, ["on", "at"]);
+        if (inventory.kindOf(place.on) !== "props") fail(role, `${what}: place "${s}" rides on ${JSON.stringify(place.on)}, which isn't a prop; a prop rides only on another prop (a fixture never moves: give a mark)`);
+        if (place.on === spec.owner) fail(role, `${what}: place "${s}" rides on ${spec.owner} itself`);
+        if (place.at !== undefined && !(Array.isArray(place.at) && place.at.length === 3 && place.at.every(Number.isFinite))) fail(role, `${what}: place "${s}" rides at [x, z, height] metres from its carrier, got ${JSON.stringify(place.at)}`);
         continue;
       }
       if ("inside" in place) {
@@ -310,7 +328,7 @@ function buildMachine(inventory, spec) {
       if (holderHands < place.hands) fail(role, `${what}: place "${s}" is held in ${place.heldBy}'s ${place.hands} hand${place.hands === 1 ? "" : "s"}, but ${place.heldBy} has ${holderHands === 0 ? "no hands" : holderHands}; only hands hold a prop`);
     }
     // Copies, frozen: nothing the caller changes later reaches the world.
-    places = new Map(Object.entries(spec.places).map(([s, p]) => [s, typeof p === "string" ? p : Object.freeze({ ...p })]));
+    places = new Map(Object.entries(spec.places).map(([s, p]) => [s, typeof p === "string" ? p : Object.freeze({ ...p, ...(p.on !== undefined ? { at: Object.freeze([...(p.at ?? [0, 0, 0])]) } : {}) })]));
     // The start counts (continuity, audit.mjs): nothing carried a prop to rest before the story.
     if (places.get(spec.initial)?.resting === true) fail(role, `machine ${name}: starts "${spec.initial}", resting where a tumble stopped, but no tumble carried it there; a prop starts at a mark, held, or inside an enclosure`);
     // A move into a held place is made by its holder alone, by as many hands
@@ -387,10 +405,20 @@ function buildMachine(inventory, spec) {
     }
     widths = new Map(Object.entries(spec.widths));
   }
+  // A furniture prop's height: it is solid from the floor up to its top, and
+  // its top is a surface a prop rides on (physics.mjs). Given beside its
+  // widths; with none, it is solid to the ceiling.
+  let heightMetres = null;
+  if (spec.heightMetres !== undefined) {
+    if (!inventory.furniture.has(spec.owner) || inventory.kindOf(spec.owner) !== "props") fail(role, `${what}: heightMetres is a furniture prop's top, but ${spec.owner} isn't furniture`);
+    if (widths === null) fail(role, `${what}: heightMetres goes beside the furniture's widths, on the same machine`);
+    if (typeof spec.heightMetres !== "number" || !(spec.heightMetres > 0) || !Number.isFinite(spec.heightMetres)) fail(role, `${what}: heightMetres is its top above the floor, more than 0, got ${JSON.stringify(spec.heightMetres)}`);
+    heightMetres = spec.heightMetres;
+  }
 
   for (const outs of table.values()) for (const entry of outs.values()) { Object.freeze(entry.guards); Object.freeze(entry); }
   const frozenTable = frozenMap([...table].map(([from, outs]) => [from, frozenMap(outs)]));
-  return Object.freeze({ name, owner: spec.owner, ownerKind, role, states: frozenSet(states), initial: spec.initial, final, table: frozenTable, places: places && frozenMap(places), openStates: openStates && frozenSet(openStates), setsTempo: spec.setsTempo === true, widths: widths && frozenMap(widths) });
+  return Object.freeze({ name, owner: spec.owner, ownerKind, role, states: frozenSet(states), initial: spec.initial, final, table: frozenTable, places: places && frozenMap(places), openStates: openStates && frozenSet(openStates), setsTempo: spec.setsTempo === true, widths: widths && frozenMap(widths), heightMetres });
 }
 
 // The guards' names must name what exists: machines, groups, states, moves.
@@ -475,6 +503,22 @@ export function buildWorld({ inventory, machines: machineSpecs, groups: groupSpe
   for (const m of machines.values()) if (m.widths !== null) {
     if (widthMachineOf.has(m.owner)) fail(m.role, `prop "${m.owner}" has two machines with widths, ${widthMachineOf.get(m.owner).name} and ${m.name}; a prop has one width at a time`);
     widthMachineOf.set(m.owner, m);
+  }
+  // What a prop rides on has a place of its own (not a door, which hangs in
+  // its opening), and nothing rides in a circle: a rider's carriers, followed
+  // through every state, never lead back to it.
+  const carriersOf = (prop) => [...(propPlaceMachineOf.get(prop)?.places?.values() ?? [])].filter((p) => p !== null && typeof p === "object" && p.on !== undefined).map((p) => p.on);
+  for (const m of propPlaceMachineOf.values()) for (const [state, place] of m.places ?? []) {
+    if (place === null || typeof place !== "object" || place.on === undefined) continue;
+    const carrier = propPlaceMachineOf.get(place.on);
+    if (!carrier || carrier.openStates !== null) fail("set and props", `machine ${m.name}: place "${state}" rides on ${place.on}, which ${carrier ? "is a door, hung in its opening" : "has no place machine"}; a carrier has a place of its own`);
+    const seen = new Set(), todo = [place.on];
+    while (todo.length) {
+      const c = todo.pop();
+      if (c === m.owner) fail("set and props", `machine ${m.name}: place "${state}" rides on ${place.on}, and its carriers lead back to ${m.owner}; nothing rides in a circle`);
+      if (seen.has(c)) continue;
+      seen.add(c); todo.push(...carriersOf(c));
+    }
   }
   // A mouth holds one small prop: a prop in a mouth has a width there, and
   // it is no wider than that mouth holds.

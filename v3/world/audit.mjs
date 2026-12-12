@@ -10,12 +10,14 @@
 //                  shying, lying), props (resting, held, tumbling); and the
 //                  dog's lying footprint is clear (physics.mjs footprintFails).
 //   (b) continuity between samples a prop moves only while held or worn (it
-//                  goes with its holder), or carried by a physics law whose
+//                  goes with its holder), riding on a carrier (it goes with
+//                  its carrier, which is checked in turn), or carried by a physics law whose
 //                  path starts exactly where it was, and nothing else moves
 //                  it while a law carries it; a move between two places
 //                  neither of which is held or worn leaves it where it was
 //                  (no teleports); a prop is at rest only once its tumble
-//                  has stopped; actors keep under ACTOR_SPEED_LIMIT, and a
+//                  has stopped; actors keep under ACTOR_SPEED_LIMIT (a
+//                  driver under his drive's top speed), and a
 //                  tumbling prop under the fastest fall the plan allows
 //                  (physics.mjs fallSpeedLimit).
 //   (c) reach      every prop move by a body (hands, foot, paw, mouth) has
@@ -84,6 +86,14 @@ export function auditStory(solved) {
   const tumbleOf = (prop, t) => carriers.find((ev) => t >= ev.startSeconds && t < ev.endSeconds && carries(ev, prop));
   const speedLimitOf = (ev) => (ev.event.law === "tumble" ? fallLimit : ev.law.topSpeed);
   const heldOrWorn = (place) => Boolean(place.holder || place.wearer);
+  // Whether a prop goes with the same body or carrier at two samples: held or
+  // worn by one actor, or riding on one prop.
+  const goesWith = (a) => a.holder?.actor ?? a.wearer?.actor ?? (a.carrier ? `prop ${a.carrier.prop}` : null);
+  const movesWith = (was, now) => goesWith(was) !== null && goesWith(was) === goesWith(now);
+  // An actor's speed limit at t: the drive's top speed while he drives (the
+  // truck pulling in), else ACTOR_SPEED_LIMIT.
+  const drives = [...solved.events.values()].filter((ev) => ev.event.law === "drive");
+  const speedLimitAt = (actor, from, to) => Math.max(ACTOR_SPEED_LIMIT_METRES_PER_SECOND, ...drives.filter((ev) => ev.event.actor === actor && ev.startSeconds < to && ev.endSeconds > from).map((ev) => ev.law.topSpeed));
   const fallLimit = fallSpeedLimit(plan);
   const onTheWay = (actor, t) => [...solved.events.values()].some((ev) => ev.event.actor === actor && MOVING_LAWS.includes(ev.event.law) && t > ev.startSeconds && t < ev.endSeconds);
 
@@ -104,16 +114,16 @@ export function auditStory(solved) {
     for (const p of props) {
       // Just before t: a law starting at t doesn't carry it yet.
       const startsNow = carriers.some((ev) => ev.startSeconds === t && carries(ev, p));
-      const { place, holder, wearer } = propPlace(solved, p, before(t), t, (a) => now.actors.get(a), !startsNow);
+      const { place, holder, wearer, carrier } = propPlace(solved, p, before(t), t, (a) => now.actors.get(a), !startsNow);
       const settled = propPlace(solved, p, after(t), t, (a) => now.actors.get(a));
-      now.props.set(p, { pre: { ...place, holder, wearer }, post: { ...settled.place, holder: settled.holder, wearer: settled.wearer } });
+      now.props.set(p, { pre: { ...place, holder, wearer, carrier }, post: { ...settled.place, holder: settled.holder, wearer: settled.wearer, carrier: settled.carrier } });
     }
     for (const [a, pose] of now.actors) {
       const solid = solidAt(solids, [...pose.point, pose.heightMetres]);
       if (solid) report("a", a, t, `${a} stands at ${fmt(pose.point)}, ${pose.heightMetres.toFixed(2)} m up, inside the ${solid}; solids are solid`);
       if (last) {
         const was = last.actors.get(a), dt = t - last.t, d = dist3([...was.point, was.heightMetres], [...pose.point, pose.heightMetres]);
-        if (d > ACTOR_SPEED_LIMIT_METRES_PER_SECOND * dt + SAME_PLACE_METRES) report("b", a, t, `${a} jumps ${d.toFixed(2)} m in ${dt.toFixed(3)} s, from ${fmt(was.point)} to ${fmt(pose.point)}; nobody teleports`);
+        if (d > speedLimitAt(a, last.t, t) * dt + SAME_PLACE_METRES) report("b", a, t, `${a} jumps ${d.toFixed(2)} m in ${dt.toFixed(3)} s, from ${fmt(was.point)} to ${fmt(pose.point)}; nobody teleports`);
       }
       const over = capacityFails(world, after(t), a);
       if (over) report("e", a, t, over);
@@ -140,8 +150,8 @@ export function auditStory(solved) {
         if (carrying) {
           const limit = speedLimitOf(carrying);
           if (d > limit * dt + SAME_PLACE_METRES) report("b", p, t, `${p} flies ${d.toFixed(2)} m in ${dt.toFixed(3)} s; faster than its ${carrying.event.law} goes (${limit.toFixed(2)} m/s)`);
-        } else if (!(heldOrWorn(was) && heldOrWorn(pre) && (was.holder?.actor ?? was.wearer.actor) === (pre.holder?.actor ?? pre.wearer.actor)) && d > SAME_PLACE_METRES) {
-          report("b", p, t, `${p} moves ${d.toFixed(2)} m, from ${fmt(was.position)} to ${fmt(pre.position)}, neither held, worn nor carried by a physics law`);
+        } else if (!movesWith(was, pre) && d > SAME_PLACE_METRES) {
+          report("b", p, t, `${p} moves ${d.toFixed(2)} m, from ${fmt(was.position)} to ${fmt(pre.position)}, neither held, worn, riding nor carried by a physics law`);
         }
       }
     }

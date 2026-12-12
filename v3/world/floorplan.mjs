@@ -25,7 +25,8 @@
 // A place machine (`places: { state: mark }`, an actor's) gives every place
 // state a mark, and so a room: the mark's room. A prop's place machine
 // gives a mark, `{ heldBy: actor, hands }` or `{ heldBy: actor, mouth: true }`
-// (the holder's place, so the holder has a place machine), `{ inside:
+// (the holder's place, so the holder has a place machine), `{ on: prop }`
+// (its carrier's place), `{ inside:
 // fixture }` (an enclosure) or `{ resting: true }` (where its tumble
 // stopped). Every prop has a place: a place machine, or the opening or
 // enclosure its door hangs in. Every actor has a place machine, so every
@@ -189,6 +190,8 @@ export function buildFloorPlan(world, spec) {
         if (!marks.has(place)) fail(m.role, `machine ${m.name}: place "${state}" names mark "${place}", which isn't a mark of the floor plan`);
       } else if (place.inside !== undefined) {
         if (!enclosures.has(place.inside)) fail(m.role, `machine ${m.name}: place "${state}" is inside "${place.inside}", which has no door on the floor plan; an enclosure is a fixture with a door`);
+      } else if (place.on !== undefined) {
+        // Riding: where its carrier is (machines.mjs checked the carrier has a place).
       } else if (place.wornBy !== undefined) {
         if (!world.placeMachineOf.has(place.wornBy)) fail(m.role, `machine ${m.name}: place "${state}" is worn by ${place.wornBy}, who has no place machine, so the prop would have no place`);
       } else if (!place.resting && !world.placeMachineOf.has(place.heldBy)) {

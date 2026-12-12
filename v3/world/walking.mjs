@@ -2,7 +2,8 @@
 // where its actor stands; the path's crossings of openings, timed; and the
 // floor plan's rules on the solved story (one path at a time, no wall
 // crossed, no solid entered, carried props fit, doors open where crossed and
-// swung from beside them, and a place move ends inside its new place).
+// swung from beside them, a drive only at the wheel, and a place move ends
+// inside its new place).
 //
 //   resolvePaths(world, plan, byName, resolved, restOf, known) -> { resolved, choices }
 //   timedCrossings(plan, solvedEvent) -> [{ opening, seconds, from, into }]
@@ -12,7 +13,7 @@
 import { fail, refuseUnknownFields } from "./errors.mjs";
 import { MARK_PATH_LAWS, PATH_LAWS } from "./laws.mjs";
 import { parseMoveRef } from "./machines.mjs";
-import { outsidePlace, pathSolid, placeRegion, propsCarriedBy, solidsAt, standsOn } from "./physics.mjs";
+import { outsidePlace, pathSolid, placeRegion, propsCarriedBy, propsHeldBy, solidsAt, standsOn } from "./physics.mjs";
 import { resolveDeedStep } from "./deed.mjs";
 import { checkShyArgs } from "./reactions.mjs";
 import { resolveFling } from "./tumbles.mjs";
@@ -106,6 +107,9 @@ export function checkWalking(world, plan, times, stateBefore) {
   for (const t of times.values()) {
     const { name, event, law, startSeconds } = t, label = `event "${name}"`;
     if (PATH_LAWS.includes(event.law)) {
+      // Only a driver drives: a drive goes at a vehicle's pace, so its actor
+      // holds the vehicle in both hands (the wheel) as it starts.
+      if (event.law === "drive" && !propsHeldBy(world, (m) => stateBefore(m, startSeconds), event.actor).some((h) => h.hands === 2)) fail(ROLE, `${label}: ${event.actor} drives, but holds no vehicle in both hands at the wheel as it starts; only a driver goes at a drive's pace`);
       const walls = plan.wallsCrossed(law.path);
       if (walls.length > 0) fail(ROLE, `${label}: its path crosses the ${walls[0].room}'s wall at ${walls[0].x !== undefined ? `x ${walls[0].x}` : `z ${walls[0].z}`}`);
       const solid = pathSolid(solidsAt(world, plan, (name) => stateBefore(name, startSeconds)), law.path.points);

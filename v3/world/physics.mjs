@@ -4,7 +4,8 @@
 //
 //   solids         fixtures (from the floor up to their heightMetres, to the
 //                  ceiling if none) and furniture props standing at a mark (a
-//                  square as wide as the prop, to the ceiling); `solidAt`
+//                  square as wide as the prop, up to its heightMetres, to the
+//                  ceiling if none: `topOf`); `solidAt`
 //                  (a point, or a footprint's circle) and `segmentSolid`
 //                  (a straight piece of a path) read one rule: strictly inside
 //                  a box, below its top. Touching an edge or standing on top is
@@ -31,6 +32,8 @@
 //                  field (`staticFails`).
 //   speed          the fastest a fall can go, from the highest mark of the
 //                  plan (`fallSpeedLimit`).
+//   riding         where a prop riding on another stands: its carrier's
+//                  place, `at` in the carrier's frame, on its top (`ridingAt`).
 //
 // The construction checks (floorplan.mjs, the event modules) call these for
 // an earlier, friendlier message; the physics audit (audit.mjs) calls the
@@ -79,9 +82,25 @@ export function radiusOf(world, prop) {
   return wm ? Math.max(...wm.widths.values()) / 2 : 0;
 }
 
+// A furniture prop's top above the floor: its heightMetres, or the ceiling
+// (Infinity) if it gives none; Infinity for any other prop.
+export function topOf(world, prop) {
+  return world.widthMachineOf.get(prop)?.heightMetres ?? Infinity;
+}
+
+// Where a prop riding on a carrier stands: `at` [x, z, height] from the
+// carrier's position [x, z, height], turned to the carrier's facing (x to
+// its right, z ahead; facing 0 is north), and lifted onto the carrier's top
+// if it has one (a furniture prop's heightMetres). -> [x, z, height].
+export function ridingAt(carrierPosition, facingRadians, at, topMetres) {
+  const [x, z, h] = at, s = Math.sin(facingRadians), c = Math.cos(facingRadians);
+  const lift = Number.isFinite(topMetres) ? topMetres : 0;
+  return [carrierPosition[0] + x * c + z * s, carrierPosition[1] - x * s + z * c, (carrierPosition[2] ?? 0) + lift + h];
+}
+
 // The solids standing given each machine's state (`stateOf`): the fixtures,
 // and each furniture prop standing at a mark, a square as wide as it is in
-// that state, to the ceiling. A furniture prop held or worn is its carrier's.
+// that state, up to its top (topOf). A furniture prop held or worn is its carrier's.
 export function solidsAt(world, plan, stateOf) {
   const out = [...plan.solids.boxes];
   for (const prop of world.inventory.furniture) {
@@ -91,7 +110,7 @@ export function solidsAt(world, plan, stateOf) {
     if (typeof place !== "string") continue;
     const [x, z] = plan.marks.get(place), wm = world.widthMachineOf.get(prop);
     const half = (wm.widths.get(stateOf(wm.name)) ?? Math.max(...wm.widths.values())) / 2;
-    out.push({ name: prop, box: { x0: x - half, x1: x + half, z0: z - half, z1: z + half }, topMetres: Infinity });
+    out.push({ name: prop, box: { x0: x - half, x1: x + half, z0: z - half, z1: z + half }, topMetres: topOf(world, prop) });
   }
   return { boxes: out, inWall: plan.solids.inWall };
 }

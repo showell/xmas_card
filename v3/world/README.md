@@ -68,8 +68,9 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
   the start, at every move's moment and at every audit sample. A held prop's other machines (the
   turkey carved in his arms) are moved by its holder with no extra hand.
 - **Worn places take no hands.** A place may be `{ wornBy: actor, at }`, at
-  one of the spots in `WORN_SPOT_HEIGHT_METRES` (hands, back, head,
-  antenna, paw; hands needs a wearer with hands, paw one with a paw): the
+  one of the spots in `WORN_SPOT_HEIGHT_METRES` (hands, chest, back, head,
+  antenna, paw; hands and chest need a wearer with hands, paw one with a
+  paw): the scissors in his chest hatch, the zapped ornaments on his chest, the
   pink ornament on his back, the star on his antenna, the needle on the
   cat's paw, the mitts on his hands. It moves with its wearer at the
   spot's height. Anyone puts a prop on a wearer or takes it off, within
@@ -78,6 +79,22 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
   gravity carries one onto a body or the ground only along a law's path, a
   fling (the bag the second sproing throws onto him). With the mitts worn, his hands are free for the
   turkey, and she hands them over by one move of hers.
+- **A prop rides on or in another prop.** A place may be `{ on: prop, at?:
+  [x, z, height] }`: the tree in the truck's bed, the bag and the rope on the
+  tree he carries, the ornaments and the star in their box. It is where its
+  carrier is, by the same rule (held, worn, at a mark, riding in turn), `at`
+  its offset in the carrier's frame (x to its right, z ahead; a prop faces its
+  holder's, wearer's or carrier's way, north at a mark), on the carrier's top
+  if it has one (physics.mjs `ridingAt`). The audit's continuity lets a rider
+  move only with its carrier, which is checked in turn; a carrier is a prop
+  with a place of its own, never a door, and nothing rides in a circle.
+- **A furniture prop has a height.** `heightMetres` beside its widths: it is
+  solid from the floor up to there (to the ceiling if it gives none), and its
+  top is a surface a prop rides on (the ornament box on the side table).
+- **A drive is a vehicle's pace** (laws.mjs `drive`, `{ to: [marks] }`): its
+  own speed, eased in and out, never scaled by mood; only its driver drives,
+  holding the vehicle in both hands at the wheel as it starts; the audit lets
+  him go at its top speed.
 - **A move into a held place is made by its holder.** Every mover of a
   move into `{ heldBy, hands }` is that holder, by `hands N` where N is the
   place's hands; the free-hands check then covers his hands at that
@@ -130,7 +147,7 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
   floor or `[x, z, height]` (a branch, the cat's perch in the tree); a
   fixture is a solid up to its `heightMetres` (to the ceiling if it gives
   none), and so is a furniture prop standing at its mark (a square as wide
-  as it is, to the ceiling); a mark may stand on top of a solid, never
+  as it is, up to its `heightMetres`, to the ceiling if none); a mark may stand on top of a solid, never
   inside; a path climbs between its points' heights, and solidity is read
   in 3D along it (a branch above the 0.4 m tree stand is free); a held prop
   is at its holder's hand or mouth height, a worn one at its spot's. Only
@@ -249,9 +266,10 @@ and is to be tuned when the card is drawn:
 | `TOUCH_METRES` | 0.3 m | physics.mjs | how near its cause's touch a physics effect starts |
 | `PLACE_REGION_METRES` | 0.5 m | physics.mjs | how near its mark an actor stands in a place that shares its room |
 | `DOOR_HEIGHT_METRES` | 2.0 m | physics.mjs | how high a door or an enclosure is reached |
-| `HELD_HEIGHT_METRES`, `WORN_SPOT_HEIGHT_METRES` | hands 0.9, mouth 0.3; hands 0.9, back 1.1, head 1.6, antenna 1.9, paw 0.05 | physics.mjs, machines.mjs | where a held or worn prop sits above its holder |
+| `HELD_HEIGHT_METRES`, `WORN_SPOT_HEIGHT_METRES` | hands 0.9, mouth 0.3; hands 0.9, chest 1.2, back 1.1, head 1.6, antenna 1.9, paw 0.05 | physics.mjs, machines.mjs | where a held or worn prop sits above its holder |
 | `AT_THE_PAWS_METRES` | 1.0 m | snapshot.mjs | how near the dog a knocked ornament rests to count as at his paws |
 | `DOG_LYING_METRES` | 0.7 m | queries.mjs | the dog's footprint, curled up |
+| `DRIVE_METRES_PER_SECOND` | 3.5 m/s | laws.mjs | a drive's average speed; its top speed, mid-way, is half again as fast |
 | `ACTOR_SPEED_LIMIT_METRES_PER_SECOND` | 4.0 m/s | audit.mjs | the fastest any actor moves |
 | `FLING_APEX_METRES` | 0.3 m | laws.mjs | how far above its higher end a flung prop's arc tops out |
 
@@ -287,7 +305,9 @@ snapshot) and `tests/strike_story.mjs` (the strike, and with
 `tests/fetch.test.mjs` the dog's good deed). `tests/audit.test.mjs` plants an
 error for each of the audit's checks beside a near miss, with the worn
 places (the zap, the needle, the mitts); `tests/place.test.mjs` the place
-regions and nothing flies; `tests/fling.test.mjs` the bag the spring flings.
+regions and nothing flies; `tests/fling.test.mjs` the bag the spring flings;
+`tests/rides.test.mjs` riders and a furniture prop's top; `tests/drive.test.mjs`
+the drive and the chest.
 
 ## Tests
 

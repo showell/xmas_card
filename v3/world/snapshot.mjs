@@ -14,7 +14,8 @@
 //            gait: { law, metresAlong, metresTotal } while the actor is on a path (walk,
 //            run, carry, fetch, lie down), null otherwise: the drawing phases the legs from it
 //   prop     { kind: "props", states, place: { room, point, heightMetres, position } | { inside, ... }
-//              | { opening, rooms, ... } | { enclosure, ... }, holder, wearer }
+//              | { opening, rooms, ... } | { enclosure, ... }, facingRadians, holder, wearer, carrier }
+//            carrier: { prop, at } while it rides on another prop (the tree in the truck)
 //   fixture  { kind: "fixtures", place: { room, point } }   (a room: its centre, and itself)
 //
 // A 2.5D world (architecture.md): `point` is [x, z] on the floor plan,
@@ -45,7 +46,7 @@ import { fail, refuseUnknownFields } from "./errors.mjs";
 import { frozenMap } from "./frozen.mjs";
 import { PATH_LAWS } from "./laws.mjs";
 import { WORN_SPOT_HEIGHT_METRES } from "./machines.mjs";
-import { HELD_HEIGHT_METRES, propsHeldBy, propsWornBy, radiusOf, REACH } from "./physics.mjs";
+import { HELD_HEIGHT_METRES, propsHeldBy, propsWornBy, radiusOf, REACH, ridingAt, topOf } from "./physics.mjs";
 import { sampleReaction } from "./reactions.mjs";
 import { lawCarries, tumblesOf } from "./tumbles.mjs";
 
@@ -124,14 +125,18 @@ export function restingPoint(world, events, prop, t, state) {
 }
 
 // Where a prop is at t, given its machines' states (`stateOf`) and where
-// each actor stands (`placeOfActor(actor) -> { room, point, heightMetres }`):
-// the one rule for a prop's place, read by world(t) and by the physics audit
-// (audit.mjs). `carried: false` leaves out a tumble carrying it, for the
-// audit's check that a law starts where its prop was. -> { place, holder, wearer }.
+// each actor stands (`placeOfActor(actor) -> { room, point, heightMetres,
+// facingRadians? }`): the one rule for a prop's place, read by world(t) and by
+// the physics audit (audit.mjs). `carried: false` leaves out a tumble carrying
+// it, for the audit's check that a law starts where its prop was. A prop
+// riding on another ({ on }) is where its carrier is, by the same rule, `at`
+// its offset in the carrier's frame and on the carrier's top (physics.mjs
+// ridingAt). A prop faces its holder's, wearer's or carrier's way; north (0)
+// at a mark. -> { place, holder, wearer, carrier, facingRadians }.
 export function propPlace(solved, prop, stateOf, t, placeOfActor, carried = true) {
   const { world, plan } = solved;
   const pm = world.propPlaceMachineOf.get(prop);
-  let place, holder = null, wearer = null;
+  let place, holder = null, wearer = null, carrier = null, facingRadians = 0;
   if (pm.openStates !== null) {
     const hung = plan.doorPlace(pm), o = hung.opening;
     if (o) {
@@ -149,10 +154,18 @@ export function propPlace(solved, prop, stateOf, t, placeOfActor, carried = true
       wearer = { actor: p.wornBy, at: p.at };
       const body = placeOfActor(p.wornBy);
       place = { room: body.room, point: body.point, heightMetres: (body.heightMetres ?? 0) + WORN_SPOT_HEIGHT_METRES[p.at] };
+      facingRadians = body.facingRadians ?? 0;
+    } else if (p.on !== undefined) {
+      const under = propPlace(solved, p.on, stateOf, t, placeOfActor, carried);
+      const [x, z, h] = ridingAt(under.place.position, under.facingRadians, p.at, topOf(world, p.on));
+      carrier = { prop: p.on, at: p.at };
+      facingRadians = under.facingRadians;
+      place = { room: plan.roomAt([x, z]) ?? under.place.room, point: [x, z], heightMetres: h };
     } else {
       holder = p.mouth ? { actor: p.heldBy, mouth: true } : { actor: p.heldBy, hands: p.hands };
       const body = placeOfActor(p.heldBy);
       place = { room: body.room, point: body.point, heightMetres: (body.heightMetres ?? 0) + HELD_HEIGHT_METRES[p.mouth ? "mouth" : "hands"] };
+      facingRadians = body.facingRadians ?? 0;
     }
   }
   // While a law carries it (a tumble, a fling), it is where the law puts it, and how high.
@@ -161,7 +174,7 @@ export function propPlace(solved, prop, stateOf, t, placeOfActor, carried = true
     const at = ev.law.at((t - ev.startSeconds) / ev.law.lengthSeconds);
     place = { room: plan.roomAt(at.point), point: at.point, heightMetres: at.heightMetres };
   }
-  return { place: placed(place), holder, wearer };
+  return { place: placed(place), holder, wearer, carrier, facingRadians };
 }
 
 // The props on the floor at t, what the dog lies clear of: every prop with
@@ -199,8 +212,8 @@ export function worldAt(solved, t) {
   }
 
   for (const prop of world.inventory.props) {
-    const { place, holder, wearer } = propPlace(solved, prop, stateOf, t, (actor) => objects.get(actor).place);
-    objects.set(prop, Object.freeze({ kind: "props", states: statesOf(prop), place, holder: holder && Object.freeze(holder), wearer: wearer && Object.freeze(wearer) }));
+    const { place, holder, wearer, carrier, facingRadians } = propPlace(solved, prop, stateOf, t, (actor) => ({ ...objects.get(actor).place, facingRadians: objects.get(actor).facingRadians }));
+    objects.set(prop, Object.freeze({ kind: "props", states: statesOf(prop), place, facingRadians, holder: holder && Object.freeze(holder), wearer: wearer && Object.freeze(wearer), carrier: carrier && Object.freeze(carrier) }));
   }
 
   for (const fixture of world.inventory.fixtures) {

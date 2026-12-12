@@ -80,6 +80,24 @@ function fall(args) {
   };
 }
 
+// A drive (the truck pulling in): a vehicle's own pace, not a gait, eased
+// in and out (smoothstep along the path), so it pulls away and parks
+// gently; its average speed is DRIVE_METRES_PER_SECOND and its top speed,
+// mid-way, half again as fast (`topSpeed`, the audit's limit for its
+// driver). Mood never scales it (not in TEMPO_LAWS): the truck keeps its
+// pace whatever his. { path: [[x, z], ...] }.
+export const DRIVE_METRES_PER_SECOND = 3.5;
+function drive(args) {
+  const { path: points, ...rest } = args;
+  noArgs("drive", rest);
+  const p = makePath(points);
+  const lengthSeconds = p.lengthMetres / DRIVE_METRES_PER_SECOND;
+  return {
+    lengthSeconds, marks: {}, path: p, topSpeed: 1.5 * DRIVE_METRES_PER_SECOND,
+    at: (u) => { const metres = smooth(clamp01(u)) * p.lengthMetres; const { point, heightMetres, facingRadians } = pointAlong(p, metres); return { point, heightMetres, facingRadians, metres }; },
+  };
+}
+
 // A point moving at the gait's speed along { path: [[x, z], ...] }.
 function pathLaw(gait) {
   return (args) => {
@@ -224,11 +242,11 @@ function lieDown(args) {
   };
 }
 
-export const LAWS = { instant, pause, swing, spring, fall, tumble, fling, shy, walk: pathLaw("walk"), run: pathLaw("run"), carry: pathLaw("carry"), fetch, "set down": setDown, "lie down": lieDown };
-// The laws that walk a path on the floor. The first three walk through
-// marks (`{ to: [marks] }`); fetch and lie down walk where a query sends them.
-export const PATH_LAWS = ["walk", "run", "carry", "fetch", "lie down"];
-export const MARK_PATH_LAWS = ["walk", "run", "carry"];
+export const LAWS = { instant, pause, swing, spring, fall, tumble, fling, shy, walk: pathLaw("walk"), run: pathLaw("run"), carry: pathLaw("carry"), drive, fetch, "set down": setDown, "lie down": lieDown };
+// The laws that walk a path on the floor. The first four go through marks
+// (`{ to: [marks] }`); fetch and lie down walk where a query sends them.
+export const PATH_LAWS = ["walk", "run", "carry", "drive", "fetch", "lie down"];
+export const MARK_PATH_LAWS = ["walk", "run", "carry", "drive"];
 // The laws that carry a prop along their path: physics, in a consequence.
 export const CARRYING_LAWS = ["tumble", "fling"];
 
