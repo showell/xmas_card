@@ -18,6 +18,7 @@ export function walkingStory() {
     furniture: ["armchair"],
     actorsStrongEnoughForFurniture: ["robot"],
     actorsWhoMoveNoProp: ["dog"],
+    means: { robot: { hands: 2, foot: true }, wife: { hands: 2, foot: true } },
   };
 
   const machines = [
@@ -47,8 +48,8 @@ export function walkingStory() {
       states: ["shut", "open for the dog", "shut against the snow", "open for the tree"],
       initial: "shut",
       moves: [
-        { move: "shut -> open for the dog -> shut against the snow", movers: ["wife"] },
-        { move: "shut against the snow -> open for the tree", movers: ["robot"] },
+        { move: "shut -> open for the dog -> shut against the snow", movers: ["wife"], means: "hands 1" },
+        { move: "shut against the snow -> open for the tree", movers: ["robot"], means: "hands 1" },
       ],
       openStates: ["open for the dog", "open for the tree"],
     },

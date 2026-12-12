@@ -1,0 +1,109 @@
+// Every prop move has a means, and hands are finite (G11, required). Each
+// rule is proven by a planted error beside a near miss that passes.
+
+import { test } from "node:test";
+import { buildInventory } from "../inventory.mjs";
+import { solveStory } from "../events.mjs";
+import { buildFloorPlan } from "../floorplan.mjs";
+import { walkingStory } from "./walking_story.mjs";
+import { twoRoomsStory } from "./two_rooms_story.mjs";
+import { assertWorldError, buildStory, machineSpec, moveSpec } from "./helpers.mjs";
+
+const solve = (story) => { const world = buildStory(story); return solveStory(world, story.events, buildFloorPlan(world, story.plan)); };
+const named = (story, name) => story.events.find((e) => e.name === name);
+
+// The walking story with a tree he carries in both arms, then heels the door shut behind him (R2).
+function treeInHisArms(heelMeans) {
+  const s = walkingStory();
+  s.inventory.props.push("tree");
+  s.machines.push({
+    name: "tree", owner: "tree", movers: ["robot"], means: "hands 2",
+    states: ["on the lawn", "in his arms"], initial: "on the lawn", moves: ["on the lawn -> in his arms"],
+    places: { "on the lawn": "by the truck", "in his arms": { heldBy: "robot", hands: 2 } },
+  });
+  const door = machineSpec(s, "front door");
+  door.states.push("shut behind him");
+  door.moves.push({ move: "open for the tree -> shut behind him", movers: ["robot"], means: heelMeans });
+  const walkIn = named(s, "he walks in");
+  walkIn.after = "he lifts the tree"; walkIn.args.to = ["hall middle"]; walkIn.moves = ["robot place: outdoors -> in the hall"];
+  s.events.push(
+    { name: "he lifts the tree", actor: "robot", after: "he opens the door", law: "pause", args: { pause: "a beat" }, moves: ["tree: on the lawn -> in his arms"] },
+    { name: "he heels the door shut", actor: "robot", after: "he walks in", law: "swing", moves: ["front door: open for the tree -> shut behind him"] },
+  );
+  return s;
+}
+
+test("with the tree in both hands, a door moves by his foot, never by hand", () => {
+  assertWorldError(() => solve(treeInHisArms("hands 1")), "director", "front door: open for the tree -> shut behind him is by 1 hand, but robot has 0 free (tree in 2)");
+  solve(treeInHisArms("foot"));
+});
+
+// The two-rooms story with the turkey, lifted out in his two mitted hands (R6).
+function withTheTurkey(change) {
+  const s = twoRoomsStory();
+  s.inventory.props.push("turkey");
+  s.machines.push({
+    name: "turkey", owner: "turkey", movers: ["robot"], means: "hands 2",
+    states: ["in the oven", "in his mitts"], initial: "in the oven", moves: ["in the oven -> in his mitts"],
+    places: { "in the oven": "oven", "in his mitts": { heldBy: "robot", hands: 2 } },
+  });
+  s.events.push({ name: "he lifts the turkey out", actor: "robot", after: "he bangs the oven open", law: "pause", args: { pause: "a beat" }, moves: ["turkey: in the oven -> in his mitts"] });
+  change(s);
+  return s;
+}
+
+test("the turkey needs both hands free", () => {
+  // He never hangs the second ornament, so it is still in one hand.
+  const ornamentInHand = (s) => { s.events = s.events.filter((e) => e.name !== "he hangs ornament 2"); named(s, "she calls him").after = "he picks up ornament 2"; };
+  assertWorldError(() => solve(withTheTurkey(ornamentInHand)), "director", "turkey: in the oven -> in his mitts is by 2 hands, but robot has 1 free (ornament 2 in 1)");
+  solve(withTheTurkey(() => {}));
+});
+
+test("two moves by hand at one moment share the mover's hands", () => {
+  const both = (s) => { const p = named(s, "he picks up ornament 2"); p.moves.push("ornament 1: in his hand -> hung high"); p.after = "he picks up ornament 1"; named(s, "he hangs ornament 2").moves = ["ornament 2: in his hand -> hung high"]; s.events = s.events.filter((e) => e.name !== "he hangs ornament 1"); };
+  // The near miss: one hand each, two hands in all.
+  solve(withTheTurkey(both));
+  const three = (s) => { both(s); machineSpec(s, "ornament 1").means = "hands 2"; machineSpec(s, "ornament 1").places["in his hand"].hands = 2; };
+  assertWorldError(() => solve(withTheTurkey(three)), "director", "are by 3 hands, but robot has 2 free");
+});
+
+// The cat dislodges ornaments with his paw; he never carries one (C3).
+function withTheCat(change) {
+  const s = twoRoomsStory();
+  s.inventory.actors.push("cat");
+  s.inventory.means.cat = { paw: true };
+  s.machines.push({ name: "cat doing", owner: "cat", states: ["watching", "striking"], initial: "watching", moves: ["watching -> striking"] });
+  const o = machineSpec(s, "ornament 1");
+  delete o.movers; delete o.means; delete o.final;
+  o.states.push("knocked off");
+  o.moves = [{ move: "in the box -> in his hand -> hung high", movers: ["robot"], means: "hands 1" }, { move: "hung high -> knocked off", movers: ["cat"], means: "paw" }];
+  o.places["knocked off"] = "dog's spot";
+  change(s);
+  return () => buildStory(s);
+}
+
+test("the cat strikes with his paw and carries nothing", () => {
+  withTheCat(() => {})();
+  assertWorldError(withTheCat((s) => { moveSpec(s, "ornament 1", "hung high -> knocked off").means = "hands 1"; }), "set and props", "is by hands 1, but cat has no hands");
+  assertWorldError(withTheCat((s) => { machineSpec(s, "ornament 1").places["knocked off"] = { heldBy: "cat", hands: 1 }; }), "set and props", "is held in cat's 1 hand, but cat has no hands; only hands hold a prop");
+  assertWorldError(withTheCat((s) => { moveSpec(s, "ornament 1", "hung high -> knocked off").means = "foot"; }), "set and props", "is by foot, but cat has no foot");
+});
+
+test("every prop move names one means, from the list, in one place", () => {
+  const build = (change) => () => { const s = twoRoomsStory(); change(s); return buildStory(s); };
+  assertWorldError(build((s) => { delete machineSpec(s, "ornament 1").means; }), "set and props", "a prop's move names its means");
+  assertWorldError(build((s) => { machineSpec(s, "ornament 1").means = "teeth"; }), "set and props", 'means is one of hands 1, hands 2, paw, foot, static, gravity, spring, got "teeth"');
+  assertWorldError(build((s) => { moveSpec(s, "ornament 1", "in the box -> in his hand -> hung high").means = "hands 1"; }), "set and props", "means is named on the machine and on the move");
+  assertWorldError(build((s) => { machineSpec(s, "robot mood").means = "hands 1"; }), "actors", "an actor's machine names no means");
+  // The near miss: a physics means needs no body.
+  build((s) => { machineSpec(s, "ornament 1").means = "gravity"; })();
+});
+
+test("an actor's means are hands (1 or 2), a paw or a foot; the dog has none", () => {
+  const inv = (change) => () => { const s = twoRoomsStory().inventory; change(s); return buildInventory(s); };
+  assertWorldError(inv((i) => { i.means.robot.hands = 3; }), "set and props", "robot has 1 or 2 hands, got 3");
+  assertWorldError(inv((i) => { i.means.robot.tail = true; }), "set and props", 'unknown field "tail"');
+  assertWorldError(inv((i) => { i.means["oven door"] = { hands: 1 }; }), "set and props", 'means names "oven door", which isn\'t an actor');
+  assertWorldError(inv((i) => { i.means.dog = { paw: true }; }), "set and props", '"dog" moves no prop, so has no means');
+  inv((i) => { i.means.wife = { hands: 1 }; })();
+});

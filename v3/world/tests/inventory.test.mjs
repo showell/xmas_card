@@ -49,5 +49,5 @@ test("furniture is a fixture or a prop", () => {
 test("the strong and the actors who move no prop are actors, and not both", () => {
   assertWorldError(inventoryWith((s) => { s.actorsStrongEnoughForFurniture.push("tree"); }), "set and props", '"actorsStrongEnoughForFurniture" names "tree", which isn\'t an actor');
   assertWorldError(inventoryWith((s) => { s.actorsWhoMoveNoProp.push("robot"); }), "set and props", '"robot" is strong enough for furniture but moves no prop');
-  inventoryWith((s) => { s.actorsWhoMoveNoProp.push("wife"); })();
+  inventoryWith((s) => { s.actorsWhoMoveNoProp.push("wife"); delete s.means.wife; })();
 });

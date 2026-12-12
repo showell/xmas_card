@@ -51,7 +51,7 @@
 import { fail, refuseUnknownFields } from "./errors.mjs";
 import { buildLaw, MOOD_TEMPO_FACTORS, PATH_LAWS, REACTION_BEAT_SECONDS, TEMPO_LAWS, waftSeconds, withTempo } from "./laws.mjs";
 import { distance } from "./geometry.mjs";
-import { initialStates, moveKey, parseMoveRef, PERCEPTION_FORMS } from "./machines.mjs";
+import { initialStates, moveKey, parseMoveRef, PERCEPTION_FORMS, propsHeldBy } from "./machines.mjs";
 
 const ROLE = "director";
 const EVENT_FIELDS = ["name", "actor", "at", "after", "with", "plus", "law", "args", "of", "emits", "moves"];
@@ -429,6 +429,23 @@ export function solveStory(world, events, plan = null) {
         const wrong = guardFails(guard, states, world);
         if (wrong) fail(ROLE, `${m.label}: ${m.key} ${wrong}`);
       }
+    }
+    // Hands are finite (G11): the moves by hands at this moment need that
+    // many free hands of their mover, not counting the props they move.
+    const handsAsked = new Map();
+    for (const m of moment) {
+      const machine = world.machines.get(m.machine);
+      if (machine.ownerKind === "actors") continue;
+      const { means } = machine.table.get(m.from).get(m.to);
+      if (means.kind !== "hands") continue;
+      const ask = handsAsked.get(m.event.actor) ?? { need: 0, props: new Set(), keys: [], label: m.label };
+      ask.need += means.hands; ask.props.add(machine.owner); ask.keys.push(m.key);
+      handsAsked.set(m.event.actor, ask);
+    }
+    for (const [actor, ask] of handsAsked) {
+      const holding = propsHeldBy(world, (name) => states.get(name), actor).filter((h) => !ask.props.has(h.prop));
+      const free = world.inventory.meansOf(actor).hands - holding.reduce((n, h) => n + h.hands, 0);
+      if (ask.need > free) fail(ROLE, `${ask.label}: ${ask.keys.join(" and ")} ${ask.keys.length === 1 ? "is" : "are"} by ${ask.need} hand${ask.need === 1 ? "" : "s"}, but ${actor} has ${free} free (${holding.map((h) => `${h.prop} in ${h.hands}`).join(", ") || "none held"})`);
     }
     for (let k = i; k < j; k++) statesBefore[k] = states;
     states = new Map(states);

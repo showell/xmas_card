@@ -12,10 +12,11 @@ export function doorwayStory() {
     furniture: ["armchair", "bookshelf", "tree stand", "side table"],
     actorsStrongEnoughForFurniture: ["robot"],
     actorsWhoMoveNoProp: ["dog"],
+    means: { robot: { hands: 2, foot: true }, wife: { hands: 2, foot: true } },
   };
 
   const book = (n) => ({
-    name: `book ${n}`, owner: `book ${n}`, movers: ["robot"],
+    name: `book ${n}`, owner: `book ${n}`, movers: ["robot"], means: "hands 1",
     states: ["on the shelf", "in his hands", "propping the tree"],
     initial: "on the shelf",
     moves: [
@@ -68,15 +69,15 @@ export function doorwayStory() {
       states: ["shut", "open for the dog", "shut against the snow", "open for the tree", "shut behind him"],
       initial: "shut",
       moves: [
-        { move: "shut -> open for the dog", movers: ["wife"] },
-        { move: "open for the dog -> shut against the snow", movers: ["wife"], guards: [{ when: "dog place: outdoors" }] },
-        { move: "shut against the snow -> open for the tree", movers: ["robot"], guards: [{ when: "tree: open on the lawn" }] },
-        { move: "open for the tree -> shut behind him", movers: ["robot"], guards: [{ when: "tree: carried in" }] },
+        { move: "shut -> open for the dog", movers: ["wife"], means: "hands 1" },
+        { move: "open for the dog -> shut against the snow", movers: ["wife"], means: "hands 1", guards: [{ when: "dog place: outdoors" }] },
+        { move: "shut against the snow -> open for the tree", movers: ["robot"], means: "hands 1", guards: [{ when: "tree: open on the lawn" }] },
+        { move: "open for the tree -> shut behind him", movers: ["robot"], means: "foot", guards: [{ when: "tree: carried in" }] },
       ],
       final: "shut behind him",
     },
     {
-      name: "rope", owner: "rope", movers: ["robot"],
+      name: "rope", owner: "rope", movers: ["robot"], means: "hands 1",
       states: ["around the bag", "on the lawn, short"],
       initial: "around the bag",
       moves: ["around the bag -> on the lawn, short"],
@@ -87,17 +88,17 @@ export function doorwayStory() {
       states: ["on the lawn, bagged", "open on the lawn", "carried in", "in the stand, leaning", "in the stand, propped"],
       initial: "on the lawn, bagged",
       moves: [
-        { move: "on the lawn, bagged -> open on the lawn", guards: [{ forcedBy: "rope: around the bag -> on the lawn, short" }] },
-        { move: "open on the lawn -> carried in", guards: [{ on: "robot place: outdoors -> in the hall" }] },
-        { move: "carried in -> in the stand, leaning", guards: [{ when: "robot place: in the living room" }] },
-        { move: "in the stand, leaning -> in the stand, propped", guards: [{ all: "books: propping the tree" }] },
+        { move: "on the lawn, bagged -> open on the lawn", means: "spring", guards: [{ forcedBy: "rope: around the bag -> on the lawn, short" }] },
+        { move: "open on the lawn -> carried in", means: "hands 2", guards: [{ on: "robot place: outdoors -> in the hall" }] },
+        { move: "carried in -> in the stand, leaning", means: "hands 2", guards: [{ when: "robot place: in the living room" }] },
+        { move: "in the stand, leaning -> in the stand, propped", means: "hands 1", guards: [{ all: "books: propping the tree" }] },
       ],
       final: "in the stand, propped",
     },
     book(1),
     book(2),
     {
-      name: "side table", owner: "side table", movers: ["robot"],
+      name: "side table", owner: "side table", movers: ["robot"], means: "hands 2",
       states: ["beside the armchair", "in his arms", "next to the tree"],
       initial: "beside the armchair",
       moves: ["beside the armchair -> in his arms -> next to the tree"],

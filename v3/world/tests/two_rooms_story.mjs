@@ -20,14 +20,15 @@ export function twoRoomsStory() {
     furniture: ["tree stand", "counter"],
     actorsStrongEnoughForFurniture: ["robot"],
     actorsWhoMoveNoProp: ["dog"],
+    means: { robot: { hands: 2, foot: true }, wife: { hands: 2, foot: true } },
   };
 
   const ornament = (n) => ({
-    name: `ornament ${n}`, owner: `ornament ${n}`, movers: ["robot"],
+    name: `ornament ${n}`, owner: `ornament ${n}`, movers: ["robot"], means: "hands 1",
     states: ["in the box", "in his hand", "hung high"],
     initial: "in the box",
     moves: ["in the box -> in his hand -> hung high"],
-    places: { "in the box": "the box", "in his hand": { heldBy: "robot" }, "hung high": "high on the tree" },
+    places: { "in the box": "the box", "in his hand": { heldBy: "robot", hands: 1 }, "hung high": "high on the tree" },
     final: "hung high",
   });
 
@@ -81,8 +82,8 @@ export function twoRoomsStory() {
       states: ["shut", "opened carefully", "shut again", "banged open"],
       initial: "shut",
       moves: [
-        { move: "shut -> opened carefully -> shut again", movers: ["wife"] },
-        { move: "shut again -> banged open", movers: ["robot"], guards: [{ when: "robot place: in the kitchen" }] },
+        { move: "shut -> opened carefully -> shut again", movers: ["wife"], means: "hands 1" },
+        { move: "shut again -> banged open", movers: ["robot"], means: "hands 1", guards: [{ when: "robot place: in the kitchen" }] },
       ],
       places: { "shut": "oven", "opened carefully": "oven", "shut again": "oven", "banged open": "oven" },
     },

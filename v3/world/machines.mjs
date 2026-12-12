@@ -7,12 +7,19 @@
 // machine. A move is written as text, "a -> b" (a chain "a -> b -> c" is
 // one move per link) or "a <-> b" (both ways), or as an object
 //
-//   { move: "a -> b", movers?: [actors], guards?: [guard, ...] }
+//   { move: "a -> b", movers?: [actors], means?: "hands 2", guards?: [guard, ...] }
 //
 // Movers (G2). A prop's every move names the characters who may make it,
 // once: either `movers` on the machine (one mover list covers every move)
 // or `movers` on each move, never both. An actor's machines name no
 // movers: they move only by that actor's own events.
+//
+// Means. A prop's every move names its means, once on the machine or on
+// each move, like its movers: "hands 1" or "hands 2", "paw" or "foot" (each
+// mover must have it: inventory.mjs), or a physics means, "static",
+// "gravity" or "spring" (a consequence in the causing character's act). A
+// move by hands needs that many free hands of its mover (events.mjs):
+// hands are finite (G11, required).
 //
 // Guards (G1, G4, G5, G12). A move's guards are a list, and all must hold.
 // Each guard is an object with one form:
@@ -58,8 +65,18 @@
 import { fail, refuseUnknownFields } from "./errors.mjs";
 import { MOOD_TEMPO_FACTORS } from "./laws.mjs";
 
-const MACHINE_FIELDS = ["name", "owner", "states", "initial", "moves", "movers", "final", "places", "openStates", "setsTempo"];
-const MOVE_FIELDS = ["move", "movers", "guards"];
+const MACHINE_FIELDS = ["name", "owner", "states", "initial", "moves", "movers", "means", "final", "places", "openStates", "setsTempo"];
+const MOVE_FIELDS = ["move", "movers", "means", "guards"];
+// A prop move's means: a body's (its mover uses it) or physics' (a
+// consequence of the causing character's act, needing no free hand).
+export const PHYSICS_MEANS = ["static", "gravity", "spring"];
+const MEANS_TEXTS = ["hands 1", "hands 2", "paw", "foot", ...PHYSICS_MEANS];
+
+// "hands 2" -> { kind: "hands", hands: 2 }; "paw" -> { kind: "paw", hands: 0 }.
+function parseMeans(role, where, text) {
+  if (!MEANS_TEXTS.includes(text)) fail(role, `${where}: means is one of ${MEANS_TEXTS.join(", ")}, got ${JSON.stringify(text)}`);
+  return text.startsWith("hands") ? { kind: "hands", hands: Number(text.slice(6)), text } : { kind: text, hands: 0, text };
+}
 const GUARD_FORMS = ["when", "all", "none", "any", "on", "forcedBy", "heard", "smelled"];
 const TIE_FORMS = ["on", "forcedBy"];
 export const PERCEPTION_FORMS = ["heard", "smelled"];
@@ -156,6 +173,8 @@ function buildMachine(inventory, spec) {
   const isActorMachine = ownerKind === "actors";
   if (isActorMachine && spec.movers !== undefined) fail("actors", `${what}: an actor's machine names no movers; it moves only by ${spec.owner}'s own events`);
   const machineMovers = spec.movers === undefined ? null : nameListOf(role, what, spec.movers);
+  if (isActorMachine && spec.means !== undefined) fail("actors", `${what}: an actor's machine names no means; means belong to prop moves`);
+  const machineMeans = spec.means === undefined ? null : parseMeans(role, what, spec.means);
 
   const table = new Map(spec.states.map((s) => [s, new Map()]));
   if (!Array.isArray(spec.moves) || spec.moves.length === 0) fail(role, `${what}: moves is a non-empty list`);
@@ -168,25 +187,32 @@ function buildMachine(inventory, spec) {
     if (written.movers !== undefined && machineMovers) fail(role, `${where}: movers are named on the machine and on the move; name them in one place`);
     const movers = isActorMachine ? null : written.movers !== undefined ? nameListOf(role, where, written.movers) : machineMovers;
     if (!isActorMachine && !movers) fail(role, `${where}: a prop's move names its movers (on the move, or once on the machine); only a character moves a prop`);
+    if (written.means !== undefined && isActorMachine) fail("actors", `${where}: an actor's machine names no means; means belong to prop moves`);
+    if (written.means !== undefined && machineMeans) fail(role, `${where}: means is named on the machine and on the move; name it in one place`);
+    const means = isActorMachine ? null : written.means !== undefined ? parseMeans(role, where, written.means) : machineMeans;
+    if (!isActorMachine && !means) fail(role, `${where}: a prop's move names its means (hands 1 or 2, paw, foot, or a physics means: ${PHYSICS_MEANS.join(", ")})`);
     if (written.guards !== undefined && !Array.isArray(written.guards)) fail(role, `${where}: guards is a list, all of which must hold`);
     const guards = (written.guards ?? []).map((g) => parseGuard(role, where, g));
     for (const [from, to] of parseMoveText(role, where, written.move)) {
       for (const s of [from, to]) if (!states.has(s)) fail(role, `${where}: "${s}" isn't one of its states`);
       if (from === to) fail(role, `${where}: a move leads to another state`);
       if (table.get(from).has(to)) fail(role, `${where}: ${from} -> ${to} is written twice`);
-      table.get(from).set(to, { movers, guards });
+      table.get(from).set(to, { movers, means, guards });
     }
   }
 
   // Movers are actors who may move props, and furniture only by the strong.
   if (!isActorMachine) {
     const isFurniture = inventory.furniture.has(spec.owner);
-    for (const [from, outs] of table) for (const [to, { movers }] of outs) {
+    for (const [from, outs] of table) for (const [to, { movers, means }] of outs) {
       const where = `${what}, move ${from} -> ${to}`;
       for (const mover of movers) {
         const kind = inventory.kindOf(mover);
         if (kind !== "actors") fail("set and props", `${where}: mover "${mover}" is ${kind ? `one of the ${kind}` : "not in the inventory"}; only a character moves a prop`);
         if (inventory.actorsWhoMoveNoProp.has(mover)) fail("set and props", `${where}: mover "${mover}" moves no prop`);
+        const body = inventory.meansOf(mover);
+        if (means.kind === "hands" && body.hands < means.hands) fail("set and props", `${where}: is by ${means.text}, but ${mover} has ${body.hands === 0 ? "no hands" : `${body.hands} hand${body.hands === 1 ? "" : "s"}`}`);
+        if ((means.kind === "paw" || means.kind === "foot") && !body[means.kind]) fail("set and props", `${where}: is by ${means.kind}, but ${mover} has no ${means.kind}`);
         if (isFurniture && !inventory.actorsStrongEnoughForFurniture.has(mover)) fail("set and props", `${where}: "${spec.owner}" is furniture, and "${mover}" isn't strong enough to move furniture`);
       }
     }
@@ -202,7 +228,8 @@ function buildMachine(inventory, spec) {
 
   // A place machine: every state names its place on the floor plan
   // (floorplan.mjs checks the marks). An actor's place is a mark; a prop's
-  // is a mark, or `{ heldBy: actor }`, so that it goes where its holder goes.
+  // is a mark, or `{ heldBy: actor, hands: 1 | 2 }`, so that it goes where its
+// holder goes, held in that many of the holder's hands.
   let places = null;
   if (spec.places !== undefined) {
     if (spec.places === null || typeof spec.places !== "object" || Array.isArray(spec.places)) fail(role, `${what}: places is an object from state to mark`);
@@ -212,8 +239,11 @@ function buildMachine(inventory, spec) {
       if (typeof place === "string") continue;
       if (isActorMachine) fail(role, `${what}: place "${s}" has no mark; every place of an actor is a mark`);
       if (place === null || typeof place !== "object" || Array.isArray(place)) fail(role, `${what}: place "${s}" is a mark or { heldBy: actor }, got ${JSON.stringify(place)}`);
-      refuseUnknownFields(role, `${what}, place "${s}"`, place, ["heldBy"]);
+      refuseUnknownFields(role, `${what}, place "${s}"`, place, ["heldBy", "hands"]);
       if (inventory.kindOf(place.heldBy) !== "actors") fail(role, `${what}: place "${s}" is held by ${JSON.stringify(place.heldBy)}, which isn't an actor; only a character holds a prop`);
+      if (place.hands !== 1 && place.hands !== 2) fail(role, `${what}: place "${s}" says how many hands hold it, 1 or 2, got ${JSON.stringify(place.hands)}`);
+      const holderHands = inventory.meansOf(place.heldBy).hands;
+      if (holderHands < place.hands) fail(role, `${what}: place "${s}" is held in ${place.heldBy}'s ${place.hands} hand${place.hands === 1 ? "" : "s"}, but ${place.heldBy} has ${holderHands === 0 ? "no hands" : holderHands}; only hands hold a prop`);
     }
     places = new Map(Object.entries(spec.places));
   }
@@ -328,4 +358,14 @@ export function buildWorld({ inventory, machines: machineSpecs, groups: groupSpe
 // Every machine's initial state: machine name -> state.
 export function initialStates(world) {
   return new Map([...world.machines.values()].map((m) => [m.name, m.initial]));
+}
+// What an actor holds, given each machine's state (`stateOf(machine)`):
+// [{ prop, hands }], from the props' place machines.
+export function propsHeldBy(world, stateOf, actor) {
+  const held = [];
+  for (const pm of world.propPlaceMachineOf.values()) {
+    const place = pm.places?.get(stateOf(pm.name));
+    if (place && typeof place === "object" && place.heldBy === actor) held.push({ prop: pm.owner, hands: place.hands });
+  }
+  return held;
 }

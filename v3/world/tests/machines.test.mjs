@@ -31,7 +31,7 @@ test("a machine's owner is in the inventory", () => {
 });
 
 test("a fixture has no machine", () => {
-  const scissors = (s) => ({ name: "scissors", owner: "scissors", movers: ["robot"], states: ["in the hatch", "on the lawn"], initial: "in the hatch", moves: ["in the hatch -> on the lawn"] });
+  const scissors = (s) => ({ name: "scissors", owner: "scissors", movers: ["robot"], means: "hands 1", states: ["in the hatch", "on the lawn"], initial: "in the hatch", moves: ["in the hatch -> on the lawn"] });
   assertWorldError(storyWith((s) => { s.inventory.fixtures.push("scissors"); s.machines.push(scissors(s)); }), "set and props", 'its owner "scissors" is a fixture');
   storyWith((s) => { s.inventory.props.push("scissors"); s.machines.push(scissors(s)); })();
 });

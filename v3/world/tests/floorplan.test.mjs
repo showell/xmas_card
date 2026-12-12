@@ -89,15 +89,15 @@ test("a place machine gives every place a mark of the plan", () => {
 test("a prop's place is a mark or its holder, one place machine per object", () => {
   const twoRoomsWith = (change) => () => { const s = twoRoomsStory(); change(s); const world = buildStory(s); return buildFloorPlan(world, s.plan); };
   const hand = (s) => machineSpec(s, "ornament 1").places;
-  assertWorldError(twoRoomsWith((s) => { hand(s)["in his hand"] = { heldBy: "oven door" }; }), "set and props", 'is held by "oven door", which isn\'t an actor; only a character holds a prop');
-  assertWorldError(twoRoomsWith((s) => { hand(s)["in his hand"] = { heldBy: "robot", grip: "left" }; }), "set and props", 'unknown field "grip"');
+  assertWorldError(twoRoomsWith((s) => { hand(s)["in his hand"] = { heldBy: "oven door", hands: 1 }; }), "set and props", 'is held by "oven door", which isn\'t an actor; only a character holds a prop');
+  assertWorldError(twoRoomsWith((s) => { hand(s)["in his hand"] = { heldBy: "robot", hands: 1, grip: "left" }; }), "set and props", 'unknown field "grip"');
   assertWorldError(twoRoomsWith((s) => { hand(s)["in his hand"] = "the porch"; }), "set and props", 'names mark "the porch", which isn\'t a mark');
-  assertWorldError(twoRoomsWith((s) => { machineSpec(s, "robot place").places["in the hall"] = { heldBy: "wife" }; }), "actors", "every place of an actor is a mark");
+  assertWorldError(twoRoomsWith((s) => { machineSpec(s, "robot place").places["in the hall"] = { heldBy: "wife", hands: 1 }; }), "actors", "every place of an actor is a mark");
   assertWorldError(twoRoomsWith((s) => { delete machineSpec(s, "oven door").places; }), "set and props", 'prop "oven door" has no place on the floor plan');
   assertWorldError(twoRoomsWith((s) => { s.machines.push({ ...machineSpec(s, "oven door"), name: "oven door, its heat" }); }), "set and props", 'prop "oven door" has two place machines');
   // A holder with no place machine would leave the prop nowhere.
-  assertWorldError(twoRoomsWith((s) => { hand(s)["in his hand"] = { heldBy: "wife" }; delete machineSpec(s, "wife place").places; }), "set and props", "is held by wife, who has no place machine");
-  twoRoomsWith((s) => { hand(s)["in his hand"] = { heldBy: "wife" }; })();
+  assertWorldError(twoRoomsWith((s) => { hand(s)["in his hand"] = { heldBy: "wife", hands: 1 }; delete machineSpec(s, "wife place").places; }), "set and props", "is held by wife, who has no place machine");
+  twoRoomsWith((s) => { hand(s)["in his hand"] = { heldBy: "wife", hands: 1 }; })();
 });
 
 test("a story with places or paths needs a floor plan", () => {
