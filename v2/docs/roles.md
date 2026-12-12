@@ -208,7 +208,7 @@ timing, expression and gesture, from the character's model and mood.
 the house, the yard, the street and the furniture, and every prop that
 moves:
 
-- the tree, its bag and twine, and the scissors;
+- the tree, its bag and rope, the stand, and the scissors;
 - the ornaments, their box and the star;
 - the turkey, its pan and the oven mitts;
 - the books;
