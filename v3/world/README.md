@@ -83,7 +83,8 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
 - **One place per object.** An actor's place is its path or its place
   machine's mark; a prop's is its state's mark, its holder's place, its
   enclosure, or its door's opening or enclosure; a tumbling ornament is where its law puts it, and a
-  resting one (`{ resting: true }`) where its tumble stopped.
+  resting one (`{ resting: true }`) where its tumble stopped, for
+  `world(t)` and for the guards' sight alike.
 - **Ornaments never break, and physics carries them forward.** The cat's
   swat gives an ornament a start (toward a mark, and down); its tumble, a
   consequence in his act, falls under gravity, bounces with a coefficient
@@ -93,7 +94,10 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
   moving ornament within his alert distance, at his own speed, within a
   short scoot and inside his room. That depends on the ornaments' earlier
   places, so it is simulated once when the story is solved, at a fixed step
-  with no randomness, and `world(t)` samples the stored table.
+  with no randomness, and `world(t)` samples the stored table. A path he
+  walks after a shy starts where the shy left him: the story is solved
+  again from the shy's end until it stands still. A shy counts as a path
+  for "one path at a time".
 - **At the dog's paws is an outcome, not an aim.** `checkRestNear` checks
   afterward that every tumbled ornament rests within a named distance of
   the dog.

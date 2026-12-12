@@ -21,8 +21,11 @@
 // state's mark, or, held, where its holder stands: `holder` is
 // { actor, hands }. A prop inside an enclosure stands at its centre. A door
 // stands in its opening, or at the enclosure it shuts. One place machine per
-// object keeps every prop in one place. While a knock carries a prop (the
-// knock law), it is where the law puts it, with its height above the floor.
+// object keeps every prop in one place. While a tumble carries a prop (the
+// tumble law), it is where the law puts it, with its height above the floor;
+// a resting one is where its last tumble stopped (restingPoint, which the
+// guards in events.mjs read too). An actor's path after a shy starts where
+// the shy left it.
 //
 //   count(solved, group, states, t) -> how many of the group's machines are
 //                                      in one of the states at t (machines.md 7.1)
@@ -83,6 +86,13 @@ function movesProp(world, ev, prop) {
   return (ev.event.moves ?? []).some((m) => world.machines.get(parseMoveRef("director", ev.name, typeof m === "string" ? m : m.move).machine).owner === prop);
 }
 
+// Where a resting prop stopped at t: its last tumble's rest point, or null
+// if no tumble has carried it. `events` is the solved story's events.
+export function restingPoint(world, events, prop, t) {
+  const last = [...events.values()].filter((ev) => ev.event.law === "tumble" && ev.startSeconds <= t && movesProp(world, ev, prop)).sort((x, y) => x.startSeconds - y.startSeconds).pop();
+  return last ? last.law.restPoint : null;
+}
+
 export function worldAt(solved, t) {
   checkSeconds(solved, t);
   const { world, plan } = solved;
@@ -117,9 +127,9 @@ export function worldAt(solved, t) {
       else if (p.inside !== undefined) { const e = plan.enclosures.get(p.inside); place = { inside: e.fixture, room: e.room, point: e.point }; }
       else if (p.resting) {
         // Where its last tumble stopped.
-        const last = [...solved.events.values()].filter((ev) => ev.event.law === "tumble" && ev.startSeconds <= t && movesProp(world, ev, prop)).sort((x, y) => x.startSeconds - y.startSeconds).pop();
-        if (!last) fail("set and props", `${prop} is "${stateOf(pm.name)}", resting where it stopped, but no tumble has carried it`);
-        place = { room: plan.roomAt(last.law.restPoint), point: last.law.restPoint };
+        const rest = restingPoint(world, solved.events, prop, t);
+        if (!rest) fail("set and props", `${prop} is "${stateOf(pm.name)}", resting where it stopped, but no tumble has carried it`);
+        place = { room: plan.roomAt(rest), point: rest };
       } else {
         holder = { actor: p.heldBy, hands: p.hands };
         place = objects.get(p.heldBy).place;

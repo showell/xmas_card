@@ -115,3 +115,33 @@ test("a tumble is physics in the cat's act, and stays in its room", () => {
   assertWorldError(() => strike((s) => { s.events.find((e) => e.name === "ornament 1 tumbles").args.height = "the top"; }), "director", "its tumble falls from a branch");
   assertWorldError(() => strike((s) => { s.events.find((e) => e.name === "the dog shies").args.awayFrom = "low ones"; }), "director", 'shies away from "low ones", which isn\'t a group');
 });
+
+test("a path after the dog's shy starts where the shy left him, not his place mark", () => {
+  const off = (s) => s.events.push({ name: "the dog slinks off", actor: "dog", after: "the dog shies", law: "walk", args: { to: ["hall middle"] }, moves: ["dog place: near the tree -> in the hall"] });
+  const solved = strike(off);
+  const end = solved.reactions.get("the dog shies").points.at(-1), walk = named(solved, "the dog slinks off");
+  assert.notDeepEqual(end, [3, 4]);
+  assert.deepEqual(walk.law.path.points[0], end);
+  // No jump: where he stands just before the walk is where it starts.
+  const before = worldAt(solved, walk.startSeconds - 1e-6).objects.get("dog").place.point;
+  assert.ok(Math.hypot(before[0] - end[0], before[1] - end[1]) < 1e-9, `he jumps from ${before} to ${end}`);
+  // Planted: he walks off while still shying.
+  const during = (s) => { off(s); const w = s.events.at(-1); delete w.after; w.with = "the dog shies"; };
+  assertWorldError(() => strike(during), "director", `before dog's shy "the dog shies" ends`);
+});
+
+test("guards see a resting ornament's room, where its tumble stopped", () => {
+  // She goes to look once ornament 1 is on the floor: a when guard on it.
+  const look = (anchor) => (s) => {
+    const doing = machineSpec(s, "wife doing");
+    doing.states.push("going to look");
+    doing.moves.push({ move: "calling him -> going to look", guards: [{ when: "ornament 1: on the floor" }] });
+    s.events.push({ name: "she steps into the hall", actor: "wife", after: "she calls him", law: "walk", args: { to: ["hall middle"] }, moves: ["wife place: in the kitchen -> in the hall"] });
+    s.events.push({ name: "she goes to look", actor: "wife", ...anchor, law: "pause", args: { pause: "a beat" }, moves: ["wife doing: calling him -> going to look"] });
+  };
+  // Planted: from the kitchen, out of sight of the living room where it rests.
+  const fromKitchen = (s) => { look({ after: "ornament 2 tumbles" })(s); s.events = s.events.filter((e) => e.name !== "she steps into the hall"); };
+  assertWorldError(() => strike(fromKitchen), "actors", "reads ornament 1, but ornament 1 is in the living room, out of sight of wife in the kitchen");
+  // The near miss: from the hall, in sight of the living room.
+  strike(look({ after: "she steps into the hall", plus: "a while" }));
+});

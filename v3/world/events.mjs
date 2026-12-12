@@ -56,7 +56,7 @@ import { fail, refuseUnknownFields } from "./errors.mjs";
 import { BRANCH_HEIGHT_METRES, buildLaw, MOOD_TEMPO_FACTORS, PATH_LAWS, REACTION_BEAT_SECONDS, TEMPO_LAWS, waftSeconds, withTempo } from "./laws.mjs";
 import { distance } from "./geometry.mjs";
 import { simulateReactions } from "./reactions.mjs";
-import { actorPose } from "./snapshot.mjs";
+import { actorPose, restingPoint } from "./snapshot.mjs";
 import { initialStates, moveKey, parseMoveRef, PERCEPTION_FORMS, PHYSICS_MEANS, propsHeldBy } from "./machines.mjs";
 
 const ROLE = "director";
@@ -220,8 +220,11 @@ function checkConsequenceAnchors(byName, acts) {
 }
 
 // The paths: each path event's args resolved from its marks, from where
-// its actor stands. Without a floor plan, nothing may walk or have a place.
-function resolvePaths(world, plan, byName) {
+// its actor stands: the end of its last path, or where its last shy left it
+// (`shyEnds`, from the shy simulation: solveStory solves again once it is
+// known), or its first place's mark. Without a floor plan, nothing may walk
+// or have a place.
+function resolvePaths(world, plan, byName, shyEnds = new Map()) {
   const resolved = new Map();
   if (plan === null) {
     for (const m of world.machines.values()) for (const [from, outs] of m.table) for (const [to, { guards }] of outs) {
@@ -255,6 +258,7 @@ function resolvePaths(world, plan, byName) {
   const standsAt = new Map();
   for (const [actor, m] of world.placeMachineOf) standsAt.set(actor, plan.marks.get(m.places.get(m.initial)));
   for (const e of byName.values()) {
+    if (e.law === "shy" && shyEnds.has(e.name)) standsAt.set(e.actor, shyEnds.get(e.name));
     if (!PATH_LAWS.includes(e.law)) continue;
     const label = `event "${e.name}"`;
     if (!world.placeMachineOf.has(e.actor)) fail(ROLE, `${label}: ${e.actor} walks a path but has no place machine`);
@@ -360,10 +364,41 @@ function guardFails(guard, states, world) {
 
 const isTie = (guard) => guard.form === "on" || guard.form === "forcedBy";
 
+// The shies an actor's later path starts from, in the story's order.
+function shiesBeforePaths(byName) {
+  const lastShyOf = new Map(), out = new Set();
+  for (const e of byName.values()) {
+    if (e.law === "shy") lastShyOf.set(e.actor, e.name);
+    else if (PATH_LAWS.includes(e.law)) {
+      if (lastShyOf.has(e.actor)) out.add(lastShyOf.get(e.actor));
+      lastShyOf.delete(e.actor);
+    }
+  }
+  return out;
+}
+
+// A path after a shy starts where the shy simulation left its actor, which
+// is known only once the story is solved: so solve, read those ends, and
+// solve again from them until they stand still (one more pass, unless an
+// anchor ties the shy to a later path).
+const SHY_SETTLE_PASSES = 4;
 export function solveStory(world, events, plan = null) {
   const byName = lint(world, events);
   const acts = new Map([...byName.values()].map((e) => [e.name, actOf(byName, e)]));
-  const resolvedArgs = resolvePaths(world, plan, byName);
+  const followed = shiesBeforePaths(byName);
+  let shyEnds = new Map();
+  for (let pass = 1; ; pass++) {
+    const solved = solveOnce(world, plan, byName, acts, shyEnds);
+    const ends = new Map([...solved.reactions].filter(([name]) => followed.has(name)).map(([name, table]) => [name, table.points[table.points.length - 1]]));
+    const settled = [...ends].every(([name, p]) => shyEnds.get(name)?.every((v, i) => v === p[i]));
+    if (settled) return solved;
+    if (pass === SHY_SETTLE_PASSES) fail(ROLE, `the paths after ${[...ends.keys()].join(", ")} don't settle in ${SHY_SETTLE_PASSES} passes: each shy's end moves the path after it, and that path moves the shy; anchor the path after the shy`);
+    shyEnds = ends;
+  }
+}
+
+function solveOnce(world, plan, byName, acts, shyEnds) {
+  const resolvedArgs = resolvePaths(world, plan, byName, shyEnds);
   const times = solveTimes(world, byName, resolvedArgs);
   checkConsequenceAnchors(byName, acts);
   const moves = timedMoves(world, plan, times, acts);
@@ -383,8 +418,9 @@ export function solveStory(world, events, plan = null) {
     const pm = world.placeMachineOf.get(actor);
     return pm ? plan.roomOfPlace(pm, stateSoFar(pm.name, seconds)) : null;
   };
-  // The rooms an object stands in (a door, both of its opening's), from `states`.
-  const roomsOf = (object, states) => {
+  // The rooms an object stands in at `seconds` (a door, both of its
+  // opening's), from `states`; a resting prop, where its tumble stopped.
+  const roomsOf = (object, states, seconds) => {
     if (world.inventory.kindOf(object) === "actors") {
       const pm = world.placeMachineOf.get(object);
       return pm ? [plan.roomOfPlace(pm, states.get(pm.name))] : [];
@@ -393,19 +429,23 @@ export function solveStory(world, events, plan = null) {
     if (!pm) return [];
     if (pm.openStates !== null) { const hung = plan.doorPlace(pm); return hung.opening ? hung.opening.rooms : [hung.enclosure.room]; }
     const place = pm.places.get(states.get(pm.name));
-    if (place.resting) return [];       // where physics left it: not a sight the guards read
+    if (place.resting) {
+      const rest = restingPoint(world, times, object, seconds);
+      if (!rest) fail("set and props", `${object} is "${states.get(pm.name)}", resting where it stopped, but no tumble has carried it`);
+      return [plan.roomAt(rest)];
+    }
     if (place.inside !== undefined) return [plan.enclosures.get(place.inside).room];
-    return typeof place === "string" ? [plan.roomAt(plan.marks.get(place))] : roomsOf(place.heldBy, states);
+    return typeof place === "string" ? [plan.roomAt(plan.marks.get(place))] : roomsOf(place.heldBy, states, seconds);
   };
   // A `when` or a quantifier reads only what the acting character could see.
   const outOfSight = (guard, m, states) => {
     if (plan === null) return null;
-    const here = roomsOf(m.event.actor, states)[0];
+    const here = roomsOf(m.event.actor, states, m.seconds)[0];
     if (!here) return null;
     for (const name of guard.form === "when" ? [guard.machine] : world.groups.get(guard.group)) {
       const owner = world.machines.get(name).owner;
       if (owner === m.event.actor) continue;
-      const there = roomsOf(owner, states);
+      const there = roomsOf(owner, states, m.seconds);
       if (there.length > 0 && there.every((r) => !plan.inSight(here, r))) return `reads ${name}, but ${owner} is in the ${there.join(" or the ")}, out of sight of ${m.event.actor} in the ${here}; between rooms out of sight only sound and smell cross (heard, smelled)`;
     }
     return null;
@@ -563,16 +603,16 @@ function checkCarriedFits(world, label, actor, crossing, stateAt) {
   }
 }
 
-// The floor plan's rules on the solved story: one path at a time per actor,
+// The floor plan's rules on the solved story: one path (or shy) at a time per actor,
 // no wall crossed, carried props fit the openings they pass, doors open
 // where crossed, and doors swung from beside them. (A path's rooms match its actor's place by construction: every
 // crossing carries a place move, and every place move a crossing.)
 function checkWalking(world, plan, times, stateAt) {
   const lastPathOf = new Map();
   for (const t of times.values()) {
-    if (!PATH_LAWS.includes(t.event.law)) continue;
+    if (!PATH_LAWS.includes(t.event.law) && t.event.law !== "shy") continue;
     const last = lastPathOf.get(t.event.actor);
-    if (last && t.startSeconds < last.endSeconds) fail(ROLE, `event "${t.name}": starts at ${t.startSeconds.toFixed(3)} s, before ${t.event.actor}'s path "${last.name}" ends at ${last.endSeconds.toFixed(3)} s; an actor walks one path at a time, in the story's order`);
+    if (last && t.startSeconds < last.endSeconds) fail(ROLE, `event "${t.name}": starts at ${t.startSeconds.toFixed(3)} s, before ${t.event.actor}'s ${last.event.law === "shy" ? "shy" : "path"} "${last.name}" ends at ${last.endSeconds.toFixed(3)} s; an actor walks one path at a time, in the story's order`);
     lastPathOf.set(t.event.actor, t);
   }
   for (const t of times.values()) {
