@@ -4,6 +4,7 @@
 //
 //   frozenCopy(value) -> a deep copy, frozen through (plain objects and arrays)
 //   frozenMap(map | entries) -> a Map whose set, delete and clear throw
+//   frozenSet(values) -> a Set whose add, delete and clear throw
 
 const sealed = new WeakSet();
 
@@ -20,6 +21,21 @@ export function frozenMap(entries) {
   const map = new FrozenMap(entries);
   sealed.add(map);
   return Object.freeze(map);
+}
+
+class FrozenSet extends Set {
+  add(value) {
+    if (sealed.has(this)) throw new TypeError(`this Set is frozen: it can't add ${JSON.stringify(value)}`);
+    return super.add(value);
+  }
+  delete(value) { throw new TypeError(`this Set is frozen: it can't delete ${JSON.stringify(value)}`); }
+  clear() { throw new TypeError("this Set is frozen: it can't be cleared"); }
+}
+
+export function frozenSet(values) {
+  const set = new FrozenSet(values);
+  sealed.add(set);
+  return Object.freeze(set);
 }
 
 export function frozenCopy(value) {

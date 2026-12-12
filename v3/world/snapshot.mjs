@@ -40,6 +40,7 @@
 //                                      in one of the states at t (machines.md 7.1)
 
 import { fail, refuseUnknownFields } from "./errors.mjs";
+import { frozenMap } from "./frozen.mjs";
 import { PATH_LAWS } from "./laws.mjs";
 import { WORN_SPOT_HEIGHT_METRES } from "./machines.mjs";
 import { propsHeldBy, propsWornBy } from "./physics.mjs";
@@ -190,7 +191,7 @@ export function worldAt(solved, t) {
     const room = plan.rooms.has(fixture) ? fixture : box.room;
     objects.set(fixture, Object.freeze({ kind: "fixtures", place: Object.freeze({ room, point: Object.freeze(centreOfBox(box)) }) }));
   }
-  return Object.freeze({ seconds: t, objects });
+  return Object.freeze({ seconds: t, objects: frozenMap(objects) });
 }
 
 export function count(solved, group, states, t) {

@@ -31,6 +31,7 @@
 //                             dog: { mouth: { holdsUpToMetres: 0.12 } } } })
 
 import { fail, refuseUnknownFields } from "./errors.mjs";
+import { frozenSet } from "./frozen.mjs";
 
 const ROLE = "set and props";
 const KINDS = ["actors", "fixtures", "props"];
@@ -100,16 +101,16 @@ export function buildInventory(spec) {
 
   for (const [actor, body] of means) if (body.mouth && !limits.has(actor)) fail(ROLE, `inventory: ${actor} has a mouth among its means, so its cap on the prop moves it makes is part of the inventory: give propMovesAtMost: { ${actor}: N }`);
 
-  const ofKind = (kind) => new Set([...kindOf].filter(([, k]) => k === kind).map(([n]) => n));
+  const ofKind = (kind) => frozenSet([...kindOf].filter(([, k]) => k === kind).map(([n]) => n));
   return Object.freeze({
     actors: ofKind("actors"),
     fixtures: ofKind("fixtures"),
     props: ofKind("props"),
-    furniture,
-    actorsStrongEnoughForFurniture: strong,
+    furniture: frozenSet(furniture),
+    actorsStrongEnoughForFurniture: frozenSet(strong),
     // An actor's cap on the prop moves it makes in the story, or undefined.
     propMovesAtMost: (actor) => limits.get(actor),
-    actorsWithPropLimits: [...limits.keys()],
+    actorsWithPropLimits: Object.freeze([...limits.keys()]),
     // An actor's means { hands, paw, foot, mouth }; none at all if not listed.
     meansOf: (actor) => means.get(actor) ?? Object.freeze({ hands: 0, paw: false, foot: false, mouth: null }),
     // "actors", "fixtures" or "props"; undefined for a name outside the inventory.

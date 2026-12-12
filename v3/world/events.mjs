@@ -79,7 +79,7 @@
 //                                      final state ends in it (G3)
 
 import { fail } from "./errors.mjs";
-import { frozenCopy } from "./frozen.mjs";
+import { frozenCopy, frozenMap } from "./frozen.mjs";
 import { checkAudit } from "./audit.mjs";
 import { checkFetchAfterRest, checkPropMoveCaps, withChoices } from "./deed.mjs";
 import { actOf, checkConsequenceAnchors, lint } from "./lint.mjs";
@@ -238,11 +238,15 @@ function solveOnce(world, plan, writtenByName, acts, shyEnds) {
   checkWalking(world, plan, times, stateBefore);
   checkTumbles(world, plan, times, stateBefore);
   checkPlaceMoves(world, plan, times, moves);
+  // Everything the solved story keeps is frozen: no caller's change reaches it.
   for (const m of moves) Object.freeze(m);
-  const solved = { world, plan, events: times, changes, emissions, endSeconds, stateAt, stateBefore, finalStates: states, choices, moves: Object.freeze(moves),
+  for (const list of changes.values()) { for (const c of list) Object.freeze(c); Object.freeze(list); }
+  for (const t of times.values()) Object.freeze(t);
+  for (const x of emissions) Object.freeze(x);
+  const solved = { world, plan, events: frozenMap(times), changes: frozenMap(changes), emissions: Object.freeze(emissions), endSeconds, stateAt, stateBefore, finalStates: frozenMap(states), choices: frozenMap(choices), moves: Object.freeze(moves),
     actOf: (name) => acts.get(name) };
   // The reactions that aren't closed form are simulated once, here, and stored.
-  solved.reactions = simulateReactions(solved, (actor, t, tables) => actorPose(solved, actor, t, tables));
+  solved.reactions = frozenMap(simulateReactions(solved, (actor, t, tables) => actorPose(solved, actor, t, tables)));
   return Object.freeze(solved);
 }
 

@@ -84,6 +84,7 @@
 
 import { fail, refuseUnknownFields } from "./errors.mjs";
 import { MOOD_TEMPO_FACTORS } from "./laws.mjs";
+import { frozenMap, frozenSet } from "./frozen.mjs";
 import { capacityFails } from "./physics.mjs";
 
 const MACHINE_FIELDS = ["name", "owner", "states", "initial", "moves", "movers", "means", "final", "places", "openStates", "setsTempo", "widths"];
@@ -387,7 +388,9 @@ function buildMachine(inventory, spec) {
     widths = new Map(Object.entries(spec.widths));
   }
 
-  return Object.freeze({ name, owner: spec.owner, ownerKind, role, states, initial: spec.initial, final, table, places, openStates, setsTempo: spec.setsTempo === true, widths });
+  for (const outs of table.values()) for (const entry of outs.values()) { Object.freeze(entry.guards); Object.freeze(entry); }
+  const frozenTable = frozenMap([...table].map(([from, outs]) => [from, frozenMap(outs)]));
+  return Object.freeze({ name, owner: spec.owner, ownerKind, role, states: frozenSet(states), initial: spec.initial, final, table: frozenTable, places: places && frozenMap(places), openStates: openStates && frozenSet(openStates), setsTempo: spec.setsTempo === true, widths: widths && frozenMap(widths) });
 }
 
 // The guards' names must name what exists: machines, groups, states, moves.
@@ -499,7 +502,8 @@ export function buildWorld({ inventory, machines: machineSpecs, groups: groupSpe
     }
   }
 
-  return Object.freeze({ inventory, machines, groups, movesForcedBy, placeMachineOf, propPlaceMachineOf, tempoMachineOf, widthMachineOf });
+  for (const list of movesForcedBy.values()) Object.freeze(list);
+  return Object.freeze({ inventory, machines: frozenMap(machines), groups: frozenMap(groups), movesForcedBy: frozenMap(movesForcedBy), placeMachineOf: frozenMap(placeMachineOf), propPlaceMachineOf: frozenMap(propPlaceMachineOf), tempoMachineOf: frozenMap(tempoMachineOf), widthMachineOf: frozenMap(widthMachineOf) });
 }
 
 // Every machine's initial state: machine name -> state.

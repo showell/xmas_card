@@ -123,7 +123,10 @@ test("world(t) is pure: a snapshot shares nothing mutable with the plan or the n
   assert.throws(() => { point[0] = 99; }, TypeError);
   assert.throws(() => { solved.plan.marks.get("the box")[0] = 99; }, TypeError);
   assert.throws(() => { snap.objects.get("robot").place.point[1] = 99; }, TypeError);
-  snap.objects.delete("robot");
+  assert.throws(() => snap.objects.delete("robot"), TypeError);
+  assert.throws(() => solved.plan.marks.set("the box", [0, 0]), TypeError);
+  assert.throws(() => solved.changes.get("ornament 2").push({ seconds: 0, to: "in the box" }), TypeError);
+  assert.throws(() => solved.world.groups.set("high ones", ["ornament 1"]), TypeError);
   // The near miss: the next snapshot is untouched.
   const next = worldAt(solved, 0);
   assert.deepEqual(next.objects.get("ornament 1").place.point, [3.8, 3.4]);
