@@ -191,8 +191,10 @@ kitchen.
 
 **Who he is.** Loyal and friendly, but oblivious, like his owner. He is
 never named, so viewers can picture their own dog. He is the audience's
-stand-in: he watches the action, and we watch with him. He acts like a
-real dog, not like a person in a dog suit.
+stand-in: he watches the action, and we watch with him. Like the viewer,
+he has no agency: he never moves a prop or changes what happens, so
+he never fetches the rope or carries anything. He acts like a real dog,
+not like a person in a dog suit.
 
 **What he looks at.** He never looks away from the action for more than
 a moment. Small shifts of where he stands keep him alive without
