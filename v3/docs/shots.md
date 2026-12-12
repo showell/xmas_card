@@ -62,5 +62,9 @@ says otherwise.
      turn west disorients the viewer slightly, on purpose: something is
      shifting in his head.
    - **The aha.** He turns back toward the camera with the dawning "aha",
-     then v1's hand over his face, held. *(Whether v1's push-in to the
-     aha stays: not yet decided.)*
+     then v1's hand over his face, held. v1's push-in stays as a slow
+     zoom by the handheld cameraman: it starts as he turns back from the
+     rope and stops on his face just as the aha lands, then holds wide
+     enough for the hand over his face. The camera gets the idea with
+     him: the movie's second deliberate tighten, after the opening
+     wide's.
