@@ -67,6 +67,8 @@ export function checkCamera(g, { cut = [] } = {}, error, warn) {
   for (let m = 0; m < movie.length; m += STEP) samples.push(+m.toFixed(6));
   // Each sample's frame and cameras, once.
   const frames = samples.map((m) => camAt(m));
+  // staging: a take the crew couldn't frame as asked (its rigs are solved by now).
+  for (const p of crew.problems || []) error("staging", p.take, p.message);
   const frameIndex = (m) => Math.max(0, Math.min(frames.length - 1, Math.round(m / STEP)));
   const shownIn = (view, story, name) => Stage.shown(view.cam, solved, name, story);
   // The best any view of the frame does for `name`.
@@ -238,7 +240,10 @@ export function checkCamera(g, { cut = [] } = {}, error, warn) {
         const k = frameIndex(m), fr = frames[k];
         // Its best view (a view that doesn't show it at all is the two-seconds check's).
         let best = null;
-        fr.views.forEach((view, vi) => { const c = coverIn(k, vi, what); if (c && c.out < 1 && (!best || badness(c) < badness(best))) best = c; });
+        // A take's declared foreground (the knock: his body between the lens
+        // and the tree) may crop at the frame's edge; it is still never covered.
+        const fg = (fr.f.shot.plan && fr.f.shot.plan.foreground && fr.f.shot.plan.foreground.what) || [];
+        fr.views.forEach((view, vi) => { let c = coverIn(k, vi, what); if (c && fg.includes(what)) c = { ...c, out: 0 }; if (c && c.out < 1 && (!best || badness(c) < badness(best))) best = c; });
         if (best && badness(best) > 1) { done.add(what); error("covered", e.id, `has ${what} ${describe(best)} at movie ${fmt(fr.f.movie)} (shot ${fr.f.shot.id})`); break; }
       }
     }

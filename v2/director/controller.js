@@ -16,10 +16,10 @@
 "use strict";
 
 const Controller = (() => {
-  const TYPES = ["establishing", "wide", "two-shot", "close-up"];
+  const TYPES = ["establishing", "wide", "two-shot", "medium", "close-up"];
   const MOVEMENTS = ["still", "pan"];
   const BEAT_FIELDS = ["beat", "starts", "action", "owner", "payoff", "marks", "line", "shots", "reason"];
-  const TAKE_FIELDS = ["take", "type", "subject", "over", "side", "height", "movement", "shake", "why"];
+  const TAKE_FIELDS = ["take", "type", "subject", "over", "foreground", "side", "height", "movement", "shake", "why"];
 
   // The problems with the staging, before anything is resolved.
   function lint(story) {
@@ -44,6 +44,14 @@ const Controller = (() => {
           if (!Array.isArray(t.subject) || !t.subject.length) add("plan", name, `take ${t.take} frames no subject`);
           if (line && t.side !== line.cameras) add("line", name, `take ${t.take} is on the ${t.side} side, but the line ${b.line} keeps cameras ${line.cameras}`);
           if (t.type === "close-up" && !t.why) add("plan", name, `take ${t.take} is a close-up with no reason`);
+          // A foreground (the crew's ruling on the knock): a close-up's
+          // character between the lens and its subject, who may crop at the
+          // frame's edge; never one of the subjects, and with its reason.
+          if (t.foreground) {
+            const f = t.foreground, names = (f && f.what) || [];
+            if (t.type !== "close-up" || !f.why || !names.length || names.some((n) => t.subject.includes(n) || !story.characters[n]))
+              add("plan", name, `take ${t.take} has a foreground, but a foreground is a close-up's characters (not its subjects) with its why`);
+          }
           if (t.shake) {
             shakes++;
             if (t.type !== "close-up" || !t.shake.why || !t.shake.on) add("shake", name, `take ${t.take} shakes, but the one jolt is a close-up with its on and its why`);

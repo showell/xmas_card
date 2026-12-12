@@ -463,7 +463,7 @@ export function optionalGroups(g) {
 export const OWNERS = {
   anchors: "director", solve: "director", kinds: "director", moves: "director", problems: "director", "carry-over": "director",
   layers: "director", "hand timing": "director", line: "director", covered: "director", blocking: "director", "two seconds": "director",
-  plan: "director", shake: "director", coverage: "director",
+  plan: "director", shake: "director", coverage: "director", staging: "director",
   doors: "set", doorways: "set", walls: "set", continuity: "set", adapter: "set",
   overlap: "actors", faces: "actors", gaze: "actors", startle: "actors", gait: "actors",
   shows: "crew", framing: "crew", size: "crew", "camera moves": "crew", "camera place": "crew", shots: "crew",

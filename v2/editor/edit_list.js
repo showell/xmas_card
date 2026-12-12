@@ -56,7 +56,7 @@ const EditList = (() => {
       const views = viewsOf(s, m);
       return { shot: s, views, camera: views[0].camera };
     }
-    return { shots, takes: shots.flatMap((s) => s.takes), liveAt, viewsOf, cameraOf };
+    return { shots, takes: shots.flatMap((s) => s.takes), liveAt, viewsOf, cameraOf, problems: cameras.problems };
   }
 
   return { make, holds };

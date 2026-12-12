@@ -13,21 +13,41 @@
 //  - the one declared shake: the first sproing's knock, a decaying jolt of
 //    SHAKE metres over the take's shake.for movie seconds from its `on` mark.
 //
-// A close-up written `over` a character's shoulder stands OVER_SHOULDER
-// metres behind him (away from its subject), at his shoulder height.
+// Size by shot type (rebuild-plan.md, b): the characters a take frames
+// must read. An establishing shot fits its subjects and sets no size. A
+// wide keeps every subject whole, but never so far that a character
+// subject stands under READ.wide of the frame's height: when its props and
+// its characters can't both be held at that, the crew moves in for the
+// characters and reports the take to the director (roles.md: a staging
+// question, not a camera fix). A two-shot sizes its characters (the props
+// it names are kept in view, not sized). A medium or a close-up fills the
+// frame's height with its subjects.
+//
+// A close-up written `over` a character (the first sproing's knock) puts the
+// camera where the cameraman stands: STAND metres past where the character's
+// move over the take ends, along it, at the cameraman's eye (STAND_Y), aimed
+// at the take's subject. The character falls toward the lens and lands short
+// of it; his body is the take's declared foreground, which may crop at the
+// frame's edge (the checks hold the subject, not the foreground).
 "use strict";
 
 const Cameras = (() => {
-  const LENS = { establishing: 40, wide: 45, "two-shot": 40, "close-up": 40 };
+  const LENS = { establishing: 40, wide: 45, "two-shot": 40, medium: 40, "close-up": 40, over: 58 };
   // The share of the frame (width or height, whichever binds) the subjects fill.
-  const FILL = { establishing: 0.85, wide: 0.7, "two-shot": 0.6, "close-up": 0.75 };
+  const FILL = { establishing: 0.85, wide: 0.7, "two-shot": 0.6, medium: 0.8, "close-up": 0.75 };
+  // The least standing height on screen (a share of the frame's height) of
+  // every character subject, by type, with a margin over the size check's.
+  const READ = { wide: 0.26, "two-shot": 0.3 };
+  const STAND = 2.4, STAND_Y = 1.9;
   const EYE = 1.35, PAN_LAG = 0.8, SAMPLES = 9, ASPECT = 16 / 9;
   const SHAKE = 0.12, SHAKE_FOR = 1.1, SHAKE_HZ = 11;
-  const OVER_SHOULDER = { back: 1.2, reach: 2.6, y: 1.7 };
   // Every subject must show at least this share in the rig the crew picks.
   const SEEN = 0.8;
 
   function make(shotPlan, solved, clock) {
+    // The takes the crew can't frame as asked, each { take, message }, for the director.
+    const problems = [];
+    const isCharacter = (n) => !!Story.characters[n];
     // The subjects' boxes, as one box, at story second t.
     // A subject is a name, or { what, from } (on from an anchor the director names).
     const nameOf = (s) => (typeof s === "string" ? s : s.what);
@@ -54,32 +74,42 @@ const Cameras = (() => {
       const { along, look } = lookOf(take);
       const ts = [];
       for (let i = 0; i < SAMPLES; i++) ts.push(s0 + ((s1 - s0) * i) / (SAMPLES - 1));
-      const fov = LENS[take.type], tanH = Math.tan((fov * Math.PI) / 360), tanV = tanH / ASPECT;
+      const fov = LENS[take.over ? "over" : take.type], tanH = Math.tan((fov * Math.PI) / 360), tanV = tanH / ASPECT;
       if (take.over) {
-        // Over his shoulder: behind him, on the side his body goes back to
-        // over the take (the knock throws him into the camera), else the side's.
+        // Where the cameraman stands: past the end of his move over the take,
+        // along it (he falls toward the lens); with no move, behind him from the subject.
         const a = Events.positionAt(solved, take.over, s0), b = Events.positionAt(solved, take.over, s1);
+        const sub = middle(boxAt(take.subject, s1));
         let back = [b[0] - a[0], b[1] - a[1]], n = Math.hypot(...back);
-        if (n < 0.2) { back = [-look[0], -look[1]]; n = 1; }
-        const him = middle(Stage.bounds(solved, take.over, s0)), sub = middle(boxAt(take.subject, s0));
-        // As far back as fits him and the subject, but within his fall's reach.
-        const b0 = boxAt(take.subject, s1), w = Math.max(b0.x1 - b0.x0, b0.z1 - b0.z0), h = b0.y1 - b0.y0;
-        const fit = Math.max(w / (2 * tanH * FILL[take.type]), h / (2 * tanV * FILL[take.type]));
-        const away = Math.max(OVER_SHOULDER.back, Math.min(OVER_SHOULDER.reach, fit));
-        const pos = [a[0] + (back[0] / n) * away, OVER_SHOULDER.y, a[1] + (back[1] / n) * away];
-        const mid = middle(b0);
-        return { pos, aim: [mid[0], Math.max(mid[1], 0.5), mid[2]], fov, still: true };
+        if (n < 0.2) { back = [a[0] - sub[0], a[1] - sub[2]]; n = Math.hypot(...back) || 1; }
+        const pos = [b[0] + (back[0] / n) * STAND, STAND_Y, b[1] + (back[1] / n) * STAND];
+        return { pos, aim: [sub[0], Math.max(sub[1], 0.4), sub[2]], fov, still: true };
       }
-      // The distance that fits the subjects at every sample, and the span's middle.
-      let dist = 0, mid = [0, 0, 0];
-      for (const t of ts) {
-        const b = boxAt(take.subject, t), c = middle(b);
-        mid = mid.map((v, k) => v + c[k] / ts.length);
+      // The distance that fits a box at `fill` of the frame.
+      const fitOf = (b, fill) => {
         // The box's corners across the view (along the line) and in depth.
         const xs = [b.x0, b.x1].flatMap((x) => [b.z0, b.z1].map((z) => x * along[0] + z * along[1]));
         const ds = [b.x0, b.x1].flatMap((x) => [b.z0, b.z1].map((z) => x * look[0] + z * look[1]));
         const across = Math.max(...xs) - Math.min(...xs), deep = Math.max(...ds) - Math.min(...ds), high = b.y1 - b.y0;
-        dist = Math.max(dist, Math.max(across / (2 * tanH * FILL[take.type]), high / (2 * tanV * FILL[take.type])) + deep / 2);
+        return Math.max(across / (2 * tanH * fill), high / (2 * tanV * fill)) + deep / 2;
+      };
+      // The characters among the subjects, and the farthest a camera may be
+      // for the tallest of them to read (a pet beside a person reads with him).
+      const people = take.subject.filter((s) => isCharacter(typeof s === "string" ? s : s.what));
+      const tallest = (n) => { const S = Stage.SIZES[n]; return typeof S.h === "number" ? S.h : S.h.standing; };
+      const readAt = READ[take.type] && people.length ? Math.max(...people.map((s) => tallest(typeof s === "string" ? s : s.what)).map((h) => h / (2 * tanV * READ[take.type]))) : Infinity;
+      // The distance that fits the subjects at every sample (a two-shot sizes
+      // its characters only), and the span's middle.
+      let dist = 0, mid = [0, 0, 0];
+      for (const t of ts) {
+        const b = boxAt(take.subject, t), c = middle(b);
+        mid = mid.map((v, k) => v + c[k] / ts.length);
+        const sized = take.type === "two-shot" && people.length ? boxAt(people, t) : b;
+        dist = Math.max(dist, fitOf(sized, FILL[take.type]));
+      }
+      if (dist > readAt + 1e-9) {
+        if (take.type === "wide") problems.push({ take: take.id, message: `can't hold ${take.subject.map((s) => (typeof s === "string" ? s : s.what)).join(", ")} whole with ${people.map((s) => (typeof s === "string" ? s : s.what)).join(", ")} at ${Math.round(READ.wide * 100)}% of the frame's height (it needs ${dist.toFixed(1)} m; they read within ${readAt.toFixed(1)} m): a staging question` });
+        dist = readAt;
       }
       // The first rig, from nearest the ideal, that sees every subject at
       // every sample (Stage.shown: walls, houses, the front door and the
@@ -125,8 +155,8 @@ const Cameras = (() => {
       }
       return { pos, at, fov: r.fov };
     }
-    return { cameraOf };
+    return { cameraOf, problems };
   }
 
-  return { make, LENS, FILL, SHAKE_FOR };
+  return { make, LENS, FILL, READ, SHAKE_FOR };
 })();
