@@ -265,6 +265,24 @@ to pounce on the tree.
 6. **Gone.** He has already fled by the final image, and his food is
    still on the kitchen counter: no dinner for him.
 
+## Between the two rooms
+
+From the patient re-hang to the walk back, the four are in two rooms.
+Within a room, the order follows the story's pacing. Between the rooms,
+nothing passes but sound and smell, and every move across them waits on
+something a character heard or smelled:
+
+- **The call.** Her call for help with the turkey goes into the living
+  room, and he goes to the kitchen.
+- **The commotion.** The cat starts his strike only when he hears the
+  kitchen commotion.
+- **The smell.** The dog perks up only when he smells the turkey.
+- **The clings.** They both hear the ornaments fall and draw different
+  conclusions. He knows only that something happened that he needs to
+  address, and he heads back. She suspects the cat from the first cling,
+  but she follows more slowly, because she can't stop the cat either way;
+  she can only clean up the mess.
+
 ## The final image
 
 The robot, the wife and the dog are in the room; the cat has fled. The
