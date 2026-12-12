@@ -7,8 +7,9 @@ import { path, SPOTS, isOutdoors } from "../world/house.mjs";
 import { TREE_HALF } from "../props/tree.mjs";
 
 export const name = "dog";
-export const gait = { accel: 3, decel: 4, yawRate: 4, yawAccel: 14 };
-const TROT = 1.5;
+// A dog speeds up and turns smoothly: no darting, no snapping round.
+export const gait = { accel: 2.2, decel: 3, yawRate: 3.0, yawAccel: 8 };
+const TROT = 1.45, INDOORS = 1.0;
 export const poseRates = { wag: 3 };
 
 export function start(spot, heading) {
@@ -37,7 +38,7 @@ export const tasks = {
   },
   walk(me, view, s, mem) {
     mem.points = mem.points ?? path(me.at, s.to);
-    const out = followPath(me, mem.points, mem, TROT, gait);
+    const out = followPath(me, mem.points, mem, INDOORS, gait);
     me.posture = out.done ? "stand" : "move";
     if (out.done) me.at = s.to;
     return { walk: out, pose: { wag: 0.6 }, done: out.done };
@@ -62,24 +63,29 @@ export function standing(me, view) {
   const world = view.world;
   if (!isOutdoors([me.x, me.z])) { me.posture = "lying"; return { walk: { speed: 0, heading: me.heading }, pose: { wag: 0 } }; }
   const here = [me.x, me.z], goal = besideOwner(world), owner = world.actors.robot, tr = world.tree;
-  const d = dist(here, goal);
-  if (d < 0.2 && Math.abs(me.speed) < 0.3) {
+  const d = dist(here, goal), toOwner = headingTo(here, [owner.x, owner.z]);
+  // Arrived (and until his owner moves well away): he stands a moment, then
+  // sits, watching his owner, wagging.
+  if (d < 0.25 && Math.abs(me.speed) < 0.3) me.settled = true;
+  if (d > 0.7) { me.settled = false; me.settledFor = 0; }
+  if (me.settled) {
     me.settledFor += 1;
-    me.posture = me.settledFor > 10 ? "sit" : "stand";
-    return { walk: { speed: 0, heading: headingTo(here, [owner.x, owner.z]) }, pose: { wag: 0.7 } };
+    me.posture = me.settledFor > 18 ? "sit" : "stand";
+    return { walk: { speed: 0, heading: toOwner }, pose: { wag: 0.7 } };
   }
-  if (d > 0.45) me.settledFor = 0;
-  if (d < 0.45 && me.settledFor > 0) return { walk: { speed: 0, heading: headingTo(here, [owner.x, owner.z]) }, pose: { wag: 0.7 } };
-  // Steering: toward the goal, turned away from the tree when close to it.
+  // Steering: toward the goal; near the tree, round it, always on the side
+  // he first chose (so he doesn't dither), more sharply the closer he is.
   let h = headingTo(here, goal);
   const R = clearOf(tr), dt = dist(here, [tr.x, tr.z]);
-  if (R > 0 && dt < R + 0.6) {
-    const away = headingTo([tr.x, tr.z], here), side = wrap(h - away) >= 0 ? 1 : -1;
-    const push = clamp((R + 0.6 - dt) / 0.6, 0, 1);
-    h = wrap(away + side * (Math.PI / 2) * (1 - push));
-  }
+  if (R > 0 && dt < R + 0.8) {
+    const away = headingTo([tr.x, tr.z], here);
+    me.avoidSide = me.avoidSide ?? (wrap(h - away) >= 0 ? 1 : -1);
+    const push = clamp((R + 0.8 - dt) / 0.8, 0, 1), round = wrap(away + me.avoidSide * (Math.PI / 2) * (1 - 0.6 * push));
+    if (Math.abs(wrap(h - away)) > Math.PI / 2 - 0.2) h = round;
+  } else me.avoidSide = undefined;
+  // Slower near the goal, and while turning hard; never a dead stop mid-trot.
   const err = Math.abs(wrap(h - me.heading));
-  const speed = Math.min(TROT, Math.sqrt(2 * gait.decel * 0.7 * d)) * (err > 1.2 ? 0.2 : Math.cos(err) ** 2);
+  const speed = Math.min(TROT, 0.25 + Math.sqrt(2 * gait.decel * 0.6 * d)) * (err > 1.5 ? 0.3 : 0.55 + 0.45 * Math.cos(err));
   me.posture = "move";
   return { walk: { speed, heading: h }, pose: { wag: 0.9 } };
 }

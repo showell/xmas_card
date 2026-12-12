@@ -7,17 +7,26 @@
 
 import { PLAN } from "../world/plan.mjs";
 import { isOutdoors } from "../world/house.mjs";
-import { poly, centre, face, shade, clipTo, wallTiles } from "./painter.mjs";
+import { poly, centre, face, faces, shade, clipTo, wallTiles } from "./painter.mjs";
 import { figure, catFigure } from "./figures.mjs";
 
 const WALL = "#e8d6b0", ROOF = "#eef2f5", ROOF_EDGE = "#7a4a2a", TRIM = "#fffaf0";
 
 // A gable roof over the box x0..x1, z0..z1 from height `eaves`, its ridge
-// along x, `rise` above the eaves, overhanging by `over`; and the gable
-// triangles on its two ends.
-function gableRoof(prims, cam, { x0, x1, z0, z1, eaves, rise, over = 0.3, wall }) {
-  const ridge = (z0 + z1) / 2, top = eaves + rise;
-  for (const [z, nz] of [[z0, -1], [z1, 1]]) face(prims, cam, [[x0 - over, eaves, z + nz * over], [x1 + over, eaves, z + nz * over], [x1 + over, top, ridge], [x0 - over, top, ridge]], [0, 0.8, nz], ROOF, ROOF_EDGE, -0.2);
+// along x, `rise` above the eaves, overhanging by `over` (west and east
+// apart: `overW`, `overE`, so a roof against a taller wall stops at it);
+// and the gable triangles on its two ends. Each slope is laid in one-metre
+// strips, each sorted at its eave edge, so the eave always paints over the
+// top of the wall beneath it.
+function gableRoof(prims, cam, { x0, x1, z0, z1, eaves, rise, over = 0.3, overW = over, overE = over, wall }) {
+  const ridge = (z0 + z1) / 2, top = eaves + rise, xs = [];
+  for (let x = x0 - overW; x < x1 + overE - 1e-6; x += 1) xs.push([x, Math.min(x + 1, x1 + overE)]);
+  for (const [z, nz] of [[z0, -1], [z1, 1]]) for (const [xa, xb] of xs) {
+    const eave = [[xa, eaves, z + nz * over], [xb, eaves, z + nz * over]], n = [0, 0.8, nz];
+    if (!faces(cam, n, [(xa + xb) / 2, eaves, z + nz * over])) continue;
+    const pts = [eave[0], eave[1], [xb, top, ridge], [xa, top, ridge]];
+    prims.push({ d: cam.depth([(xa + xb) / 2, eaves, z + nz * over]) - 0.05, draw: (ctx) => { poly(cam, pts, ROOF, ROOF)(ctx); poly(cam, [eave[0], eave[1], [xb, eaves + 0.06, z + nz * (over - 0.02)], [xa, eaves + 0.06, z + nz * (over - 0.02)]], ROOF_EDGE)(ctx); } });
+  }
   for (const [x, nx] of [[x0, -1], [x1, 1]]) {
     face(prims, cam, [[x, 0, z0], [x, 0, z1], [x, eaves, z1], [x, eaves, z0]], [nx, 0, 0], shade(wall), "rgba(0,0,0,0.2)");
     face(prims, cam, [[x, eaves, z0], [x, eaves, z1], [x, top, ridge]], [nx, 0, 0], shade(wall), "rgba(0,0,0,0.2)");
@@ -42,7 +51,7 @@ function windowPane(prims, cam, w, z, f) {
 function garage(prims, cam) {
   const g = PLAN.garage, D = PLAN.D.garage, gd = PLAN.garageDoor, F = PLAN.F;
   wallTiles(prims, cam, { z: F, x0: g.x0, x1: g.x1, y1: D.wallHeight, normal: [0, 0, -1], fill: WALL, holes: [{ x0: gd.a, x1: gd.b, y0: 0, y1: gd.height }] });
-  gableRoof(prims, cam, { x0: g.x0, x1: g.x1, z0: g.z0, z1: g.z1, eaves: D.wallHeight, rise: D.roofRise, wall: WALL });
+  gableRoof(prims, cam, { x0: g.x0, x1: g.x1, z0: g.z0, z1: g.z1, eaves: D.wallHeight, rise: D.roofRise, overE: 0, wall: WALL });
   // The garage door: white panels, four grooves across, a trim round it.
   const z = F - 0.02, door = [[gd.a, 0, z], [gd.b, 0, z], [gd.b, gd.height, z], [gd.a, gd.height, z]];
   prims.push({ d: cam.depth(centre(door)), draw: (ctx) => {

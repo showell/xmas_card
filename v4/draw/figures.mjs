@@ -21,7 +21,7 @@ function stand(ctx, cam, foot, k = 1) {
 
 export function catFigure(cam, o, t) {
   const side = Math.sin(o.heading) * cam.r[0] + Math.cos(o.heading) * cam.r[2];
-  return { d: cam.depth([o.x, o.y, o.z]), draw: (ctx) => { ctx.save(); if (stand(ctx, cam, [o.x, o.y, o.z])) Pets.cat(ctx, 0, 0, t, { pose: "sit", eye: o.pose.eye, flick: o.pose.flick, facing: side >= 0 ? 1 : -1 }); ctx.restore(); } };
+  return { d: cam.depth([o.x, o.y, o.z]), draw: (ctx) => { ctx.save(); if (stand(ctx, cam, [o.x, o.y, o.z])) Pets.cat(ctx, 0, 0, t, { pose: "sit", eye: o.pose.eye, flick: o.pose.flick, twitch: o.pose.twitch, nod: o.pose.nod, look: o.pose.look * (side >= 0 ? 1 : -1), facing: side >= 0 ? 1 : -1 }); ctx.restore(); } };
 }
 
 export function figure(cam, name, o, t) {

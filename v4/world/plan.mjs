@@ -104,10 +104,14 @@ export function plan(D = DIMENSIONS) {
     tailgate,
     halfway,
     doorstep,
-    "inside the doorway": [door.mid, F + 0.35],
-    "beside the front door": [door.b + 0.2, F + 0.7],
-    "the door's edge, open": [door.a + 0.45, F + 1.35],
-    "dog waits": [door.mid + 0.15, F + 1.45],
+    "inside the doorway": [door.mid - 0.05, F + 0.3],
+    // She opens the door from just behind its knob, stepping back as she
+    // pulls, to where the swinging door clears her and she is seen in the
+    // doorway, watching the dog go out.
+    "at the door": [door.b - 0.2, F + 0.75],
+    watching: [door.b - 0.2, F + 1.05],
+    // The dog waits on the hinge side, clear of her and of the swing.
+    "dog waits": [hall.x0 + 0.35, F + 1.9],
     "hall south": [door.mid + 0.15, F + 2.2],
     "dog's bed": [door.mid + 0.45, F + 3.2],
     "hall north": [door.mid, openings.kitchen.a - 1.0],
@@ -119,8 +123,8 @@ export function plan(D = DIMENSIONS) {
   const edges = [
     ["seat", "cab door"], ["cab door", "truck west rear"], ["truck west rear", "truck rear"], ["truck rear", "tailgate"],
     ["by the oven", "kitchen doorway, kitchen side"], ["kitchen doorway, kitchen side", "kitchen doorway, hall side"],
-    ["kitchen doorway, hall side", "hall north"], ["hall north", "hall south"], ["hall south", "beside the front door"],
-    ["hall south", "the door's edge, open"], ["beside the front door", "the door's edge, open"],
+    ["kitchen doorway, hall side", "hall north"], ["hall north", "hall south"], ["hall south", "at the door"],
+    ["at the door", "watching"], ["watching", "hall south"],
     ["dog's bed", "hall south"], ["dog's bed", "dog waits"], ["hall south", "dog waits"],
     ["dog waits", "inside the doorway"], ["inside the doorway", "doorstep"],
   ];

@@ -45,6 +45,6 @@ export function wallTiles(prims, cam, { z, x0, x1, y0 = 0, y1, normal, fill, hol
   for (let i = 0; i + 1 < X.length; i++) for (let j = 0; j + 1 < Y.length; j++) {
     const xa = X[i], xb = X[i + 1], ya = Y[j], yb = Y[j + 1], mx = (xa + xb) / 2, my = (ya + yb) / 2;
     if (holes.some((h) => mx > h.x0 && mx < h.x1 && my > h.y0 && my < h.y1)) continue;
-    face(prims, cam, [[xa, ya, z], [xb, ya, z], [xb, yb, z], [xa, yb, z]], normal, fill);
+    face(prims, cam, [[xa, ya, z], [xb, ya, z], [xb, yb, z], [xa, yb, z]], normal, fill, fill);
   }
 }

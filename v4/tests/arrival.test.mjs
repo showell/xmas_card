@@ -41,6 +41,20 @@ test("the tree and the door move continuously; the tree never sinks into the gro
   }
 });
 
+// How far a point is from the door's panel (hinge to free edge) at an angle.
+function fromPanel(p, angle) {
+  const [hx, hz] = FRONT_DOOR.hinge, ex = hx + Math.cos(angle) * FRONT_DOOR.width, ez = hz + Math.sin(angle) * FRONT_DOOR.width;
+  const vx = ex - hx, vz = ez - hz, k = Math.max(0, Math.min(1, ((p[0] - hx) * vx + (p[1] - hz) * vz) / (vx * vx + vz * vz)));
+  return Math.hypot(p[0] - (hx + k * vx), p[1] - (hz + k * vz));
+}
+
+test("the swinging door never passes through anyone", () => {
+  for (const f of F) for (const n of ["wife", "dog"]) {
+    const a = f.actors[n];
+    assert.ok(fromPanel([a.x, a.z], f.door.angle) > 0.2, `the door passes through the ${n} at ${f.t} s`);
+  }
+});
+
 test("the dog keeps clear of the tree while it is carried or set down", () => {
   for (const f of F) {
     const d = f.actors.dog, tr = f.tree;

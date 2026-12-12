@@ -37,12 +37,12 @@ export const cast = {
     { do: "hunches over it", seconds: 1.5 },
   ] },
   wife: { ...wife, steps: [
-    { do: "walk", to: "beside the front door", cue: (v) => v.heard.includes("the truck door"), react: 0.6 },
-    { do: "faces the door handle" },
-    { do: "opens the door" },
-    { do: "watches", cue: (v) => v.world.actors.dog.z < 15.0, react: 0.5 },
-    { do: "walk", to: "the door's edge, open" },
-    { do: "shuts the door" },
+    { do: "walk", to: "at the door", cue: (v) => v.heard.includes("the truck door"), react: 0.6 },
+    { do: "faces the knob" },
+    { do: "opens the door", to: "watching" },
+    { do: "faces", heading: Math.PI },
+    // It's cold: the moment the dog is out, she shuts it behind him.
+    { do: "shuts the door", cue: (v) => v.world.actors.dog.z < PLAN.F - 0.35, react: 0.15 },
     { do: "walk", to: "by the oven" },
     { do: "faces", heading: 0 },
   ] },
