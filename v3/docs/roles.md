@@ -172,6 +172,14 @@ lens, aim and movement, frame by frame.
     over his shoulder, with room on the side he is looking toward, or a
     cut to what he is looking at from a third-person angle. Never
     through his eyes.
+11. **The living-room camera stands almost with its back to the south
+    wall,** looking north, the whole time it films the living room. It
+    keeps the central actors and the observers in frame with subtle yaws
+    and a slightly tightened lens rather than cuts. In the strike, the
+    split holds the whole way through: as the cat springs to the tree,
+    the camera yaws and tightens toward the tree, then reverses to bring
+    the cat back to the armchair, the armchair and the tree mostly in
+    frame throughout.
 
 **The one exception to smooth movement:** the first sproing. The camera
 is up close on the bagged tree. When it springs open, the robot falls
@@ -183,9 +191,7 @@ backward into the cameraman, and the whole frame shakes.
 - **Output:** the camera's position, aim and field of view for every
   frame of every take. That is all the renderer reads.
 - **When a shot can't be framed as asked,** the crew reports it to the
-  director. For example, a cat high in the tree and a dog on the floor
-  can't both be framed at the size asked. That is a staging question,
-  not a camera fix.
+  director. That is a staging question, not a camera fix.
 
 ## The actors
 
