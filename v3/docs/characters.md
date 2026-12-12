@@ -230,17 +230,20 @@ startled.
    on. At the first ornament he flinches and scoots back a little, then
    watches the rest, stunned. He is a witness who doesn't tattle. The
    knocked
-   ornaments roll to his paws. He knows something bad happened. But the
-   idea of framing another pet would never cross his mind, so he has no
-   idea he's being framed. To the robot and to the viewer, he has to look
-   like a plausible suspect.
+   ornaments roll to his paws. He knows something bad happened. To the
+   robot and to the viewer, he has to look like a plausible suspect.
 5. **His good deed.** After the cat knocks the last ornament, he stops
    retreating and starts helping to clean up the mess. He finds the
    ornament that rolled furthest from the tree, fetches it in his mouth,
    like a dog, and walks back to the tree with it. This is the one time
    in the movie that he moves an object. The viewer sees him do a good
    deed before he is accused; whether the robot sees the ornament in his
-   mouth doesn't matter.
+   mouth doesn't matter. By the time he is back at the tree he is
+   starting to realise he has been perfectly framed. He gently sets the
+   ornament down at the foot of the tree with his mouth, near the others,
+   and finds a place to lie down where he isn't lying on any ornament. He
+   doesn't run away or do anything cunning. He is resigned: the cat got
+   him. He doesn't yet know he will be redeemed at the end.
 6. **Blamed, then rewarded.** He gets the lecture. Then he gets his bone
    from her and the robot's pat.
 
