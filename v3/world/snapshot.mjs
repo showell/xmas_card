@@ -41,8 +41,10 @@
 
 import { fail, refuseUnknownFields } from "./errors.mjs";
 import { PATH_LAWS } from "./laws.mjs";
-import { propsHeldBy, propsWornBy, WORN_SPOT_HEIGHT_METRES } from "./machines.mjs";
-import { sampleReaction, tumbleCarries, tumblesOf } from "./reactions.mjs";
+import { WORN_SPOT_HEIGHT_METRES } from "./machines.mjs";
+import { propsHeldBy, propsWornBy } from "./physics.mjs";
+import { sampleReaction } from "./reactions.mjs";
+import { tumbleCarries, tumblesOf } from "./tumbles.mjs";
 
 // How near the dog an ornament rests to count as at his paws.
 export const AT_THE_PAWS_METRES = 1.0;

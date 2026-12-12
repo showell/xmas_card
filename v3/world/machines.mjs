@@ -84,6 +84,7 @@
 
 import { fail, refuseUnknownFields } from "./errors.mjs";
 import { MOOD_TEMPO_FACTORS } from "./laws.mjs";
+import { capacityFails } from "./physics.mjs";
 
 const MACHINE_FIELDS = ["name", "owner", "states", "initial", "moves", "movers", "means", "final", "places", "openStates", "setsTempo", "widths"];
 const MOVE_FIELDS = ["move", "movers", "means", "guards"];
@@ -453,14 +454,11 @@ export function buildWorld({ inventory, machines: machineSpecs, groups: groupSpe
   }
 
   // Hands are finite from the start: what each actor holds at the start
-  // fits its hands, and its mouth holds at most one prop (events.mjs keeps
-  // it so at every moment after).
+  // fits its hands, and its mouth holds at most one prop (physics.mjs; the
+  // audit keeps it so at every sample after).
   for (const actor of inventory.actors) {
-    const held = propsHeldBy({ propPlaceMachineOf }, (name) => machines.get(name).initial, actor);
-    const hands = held.reduce((n, h) => n + h.hands, 0), have = inventory.meansOf(actor).hands;
-    if (hands > have) fail("set and props", `actor "${actor}" starts holding ${held.filter((h) => !h.mouth).map((h) => `${h.prop} in ${h.hands}`).join(", ")}: ${hands} hands, but ${actor} has ${have}; hands are finite from the start`);
-    const mouthful = held.filter((h) => h.mouth);
-    if (mouthful.length > 1) fail("set and props", `actor "${actor}" starts with ${mouthful.map((h) => h.prop).join(" and ")} in its mouth; a mouth holds one prop`);
+    const over = capacityFails({ inventory, propPlaceMachineOf }, (name) => machines.get(name).initial, actor);
+    if (over) fail("set and props", `at the start, ${over}`);
   }
 
   const tempoMachineOf = new Map();
@@ -507,21 +505,4 @@ export function buildWorld({ inventory, machines: machineSpecs, groups: groupSpe
 // Every machine's initial state: machine name -> state.
 export function initialStates(world) {
   return new Map([...world.machines.values()].map((m) => [m.name, m.initial]));
-}
-// What an actor wears, given each machine's state: [props].
-export function propsWornBy(world, stateOf, actor) {
-  const worn = [];
-  for (const pm of world.propPlaceMachineOf.values()) if (pm.places?.get(stateOf(pm.name))?.wornBy === actor) worn.push(pm.owner);
-  return worn;
-}
-// What an actor holds, given each machine's state (`stateOf(machine)`):
-// [{ prop, hands, mouth }], from the props' place machines (hands 0 for a
-// prop in the mouth).
-export function propsHeldBy(world, stateOf, actor) {
-  const held = [];
-  for (const pm of world.propPlaceMachineOf.values()) {
-    const place = pm.places?.get(stateOf(pm.name));
-    if (place && typeof place === "object" && place.heldBy !== undefined && place.heldBy === actor) held.push({ prop: pm.owner, hands: place.hands ?? 0, mouth: place.mouth === true });
-  }
-  return held;
 }

@@ -37,7 +37,7 @@ function treeInHisArms(heelMeans) {
 }
 
 test("with the tree in both hands, a door moves by his foot, never by hand", () => {
-  assertWorldError(() => solve(treeInHisArms("hands 1")), "director", "front door: open for the tree -> shut behind him is by 1 hand, but robot has 0 free (tree in 2)");
+  assertWorldError(() => solve(treeInHisArms("hands 1")), "director", "front door: open for the tree -> shut behind him: robot moves front door by 1 while holding tree in 2: 3 hands of 2");
   solve(treeInHisArms("foot"));
 });
 
@@ -58,7 +58,7 @@ function withTheTurkey(change) {
 test("the turkey needs both hands free", () => {
   // He never hangs the second ornament, so it is still in one hand.
   const ornamentInHand = (s) => { s.events = s.events.filter((e) => e.name !== "he hangs ornament 2"); named(s, "she calls him").after = "he picks up ornament 2"; };
-  assertWorldError(() => solve(withTheTurkey(ornamentInHand)), "director", "turkey: in the oven -> in his mitts is by 2 hands, but robot has 1 free (ornament 2 in 1)");
+  assertWorldError(() => solve(withTheTurkey(ornamentInHand)), "director", "turkey: in the oven -> in his mitts: robot moves turkey by 2 while holding ornament 2 in 1: 3 hands of 2");
   solve(withTheTurkey(() => {}));
 });
 
@@ -67,7 +67,7 @@ test("two moves by hand at one moment share the mover's hands", () => {
   // The near miss: one hand each, two hands in all.
   solve(withTheTurkey(both));
   const three = (s) => { both(s); machineSpec(s, "ornament 1").means = "hands 2"; machineSpec(s, "ornament 1").places["in his hand"].hands = 2; };
-  assertWorldError(() => solve(withTheTurkey(three)), "director", "are by 3 hands, but robot has 2 free");
+  assertWorldError(() => solve(withTheTurkey(three)), "director", "robot moves ornament 2 by 1 and ornament 1 by 2 while holding nothing: 3 hands of 2");
 });
 
 // The cat dislodges ornaments with his paw; he never carries one (C3).
@@ -122,7 +122,7 @@ test("hands are finite from the start, and never go negative", () => {
     for (const p of ["tree", "turkey"]) s.machines.push({ name: p, owner: p, movers: ["robot"], means: `hands ${hands}`, states: ["in his arms", "down"], initial: "in his arms", moves: ["in his arms -> down"], places: { "in his arms": { heldBy: "robot", hands }, "down": "by the tree" } });
     return buildStory(s);
   };
-  assertWorldError(holding(2), "set and props", 'actor "robot" starts holding tree in 2, turkey in 2: 4 hands, but robot has 2');
+  assertWorldError(holding(2), "set and props", "at the start, robot holds tree in 2, turkey in 2: 4 hands of 2");
   // The near miss: one in each hand.
   holding(1)();
 });

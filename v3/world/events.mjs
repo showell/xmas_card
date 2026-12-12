@@ -74,10 +74,12 @@ import { fail, refuseUnknownFields } from "./errors.mjs";
 import { buildLaw, MARK_PATH_LAWS, MOOD_TEMPO_FACTORS, PATH_LAWS, REACTION_BEAT_SECONDS, TEMPO_LAWS, waftSeconds, withTempo } from "./laws.mjs";
 import { distance } from "./geometry.mjs";
 import { furthestResting, lyingSpot } from "./queries.mjs";
-import { simulateReactions, tumbleCarries } from "./reactions.mjs";
+import { simulateReactions } from "./reactions.mjs";
+import { tumbleCarries } from "./tumbles.mjs";
 import { checkAudit } from "./audit.mjs";
 import { actorPose, restingPoint } from "./snapshot.mjs";
-import { initialStates, moveKey, parseMoveRef, PERCEPTION_FORMS, PHYSICS_MEANS, propsHeldBy } from "./machines.mjs";
+import { initialStates, moveKey, parseMoveRef, PERCEPTION_FORMS, PHYSICS_MEANS } from "./machines.mjs";
+import { capacityFails, pathSolid, propsCarriedBy, radiusOf, reachThroughFails, solidAt, solidsAt, usesAt } from "./physics.mjs";
 
 const ROLE = "director";
 const EVENT_FIELDS = ["name", "actor", "at", "after", "with", "plus", "law", "args", "of", "emits", "facing", "gesture", "face", "moves"];
@@ -347,7 +349,6 @@ function resolvePaths(world, plan, byName, shyEnds = new Map()) {
   }
   const groupOf = (label, group, what) => { const members = world.groups.get(group); if (!members) fail(ROLE, `${label}: ${what} ${JSON.stringify(group)}, which isn't a group`); return members; };
   const markOf = (label, mark, what) => { if (!plan.marks.has(mark)) fail(ROLE, `${label}: ${what} ${JSON.stringify(mark)}, which isn't a mark of the floor plan`); return plan.marks.get(mark); };
-  const radiusOf = (machine) => { const wm = world.widthMachineOf.get(world.machines.get(machine).owner); return wm ? Math.max(...wm.widths.values()) / 2 : 0; };
   const fetchedBy = new Map(), taken = new Set(), placedAt = new Map();
   const standsAt = new Map();
   for (const [actor, m] of world.placeMachineOf) standsAt.set(actor, plan.marks.get(m.places.get(m.initial)));
@@ -392,10 +393,8 @@ function resolvePaths(world, plan, byName, shyEnds = new Map()) {
       // a list the story chooses. The audit checks the spot against every prop.
       refuseUnknownFields(ROLE, `${label}, its args`, args, ["near"]);
       const near = markOf(label, args.near, "lies down near");
-      const roomName = plan.roomAt(near);
-      const fixtures = [...plan.fixturePlaces].filter(([, box]) => box.room === roomName).map(([name, box]) => ({ name, box }));
-      const ornaments = [...restOf.keys()].filter((m) => !taken.has(m) || placedAt.has(m)).map((m) => ({ machine: m, point: placedAt.get(m) ?? restOf.get(m), radius: radiusOf(m) }));
-      const spot = lyingSpot({ near, room: plan.rooms.get(roomName), fixtures, ornaments });
+      const ornaments = [...restOf.keys()].filter((m) => !taken.has(m) || placedAt.has(m)).map((m) => ({ machine: m, point: placedAt.get(m) ?? restOf.get(m), radius: radiusOf(world, world.machines.get(m).owner) }));
+      const spot = lyingSpot({ near, room: plan.rooms.get(plan.roomAt(near)), solids: plan.solids, ornaments });
       if (!spot) fail(ROLE, `${label}: finds no spot near "${args.near}" where ${e.actor} lies on no prop`);
       resolved.set(e.name, { path: [standsAt.get(e.actor), spot] });
       standsAt.set(e.actor, spot);
@@ -551,6 +550,8 @@ function shiesBeforePaths(byName) {
 // solve again from them until they stand still (one more pass, unless an
 // anchor ties the shy to a later path).
 const SHY_SETTLE_PASSES = 4;
+// A tumble is checked against the solids along its law's path at this step.
+const TUMBLE_CHECK_STEP_SECONDS = 1 / 60;
 // A copy of the caller's data, frozen through: nothing the caller changes
 // after solving reaches the solved story or world(t).
 function frozenCopy(value) {
@@ -674,7 +675,7 @@ function solveOnce(world, plan, writtenByName, acts, shyEnds) {
       // The dog's mouth acts only through his deed's queries: a move into or
       // out of a mouth is made only by a fetch or a set-down event.
       if (entry.means?.kind === "mouth" && m.event.law !== "fetch" && m.event.law !== "set down") fail(ROLE, `${m.label}: ${m.key} is by mouth, so it is made only by a fetch or a set-down event, whose query chooses the prop; "${m.event.name}" is a ${m.event.law ?? "instant"} event`);
-      const unreached = reachFails(world, plan, machine, m, states);
+      const unreached = machine.places === null ? null : reachThroughFails(plan, machine.places.get(m.from), machine.places.get(m.to), (name) => states.get(name));
       if (unreached) fail(ROLE, `${m.label}: ${m.key} ${unreached}`);
       for (const guard of entry.guards) {
         if (isTie(guard)) continue;
@@ -690,29 +691,12 @@ function solveOnce(world, plan, writtenByName, acts, shyEnds) {
         if (wrong) fail(ROLE, `${m.label}: ${m.key} ${wrong}`);
       }
     }
-    // Hands are finite (G11): the moves by hands at this moment need that
-    // many free hands of their mover, not counting the props they move.
-    const handsAsked = new Map();
-    for (const m of moment) {
-      const machine = world.machines.get(m.machine);
-      if (machine.ownerKind === "actors") continue;
-      const { means } = machine.table.get(m.from).get(m.to);
-      if (means.kind !== "hands") continue;
-      const ask = handsAsked.get(m.event.actor) ?? { need: 0, props: new Set(), keys: [], label: m.label };
-      ask.need += means.hands; ask.props.add(machine.owner); ask.keys.push(m.key);
-      handsAsked.set(m.event.actor, ask);
-    }
-    for (const [actor, ask] of handsAsked) {
-      const holding = propsHeldBy(world, (name) => states.get(name), actor).filter((h) => !ask.props.has(h.prop));
-      const free = world.inventory.meansOf(actor).hands - holding.reduce((n, h) => n + h.hands, 0);
-      if (ask.need > free) fail(ROLE, `${ask.label}: ${ask.keys.join(" and ")} ${ask.keys.length === 1 ? "is" : "are"} by ${ask.need} hand${ask.need === 1 ? "" : "s"}, but ${actor} has ${free} free (${holding.filter((h) => !h.mouth).map((h) => `${h.prop} in ${h.hands}`).join(", ") || "none held"})`);
-    }
-    // A mouth holds one prop: a move into a mouth needs it empty.
-    for (const m of moment) {
-      const machine = world.machines.get(m.machine), place = machine.places?.get(m.to);
-      if (place === null || typeof place !== "object" || place.mouth !== true) continue;
-      const inMouth = propsHeldBy(world, (name) => states.get(name), place.heldBy).filter((h) => h.mouth && h.prop !== machine.owner);
-      if (inMouth.length > 0) fail(ROLE, `${m.label}: ${m.key} takes ${machine.owner} into ${place.heldBy}'s mouth, but it already holds ${inMouth[0].prop}; a mouth holds one prop`);
+    // Hands and mouths are finite (G11; physics.mjs capacityFails): what
+    // each mover holds just before, less what it moves now, plus what its
+    // moves by hands and by mouth use at this moment.
+    for (const [actor, ask] of usesAt(world, moment)) {
+      const over = capacityFails(world, (name) => states.get(name), actor, ask.using);
+      if (over) fail(ROLE, `${ask.label}: ${ask.keys.join(" and ")}: ${over}`);
     }
     for (let k = i; k < j; k++) { statesBefore[k] = states; moves[k].before = states; moves[k].momentIndex = i; }
     states = new Map(states);
@@ -776,43 +760,30 @@ function solveOnce(world, plan, writtenByName, acts, shyEnds) {
   // into a fixture (fixtures are solid).
   for (const t of times.values()) if (t.event.law === "tumble") {
     const start = t.law.at(0).point, rest = t.law.restPoint;
-    const solids = plan.solidsEntered([start, rest]);
-    if (solids.length > 0) fail(ROLE, `event "${t.name}": its ornament rolls to [${rest.map((v) => v.toFixed(2)).join(", ")}], into the ${solids[0]}; fixtures are solid, so aim the swat clear of it`);
+    // Along its law's path, in 3D, at a fine step: the audit's solidAt.
+    const solids = solidsAt(world, plan, (name) => stateBefore(name, t.startSeconds));
+    for (let s = 0; s <= t.law.lengthSeconds; s += TUMBLE_CHECK_STEP_SECONDS) {
+      const at = t.law.at(s / t.law.lengthSeconds), solid = solidAt(solids, [...at.point, at.heightMetres]);
+      if (solid) fail(ROLE, `event "${t.name}": its ornament ${at.heightMetres > 0 ? "falls" : "rolls"} into the ${solid} at [${at.point.map((v) => v.toFixed(2)).join(", ")}], ${at.heightMetres.toFixed(2)} m up; solids are solid, so aim the swat clear of it`);
+    }
     if (plan.roomAt(rest) !== plan.roomAt(start)) fail(ROLE, `event "${t.name}": its ornament rolls to [${rest.map((v) => v.toFixed(2)).join(", ")}], out of the ${plan.roomAt(start)}; aim the swat at a mark nearer`);
   }
   for (const m of moves) Object.freeze(m);
-  const radiusOf = (prop) => { const wm = world.widthMachineOf.get(prop); return wm ? Math.max(...wm.widths.values()) / 2 : 0; };
-  const solved = { world, plan, events: times, changes, emissions, endSeconds, stateAt, stateBefore, finalStates: states, choices, moves: Object.freeze(moves), radiusOf,
+  const solved = { world, plan, events: times, changes, emissions, endSeconds, stateAt, stateBefore, finalStates: states, choices, moves: Object.freeze(moves),
     actOf: (name) => acts.get(name) };
   // The reactions that aren't closed form are simulated once, here, and stored.
   solved.reactions = simulateReactions(solved, (actor, t, tables) => actorPose(solved, actor, t, tables));
   return Object.freeze(solved);
 }
 
-// Reach through solids: a move that takes a prop out of an enclosure, or
-// puts it in, needs the enclosure's door in one of its open states just
-// before the move's moment. She can't reach through the shut oven door.
-function reachFails(world, plan, machine, m, states) {
-  if (machine.places === null) return null;
-  const from = machine.places.get(m.from), to = machine.places.get(m.to);
-  const insideOf = (place) => (place !== null && typeof place === "object" ? place.inside ?? null : null);
-  const a = insideOf(from), b = insideOf(to);
-  if (a === b) return null;
-  for (const fixture of [a, b]) {
-    if (fixture === null) continue;
-    const door = plan.enclosures.get(fixture).door, state = states.get(door.name);
-    if (!door.openStates.has(state)) return `reaches into the ${fixture}, but ${door.name} is "${state}"; nobody reaches through a shut door`;
-  }
-  return null;
-}
-
-// Carried size through openings: every prop the walker holds at a crossing
-// has a width in its state then (machines.mjs, `widths`), and it fits the
-// opening's span. The opened tree is wider than the front door, so it jams.
+// Carried size through openings: everything the walker carries at a
+// crossing, held or worn (physics.mjs propsCarriedBy), has a width in its
+// state then (machines.mjs, `widths`), and it fits the opening's span. The
+// opened tree is wider than the front door, so it jams, in his arms or on his back.
 function checkCarriedFits(world, label, actor, crossing, stateBefore) {
   const { opening, seconds } = crossing;
   const openingMetres = opening.b - opening.a;
-  for (const { prop } of propsHeldBy(world, (name) => stateBefore(name, seconds), actor)) {
+  for (const prop of propsCarriedBy(world, (name) => stateBefore(name, seconds), actor)) {
     const wm = world.widthMachineOf.get(prop);
     if (!wm) fail("set and props", `${label}: ${actor} carries ${prop} through the ${opening.name}, but ${prop} has no width; give one of its machines widths`);
     const state = stateBefore(wm.name, seconds), metres = wm.widths.get(state);
@@ -840,8 +811,8 @@ function checkWalking(world, plan, times, stateBefore) {
     if (PATH_LAWS.includes(event.law)) {
       const walls = plan.wallsCrossed(law.path);
       if (walls.length > 0) fail(ROLE, `${label}: its path crosses the ${walls[0].room}'s wall at ${walls[0].x !== undefined ? `x ${walls[0].x}` : `z ${walls[0].z}`}`);
-      const solids = plan.solidsEntered(law.path.points);
-      if (solids.length > 0) fail(ROLE, `${label}: its path runs through the ${solids[0]}; fixtures are solid, so walk around it`);
+      const solid = pathSolid(solidsAt(world, plan, (name) => stateBefore(name, startSeconds)), law.path.points);
+      if (solid) fail(ROLE, `${label}: its path runs through the ${solid}; solids are solid, so walk around it`);
       for (const c of timedCrossings(plan, t)) {
         checkCarriedFits(world, label, event.actor, c, stateBefore);
         if (c.opening.door === null) continue;

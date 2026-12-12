@@ -125,6 +125,7 @@ export function doorwayStory() {
       initial: "beside the armchair",
       moves: ["beside the armchair -> in his arms -> next to the tree"],
       places: { "beside the armchair": "beside the armchair", "in his arms": { heldBy: "robot", hands: 2 }, "next to the tree": "next to the tree" },
+      widths: { "beside the armchair": 0.5, "in his arms": 0.5, "next to the tree": 0.5 },
       final: "next to the tree",
     },
   ];

@@ -18,7 +18,8 @@
 //   simulateReactions(solved, poseAt) -> Map(shy event name -> { stepSeconds, startSeconds, points, facings })
 //   sampleReaction(table, t) -> { point, facingRadians } at the last step at or before t
 
-import { parseMoveRef } from "./machines.mjs";
+import { solidAt, solidsAt } from "./physics.mjs";
+import { tumblesOf } from "./tumbles.mjs";
 
 export const REACTION_STEP_SECONDS = 1 / 60;
 export const DOG_SHY_METRES_PER_SECOND = 0.8;
@@ -26,27 +27,6 @@ export const DOG_ALERT_METRES = 0.9;
 export const DOG_WALL_MARGIN_METRES = 0.3;
 // He scoots back only a little: never farther than this from where he lay.
 export const DOG_SHY_MAX_METRES = 0.4;
-
-// The machine a tumble event carries, or null for any other event: the one
-// home of "which prop does this tumble carry" (a tumble makes exactly one
-// move, its prop's to rest: events.mjs). Read by the shy, the fetch, the
-// rest points, world(t) and the audit.
-export function tumbleCarries(event) {
-  if (event.law !== "tumble") return null;
-  const entry = (event.moves ?? [])[0];
-  const text = typeof entry === "string" ? entry : entry?.move;
-  return typeof text === "string" ? parseMoveRef("director", `event "${event.name}"`, text).machine : null;
-}
-
-// The tumble events that carry each machine of a group: [{ machine, ev }].
-export function tumblesOf(solved, group) {
-  const out = [];
-  for (const ev of solved.events.values()) {
-    const machine = tumbleCarries(ev.event);
-    if (machine !== null && group.includes(machine)) out.push({ machine, ev });
-  }
-  return out;
-}
 
 const pointOfTumble = (ev, t) => ev.law.at((t - ev.startSeconds) / ev.law.lengthSeconds).point;
 
@@ -81,8 +61,9 @@ export function simulateReactions(solved, poseAt) {
         let q = [Math.min(room.x1 - m, Math.max(room.x0 + m, x)), Math.min(room.z1 - m, Math.max(room.z0 + m, z))];
         const off = Math.hypot(q[0] - start.point[0], q[1] - start.point[1]);
         if (off > DOG_SHY_MAX_METRES) q = [start.point[0] + ((q[0] - start.point[0]) / off) * DOG_SHY_MAX_METRES, start.point[1] + ((q[1] - start.point[1]) / off) * DOG_SHY_MAX_METRES];
-        // Fixtures are solid: a step that would take him into one isn't taken.
-        if (!solved.plan.solidAt(q, start.heightMetres ?? 0)) p = q;
+        // Solids are solid (physics.mjs): a step that would take him into one isn't taken.
+        const solids = solidsAt(solved.world, solved.plan, (machine) => solved.stateAt(machine, t));
+        if (!solidAt(solids, [q[0], q[1], start.heightMetres ?? 0])) p = q;
       }
       if (nearestSeen && nearestSeen.d > 0) facing = Math.atan2(nearestSeen.q[0] - p[0], nearestSeen.q[1] - p[1]);
       points.push(p); facings.push(facing);

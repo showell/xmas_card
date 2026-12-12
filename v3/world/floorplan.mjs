@@ -6,6 +6,7 @@
 //     openings: [{ name, x | z, a, b, door? }],        on a side two rooms share
 //     fixtures: { "armchair": { room, x0, x1, z0, z1, door?, heightMetres? }, ... }   every other fixture's place
 //     marks:    { "doorstep": [x, z], "high on the tree": [x, z, height], ... },   named points, each inside one room
+//     surfaces: { "the branches": { room, x0, x1, z0, z1, heightMetres } },   places to stand above the floor that are no fixture's top
 //     soundReaches: { "kitchen": ["hall", "living room"] },   the rooms a sound from a room reaches
 //     smellReaches: { "kitchen": ["hall", "living room"] },   the same for a smell
 //     outOfSight:   [["kitchen", "living room"]] })          pairs of rooms that can't see each other
@@ -34,22 +35,25 @@
 // the floor (a branch, the cat's perch in the tree); [x, z] is on the floor.
 // A fixture is a solid box from the floor up to its `heightMetres` (to the
 // ceiling if it gives none); a mark may stand on top of it (the turkey on the
-// counter), never inside it.
+// counter), never inside it. Solidity is physics.mjs's (`solids`, the
+// fixtures' boxes and the walls, read by `solidAt` and `segmentSolid` there).
 //
-// Fixtures are solid: no path and no tumble enters a fixture's box
-// (`solidsEntered`); touching its edge is allowed. The physics audit
-// (audit.mjs) checks every sampled position against the solids and the walls
-// (`solidAt`, `inWall`).
+// Nothing flies: an actor stands on the floor or on a surface: a fixture's
+// top (with its heightMetres), or a named `surface` (a branch of the tree, as
+// data). Every mark an actor's place names is one it can stand on
+// (physics.mjs `standsOn`).
 //
 // Sound and smell (G13). A sound or smell reaches its own room and the
 // rooms listed for it; nothing else carries it. Between two rooms out of
 // sight, a character sees nothing: only sound and smell cross.
 
 import { fail, refuseUnknownFields } from "./errors.mjs";
-import { boxHolds, isPoint, lineCrossings, segmentEntersBox } from "./geometry.mjs";
+import { frozenMap } from "./frozen.mjs";
+import { isPoint, lineCrossings } from "./geometry.mjs";
+import { fixtureSolids, solidAt, standsOn } from "./physics.mjs";
 
 const ROLE = "set and props";
-const PLAN_FIELDS = ["rooms", "openings", "fixtures", "marks", "soundReaches", "smellReaches", "outOfSight"];
+const PLAN_FIELDS = ["rooms", "openings", "fixtures", "marks", "surfaces", "soundReaches", "smellReaches", "outOfSight"];
 const BOX = ["x0", "x1", "z0", "z1"];
 
 function checkBox(where, box, extra = []) {
@@ -134,12 +138,7 @@ export function buildFloorPlan(world, spec) {
     if (a < side.b) walls.push({ ...side, a, b: side.b, room });
   }
 
-  // The fixture whose solid holds a point at a height, or null: strictly inside
-  // its box, below its top.
-  const solidAt = (p, height) => {
-    for (const [fixture, box] of fixturePlaces) if (p[0] > box.x0 && p[0] < box.x1 && p[1] > box.z0 && p[1] < box.z1 && height < (box.heightMetres ?? Infinity)) return fixture;
-    return null;
-  };
+  const boxes = fixtureSolids(fixturePlaces);
   // The room strictly holding a point, or null (on a side or outside).
   const roomAt = (p) => {
     for (const [name, box] of rooms) if (p[0] > box.x0 && p[0] < box.x1 && p[1] > box.z0 && p[1] < box.z1) return name;
@@ -152,9 +151,35 @@ export function buildFloorPlan(world, spec) {
     if (!isPoint(point)) fail(ROLE, `mark "${name}" is [x, z] in metres, got ${JSON.stringify(point)}`);
     if (roomAt(point) === null) fail(ROLE, `mark "${name}" at ${JSON.stringify(point)} isn't inside a room`);
     if (point.length === 3 && !(point[2] >= 0)) fail(ROLE, `mark "${name}" is at a height of 0 or more, got ${point[2]}`);
-    const solid = solidAt(point, point[2] ?? 0);
+    const solid = solidAt({ boxes }, point);
     if (solid) fail(ROLE, `mark "${name}" stands inside fixture "${solid}"`);
     marks.set(name, Object.freeze([...point]));
+  }
+
+  // The surfaces to stand on: every fixture's top that has a height, and the
+  // named surfaces (a branch).
+  const surfaces = [];
+  for (const [name, place] of fixturePlaces) if (place.heightMetres !== undefined) surfaces.push(Object.freeze({ name: `the ${name}'s top`, box: Object.freeze({ x0: place.x0, x1: place.x1, z0: place.z0, z1: place.z1 }), heightMetres: place.heightMetres }));
+  const surfaceSpec = spec.surfaces ?? {};
+  if (surfaceSpec === null || typeof surfaceSpec !== "object" || Array.isArray(surfaceSpec)) fail(ROLE, "floor plan: surfaces is an object from name to { room, x0, x1, z0, z1, heightMetres }");
+  for (const [name, s] of Object.entries(surfaceSpec)) {
+    if (inventory.kindOf(name) !== undefined || marks.has(name)) fail(ROLE, `surface "${name}" has the name of an object or a mark; one name, one meaning`);
+    checkBox(`surface "${name}"`, s, ["room", "heightMetres"]);
+    if (!(typeof s.heightMetres === "number" && s.heightMetres > 0)) fail(ROLE, `surface "${name}": its heightMetres is its height above the floor, more than 0, got ${JSON.stringify(s.heightMetres)}`);
+    const room = rooms.get(s.room);
+    if (!room) fail(ROLE, `surface "${name}": its room "${s.room}" isn't a room of the plan`);
+    if (!(s.x0 >= room.x0 && s.x1 <= room.x1 && s.z0 >= room.z0 && s.z1 <= room.z1)) fail(ROLE, `surface "${name}" isn't inside its room "${s.room}"`);
+    surfaces.push(Object.freeze({ name, box: Object.freeze({ x0: s.x0, x1: s.x1, z0: s.z0, z1: s.z1 }), heightMetres: s.heightMetres }));
+  }
+  Object.freeze(surfaces);
+
+  // Nothing flies: every mark an actor's place names is one it stands on.
+  for (const actor of inventory.actors) {
+    const pm = world.placeMachineOf.get(actor);
+    for (const [state, mark] of pm?.places ?? []) {
+      const point = marks.get(mark);
+      if (point && standsOn({ surfaces }, point) === null) fail(ROLE, `mark "${mark}" (${pm.name}: ${state}) is ${point[2]} m up, on no surface; nothing flies: an actor stands on the floor, a fixture's top or a surface the plan gives`);
+    }
   }
 
   // Every place machine's marks are marks of the plan; a holder has a place.
@@ -173,6 +198,8 @@ export function buildFloorPlan(world, spec) {
   }
   for (const actor of inventory.actors) if (!world.placeMachineOf.has(actor)) fail("actors", `actor "${actor}" has no place machine; on a floor plan every character stands somewhere, so the sight rule applies to all`);
   for (const prop of inventory.props) if (!world.propPlaceMachineOf.has(prop)) fail(ROLE, `prop "${prop}" has no place on the floor plan: give its machine places (a mark or { heldBy } per state), or openStates for a door`);
+  // A furniture prop is solid where it stands (physics.mjs solidsAt): a square as wide as it is.
+  for (const prop of inventory.furniture) if (inventory.kindOf(prop) === "props" && !world.widthMachineOf.has(prop)) fail(ROLE, `furniture "${prop}" is solid where it stands, so it has a width: give one of its machines widths`);
 
   // How far a sound and a smell carry, and which rooms can't see each other.
   const reachOf = (field) => {
@@ -203,13 +230,13 @@ export function buildFloorPlan(world, spec) {
   const openingCrossings = (path) => openings.flatMap((o) => lineCrossings(path, o).map((metres) => ({ opening: o, metres }))).sort((p, q) => p.metres - q.metres);
   // The walls a path crosses or touches.
   const wallsCrossed = (path) => walls.filter((w) => lineCrossings(path, w).length > 0 || runsAlong(path, w));
-  // The fixtures whose box a line through `points` enters: fixtures are solid.
-  const solidsEntered = (points) => [...fixturePlaces].filter(([, box]) => points.some((p, i) => i > 0 && segmentEntersBox(points[i - 1], p, box))).map(([name]) => name);
-
   // Whether a floor point is in a wall: in no room, and on no opening's span.
   const inWall = (p) => roomAt(p) === null && !openings.some((o) => (o.x !== undefined ? p[0] === o.x && p[1] >= o.a && p[1] <= o.b : p[1] === o.z && p[0] >= o.a && p[0] <= o.b));
+  // The plan's solids for physics.mjs: the fixtures' boxes and the walls.
+  const solids = Object.freeze({ boxes, inWall });
 
-  return Object.freeze({ rooms, openings, enclosures, walls, marks, fixturePlaces, roomAt, openingCrossings, wallsCrossed, solidsEntered, centreOf, solidAt, inWall,
+  return Object.freeze({ rooms: frozenMap(rooms), openings: Object.freeze(openings), enclosures: frozenMap(enclosures), walls: Object.freeze(walls), marks: frozenMap(marks), fixturePlaces: frozenMap(fixturePlaces), solids, surfaces,
+    roomAt, openingCrossings, wallsCrossed, centreOf,
     // A mark's height above the floor (0 for [x, z]).
     heightOf: (mark) => marks.get(mark)[2] ?? 0,
     // Where a door hangs: { opening } or { enclosure }.

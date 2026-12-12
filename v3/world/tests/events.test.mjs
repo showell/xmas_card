@@ -165,7 +165,7 @@ test("a story ends with every machine in its final state (G3)", () => {
   // A set of finals: the story may end in any one of them.
   const either = doorwayStory();
   const table = either.machines.find((m) => m.name === "side table");
-  table.states.push("by the door"); table.moves.push("in his arms -> by the door"); table.places["by the door"] = "next to the tree"; table.final = "next to the tree | by the door";
+  table.states.push("by the door"); table.moves.push("in his arms -> by the door"); table.places["by the door"] = "next to the tree"; table.widths["by the door"] = 0.5; table.final = "next to the tree | by the door";
   const eitherWorld = buildStory(either);
   checkFinalStates(eitherWorld, replayInOrder(eitherWorld, either.events));
   assertWorldError(() => checkFinalStates(eitherWorld, replayInOrder(eitherWorld, eventsWithout(either, "he sets it by the tree"))), "director", 'side table ends "in his arms", not one of its finals "next to the tree | by the door"');

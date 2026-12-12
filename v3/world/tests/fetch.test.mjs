@@ -110,7 +110,7 @@ test("his mouth holds one prop, and he moves one prop in the whole story", () =>
       { ...lie, after: "he sets that down" },
     );
   };
-  assertWorldError(() => deed(second(false)), "director", "takes ornament 1 into dog's mouth, but it already holds ornament 2; a mouth holds one prop");
+  assertWorldError(() => deed(second(false)), "director", "dog has ornament 2 and ornament 1 in its mouth; a mouth holds one prop");
   assertWorldError(() => deed(second(true)), "director", "dog makes 4 prop moves in the story");
   // Planted: the cap left out. A mouth's limit is part of the inventory, so
   // a story can't lift it to certify two fetches.
@@ -148,7 +148,7 @@ test("he lies down near the tree on no ornament, and the knocked ones end at his
   const lie = solved.events.get(LIE_DOWN), spot = lie.law.path.points.at(-1);
   const end = worldAt(solved, solved.endSeconds);
   assert.deepEqual(end.objects.get("dog").place.point, spot);
-  const clear = { room: solved.plan.rooms.get("living room"), fixtures: [{ name: "tree stand", box: solved.plan.fixturePlaces.get("tree stand") }],
+  const clear = { room: solved.plan.rooms.get("living room"), solids: solved.plan.solids,
     ornaments: ["ornament 1", "ornament 2"].map((m) => ({ machine: m, point: end.objects.get(m).place.point, radius: 0.04 })) };
   assert.equal(lyingSpotFails(spot, clear), null);
   // Planted: a spot on ornament 1, and one on the stand.

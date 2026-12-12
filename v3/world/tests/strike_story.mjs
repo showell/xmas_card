@@ -27,6 +27,8 @@ export function strikeStory() {
     Object.assign(o.places, { "hung high": hung, "knocked off": hung, "on the floor": { resting: true } });
     Object.assign(o.widths, { "knocked off": 0.08, "on the floor": 0.08 });
   }
+  // The tree's lower branches, where the cat perches: a surface, as data (nothing flies).
+  s.plan.surfaces = { "the lower branches": { room: "living room", x0: 4.3, x1: 5.7, z0: 4.0, z1: 5.7, heightMetres: 1.3 } };
   Object.assign(s.plan.marks, { "armchair spot": [1, 4.3], "in the tree": [4.8, 4.3, 1.3], "high on the tree 2": [4.4, 4.4, 1.6], "middle of the room": [2.5, 3.5], "by the east wall": [5.9, 4.4] });
   const beat = { law: "pause", args: { pause: "a beat" } };
   s.events.push(
