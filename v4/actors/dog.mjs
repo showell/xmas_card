@@ -11,7 +11,7 @@
 // threshold" (all of him past the door's line), and "the dog is out the
 // door" (three feet out).
 
-import { followPath, headingTo, dist, wrap } from "../world/body.mjs";
+import { DT, followPath, headingTo, dist, wrap } from "../world/body.mjs";
 import { SPOTS, isOutdoors, roomAt } from "../world/places.mjs";
 import { PLAN } from "../world/plan.mjs";
 import { doorEdge } from "../house/door_opening.mjs";
@@ -23,8 +23,19 @@ export const name = "dog";
 // A dog speeds up and turns smoothly: no darting, no snapping round.
 export const gait = { accel: 2.2, decel: 3, yawRate: 3.0, yawAccel: 8 };
 // Lying down, he shuffles round on his haunches to face his owner, very
-// gradually; his head leads (it turns as far as a neck allows: draw/dog3d.mjs).
+// gradually; his head leads. If his owner gets near the end of his neck's
+// reach, he shuffles round quicker (SHUFFLE), so he never has to look away.
 const LYING = { accel: 2.2, decel: 3, yawRate: 0.3, yawAccel: 1.2 };
+const SHUFFLE = { accel: 2.2, decel: 3, yawRate: 1.0, yawAccel: 3 };
+// His neck: how far his head turns from his body (radians, across), how
+// far up or down, how quickly it turns, and where it pivots in his own
+// frame ([forward, up] metres), standing and lying. His gaze (`me.gaze`:
+// { heading, pitch }, in the world) is his own; the drawing shows it.
+export const NECK = { turn: 2.0, pitch: [-0.6, 1.0], rate: 6, pivot: { stand: [0.27, 0.52], lying: [0.22, 0.27] } };
+// THE INVARIANT: once he is out the door, he looks at his owner, always.
+// His body turns to keep his owner within his neck's reach, and if it ever
+// could not, the scene stops here rather than show him looking away.
+const REACH_SAFE = NECK.turn - 0.2;
 // His paces: a quick dart out of the door; then a trot to his owner.
 const RUN = 2.0, TROT = 0.96;
 // Where he looks when he watches his owner: his face.
@@ -58,7 +69,15 @@ export const tasks = {
     if (!mem.cleared && me.z < PLAN.F - HALF_LENGTH) { mem.cleared = true; events.push({ name: "the dog clears the threshold" }); }
     if (!mem.out && me.z < PLAN.F - THREE_FEET) { mem.out = true; events.push({ name: "the dog is out the door" }); }
     const past = PLAN.F - me.z, speed = past > DART - 0.5 ? Math.max(TROT, out.speed - (past - (DART - 0.5)) * 2) : Math.max(out.speed, 0.8);
-    return { walk: { ...out, speed: Math.min(speed, RUN) }, pose: { wag: 0.9 }, done: mem.out && s.until(view, me), keep: true, events };
+    // Inside, he looks where he runs; past the threshold, at his owner.
+    // (Between the threshold and three feet out his head turns to his
+    // owner; from three feet out the invariant holds.)
+    const owner = view.world.actors.husband, face = [owner.x, OWNER_FACE, owner.z];
+    let look = null;
+    if (!mem.cleared) gazeToward(me, { heading: out.heading, pitch: -0.1 });
+    else if (!mem.out) { gazeToward(me, aimAt(me, face)); look = face; }
+    else look = onOwner(me, view);
+    return { walk: { ...out, speed: Math.min(speed, RUN) }, look, pose: { wag: 0.9 }, done: mem.out && s.until(view, me), keep: true, events };
   },
   // He stops where he is and lies down, and stays down: from now on he
   // watches his owner from there (his standing orders, `me.down`).
@@ -69,16 +88,46 @@ export const tasks = {
   },
 };
 
+// Where his neck pivots, in the world, as he stands or lies (`pose.down`).
+export function neckPivot(me) {
+  const k = me.pose.down ?? 0, [sf, su] = NECK.pivot.stand, [lf, lu] = NECK.pivot.lying;
+  const f = sf + (lf - sf) * k, u = su + (lu - su) * k;
+  return [me.x + Math.sin(me.heading) * f, u, me.z + Math.cos(me.heading) * f];
+}
+// The way from his neck to a point: { heading, pitch }.
+export function aimAt(me, p) {
+  const n = neckPivot(me);
+  return { heading: Math.atan2(p[0] - n[0], p[2] - n[2]), pitch: Math.atan2(p[1] - n[1], Math.hypot(p[0] - n[0], p[2] - n[2])) };
+}
+// He turns his gaze toward `to` ({ heading, pitch }), as quickly as his neck turns.
+function gazeToward(me, to) {
+  const g = me.gaze ?? { heading: me.heading, pitch: 0 }, step = NECK.rate * DT;
+  const dh = wrap(to.heading - g.heading), dp = to.pitch - g.pitch;
+  me.gaze = { heading: wrap(g.heading + Math.max(-step, Math.min(step, dh))), pitch: g.pitch + Math.max(-step, Math.min(step, dp)) };
+}
+// His gaze on his owner's face; and the invariant, asserted.
+function onOwner(me, view) {
+  const owner = view.world.actors.husband, face = [owner.x, OWNER_FACE, owner.z];
+  gazeToward(me, aimAt(me, face));
+  const turn = Math.abs(wrap(me.gaze.heading - me.heading));
+  if (turn > NECK.turn || me.gaze.pitch < NECK.pitch[0] || me.gaze.pitch > NECK.pitch[1]) {
+    throw new Error(`[dog] at ${view.t.toFixed(2)} s he would look away from his owner: his head turned ${turn.toFixed(2)} rad, pitched ${me.gaze.pitch.toFixed(2)}`);
+  }
+  return face;
+}
+
 // Down, he watches his owner, his head and eyes on his owner's face, and
-// shuffles round, very gradually, to keep his owner before him. He never
-// gets up, and never walks a step.
+// shuffles round, very gradually, to keep his owner before him (quicker if
+// his owner nears the end of his neck's reach). He never gets up, and never
+// walks a step.
 function watch(me, view) {
   const owner = view.world.actors.husband, here = [me.x, me.z];
   const toOwner = headingTo(here, [owner.x, owner.z]);
-  const look = [owner.x, OWNER_FACE, owner.z];
+  const look = onOwner(me, view);
   if (Math.abs(me.speed) > 0.02) { me.posture = "stand"; return { walk: { speed: 0, heading: me.heading }, look, pose: { wag: 0.4, down: 0 } }; }
   me.posture = "lying";
-  return { walk: { speed: 0, heading: toOwner }, gait: LYING, look, pose: { wag: 0.3, down: 1 } };
+  const gait = Math.abs(wrap(toOwner - me.heading)) > REACH_SAFE ? SHUFFLE : LYING;
+  return { walk: { speed: 0, heading: toOwner }, gait, look, pose: { wag: 0.3, down: 1 } };
 }
 
 // What is in his way, as he perceives it: the truck, the tree (given a

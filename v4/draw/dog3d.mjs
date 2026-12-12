@@ -7,6 +7,8 @@
 //
 // His own frame: [forward, up, side] in metres, side positive to his right.
 
+import { NECK } from "../actors/dog.mjs";
+
 const C = { fur: "#c79a5b", far: "#a47940", line: "#7a5428", chest: "#e2c28c", ear: "#7d5528", nose: "#1c1c1c", eye: "#2a1a0c" };
 
 // The poses. Spheres [forward, up, radius] for the body; the neck's pivot,
@@ -14,7 +16,7 @@ const C = { fur: "#c79a5b", far: "#a47940", line: "#7a5428", chest: "#e2c28c", e
 // `apart` to each side; the tail, base to tip.
 const POSES = {
   stand: {
-    hip: [-0.2, 0.42, 0.115], mid: [-0.02, 0.43, 0.12], chest: [0.15, 0.44, 0.135], withers: [0.24, 0.5, 0.08], pivot: [0.27, 0.52],
+    hip: [-0.2, 0.42, 0.115], mid: [-0.02, 0.43, 0.12], chest: [0.15, 0.44, 0.135], withers: [0.24, 0.5, 0.08], pivot: NECK.pivot.stand,
     front: [[0.15, 0.4], [0.16, 0.24], [0.17, 0.02]], frontApart: 0.075,
     hind: [[-0.2, 0.4], [-0.13, 0.25], [-0.25, 0.12], [-0.22, 0.02]], hindApart: 0.08,
     tail: [[-0.31, 0.46], [-0.42, 0.48], [-0.5, 0.43], [-0.54, 0.35]],
@@ -22,7 +24,7 @@ const POSES = {
   // Lying, a sphinx: the body low, forelegs out along the ground, the hind
   // legs folded beside the haunches, the head up.
   lying: {
-    hip: [-0.18, 0.14, 0.125], mid: [-0.01, 0.15, 0.125], chest: [0.14, 0.18, 0.13], withers: [0.2, 0.25, 0.08], pivot: [0.22, 0.27],
+    hip: [-0.18, 0.14, 0.125], mid: [-0.01, 0.15, 0.125], chest: [0.14, 0.18, 0.13], withers: [0.2, 0.25, 0.08], pivot: NECK.pivot.lying,
     front: [[0.13, 0.12], [0.12, 0.04], [0.38, 0.03]], frontApart: 0.075,
     hind: [[-0.18, 0.15], [-0.02, 0.07], [-0.22, 0.04], [-0.1, 0.025]], hindApart: 0.14,
     tail: [[-0.3, 0.13], [-0.42, 0.06], [-0.53, 0.03], [-0.62, 0.04]],
@@ -43,8 +45,6 @@ const HEAD = {
   eye: [0.155, 0.11, 0.05, 0.018],
   ear: [[0.1, 0.15, 0.07], [0.04, 0.15, 0.085], [0.02, 0.03, 0.115], [0.06, -0.03, 0.11], [0.1, 0.06, 0.1]],
 };
-// How far his head turns from his body (radians): across, and up or down.
-export const HEAD_TURN = 1.6, HEAD_PITCH = [-0.5, 0.8];
 // Leg widths (metres), root to paw; the tail's.
 const LEG = [0.075, 0.055, 0.042, 0.036], TAIL = [0.045, 0.035, 0.026, 0.018];
 
@@ -69,16 +69,11 @@ function swing(o, phase) {
   return [0.1 * Math.sin(a), 0.05 * Math.max(0, Math.cos(a))];
 }
 
-// How his head turns to `look` (a world point) from where it pivots:
-// [across, up], within what a neck allows.
-export function headTurn(o, pivot) {
-  if (!o.look) return [0, o.posture === "move" ? -0.1 : 0];
-  const fw = [Math.sin(o.heading), Math.cos(o.heading)], rt = [fw[1], -fw[0]];
-  const d = [o.look[0] - pivot[0], o.look[1] - pivot[1], o.look[2] - pivot[2]];
-  const f = d[0] * fw[0] + d[2] * fw[1], s = d[0] * rt[0] + d[2] * rt[1];
-  const yaw = Math.max(-HEAD_TURN, Math.min(HEAD_TURN, Math.atan2(s, f)));
-  return [yaw, Math.max(HEAD_PITCH[0], Math.min(HEAD_PITCH[1], Math.atan2(d[1], Math.hypot(f, s))))];
-}
+// How his head is turned from his body, [across, up]: his gaze (his own,
+// actors/dog.mjs), as it is. The drawing shows where he looks; it never
+// decides it.
+const headTurn = (o) => (o.gaze ? [wrap(o.gaze.heading - o.heading), o.gaze.pitch] : [0, 0]);
+const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 // The rig in the world: every part's points, where the dog `o` is.
 export function rig(o, t) {
@@ -93,8 +88,7 @@ export function rig(o, t) {
   const wag = (o.pose.wag ?? 0) * Math.sin(t * 14);
   const tail = P.tail.map(([f, u], i) => at(f, u, wag * 0.08 * i));
   // The head: pitched, then turned across, about the neck's pivot.
-  const pivot = at(P.pivot[0], P.pivot[1], 0);
-  const [yaw, pitch] = headTurn(o, pivot);
+  const [yaw, pitch] = headTurn(o);
   const head = ([a, b, c]) => {
     const a1 = a * Math.cos(pitch) - b * Math.sin(pitch), b1 = a * Math.sin(pitch) + b * Math.cos(pitch);
     return at(P.pivot[0] + a1 * Math.cos(yaw) - c * Math.sin(yaw), P.pivot[1] + b1, a1 * Math.sin(yaw) + c * Math.cos(yaw));

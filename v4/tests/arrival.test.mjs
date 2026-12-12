@@ -14,7 +14,7 @@ import { room } from "../world/ways.mjs";
 import { footprint } from "../props/truck.mjs";
 import { TOP_SPEED } from "../props/truck_turn.mjs";
 import { lens, POSITION } from "../crew/tripod.mjs";
-import { HEAD_TURN } from "../draw/dog3d.mjs";
+import { NECK, aimAt } from "../actors/dog.mjs";
 import { project } from "../../v3/crew/projection.mjs";
 import { LYING_Y, ends } from "../props/tree.mjs";
 import * as scene from "../scenes/arrival.mjs";
@@ -165,11 +165,19 @@ test("down, the dog watches his owner: his head on his owner's face, turning gra
     assert.equal(d.posture, "lying", `he gets up at ${f.t} s`);
     // He looks at his owner as he perceived him: at the start of this frame.
     assert.ok(dist([d.look[0], d.look[2]], [seen.x, seen.z]) < 1e-9 && d.look[1] > 1.5, `he looks away at ${f.t} s`);
-    // His owner within his neck's turn; his body turning clockwise only, and slowly.
-    const off = Math.abs(wrap(Math.atan2(h.x - d.x, h.z - d.z) - d.heading));
-    assert.ok(off <= HEAD_TURN + 0.05, `his owner is behind him at ${f.t} s`);
+    // His body turning clockwise only, and slowly.
     const turn = wrap(d.heading - F[i - 1].actors.dog.heading);
     assert.ok(turn >= -1e-9 && turn <= 0.35 * DT, `he turns ${(turn / DT).toFixed(2)} rad/s at ${f.t} s`);
+  }
+});
+
+test("THE INVARIANT: from three feet out the door to the end, the dog looks at his owner, every frame, within his neck's reach", () => {
+  const out = madeAt("the dog is out the door");
+  assert.ok(out > 0);
+  for (const f of F.slice(out)) {
+    const d = f.actors.dog, h = f.actors.husband, want = aimAt(d, [h.x, 1.75, h.z]);
+    assert.ok(Math.abs(wrap(d.gaze.heading - want.heading)) < 0.1 && Math.abs(d.gaze.pitch - want.pitch) < 0.1, `the dog looks away from his owner at ${f.t} s`);
+    assert.ok(Math.abs(wrap(d.gaze.heading - d.heading)) <= NECK.turn && d.gaze.pitch >= NECK.pitch[0] && d.gaze.pitch <= NECK.pitch[1], `his head turns past his neck's reach at ${f.t} s`);
   }
 });
 

@@ -14,7 +14,8 @@ const cellW = 1600 / HEADINGS.length, cellH = 300;
 for (const [r, [posture, down, odo]] of ROWS.entries()) HEADINGS.forEach((h, i) => {
   // Each cell its own camera, 3.2 m south of him and 1.6 m up, looking at him.
   const cam = project({ position: [0, 1.6, -3.2], aim: [0, 0.3, 0], fovDegrees: 22 }, cellW, cellH);
-  const o = { x: 0, z: 0, heading: h, speed: odo ? 1 : 0, odometer: odo, posture, pose: { wag: 0.3, down }, look: [Math.sin(h + 0.4) * 3, 1.2, Math.cos(h + 0.4) * 3] };
+  // He looks a little to his right and up, as at his owner.
+  const o = { x: 0, z: 0, heading: h, speed: odo ? 1 : 0, odometer: odo, posture, pose: { wag: 0.3, down }, gaze: { heading: h + 0.4, pitch: 0.35 }, look: [Math.sin(h + 0.4) * 3, 1.2, Math.cos(h + 0.4) * 3] };
   ctx.save(); ctx.translate(i * cellW, r * cellH);
   ctx.strokeStyle = "#cbd3da"; ctx.strokeRect(0, 0, cellW, cellH);
   dogFigure(cam, o, 0.3).draw(ctx);
