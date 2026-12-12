@@ -21,11 +21,11 @@
 //    screenplay shown, the same text as Screenplay.make gives, with an ON
 //    line; Log out beside "Directing as <name>" (<out>/browse-1280x600.png).
 // 4. Comment at a mid-scene frame: the popup shows the frame, the beat, the
-//    shot's id and title, its operator and position, the technique, its own
+//    shot's id and title, its camera, the technique, its own
 //    why and the events in progress, every row shown whole, and its note
 //    box (at least 5 lines) is on screen with Send and Cancel (<out>/panel-1280x600.png).
 // 5. Send: the server gets card "v2", the director's name, the frame, both
-//    clocks, the beat, the shot id and title, operator, position, camera,
+//    clocks, the beat, the shot id and title, camera,
 //    technique, why and the events in progress (ids and names), and the
 //    note.
 // 6. The notes: the lane has a mark for each v2 note only; "Old card" adds
@@ -213,7 +213,7 @@ await withBrowser(async (link) => {
     const live = Player.movie.solved.events.filter((e) => f.story >= e.start && f.story < e.end);
     const note = document.querySelector("#director textarea"), ns = getComputedStyle(note);
     return { paused: !Player.playing, frame: Math.round(f.movie * 30), id: s.id, title: s.title, why: s.why, technique: s.technique,
-      operator: s.operator, position: s.position, live: live.map((e) => e.id),
+      rig: (s.panes ? f.views.map((v) => v.take) : [s]).map((t) => Crew.rigOf(t)).join(" | "), live: live.map((e) => e.id),
       time: get("time"), beat: get("beat"), shot: get("shot"), camera: get("camera"), tech: get("technique"), pwhy: get("why"), events: get("events"),
       shown: inView(r(note)) && inView(r(document.querySelector("[data-do=send]"))) && inView(r(document.querySelector("[data-do=cancel]"))),
       rows: (() => { const dl = document.querySelector("#director .panel dl"); return dl.scrollHeight <= dl.clientHeight + 1 && [...dl.children].every((x) => r(x).bottom <= r(note).top); })(),
@@ -222,7 +222,7 @@ await withBrowser(async (link) => {
   })()`);
   check(p.paused, "Comment leaves the player paused");
   check(p.time.includes(`frame ${p.frame}`) && p.time.includes(`movie ${m.toFixed(2)} s`) && p.beat === l.beat, `the popup gives the frame, both clocks and the beat: "${p.time}"; "${p.beat}"`);
-  check(p.shot === `${p.id} ${p.title}` && p.camera.startsWith(`${p.operator} at ${p.position}`) && p.tech.includes(":") && p.pwhy === p.why,
+  check(p.shot === `${p.id} ${p.title}` && p.camera === p.rig && p.tech.includes(":") && p.pwhy === p.why,
     `the popup gives the shot's own words: "${p.shot}", "${p.camera}", "${p.tech}"`);
   check(p.live.length > 0 && p.live.every((id) => p.events.includes(id)), `the popup lists the events in progress: ${p.events}`);
   check(p.rows, "every row of the popup's details shows, none cut off or scrolled");
@@ -234,11 +234,11 @@ await withBrowser(async (link) => {
     document.querySelector("[data-do=send]").click(); 1`);
   await settle();
   const body = received[0] || {};
-  const fields = ["card", "director", "frame", "movie_time", "story_time", "beat", "shot_id", "shot", "operator", "position", "camera", "technique", "why", "events", "note", "url", "viewport", "user_agent"];
+  const fields = ["card", "director", "frame", "movie_time", "story_time", "beat", "shot_id", "shot", "camera", "technique", "why", "events", "note", "url", "viewport", "user_agent"];
   check(fields.every((k) => k in body), `the server got every field: ${Object.keys(body).join(", ")}`);
-  check(body.card === "v2" && body.director === NAME && body.frame === p.frame && body.movie_time === m && body.shot_id === p.id && body.operator === p.operator
-    && body.position === p.position && body.why === p.why && Array.isArray(body.events) && body.events.map((e) => e.id).join() === p.live.join() && body.events.every((e) => e.name),
-    `the note says card "v2", who wrote it, and its frame: frame ${body.frame}, ${body.shot}, ${body.operator} at ${body.position}, events ${(body.events || []).map((e) => e.id).join(" ")}`);
+  check(body.card === "v2" && body.director === NAME && body.frame === p.frame && body.movie_time === m && body.shot_id === p.id && body.camera === p.rig
+    && body.why === p.why && Array.isArray(body.events) && body.events.map((e) => e.id).join() === p.live.join() && body.events.every((e) => e.name),
+    `the note says card "v2", who wrote it, and its frame: frame ${body.frame}, ${body.shot}, ${body.camera}, events ${(body.events || []).map((e) => e.id).join(" ")}`);
 
   // 6. The notes on the timeline.
   const lane = `(() => ({ marks: [...document.querySelectorAll("#marks .mark")].map((x) => ({ old: x.classList.contains("old"), label: x.getAttribute("aria-label") })),

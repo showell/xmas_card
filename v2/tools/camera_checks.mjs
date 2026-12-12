@@ -1,7 +1,8 @@
 // The camera checks (engine-design.md section 3), over the movie the player
-// plays (Movie.make): adapter, shots, shows, line, crew in frame, crew,
-// camera moves, holds in shots, skips at cuts, two seconds, covered (and
-// cropped), off screen and overlap. They sample the movie clock every STEP movie seconds and ask
+// plays (Movie.make): adapter, shots, shows, line, camera place, camera
+// moves, holds in shots, skips at cuts, two seconds (each beat readable),
+// covered (and cropped), off screen and overlap. The cameras are invisible
+// and free, so nothing here keeps one out of another's frame. They sample the movie clock every STEP movie seconds and ask
 // stage.js's boxes what each camera shows, so what is checked is what is
 // drawn. check.mjs runs them after the lane-1 checks.
 //
@@ -13,8 +14,10 @@ export const STEP = 0.1;
 export const SHOWS_SHARE = 0.6;
 // An event's actor counts as on screen at this share.
 export const SEEN_SHARE = 0.6;
-// Every `story: true` event gets this many movie seconds on screen from its start.
-export const TWO_SECONDS = 2.0;
+// Every `story: true` event is readable: its thing gets this many movie
+// seconds on screen in all, across cuts, within READ_GRACE movie seconds
+// after the beat's own span (at least TWO_SECONDS long) ends.
+export const TWO_SECONDS = 2.0, READ_GRACE = 1.5;
 // A change is seen if its actor is on screen within this many movie
 // seconds either side of it.
 export const CHANGE_WINDOW = 0.5;
@@ -34,8 +37,10 @@ export const MOST_COVERED = 0.4, MOST_OUT = 0.4, COVER_STEP = 0.2, EXIT_LEAD = 0
 export const SCENERY_SHARE = 0.5;
 // A prop a story beat changes must read this many movie seconds either side of its change.
 export const PROP_WINDOW = 1.0;
-// Within one shot: a dolly (metres) and a zoom (degrees of field of view).
-export const MOST_DOLLY = 1.0, MOST_ZOOM = 20;
+// Within one take, the sanity limits on a free camera: its travel (m/s),
+// its pan (degrees a second), its zoom (degrees of field of view a
+// second), and how fast its travel and its pan may change speed (per second).
+export const MOST_SPEED = 4.0, MOST_PAN = 60, MOST_ZOOM = 20, MOST_ACCEL = 4.0, MOST_PAN_ACCEL = 240;
 // Two characters' middles closer than this (metres) overlap.
 export const CLOSEST = 0.45;
 // The characters each prop's footprint excludes, and who may be inside it
@@ -52,7 +57,7 @@ export function checkCamera(g, { cut = [] } = {}, error, warn) {
   const { Movie, Stage, Camera, Events, FloorPlan, World, Adapter, Story } = g;
   let movie;
   try { movie = Movie.make(Story, { cut }); }
-  catch (x) { error(/shot|set-up|operator|position/.test(x.message) ? "shots" : "adapter", "-", x.message); return; }
+  catch (x) { error(/shot/.test(x.message) ? "shots" : "adapter", "-", x.message); return; }
   const { solved, clock, crew } = movie;
   const W = 960, H = 540;
   // A frame's views (one, or a split's panes), each with its projection
@@ -70,8 +75,8 @@ export function checkCamera(g, { cut = [] } = {}, error, warn) {
     for (const view of fr.views) { const r = shownIn(view, fr.f.story, name); if (r.share > best.share || !best.box) best = r; }
     return best;
   };
-  // A take's name in a message: the shot's id, and the pane's operator.
-  const nameOf = (t) => (t.shot.panes ? `${t.shot.id}/${t.operator}` : t.shot.id);
+  // A take's name in a message: the shot's id, and the pane's name.
+  const nameOf = (t) => (t.shot.panes ? `${t.shot.id}/${t.name}` : t.shot.id);
   const roomOf = (pos) => FloorPlan.roomAt([pos[0], pos[2]]);
 
   // adapter: the front door's swing is world.js's 0.45 s; at each key
@@ -121,58 +126,39 @@ export function checkCamera(g, { cut = [] } = {}, error, warn) {
     }
   }
 
-  // crew in frame: an operator not live, the director's chair, and every
-  // set-up walk stay out of every live view, unless hidden behind a wall.
-  const operators = Object.keys(Story.crew.operators);
-  const reportedCrew = new Set();
-  for (const fr of frames) {
-    const live = fr.views.map((x) => x.v.operator), story = fr.f.story;
-    const others = operators.filter((o) => !live.includes(o)).map((o) => ({ who: `operator ${o}`, box: crew.bodyBox(crew.whereAt(o, story).pos), walking: crew.whereAt(o, story).walking }));
-    others.push({ who: "the director's chair", box: crew.chairBox() });
-    for (const view of fr.views) for (const o of others) {
-      const id = nameOf(view.v.take), key = `${id} ${o.who}`;
-      if (reportedCrew.has(key)) continue;
-      const s = Camera.boxOnScreen(view.cam, o.box);
-      if (s.behind || s.inside <= 0) continue;
-      const mid = Stage.centreOf(o.box), top = [mid[0], o.box.y1, mid[2]];
-      if (Stage.hidden(view.cam.C, mid, story) && Stage.hidden(view.cam.C, top, story)) continue;
-      reportedCrew.add(key);
-      error("crew in frame", id, `has ${o.who}${o.walking ? " (walking a set-up)" : ""} in frame at movie ${fmt(fr.f.movie)}`);
-    }
-  }
-
-  // crew: a set-up fits before the operator's next shot, isn't walked while
-  // live, and its route crosses no wall, hedge or furniture; the outdoor
-  // crew stays outdoors; no live camera stands inside a prop's footprint.
-  for (const w of crew.walks) {
-    const theirs = crew.takes.filter((t) => t.operator === w.operator);
-    const next = theirs.find((t) => t.shot.storyStart >= w.leavesAt);
-    if (next && next.position === w.to && next.shot.storyStart < w.arrives) error("crew", nameOf(next), `needs ${w.operator} at ${w.to} at story ${fmt(next.shot.storyStart)}, but the set-up from ${w.fromName} (${w.route.length.toFixed(1)} m) arrives at ${fmt(w.arrives)}`);
-    for (const t of theirs) if (t.shot.storyStart < w.arrives && t.shot.storyEnd > w.leavesAt) error("crew", nameOf(t), `has ${w.operator} live while walking the set-up to ${w.to} (story ${fmt(w.leavesAt)} to ${fmt(w.arrives)})`);
-    for (const b of FloorPlan.blocked(w.route)) error("crew", w.operator, `walks the set-up to ${w.to} through ${b.what}`);
-    if (Story.crew.operators[w.operator].outdoors && FloorPlan.roomAt([w.toPos[0], w.toPos[2]]) !== "outdoors") error("crew", w.operator, `is outdoor crew, but sets up at ${w.to}, indoors`);
-  }
-  for (const t of crew.takes) {
-    if (Story.crew.operators[t.operator].outdoors !== (FloorPlan.roomAt([t.pos[0], t.pos[2]]) === "outdoors")) error("crew", nameOf(t), `puts ${t.operator} at ${t.position}, which isn't where ${t.operator} works`);
-    const at = crew.whereAt(t.operator, t.shot.storyStart);
-    if (at.walking || Math.hypot(at.pos[0] - t.pos[0], at.pos[2] - t.pos[2]) > 1e-6) error("crew", nameOf(t), `needs ${t.operator} at ${t.position}, but ${t.operator} is ${at.walking ? "walking a set-up" : "at " + at.pos.map((v) => v.toFixed(1)).join(", ")} then (a set-up must take them there)`);
-  }
+  // camera place: no camera stands within CAMERA_CLEAR_OF_TREE of the
+  // lying tree's axis (it would be inside its branches).
   const inTree = new Set();
   for (const fr of frames) for (const view of fr.views) {
     const p = view.v.camera.pos, t = Stage.treeAt(solved, fr.f.story), id = nameOf(view.v.take);
     if (t.state === "in the truck" || inTree.has(id)) continue;
     const d = pointToSegment([p[0], p[2]], [t.base[0], t.base[2]], [t.tip[0], t.tip[2]]);
-    if (d < CAMERA_CLEAR_OF_TREE) { inTree.add(id); error("crew", id, `stands ${d.toFixed(2)} m from the tree's axis at movie ${fmt(fr.f.movie)} (at least ${CAMERA_CLEAR_OF_TREE})`); }
+    if (d < CAMERA_CLEAR_OF_TREE) { inTree.add(id); error("camera place", id, `stands ${d.toFixed(2)} m from the tree's axis at movie ${fmt(fr.f.movie)} (at least ${CAMERA_CLEAR_OF_TREE})`); }
   }
 
-  // camera moves: within a take, a dolly (its move and its holds' pushes)
-  // of at most MOST_DOLLY metres and a zoom of at most MOST_ZOOM degrees.
+  // camera moves: the cameras are free, so the only limit is sanity: within
+  // a take no camera jumps (it travels at most MOST_SPEED m/s, pans at most
+  // MOST_PAN degrees a second, zooms at most MOST_ZOOM degrees a second) or
+  // jerks (its travel and its pan change speed by at most MOST_ACCEL m/s
+  // and MOST_PAN_ACCEL degrees a second, each per second).
+  const angle = (a, b) => { const d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; return (Math.acos(Math.max(-1, Math.min(1, d))) * 180) / Math.PI; };
+  const unit = (c) => { const v = [c.at[0] - c.pos[0], c.at[1] - c.pos[1], c.at[2] - c.pos[2]], L = Math.hypot(...v) || 1; return v.map((x) => x / L); };
   for (const t of crew.takes) {
-    const start = crew.cameraOf(t, t.shot.movieStart), end = crew.cameraOf(t, t.shot.movieEnd - 1e-6);
-    const dolly = Math.hypot(end.pos[0] - start.pos[0], end.pos[1] - start.pos[1], end.pos[2] - start.pos[2]);
-    if (dolly > MOST_DOLLY + 1e-9) error("camera moves", nameOf(t), `dollies ${dolly.toFixed(2)} m (its move and its holds' pushes), more than ${MOST_DOLLY}`);
-    const zoom = Math.abs(end.fov - start.fov);
-    if (zoom > MOST_ZOOM + 1e-9) error("camera moves", nameOf(t), `zooms ${zoom.toFixed(1)} degrees, more than ${MOST_ZOOM}`);
+    const s = t.shot, n = Math.floor((s.movieEnd - s.movieStart) / STEP);
+    const cams = [];
+    for (let i = 0; i <= n; i++) cams.push(crew.cameraOf(t, Math.min(s.movieEnd - 1e-6, s.movieStart + i * STEP)));
+    let lastV = null, lastP = null, bad = null;
+    for (let i = 1; i < cams.length && !bad; i++) {
+      const a = cams[i - 1], b = cams[i], m = s.movieStart + i * STEP;
+      const v = Math.hypot(b.pos[0] - a.pos[0], b.pos[1] - a.pos[1], b.pos[2] - a.pos[2]) / STEP, pan = angle(unit(a), unit(b)) / STEP, zoom = Math.abs(b.fov - a.fov) / STEP;
+      if (v > MOST_SPEED) bad = `moves its camera at ${v.toFixed(1)} m/s at movie ${fmt(m)} (at most ${MOST_SPEED}: no jumps within a shot)`;
+      else if (pan > MOST_PAN) bad = `pans ${pan.toFixed(0)} degrees a second at movie ${fmt(m)} (at most ${MOST_PAN})`;
+      else if (zoom > MOST_ZOOM) bad = `zooms ${zoom.toFixed(0)} degrees a second at movie ${fmt(m)} (at most ${MOST_ZOOM})`;
+      else if (lastV != null && Math.abs(v - lastV) / STEP > MOST_ACCEL) bad = `changes its camera's speed by ${(Math.abs(v - lastV) / STEP).toFixed(1)} m/s a second at movie ${fmt(m)} (at most ${MOST_ACCEL}: smooth moves)`;
+      else if (lastP != null && Math.abs(pan - lastP) / STEP > MOST_PAN_ACCEL) bad = `changes its pan's speed by ${(Math.abs(pan - lastP) / STEP).toFixed(0)} degrees a second a second at movie ${fmt(m)} (at most ${MOST_PAN_ACCEL}: smooth moves)`;
+      lastV = v; lastP = pan;
+    }
+    if (bad) error("camera moves", nameOf(t), bad);
   }
 
   // holds in shots: a hold plays inside one shot; a skip lands on a cut.
@@ -190,18 +176,20 @@ export function checkCamera(g, { cut = [] } = {}, error, warn) {
   const thingOf = (e) => (e.seen != null ? e.seen : Stage.THINGS.includes(e.actor) ? e.actor : null);
   const onScreen = (name, m) => { const fr = frames[frameIndex(m)]; return shownShare(fr, name).share >= SEEN_SHARE; };
 
-  // two seconds: each story event's actor (or its seen) is on screen for
-  // TWO_SECONDS movie seconds from the event's start.
+  // two seconds: each story beat is readable on screen: its actor (or its
+  // seen) is on screen TWO_SECONDS movie seconds in all, in any shots
+  // (across cuts, or in a cutaway to it), from the beat's start to
+  // READ_GRACE after its span (at least TWO_SECONDS long) ends.
   for (const e of solved.events) {
     if (!e.story) continue;
     const what = thingOf(e);
     if (!what) { error("two seconds", e.id, `is a story event of ${e.actor}, which the stage doesn't show`); continue; }
-    const m0 = clock.shownAt(e.start);
-    for (let m = m0; m < m0 + TWO_SECONDS - 1e-9; m += STEP) {
-      if (onScreen(what, m)) continue;
-      const fr = frames[frameIndex(m)];
-      error("two seconds", e.id, `has ${what} off screen at movie ${fmt(m)}, ${(m - m0).toFixed(1)} s after it starts (shot ${fr.f.shot.id}: ${shownShare(fr, what).why})`);
-      break;
+    const m0 = clock.shownAt(e.start), m1 = Math.min(movie.length, Math.max(m0 + TWO_SECONDS, clock.shownAt(e.end)) + READ_GRACE);
+    let shown = 0, missed = null;
+    for (let m = m0; m < m1 - 1e-9; m += STEP) { if (onScreen(what, m)) shown += STEP; else if (!missed) missed = m; }
+    if (shown < TWO_SECONDS - 1e-9) {
+      const fr = frames[frameIndex(missed)];
+      error("two seconds", e.id, `has ${what} on screen ${shown.toFixed(1)} movie s in all (at least ${TWO_SECONDS}), first off at movie ${fmt(missed)} (shot ${fr.f.shot.id}: ${shownShare(fr, what).why})`);
     }
   }
 

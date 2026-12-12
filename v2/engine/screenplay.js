@@ -5,8 +5,8 @@
 // Per scene, a heading from where the shots look (EXT. for outdoors, INT.
 // and the room, SPLIT SCREEN when two rooms share the frame). Per beat, in
 // story order: an ON line for the shot on screen as the beat starts and for
-// each shot that starts in it (the operator, where they stand, the lens,
-// the technique), and a sentence per event: its `line`, or its name, with
+// each shot that starts in it (where its camera is, the lens, the
+// technique), and a sentence per event: its `line`, or its name, with
 // the sound effects in capitals and the one spoken line in quotes; each
 // character named in capitals the first time; a choice's reason in
 // brackets; in a split, LEFT or RIGHT for the pane the actor is in.
@@ -33,8 +33,9 @@ const Screenplay = (() => {
 
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
   const roomName = (room) => (room === "outdoors" ? "EXT. THE FRONT LAWN" : `INT. THE ${room.toUpperCase()}`);
-  // The room a take looks at: the floor under its aim.
-  const roomOfTake = (t) => FloorPlan.roomAt([t.aim[0], t.aim[2]]);
+  // The room a take (with its shot, from Crew.plan) looks at: the floor
+  // under its aim as its shot starts.
+  const roomOfTake = (crew, t) => { const c = crew.cameraOf(t, t.shot.movieStart); return FloorPlan.roomAt([c.at[0], c.at[2]]); };
   // A character's floor point at story second t, as [x, z].
   function floorAt(solved, actor, t) {
     const p = Events.positionAt(solved, actor, t);
@@ -42,15 +43,15 @@ const Screenplay = (() => {
     return Array.isArray(p) ? [p[0], p[p.length - 1]] : [p.x, p.z];
   }
 
-  // The ON line for shot s: its id and title, then each take's operator,
-  // position, lens and the technique.
+  // The ON line for shot s: its id and title, then each take's camera, lens
+  // and the technique.
   function onLine(s) {
-    const rig = (t) => `${t.operator} at ${t.position}, ${t.fov} degrees`;
+    const rig = (t) => Crew.rigOf({ ...t, name: null });
     if (s.panes) {
       const sides = s.panes.map((p, i) => `${i === 0 ? "LEFT" : i === s.panes.length - 1 ? "RIGHT" : "MIDDLE"}, ${rig(p)}`);
       return `ON ${s.id}, ${s.title.toUpperCase()}, SPLIT SCREEN: ${sides.join("; ")}.`;
     }
-    return `ON ${s.id}, ${s.title.toUpperCase()}: ${rig(s)}, ${s.technique}${s.move ? ", moving" : ""}.`;
+    return `ON ${s.id}, ${s.title.toUpperCase()}: ${rig(s)}, ${s.technique}.`;
   }
 
   function make(movie) {
@@ -106,7 +107,7 @@ const Screenplay = (() => {
       // In a split, the pane the actor is in.
       if (shot && shot.panes && story.characters[e.actor]) {
         const at = floorAt(solved, e.actor, e.start), room = at && FloorPlan.roomAt(at);
-        const i = shot.panes.findIndex((p) => roomOfTake(p) === room);
+        const i = shot.takes.findIndex((p) => roomOfTake(crew, p) === room);
         if (i >= 0) text = `${i === 0 ? "LEFT" : "RIGHT"}: ${text}`;
       }
       return /[.!?"]$/.test(text) ? text : `${text}.`;
@@ -163,7 +164,7 @@ const Screenplay = (() => {
       let samples = 0, split = 0;
       for (let m = from; m < to; m += SAMPLE) {
         samples++;
-        const rooms = new Set(crew.liveAt(m).views.map((v) => roomOfTake(v.take)));
+        const rooms = new Set(crew.liveAt(m).views.map((v) => roomOfTake(crew, v.take)));
         for (const r of rooms) seen.set(r, (seen.get(r) || 0) + 1);
         if (rooms.size > 1) split++;
       }

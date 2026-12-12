@@ -7,7 +7,7 @@
 // A director pauses on any frame, steps a frame at a time, and leaves a
 // note on it. The note carries where it was made: the frame (at 30 a
 // second), the movie and story seconds, the beat, the shot (its id and
-// title), each take's operator and position, the lens, the technique and
+// title), each take's camera, the lens, the technique and
 // why (the shot's own words, from the object the crew films it with), and
 // the events in progress (ids and names). Every note says `card: "v2"`.
 //
@@ -308,9 +308,7 @@
         beat: beat.title,
         shot_id: s.id,
         shot: `${s.id} ${s.title}`,
-        operator: takes.map((t) => t.operator).join(" | "),
-        position: takes.map((t) => t.position).join(" | "),
-        camera: takes.map((t) => `${t.operator} at ${t.position}, ${t.fov} degrees${t.move ? ", moving" : ""}`).join(" | "),
+        camera: takes.map((t) => Crew.rigOf(t)).join(" | "),
         technique: s.technique,
         technique_words: TECHNIQUES[s.technique] || s.technique,
         why: s.why,
@@ -597,8 +595,6 @@
         beat: a.beat,
         shot_id: a.shot_id,
         shot: a.shot,
-        operator: a.operator,
-        position: a.position,
         camera: a.camera,
         technique: a.technique,
         why: a.why,

@@ -5,7 +5,7 @@
 //   node v2/tools/events.mjs
 import { load } from "./load.mjs";
 
-const { Events, Clock, FloorPlan, Story, Movie } = load();
+const { Events, Clock, FloorPlan, Story, Movie, Crew } = load();
 const solved = Events.solve(Story);
 const holds = [];
 for (const n of Object.keys(Story.scenes)) holds.push(...(Story.scenes[n].holds || []));
@@ -41,8 +41,8 @@ console.log("\nHOLDS AND SKIPS");
 for (const h of clock.holds) console.log(`${Clock.describe(h.anchor).padEnd(22)} story ${s(h.at)}  movie ${s(clock.shownAt(h.at))}  ${h.skip ? `skip ${s(h.skip)}` : `for ${h.for}, rate ${h.rate}`}  ${h.why || ""}`);
 
 console.log("\nSHOTS (movie seconds; what each claims to show)");
-// A take: its operator, position, lens and what it claims; a split lists its panes, left to right.
-const take = (t) => `${t.operator} @ ${t.position}, fov ${t.fov}${t.move ? " (moves)" : ""}: ${t.shows.map((x) => (typeof x === "string" ? x : x.what)).join(", ")}`;
+// A take: its camera, lens and what it claims; a split lists its panes, left to right.
+const take = (t) => `${Crew.rigOf(t)}: ${t.shows.map((x) => (typeof x === "string" ? x : x.what)).join(", ")}`;
 for (const sh of Movie.make(Story).crew.shots)
   console.log(`${sh.id.padEnd(3)} ${s(sh.movieStart).padStart(7)} to ${s(sh.movieEnd).padStart(7)}  ${sh.title}${sh.panes ? " (split)" : ""}  ${sh.takes.map(take).join("  |  ")}`);
 

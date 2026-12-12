@@ -5,7 +5,7 @@
 // lettering for each entry of the lettering list (story/lettering.js), her
 // one line in a speech bubble, his thought bubbles (pictures), and a
 // caption for each stubbed gesture (none are left; the check refuses one). With `caption`, a strip at the bottom
-// names the shot, its operators and the two clocks (for the frame tool and
+// names the shot, its cameras and the two clocks (for the frame tool and
 // the player's debug view).
 "use strict";
 
@@ -161,7 +161,7 @@ const Render = (() => {
     }
     if (f.title > 0) titleCard(ctx, f.title, m, W, H);
     if (caption) {
-      const s = f.shot, takes = f.views.map((v) => `${v.operator} @ ${v.take.position}, fov ${v.camera.fov.toFixed(0)}`).join("  |  ");
+      const s = f.shot, takes = f.views.map((v) => `${v.name ? v.name + ": " : ""}${v.camera.pos.map((x) => x.toFixed(1)).join(", ")}, fov ${v.camera.fov.toFixed(0)}`).join("  |  ");
       const shows = s.takes.map((t) => t.shows.map((x) => (typeof x === "string" ? x : x.what)).join(", ")).join(" | ");
       ctx.fillStyle = "rgba(15,20,30,0.75)"; ctx.fillRect(0, H - 44, W, 44);
       ctx.fillStyle = "#fff"; ctx.font = "bold 15px sans-serif";

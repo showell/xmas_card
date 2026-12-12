@@ -1,6 +1,6 @@
 // frames.mjs loads the v2 card (v2/index.html) in headless Chromium and
 // saves a frame every STEP movie seconds, with the caption strip (the shot,
-// its operator, both clocks, what it claims to show), as <out>/<movie
+// its camera, both clocks, what it claims to show), as <out>/<movie
 // seconds>.png; then contact sheets of 16 frames (4 by 4) as
 // <out>/sheet-<first>-<last>.png. It fails on any console error or uncaught
 // exception in the page. The browser is roc-apps' tools/chromium.mjs.

@@ -2,7 +2,7 @@
 // each scene's heading; each beat (story/beats.js) with its movie and story
 // seconds and its screenplay text (engine/screenplay.js, the same text
 // director's mode shows); under it each shot that starts in the beat, with
-// its seconds on both clocks, its length on screen and its words (operator,
+// its seconds on both clocks, its length on screen and its words (camera,
 // position, aim, lens, technique, why, shows), and the holds and skips that
 // fall in the beat. A shot under 2 s on screen is marked "under 2 s"; every
 // event whose `plus` is over 0.5 s is listed as hand timing.
@@ -13,14 +13,14 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const V2 = join(dirname(fileURLToPath(import.meta.url)), "..");
-const { Story, Movie, Clock, Screenplay, Events } = load({ scripts: [...SCRIPTS, join(V2, "story/beats.js"), join(V2, "engine/screenplay.js")] });
+const { Story, Movie, Clock, Screenplay, Events, Crew } = load({ scripts: [...SCRIPTS, join(V2, "story/beats.js"), join(V2, "engine/screenplay.js")] });
 const movie = Movie.make(Story);
 const sp = Screenplay.make(movie);
 
 const s1 = (x) => x.toFixed(1);
 const s2 = (x) => x.toFixed(2);
 const what = (x) => (typeof x === "string" ? x : x.what);
-const take = (t) => `${t.operator} at ${t.position}, aim ${t.aim.map((v) => v.toFixed(1)).join(", ")}, fov ${t.fov}${t.move ? " (moves)" : ""}; shows ${t.shows.map(what).join(", ")}`;
+const take = (t) => `${Crew.rigOf(t)}; shows ${t.shows.map(what).join(", ")}`;
 
 const out = [];
 out.push("# The Christmas card, v2: the beat sheet", "");
