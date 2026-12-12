@@ -24,7 +24,11 @@ and when they do they still face the action. Each has a reason:
 
 ## The robot (the husband)
 
-**Who he is.** Hasty, but somewhat resourceful. He is the only actor who
+**Who he is.** Hasty, but somewhat resourceful, and a little lazy. His
+bad decisions come from the in-between: too hasty to stop and think, too
+lazy to do the sensible extra step (like moving the box closer). He is
+never played as dumb, and his mistakes are never exaggerated so far that
+they slow the story. He is the only actor who
 gets to ham it up a little, and even he is kept in check. He has real
 robot muscles and is physically bigger than his wife: he lifts the
 whole tree off the truck without effort. It's his lack of patience, not
@@ -82,7 +86,8 @@ mild smile at a revelation, and his one big smile at the very end.
    shown). The tree won't stand straight in it, so he props it with
    books from the shelf, from the side it leans toward.
 4. **His static charge.** The box of twelve ornaments, with the star on
-   top of them, sits across the room, and he never moves it closer to
+   top of them, sits across the room, toward the camera's south wall: not
+   extreme, but at least three paces from the tree, and he never moves it closer to
    the tree, so in his haste to get the job done he shuffles back and
    forth across the rug again and again: a lot of wasted motion. He puts
    the star on top, and among the ornaments he hangs the pink one, the
