@@ -50,7 +50,9 @@ mild smile at a revelation, and his one big smile at the very end.
    truck without effort and carries it toward the front door. He is
    strong, but the tree is heavy too, and about halfway to the door he is
    tired enough to set it down on the lawn, and he starts on it right
-   there, halfway. He tries to get the
+   there, halfway. The dog bounds up during the carry. He acknowledges
+   him with a warm look, but there is no pat: he is busy and already
+   tired, and he is thinking only about the knot. He tries to get the
    rope off: he tugs, then snips with the dull scissors from the hatch on
    his chest, his tool stash, and a couple of
    snips fail while his frustration builds (he may ham it a little). The
@@ -221,7 +223,8 @@ startled.
 
 **His beats:**
 
-1. **The lawn.** He comes out to greet the robot and watches the tree
+1. **The lawn.** He comes out to greet the robot, bounding up during
+   the carry, and gets a warm look but no pat. He watches the tree
    escapade until the second sproing. The first sproing doesn't send him
    off. At the second sproing, when the robot gets entwined, he startles
    visibly and runs back inside through the open front door. A visible
