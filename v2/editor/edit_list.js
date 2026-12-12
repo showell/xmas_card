@@ -45,7 +45,8 @@ const EditList = (() => {
       for (const v of s.takes) {
         v.shot = s; v.pushes = [];
         v.showing = v.shows.map((x) => typeof x === "string" ? { what: x, from: s.movieStart, until: s.movieEnd }
-          : { what: x.what, from: Math.max(s.movieStart, clock.shownAt(Events.timeAt(solved, x.from))), until: s.movieEnd });
+          : { what: x.what, from: x.from ? Math.max(s.movieStart, clock.shownAt(Events.timeAt(solved, x.from))) : s.movieStart,
+            until: x.until ? Math.min(s.movieEnd, clock.shownAt(Events.timeAt(solved, x.until))) : s.movieEnd });
       }
     });
     const cameraOf = (v, m) => cameras.cameraOf(v.shot.plan, m, v.shot.movieStart, v.shot.movieEnd);

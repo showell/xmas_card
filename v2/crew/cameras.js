@@ -26,7 +26,7 @@
 // A close-up written `over` a character (the first sproing's knock) puts the
 // camera where the cameraman stands: STAND metres past where the character's
 // move over the take ends, along it, at the cameraman's eye (STAND_Y), aimed
-// at the take's subject. The character falls toward the lens and lands short
+// at the take's subject (high enough to see the ground past him). The character falls toward the lens and lands short
 // of it; his body is the take's declared foreground, which may crop at the
 // frame's edge (the checks hold the subject, not the foreground).
 "use strict";
@@ -37,8 +37,8 @@ const Cameras = (() => {
   const FILL = { establishing: 0.85, wide: 0.7, "two-shot": 0.6, medium: 0.8, "close-up": 0.75 };
   // The least standing height on screen (a share of the frame's height) of
   // every character subject, by type, with a margin over the size check's.
-  const READ = { wide: 0.26, "two-shot": 0.3 };
-  const STAND = 2.4, STAND_Y = 1.9;
+  const READ = { wide: 0.26, "two-shot": 0.45 };
+  const STAND = 2.8, STAND_Y = 3.0;
   const EYE = 1.35, PAN_LAG = 0.8, SAMPLES = 9, ASPECT = 16 / 9;
   const SHAKE = 0.12, SHAKE_FOR = 1.1, SHAKE_HZ = 11;
   // Every subject must show at least this share in the rig the crew picks.
@@ -51,7 +51,8 @@ const Cameras = (() => {
     // The subjects' boxes, as one box, at story second t.
     // A subject is a name, or { what, from } (on from an anchor the director names).
     const nameOf = (s) => (typeof s === "string" ? s : s.what);
-    const present = (subject, t) => subject.filter((s) => typeof s === "string" || t >= Events.timeAt(solved, s.from) - 1e-9).map(nameOf);
+    const present = (subject, t) => subject.filter((s) => typeof s === "string"
+      || ((!s.from || t >= Events.timeAt(solved, s.from) - 1e-9) && (!s.until || t < Events.timeAt(solved, s.until) + 1e-9))).map(nameOf);
     const boxAt = (subject, t) => {
       const names = present(subject, t).length ? present(subject, t) : subject.map(nameOf);
       const bs = names.map((n) => Stage.bounds(solved, n, t)).filter(Boolean);

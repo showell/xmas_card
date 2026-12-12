@@ -39,8 +39,8 @@ const Stage = (() => {
   // A prop that lies on the ground in one state, where the robot was when
   // it got there, with its placeholder's size (metres) and colour.
   const DROPPED = {
-    netting: { state: "heap", w: 0.6, h: 0.25, color: "#efe6cf" },
-    scissors: { state: "on the lawn", w: 0.25, h: 0.06, color: "#c0c0c0", behind: 1.4 }, // tossed over his shoulder (1.24): they land behind him
+    netting: { state: "heap", w: 0.6, h: 0.25, color: "#efe6cf", behind: -0.5 }, // the cut twine drops off the knot, ahead of him
+    scissors: { state: "on the lawn", w: 0.25, h: 0.06, color: "#c0c0c0", behind: -0.35 }, // they fall from his hand at the third snip (1.28), just ahead of him
     shears: { state: "on the lawn", w: 0.45, h: 0.08, color: "#9a6b3a" },
   };
   // Netting states in which it is on the tree, or on him.
@@ -226,7 +226,7 @@ const Stage = (() => {
   }
 
   // Where a dropped prop lies: where the robot stood when it got there, or
-  // `behind` metres behind him, the way he faced, if he tossed it.
+  // `behind` metres behind him, the way he faced (less than 0: ahead of him).
   function droppedBox(solved, name, story) {
     const D = DROPPED[name], changes = solved.changes.get(name).filter((c) => c.time <= story);
     const last = changes[changes.length - 1];

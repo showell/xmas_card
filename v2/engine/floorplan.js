@@ -21,6 +21,8 @@ const FloorPlan = (() => {
     "greet": [7.1, 12.05],        // where the dog meets him, beside the bundle's base end, within his pat's reach of `lawn spot`
     "watch": [10.22, 12.66],      // where the dog bounds off to (1.15): 3.2 m, a gallop as long as the old trot, so nothing after moves
     "doorstep": [12.6, 15.3],
+    "round the dog": [11.4, 12.2],  // his run to the door (1.36) swings round the dog at `watch`, not through him
+    "latch side": [13.55, 15.45],   // where he shoves the door (1.37): at its latch side, east, so he doesn't stand in front of it
     "doorside": [13.9, 15.5],
     "bag tip": [12.6, 11.6],
     "bag base": [12.6, 14.1],       // the trunk end, 0.5 m past the bundle's base, so he bags it beside the branches, not inside them, and C sees the knot past him
@@ -43,7 +45,7 @@ const FloorPlan = (() => {
     // Added by lane 1 (lane1-notes.md): places the plan's events need and
     // its table doesn't name.
     "door east": [13.2, 16.5],      // the wife, inside, east of the door, before 1.3
-    "threshold": [12.75, 16.25],    // the wife in the open doorway, where 1a sees her wave and shiver (1.6, 1.6a), once the dog is out
+    "threshold": [13.0, 16.25],     // the wife at the open doorway's east side, clear of the dog trotting out    // the wife in the open doorway, where 1a sees her wave and shiver (1.6, 1.6a), once the dog is out
     "snip spot": [7.96, 11.88],     // where he snips the netting (1.28): past the bundle's base end, not inside it, so the spring and the heap read from B
     "bowled": [8.5, 10.95],         // the way the spring bowls him (1.30): south, away from the base, toward the street side, so the knock's camera (where he falls) keeps the line
     "by the heap": [7.36, 11.88],   // where he stands at the heap for the magnetism (2.16): west of it, so A sees the shears and the heap past his side

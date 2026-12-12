@@ -232,7 +232,7 @@ Story.scenes[1] = {
     { id: "1.36", name: "he runs to the front door", actor: "robot", after: "1.35",
       reason: "hasty: a straight run",
 
-      law: "run", path: ["doorstep"] },
+      law: "run", path: ["round the dog", "latch side"] },
 
     { id: "1.37", name: "he shoves the door", actor: "robot", after: "1.36",
       reason: "hasty: a shove",

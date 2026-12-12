@@ -22,7 +22,7 @@ Story.staging[1] = {
       action: "she opens the door, the dog trots out, and she shuts it on the snow",
       marks: { wife: { at: "threshold", facing: "dog" }, dog: { at: "path" }, robot: { at: "tailgate", facing: "truck" } },
       line: "lawn",
-      shots: [{ take: "A", type: "wide", subject: ["wife", "front door", { what: "dog", from: { with: "1.5" } }], side: "south", movement: "still",
+      shots: [{ take: "A", type: "wide", subject: [{ what: "wife", from: { with: "1.6a" }, until: { with: "1.7" } }, "front door", { what: "dog", from: { with: "1.5" } }], side: "south", movement: "still",
         why: "the door and the two coming out of it, readable; the establishing shot already gave the truck's place, so no split" }],
       reason: "a setup: she lets the dog out to meet him" },
     { beat: "the greeting", starts: { with: "1.9" }, owner: "robot",
@@ -62,9 +62,11 @@ Story.staging[1] = {
       reason: "let the beat sink in, held" },
     { beat: "the door", starts: { with: "1.35" }, owner: "robot",
       action: "he looks at the house, runs to the door, shoves it open, runs back",
-      marks: { robot: { at: "doorstep", facing: "front door" }, dog: { at: "watch", facing: "robot" } },
+      marks: { robot: { at: "latch side", facing: "front door", why: "the shove from the latch side; he never stands in front of the door" }, dog: { at: "watch", facing: "robot" } },
       line: "lawn",
-      shots: [{ take: "A", type: "wide", subject: ["robot", "front door"], side: "south", movement: "pan", why: "his run to the door and back, the pan with him" }],
+      shots: [
+        { take: "A", type: "wide", subject: ["robot"], side: "south", movement: "pan", why: "his run to the door and back, the pan with him" },
+        { take: "B", type: "wide", subject: ["robot", "front door"], side: "south", movement: "still", why: "the shove and the door swinging open, both whole" }],
       reason: "sets up scene 2's doorway" },
   ],
 };

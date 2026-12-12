@@ -196,6 +196,8 @@ export function checkArt(g, { cut = [] } = {}, error) {
     for (const x of [e, ...after]) {
       const ges = Gestures.of(x) || {};
       if (x.acts) names.push(x.acts);
+      // A path to a point of a prop ({ at, point }: the tree's tip) goes to that prop.
+      for (const p of x.path || []) if (p && typeof p === "object" && p.point) names.push("tree");
       for (const mv of x.moves || []) if (Stage.THINGS.includes(mv.machine) && mv.machine !== "robot") names.push(mv.machine);
       for (const k of ["at", "on"]) if (typeof ges[k] === "string") names.push(ges[k]);
       if (typeof ges.look === "string") looks.push(ges.look);
@@ -342,10 +344,19 @@ export function subjectsOf(g, solved, fr, live, W, H) {
       if (!r.box || r.box.behind || r.share <= 0) continue;
       out.group.push(item.what); boxes.push(r.box);
     }
+    // A character's standing height on screen (its pose aside: a crouch or a fall reads at the same size).
+    const standing = (n) => {
+      const b = Stage.bounds(solved, n, fr.f.story), c = Stage.centreOf(b), S = Stage.SIZES[n];
+      const tall = typeof S.h === "number" ? S.h : S.h.standing;
+      const foot = cam.project([c[0], b.y0, c[2]]), head = cam.project([c[0], b.y0 + tall, c[2]]);
+      return foot && head ? Math.abs(foot.y - head.y) / H : null;
+    };
     if (boxes.length >= 2) {
       const x0 = Math.min(...boxes.map((b) => b.x0)), x1 = Math.max(...boxes.map((b) => b.x1));
       const y0 = Math.min(...boxes.map((b) => b.y0)), y1 = Math.max(...boxes.map((b) => b.y1));
-      out.span = (x1 - x0) / cam.W; out.middle = (x0 + x1) / 2 / cam.W; out.fill = Math.max(out.span, (y1 - y0) / cam.H);
+      // Its fill: its width, or its tallest standing height, whichever is more.
+      void y0; void y1;
+      out.span = (x1 - x0) / cam.W; out.middle = (x0 + x1) / 2 / cam.W; out.fill = Math.max(out.span, ...out.group.map((n) => standing(n) || 0));
     }
     const written = v.take.subject;
     const picks = written ? [{ what: written, id: "its subject" }] : byStart.map((e) => ({ what: e.seen != null ? e.seen : e.actor, id: e.id }));
@@ -355,12 +366,7 @@ export function subjectsOf(g, solved, fr, live, W, H) {
       out.subject = p.what; out.id = p.id; out.x = r.box.cx / cam.W;
       // A character subject's size is its group's: the tallest of it and the
       // characters in view with it (a pet beside a person reads with him).
-      if (Story.characters[p.what]) for (const n of [p.what, ...out.group]) {
-        const b = Stage.bounds(solved, n, fr.f.story), c = Stage.centreOf(b), S = Stage.SIZES[n];
-        const tall = typeof S.h === "number" ? S.h : S.h.standing;
-        const foot = cam.project([c[0], b.y0, c[2]]), head = cam.project([c[0], b.y0 + tall, c[2]]);
-        if (foot && head) out.h = Math.max(out.h || 0, Math.abs(foot.y - head.y) / H);
-      }
+      if (Story.characters[p.what]) for (const n of [p.what, ...out.group]) { const h = standing(n); if (h != null) out.h = Math.max(out.h || 0, h); }
       break;
     }
     return out;
