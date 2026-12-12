@@ -40,7 +40,7 @@ export function doorwayStory() {
       states: ["standing", "thrown back", "lying", "sitting, dazed", "crouched"],
       initial: "standing",
       moves: [
-        { move: "standing -> thrown back", guards: [{ on: "tree: on the lawn, bagged -> open on the lawn" }] },
+        { move: "standing -> thrown back", guards: [{ forcedBy: "tree: on the lawn, bagged -> open on the lawn" }] },
         "thrown back -> lying -> sitting, dazed -> standing",
         { move: "standing <-> crouched", guards: [{ when: "robot place: in the living room" }] },
       ],
@@ -87,7 +87,7 @@ export function doorwayStory() {
       states: ["on the lawn, bagged", "open on the lawn", "carried in", "in the stand, leaning", "in the stand, propped"],
       initial: "on the lawn, bagged",
       moves: [
-        { move: "on the lawn, bagged -> open on the lawn", guards: [{ on: "rope: around the bag -> on the lawn, short" }] },
+        { move: "on the lawn, bagged -> open on the lawn", guards: [{ forcedBy: "rope: around the bag -> on the lawn, short" }] },
         { move: "open on the lawn -> carried in", guards: [{ on: "robot place: outdoors -> in the hall" }] },
         { move: "carried in -> in the stand, leaning", guards: [{ when: "robot place: in the living room" }] },
         { move: "in the stand, leaning -> in the stand, propped", guards: [{ all: "books: propping the tree" }] },

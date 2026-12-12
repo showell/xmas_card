@@ -19,7 +19,8 @@ test("the test story builds, every machine in its initial state", () => {
   assert.equal(world.machines.size, 10);
   assert.equal(initialStates(world).get("front door"), "shut");
   assert.deepEqual([...world.machines.get("tree").table.get("on the lawn, bagged").keys()], ["open on the lawn"]);
-  assert.deepEqual(world.movesTiedTo.get("rope: around the bag -> on the lawn, short"), [{ machine: "tree", from: "on the lawn, bagged", to: "open on the lawn" }]);
+  assert.deepEqual(world.movesForcedBy.get("rope: around the bag -> on the lawn, short"), [{ machine: "tree", from: "on the lawn, bagged", to: "open on the lawn" }]);
+  assert.equal(world.movesForcedBy.get("robot place: outdoors -> in the hall"), undefined);
 });
 
 // The inventory and the machines (G9).
@@ -153,9 +154,11 @@ test("a quantifier names a group and states some member has (G1)", () => {
   storyWith((s) => { move(s).guards = [{ any: "books: propping the tree" }]; })();
 });
 
-test("an on guard names a move of another machine (G5)", () => {
+test("an on or forcedBy guard names a move of another machine (G5)", () => {
   const move = (s) => moveSpec(s, "robot body", "standing -> thrown back");
-  assertWorldError(storyWith((s) => { move(s).guards = [{ on: "tree: on the lawn, bagged -> carried in" }]; }), "actors", "which isn't a move of tree");
+  assertWorldError(storyWith((s) => { move(s).guards = [{ on: "tree: on the lawn, bagged -> carried in" }]; }), "actors", 'its "on" guard names tree: on the lawn, bagged -> carried in, which isn\'t a move of tree');
+  assertWorldError(storyWith((s) => { move(s).guards = [{ forcedBy: "tree: on the lawn, bagged -> carried in" }]; }), "actors", 'its "forcedBy" guard names tree: on the lawn, bagged -> carried in, which isn\'t a move of tree');
+  assertWorldError(storyWith((s) => { move(s).guards = [{ forcedBy: "robot body: thrown back -> lying" }]; }), "actors", "reads its own machine");
   assertWorldError(storyWith((s) => { move(s).guards = [{ on: "tree: on the lawn, bagged <-> open on the lawn" }]; }), "actors", 'a move is written "machine: a -> b"');
   assertWorldError(storyWith((s) => { move(s).guards = [{ on: "robot body: thrown back -> lying" }]; }), "actors", "reads its own machine");
   storyWith((s) => { move(s).guards = [{ on: "rope: around the bag -> on the lawn, short" }]; })();

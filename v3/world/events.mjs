@@ -5,7 +5,7 @@
 //
 // Only a character is an event's actor (G8). An event's moves are one act,
 // made together: every guard but `on` reads the world as it stood before
-// the event, and `on` reads the event's own moves (G5). Every error here is
+// the event, and `on` and `forcedBy` read the event's own moves (G5). Every error here is
 // the director's: the story's events are the director's blocking.
 //
 //   applyEvent(world, statesBefore, event) -> statesAfter
@@ -36,9 +36,11 @@ function holds(guard, statesBefore, world, eventMoveKeys) {
       const detail = guard.form === "all" ? `${outside.join(", ")} ${outside.length === 1 ? "isn't" : "aren't"}` : guard.form === "none" ? `${inSet.join(", ")} ${inSet.length === 1 ? "is" : "are"}` : "none is";
       return `needs ${guard.form} of ${guard.group} in ${guard.states.join(" | ")}, but ${detail}`;
     }
-    case "on": {
+    case "on":
+    case "forcedBy": {
       const key = moveKey(guard.machine, guard.from, guard.to);
-      return eventMoveKeys.has(key) ? null : `is one act with ${key}, which this event doesn't make`;
+      if (eventMoveKeys.has(key)) return null;
+      return guard.form === "on" ? `happens only on ${key}, which this event doesn't make` : `is forced by ${key}, which this event doesn't make`;
     }
   }
   throw new Error(`unreachable: guard form ${guard.form}`);
@@ -80,14 +82,14 @@ export function applyEvent(world, statesBefore, event) {
       const wrong = holds(guard, statesBefore, world, eventMoveKeys);
       if (wrong) fail(ROLE, `${label}: ${key} ${wrong}`);
     }
-    // `on`, the other way: a move this one is tied to can't be left out.
-    // Every machine standing where a move tied to this one starts must make
-    // one of those tied moves in the same event.
-    const tied = (world.movesTiedTo.get(key) ?? []).filter((t) => statesBefore.get(t.machine) === t.from);
+    // `forcedBy`, the other way: a move this one forces can't be left out.
+    // Every machine standing where a move forced by this one starts must
+    // make one of those forced moves in the same event.
+    const tied = (world.movesForcedBy.get(key) ?? []).filter((t) => statesBefore.get(t.machine) === t.from);
     const tiedMachines = [...new Set(tied.map((t) => t.machine))];
     for (const m of tiedMachines) {
       const options = tied.filter((t) => t.machine === m).map((t) => moveKey(t.machine, t.from, t.to));
-      if (!options.some((o) => eventMoveKeys.has(o))) fail(ROLE, `${label}: ${key} is one act with ${options.join(" or ")}, which this event doesn't make`);
+      if (!options.some((o) => eventMoveKeys.has(o))) fail(ROLE, `${label}: ${key} forces ${options.join(" or ")}, which this event doesn't make`);
     }
   }
 

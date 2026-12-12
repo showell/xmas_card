@@ -159,9 +159,14 @@ This section gives the notation the rest of the doc uses.
   - `when M: a | b` (one of several states; gap G4);
   - `all G: S`, `none G: S` and `any G: S` (a quantifier over a group of
     machines G and a set of states S; gap G1);
-  - `on M: a -> b` (the two moves are one act: each holds only on an
-    event that makes both, so neither can happen without the other; it is
-    written on one of the two moves; gap G5);
+  - `on M: a -> b` (one way: this move happens only in an event that
+    also makes that move; that move may happen alone. The tree is carried
+    in only on his crossing, but he may cross without it; gap G5);
+  - `forcedBy M: a -> b` (both ways, for physics: this move happens only
+    with that move, and that move can't happen while this machine stands
+    where this move starts unless this move happens too. The snip forces
+    the sproing, the sproing forces his fall, the zap takes all eight at
+    once; gap G5);
   - `by: [actor]` on a single move (gap G2).
 - **Several guards on one move** are written with "and", and all of them
   must hold. Today's guard object takes one `when` (gap G12).
@@ -238,15 +243,15 @@ it, so no fall can happen anywhere else:
 
 | move | guard | cite |
 |---|---|---|
-| standing -> thrown back | `on tree: on the lawn, bagged -> open on the lawn` | R1, the first sproing |
-| standing -> flung back | `on tree: jammed in the doorway -> open at the door` | v1 ~23: it springs back out of the doorway |
+| standing -> thrown back | `forcedBy tree: on the lawn, bagged -> open on the lawn` | R1, the first sproing |
+| standing -> flung back | `forcedBy tree: jammed in the doorway -> open at the door` | v1 ~23: it springs back out of the doorway |
 | thrown back -> lying; flung back -> lying | | v1 ~19, ~23 |
 | lying -> sitting, dazed -> standing | | v1 ~19, ~29 |
-| standing -> entwined, on his feet | `on bag: loosely around the tree -> on him` | R2, the second sproing |
+| standing -> entwined, on his feet | `forcedBy bag: loosely around the tree -> on him` | R2, the second sproing |
 | entwined, on his feet -> toppled, entwined | `when bag: on him` | v1 ~27 |
 | toppled, entwined -> lying | `on bag: on him -> on the lawn` | R2 ("He wriggles free"), v1 ~29 (the bag rides up over his head and off) |
 | standing <-> crouched | `when robot place: in the living room` | R3, R7; his own act, caused by no prop |
-| standing -> jerked back from the steam | `on oven door: shut again -> banged open` | R6: his own hasty opening of the oven (4.11); he never touches the pan bare-handed |
+| standing -> jerked back from the steam | `forcedBy oven door: shut again -> banged open` | R6: his own hasty opening of the oven (4.11); he never touches the pan bare-handed |
 | jerked back from the steam -> standing | | R6 |
 
 The tree reaches each of `open on the lawn` and `open at the door` once
@@ -346,7 +351,7 @@ end" (R-face, R7) can happen only once, by construction.
 | none -> building | robot (his first shuffle) | `when ornament box: across the room` | R4 |
 | building -> charged | robot | `all first pass: hung, first pass` | R4: "When he has eight up, the static kicks in" |
 | charged -> clinging | robot (the zap) | `any ornaments: drifting` | R4: "the first ornament drifts toward him, then all eight zap" |
-| clinging -> spent | robot (his last peel) | `none ornaments: on his body \| hung, first pass` and `when star: on his antenna` | R4 |
+| clinging -> spent | robot (a consequence event right after his last peel: guards read the world before the event, so the last peel and the spend can't be one event) | `none ornaments: on his body \| hung, first pass` and `when star: on his antenna` | R4 |
 
 The charge has no move back toward `charged`, so no static effect can
 follow the peel. The first eight hangs need `building` (6.3), so a ninth
@@ -586,14 +591,14 @@ once and no move can repeat a beat.
 |---|---|---|
 | in the truck -> carried off the truck | `when robot place: outdoors` | R1 |
 | carried off the truck -> on the lawn, bagged | | R1 |
-| on the lawn, bagged -> open on the lawn | `on rope: around the bag -> on the lawn, short` | R1: the third snip |
+| on the lawn, bagged -> open on the lawn | `forcedBy rope: around the bag -> on the lawn, short` | R1: the third snip |
 | open on the lawn -> jammed in the doorway | `when front door: open for the tree` | R2 |
 | jammed in the doorway -> open at the door | | v1 ~23: it springs back, flinging him (3.2) |
 | open at the door -> loosely re-bagged | | R2 |
 | loosely re-bagged -> sprung open again | | R2: the second sproing |
 | sprung open again -> bagged with a bow | `on rope: in his hands -> tied in a bow` | R2 |
 | bagged with a bow -> carried in | `on robot place: outdoors -> in the hall` | R2: he carries it through the door |
-| carried in -> open in the living room | `when robot place: in the living room`; `on rope: tied in a bow -> on the living-room floor` | R3 |
+| carried in -> open in the living room | `when robot place: in the living room`; `forcedBy rope: tied in a bow -> on the living-room floor` | R3 |
 | open in the living room -> in the stand, leaning | | R3 |
 | in the stand, leaning -> in the stand, propped | `all books: propping the tree` | R3 |
 
@@ -649,13 +654,13 @@ the floor plan (G6).
 
 | move | guard | cite |
 |---|---|---|
-| around the tree (initial) -> on the lawn | `on tree: on the lawn, bagged -> open on the lawn` | R1: the bag pops off onto the ground |
+| around the tree (initial) -> on the lawn | `forcedBy tree: on the lawn, bagged -> open on the lawn` | R1: the bag pops off onto the ground |
 | on the lawn -> in his hands | | R2 (twice: after the first sproing, and after he wriggles free) |
 | in his hands -> loosely around the tree | `on tree: open at the door -> loosely re-bagged` | R2: carelessly |
-| loosely around the tree -> on him | `on tree: loosely re-bagged -> sprung open again` | R2: it lands on him |
+| loosely around the tree -> on him | `forcedBy tree: loosely re-bagged -> sprung open again` | R2: it lands on him |
 | on him -> on the lawn | | R2: he wriggles free; v1 ~29: it rides up over his head and off |
 | in his hands -> under the bow | `on tree: sprung open again -> bagged with a bow` | R2: carefully |
-| under the bow -> on the living-room floor (final) | `on rope: tied in a bow -> on the living-room floor` | R3: out of shot; it stays there |
+| under the bow -> on the living-room floor (final) | `forcedBy rope: tied in a bow -> on the living-room floor` | R3: out of shot; it stays there |
 
 Each re-bag is tied to one of the tree's moves, and each of those happens
 once, so there is exactly one careless re-bag and it comes first. The
@@ -818,7 +823,8 @@ digraph oven_door {
 
 ### 4.12 fridge door [wife]
 
-`shut` (initial) <-> `open`, final `shut`. `cat's food: in the
+`shut` (initial) -> `open` -> `shut again` (final, absorbing), a chain
+like the oven door's (4.11), so she opens it once. `cat's food: in the
 refrigerator -> in her hands` has the guard `when fridge door: open`
 (W2).
 
@@ -847,7 +853,7 @@ with him when he flees, because a thing on his paw is wherever he is.
 `on top of the ornaments` (initial; R4, in the box) -> `in his hand` ->
 `on the treetop` (R4) -> `on his antenna` (final, absorbing).
 
-`on the treetop -> on his antenna` has the guard `on static charge:
+`on the treetop -> on his antenna` has the guard `forcedBy static charge:
 charged -> clinging` (R4: it goes with the zap). Its mover is the robot,
 because his charge causes it. There is no move off the antenna, so "the
 star stays on his antenna for the rest of the card" and "the top stays
@@ -1015,7 +1021,7 @@ The guards the brief names, and where each one lives:
 
 | guard | where |
 |---|---|
-| the static moves ornaments to his body only while charged | the zap moves are `on static charge: charged -> clinging` (6.3) |
+| the static moves ornaments to his body only while charged | the zap moves are `forcedBy static charge: charged -> clinging` (6.3) |
 | the charge never comes back on after the zap | the static charge machine has no move back; `spent` is absorbing (3.5) |
 | the door must be open for a crossing | robot place and dog place, on the named open states (3.1, 3.10) |
 | the tree must be propped before the climb | cat place `floor -> in the tree` (3.12) |
@@ -1131,9 +1137,9 @@ digraph ornament_pink {
 | in the box -> in his hand (first pass) | pink, peeled, drifter | robot | `when ornament box: across the room` and `when star: on the treetop` | R4: the star sits "on top of them" and he "puts the star on top" (Q9, settled) |
 | in his hand -> hung, first pass | pink, peeled, drifter | robot | `when static charge: building` | R4 |
 | hung, first pass -> drifting | drifter | robot (his charge) | `when static charge: charged` | R4 |
-| hung, first pass -> on his body | peeled | robot (his charge) | `on static charge: charged -> clinging` | R4: all eight at once |
-| drifting -> on his body | drifter | robot (his charge) | `on static charge: charged -> clinging` | R4: "the first ornament drifts toward him, then all eight zap" |
-| hung, first pass -> caught on his back | pink | robot (his charge) | `on static charge: charged -> clinging` | R4 |
+| hung, first pass -> on his body | peeled | robot (his charge) | `forcedBy static charge: charged -> clinging` | R4: all eight at once |
+| drifting -> on his body | drifter | robot (his charge) | `forcedBy static charge: charged -> clinging` | R4: "the first ornament drifts toward him, then all eight zap" |
+| hung, first pass -> caught on his back | pink | robot (his charge) | `forcedBy static charge: charged -> clinging` | R4 |
 | on his body -> in the box | peeled, drifter | robot | `when static charge: clinging` and `when ornament box: across the room` | R4: he peels seven back into the box |
 | in the box -> in his hand (re-hang) | peeled, drifter, low | robot | `when ornament box: on the side table` | R5 |
 | in his hand -> hung low | low | robot | | R5 |
@@ -1301,7 +1307,7 @@ can't yet express, with the smallest change proposed.
 | G2 | `by` covers a whole machine, but the mitts, the front door, the oven door and the pink ornament have different movers for different moves. Nothing requires a prop's moves to name a mover. | the "only a character moves a prop" principle | A `by: [actors]` guard form on a single move. `Machines.build` refuses a prop machine (one on the props list) with a move that has no mover, at the machine level or the move level. |
 | G3 | `final` is accepted by `build` but checked nowhere. | every final state in this doc | A check that each machine with `final` is in that state at the card's end; and `build` refuses a `final` state with a move out (absorbing). |
 | G4 | `when` takes one state. | `when tree: in the stand, leaning \| in the stand, propped` (3.10), `when wife doing: calling him \| helping with the turkey` (4.9), `when robot place: in the hall \| in the living room` (3.7), and `none: a \| b` | Let `when` name a set: `"M: a \| b"`. |
-| G5 | Nothing ties moves to the same event: "all eight zap at once", the bow pull that moves the rope, the bag and the tree together, and a fall on the prop move that causes it. | the zap (6.3), the star (4.16), the bow and the re-bags (4.2, 4.3), the robot's falls and his recoil from the steam (3.2), the tree's crossing with his (4.2) | A guard form `on: "M: a -> b"`, checked both ways: the move holds only if its event also makes that move (`ctx.event.moves`), and that move only if its event makes this one. |
+| G5 | Nothing ties moves to the same event: "all eight zap at once", the bow pull that moves the rope, the bag and the tree together, and a fall on the prop move that causes it. | the zap (6.3), the star (4.16), the bow and the re-bags (4.2, 4.3), the robot's falls and his recoil from the steam (3.2), the tree's crossing with his (4.2) | Two guard forms. `on: "M: a -> b"` is one way: the move holds only if its event also makes that move; that move may happen alone (the tree's crossing with his). `forcedBy: "M: a -> b"` is both ways, for physics: the move holds only with that move, and that move can't happen while this machine stands where this move starts unless this move happens too (the sproings, the falls, the recoil, the bow's pull, the zap, the star). |
 | G6 | A state can't carry a value (the rope's length, the lean's side). | the rope, the tree's lean | None needed. The rope's length follows from its state (4.4); the lean's side is a fixed fact of the floor plan, not a state. |
 | G7 | Door code (`doorActs`, `FloorPlan.openings`, the swing at `#bang`) assumes the states "open" and "shut", and a door machine is moved by its own `swing` events (`by: { actors: ["front door"], law: "swing" }`). | the front door's and the oven door's named states (4.6, 4.11); doors moved by characters | Give each door machine `opens: [states]` so the openings read "is open" through it. Make the swing part of the character's own event (`acts: "front door"`, the swing a part of its law), with `by` naming the characters. The state still flips at the swing's end. |
 | G8 | Events may have props as actors (`lint` accepts `story.props`; `propMovers` lets the tree fling him). | the "only a character moves a prop" principle | Event actors are characters only. A move physics carries on (the sproing, the roll) is the causing character's event, a consequence (`of`) of his act. The robot's being thrown back is then his own consequence event, and `propMovers` goes. |

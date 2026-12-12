@@ -21,11 +21,17 @@
 //   { all:  "G: a | b" }     every machine of group G is in one of the states
 //   { none: "G: a | b" }     no machine of group G is
 //   { any:  "G: a | b" }     at least one machine of group G is
-//   { on:   "M: a -> b" }    the same event makes that move of M too; and,
-//                            both ways, that move can't happen without this one
+//   { on:   "M: a -> b" }    one way: this move happens only in the same event
+//                            as that move of M (he carries the tree in only
+//                            on his own crossing; he may cross without it)
+//   { forcedBy: "M: a -> b" } both ways, for physics: this move happens only
+//                            with that move, and that move can't happen
+//                            while this machine stands where this move
+//                            starts unless this move happens too (the snip
+//                            forces the sproing; the sproing forces his fall)
 //
 // `when`, `all`, `none` and `any` read the world as it stands before the
-// event; `on` reads the event's own moves (see events.mjs, applyEvent).
+// event; `on` and `forcedBy` read the event's own moves (see events.mjs).
 //
 // Final states (G3). `final` names the state the machine must end the story
 // in. It must be absorbing (no move out), and the end check (checkFinalStates
@@ -40,7 +46,8 @@ import { fail, refuseUnknownFields } from "./errors.mjs";
 
 const MACHINE_FIELDS = ["name", "owner", "states", "initial", "moves", "movers", "final"];
 const MOVE_FIELDS = ["move", "movers", "guards"];
-const GUARD_FORMS = ["when", "all", "none", "any", "on"];
+const GUARD_FORMS = ["when", "all", "none", "any", "on", "forcedBy"];
+const TIE_FORMS = ["on", "forcedBy"];
 
 // The role that owns a machine's declaration: an actor's machines are the
 // actors', a prop's are set and props'.
@@ -94,7 +101,7 @@ function parseGuard(role, where, guard) {
   if (forms.length !== 1) fail(role, `${where}: a guard has exactly one form, got ${forms.length === 0 ? "none" : forms.join(" and ")}; several guards are several entries of the list`);
   const form = forms[0];
   if (!GUARD_FORMS.includes(form)) fail(role, `${where}: unknown guard form "${form}"; allowed: ${GUARD_FORMS.join(", ")}`);
-  if (form === "on") return { form, ...parseMoveRef(role, `${where}, its "on" guard`, guard.on) };
+  if (TIE_FORMS.includes(form)) return { form, ...parseMoveRef(role, `${where}, its "${form}" guard`, guard[form]) };
   const { name, states } = parseStateSet(role, `${where}, its "${form}" guard`, guard[form]);
   return form === "when" ? { form, machine: name, states } : { form, group: name, states };
 }
@@ -181,14 +188,14 @@ function checkGuardReferences(machine, machines, groups) {
   for (const [from, outs] of machine.table) for (const [to, { guards }] of outs) {
     const where = `machine ${machine.name}, move ${from} -> ${to}`;
     for (const guard of guards) {
-      if (guard.form === "when" || guard.form === "on") {
+      if (guard.form === "when" || TIE_FORMS.includes(guard.form)) {
         const read = machines.get(guard.machine);
         if (!read) fail(machine.role, `${where}: its "${guard.form}" guard names "${guard.machine}", which isn't a machine`);
         if (read === machine) fail(machine.role, `${where}: its "${guard.form}" guard reads its own machine`);
         if (guard.form === "when") {
           for (const s of guard.states) if (!read.states.has(s)) fail(machine.role, `${where}: its "when" guard names "${s}", which isn't a state of ${read.name}`);
         } else if (!read.table.get(guard.from)?.has(guard.to)) {
-          fail(machine.role, `${where}: its "on" guard names ${moveKey(guard.machine, guard.from, guard.to)}, which isn't a move of ${read.name}`);
+          fail(machine.role, `${where}: its "${guard.form}" guard names ${moveKey(guard.machine, guard.from, guard.to)}, which isn't a move of ${read.name}`);
         }
       } else {
         const members = groups.get(guard.group);
@@ -234,18 +241,19 @@ export function buildWorld({ inventory, machines: machineSpecs, groups: groupSpe
   const groups = buildGroups(groupSpec, machines);
   for (const machine of machines.values()) checkGuardReferences(machine, machines, groups);
 
-  // The `on` ties, indexed by the move they name: "M: a -> b" -> the moves
-  // whose guards say `on` it. applyEvent reads it to check ties both ways.
-  const movesTiedTo = new Map();
+  // The physics ties, indexed by the forcing move: "M: a -> b" -> the moves
+  // whose guards say `forcedBy` it. The event check reads it for the other
+  // way of the tie: the forcing move can't leave a forced one out.
+  const movesForcedBy = new Map();
   for (const machine of machines.values()) for (const [from, outs] of machine.table) for (const [to, { guards }] of outs) {
-    for (const guard of guards) if (guard.form === "on") {
+    for (const guard of guards) if (guard.form === "forcedBy") {
       const key = moveKey(guard.machine, guard.from, guard.to);
-      if (!movesTiedTo.has(key)) movesTiedTo.set(key, []);
-      movesTiedTo.get(key).push({ machine: machine.name, from, to });
+      if (!movesForcedBy.has(key)) movesForcedBy.set(key, []);
+      movesForcedBy.get(key).push({ machine: machine.name, from, to });
     }
   }
 
-  return Object.freeze({ inventory, machines, groups, movesTiedTo });
+  return Object.freeze({ inventory, machines, groups, movesForcedBy });
 }
 
 // Every machine's initial state: machine name -> state.

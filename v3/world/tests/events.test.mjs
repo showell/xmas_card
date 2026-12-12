@@ -99,36 +99,47 @@ test("guards read the world as it stood before the event", () => {
   replayWith(unchanged, (s) => eventsThrough(s, "the tree stands straight"))();
 });
 
-test("an on guard: the move needs its tied move in the same event (G5, one way)", () => {
+test("an on guard: the move happens only in an event that makes its tied move (G5, one way)", () => {
+  // The tree is carried in only on his crossing.
+  const treeAlone = (s) => [...eventsThrough(s, "the dog runs in"), { name: "the tree goes in alone", actor: "robot", moves: ["tree: open on the lawn -> carried in"] }];
+  assertWorldError(replayWith(unchanged, treeAlone), "director", "tree: open on the lawn -> carried in happens only on robot place: outdoors -> in the hall, which this event doesn't make");
+  replayWith(unchanged, (s) => eventsThrough(s, "he carries the tree in"))();
+});
+
+test("an on guard is one way: the tied move may happen alone", () => {
+  // He crosses alone while the tree lies open on the lawn: allowed, and the
+  // tree stays out there.
+  const crossesAlone = (s) => [...eventsThrough(s, "the dog runs in"), { name: "he crosses alone", actor: "robot", moves: ["robot place: outdoors -> in the hall"] }];
+  const world = buildStory(doorwayStory());
+  const end = replay(world, crossesAlone(doorwayStory()));
+  assert.equal(end.get("tree"), "open on the lawn");
+  assert.equal(end.get("robot place"), "in the hall");
+});
+
+test("a forcedBy guard: the move happens only with its forcing move (G5, physics)", () => {
   // The tree springs open only on the third snip.
-  const springAlone = (s) => [{ name: "the tree springs alone", actor: "robot", moves: ["tree: on the lawn, bagged -> open on the lawn", "robot body: standing -> thrown back"] }];
-  assertWorldError(replayWith(unchanged, springAlone), "director", "tree: on the lawn, bagged -> open on the lawn is one act with rope: around the bag -> on the lawn, short, which this event doesn't make");
+  const springAlone = () => [{ name: "the tree springs alone", actor: "robot", moves: ["tree: on the lawn, bagged -> open on the lawn", "robot body: standing -> thrown back"] }];
+  assertWorldError(replayWith(unchanged, springAlone), "director", "tree: on the lawn, bagged -> open on the lawn is forced by rope: around the bag -> on the lawn, short, which this event doesn't make");
   replayWith(unchanged, (s) => eventsThrough(s, "the third snip"))();
 });
 
-test("an on guard: the tied move can't happen without the move tied to it (G5, the other way)", () => {
+test("a forcedBy guard, the other way: the forcing move can't leave the forced one out", () => {
   // The snip without the sproing, and the sproing without his fall.
   const snipAlone = () => [{ name: "the snip alone", actor: "robot", moves: ["rope: around the bag -> on the lawn, short"] }];
-  assertWorldError(replayWith(unchanged, snipAlone), "director", "rope: around the bag -> on the lawn, short is one act with tree: on the lawn, bagged -> open on the lawn");
+  assertWorldError(replayWith(unchanged, snipAlone), "director", "rope: around the bag -> on the lawn, short forces tree: on the lawn, bagged -> open on the lawn");
   const noFall = () => [{ name: "no fall", actor: "robot", moves: ["rope: around the bag -> on the lawn, short", "tree: on the lawn, bagged -> open on the lawn"] }];
-  assertWorldError(replayWith(unchanged, noFall), "director", "is one act with robot body: standing -> thrown back");
+  assertWorldError(replayWith(unchanged, noFall), "director", "forces robot body: standing -> thrown back");
 });
 
-test("an on guard binds only a machine standing where its tied move starts", () => {
-  // The near miss: the tree carried in is tied to his crossing, but with the
-  // tree still on the lawn, bagged (not where the tie starts), his crossing
-  // needs no tree move. The door's guard is dropped so he can cross early.
-  const openDoorEarly = (s) => { moveSpec(s, "front door", "shut against the snow -> open for the tree").guards = []; };
-  replayWith(openDoorEarly, (s) => [
-    ...eventsThrough(s, "she shuts the door"),
-    { actor: "robot", moves: ["front door: shut against the snow -> open for the tree"] },
-    { actor: "robot", moves: ["robot place: outdoors -> in the hall"] },
-  ])();
-  // And with the tree where the tie starts, his crossing alone is refused.
-  assertWorldError(replayWith(unchanged, (s) => [
-    ...eventsThrough(s, "the dog runs in"),
-    { name: "he crosses alone", actor: "robot", moves: ["robot place: outdoors -> in the hall"] },
-  ]), "director", "robot place: outdoors -> in the hall is one act with tree: open on the lawn -> carried in");
+test("a forcedBy guard binds only a machine standing where its forced move starts", () => {
+  // The near miss: with the robot crouched (not standing), the sproing
+  // doesn't throw him. Crouching outdoors is allowed here for the test.
+  const crouchOutdoors = (s) => { moveSpec(s, "robot body", "standing <-> crouched").guards = []; };
+  const crouchedSnip = () => [
+    { actor: "robot", moves: ["robot body: standing -> crouched"] },
+    { actor: "robot", moves: ["rope: around the bag -> on the lawn, short", "tree: on the lawn, bagged -> open on the lawn"] },
+  ];
+  replayWith(crouchOutdoors, crouchedSnip)();
 });
 
 test("a story ends with every machine in its final state (G3)", () => {
