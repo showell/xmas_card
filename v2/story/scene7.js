@@ -147,7 +147,7 @@ Story.scenes[7] = {
       why: "He comes in through the arch at the left with his proud stride.",
       shows: [{ what: "robot", from: { with: "7.5", plus: 0.3 } }] },
     { id: "7b2", title: "the wreck", with: "7.5", plus: 0.7,
-      operator: "D", position: "corner", aim: [17.81, 0.3, 23.61], fov: 20,
+      operator: "D", position: "corner", aim: [17.56, 0.3, 23.55], fov: 20,
       technique: "insert",
       why: "What he stops dead at: the smashed ornaments under the tree, and the dog with the green hooked on his ear.",
       shows: ["dog"] },

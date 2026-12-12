@@ -318,19 +318,19 @@ Story.scenes[3] = {
   // west of G.
   shots: [
     { id: "3a", title: "the living room", with: "3.1", plus: 0.6,
-      operator: "D", position: "corner", aim: [15.51, 0.9, 19.31], fov: 85,
+      operator: "D", position: "corner", aim: [15.31, 0.9, 19.02], fov: 76.5,
       technique: "establishing",
       why: "The room held wide, from the cat on the front window's sill to the dog on his rug: cut in from the door shut on the snow, he pushes the bundle up to the rug and gives the cowering dog a scratch, the dog settles, and the cat watches from the sill.",
       // The dog isn't claimed: from D he crouches in front of him for the
       // scratch (3.4's own check, strict, still reports it).
       shows: ["robot", "cat", "tree"] },
     { id: "3a2", title: "the snip, the spring, and the stand-up", with: "3.4b",
-      operator: "G", position: "fireside", aim: [16.88, 1.0, 23.3], fov: 48,
+      operator: "G", position: "fireside", aim: [16.21, 1.0, 22.74], fov: 57.6,
       technique: "two-shot",
       why: "Low from the fireside, in on him and the tree: the push on to the stand, the snip at arm's length, the spring, his hop clear (south-west, clear of the dog), the thumbs-up, the dog flinching awake; he stands the tree up, the dog settles behind him, and the cat arrives on the armchair at the left.",
       shows: ["robot", { what: "tree", until: { with: "3.10" } }] },
     { id: "3a3", title: "the trip, and the lean", after: "3.10",
-      operator: "D", position: "corner", aim: [16.22, 0.9, 22.48], fov: 44,
+      operator: "D", position: "corner", aim: [17.12, 0.9, 22.88], fov: 37,
       technique: "wide",
       why: "Tight on the corner from D, where the box, the dog and he are apart: he backs into the dog, the box goes over, the stray rolls to the rug, the stern finger and the puzzled tilt; the tree leans toward the rug, the dog startles off it, he pushes it back and it leans again; the steam.",
       shows: ["robot", "dog", "cat", "tree"] },

@@ -267,10 +267,10 @@ Story.scenes[6] = {
       technique: "split-screen",
       why: "The cause and the cover side by side: the oven's BANG and the grab at the left; the cat rising and crossing to the tree at the right.",
       panes: [
-        { operator: "F", position: "kitchen corner", aim: [9.94, 0.9, 25.35], fov: 74, at: [0, 0.5],
+        { operator: "F", position: "kitchen corner", aim: [9.49, 0.9, 25.2], fov: 88.8, at: [0, 0.5],
           shows: [{ what: "robot", from: { after: "5.13" } }, "wife", "oven door"] },
-        { operator: "D", position: "corner", aim: [15.5, 0.6, 23.23], fov: 26, at: [0.5, 1],
-          move: { with: "6.6a", to: { after: "6.6a" }, aim: [16.9, 0.7, 23.86] },
+        { operator: "D", position: "corner", aim: [15.26, 0.6, 23.09], fov: 20.8, at: [0.5, 1],
+          move: { with: "6.6a", to: { after: "6.6a" }, aim: [16.64, 0.7, 23.76] },
           shows: ["dog", "cat"] },
       ] },
     // In tight on the oven as he grabs the pan (6.6b is a hair after he
@@ -279,7 +279,7 @@ Story.scenes[6] = {
       technique: "split-screen",
       why: "Tight on the oven at the left: he grabs the hot pan bare-handed, OW!, and only then she calmly slips off her mitts and holds them out. Close on the tree at the right for the swipes, each on a kitchen noise: the cat climbs in, the dog pads over to the shards, flinches and whines.",
       panes: [
-        { operator: "F", position: "kitchen corner", aim: [8.45, 0.9, 24.64], fov: 36, at: [0, 0.5],
+        { operator: "F", position: "kitchen corner", aim: [8.2, 0.9, 24.45], fov: 43.2, at: [0, 0.5],
           shows: ["robot", "wife"] },
         { operator: "D", position: "corner", aim: [17.3, 1.0, 23.99], fov: 28, at: [0.5, 1],
           shows: ["dog", "cat", "tree"] },
@@ -288,16 +288,16 @@ Story.scenes[6] = {
       technique: "box-in-box",
       why: "The living room takes most of the frame: the cat creeps out along the branch over the dog and waits; at the left, narrow, she shuts the oven, and on its BANG the green drops onto the dog's ear; the cat climbs to the top, smug.",
       panes: [
-        { operator: "F", position: "kitchen corner", aim: [9.41, 0.8, 25.17], fov: 52, at: [0, 0.3],
+        { operator: "F", position: "kitchen corner", aim: [9.71, 0.8, 25.28], fov: 46.8, at: [0, 0.3],
           shows: ["oven door", "robot"] },
-        { operator: "D", position: "corner", aim: [17.3, 1.0, 23.99], fov: 24, at: [0.3, 1],
+        { operator: "D", position: "corner", aim: [17.03, 1.0, 23.91], fov: 28.8, at: [0.3, 1],
           shows: ["dog", "cat"] },
       ] },
     { id: "6c", title: "down without a sound, and out", with: "6.20",
       technique: "split-screen",
       why: "He sets the pan down without a sound and marches out of the kitchen at the pane's right edge, and she carves; at the right the cat comes down off the tree, across in front of the dog and back onto the armchair.",
       panes: [
-        { operator: "F", position: "kitchen corner", aim: [9.41, 0.9, 25.17], fov: 56, at: [0, 0.5],
+        { operator: "F", position: "kitchen corner", aim: [10.01, 0.9, 25.37], fov: 80, at: [0, 0.5],
           shows: [{ what: "robot", until: { with: "7.1", plus: 1.0 } }, "wife"] },
         { operator: "D", position: "corner", aim: [16.5, 0.9, 23.72], fov: 36, at: [0.5, 1],
           shows: ["dog", "cat"] },

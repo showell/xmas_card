@@ -125,12 +125,12 @@ Story.scenes[4] = {
 
   shots: [
     { id: "4a", title: "the pull", with: "4.2",
-      operator: "G", position: "fireside", aim: [17.8, 0.95, 23.15], fov: 22,
+      operator: "G", position: "fireside", aim: [18.01, 0.95, 23.25], fov: 22,
       technique: "close-up",
       why: "The one shot in the living room without all three: a long lens across the red one's hook and his chest, so the creep on its string toward him reads, and the CLINK.",
       shows: ["red"] },
     { id: "4b", title: "magnetic", with: "4.4",
-      operator: "D", position: "corner", aim: [16.76, 0.9, 22.74], fov: 32,
+      operator: "D", position: "corner", aim: [16.99, 0.9, 22.83], fov: 32,
       technique: "medium",
       why: "The purple and the blue snap on, and his cross-eyed look up at the one on his brow, with the dog and the cat in.",
       shows: ["robot", "dog", "cat", "red"] },
@@ -140,7 +140,7 @@ Story.scenes[4] = {
       why: "Low and close from the fireside (aimed west of the fireplace): the glowing plate, the lit slider on his forearm, the cupped hand and the drop into it.",
       shows: ["robot"] },
     { id: "4d", title: "the fix holds", with: "4.11",
-      operator: "D", position: "corner", aim: [16.76, 0.9, 22.74], fov: 32,
+      operator: "D", position: "corner", aim: [16.99, 0.9, 22.83], fov: 32,
       technique: "medium",
       why: "Back to the corner: he tests one, the orange, his hand right by it; it stays, and the thumbs-up, the dog and the cat looking on.",
       shows: ["robot", "dog", "cat"] },

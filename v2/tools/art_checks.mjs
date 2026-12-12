@@ -12,7 +12,9 @@
 //    but for runs of at most AWAY_MOST movie seconds.
 //  - framing: each story beat's thing sits in the middle third of its best
 //    view through its first FRAMING_FOR movie seconds, but for runs of at
-//    most OFF_CENTRE_MOST (a pan catching up).
+//    most OFF_CENTRE_MOST (a pan catching up); and no character of a beat
+//    is cut by the frame's edge (part in, part out) for over OFF_CENTRE_MOST,
+//    but in a close-up.
 //  - blocking: each of his moves ends within MOTIVE_REACH of something it
 //    or one of his next MOTIVE_NEXT events handles (LOOK_REACH of what they
 //    look at); a route he goes on with is judged at its end, and a try at
@@ -103,7 +105,7 @@ export function checkArt(g, { cut = [] } = {}, error) {
   // together sits in the middle third, but for runs of at most
   // OFF_CENTRE_MOST (a pan catching up). Reported once per shot (or pane).
   const beats = solved.events.filter((e) => e.story && Stage.THINGS.includes(e.seen != null ? e.seen : e.actor));
-  const runs = new Map();
+  const runs = new Map(), clipRuns = new Map();
   for (const fr of frames) {
     const m = fr.f.movie;
     const live = beats.filter((e) => { const m0 = clock.shownAt(e.start); return m >= m0 - 1e-9 && m < Math.max(m0 + FRAMING_FOR, clock.shownAt(e.end)) - 1e-9; });
@@ -112,6 +114,16 @@ export function checkArt(g, { cut = [] } = {}, error) {
       let x0 = Infinity, x1 = -Infinity, who = [];
       for (const e of live) {
         const what = e.seen != null ? e.seen : e.actor, r = Stage.shown(fr.cams[i], solved, what, fr.f.story);
+        // A character of the beat part in, part out: cut by the frame's edge.
+        // (A close-up crops the body by design: it is exempt.)
+        const ck = `${key} ${what}`, cut = fr.f.shot.technique !== "close-up" && Story.characters[what] && r.box && !r.box.behind && r.box.inside > 0.02 && r.box.inside < 0.98;
+        const cr = clipRuns.get(ck) || { t: 0, first: null, seen: -1 };
+        if (!cut || cr.seen < m - STEP - 1e-6) { cr.t = 0; cr.first = null; }
+        if (cut) {
+          cr.seen = m; cr.t += STEP; if (!cr.first) cr.first = { m, inside: r.box.inside, id: e.id };
+          if (cr.t > OFF_CENTRE_MOST + 1e-9) report("framing", ck, `cuts ${what} (${cr.first.id}) at the frame's edge, ${Math.round(cr.first.inside * 100)}% in, from movie ${fmt(cr.first.m)} for over ${OFF_CENTRE_MOST} s`);
+        }
+        clipRuns.set(ck, cr);
         if (r.share < SEEN_SHARE || !r.box) continue;
         x0 = Math.min(x0, r.box.x0); x1 = Math.max(x1, r.box.x1); if (!who.includes(what)) who.push(what);
       }
@@ -220,7 +232,12 @@ export function checkArt(g, { cut = [] } = {}, error) {
       const now = feetAt(who, Math.min(s, e.end - 1e-6));
       if (!now) { prev = null; continue; }
       const body = Events.positionAt(solved, who, s);
-      if (prev) {
+      // Only while a walking part is under way (a seq's still parts and its
+      // settle at the end are a pose's change, not a step).
+      const u = Math.min(1, Math.max(0, (s - e.start) / Math.max(1e-9, e.end - e.start))), part = Poses.partAt(e, u);
+      now.walking = !e.motion.parts || !!(part.motion && part.motion.track) && part.local < 1;
+      if (prev && !(now.walking && prev.walking)) { stance.forEach((st, i) => { if (st) close(i, prev.feet[i].w, prev.body); }); }
+      else if (prev) {
         const travel = Math.sign(now.X0 - prev.X0);
         now.feet.forEach((f, i) => {
           const q = prev.feet[i], planted = f.down && q.down && travel !== 0 && Math.sign(f.x - q.x) !== travel;

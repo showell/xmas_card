@@ -13,9 +13,9 @@ Story.crew = {
   positions: {
     "window": [6.0, 5.6, -15.8],            // the upstairs front window across the street
     "east lawn corner": [21.0, 1.35, 9.0],  // inside the east hedge, outside 1a's wide frame
-    "lawn east": [14.8, 1.35, 9.2],         // the front yard east of the path
+    "lawn east": [15.83, 1.35, 7.35],        // the front yard east of the path
     "east lawn north": [21.0, 1.2, 12.0],   // inside the east hedge, outside 1a's wide frame
-    "path east": [16.6, 1.3, 13.0],         // east of the front path, near the house
+    "path east": [19.25, 1.3, 11.78],        // east of the front path, near the house
     // Indoors. Each indoor operator stays out of the others' frames: the
     // walls hide F, and D's frames keep their right edge west of G, who
     // stands against the east wall north of D.

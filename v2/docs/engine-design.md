@@ -299,7 +299,7 @@ each cut.
 | startle | a pet's flight state (`Story.flights`: the dog's `bolting`, the cat's `fled`) reached from anything but `startled`; a startle not on its cause (within 0.2 s); a flight under 0.5 s after its startle; the startle on screen under 0.5 movie s | error |
 | faces | his face away from neutral but at the listed moments (`story/faces.js`): a mild smile outside a `mild` event, the beam before `full`, a frown away from a setback (2.5 s after it) and not a listed cross act | error |
 | gaze | on screen and still, the dog (and the cat) faces the action's focus (`engine/gaze.js`) more than 40 degrees off for over 1 movie s; a glance (`glance:`) is at most 0.4 story s | error |
-| framing | in a view, the action (the things of the beats under way) is centred outside the middle third for over 1 movie s | error |
+| framing | in a view, the action (the things of the beats under way) is centred outside the middle third for over 1 movie s; a character of a beat is cut by the frame's edge (part in, part out) for over 1 movie s, but in a close-up | error |
 | blocking | a move of his ends more than 2.5 m from anything it or his next two events handle (6 m of what they look at); idle, he hides a beat's thing from the camera for over 1 s | error |
 | gait | in a walk, trot, gallop, tiptoe, carry or drag, planted feet slide over 25% of the distance covered (per stance, averaged) | error |
 
