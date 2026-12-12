@@ -64,7 +64,7 @@ smile at the very end.
    pan bare-handed, strains, and steam vents from him. She hands him
    oven mitts, which solves it. He carries the turkey with exaggerated
    care, and a tracking shot follows him from the kitchen to the living
-   room.
+   room, where he sets it on the table. Nobody carves it on screen.
 5. **Trusting the cat.** He walks in on the wrecked tree and gives the
    innocent-looking cat an approving pat, with a mild smile. Then he
    sternly lectures the dog. He isn't a fool, and he isn't out to punish
@@ -93,13 +93,18 @@ kitchen.
 2. During the split screen she gets on with the cooking. She takes
    something out of the fridge and checks the oven, which is steaming.
 3. She calls him to lift the turkey, and she calmly hands him the mitts.
-4. She walks in on the lecture and stops it. She works out the culprit
+   Then, back in the kitchen, she preps the pets' dinner: a dog bone and
+   a dish of cat food. We see her do it.
+4. She walks in with the dog bone in one hand and the cat's dish in the
+   other, meaning to feed the pets and find out what the racket is. She
+   walks in on the lecture and stops it. She works out the culprit
    herself, so the clue is subtle: her eyes go from the empty high hooks,
    which are out of a dog's reach, to a single pine needle on the cat's
    paw. Don't overplay it. The cat sees that she knows, and bolts.
-5. She gives the dog the turkey's first slice and pets him. As her
-   husband smiles and pets the dog, she plucks the pink ornament off his
-   back and hangs it on the tree.
+5. She gives the dog his bone. The cat has fled, so his dish sits
+   uneaten: some justice in the world. As her husband smiles and pets
+   the dog, she plucks the pink ornament off his back and hangs it on
+   the tree.
 
 ## The dog
 
@@ -126,8 +131,8 @@ stealing focus.
    another pet would never cross his mind, so he has no idea he's being
    framed. To the robot and to the viewer, he has to look like a
    plausible suspect.
-5. **Blamed, then rewarded.** He gets the lecture. Then he gets the
-   turkey's first slice and the robot's pat.
+5. **Blamed, then rewarded.** He gets the lecture. Then he gets his bone
+   from her and the robot's pat.
 
 ## The cat
 
@@ -155,10 +160,11 @@ to pounce on the tree.
 5. **Caught.** The wife's eyes go from the empty hooks to the pine needle
    on his paw. He follows her eyes to his paw, knows he is caught, and
    bolts from the room.
-6. **Gone.** He has already fled by the final image.
+6. **Gone.** He has already fled by the final image, so he never eats:
+   his dish sits on the floor, untouched.
 
 ## The final image
 
 The robot, the wife and the dog are in the room; the cat has fled. The
-dog has his turkey, the robot is smiling and petting him, and the pink
-ornament is back on the tree. There is no family photo.
+dog has his bone, the cat's dish sits untouched, the robot is smiling and
+petting the dog, and the pink ornament is back on the tree. There is no family photo.
