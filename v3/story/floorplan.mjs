@@ -92,8 +92,7 @@ export function floorPlan() {
       "the tree on the lawn": [8.6, 13.0],         // the bagged tree, and later the bag and the rope where they fell
       "the scissors on the lawn": [8.2, 12.9],     // where he drops them; they stay
       "where the dog greets him": [9.0, 12.1],
-      "the dog's watch": [9.9, 12.9],              // where his startle leaps him back to, and where he watches the doorway (near enough for the shoves' medium-wide)
-      "the dog's way round": [12.0, 13.2],         // his bolt to the door, round south of the robot at the door
+      "the dog's watch": [9.7, 11.4],              // where his startle leaps him back to, and where he watches the doorway
       "the doorstep": [12.6, 15.3],
       "beside the step": [13.4, 15.2],             // east of the doorway, round the tree
       "the push spot": [12.6, 14.0],               // he holds the tree's tip; its base meets the door line

@@ -81,13 +81,14 @@ export const SCENE1_SHOTS = {
   // Shots 4 and 9. The second exterior cameraman, further back, south of
   // the lawn and a little west, handheld at his height: the aftermath and
   // the doorway in one take, the dog watching in the same frame. As the tree
-  // reaches the door he steps in, round to the west-south-west (the same
-  // side of the dog and the robot), to a medium-wide that still holds the
-  // door, the tree and the dog, the dog watching in the near foreground:
-  // the shoves read side on, his reactions turned to us read as a face, and
-  // the cat in the front window stays out of the frame.
+  // reaches the door he steps in, round to the south-west (the same side of
+  // the dog and the robot), to a medium-wide that still holds the door, the
+  // tree and the dog, the dog watching in the near foreground: the shoves
+  // read side on (33 degrees round: any less and he is seen from behind),
+  // his reactions turned to us read as a face, and the cat in the front
+  // window stays out of the frame.
   "the second cameraman": { camera: "handheld", subjects: ["robot", "tree", "dog", "front door"], framing: "wide", standDegrees: 12,
-    moves: [{ kind: "step", from: T.stepIn[0], to: T.stepIn[1], standDegrees: 40, framing: "medium" }] },
+    moves: [{ kind: "step", from: T.stepIn[0], to: T.stepIn[1], standDegrees: 33, framing: "medium" }] },
   // Shot 9, from the failed shoves' angle: the same stand, the bagged tree
   // and the door (the dog has fled inside).
   "the carry-in": { camera: "handheld", subjects: ["robot", "tree", "front door"], framing: "wide", standDegrees: 12 },
@@ -99,10 +100,9 @@ export const SCENE1_SHOTS = {
   // Shot 5. The revelation: north-pointing, on his face as he sits up
   // facing south; the slow push-in to the aha, held wide enough for the
   // hand over his face.
-  // From the stepped-in cameraman's side, south-east, with the dog watching
-  // in frame: the cat in the window behind him stays out of the frame, and
-  // the dog whole in it, never cut at its edge.
-  "the revelation": { camera: "handheld", subjects: ["robot", "dog"], framing: "medium", standDegrees: -40,
+  // From the south-east, so the cat in the window behind him stays out of
+  // the frame instead of cut at its edge.
+  "the revelation": { camera: "handheld", subjects: ["robot"], framing: "medium", standDegrees: -40,
     moves: [{ kind: "tighten", from: T.aha - 0.25, to: T.aha + 0.25, factor: 1.25 }] },
   // Over his shoulder, looking west at the bag and the rope: the one shot
   // that points west.

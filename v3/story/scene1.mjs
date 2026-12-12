@@ -198,7 +198,7 @@ const BEATS = [
   { name: "the dog startles", actor: "dog", with: "the bag flies onto him#land", ...beat, gesture: "startles visibly: jumps, ears back",
     reason: "the dog 1: at the second sproing, when the robot gets entwined, he startles visibly; a visible startle always comes before he flees",
     moves: ["dog doing: watching the lawn -> startled"] },
-  { name: "the dog bolts into the house", actor: "dog", after: "the dog startles", plus: "a beat", ...run("the dog's way round", "the doorstep", "inside the front door"), gesture: "bolts",
+  { name: "the dog bolts into the house", actor: "dog", after: "the dog startles", plus: "a beat", ...run("the doorstep", "inside the front door"), gesture: "bolts",
     reason: "the dog 1: he runs back inside through the open front door, right after his startle",
     moves: [{ move: "dog doing: startled -> fleeing", at: "start" }, "dog place: outdoors -> in the hall"] },
   { name: "the dog runs on down the hall", actor: "dog", after: "the dog bolts into the house", ...run("the hall's middle"), gesture: "bolts",
