@@ -94,11 +94,6 @@ says otherwise.
    door shut with his arms full, and the scene ends on the shut door with
    the house lights, held for a beat before we go inside.
 
-## The ending (open)
-
-Not decided: the story may be fleshed out more after this revision. A
-blooper reel is likely, and it will shape the ending and the credits.
-
 ## The re-hang and the kitchen
 
 - **The first split opens as a box.** In the calm, patient re-hang, a
@@ -123,3 +118,8 @@ blooper reel is likely, and it will shape the ending and the credits.
   the aerial fades back into the split, kitchen left and living room
   right, which holds through his hasty oven opening, the strike and the
   clings, until the walk back.
+
+## The ending (open)
+
+Not decided: the story may be fleshed out more after this revision. A
+blooper reel is likely, and it will shape the ending and the credits.
