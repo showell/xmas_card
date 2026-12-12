@@ -18,7 +18,8 @@
 // event (no length) is refused: it would silently be `with`.
 //
 // Only a character is an event's actor (G8). A move physics carries on (the
-// sproing after his snip) is a consequence event, `of` the causing event:
+// sproing after his snip; any prop move by static, gravity or spring, which
+// is refused in the act itself) is a consequence event, `of` the causing event:
 // the causing character is its actor, and it is anchored on its cause or on
 // another event of the same act. An act is an event with all its
 // consequences, and ties (`on`, `forcedBy`) are made within one act.
@@ -56,7 +57,7 @@ import { BRANCH_HEIGHT_METRES, buildLaw, MOOD_TEMPO_FACTORS, PATH_LAWS, REACTION
 import { distance } from "./geometry.mjs";
 import { simulateReactions } from "./reactions.mjs";
 import { actorPose } from "./snapshot.mjs";
-import { initialStates, moveKey, parseMoveRef, PERCEPTION_FORMS, propsHeldBy } from "./machines.mjs";
+import { initialStates, moveKey, parseMoveRef, PERCEPTION_FORMS, PHYSICS_MEANS, propsHeldBy } from "./machines.mjs";
 
 const ROLE = "director";
 const EVENT_FIELDS = ["name", "actor", "at", "after", "with", "plus", "law", "args", "of", "emits", "facing", "gesture", "face", "moves"];
@@ -447,6 +448,9 @@ export function solveStory(world, events, plan = null) {
       } else if (!entry.movers.includes(m.event.actor)) {
         fail(ROLE, `${m.label}: ${m.key} is moved only by ${entry.movers.join(" or ")}, not ${m.event.actor}`);
       }
+      // Physics means only in consequences: a move physics carries on sits
+      // in a consequence event of the causing character's act, never in the act.
+      if (entry.means !== null && PHYSICS_MEANS.includes(entry.means.kind) && !("of" in m.event)) fail(ROLE, `${m.label}: ${m.key} is by ${entry.means.text}, physics, so it sits in a consequence event ("of") of ${m.event.actor}'s act, never in the act itself`);
       const unreached = plan === null ? null : reachFails(world, plan, machine, m, states);
       if (unreached) fail(ROLE, `${m.label}: ${m.key} ${unreached}`);
       for (const guard of entry.guards) {

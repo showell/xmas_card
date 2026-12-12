@@ -27,8 +27,16 @@ test("the test story replays, and ends with every machine in its final state", (
   assert.equal(solved.finalStates.get("robot place"), "in the living room");
 });
 
+// The third snip as one act: his snip, and the sproing and his fall as its
+// consequences (physics, never in the act itself).
+const snipAct = (actor = "robot") => [
+  { name: "the third snip", actor, law: "instant", moves: ["rope: around the bag -> on the lawn, short"] },
+  { name: "the sproing", actor, of: "the third snip", with: "the third snip", law: "spring", moves: [{ move: "tree: on the lawn, bagged -> open on the lawn", at: "start" }] },
+  { name: "he is thrown back", actor, of: "the third snip", with: "the sproing", law: "fall", moves: [{ move: "robot body: standing -> thrown back", at: "start" }] },
+];
+
 test("an event's actor is a character (G8)", () => {
-  const snip = (actor) => (s) => [{ name: "the sproing", actor, moves: ["rope: around the bag -> on the lawn, short", "tree: on the lawn, bagged -> open on the lawn", "robot body: standing -> thrown back"] }];
+  const snip = (actor) => () => snipAct(actor);
   assertWorldError(replayWith(unchanged, snip("tree")), "director", 'its actor "tree" is one of the props; only a character is an event\'s actor');
   assertWorldError(replayWith(unchanged, snip("snow")), "director", 'its actor "snow" is not in the inventory');
   replayWith(unchanged, snip("robot"))();
@@ -117,16 +125,16 @@ test("an on guard is one way: the tied move may happen alone", () => {
 
 test("a forcedBy guard: the move happens only with its forcing move (G5, physics)", () => {
   // The tree springs open only on the third snip.
-  const springAlone = () => [{ name: "the tree springs alone", actor: "robot", moves: ["tree: on the lawn, bagged -> open on the lawn", "robot body: standing -> thrown back"] }];
+  const springAlone = () => snipAct().map((e) => (e.name === "the third snip" ? { ...e, moves: [] } : e));
   assertWorldError(replayWith(unchanged, springAlone), "director", "tree: on the lawn, bagged -> open on the lawn is forced by rope: around the bag -> on the lawn, short, which its act doesn't make");
-  replayWith(unchanged, (s) => eventsThrough(s, "the third snip"))();
+  replayWith(unchanged, (s) => eventsThrough(s, "he is thrown back"))();
 });
 
 test("a forcedBy guard, the other way: the forcing move can't leave the forced one out", () => {
   // The snip without the sproing, and the sproing without his fall.
   const snipAlone = () => [{ name: "the snip alone", actor: "robot", moves: ["rope: around the bag -> on the lawn, short"] }];
   assertWorldError(replayWith(unchanged, snipAlone), "director", "rope: around the bag -> on the lawn, short forces tree: on the lawn, bagged -> open on the lawn");
-  const noFall = () => [{ name: "no fall", actor: "robot", moves: ["rope: around the bag -> on the lawn, short", "tree: on the lawn, bagged -> open on the lawn"] }];
+  const noFall = () => snipAct().filter((e) => e.name !== "he is thrown back");
   assertWorldError(replayWith(unchanged, noFall), "director", "forces robot body: standing -> thrown back");
 });
 
@@ -134,11 +142,16 @@ test("a forcedBy guard binds only a machine standing where its forced move start
   // The near miss: with the robot crouched (not standing), the sproing
   // doesn't throw him. Crouching outdoors is allowed here for the test.
   const crouchOutdoors = (s) => { moveSpec(s, "robot body", "standing <-> crouched").guards = []; };
-  const crouchedSnip = () => [
-    { actor: "robot", moves: ["robot body: standing -> crouched"] },
-    { actor: "robot", moves: ["rope: around the bag -> on the lawn, short", "tree: on the lawn, bagged -> open on the lawn"] },
-  ];
+  const crouchedSnip = () => [{ actor: "robot", moves: ["robot body: standing -> crouched"] }, ...snipAct().filter((e) => e.name !== "he is thrown back").map((e) => (e.name === "the third snip" ? { ...e, plus: "a beat" } : e))];
   replayWith(crouchOutdoors, crouchedSnip)();
+});
+
+test("a prop move by physics sits in a consequence, never in the act itself", () => {
+  // Planted: the sproing written into the snip itself.
+  const inTheAct = () => [{ name: "the third snip", actor: "robot", moves: ["rope: around the bag -> on the lawn, short", "tree: on the lawn, bagged -> open on the lawn", "robot body: standing -> thrown back"] }];
+  assertWorldError(replayWith(unchanged, inTheAct), "director", 'event "the third snip": tree: on the lawn, bagged -> open on the lawn is by spring, physics, so it sits in a consequence event ("of") of robot\'s act, never in the act itself');
+  // The near miss: the same moves, the sproing and his fall as the snip's consequences.
+  replayWith(unchanged, () => snipAct())();
 });
 
 test("a story ends with every machine in its final state (G3)", () => {

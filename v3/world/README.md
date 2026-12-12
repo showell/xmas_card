@@ -48,7 +48,10 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
   walking and acting laws by one table of factors, read just before the
   event's start. Consequences (physics) and pauses keep their own time.
 - **Physics is a consequence** in the causing character's act; ties (`on`,
-  `forcedBy`) are made within an act.
+  `forcedBy`) are made within an act. A prop move by a physics means
+  (`static`, `gravity`, `spring`) sits in a consequence event (`of`), never
+  in the act itself: the third snip moves the rope, and the sproing and his
+  being thrown back are its consequences, anchored `with` the snip.
 - **Walking.** A place move happens only on a path, at its crossing; no
   wall is crossed; a door is crossed only while open, and swung from beside
   it.

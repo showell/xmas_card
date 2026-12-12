@@ -101,9 +101,13 @@ test("a consequence is anchored inside its act", () => {
 });
 
 test("ties hold across an act's consequences, and not across acts (G5)", () => {
-  // The sproing as an event of its own, not a consequence of the snip (his
-  // fall then anchored on the snip, inside its act).
-  const sproingAlone = (e) => { delete named(e, "the sproing").of; named(e, "he is thrown back").with = "the third snip"; };
+  // The sproing as a consequence of another act, not of the snip (his fall
+  // then anchored on the snip, inside its act).
+  const sproingAlone = (e) => {
+    e.push({ name: "he steps back", actor: "robot", with: "the third snip" });
+    Object.assign(named(e, "the sproing"), { of: "he steps back", with: "he steps back" });
+    named(e, "he is thrown back").with = "the third snip";
+  };
   assertWorldError(solveWith(sproingAlone), "director", "rope: around the bag -> on the lawn, short forces tree: on the lawn, bagged -> open on the lawn, which its act doesn't make");
   // His fall as an event of its own: the sproing's act leaves it out.
   assertWorldError(solveWith((e) => { delete named(e, "he is thrown back").of; }), "director", "forces robot body: standing -> thrown back, which its act doesn't make");
