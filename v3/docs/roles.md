@@ -151,9 +151,22 @@ lens, aim and movement, frame by frame.
 8. **The screen is 16:9 landscape.** A split is two panes side by side,
    each a near-square half, and each camera composes for the pane it is
    given.
-9. **The cameras keep one orientation.** Interior cameras point generally
-   toward the back of the house; exterior cameras point generally toward
-   the front of the house. Exterior angles are chosen with special care.
+9. **The compass, and one orientation.** The house is north of the
+   street, which runs east to west. The front door is in the house's
+   south face; the hall runs north from it to the kitchen door; the
+   kitchen is west of the living room, which opens off the hall through
+   an arch near the front. The camera always points generally north,
+   inside and out, so west (the kitchen, the truck) is always on the
+   left. Exterior angles are chosen with special care.
+   - **Two exceptions, on purpose:** the camera points west only when he
+     looks back toward the truck and sees the rope, and south only for
+     the tracking shot of his walk back down the hall. Both are good
+     moments to disorient the viewer slightly.
+   - **Establish before disorienting.** The viewer may be disoriented
+     only after the geometry is clearly established: the first exterior
+     shot is a wide from the neighbour's house on the south side of the
+     street, and his first walk down the hall is the aerial view with
+     the roof off.
 10. **No first-person shots, but the camera follows his attention.** The
     robot is the star, and the camera reflects where his attention lies:
     over his shoulder, with room on the side he is looking toward, or a
