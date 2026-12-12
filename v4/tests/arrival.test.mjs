@@ -12,6 +12,7 @@ import { reachesKnob } from "../actors/wife.mjs";
 import * as dogMod from "../actors/dog.mjs";
 import { room } from "../world/ways.mjs";
 import { footprint } from "../props/truck.mjs";
+import { TOP_SPEED } from "../props/truck_turn.mjs";
 import { lens } from "../crew/tripod.mjs";
 import { project } from "../../v3/crew/projection.mjs";
 import { LYING_Y, ends } from "../props/tree.mjs";
@@ -41,7 +42,7 @@ test("nobody walks through a wall", () => {
 test("the tree and the door move continuously; the tree never sinks into the ground", () => {
   for (let i = 1; i < F.length; i++) {
     const a = F[i - 1].tree, b = F[i].tree;
-    assert.ok(Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) <= 5.2 * DT, `the tree jumps at ${F[i].t} s`);
+    assert.ok(Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) <= TOP_SPEED * 1.04 * DT, `the tree jumps at ${F[i].t} s`);
     assert.ok(Math.abs(wrap(b.heading - a.heading)) <= 2.45 * DT, `the tree turns too fast at ${F[i].t} s`);
     assert.ok(b.y >= LYING_Y - 1e-9, `the tree is in the ground at ${F[i].t} s`);
     const d0 = F[i - 1].door.angle, d1 = F[i].door.angle;

@@ -6,6 +6,7 @@
 //
 // The API, all a caller needs:
 //   WAY_IN                      the path, [x, z] points
+//   TOP_SPEED                   how fast he comes along the street
 //   steer(truck, mem) -> { speed, curvature, parked }
 // `mem` is the driver's memory for this drive (start it as {}).
 
@@ -14,7 +15,11 @@ import { NORTH_LANE } from "../outside/road.mjs";
 import { PLAN } from "../world/plan.mjs";
 
 export const SIZE = { turnRadius: 3.5, startX: 40, step: 0.25 };
-const TOP_SPEED = 5, TURN_SPEED = 2.4, SLOW_BEFORE_TURN = 9, BRAKING = 1.0;
+// His pace. Every speed is PACE times the first cut's, and his braking
+// PACE squared, so he drives the same path in 1/PACE of the time.
+const PACE = 1.2;
+export const TOP_SPEED = 5 * PACE;
+const TURN_SPEED = 2.4 * PACE, SLOW_BEFORE_TURN = 9, BRAKING = 1.0 * PACE * PACE;
 
 function wayIn(park, lane, R) {
   const x = park[0], out = [];
