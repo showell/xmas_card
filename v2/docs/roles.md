@@ -226,8 +226,8 @@ moves:
    - the star stays on his antenna;
    - the pink ornament stays on his back until she takes it.
 5. Props obey the same physics as the actors. The exceptions are the
-   jokes: the tree springing open, and the magnetic creep while his
-   magnetism is on.
+   jokes: the tree springing open, and the ornaments drifting to him
+   while his static charge lasts.
 6. Props are chosen carefully, because they mostly distract from the
    action. The snow and the tree already say it's Christmas. The front
    of the house gets a simple string of lights. He hung them himself, and
@@ -288,11 +288,12 @@ the code, the script supervisor is the checks.
 3. **Each character knows only what they could know.**
    - The dog saw the cat do it, but can't tell anyone.
    - The robot didn't see the strike.
-   - The wife works it out from the clue.
+   - The wife hears the ornaments fall from the kitchen and already
+     suspects the cat; the clue confirms it.
 4. **Every action fits its character's model and mood.** Each action has
    a stated reason, and an action without one fails the build.
-5. **Solved problems stay solved.** There are no magnetic gags after the
-   fix, and no bare hands on the turkey after the mitts.
+5. **Solved problems stay solved.** There are no static gags after the
+   zap, and no bare hands on the turkey after the mitts.
 6. **The code is the script.** The beat sheet is generated from the
    code, and its times are computed.
 7. **Every rule has an honest check.**
