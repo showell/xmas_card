@@ -176,8 +176,10 @@ only when she needs a little extra muscle. She is smart about planning.
 kitchen off camera, and stays in the kitchen until she walks to the
 living room, mostly off camera, near the end.
 
-**Her voice.** Hers is the card's only spoken line: the call to the
-kitchen.
+**Her voice.** Hers is the card's only spoken line, the call from the
+kitchen, in a speech bubble: "Dear, I need your help!" She doesn't
+say why: the viewer can see it's the turkey, and they are a happy enough
+couple that she simply asks for help without having to justify it.
 
 **Her beats:**
 
