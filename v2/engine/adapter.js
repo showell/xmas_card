@@ -24,6 +24,8 @@ const Adapter = (() => {
   ];
   // The drive's event: the one event whose law is `drive`.
   const DRIVE_LAW = "drive";
+  // How far past the story's end a swing that never comes is keyed.
+  const NEVER = 1e6;
 
   // The front door's swing events, in story order, each { event, cause, to }.
   function frontDoorSwings(solved) {
@@ -47,8 +49,10 @@ const Adapter = (() => {
       out[k.section][k.key] = s.event.start;
     }
     // While the rebuild plays only the scenes converted so far, a swing of a
-    // later scene isn't there: the door stays as it was left, to the end.
-    for (const k of KEYS) if (!(k.key in out[k.section]) && solved.byId.has("1.1") && !solved.events.some((e) => e.scene > 1)) out[k.section][k.key] = Infinity;
+    // later scene isn't there: the door stays as it was left, to the end. Its
+    // key goes NEVER story seconds past the end, a finite time (world.js's
+    // swing arithmetic makes NaN of Infinity, which drew the shut door open).
+    for (const k of KEYS) if (!(k.key in out[k.section]) && solved.byId.has("1.1") && !solved.events.some((e) => e.scene > 1)) out[k.section][k.key] = solved.end + NEVER;
     return out;
   }
 

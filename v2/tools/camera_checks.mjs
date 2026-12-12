@@ -93,6 +93,9 @@ export function checkCamera(g, { cut = [] } = {}, error, warn) {
     if (state !== s.to) error("adapter", e.id, `ends with the front door ${state}, but it swings ${s.to}`);
   }
 
+  // adapter: world.js's door is a number (0 shut to 1 open) at every sample.
+  for (let t = 0; t <= solved.end; t += STEP) { const o = World.doorOpen(t); if (!(o >= 0 && o <= 1)) { error("adapter", "front door", `World.doorOpen is ${o} at story ${fmt(t)}, not 0 to 1`); break; } }
+
   // shows: each item at least SHOWS_SHARE in its take's frame at every
   // sample of its span (a pane only while it is at least its written width).
   for (const t of crew.takes) for (const item of t.showing) {

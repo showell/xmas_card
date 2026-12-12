@@ -15,7 +15,8 @@
 //    third, but for runs of at most PAN_MOST (a pan catching up); and no
 //    character of a beat is cut by the frame's edge (part in, part out) for
 //    over EDGE_MOST, but in a close-up.
-//  - size: a character subject stands at least SUBJECT_HEIGHT of the
+//  - size: a character subject (sized as its group: the tallest of it and
+//    the characters in view with it) stands at least SUBJECT_HEIGHT of the
 //    frame's height (WIDE_HEIGHT in one of the few establishing wides on
 //    Story.crew.wides), but for runs of at most PAN_MOST.
 //  - blocking: each of his moves ends within MOTIVE_REACH of something it
@@ -352,11 +353,13 @@ export function subjectsOf(g, solved, fr, live, W, H) {
       const r = Stage.shown(cam, solved, p.what, fr.f.story);
       if (!r.box || r.box.behind || r.share <= 0) continue;
       out.subject = p.what; out.id = p.id; out.x = r.box.cx / cam.W;
-      if (Story.characters[p.what]) {
-        const b = Stage.bounds(solved, p.what, fr.f.story), c = Stage.centreOf(b), S = Stage.SIZES[p.what];
+      // A character subject's size is its group's: the tallest of it and the
+      // characters in view with it (a pet beside a person reads with him).
+      if (Story.characters[p.what]) for (const n of [p.what, ...out.group]) {
+        const b = Stage.bounds(solved, n, fr.f.story), c = Stage.centreOf(b), S = Stage.SIZES[n];
         const tall = typeof S.h === "number" ? S.h : S.h.standing;
         const foot = cam.project([c[0], b.y0, c[2]]), head = cam.project([c[0], b.y0 + tall, c[2]]);
-        if (foot && head) out.h = Math.abs(foot.y - head.y) / H;
+        if (foot && head) out.h = Math.max(out.h || 0, Math.abs(foot.y - head.y) / H);
       }
       break;
     }

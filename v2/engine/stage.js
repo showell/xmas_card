@@ -27,6 +27,10 @@ const Stage = (() => {
   const TRUCK = { x0: 2.2, x1: 4.0, y0: 0, y1: 1.9, z0: 10.4, z1: 14.8 };
   // The front door's panel in its frame.
   const FRONT_DOOR = { x0: 12.1, x1: 13.1, y0: 0, y1: 2.1, z0: 15.95, z1: 16.05 };
+  // The living room's front window (world.js's, x 14.0 to 15.4, y 1.0 to
+  // 2.2), its frame a little round the glass, just in front of the wall:
+  // the cat's sill is at its foot, inside.
+  const FRONT_WINDOW = { x0: 13.9, x1: 15.5, y0: 0.9, y1: 2.3, z0: 15.9, z1: 15.97 };
   // The tree's radius (metres) about its axis, bagged and open, and the
   // height of its axis lying and carried.
   const TREE_R = { bagged: 0.3, open: 0.75 }, TREE_Y = { lying: 0.3, carried: 0.85 };
@@ -45,7 +49,7 @@ const Stage = (() => {
   // Every thing the stage knows: what a shot may show, what an event's
   // actor is on screen. The ornaments (Story.ornaments) are added at their
   // first use, since the story loads after the engine.
-  const BASE_THINGS = ["robot", "wife", "dog", "cat", "tree", "netting", "scissors", "shears", "truck", "front door",
+  const BASE_THINGS = ["robot", "wife", "dog", "cat", "tree", "netting", "scissors", "shears", "truck", "front door", "front window",
     "ornament box", "fridge door", "oven door"];
   const things = () => [...BASE_THINGS, ...Story.ornaments];
 
@@ -272,6 +276,7 @@ const Stage = (() => {
       return boundsOfPoints(pts);
     }
     if (name === "front door") return FRONT_DOOR;
+    if (name === "front window") return FRONT_WINDOW;
     throw new Error(`the stage knows no thing "${name}" (it knows ${things().join(", ")})`);
   }
 
@@ -501,8 +506,9 @@ const Stage = (() => {
     // Only a box whose screen box meets its own can hide it.
     const meets = (b) => { const o = Camera.boxOnScreen(cam, b); return o.behind || (o.x1 > s.x0 && o.x0 < s.x1 && o.y1 > s.y0 && o.y0 < s.y1); };
     for (const [other, boxes] of solids) {
-      // The front door's panel is drawn by world.js and hides by `hidden`.
-      if (other === name || other === "front door") continue;
+      // The front door's panel is drawn by world.js and hides by `hidden`;
+      // the front window is glass, which frames what is behind it and hides nothing.
+      if (other === name || other === "front door" || other === "front window") continue;
       for (const b of boxes) if (!inside(mid, b) && !inside(centreOf(b), whole) && meets(b)) others.push({ what: other, b });
     }
     for (const fu of World.INSIDE.furniture) for (const b of fu.parts) if (meets(b)) others.push({ what: fu.name, b });
