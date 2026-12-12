@@ -25,8 +25,23 @@ code) reports 4 errors and 0 warnings, all on the lawn:
 | crew | size | 1c: the dog at 13 per cent of the frame's height from movie 4.70, under the 20 per cent asked |
 
 The story was finished after slice 1 paused, and it moved scene 1's end:
-the doorway now belongs to scene 1 (see "The scenes" below). So slice 1 is
-not done at 0 errors on today's events; it also stages the doorway.
+the doorway now belongs to scene 1 (see "The scenes" below). So scene 1's
+staging is not done at 0 errors on today's events; it also stages the
+doorway.
+
+**Slice 1's later staging work is parked** on the branch
+`v2-slice1-parked` (73a3d75). It is kept as reference, not as a base:
+the staging waits until the story's machines and events are rewritten to
+[machines.md](machines.md) (slices 2 and 3 in section f), and then
+starts again from those events. What v2 itself holds of slice 1 (the
+controller, the computed cameras, the edit list, the runner by role)
+stays.
+
+**The order from here** (section f): the machines design (done:
+[machines.md](machines.md)); then the engine's mechanism gaps
+(machines.md section 9), with a plant per new guard form; then
+`story/machines.js` and the events rewritten to the design; and only
+then staging, cameras and cuts, scene by scene.
 
 `tools/check.test.mjs` is the old plant file. It edits scenes 1 and 2 as
 written and was never rebuilt, so it is not a gate until the per-role plants
@@ -46,7 +61,7 @@ seven.
 | 2 The tree indoors | the bow pulled, the tree propped with books, the cat to the armchair (mishap 3) | story/scene3.js | scene 2 |
 | 3 The static charge | the shuffling, the star, the pink one, eight up, the zap, seven peeled back (mishap 4) | story/scene4.js | scene 3 |
 | 4 The patient re-hang | the side table, eleven up, the first split screen with the kitchen (mishap 5) | story/scene5.js | scene 3, end |
-| 5 The turkey and the strike | the call, the aerial walk, the hot pan, the cat's strike, the walk back (mishap 6) | story/scene6.js | scene 4 |
+| 5 The turkey and the strike | the call, the aerial walk, his hasty opening of the oven, the cat's strike, the walk back (mishap 6) | story/scene6.js | scene 4 |
 | 6 Trusting the cat | the wreck, the glance at the cat, the lecture (mishap 7, to her hand) | story/scene7.js | scene 4, end, and 5 |
 | 7 The ending | the clue, the bolt, the bone, the smile, the pink one hung (her beats 5 and 6) | story/scene8.js | scene 5 and 6 |
 
@@ -97,7 +112,7 @@ before it happens.
 
 | now | becomes | status | what changes |
 |---|---|---|---|
-| (none) | `director/controller.js` **new** | built | Reads the staging against the solved story and writes the shot plan (section b). It checks the director's principles on the plan: owner and reason, shot type and movement, the side of the line, a close-up's reason, the one shake. The split check comes with slice 4. |
+| (none) | `director/controller.js` **new** | built | Reads the staging against the solved story and writes the shot plan (section b). It checks the director's principles on the plan: owner and reason, shot type and movement, the side of the line, a close-up's reason, the one shake. The split check comes with slice 7. |
 | (none) | `director/staging/scene1.js` .. `scene7.js` **new** | scene 1 built through the door opened (1.35); the doorway to do; scenes 2 to 7 to do | The director's authored choices per beat: marks, facings, shot type, subject, side of the line, movement, coverage and reasons. |
 | `engine/events.js` | **split**: the format and lint stay with the script (`story/format.js`); the time solver goes to `director/story_time.js` | to do | Timing belongs to the director (principle 13). |
 | `story/beats.js` | `director/beats.js`, **keep** | moved | A beat is the unit of the shot plan, so every beat names its action. |
@@ -107,9 +122,9 @@ before it happens.
 
 | now | becomes | status | what changes |
 |---|---|---|---|
-| `engine/clock.js` | `editor/clock.js`, **keep** | moved | Story time and movie time, holds and skips. Its `optional` field goes with the blame gag (slice 2). |
+| `engine/clock.js` | `editor/clock.js`, **keep** | moved | Story time and movie time, holds and skips. Its `optional` field goes with the blame gag (slice 3). |
 | each scene's `holds` | `editor/cuts/scene1.js` .. `scene7.js` **move** | scene 1 built for the lawn; the rest to do | Holds, skips and the take chosen for each beat, each with its reason. Times are anchored, never written. |
-| `engine/crew.js`: which shot is live, split panes opening and closing | `editor/edit_list.js` **rewrite** | built: cuts and holds; splits to do (slice 4) | The edit list (section b). |
+| `engine/crew.js`: which shot is live, split panes opening and closing | `editor/edit_list.js` **rewrite** | built: cuts and holds; splits to do (slice 7) | The edit list (section b). |
 | `engine/movie.js` | `editor/movie.js`, **keep** | moved | Assembles the edit list, the tail and the title card. |
 
 ### The camera crew
@@ -119,7 +134,7 @@ before it happens.
 | `engine/crew.js`: camera, aim, fov, follow, track, move | `crew/cameras.js` **rewrite** | built for establishing, wide, two-shot, medium and close-up, still and pan, the declared shake, and `over` and `foreground`; dolly, track, crane and split panes to do | Positions are computed, not written. From the shot type, the subject, the side of the line and the movement, the crew solves position, height, aim and lens on every frame. A shot it can't frame becomes an error to the director (rule `staging`). |
 | `engine/camera.js` | `crew/projection.js`, **keep** | moved | world.js's projection, held to it by camera.test.mjs. |
 | `story/crew.js` (the list of establishing wides) | **delete** | to do (the file is still there) | The shot type in the plan replaces it. |
-| the `camera`, `aim` and `fov` numbers and the `shots` lists in scene files | **delete** | to do (slice 8) | |
+| the `camera`, `aim` and `fov` numbers and the `shots` lists in scene files | **delete** | to do (slice 11) | |
 
 ### The actors
 
@@ -131,7 +146,7 @@ before it happens.
 | `engine/gaze.js` | `actors/gaze.js`, **keep** | to do | The pets watch the action. The cat faces it at all times. |
 | `art/figures.js` | **split**: characters to `actors/figures.js`, props to `set/figures.js` | to do | |
 | `story/faces.js` | `actors/faces.js`, **rewrite** | to do | Mostly neutral; frustration at setbacks; a mild smile at a revelation; his one big smile at the very end. |
-| `story/machines.js` (the characters) | `story/cast.js` | to do | The cast's traits, tempos and starting marks. |
+| `story/machines.js` (the characters) | `story/cast.js` | to do | The cast's traits, tempos and starting marks; the actors' machines rewritten to [machines.md](machines.md) in slice 3. |
 | `art/STUBS.md`, `tools/stubs.mjs` | `actors/`, **keep** | to do | Stubs with captions are allowed (showrunner principle 2), and listed. |
 
 ### Set and props
@@ -142,8 +157,8 @@ before it happens.
 | `engine/stage.js` | `set/stage.js`, **keep** | to do (the front window is already a thing) | Every thing's box at a story second, shared by the art and the checks. |
 | `art/props.js` | `set/props.js`, **rewrite parts** | the house lights built; the rest to do | Adds the pine needle (in place of the glitter), the star, the dog's bone and its jar, the cat's food, and more detailed books. Ornaments roll instead of shattering. The bag and rope are named as roles.md names them (today "netting" and "twine"), and the rope is shorter after the cut. |
 | `engine/adapter.js` | `set/world_seam.js`, **keep** | to do | The one seam to the old card's world.js. |
-| `engine/machines.js` | `core/machines.js`, **keep** | to do | The state-machine mechanism shared by actors and props. It has no role of its own. |
-| `story/machines.js` (the props) | `story/props.js` | to do | |
+| `engine/machines.js` | `core/machines.js`, **keep** | to do | The state-machine mechanism shared by actors and props. It has no role of its own. Slice 2 closes the gaps that [machines.md](machines.md) section 9 lists (G1 to G16), with `engine/events.js`. |
+| `story/machines.js` (the props) | `story/props.js` | to do | Rewritten to [machines.md](machines.md) in slice 3. |
 
 ### Sound
 
@@ -178,7 +193,7 @@ before it happens.
   and shot parts, and the optional-group mechanism that exists only for it
   (`optional`, `whenCut`, `orElse`, `optionalGroups` in check.mjs). The cut
   run is already gone from check.mjs; the events and the mechanism go in
-  slice 2.
+  slice 3.
 - The magnetism: the forearm slider and the shears (2.16a to 2.16c, and
   scene 4's panel and snaps). The pull is static electricity now.
 - `story/crew.js`, the hand-placed camera numbers, and the checks listed in
@@ -308,7 +323,9 @@ the beat across its takes.
 ## (c) The story changes, scene by scene
 
 Each scene lists what characters.md asks for that today's v2 events don't
-yet do. Where an item names a v2 event, it is today's.
+yet do. Where an item names a v2 event, it is today's. Slice 3 makes
+these changes in the events and machines, all scenes at once, from
+[machines.md](machines.md); each scene's staging slice then stages them.
 
 ### Scene 1: outdoors (today's scenes 1 and 2)
 
@@ -371,10 +388,12 @@ yet do. Where an item names a v2 event, it is today's.
    pink one among them, and the star leaves the treetop for his antenna, a
    quiet sight gag he doesn't notice. The treetop stays bare for the rest
    of the card, and he never looks up.
-5. **He walks back to the box and peels seven off into it**, each snapping
+5. **The zap is a setback, so he is frustrated** (slow and heavy) until
+   the revelation of scene 4.
+6. **He walks back to the box and peels seven off into it**, each snapping
    off with a little resistance. The pink one stays: its hook is caught on
    his back, out of his sight, and we see his back as it swings and stays.
-6. **After this there are no more static gags.** The forearm panel, the
+7. **After this there are no more static gags.** The forearm panel, the
    slider, the magnets and the three snaps all go.
 
 ### Scene 4: the patient re-hang (today's scene 5)
@@ -392,7 +411,9 @@ yet do. Where an item names a v2 event, it is today's.
    viewer. The stretch is subtle, calm and unhurried, and lulls the viewer
    before the climax.
 4. **The wife in the kitchen:** she gets on with the cooking and checks the
-   oven, which is steaming. She takes the cat's food out of the
+   oven, which is steaming: she opens it carefully while he is still
+   working on the tree, not leaning into the steam and keeping the heat
+   (and the smell) in, and closes it again before she calls him. She takes the cat's food out of the
    refrigerator and preps it, grabs the dog's bone from a little jar on the
    counter, and sets both at the end of the counter for later. We never see
    the couple's own meal.
@@ -403,27 +424,36 @@ yet do. Where an item names a v2 event, it is today's.
 
 1. **She calls him to lift the turkey**, the card's only spoken line, in a
    speech bubble. It's too heavy for her.
-2. **His walk toward the kitchen is a high aerial shot with the roof off**,
+2. **He hears the call at once but pauses a beat** before he walks,
+   despite his haste. **His walk toward the kitchen is a high aerial shot
+   with the roof off**,
    as in v1, showing the house's geometry (a **crane**).
-3. **He grabs the hot pan bare-handed** before she can hand him the mitts,
-   and jerks back with a quick, sharp hiss of steam, unlike frustration's
-   slow, heavy puff. She calmly hands him the mitts (today she pulls them
-   onto his hands).
-4. **With the mitts on he lifts it easily, carries it with exaggerated care
-   to the kitchen counter and sets it down.** The turkey stays in the
+3. **He hastily opens the oven himself**, leans into the steam and jerks
+   back with a quick, sharp hiss of steam, unlike frustration's slow,
+   heavy puff. He never touches the hot pan bare-handed. She calmly hands
+   him the mitts (today she pulls them onto his hands).
+4. **With the mitts on he pulls the turkey out**, and she calmly closes the
+   oven door behind him, because his hands are full. **He lifts it easily,
+   carries it with exaggerated care to the kitchen counter and sets it
+   down.** The turkey stays in the
    kitchen; nobody carves it on screen. He leaves the mitts on the counter.
 5. **The strike, in the split screen, about four seconds**, from his
-   bare-handed grab until the mitts go on: the cat springs to the floor,
+   hasty opening of the oven until the mitts go on. The cat's cue is the
+   commotion he hears from the kitchen: the oven door banged open and the
+   robot's hiss at the steam. Then the cat springs to the floor,
    runs and goes up the tree (the books hold it steady), knocks the seven
    high ornaments off with great speed, and is back on the armchair in his
    innocent pose. The ornaments roll to the dog's paws and stay there;
    they don't shatter. One "cling" each is heard in the kitchen. Today's
    swipes timed to kitchen noises, the climb to the treetop, the smug pose
    and the ornament on the dog's ear go.
-6. **She hears the clings**; he is busy with the hot pan, steam venting,
-   and doesn't notice. She glances toward the living room with a raised
+6. **They both hear the clings.** He, busy with the hot pan, steam
+   venting, knows only that something happened that he needs to address.
+   She already suspects the cat, and glances toward the living room with a raised
    eyebrow and a tiny head shake.
-7. **The dog** sniffs a little toward the kitchen at the smell. At the
+7. **The dog** sniffs a little toward the kitchen at the smell, which
+   escapes only at the robot's hasty opening of the oven and takes a
+   while to waft to him: a touch of realism, not a story beat. At the
    first ornament he flinches and scoots back a little, then watches the
    rest, stunned. He doesn't pad over, whine or cower.
 8. **A pine needle on the cat's paw** replaces the glitter. It is small and
@@ -467,7 +497,9 @@ yet do. Where an item names a v2 event, it is today's.
    low ones and the pink one) and the treetop bare. There is no family
    photo.
 5. **His moods** stay within the three. His acceptance and his smile are
-   face and gesture events, not new moods.
+   face and gesture events, not new moods. His mood at the end is left
+   open: the showrunner decides it after seeing the whole movie, so no
+   slice fixes it.
 
 ### The ornaments, counted
 
@@ -554,15 +586,15 @@ shots, skips at cuts, doorways, the shot format.
 
 | check | source | slice |
 |---|---|---|
-| split screens: each pane names the action that makes its place matter | director 10, editor 8 (the viewer is always omniscient) | 4 |
-| missing coverage (the editor's error to the director) | editor, in the code | 1 |
-| the one shake | the crew's exception | 1 (built) |
-| props that remember: the opened tree, the star on his antenna, the pink one on his back, the ornaments at the paws | set 5 | 3 and 5 |
-| the ornament counts (the table in section c) | characters.md, the ornaments counted | 3 to 7 |
-| solved problems stay solved: no static gags after the zap, no bare hands on the turkey after the mitts | supervisor 5 | 3 and 5 |
-| each character knows only what he could know | supervisor 3 | 5 to 7 |
-| every error names its owning role | supervisor 9 | 1 (built) |
-| the report is ranked, with the moment and the shot | supervisor 8 | 1 |
+| split screens: each pane names the action that makes its place matter | director 10, editor 8 (the viewer is always omniscient) | 7 |
+| missing coverage (the editor's error to the director) | editor, in the code | 4 |
+| the one shake | the crew's exception | built (slice 1) |
+| props that remember: the opened tree, the star on his antenna, the pink one on his back, the ornaments at the paws | set 5 | 3 (the machines' absorbing states); drawn in 6 and 8 |
+| the ornament counts (the table in section c), as queries (machines.md section 7), with the supervisor's checks G14 to G16 on the shared clock | characters.md, the ornaments counted | 2 (the checks), 3 (the queries) |
+| solved problems stay solved: no static gags after the zap, no bare hands on the pan | supervisor 5 | 3 |
+| each character knows only what he could know: across the two rooms only sound and smell, heard with a reaction beat, smelled after the waft | supervisor 3 | 2 (the perception guards), 3 |
+| every error names its owning role | supervisor 9 | built (slice 1) |
+| the report is ranked, with the moment and the shot | supervisor 8 | 4 |
 
 ## (f) The build slices
 
@@ -571,23 +603,45 @@ orchestrator runs the gate. During the rebuild, the card plays only the
 scenes converted so far; the published card is untouched until the last
 slice.
 
+The order is fixed: the story's machines come before any staging. The
+machines design is done ([machines.md](machines.md)). Then the engine
+gains the mechanism the design needs, then the story's machines and
+events are rewritten to the design, and only then are staging, cameras
+and cuts built, scene by scene, on those events.
+
+```dot
+digraph slices {
+  rankdir=LR;
+  node [shape=box, fontsize=11]; edge [fontsize=10];
+  design [label="machines design\n(done)"];
+  gaps [label="2: mechanism gaps"];
+  story [label="3: machines\nand events"];
+  staging [label="4 to 9: staging,\nscene by scene"];
+  rest [label="10, 11: sound,\nretire the old"];
+  design -> gaps -> story -> staging -> rest;
+}
+```
+
 | # | slice | builds | acceptance test |
 |---|---|---|---|
-| 1 | **The director's controller and scene 1** (outdoors) | **Built:** the controller, `director/staging/scene1.js` and `editor/cuts/scene1.js` through the door opened; `crew/cameras.js` for five shot types, still and pan, and the shake; `editor/edit_list.js` (cuts and holds); the runner with owners; the dropped checks gone. **Still to do:** the 4 errors; the doorway half of the scene (staging, cuts and the story changes in section c, scene 1); the **dolly** for the push-in, if the director keeps it; `director/story_time.js`; the ranked report; the plants per role. | check.mjs over scene 1: 0 errors, and every message names its role. A plant per new check (director, crew, editor), each beside a near miss. The frames.mjs sheet for scene 1 is looked at: the cat in the window, the house lights, three consecutive frames showing the knock, and the dog's startle on screen before he flees. The beat sheet prints scene 1's shot plan. |
-| 2 | Scene 2 | its staging, cuts and story changes; the bow pull; the books on the lean side, in detail; the cat to the armchair; the blame gag and the optional-group mechanism deleted | as slice 1, for scenes 1 and 2; a close sheet of the books |
-| 3 | Scene 3 | the box across the room, the shuffling and the feet's close shot, the star, the pink one's moment, the drift and the zap, the seven peeled back; the magnetism deleted | as slice 1, for scenes 1 to 3; the props-that-remember plant (the star, the pink one); the ornament counts |
-| 4 | Scene 4 | the side table moved, the patient re-hang to eleven; splits in the edit list (opening, closing, which side holds the eye); the wife's kitchen and the pets' food | as slice 1, for scenes 1 to 4; the split check's plant |
-| 5 | Scene 5 | the call; the **crane** for the aerial walk; the hot pan and the mitts; the four-second strike in more than one take; the clings; the ornaments rolling to the paws; the pine needle; the **tracking** shot of his walk back; her untracked follow | as slice 1, for scenes 1 to 5; no take shows the cat under its size for its type; four ornaments on the tree and seven at the paws |
-| 6 | Scenes 6 and 7 | the sigh and the stare, the glance at the cat, the lecture, her entrance, the clue, the bolt, the bone, the smile, the pink one hung, the final image | the whole card at 0 errors; a cold review as a first-time viewer and as a comic director |
-| 7 | Sound and the showrunner's tools | `sound/track.js`; director's mode and the beat sheet read the shot plan and the edit list | a comment saved in director's mode names the camera, the shot type and the reason from the plan; directorcheck.mjs passes |
-| 8 | Retire the old path | old crew.js, the scenes' `shots` and `holds`, old checks and tests; story-plan.md and engine-design.md brought into line with this doc, roles.md and characters.md | no file reads the old shot format; every doc agrees with roles.md |
+| 1 | **The director's controller** (paused) | **Built, on v2:** the controller, `director/staging/scene1.js` and `editor/cuts/scene1.js` through the door opened; `crew/cameras.js` for five shot types, still and pan, and the shake; `editor/edit_list.js` (cuts and holds); the runner with owners; the dropped checks gone. **Parked:** the later staging work, on `v2-slice1-parked` (73a3d75), kept as reference, not as a base. Its open items move to slice 4. | (closed as paused) |
+| 2 | **The engine's mechanism gaps** | `engine/machines.js` and `engine/events.js` close the gaps in machines.md section 9: groups and `all`, `none`, `any` (G1); `by` on a move and movers required on props (G2); `final` checked and absorbing (G3); `when` over a set of states (G4); `on` for one act (G5); doors with named open states moved by characters (G7); character-only event actors (G8); the closed inventory and furniture (G9, G10); a list of guards per move (G12); sounds and smells, `heard` with a reaction beat and `smelled` after a waft law with its one named constant (G13); the supervisor's clock checks G14 to G16. No story changes. | A plant per new guard form and per check, each beside a near miss, in `supervisor/plants/`; today's events still build, or each refusal is listed as work for slice 3. |
+| 3 | **The story's machines and events, to the design** | `story/machines.js` (as `story/cast.js` and `story/props.js`) rewritten from machines.md: every actor and prop machine, the ornament templates and roster, the oven door's chain, the perceptions across the two rooms. The events of every scene rewritten so the machines move as characters.md says (section c, all scenes): the blame gag and the optional-group mechanism deleted, the magnetism deleted, the oven, the smell and the strike's window as section c's scene 5 has them. | check.mjs's script-supervisor rules (moves, problems, finals, the clock checks) at 0 errors over the whole card; the beat sheet prints machines.md's count table from the queries, and it matches characters.md by eye. |
+| 4 | Scene 1 staging (outdoors) | slice 1's open items: the 4 errors, the doorway half of the scene (staging and cuts, starting again from slice 3's events, with the parked branch as reference), the **dolly** for the push-in if the director keeps it, `director/story_time.js`, the ranked report | check.mjs over scene 1: 0 errors, and every message names its role. A plant per new check (director, crew, editor), each beside a near miss. The frames.mjs sheet for scene 1 is looked at: the cat in the window, the house lights, three consecutive frames showing the knock, and the dog's startle on screen before he flees. The beat sheet prints scene 1's shot plan. |
+| 5 | Scene 2 staging | its staging and cuts; the bow pull; the books on the lean side, in detail; the cat to the armchair | as slice 4, for scenes 1 and 2; a close sheet of the books |
+| 6 | Scene 3 staging | the shuffling and the feet's close shot, the star, the pink one's moment, the drift and the zap, the seven peeled back | as slice 4, for scenes 1 to 3; the star and the pink one drawn where their machines hold them |
+| 7 | Scene 4 staging | the side table moved, the patient re-hang to eleven; splits in the edit list (opening, closing, which side holds the eye); the wife's kitchen, her careful oven check, and the pets' food | as slice 4, for scenes 1 to 4; the split check's plant |
+| 8 | Scene 5 staging | the call and his pause of a beat; the **crane** for the aerial walk; his hasty opening of the oven and the recoil, the mitts, her closing the oven behind him; the four-second strike in more than one take; the clings; the ornaments rolling to the paws; the pine needle; the **tracking** shot of his walk back; her untracked follow | as slice 4, for scenes 1 to 5; no take shows the cat under its size for its type; four ornaments on the tree and seven at the paws |
+| 9 | Scenes 6 and 7 staging | the sigh and the stare, the glance at the cat, the lecture, her entrance, the clue, the bolt, the bone, the smile, the pink one hung, the final image | the whole card at 0 errors; a cold review as a first-time viewer and as a comic director |
+| 10 | Sound and the showrunner's tools | `sound/track.js`; director's mode and the beat sheet read the shot plan and the edit list | a comment saved in director's mode names the camera, the shot type and the reason from the plan; directorcheck.mjs passes |
+| 11 | Retire the old path | old crew.js, the scenes' `shots` and `holds`, old checks and tests; story-plan.md and engine-design.md brought into line with this doc, roles.md and characters.md | no file reads the old shot format; every doc agrees with roles.md |
 
 ## Open questions
 
 **Decided (the orchestrator, file placement):** the director's and the
 editor's files take the seven scenes' numbers (`staging/scene1.js` covers
 the events of `story/scene1.js` and `story/scene2.js`); the event files and
-their ids stay as they are until slice 8, which proposes any renaming.
+their ids stay as they are until slice 11, which proposes any renaming.
 
 None are open. The showrunner answered the last two, and characters.md
 now says both: the thought bubble of the dog knocking the tree plays,
