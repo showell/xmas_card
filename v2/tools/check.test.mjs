@@ -421,7 +421,7 @@ cam("crew: a set-up through the hedge", /^crew: C walks the set-up to path east 
 cam("camera moves: a dolly over 1 m", /^camera moves: 1b dollies 1\.\d+ m/,
   (S) => { shotOf(S, "1b").move.dolly = [-0.75, -0.05, 0.33]; }, (S) => { shotOf(S, "1b").move.dolly = [-0.5, -0.05, 0.22]; });
 cam("camera moves: a zoom over 20 degrees", /^camera moves: 1a zooms 2[1-9]/,
-  (S) => { shotOf(S, "1a").move.fov = 24; }, (S) => { shotOf(S, "1a").move.fov = 28; });
+  (S) => { shotOf(S, "1a").move.fov = 22; }, (S) => { shotOf(S, "1a").move.fov = 26; });
 cam("holds: a skip that lands on no cut", /^holds: 1\.26 \+0\.5 skips the story at movie [\d.]+, where no shot starts/,
   (S) => { shotOf(S, "1d").plus = 0.3; }, (S) => { shotOf(S, "1d").plus = 0; });
 cam("two seconds: the door cut away from as it opens", /^two seconds: 1\.37a has front door off screen/,
