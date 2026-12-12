@@ -278,9 +278,10 @@ const Robot = {
       ctx.fillStyle = (pose.paint || Robot.paint); ctx.beginPath(); ctx.arc(7, -14, 7, 0, 7); ctx.fill();
       ctx.strokeStyle = "#1c2430"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(1, -14); ctx.lineTo(13, -14); ctx.stroke();
     } else if (pose.mood === "aha") {
-      // Aha: the eye wide, the brow high.
+      // Aha: the eye wide, the brow high. (v2's `eyeAt: "up"`: the pupil
+      // rolled up and in, cross-eyed at his own brow.)
       ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(7, -14, 8, 0, 7); ctx.fill(); ctx.strokeStyle = Robot.trim; ctx.lineWidth = 1.5; ctx.stroke();
-      ctx.fillStyle = "#1c2430"; ctx.beginPath(); ctx.arc(8, -14, 2.2, 0, 7); ctx.fill();
+      ctx.fillStyle = "#1c2430"; ctx.beginPath(); if (pose.eyeAt === "up") ctx.arc(3, -19, 2.6, 0, 7); else ctx.arc(8, -14, 2.2, 0, 7); ctx.fill();
       ctx.strokeStyle = "#1c2430"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(0, -25); ctx.quadraticCurveTo(8, -31, 15, -26); ctx.stroke();
     } else if (pose.mood === "glum") {
       // Glum: the lid half down, the brow flat.

@@ -6,20 +6,23 @@ later lanes can burn the list down. `node v2/tools/stubs.mjs` prints the
 first two tables from the code (v2/art/gestures.js `STUBS`, and the pats
 it finds out of reach); keep this page in step with it.
 
-## Captioned stubs (10)
+## Captioned stubs (0)
+
+None: the card is wordless apart from its sound lettering and her one
+line. Each stub that was captioned is posed now, roughly:
 
 | event | who | what happens | drawn as |
 |---|---|---|---|
-| 1.4 | robot | he climbs out of the cab | at the wheel, through the cab windows, then walking from the cab door |
-| 1.25 | robot | he thinks of the shears in the truck | a hand to his chin, then a "!" |
+| 1.4 | robot | he climbs out of the cab | at the wheel, through the cab windows, then walking from the cab door; the cut covers the climb |
+| 1.25 | robot | he thinks of the shears in the truck | a hand to his chin, a thought bubble of the red-handled shears (render.js `thought`), then a "!" |
 | 3.10 | robot | he stands the tree up and screws it into the stand | hands on the trunk, then crouched at the stand turning a hand; the tree tips up by the solve's lean |
-| 4.6 | robot | he goes cross-eyed at the purple on his brow | his head tips up, then down at his chest; the eye doesn't cross |
+| 4.6 | robot | he goes cross-eyed at the purple on his brow | his head tips up, his eye wide and the pupil rolled up and in at his brow (robot.js `eyeAt`), then down at his chest |
 | 5.2b | wife | she takes out a dish | standing at the fridge, a dish in her hand |
-| 5.7 | wife | she pulls on the mitts | (the second part) at the oven, the mitts on her hands |
-| 6.1b | wife | she slips off the mitts and holds them out | the mitts held out in both hands |
+| 5.7 | wife | she pulls on the mitts | (the second part) at the oven, tugging the mitts on |
+| 6.4a | wife | on his first OW she slips off the mitts and holds them out | her hands together at her chest, tugging, then the mitts held out to him |
 | 6.9 | wife | she pulls the mitts onto his hands | (the second part) her hands at his |
-| 8.9a | dog | the dog gobbles the slice | sitting, wagging, his head bobbing over the plate; the slice gone halfway |
-| 8.13 | dog | the dog licks his hand | lying, his head turned up to him |
+| 8.9a | dog | the dog gobbles the slice | sitting, wagging, chewing over the plate; the slice gone halfway; GULP |
+| 8.13 | dog | the dog licks his hand | lying, his head up to him, "lick lick" |
 
 ## Pats out of his reach (0), captioned
 

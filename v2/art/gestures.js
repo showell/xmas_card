@@ -234,7 +234,7 @@ const Gestures = (() => {
     "8.11": { g: "smile", look: "east of the dog" },
     "8.17": { g: "look", look: "south-east of the dog" },
     "8.12": { g: "pat", on: "dog head", look: "dog" },
-    "8.13": { stub: "the dog licks his hand", lookAt: "robot" },
+    "8.13": { lookAt: "robot", up: 1, letters: [{ at: 0.2, text: "lick lick", kind: "grunt" }] },
     "8.14": { g: "pluck", look: "robot" },
     "8.15": { g: "hang", noBox: true, look: "tree", high: true },
     "8.16": { look: "tree", lookWhileWalking: false },
@@ -242,17 +242,9 @@ const Gestures = (() => {
 
   // Gestures that are only part done: the closest still pose, captioned.
   // `part`: only while that part of a seq is under way.
-  const STUBS = {
-    "1.4": { text: "he climbs out of the cab", part: 0 },
-    "1.25": { text: "he thinks of the shears in the truck" },
-    "3.10": { text: "he stands the tree up and screws it into the stand", part: 1 },
-    "4.6": { text: "he goes cross-eyed at the purple on his brow" },
-    "5.2b": { text: "she takes out a dish" },
-    "5.7": { text: "she pulls on the mitts", part: 1 },
-    "6.9": { text: "she pulls the mitts onto his hands", part: 1 },
-    "8.9a": { text: "the dog gobbles the slice" },
-    "8.13": { text: "the dog licks his hand" },
-  };
+  // None left: each is posed now (STUBS.md says how), so the card is
+  // wordless apart from its sound lettering and her one line.
+  const STUBS = {};
   for (const [id, s] of Object.entries(STUBS)) T[id] = { ...(T[id] || {}), stub: s.text, stubPart: s.part };
 
   // An event's gesture entry (or null), a `does` tag standing in for a

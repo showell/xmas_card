@@ -345,8 +345,10 @@ const Poses = (() => {
         c.out.extras.flying = { kind: "bent", w: [M.lerp(from[0], to[0], v), M.lerp(from[1], 0.05, v) + 0.5 * Math.sin(Math.PI * v), M.lerp(from[2], to[2], v)], spin: v * 9 };
       }
     },
+    // 1.25: a hand to his chin, a thought bubble of the shears in the truck, then "!".
     think(c) {
       c.pose.hands[1] = local(18, -c.pose.hip - 40); c.pose.headTilt = (c.pose.headTilt || 0) - 0.15; c.pose.mood = "puzzled";
+      if (c.u > 0.15) c.out.extras.thought = "shears";
       if (c.u > 0.75) c.out.extras.bang = "!";
     },
     fall(c, g) {
@@ -483,7 +485,8 @@ const Poses = (() => {
       if (g.crouchLast && m.hang === names.length) Object.assign(c.pose, { hip: 30, lean: 0.35 });
     },
     // 4.6: up at his brow, cross-eyed, then down at his chest and belly.
-    crossEyed(c) { c.pose.headTilt = c.u < 0.45 ? -0.45 * bump(c.u, 0, 0.9) : 0.4 * bump(c.u, 0.4, 1.0); c.pose.mood = c.u < 0.45 ? "aha" : "puzzled"; },
+    // His eye rolls up and in at the purple on his brow, then down at his chest.
+    crossEyed(c) { c.pose.headTilt = c.u < 0.45 ? -0.45 * bump(c.u, 0, 0.9) : 0.4 * bump(c.u, 0.4, 1.0); c.pose.mood = c.u < 0.45 ? "aha" : "puzzled"; c.pose.eyeAt = c.u < 0.45 ? "up" : "down"; },
     // 4.7: he looks at the lit panel on his forearm; a slow palm at the end.
     plate(c) {
       if (c.u < 0.6) { c.pose.hands[1] = local(26, -c.pose.hip - 30); c.pose.dial = 1; c.out.extras.dial = null; c.pose.headTilt = (c.pose.headTilt || 0) + 0.35; c.pose.hands[0] = local(8, -c.pose.hip - 6); }

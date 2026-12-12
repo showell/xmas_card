@@ -58,6 +58,20 @@ const Render = (() => {
     return p;
   }
 
+  // A small thought bubble at (cx, cy) on screen, its trail of puffs down
+  // to his head at p, holding a picture: "shears", his red-handled
+  // pruning shears from the truck.
+  function thought(ctx, cx, cy, p, what) {
+    const rx = 52, ry = 38;
+    ctx.save();
+    ctx.fillStyle = "#f4f8fc"; ctx.strokeStyle = "#5f7890"; ctx.lineWidth = 2.5;
+    for (const [k, r] of [[0.25, 4], [0.55, 7]]) { ctx.beginPath(); ctx.arc(p.x + (cx - p.x) * k, p.y + (cy + ry - p.y) * k, r, 0, 7); ctx.fill(); ctx.stroke(); }
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx - 3, ry - 3, 0, 0, 7); ctx.clip();
+    if (what === "shears") { ctx.translate(cx - 2, cy + 4); ctx.scale(1.8, 1.8); Scene1.tool(ctx, { kind: "shears", a: { x: -14, y: 7 }, b: { x: -8, y: -2 }, facing: 1, open: 0.45 }); }
+    ctx.restore();
+  }
+
   // The words over one view: lettering, the speech bubble, the thought
   // bubble and the stub captions.
   function overlay(ctx, cam, solved, story, movie, specs, w, H) {
@@ -66,6 +80,11 @@ const Render = (() => {
     if (robot && !robot.hidden && robot.extras.idea != null && full) {
       const p = anchor(cam, solved, story, "robot", w);
       if (p) { const door = cam.project([(World.DOOR.x0 + World.DOOR.x1) / 2, 1, World.DOOR.z]); Scene1.idea(ctx, p.x, p.y + 40, robot.extras.idea, !!door && door.x < p.x); }
+    }
+    // His thought bubble (1.25): the pruning shears, the right tool.
+    if (robot && !robot.hidden && robot.extras.thought) {
+      const p = anchor(cam, solved, story, "robot", w);
+      if (p) thought(ctx, Math.min(w - 70, Math.max(70, p.x + 55)), Math.max(48, p.y - 70), p, robot.extras.thought);
     }
     const rows = {};
     for (const s of soundsAt(solved, story)) {
