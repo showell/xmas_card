@@ -16,8 +16,9 @@ export const name = "husband";
 // He is cast big: about 2.1 m (draw/figures.mjs).
 export const HEIGHT = 2.1;
 export const gait = { accel: 1.6, decel: 2.2, yawRate: 2.4, yawAccel: 8 };
-const CARRYING = { accel: 1.0, decel: 1.6, yawRate: 1.1, yawAccel: 4 };
-const WALK = 1.25, CARRY = 0.8, BACKING = 0.35;
+// He is quick, and strong: brisk on foot, and not much slower with the tree.
+const CARRYING = { accel: 1.3, decel: 1.8, yawRate: 1.4, yawAccel: 5 };
+const WALK = 1.5, CARRY = 1.0, BACKING = 0.35;
 export const poseRates = { hip: 25, lean: 0.7, h0x: 120, h0y: 120, h1x: 120, h1y: 120, droop: 1.5, hands: 99 };
 
 const UPRIGHT = { hip: 52, lean: 0, droop: 0 };

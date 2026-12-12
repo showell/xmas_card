@@ -3,7 +3,8 @@
 // say (position, heading, posture, odometer, `look`), projected through the
 // camera, and painted far to near, flat and outlined, in v1's dog colours
 // (v3/draw/art/pets.mjs). One model gives every view: side on, three
-// quarters, and from behind (the back of his head, his ears, no face).
+// quarters, and from behind (the back of his head and his ears, one eye
+// peeking over its crown: one eye always shows).
 //
 // His own frame: [forward, up, side] in metres, side positive to his right.
 
@@ -119,6 +120,16 @@ function facing(p, out, C, least = 0.05) {
 }
 // Which of his eyes the camera sees: those turned toward it.
 export const eyesSeen = (cam, R) => R.eyes.filter((e) => facing(e.c, e.out, cam.C)).length;
+// The eyes we draw: those the camera sees; and when it sees neither (his
+// head turned away from us), the nearer one, peeking over the crown of his
+// head. One eye always shows.
+export function eyesShown(cam, R) {
+  const seen = R.eyes.filter((e) => facing(e.c, e.out, cam.C)).map((e) => ({ e, peek: false }));
+  if (seen.length) return seen;
+  const toward = (e) => { const v = [cam.C[0] - e.c[0], cam.C[1] - e.c[1], cam.C[2] - e.c[2]], n = Math.hypot(...v) || 1; return (e.out[0] * v[0] + e.out[1] * v[1] + e.out[2] * v[2]) / n; };
+  const near = toward(R.eyes[0]) >= toward(R.eyes[1]) ? R.eyes[0] : R.eyes[1];
+  return [{ e: near, peek: true }];
+}
 
 // A convex outline round some circles on screen, filled and outlined.
 function blob(ctx, circles, fill, line, lw) {
@@ -155,7 +166,15 @@ export function dogFigure(cam, o, t) {
   const middle = [o.x, 0.3, o.z];
   return { d: cam.depth(middle), name: "dog", draw: (ctx) => {
     if (!scr(middle)) return;
-    const lw = Math.max(0.6, px(middle, 0.007)), parts = [];
+    const lw = Math.max(0.6, px(middle, 0.007)), parts = [], shown = eyesShown(cam, R);
+    // An eye: its white, and the pupil toward what he looks at.
+    const look = o.look ? scr(o.look) : null;
+    const eye = (c) => {
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, 7); ctx.fill();
+      let dx = 0, dy = 0;
+      if (look) { const vx = look.x - c.x, vy = look.y - c.y, n = Math.hypot(vx, vy) || 1; dx = (vx / n) * c.r * 0.4; dy = (vy / n) * c.r * 0.4; }
+      ctx.fillStyle = C.eye; ctx.beginPath(); ctx.arc(c.x + dx, c.y + dy, c.r * 0.62, 0, 7); ctx.fill();
+    };
     const mid = depth(R.body[1].c);
     // Legs and tail: the far side's darker.
     for (const leg of R.legs) {
@@ -172,22 +191,13 @@ export function dogFigure(cam, o, t) {
       if (facing(R.chest.c, R.chest.out, cam.C)) { const c = circle(R.chest); if (c) { ctx.fillStyle = C.chest; ctx.beginPath(); ctx.ellipse(c.x, c.y, c.r * 0.8, c.r, 0, 0, 7); ctx.fill(); } }
     } });
     // The head: skull and muzzle as one; the nose and eyes on it where they
-    // face us (from behind, the back of his head and no face).
+    // face us (from behind, the back of his head, and no nose).
     parts.push({ d: depth(R.skull.c), draw: () => {
       blob(ctx, [R.skull, ...R.muzzle].map(circle).filter(Boolean), C.fur, C.line, lw);
       if (facing(R.nose.c, R.face, cam.C, -0.3)) {
         const n = circle(R.nose); if (n) { ctx.fillStyle = C.nose; ctx.beginPath(); ctx.ellipse(n.x, n.y, n.r * 1.2, n.r, 0, 0, 7); ctx.fill(); }
       }
-      const look = o.look ? scr(o.look) : null;
-      for (const e of R.eyes) {
-        if (!facing(e.c, e.out, cam.C)) continue;
-        const c = circle(e); if (!c) continue;
-        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, 7); ctx.fill();
-        // The pupil toward what he looks at.
-        let dx = 0, dy = 0;
-        if (look) { const vx = look.x - c.x, vy = look.y - c.y, n = Math.hypot(vx, vy) || 1; dx = (vx / n) * c.r * 0.4; dy = (vy / n) * c.r * 0.4; }
-        ctx.fillStyle = C.eye; ctx.beginPath(); ctx.arc(c.x + dx, c.y + dy, c.r * 0.62, 0, 7); ctx.fill();
-      }
+      for (const { e } of shown.filter((s) => !s.peek)) { const c = circle(e); if (c) eye(c); }
     } });
     // The ears, each behind or before the skull as it hangs.
     for (const ear of R.ears) {
@@ -201,5 +211,11 @@ export function dogFigure(cam, o, t) {
     }
     parts.sort((a, b) => b.d - a.d);
     for (const p of parts) p.draw();
+    // A peeking eye, over everything: on the crown of his head, on its side.
+    for (const { e } of shown.filter((s) => s.peek)) {
+      const s = circle(R.skull), q = scr(e.c); if (!s || !q) continue;
+      const vx = q.x - s.x, vy = q.y - s.y, n = Math.hypot(vx, vy) || 1, ux = vx / n, uy = vy / n - 1.2, m = Math.hypot(ux, uy);
+      eye({ x: s.x + (ux / m) * s.r * 0.7, y: s.y + (uy / m) * s.r * 0.7, r: px(e.c, e.r) });
+    }
   } };
 }

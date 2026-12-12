@@ -13,7 +13,8 @@ import { truck as truckArt } from "../../v3/draw/art/props.mjs";
 // Its wheel is 1.2 m behind its front bumper; the bed runs 3.2 m back from
 // the wheel; the driver sits 0.45 m left of the middle line, 0.2 m back.
 export const SIZE = { wheelToBumper: 1.2, wheelToTailgate: 3.2, seatLeft: 0.45, seatBack: 0.2 };
-export const LIMITS = { accel: 1.4, decel: 2.0, minRadius: 3.2, steerRate: 0.5 };
+// Its brakes stop it hard (5 m/s/s; an emergency stop is about 8).
+export const LIMITS = { accel: 1.4, decel: 5.0, minRadius: 3.2, steerRate: 0.5 };
 
 export function step(t, controls, dt = DT) {
   const [dx, dz] = dirOf(t.heading);

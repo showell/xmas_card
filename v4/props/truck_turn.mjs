@@ -15,11 +15,12 @@ import { NORTH_LANE } from "../outside/road.mjs";
 import { PLAN } from "../world/plan.mjs";
 
 export const SIZE = { turnRadius: 3.5, startX: 40, step: 0.25 };
-// His pace. Every speed is PACE times the first cut's, and his braking
-// PACE squared, so he drives the same path in 1/PACE of the time.
-const PACE = 1.2;
+// His pace: every speed is PACE times the first cut's. He's in a hurry to
+// finish his chore, so he comes in hot and brakes hard (BRAKING, m/s/s,
+// within what the truck can do: truck.mjs LIMITS.decel).
+const PACE = 1.44;
 export const TOP_SPEED = 5 * PACE;
-const TURN_SPEED = 2.4 * PACE, SLOW_BEFORE_TURN = 9, BRAKING = 1.0 * PACE * PACE;
+const TURN_SPEED = 2.4 * PACE, SLOW_BEFORE_TURN = 9, BRAKING = 4.5;
 
 function wayIn(park, lane, R) {
   const x = park[0], out = [];

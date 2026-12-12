@@ -14,7 +14,8 @@ import { room } from "../world/ways.mjs";
 import { footprint } from "../props/truck.mjs";
 import { TOP_SPEED } from "../props/truck_turn.mjs";
 import { lens, POSITION } from "../crew/tripod.mjs";
-import { NECK, aimAt } from "../actors/dog.mjs";
+import { NECK, aimAt, gazeAt, awayFromCamera, AWAY } from "../actors/dog.mjs";
+import { rig, eyesShown } from "../draw/dog3d.mjs";
 import { project } from "../../v3/crew/projection.mjs";
 import { LYING_Y, ends } from "../props/tree.mjs";
 import * as scene from "../scenes/arrival.mjs";
@@ -22,7 +23,7 @@ import * as scene from "../scenes/arrival.mjs";
 const take = run(scene), F = take.frames;
 // Top speeds and turn rates, a little over each body's limits.
 // The cat's: his leap off the sill, and his twist as he leaps.
-const SPEED = { husband: 1.3, wife: 1.45, dog: 2.05, cat: 1.5 };
+const SPEED = { husband: 1.55, wife: 1.45, dog: 2.05, cat: 1.5 };
 const YAW = { husband: 2.45, wife: 2.45, dog: 4.05, cat: 3.05 };
 
 test("every actor moves continuously, at most its top speed and turn rate", () => {
@@ -171,13 +172,19 @@ test("down, the dog watches his owner: his head on his owner's face, turning gra
   }
 });
 
-test("THE INVARIANT: from three feet out the door to the end, the dog looks at his owner, every frame, within his neck's reach", () => {
+test("THE INVARIANT: from three feet out the door to the end, the dog looks at his owner, every frame, within his neck's reach, and we see an eye", () => {
   const out = madeAt("the dog is out the door");
   assert.ok(out > 0);
-  for (const f of F.slice(out)) {
-    const d = f.actors.dog, h = f.actors.husband, want = aimAt(d, [h.x, 1.75, h.z]);
+  for (let i = out; i < F.length; i++) {
+    const f = F[i], d = f.actors.dog;
+    // He chose from where he and his owner were at the start of the frame.
+    const was = F[i - 1].actors, face = [was.husband.x, 1.75, was.husband.z], want = gazeAt(was.dog, face), aim = aimAt(was.dog, face);
     assert.ok(Math.abs(wrap(d.gaze.heading - want.heading)) < 0.1 && Math.abs(d.gaze.pitch - want.pitch) < 0.1, `the dog looks away from his owner at ${f.t} s`);
+    // The one cheat: never straight away from the camera, and never more than that off his owner.
+    assert.ok(Math.abs(wrap(d.gaze.heading - awayFromCamera(d))) >= AWAY - 0.02, `he looks straight away from the camera at ${f.t} s`);
+    assert.ok(Math.abs(wrap(d.gaze.heading - aim.heading)) <= AWAY + 0.1, `the cheat takes his gaze off his owner at ${f.t} s`);
     assert.ok(Math.abs(wrap(d.gaze.heading - d.heading)) <= NECK.turn && d.gaze.pitch >= NECK.pitch[0] && d.gaze.pitch <= NECK.pitch[1], `his head turns past his neck's reach at ${f.t} s`);
+    assert.ok(eyesShown(project(lens(f.camera), 1600, 900), rig(d, f.t)).length >= 1, `no eye shows at ${f.t} s`);
   }
 });
 

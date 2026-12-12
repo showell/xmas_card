@@ -1,9 +1,9 @@
 // The dog's rig (draw/dog3d.mjs) seen from the camera: every angle shows
-// what it should. Facing away, the back of his head and no face; side on,
+// what it should. Facing away, the back of his head, one eye peeking; side on,
 // one eye; three quarters toward us, both; lying, his head above his back.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { rig, eyesSeen } from "../draw/dog3d.mjs";
+import { rig, eyesSeen, eyesShown } from "../draw/dog3d.mjs";
 import { lens, start, POSITION } from "../crew/tripod.mjs";
 import { project } from "../../v3/crew/projection.mjs";
 
@@ -13,8 +13,13 @@ const dog = (heading, posture = "lying") => ({ x: at[0], z: at[1], heading, spee
 // The camera is due south of him: heading pi faces it.
 const VIEWS = { "south-west": -0.75 * Math.PI, west: -0.5 * Math.PI, "north-west": -0.25 * Math.PI, north: 0, "north-east": 0.25 * Math.PI };
 
-test("facing away, we see the back of his head and no face", () => {
-  for (const h of [VIEWS.north, VIEWS["north-west"], VIEWS["north-east"]]) assert.equal(eyesSeen(cam, rig(dog(h), 0)), 0, `eyes seen at heading ${h.toFixed(2)}`);
+test("facing away, we see the back of his head, and still one eye, peeking over its crown", () => {
+  for (const h of [VIEWS.north, VIEWS["north-west"], VIEWS["north-east"]]) {
+    const R = rig(dog(h), 0);
+    assert.equal(eyesSeen(cam, R), 0, `eyes face us at heading ${h.toFixed(2)}`);
+    const shown = eyesShown(cam, R);
+    assert.ok(shown.length === 1 && shown[0].peek, `no eye peeks at heading ${h.toFixed(2)}`);
+  }
   // The back of his head shows above his back.
   const R = rig(dog(VIEWS.north), 0), top = (p, r) => cam.project([p[0], p[1] + r, p[2]]).y;
   assert.ok(top(R.skull.c, R.skull.r) < Math.min(...R.body.map((b) => top(b.c, b.r))), "his head is hidden behind his back");

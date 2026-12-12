@@ -18,6 +18,7 @@ import { doorEdge } from "../house/door_opening.mjs";
 import { ends } from "../props/tree.mjs";
 import { footprint } from "../props/truck.mjs";
 import { findWay, clearWay, isClear, room } from "../world/ways.mjs";
+import { bearing } from "../crew/tripod.mjs";
 
 export const name = "dog";
 // A dog speeds up and turns smoothly: no darting, no snapping round.
@@ -32,7 +33,8 @@ const SHUFFLE = { accel: 2.2, decel: 3, yawRate: 1.0, yawAccel: 3 };
 // frame ([forward, up] metres), standing and lying. His gaze (`me.gaze`:
 // { heading, pitch }, in the world) is his own; the drawing shows it.
 export const NECK = { turn: 2.0, pitch: [-0.6, 1.0], rate: 6, pivot: { stand: [0.27, 0.52], lying: [0.22, 0.27] } };
-// THE INVARIANT: once he is out the door, he looks at his owner, always.
+// THE INVARIANT: once he is out the door, he looks at his owner, always
+// (to within the one cheat, AWAY, below).
 // His body turns to keep his owner within his neck's reach, and if it ever
 // could not, the scene stops here rather than show him looking away.
 const REACH_SAFE = NECK.turn - 0.2;
@@ -75,7 +77,7 @@ export const tasks = {
     const owner = view.world.actors.husband, face = [owner.x, OWNER_FACE, owner.z];
     let look = null;
     if (!mem.cleared) gazeToward(me, { heading: out.heading, pitch: -0.1 });
-    else if (!mem.out) { gazeToward(me, aimAt(me, face)); look = face; }
+    else if (!mem.out) { gazeToward(me, gazeAt(me, face)); look = face; }
     else look = onOwner(me, view);
     return { walk: { ...out, speed: Math.min(speed, RUN) }, look, pose: { wag: 0.9 }, done: mem.out && s.until(view, me), keep: true, events };
   },
@@ -99,16 +101,32 @@ export function aimAt(me, p) {
   const n = neckPivot(me);
   return { heading: Math.atan2(p[0] - n[0], p[2] - n[2]), pitch: Math.atan2(p[1] - n[1], Math.hypot(p[0] - n[0], p[2] - n[2])) };
 }
-// He turns his gaze toward `to` ({ heading, pitch }), as quickly as his neck turns.
+// The one cheat: he never looks straight away from the camera, where
+// neither eye could show. While his owner is within AWAY (a fifth of a
+// right angle) of straight away, his gaze holds at that edge, the side his
+// owner is on, and snaps across to the other edge as his owner passes the
+// middle.
+export const AWAY = 0.2 * (Math.PI / 2);
+// Straight away from the camera, from his neck.
+export const awayFromCamera = (me) => { const n = neckPivot(me); return bearing([n[0], n[2]]); };
+// Where he looks to see a point: straight at it, or the cheat's edge.
+export function gazeAt(me, p) {
+  const aim = aimAt(me, p), away = awayFromCamera(me), off = wrap(aim.heading - away);
+  return Math.abs(off) >= AWAY ? aim : { heading: wrap(away + (off < 0 ? -AWAY : AWAY)), pitch: aim.pitch };
+}
+// He turns his gaze toward `to` ({ heading, pitch }), as quickly as his neck
+// turns; except that across the middle of the cheat he snaps, at once.
 function gazeToward(me, to) {
   const g = me.gaze ?? { heading: me.heading, pitch: 0 }, step = NECK.rate * DT;
+  const away = awayFromCamera(me), from = wrap(g.heading - away), into = wrap(to.heading - away);
+  const across = Math.abs(from) < Math.PI / 2 && Math.abs(into) < Math.PI / 2 && from * into < 0;
   const dh = wrap(to.heading - g.heading), dp = to.pitch - g.pitch;
-  me.gaze = { heading: wrap(g.heading + Math.max(-step, Math.min(step, dh))), pitch: g.pitch + Math.max(-step, Math.min(step, dp)) };
+  me.gaze = { heading: across ? to.heading : wrap(g.heading + Math.max(-step, Math.min(step, dh))), pitch: g.pitch + Math.max(-step, Math.min(step, dp)) };
 }
 // His gaze on his owner's face; and the invariant, asserted.
 function onOwner(me, view) {
   const owner = view.world.actors.husband, face = [owner.x, OWNER_FACE, owner.z];
-  gazeToward(me, aimAt(me, face));
+  gazeToward(me, gazeAt(me, face));
   const turn = Math.abs(wrap(me.gaze.heading - me.heading));
   if (turn > NECK.turn || me.gaze.pitch < NECK.pitch[0] || me.gaze.pitch > NECK.pitch[1]) {
     throw new Error(`[dog] at ${view.t.toFixed(2)} s he would look away from his owner: his head turned ${turn.toFixed(2)} rad, pitched ${me.gaze.pitch.toFixed(2)}`);
