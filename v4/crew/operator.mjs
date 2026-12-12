@@ -11,6 +11,10 @@
 //                           him on the sill) or "the door" (just past its
 //                           right jamb; the door never leaves the frame)
 //
+// The tilt: as he zooms in, he tilts down to keep the actors' feet (the
+// husband's, and the dog's when he is outside) a fifth of the way up from
+// the bottom of the frame.
+//
 // The left edge: it starts on the husband. When he moves left it keeps him
 // in; when he moves right (toward the house) it follows at half his pace,
 // reacting to him, so he walks toward the middle of the frame and the
@@ -18,7 +22,8 @@
 
 import { DT } from "../world/body.mjs";
 import { PLAN } from "../world/plan.mjs";
-import { POSITION, bearing } from "./tripod.mjs";
+import { POSITION, bearing, below, halfHeight } from "./tripod.mjs";
+import { isOutdoors } from "../world/places.mjs";
 import { ends } from "../props/tree.mjs";
 
 export const name = "operator";
@@ -26,6 +31,9 @@ const RAD = Math.PI / 180;
 // Room left at each edge, as a share of the frame; how quickly the right
 // edge closes on its mark (seconds, a time constant); his body's half width.
 const MARGIN = 0.06, EASE = 1.5, HALF_WIDTH = 0.5;
+// The feet, as a share of the half height below the middle: a fifth of the
+// way up from the bottom is 0.6 of the way down from the middle.
+const FEET = 0.6;
 // The marks for the right edge, just past each.
 const MARKS = {
   "the cat": [PLAN.spots.sill[0] + 0.4, PLAN.spots.sill[1]],
@@ -55,7 +63,11 @@ export const tasks = {
     const mark = bearing(MARKS[s.right]) + margin;
     me.right = me.right ?? cam.yaw + fov / 2;
     me.right += (mark - me.right) * (DT / EASE);
-    return { frame: { yaw: (me.left + me.right) / 2, fov: (me.right - me.left) / RAD }, done: s.until ? s.until(view) : false };
+    const fovDeg = (me.right - me.left) / RAD;
+    const a = view.world.actors, feet = [[a.husband.x, a.husband.z]];
+    if (isOutdoors([a.dog.x, a.dog.z])) feet.push([a.dog.x, a.dog.z]);
+    const lowest = Math.max(...feet.map(below));
+    return { frame: { yaw: (me.left + me.right) / 2, tilt: -(lowest - FEET * halfHeight(fovDeg)), fov: fovDeg }, done: s.until ? s.until(view) : false };
   },
 };
 
