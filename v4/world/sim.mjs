@@ -116,7 +116,8 @@ function choose(cast, me, view) {
 function apply(world, me, d, cast) {
   if (d.drive) truck.step(world.truck, d.drive);
   if (me.riding) { /* placed with the truck in step 6 */ }
-  else if (me.flight) stepFlight(me);
+  // In the air a body flies on, but can still twist (a cat does).
+  else if (me.flight) { stepFlight(me); stepWalker(me, { speed: 0, heading: d.walk?.heading ?? me.heading }, d.gait ?? cast.gait); }
   else stepWalker(me, d.walk ?? { speed: 0, heading: me.heading }, d.gait ?? cast.gait);
   // A leap starts now: the body leaves the ground in the next frame.
   if (d.leap) { me.flight = { ...d.leap }; me.speed = 0; me.yaw = 0; }

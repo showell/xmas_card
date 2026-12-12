@@ -19,9 +19,12 @@ function stand(ctx, cam, foot, k = 1) {
   return true;
 }
 
+// The cat: lying, or up with his back arched (`rise`); leaping, the art's
+// keyed leap at its phase (`leap`), blended in from the arch as he gathers.
 export function catFigure(cam, o, t) {
-  const side = Math.sin(o.heading) * cam.r[0] + Math.cos(o.heading) * cam.r[2];
-  return { d: cam.depth([o.x, o.y, o.z]), draw: (ctx) => { ctx.save(); if (stand(ctx, cam, [o.x, o.y, o.z])) Pets.cat(ctx, 0, 0, t, { pose: "sit", to: "stand", k: o.pose.rise ?? 0, eye: o.pose.eye, flick: o.pose.flick, twitch: o.pose.twitch, nod: o.pose.nod, look: o.pose.look * (side >= 0 ? 1 : -1), facing: side >= 0 ? 1 : -1 }); ctx.restore(); } };
+  const side = Math.sin(o.heading) * cam.r[0] + Math.cos(o.heading) * cam.r[2], p = o.pose, leap = p.leap ?? 0;
+  const body = leap > 0 ? { pose: "leap", u: leap, to: "arch", k: Math.max(0, 1 - leap / 0.12) } : { pose: "lie", to: "arch", k: p.rise ?? 0 };
+  return { d: cam.depth([o.x, o.y, o.z]), draw: (ctx) => { ctx.save(); if (stand(ctx, cam, [o.x, o.y, o.z])) Pets.cat(ctx, 0, 0, t, { ...body, eye: p.eye, flick: p.flick, twitch: p.twitch, nod: p.nod, look: p.look * (side >= 0 ? 1 : -1), facing: side >= 0 ? 1 : -1 }); ctx.restore(); } };
 }
 
 export function figure(cam, name, o, t) {

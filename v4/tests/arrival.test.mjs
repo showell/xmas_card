@@ -20,9 +20,9 @@ import * as scene from "../scenes/arrival.mjs";
 
 const take = run(scene), F = take.frames;
 // Top speeds and turn rates, a little over each body's limits.
-// The cat's: his leap off the sill, and his whirl before it.
+// The cat's: his leap off the sill, and his twist as he leaps.
 const SPEED = { husband: 1.3, wife: 1.45, dog: 2.05, cat: 1.5 };
-const YAW = { husband: 2.45, wife: 2.45, dog: 4.05, cat: 6.05 };
+const YAW = { husband: 2.45, wife: 2.45, dog: 4.05, cat: 3.05 };
 
 test("every actor moves continuously, at most its top speed and turn rate", () => {
   for (let i = 1; i < F.length; i++) for (const n of Object.keys(SPEED)) {
@@ -240,6 +240,18 @@ test("the cat jumps down off the sill: he falls, never faster than gravity allow
     assert.equal(roomAt([c.x, c.z]), "living room");
     assert.ok(dist([c.x, c.z], PLAN.spots["below the sill"]) < 0.05 && c.y === 0, `he is off his landing spot at ${f.t} s`);
   }
+});
+
+test("the cat never spins round on the sill: he lies facing along it, and twists in toward the room only as he leaps", () => {
+  const west = -Math.PI / 2, off = F.findIndex((f) => f.actors.cat.flight), down = F.findIndex((f, i) => i > off && f.actors.cat.y === 0);
+  // On the sill, until the push: his body as it lay.
+  const gathers = F.findIndex((f) => f.actors.cat.pose.leap > 0);
+  for (const f of F.slice(0, gathers)) assert.ok(Math.abs(wrap(f.actors.cat.heading - west)) < 1e-9, `the cat turns on the sill at ${f.t} s`);
+  // The push and the air: a twist of less than 90 degrees in all, and he lands facing the room.
+  const twist = Math.abs(wrap(F[down].actors.cat.heading - west));
+  assert.ok(twist > 0.8 && twist < Math.PI / 2, `he twists ${twist.toFixed(2)} rad`);
+  const c = F[down].actors.cat, from = PLAN.spots.sill;
+  assert.ok(Math.abs(wrap(c.heading - Math.atan2(c.x - from[0], c.z - from[1]))) < 0.2, "he lands facing the way he leapt");
 });
 
 test("it ends as the next scene starts: parked, set down, hunched, the dog lying by the driveway, the door shut, the cat on the living room floor, her in the kitchen", () => {

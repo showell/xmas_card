@@ -13,13 +13,14 @@
 //            As soon as he clears the threshold, lean out to see he doesn't
 //            run off; a second later, step back and shut the door, gently,
 //            against the cold, and go back to the kitchen.
-//   Dog:     you're sitting behind the door. The moment it's open enough,
-//            out you go at a run; three feet out, go to your owner (your
-//            training: by him, keeping clear of the truck and the tree).
-//            Within a couple of feet of the driveway, lie down, and stay
-//            down: watch him from there, turning to keep him in sight.
-//   Cat:     stay on the sill, watching him; when the dog is three feet out
-//            the door, notice the dog: get up, look, and jump down off the
+//   Dog:     you're sitting in the living room, facing the door. The moment
+//            it's open enough, out you go at a run, past her legs and out on
+//            the slant, south-west; keep that line at a trot. Within a
+//            couple of feet of the driveway, lie down, and stay down: watch
+//            your owner from there, turning to keep him in sight. You're the
+//            watcher: never face the camera.
+//   Cat:     lie on the sill, watching him; when the dog is three feet out
+//            the door, notice the dog: get up, look, and leap down off the
 //            sill into the room (out of sight behind the wall).
 //
 //   Camera 1: open on the whole house. When the truck stops, keep him on
@@ -83,8 +84,9 @@ export const cast = {
     { do: "faces", heading: 0 },
   ] },
   dog: { ...dog, steps: [
-    { do: "goes out", cue: (v) => dog.roomToGo(v.world.door), react: 0.2 },
-    { do: "lies down", cue: (v, me) => fromDriveway([me.x, me.z]) <= TWO_FEET },
+    // Out to the south-west, and on that line until he is near the driveway.
+    { do: "goes out", heading: -0.75 * Math.PI, cue: (v) => dog.roomToGo(v.world.door), react: 0.2, until: (v, me) => fromDriveway([me.x, me.z]) <= TWO_FEET },
+    { do: "lies down" },
   ] },
   cat: { ...cat, steps: [
     { do: "notices", subject: "dog", cue: saw("the dog is out the door"), react: 0.2 },

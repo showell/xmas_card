@@ -8,6 +8,7 @@
 import { followPath, wrap } from "../world/body.mjs";
 import { path } from "../world/places.mjs";
 import { findWay, clearWay } from "../world/ways.mjs";
+import { middle } from "../props/truck.mjs";
 import { steer } from "../props/truck_turn.mjs";
 import { CARRY as CARRY_HOLD, HAUL_RATES, SET_DOWN, gripWhereItIs } from "../props/tree.mjs";
 
@@ -29,13 +30,17 @@ const HUNCHED = { hip: 42, lean: 0.45, hands: 1, h0x: 14, h0y: -24, h1x: 18, h1y
 
 // His standing order: never step on the dog lying down (a dog on his feet
 // keeps out of his way himself). He may pass close: his way goes round the
-// dog with a little room for his feet, and more for the tree he carries.
-const DOG = { r: 0.4, clear: 0.4, carrying: 0.8 };
+// dog with a little room for his feet, and more for the tree he carries;
+// and it goes between the dog and the truck, never round the dog's far
+// side (a fence from the dog straight away from the truck).
+const DOG = { r: 0.4, clear: 0.4, carrying: 0.8, fence: 4 };
 function minding(me, view, mem) {
   const d = view.world.actors.dog;
   if (!d.down) return;
   const clear = view.world.tree.held === name ? DOG.carrying : DOG.clear;
-  const obs = [{ circle: { c: [d.x, d.z], r: DOG.r }, clear }], here = [me.x, me.z];
+  const t = middle(view.world.truck), away = [d.x - t[0], d.z - t[2]], len = Math.hypot(away[0], away[1]) || 1;
+  const fence = { a: [d.x, d.z], b: [d.x + (away[0] / len) * DOG.fence, d.z + (away[1] / len) * DOG.fence] };
+  const obs = [{ circle: { c: [d.x, d.z], r: DOG.r }, clear }, { segment: fence, clear }], here = [me.x, me.z];
   const pts = mem.points, leg = Math.min(mem.leg ?? 0, pts.length - 1);
   if (clearWay(here, pts[leg], obs)) return;
   mem.points = [...findWay(here, pts[leg], obs), ...pts.slice(leg + 1)]; mem.leg = 0;

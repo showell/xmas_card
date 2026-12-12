@@ -46,18 +46,20 @@ export function start(spot, heading, posture = "lying") {
 }
 
 export const tasks = {
-  // A quick dart straight out through the door, a metre and a half past
-  // it, slowing to a trot as it ends.
+  // From the living room: through the arch, past her legs, and out the
+  // door on the slant, along `heading` (never toward the camera: he is the
+  // watcher). A quick dart, slowing to a trot a metre and a half past the
+  // door; on he trots along the same line until `until` (view, me).
   "goes out"(me, view, s, mem) {
-    const x = SPOTS["inside the doorway"][0];
-    mem.points = mem.points ?? [SPOTS["inside the doorway"], [x, PLAN.F - DART - 1.0]];
+    const [x, z] = SPOTS["past her"], far = 30;
+    mem.points = mem.points ?? [SPOTS["arch, front end"], [x, z], [x + Math.sin(s.heading) * far, z + Math.cos(s.heading) * far]];
     const out = followPath(me, mem.points, mem, RUN, gait);
     me.posture = "move";
     const events = [];
     if (!mem.cleared && me.z < PLAN.F - HALF_LENGTH) { mem.cleared = true; events.push({ name: "the dog clears the threshold" }); }
     if (!mem.out && me.z < PLAN.F - THREE_FEET) { mem.out = true; events.push({ name: "the dog is out the door" }); }
     const past = PLAN.F - me.z, speed = past > DART - 0.5 ? Math.max(TROT, out.speed - (past - (DART - 0.5)) * 2) : Math.max(out.speed, 0.8);
-    return { walk: { ...out, speed: Math.min(speed, RUN) }, pose: { wag: 0.9 }, done: past >= DART, keep: true, events };
+    return { walk: { ...out, speed: Math.min(speed, RUN) }, pose: { wag: 0.9 }, done: mem.out && s.until(view, me), keep: true, events };
   },
   // He stops where he is and lies down, and stays down: from now on he
   // watches his owner from there (his standing orders, `me.down`).

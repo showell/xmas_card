@@ -188,6 +188,15 @@ const Pets = (() => {
     sit: { H: pt(-7, -9), S: pt(6, -19), rH: 9.5, rS: 7, head: pt(11, -29), nod: 0.05,
       front: [pt(9.5, 0), pt(8, 0)], wrist: [pt(9, -2.6), pt(7.5, -2.6)], elbow: [pt(7.2, -10), pt(5.7, -10)], hind: [pt(3, 0), pt(1.5, 0)], hock: [pt(-10, -1.2), pt(-12, -1.2)], knee: [pt(2, -6), pt(0.5, -6)],
       tail: [pt(-15, -3), pt(-19, 1.5), pt(-4, 2.5), pt(13, 0.5)], ears: 0 },
+    // Lying awake, a sphinx: haunches down, forelegs out along the floor,
+    // head up and watching.
+    lie: { H: pt(-12, -8.5), S: pt(9, -8), rH: 8.5, rS: 8, head: pt(19, -17), nod: 0,
+      front: [pt(22, 0), pt(19, 0)], hind: [pt(-2, 0), pt(-4, 0)], hock: [pt(-15, -1.5), pt(-17, -1.5)],
+      tail: [pt(-20, -7), pt(-30, -4), pt(-40, -3), pt(-47, -5)], ears: 0 },
+    // Up and alert, the back slightly arched, the tail up.
+    arch: { H: pt(-12, -21), S: pt(10, -21), rH: 9.2, rS: 8.6, head: pt(21, -26), nod: 0.1,
+      front: [pt(13, 0), pt(10, 0)], hind: [pt(-11, 0), pt(-14, 0)], hock: [pt(-16, -6), pt(-19, -6)],
+      tail: [pt(-19, -24), pt(-26, -33), pt(-25, -43), pt(-19, -49)], ears: 0.15 },
     stretch: { H: pt(-12, -22), S: pt(14, -8), rH: 8.5, rS: 7.5, head: pt(24, -11), nod: -0.2,
       front: [pt(31, 0), pt(28, 0)], hind: [pt(-11, 0), pt(-14, 0)], hock: [pt(-15, -7), pt(-18, -7)],
       tail: [pt(-19, -26), pt(-25, -37), pt(-21, -49), pt(-15, -53)], ears: 0.3 },

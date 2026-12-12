@@ -9,6 +9,7 @@ import * as cat from "../actors/cat.mjs";
 import { NORTH_LANE } from "../outside/road.mjs";
 import { TOP_SPEED } from "../props/truck_turn.mjs";
 import { SPOTS } from "../world/places.mjs";
+import { PLAN } from "../world/plan.mjs";
 import { headingTo } from "../world/body.mjs";
 import { ends } from "../props/tree.mjs";
 import * as tripod from "../crew/tripod.mjs";
@@ -16,7 +17,8 @@ import * as operator from "../crew/operator.mjs";
 
 // Before "action": the truck coming along the north lane with him at the
 // wheel and the tree in its bed; the door shut, her inside holding its
-// knob, the dog sitting behind it, waiting; the cat on the sill;
+// knob, the dog sitting in the living room just through the arch, out of
+// sight, facing the door; the cat lying on the sill, facing west;
 // the camera on the establishing wide.
 export function start() {
   return {
@@ -28,7 +30,7 @@ export function start() {
     actors: {
       husband: husband.start([0, 0, -Math.PI / 2]),
       wife: wife.start("at the door", headingTo(SPOTS["at the door"], SPOTS["on the threshold"]), { holdingKnob: true }),
-      dog: dog.start("dog waits", Math.PI, "sit"),
+      dog: dog.start("dog waits", headingTo(SPOTS["dog waits"], [PLAN.door.mid, PLAN.F]), "sit"),
       cat: cat.start("sill", -Math.PI / 2),
     },
   };

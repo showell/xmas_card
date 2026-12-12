@@ -20,6 +20,9 @@ export function place(hall, hallWidth, F) {
     // Where she opens it, holds it and shuts it: on the knob's side, beside
     // the jamb, her hand on the knob through its whole swing, out of its way.
     "at the door": [door.b - 0.05, F + 0.88],
+    // The dog's way out, from the living room: in front of her (between her
+    // and the doorway), then out on the slant.
+    "past her": [door.mid + 0.25, F + 0.2],
   };
   // Where she leans out to look, in full view: half a step (0.5 m) from
   // her spot toward the middle of the doorway.
