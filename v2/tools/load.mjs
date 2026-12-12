@@ -33,4 +33,4 @@ export function load({ page = false, scripts = page ? ALL_SCRIPTS : SCRIPTS } = 
 }
 
 // Only the engine (no scene files): for the law tests.
-export const ENGINE_SCRIPTS = SCRIPTS.slice(0, SCRIPTS.indexOf(join(V2, "engine/clock.js")) + 1);
+export const ENGINE_SCRIPTS = SCRIPTS.slice(0, SCRIPTS.indexOf(join(V2, "editor/clock.js")) + 1);

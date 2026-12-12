@@ -5,7 +5,7 @@
 // (or its absence) naming the planted event.
 //   node v2/tools/check.test.mjs
 import { load, SCRIPTS } from "./load.mjs";
-import { check } from "./check.mjs";
+import { check } from "../supervisor/check.mjs";
 import { checkArt } from "./art_checks.mjs";
 
 const ev = (S, id) => {

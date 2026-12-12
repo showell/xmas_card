@@ -8,11 +8,11 @@
 // the art checks (art_checks.mjs). Errors fail; warnings print. Every
 // message names the event and what's wrong.
 //
-//   node v2/tools/check.mjs      (once whole, and once with each optional group cut)
+//   node v2/supervisor/check.mjs      (once whole, and once with each optional group cut)
 import { fileURLToPath } from "node:url";
-import { load } from "./load.mjs";
-import { checkCamera } from "./camera_checks.mjs";
-import { checkArt } from "./art_checks.mjs";
+import { load } from "../tools/load.mjs";
+import { checkCamera } from "../tools/camera_checks.mjs";
+import { checkArt } from "../tools/art_checks.mjs";
 
 // Two floor positions this close (metres) are the same place.
 const EPS = 1e-9;

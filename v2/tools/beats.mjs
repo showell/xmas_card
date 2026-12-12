@@ -13,7 +13,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const V2 = join(dirname(fileURLToPath(import.meta.url)), "..");
-const { Story, Movie, Clock, Screenplay, Events, Crew } = load({ scripts: [...SCRIPTS, join(V2, "story/beats.js"), join(V2, "engine/screenplay.js")] });
+const { Story, Movie, Clock, Screenplay, Events, Crew } = load({ scripts: [...SCRIPTS, join(V2, "director/beats.js"), join(V2, "engine/screenplay.js")] });
 const movie = Movie.make(Story);
 const sp = Screenplay.make(movie);
 

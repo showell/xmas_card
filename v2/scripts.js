@@ -20,13 +20,13 @@ var CARD_SCRIPTS = [
   { src: "v2/engine/laws.js" },
   { src: "v2/engine/mood.js" },
   { src: "v2/engine/events.js" },
-  { src: "v2/engine/clock.js" },
-  { src: "v2/engine/camera.js" },
+  { src: "v2/editor/clock.js" },
+  { src: "v2/crew/projection.js" },
   { src: "v2/engine/adapter.js" },
   { src: "v2/engine/stage.js" },
   { src: "v2/engine/gaze.js" },
   { src: "v2/engine/crew.js" },
-  { src: "v2/engine/movie.js" },
+  { src: "v2/editor/movie.js" },
   { src: "v2/engine/render.js", page: true },
   { src: "robot.js", page: true },
   { src: "pets.js", page: true },
@@ -48,7 +48,7 @@ var CARD_SCRIPTS = [
   { src: "v2/story/scene8.js" },
   { src: "v2/story/lettering.js" },
   { src: "v2/story/faces.js" },
-  { src: "v2/story/beats.js", page: true },
+  { src: "v2/director/beats.js", page: true },
 ];
 
 if (typeof document !== "undefined") {
