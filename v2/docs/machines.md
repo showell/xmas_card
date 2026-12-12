@@ -457,7 +457,7 @@ is in: the high branches are bare and the needle is on the paw.
 | `in the hall` (initial) | hall |
 | `outdoors` | the lawn |
 | `in the living room` | living room |
-| `near the tree` (final) | a place box by the tree, proposal |
+| `near the tree` (final) | a place box by the tree; set and props place it (decided, the orchestrator) |
 
 | move | guard | cite |
 |---|---|---|
@@ -505,7 +505,7 @@ final).
 
 | move | guard | cite |
 |---|---|---|
-| on the sill -> floor | `when tree: carried in` (proposal: "almost as soon as the tree comes into the house") | C2 |
+| on the sill -> floor | `when tree: carried in` (decided, the orchestrator: C2, "almost as soon as the tree comes into the house") | C2 |
 | floor <-> armchair | | C2, C3 |
 | floor -> in the tree | `heard: the commotion` and `when tree: in the stand, propped` and `any ornaments: hung high` | C3, and "Between the two rooms": the strike starts on the kitchen commotion, the oven door banged open and the robot's hiss at the steam (5.1); the books hold the tree steady |
 | in the tree -> floor | `none ornaments: hung high` | C3: he knocks all seven high ones, then goes back |
