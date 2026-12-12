@@ -126,7 +126,7 @@ export function buildFloorPlan(world, spec) {
     for (const [state, place] of m.places) {
       if (typeof place === "string") {
         if (!marks.has(place)) fail(m.role, `machine ${m.name}: place "${state}" names mark "${place}", which isn't a mark of the floor plan`);
-      } else if (!world.placeMachineOf.has(place.heldBy)) {
+      } else if (!place.resting && !world.placeMachineOf.has(place.heldBy)) {
         fail(m.role, `machine ${m.name}: place "${state}" is held by ${place.heldBy}, who has no place machine, so the prop would have no place`);
       }
     }

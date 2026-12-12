@@ -25,9 +25,13 @@
 //   count(solved, group, states, t) -> how many of the group's machines are
 //                                      in one of the states at t (machines.md 7.1)
 
-import { fail } from "./errors.mjs";
+import { fail, refuseUnknownFields } from "./errors.mjs";
 import { PATH_LAWS } from "./laws.mjs";
 import { parseMoveRef, propsHeldBy } from "./machines.mjs";
+import { sampleReaction, tumblesOf } from "./reactions.mjs";
+
+// How near the dog an ornament rests to count as at his paws.
+export const AT_THE_PAWS_METRES = 1.0;
 
 function checkSeconds(solved, t) {
   if (typeof t !== "number" || !Number.isFinite(t) || t < 0) fail("director", `a story time is seconds from 0, got ${JSON.stringify(t)}`);
@@ -36,29 +40,29 @@ function checkSeconds(solved, t) {
 
 const centreOfBox = (b) => [(b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2];
 
-// Where an actor stands and faces at t.
-function actorPose(solved, actor, t) {
+// Where an actor stands and faces at t: from the latest started of its
+// paths, its shy reactions (sampled from their tables; `tables` defaults to
+// the solved story's), and, for facing, its events' facing marks.
+export function actorPose(solved, actor, t, tables = solved.reactions) {
   const { world, plan } = solved;
   const pm = world.placeMachineOf.get(actor);
-  let point = pm ? plan.marks.get(pm.places.get(pm.initial)) : null;
-  let facing = { seconds: -Infinity, radians: 0 };
-  const facingEvents = [];
-  for (const ev of solved.events.values()) {
-    if (ev.event.actor !== actor || ev.startSeconds > t) continue;
+  let point = pm ? plan.marks.get(pm.places.get(pm.initial)) : null, facing = 0;
+  const mine = [...solved.events.values()].filter((ev) => ev.event.actor === actor && ev.startSeconds <= t).sort((p, q) => p.startSeconds - q.startSeconds);
+  for (const ev of mine) {
     if (PATH_LAWS.includes(ev.event.law)) {
       const u = ev.law.lengthSeconds > 0 ? Math.min(1, (t - ev.startSeconds) / ev.law.lengthSeconds) : 1;
       const at = ev.law.at(u);
-      point = at.point;
-      if (ev.startSeconds >= facing.seconds) facing = { seconds: ev.startSeconds, radians: at.facingRadians };
+      point = at.point; facing = at.facingRadians;
+    } else if (ev.event.law === "shy" && tables?.has(ev.name)) {
+      const at = sampleReaction(tables.get(ev.name), t);
+      point = at.point; facing = at.facingRadians;
     }
-    if (ev.event.facing !== undefined) facingEvents.push(ev);
+    if (ev.event.facing !== undefined) {
+      const [x, z] = plan.marks.get(ev.event.facing);
+      facing = Math.atan2(x - point[0], z - point[1]);
+    }
   }
-  // Paths are walked one at a time, in order, so the last one started holds the point.
-  for (const ev of facingEvents.sort((a, b) => a.startSeconds - b.startSeconds)) if (ev.startSeconds >= facing.seconds) {
-    const [x, z] = plan.marks.get(ev.event.facing);
-    facing = { seconds: ev.startSeconds, radians: Math.atan2(x - point[0], z - point[1]) };
-  }
-  return { point, room: point ? plan.roomAt(point) : null, facingRadians: facing.radians };
+  return { point, room: point ? plan.roomAt(point) : null, facingRadians: facing };
 }
 
 // The event an actor is in at t: the latest started that holds t.
@@ -70,6 +74,11 @@ function currentEvent(solved, actor, t) {
     if (holds && (current === null || ev.startSeconds >= current.startSeconds)) current = ev;
   }
   return current;
+}
+
+// Whether an event moves a machine of `prop`.
+function movesProp(world, ev, prop) {
+  return (ev.event.moves ?? []).some((m) => world.machines.get(parseMoveRef("director", ev.name, typeof m === "string" ? m : m.move).machine).owner === prop);
 }
 
 export function worldAt(solved, t) {
@@ -101,15 +110,19 @@ export function worldAt(solved, t) {
     } else {
       const p = pm.places.get(stateOf(pm.name));
       if (typeof p === "string") place = { room: plan.roomAt(plan.marks.get(p)), point: plan.marks.get(p) };
-      else {
+      else if (p.resting) {
+        // Where its last tumble stopped.
+        const last = [...solved.events.values()].filter((ev) => ev.event.law === "tumble" && ev.startSeconds <= t && movesProp(world, ev, prop)).sort((x, y) => x.startSeconds - y.startSeconds).pop();
+        if (!last) fail("set and props", `${prop} is "${stateOf(pm.name)}", resting where it stopped, but no tumble has carried it`);
+        place = { room: plan.roomAt(last.law.restPoint), point: last.law.restPoint };
+      } else {
         holder = { actor: p.heldBy, hands: p.hands };
         place = objects.get(p.heldBy).place;
       }
     }
-    // While a knock carries it, it is where its law puts it, and how high.
+    // While a tumble carries it, it is where its law puts it, and how high.
     for (const ev of solved.events.values()) {
-      if (ev.event.law !== "knock" || t < ev.startSeconds || t >= ev.endSeconds) continue;
-      if (!(ev.event.moves ?? []).some((m) => world.machines.get(parseMoveRef("director", ev.name, typeof m === "string" ? m : m.move).machine).owner === prop)) continue;
+      if (ev.event.law !== "tumble" || t < ev.startSeconds || t >= ev.endSeconds || !movesProp(world, ev, prop)) continue;
       const at = ev.law.at((t - ev.startSeconds) / ev.law.lengthSeconds);
       place = { room: plan.roomAt(at.point), point: at.point, heightMetres: at.heightMetres };
     }
@@ -131,4 +144,23 @@ export function count(solved, group, states, t) {
   for (const s of states) if (!members.some((m) => solved.world.machines.get(m).states.has(s))) fail("script supervisor", `count: "${s}" is a state of no machine in group "${group}"`);
   if (typeof t !== "number" || !Number.isFinite(t) || t < 0) fail("director", `a story time is seconds from 0, got ${JSON.stringify(t)}`);
   return members.filter((m) => states.includes(solved.stateAt(m, t))).length;
+}
+// The script supervisor's outcome check on the snapshots: every tumbled
+// member of `group` rests within AT_THE_PAWS_METRES of `actor` (the knocked
+// ornaments at the dog's paws, C3, F). An outcome, not an aim: no law aims
+// at it, so a miss is the director's blocking (the swat's aim, the dog's place).
+export function checkRestNear(solved, spec) {
+  const role = "script supervisor";
+  refuseUnknownFields(role, "rest check", spec, ["group", "actor", "why"]);
+  const group = solved.world.groups.get(spec.group);
+  if (!group) fail(role, `rest check: "${spec.group}" isn't a group`);
+  if (solved.world.inventory.kindOf(spec.actor) !== "actors") fail(role, `rest check: "${spec.actor}" isn't an actor`);
+  if (typeof spec.why !== "string" || !spec.why.trim()) fail(role, "rest check: says why, citing the story");
+  const tumbles = tumblesOf(solved, group);
+  if (tumbles.length === 0) fail("director", `rest check: no member of "${spec.group}" tumbles, so none rests by ${spec.actor} (${spec.why})`);
+  for (const { machine, ev } of tumbles) {
+    const at = actorPose(solved, spec.actor, ev.endSeconds).point;
+    const [x, z] = ev.law.restPoint, d = Math.hypot(x - at[0], z - at[1]);
+    if (d > AT_THE_PAWS_METRES) fail("director", `rest check: ${machine} rests at [${x.toFixed(2)}, ${z.toFixed(2)}], ${d.toFixed(2)} m from ${spec.actor}, beyond ${AT_THE_PAWS_METRES} m (${spec.why})`);
+  }
 }

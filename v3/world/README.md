@@ -14,12 +14,13 @@ imports from v2. The world knows nothing of cameras, panes or frames.
 | `errors.mjs` | `WorldError`, which names the role that owns each error |
 | `inventory.mjs` | `buildInventory`: actors, fixtures and props, furniture, who may move what, and each actor's means (hands, paw, foot) (G9, G10) |
 | `machines.mjs` | `buildWorld`: machines as data, movers and means per move, guards (`when`, `all`, `none`, `any`, `on`, `forcedBy`, `heard`, `smelled`), final states, groups, places, mood tempo (G1 to G5, G11, G12, G13) |
-| `laws.mjs` | the laws of motion in closed form, the named pauses, the reaction beat, the smell's drift, the mood tempo factors, and the knocked ornament's fall, bounces and roll |
+| `laws.mjs` | the laws of motion in closed form, the named pauses, the reaction beat, the smell's drift, the mood tempo factors, a knocked ornament's tumble (fall, bounces, roll), and the dog's shy |
 | `geometry.mjs` | paths and points on the floor |
 | `floorplan.mjs` | `buildFloorPlan`: rooms, fixtures' places, openings and their doors, walls, marks, how far sound and smell carry, and which rooms are out of sight |
 | `events.mjs` | `solveStory` and `checkFinalStates`: timed events, every move checked against movers, means, free hands, guards, ties, perception and sight; walking on the plan |
+| `reactions.mjs` | `simulateReactions`: the dog shying from the moving ornaments, the one motion that isn't closed form, simulated once when the story is solved and stored as tables |
 | `orderings.mjs` | `checkOrderings`: the script supervisor's orderings on the shared clock (G14, G15, G16) |
-| `snapshot.mjs` | `worldAt(solved, t)`, the architecture's `world(t)`, and `count(solved, group, states, t)` (machines.md 7.1) |
+| `snapshot.mjs` | `worldAt(solved, t)`, the architecture's `world(t)`; `count(solved, group, states, t)` (machines.md 7.1); and `checkRestNear`, the supervisor's check that the knocked ornaments rest at the dog's paws |
 
 ## The rules
 
@@ -64,11 +65,21 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
   it.
 - **One place per object.** An actor's place is its path or its place
   machine's mark; a prop's is its state's mark, its holder's place, or its
-  door's opening; a knocked ornament is where its law puts it.
-- **Ornaments never break.** A knock falls under gravity, bounces with a
-  coefficient of restitution, and rolls under rolling friction to rest
-  exactly at its spot, solved backward; a spot beyond a knock's speed is
-  refused with the speed it needs. `#cling` is its first floor contact.
+  door's opening; a tumbling ornament is where its law puts it, and a
+  resting one (`{ resting: true }`) where its tumble stopped.
+- **Ornaments never break, and physics carries them forward.** The cat's
+  swat gives an ornament a start (toward a mark, and down); its tumble, a
+  consequence in his act, falls under gravity, bounces with a coefficient
+  of restitution, and rolls under rolling friction to wherever it stops,
+  inside its room. `#cling` is its first floor contact.
+- **The dog reacts.** During his `shy` event he steps away from the nearest
+  moving ornament within his alert distance, at his own speed, within a
+  short scoot and inside his room. That depends on the ornaments' earlier
+  places, so it is simulated once when the story is solved, at a fixed step
+  with no randomness, and `world(t)` samples the stored table.
+- **At the dog's paws is an outcome, not an aim.** `checkRestNear` checks
+  afterward that every tumbled ornament rests within a named distance of
+  the dog.
 
 ## How to write a story
 
@@ -77,6 +88,7 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
     const solved = solveStory(world, events, plan);
     checkFinalStates(world, solved);
     checkOrderings(solved, orderings);
+    checkRestNear(solved, { group: "high ones", actor: "dog", why: "..." });
     const snapshot = worldAt(solved, 12.5);
 
 1. The inventory: actors, fixtures, props, furniture, and each actor's means.

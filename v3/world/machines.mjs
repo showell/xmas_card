@@ -229,7 +229,8 @@ function buildMachine(inventory, spec) {
   // A place machine: every state names its place on the floor plan
   // (floorplan.mjs checks the marks). An actor's place is a mark; a prop's
   // is a mark, or `{ heldBy: actor, hands: 1 | 2 }`, so that it goes where its
-// holder goes, held in that many of the holder's hands.
+// holder goes, held in that many of the holder's hands, or `{ resting: true }`,
+// wherever its last tumble stopped (a knocked ornament: physics decides).
   let places = null;
   if (spec.places !== undefined) {
     if (spec.places === null || typeof spec.places !== "object" || Array.isArray(spec.places)) fail(role, `${what}: places is an object from state to mark`);
@@ -238,7 +239,8 @@ function buildMachine(inventory, spec) {
       const place = spec.places[s];
       if (typeof place === "string") continue;
       if (isActorMachine) fail(role, `${what}: place "${s}" has no mark; every place of an actor is a mark`);
-      if (place === null || typeof place !== "object" || Array.isArray(place)) fail(role, `${what}: place "${s}" is a mark or { heldBy: actor }, got ${JSON.stringify(place)}`);
+      if (place === null || typeof place !== "object" || Array.isArray(place)) fail(role, `${what}: place "${s}" is a mark, { heldBy: actor, hands } or { resting: true }, got ${JSON.stringify(place)}`);
+      if (place.resting === true && Object.keys(place).length === 1) continue;   // where its tumble stopped
       refuseUnknownFields(role, `${what}, place "${s}"`, place, ["heldBy", "hands"]);
       if (inventory.kindOf(place.heldBy) !== "actors") fail(role, `${what}: place "${s}" is held by ${JSON.stringify(place.heldBy)}, which isn't an actor; only a character holds a prop`);
       if (place.hands !== 1 && place.hands !== 2) fail(role, `${what}: place "${s}" says how many hands hold it, 1 or 2, got ${JSON.stringify(place.hands)}`);
@@ -365,7 +367,7 @@ export function propsHeldBy(world, stateOf, actor) {
   const held = [];
   for (const pm of world.propPlaceMachineOf.values()) {
     const place = pm.places?.get(stateOf(pm.name));
-    if (place && typeof place === "object" && place.heldBy === actor) held.push({ prop: pm.owner, hands: place.hands });
+    if (place && typeof place === "object" && place.heldBy !== undefined && place.heldBy === actor) held.push({ prop: pm.owner, hands: place.hands });
   }
   return held;
 }

@@ -53,6 +53,8 @@
 import { fail, refuseUnknownFields } from "./errors.mjs";
 import { BRANCH_HEIGHT_METRES, buildLaw, MOOD_TEMPO_FACTORS, PATH_LAWS, REACTION_BEAT_SECONDS, TEMPO_LAWS, waftSeconds, withTempo } from "./laws.mjs";
 import { distance } from "./geometry.mjs";
+import { simulateReactions } from "./reactions.mjs";
+import { actorPose } from "./snapshot.mjs";
 import { initialStates, moveKey, parseMoveRef, PERCEPTION_FORMS, propsHeldBy } from "./machines.mjs";
 
 const ROLE = "director";
@@ -226,21 +228,27 @@ function resolvePaths(world, plan, byName) {
     }
     for (const m of world.machines.values()) if (m.places !== null || m.openStates !== null) fail("set and props", `machine ${m.name} has ${m.places !== null ? "places" : "openStates"}, so the story needs a floor plan`);
     for (const e of byName.values()) if (PATH_LAWS.includes(e.law)) fail("set and props", `event "${e.name}" walks a path, so the story needs a floor plan`);
-    for (const e of byName.values()) if (e.law === "knock") fail("set and props", `event "${e.name}" knocks an ornament across the floor, so the story needs a floor plan`);
+    for (const e of byName.values()) if (e.law === "tumble" || e.law === "shy") fail("set and props", `event "${e.name}" moves on the floor (law "${e.law}"), so the story needs a floor plan`);
     return resolved;
   }
   for (const e of byName.values()) {
     if ("facing" in e && !plan.marks.has(e.facing)) fail(ROLE, `event "${e.name}": faces "${e.facing}", which isn't a mark of the floor plan`);
     if ("facing" in e && !world.placeMachineOf.has(e.actor)) fail(ROLE, `event "${e.name}": ${e.actor} faces a mark but has no place machine`);
   }
-  // A knock's args name marks and a branch: { from: mark, height: "high branches", to: mark }.
+  // A tumble's args name marks and a branch: { from: mark, height: "high branches", toward: mark }.
+  // It is physics, so it is a consequence in the causing character's act.
   for (const e of byName.values()) {
-    if (e.law !== "knock") continue;
+    if (e.law === "shy") {
+      if (!world.groups.has(e.args?.awayFrom)) fail(ROLE, `event "${e.name}": shies away from ${JSON.stringify(e.args?.awayFrom)}, which isn't a group`);
+      if (!world.placeMachineOf.has(e.actor)) fail(ROLE, `event "${e.name}": ${e.actor} shies but has no place machine`);
+    }
+    if (e.law !== "tumble") continue;
     const label = `event "${e.name}"`, args = e.args ?? {};
-    refuseUnknownFields(ROLE, `${label}, its args`, args, ["from", "height", "to"]);
-    for (const k of ["from", "to"]) if (!plan.marks.has(args[k])) fail(ROLE, `${label}: its knock's ${k} names ${JSON.stringify(args[k])}, which isn't a mark of the floor plan`);
-    if (!(args.height in BRANCH_HEIGHT_METRES)) fail(ROLE, `${label}: its knock falls from a branch (${Object.keys(BRANCH_HEIGHT_METRES).join(", ")}), got ${JSON.stringify(args.height)}`);
-    resolved.set(e.name, { from: plan.marks.get(args.from), heightMetres: BRANCH_HEIGHT_METRES[args.height], to: plan.marks.get(args.to) });
+    if (!("of" in e)) fail(ROLE, `${label}: a tumble is physics, so it is a consequence ("of") of the act that starts it`);
+    refuseUnknownFields(ROLE, `${label}, its args`, args, ["from", "height", "toward"]);
+    for (const k of ["from", "toward"]) if (!plan.marks.has(args[k])) fail(ROLE, `${label}: its tumble's ${k} names ${JSON.stringify(args[k])}, which isn't a mark of the floor plan`);
+    if (!(args.height in BRANCH_HEIGHT_METRES)) fail(ROLE, `${label}: its tumble falls from a branch (${Object.keys(BRANCH_HEIGHT_METRES).join(", ")}), got ${JSON.stringify(args.height)}`);
+    resolved.set(e.name, { from: plan.marks.get(args.from), heightMetres: BRANCH_HEIGHT_METRES[args.height], toward: plan.marks.get(args.toward) });
   }
   const standsAt = new Map();
   for (const [actor, m] of world.placeMachineOf) standsAt.set(actor, plan.marks.get(m.places.get(m.initial)));
@@ -383,6 +391,7 @@ export function solveStory(world, events, plan = null) {
     if (!pm) return [];
     if (pm.openStates !== null) return plan.openings.find((o) => o.door === pm).rooms;
     const place = pm.places.get(states.get(pm.name));
+    if (place.resting) return [];       // where physics left it: not a sight the guards read
     return typeof place === "string" ? [plan.roomAt(plan.marks.get(place))] : roomsOf(place.heldBy, states);
   };
   // A `when` or a quantifier reads only what the acting character could see.
@@ -505,7 +514,14 @@ export function solveStory(world, events, plan = null) {
     return state;
   };
   if (plan !== null) checkWalking(world, plan, times, stateAt);
-  return Object.freeze({ world, plan, events: times, changes, emissions, endSeconds, stateAt, finalStates: states });
+  // A tumble stays in its room: no ornament rolls through a wall.
+  for (const t of times.values()) if (t.event.law === "tumble" && plan.roomAt(t.law.restPoint) !== plan.roomAt(t.law.at(0).point)) {
+    fail(ROLE, `event "${t.name}": its ornament rolls to [${t.law.restPoint.map((v) => v.toFixed(2)).join(", ")}], out of the ${plan.roomAt(t.law.at(0).point)}; aim the swat at a mark nearer`);
+  }
+  const solved = { world, plan, events: times, changes, emissions, endSeconds, stateAt, finalStates: states };
+  // The reactions that aren't closed form are simulated once, here, and stored.
+  solved.reactions = plan === null ? new Map() : simulateReactions(solved, (actor, t, tables) => actorPose(solved, actor, t, tables));
+  return Object.freeze(solved);
 }
 
 // The floor plan's rules on the solved story: one path at a time per actor,
