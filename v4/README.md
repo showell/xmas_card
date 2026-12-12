@@ -42,6 +42,33 @@ scene's starting state, for continuity.
 | `draw/` | one stored frame through one camera (`draw.mjs`): the set and the house's exterior drawn from the plan (`set.mjs`, `exterior.mjs`), the figures in v1's art (`figures.mjs`), the painter's helpers (`painter.mjs`) |
 | `tests/` | continuity in every frame (nothing jumps, turns too fast, or passes through a wall) and each scene's end state |
 
+## Rules learned on the opening scene
+
+- **Size things to the story first.** Every dimension serves a constraint
+  the story sets: the tree is taller than the front door (2.1 m) and
+  shorter than the ceiling (2.6 to 3.0 m); the husband is big (about
+  2.1 m); the walk from the parked truck to the front door is about 8 m.
+  Decide such sizes in `plan.mjs`, then check them in the frames.
+- **Plan the yard as carefully as the house.** The opening scene's action
+  is on the lawn and the driveway: where the truck parks, where the tree is
+  set down, where the dog sits, all within one wide frame.
+- **The outside matches the inside.** The house front is drawn from the same
+  plan as the rooms: one storey (no stairs on camera), a basement behind a
+  door, an attic we never see, a garage with a garage door, and every room
+  reachable through a door.
+- **Long things are drawn in strips.** The painter sorts each primitive by
+  one depth, so a long hedge, a wall or a roof slope drawn as one polygon
+  sorts wrongly against what stands beside it. Walls are drawn in one-metre
+  tiles, hedges in one-metre sections, and roof slopes in one-metre strips
+  sorted at their eaves.
+- **Carried things are held at their centre of gravity.** He carries the
+  tree at its middle, under his arm, on the side away from the camera.
+- **A door is pulled by its knob.** Whoever opens it stands clear of its
+  swing, and a test checks that the swing never passes through anyone.
+- **Look at consecutive frames wherever something moves.** A contact sheet
+  of one frame a second hides a snap between two frames; the continuity
+  tests catch the snaps the eye misses.
+
 ## Running it
 
     node --test "v4/tests/*.test.mjs"

@@ -7,8 +7,9 @@
 // Metres; x east, z north, y up. The street runs east-west; the lot is
 // north of it. Read west to east, the house is one rectangle under one
 // gable roof: an attached garage (its own lower roof), then a wing with the
-// bedroom at the front and the kitchen behind, then the hall with the front
-// door, then the living room. One storey, high ceilings, a basement under
+// bedroom at the front, the bathroom behind it and the kitchen at the back,
+// then the hall with the front door, then the living room. The bedroom,
+// the bathroom and the basement stairs each have a door off the hall. One storey, high ceilings, a basement under
 // it (its stairs behind a door at the hall's north end), an attic we never see.
 
 export const DIMENSIONS = {
@@ -18,7 +19,8 @@ export const DIMENSIONS = {
   ceiling: 3.0,              // high ceilings
   roofRise: 3.2,             // eaves to ridge (the ridge runs east-west)
   garage: { x0: 2.6, width: 3.6, depth: 6.5, wallHeight: 2.7, roofRise: 1.4, doorWidth: 2.8, doorHeight: 2.2 },
-  wing: { width: 5.0, kitchenDepth: 5.0, windowWidth: 1.6 },
+  wing: { width: 5.0, kitchenDepth: 5.0, bathDepth: 1.6, windowWidth: 1.6 },
+  innerDoor: { width: 0.8, height: 2.1 },
   hall: { width: 2.0 },
   living: { width: 5.6, windowWidth: 1.6, windowFromWest: 0.9 },
   frontDoor: { width: 1.0, height: 2.2, swingDegrees: 95 },
@@ -36,7 +38,8 @@ export function plan(D = DIMENSIONS) {
   const living = { x0: hall.x1, x1: hall.x1 + D.living.width, z0: F, z1: B };
   const house = { x0: wing.x0, x1: living.x1, z0: F, z1: B };
   const kitchen = { x0: wing.x0, x1: wing.x1, z0: B - D.wing.kitchenDepth, z1: B };
-  const bedroom = { x0: wing.x0, x1: wing.x1, z0: F, z1: B - D.wing.kitchenDepth };
+  const bathroom = { x0: wing.x0, x1: wing.x1, z0: B - D.wing.kitchenDepth - D.wing.bathDepth, z1: B - D.wing.kitchenDepth };
+  const bedroom = { x0: wing.x0, x1: wing.x1, z0: F, z1: bathroom.z0 };
   const eaves = D.ceiling + 0.3;
 
   // The lot: hedges west and east, back past the garage.
@@ -70,6 +73,15 @@ export function plan(D = DIMENSIONS) {
     arch: { name: "arch", x: hall.x1, a: F + 0.6, b: F + 3.0 },
     kitchen: { name: "kitchen doorway", x: hall.x0, a: kitchen.z0 + 1.6, b: kitchen.z0 + 2.6 },
   };
+  // The inside doors, shut unless a scene opens one: in the hall's west
+  // wall to the bedroom and the bathroom, and at its north end to the
+  // basement stairs.
+  const iw = D.innerDoor.width;
+  const doors = {
+    bedroom: { x: hall.x0, a: bedroom.z1 - 0.3 - iw, b: bedroom.z1 - 0.3, height: D.innerDoor.height },
+    bathroom: { x: hall.x0, a: (bathroom.z0 + bathroom.z1 - iw) / 2, b: (bathroom.z0 + bathroom.z1 + iw) / 2, height: D.innerDoor.height },
+    basement: { z: B, a: (hall.x0 + hall.x1 - iw) / 2, b: (hall.x0 + hall.x1 + iw) / 2, height: D.innerDoor.height },
+  };
   // Walls, each with its gaps; the front doorway's gap is open only while the door is.
   const walls = [
     { z: F, a: house.x0, b: house.x1, gaps: [], door: [door.a, door.b] },
@@ -83,6 +95,7 @@ export function plan(D = DIMENSIONS) {
     { x: hall.x0, a: F, b: B, gaps: [[openings.kitchen.a, openings.kitchen.b]] },
     { x: hall.x1, a: F, b: B, gaps: [[openings.arch.a, openings.arch.b]] },
     { z: kitchen.z0, a: wing.x0, b: wing.x1, gaps: [] },
+    { z: bathroom.z0, a: wing.x0, b: wing.x1, gaps: [] },
   ];
 
   // The truck parks nose north on the driveway, a metre short of the garage
@@ -134,7 +147,7 @@ export function plan(D = DIMENSIONS) {
     street: { x0: -40, x1: 60, z0: -4, z1: D.kerb },
     driveway: { x0: hedgeW.x1, x1: garage.x1, z0: D.kerb, z1: F },
     lawn: { x0: garage.x1, x1: hedgeE.x0, z0: D.kerb, z1: F },
-    garage, bedroom, kitchen, hall, "living room": living,
+    garage, bedroom, bathroom, kitchen, hall, "living room": living,
   };
 
   // The truck's way in: east to west along the street's north lane, a
@@ -148,7 +161,7 @@ export function plan(D = DIMENSIONS) {
   const lotMid = (hedgeW.x0 + hedgeE.x1) / 2;
   const camera = { position: [lotMid - 1.5, 5.6, -15.8], aim: [lotMid, 1.9, F - 2], fovDegrees: 48 };
 
-  return { D, F, B, eaves, garage, wing, hall, living, house, kitchen, bedroom, hedges, driveway, door, windows, sill, garageDoor,
+  return { D, F, B, eaves, garage, wing, hall, living, house, kitchen, bathroom, bedroom, doors, hedges, driveway, door, windows, sill, garageDoor,
     openings, walls, park, drive, spots, edges, rooms, camera };
 }
 
