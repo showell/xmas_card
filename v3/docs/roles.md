@@ -241,6 +241,13 @@ moves:
      push the opened tree through the door. She can't lift the turkey,
      which is why she calls him. The cat is strong enough to dislodge
      ornaments with his paws.
+   - **Every prop move has a means.** Nearly always it is a hand or a
+     paw: the robot and his wife each have two hands, the cat has paws
+     (he dislodges, never carries), and the dog has none. The rest is
+     physics: static electricity, gravity and the tree's spring. Hands
+     are a limited resource: the tree and the turkey take both of his
+     hands, and an ornament, a book, the bone or the cat's food takes
+     one. So he heels the door shut, because both hands are on the tree.
 4. Every prop is always somewhere, and it moves only through an event.
    Nothing vanishes or teleports between cuts.
 5. Props remember what happened to them:
