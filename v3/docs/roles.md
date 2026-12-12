@@ -125,6 +125,10 @@ happened.
    editor opens it, closes it, chooses which side holds
    the eye, and resolves it, for example with a fade back to one room.
 9. Every second has to earn its place. There's no length cap.
+10. **Modern, simple editing.** The card is shot in the 2020s: cuts,
+    fades, slides, split screens and box-in-box (picture-in-picture) are
+    all allowed, because viewers know they are simple video editing. At
+    most two pictures share the screen. Nothing may look like CGI.
 
 **In the code:**
 
