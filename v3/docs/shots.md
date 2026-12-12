@@ -11,10 +11,19 @@ says otherwise.
 1. **The establishing wide.** From the neighbour's house on the south
    side of the street, much higher than any later exterior shot, looking
    north at the house. It establishes the geography before anything may
-   disorient the viewer.
+   disorient the viewer. It holds, unbroken, through the arrival: the
+   truck pulls in, she opens the door, the dog trots out, and she shuts
+   the door against the snow, with the cat on the sill in the front
+   window and the house lights up. Once the truck, the robot, the dog and
+   the cat have all been in one frame for a full second or two, the
+   camera starts to focus in on him: it yaws gently and tightens its
+   zoom, so that the cat is the first to leave the frame.
 
-2. *(The arrival, the dog let out, the greeting and the knot: not yet
-   decided shot by shot.)*
+2. **The greeting and the knot.** A cut to the first exterior
+   cameraman, handheld at the robot's height. He covers the greeting and
+   the knot, edging in closer through the knot, so that he is right on
+   the bagged tree when it springs open. *(The framings within: not yet
+   decided.)*
 
 3. **The first sproing.** The first exterior cameraman, up close on the
    bagged tree, looking north. The sproing throws the robot backward into
