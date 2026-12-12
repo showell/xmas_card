@@ -95,3 +95,18 @@ test("the floor plan's reach and sight name its rooms", () => {
   assertWorldError(solveWith((s) => { s.plan.smellReaches.kitchen = ["kitchen"]; }), "set and props", "names its own room; a room always reaches itself");
   assertWorldError(solveWith((s) => { s.plan.outOfSight = [["kitchen", "kitchen"]]; }), "set and props", "each entry is two different rooms");
 });
+test("on a floor plan every actor stands somewhere", () => {
+  const ghost = (place) => () => {
+    const s = twoRoomsStory();
+    s.inventory.actors.push("ghost");
+    s.machines.push({ name: "ghost doing", owner: "ghost", states: ["idle", "knows"], initial: "idle", moves: [{ move: "idle -> knows", guards: [{ when: "oven door: shut again" }] }] });
+    if (place) s.machines.push({ name: "ghost place", owner: "ghost", states: ["in the kitchen", "in the hall"], initial: "in the kitchen", moves: ["in the kitchen -> in the hall"], places: { "in the kitchen": "at the counter", "in the hall": "hall middle" } });
+    s.events.push({ name: "ghost knows", actor: "ghost", after: "she shuts it again", law: "pause", args: { pause: "a beat" }, moves: ["ghost doing: idle -> knows"] });
+    const w = buildStory(s);
+    return solveStory(w, s.events, buildFloorPlan(w, s.plan));
+  };
+  // Planted: an actor with no place machine, reading the kitchen from nowhere.
+  assertWorldError(ghost(false), "actors", 'actor "ghost" has no place machine; on a floor plan every character stands somewhere');
+  // The near miss: it stands in the kitchen, in sight of the oven.
+  ghost(true)();
+});

@@ -83,6 +83,8 @@ test("a tumble is physics in the cat's act, and stays in its room", () => {
   assertWorldError(() => strike((s) => { s.events.find((e) => e.name === "ornament 1 tumbles").args.toward = "hall middle"; }), "director", "out of the living room; aim the swat at a mark nearer");
   assertWorldError(() => strike((s) => { s.events.find((e) => e.name === "ornament 1 tumbles").args.height = "the top"; }), "director", "its tumble falls from a branch");
   assertWorldError(() => strike((s) => { s.events.find((e) => e.name === "the dog shies").args.awayFrom = "low ones"; }), "director", 'shies away from "low ones", which isn\'t a group');
+  // The near miss: the same story as written, a consequence, a branch, a group, a mark in the room.
+  strike((s) => { s.events.find((e) => e.name === "ornament 1 tumbles").args.toward = "armchair spot"; });
 });
 
 test("a path after the dog's shy starts where the shy left him, not his place mark", () => {
@@ -97,6 +99,8 @@ test("a path after the dog's shy starts where the shy left him, not his place ma
   // Planted: he walks off while still shying.
   const during = (s) => { off(s); const w = s.events.at(-1); delete w.after; w.with = "the dog shies"; };
   assertWorldError(() => strike(during), "director", `before dog's shy "the dog shies" ends`);
+  // The near miss: after the shy, as written.
+  strike(off);
 });
 
 test("guards see a resting ornament's room, where its tumble stopped", () => {

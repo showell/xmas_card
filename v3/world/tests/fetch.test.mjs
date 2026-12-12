@@ -78,6 +78,8 @@ test("which ornament is a query: moving the tree's mark changes the one fetched"
   const solved = deed((s) => { s.plan.marks["the tree's foot"] = [1.5, 3.2]; });
   assert.equal(solved.choices.get(FETCH), "ornament 1");
   assertWorldError(() => deed((s) => { s.events.find((e) => e.name === FETCH).args.furthestFrom = "nowhere"; }), "director", 'fetches furthest from "nowhere", which isn\'t a mark');
+  // The near miss: a mark of the plan.
+  assert.equal(deed().choices.get(FETCH), "ornament 2");
 });
 
 test("a tie in the fetch goes to the first in the group's order", () => {
@@ -127,6 +129,14 @@ test("his mouth holds one prop, and he moves one prop in the whole story", () =>
 test("he sets it down where he stands", () => {
   assertWorldError(() => deed((s) => { machineSpec(s, "ornament 2").places["at the tree's foot"] = "the box"; }), "director", "a prop set down from a mouth lands where he stands");
   assertWorldError(() => deed((s) => { s.events = s.events.filter((e) => e.name !== FETCH); s.events.find((e) => e.name === SET_DOWN).after = "the dog shies"; }), "director", "dog sets down what he fetched, but no fetch of his comes before it");
+  // Planted: set down by mouth into a resting state, a teleport back to where it rolled.
+  const backToRest = (s) => { for (const n of [1, 2]) machineSpec(s, `ornament ${n}`).moves.push({ move: "in his mouth -> on the floor", movers: ["dog"], means: "mouth" }); s.events.find((e) => e.name === SET_DOWN).moves = ["high ones: in his mouth -> on the floor"]; s.events.pop(); };
+  assertWorldError(() => deed(backToRest), "director", "puts ornament 2 at rest where a tumble stopped, but no tumble carries it there");
+  // Planted: he takes one in his mouth from where the shy left him, not where it lies.
+  const fromAfar = (s) => { s.events = s.events.filter((e) => ![FETCH, SET_DOWN, LIE_DOWN].includes(e.name)); s.events.push({ name: "he grabs", actor: "dog", after: "the dog shies", law: "pause", args: { pause: "a beat" }, moves: ["ornament 1: on the floor -> in his mouth"] }); };
+  assertWorldError(() => deed(fromAfar), "director", "is by mouth, but dog stands at");
+  // The near miss: as written, he sets it down where he stands.
+  deed();
 });
 
 test("he lies down near the tree on no ornament, and the knocked ones end at his paws", () => {
