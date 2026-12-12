@@ -127,7 +127,8 @@ function checkShot(shot) {
 
 // Where a camera stands and looks, before its moves.
 function placed(shot, world, aspect, plan) {
-  const boxes = shot.subjects.map((s) => subjectBox(world, s));
+  // A room as a subject is the whole room, to its ceiling.
+  const boxes = shot.subjects.map((s) => (plan.rooms.has(s) ? { ...plan.rooms.get(s), y0: 0, y1: 2.6 } : subjectBox(world, s)));
   const heading = HEADINGS[shot.heading ?? "north"];
   const height = CAMERA_HEIGHT_METRES[shot.camera];
   if (shot.camera === "tripod") {
