@@ -133,7 +133,7 @@ test("he sets it down where he stands", () => {
   assertWorldError(() => deed((s) => { s.events = s.events.filter((e) => e.name !== FETCH); s.events.find((e) => e.name === SET_DOWN).after = "the dog shies"; }), "director", "dog sets down what he fetched, but no fetch of his comes before it");
   // Planted: set down by mouth into a resting state, a teleport back to where it rolled.
   const backToRest = (s) => { for (const n of [1, 2]) machineSpec(s, `ornament ${n}`).moves.push({ move: "in his mouth -> on the floor", movers: ["dog"], means: "mouth" }); s.events.find((e) => e.name === SET_DOWN).moves = ["high ones: in his mouth -> on the floor"]; s.events.pop(); };
-  assertWorldError(() => deed(backToRest), "director", "1.80 m from ornament 2 where the move puts it");
+  assertWorldError(() => deed(backToRest), "director", "1.54 m from ornament 2 where the move puts it");
   // Planted: he takes one in his mouth from where the shy left him, not where it lies.
   const fromAfar = (s) => { s.events = s.events.filter((e) => ![FETCH, SET_DOWN, LIE_DOWN].includes(e.name)); s.events.push({ name: "he grabs", actor: "dog", after: "the dog shies", law: "pause", args: { pause: "a beat" }, moves: ["ornament 1: on the floor -> in his mouth"] }); };
   assertWorldError(() => deed(fromAfar), "director", 'is by mouth, so it is made only by a fetch or a set-down event, whose query chooses the prop; "he grabs" is a pause event');

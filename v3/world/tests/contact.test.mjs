@@ -85,7 +85,7 @@ test("physics moves a prop only along a law's path, or leaves it where it is", (
 
 test("fixtures are solid: no tumble and no path enters one", () => {
   const behind = (s) => { s.plan.marks["behind the tree"] = [5, 5.9]; named(s, "ornament 1 tumbles").args.toward = "behind the tree"; };
-  assertWorldError(story(strikeStory, behind), "director", "falls into the tree stand at [5.00, 4.52], 1.45 m up");
+  assertWorldError(story(strikeStory, behind), "director", "falls into the tree stand at [4.94, 5.10], 0.33 m up");
   const through = (s) => { Object.assign(s.plan.marks, { "before the stand": [4.2, 5], "past the stand": [5.8, 5], "by the arch": [5.8, 3] }); named(s, "he walks to the kitchen").args.to = ["before the stand", "past the stand", "by the arch", "hall middle", "by the oven"]; };
   assertWorldError(story(twoRoomsStory, through), "director", "its path runs through the tree stand; solids are solid");
   // The near miss: round the stand's corner, touching no inside.

@@ -72,7 +72,7 @@ test("(d) a physics effect starts where its cause touched", () => {
       { name: "it falls", actor: "robot", of: "he bangs the oven open", with: "he bangs the oven open", law: "instant", moves: ["ornament 1: hung high -> knocked off"] },
       { name: "it tumbles", actor: "robot", of: "he bangs the oven open", with: "it falls", law: "tumble", args: { toward: "middle of the room" }, moves: [{ move: "ornament 1: knocked off -> on the floor", at: "#rest" }] });
   };
-  assertWorldError(story(strikeStory, atADistance), "director", "ornament 1: hung high -> knocked off is by gravity, but nothing in its act touched it there (ornament 1 at [5.00, 4.40, 1.60])");
+  assertWorldError(story(strikeStory, atADistance), "director", "ornament 1: hung high -> knocked off is by gravity, but nothing in its act touched it there (ornament 1 at [4.90, 4.60, 1.60])");
   // The near miss: the cat's paw on it, in the swat's act.
   solve(strikeStory());
 });

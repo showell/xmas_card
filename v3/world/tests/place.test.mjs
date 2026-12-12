@@ -25,7 +25,7 @@ test("a place move ends with the body inside its new state's region", () => {
 
 test("the audit holds the place state to the body at every sample", () => {
   // Planted: he runs off with no place move, so his state still says "in the tree".
-  assertWorldError(story(strikeStory, comesDown("middle of the room", [])), "director", 'cat is "in the tree" (cat place), but his body at [2.50, 3.50] is 2.76 m from "in the tree", beyond 0.5 m');
+  assertWorldError(story(strikeStory, comesDown("middle of the room", [])), "director", 'cat is "in the tree" (cat place), but his body at [2.50, 3.50] is 2.94 m from "in the tree", beyond 0.5 m');
   // The near miss: a place in its own room needs no nearer mark (the robot at the box, still "in the living room").
   story(twoRoomsStory, (s) => s.events.splice(s.events.findIndex((e) => e.name === "she calls him"), 0, { name: "he steps to the box", actor: "robot", after: "he hangs ornament 2", law: "walk", args: { to: ["the box"] } }))();
 });
