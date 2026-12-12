@@ -7,6 +7,8 @@
 //     law?: "swing", args?: {...},  the motion (laws.mjs); "instant" if none
 //     of?: "E",                     a consequence of event E (G8)
 //     emits?: { sound?: "S", smell?: "S", at?: "start" | "end" | "#mark" },   at its end by default (G13)
+//     facing?: "mark",              the actor turns to face a mark of the plan, from its start
+//     gesture?: "G", face?: "F",    by name, for world(t); drawing them comes later
 //     moves?: ["M: a -> b", { move: "M: a -> b", at: "start" | "end" | "#mark" }] }
 //
 // Only the first event says `at`, and it says 0: every other time follows
@@ -54,7 +56,7 @@ import { distance } from "./geometry.mjs";
 import { initialStates, moveKey, parseMoveRef, PERCEPTION_FORMS, propsHeldBy } from "./machines.mjs";
 
 const ROLE = "director";
-const EVENT_FIELDS = ["name", "actor", "at", "after", "with", "plus", "law", "args", "of", "emits", "moves"];
+const EVENT_FIELDS = ["name", "actor", "at", "after", "with", "plus", "law", "args", "of", "emits", "facing", "gesture", "face", "moves"];
 const EPSILON_SECONDS = 1e-9;
 const MOVE_FIELDS = ["move", "at"];
 const ANCHORS = ["at", "after", "with"];
@@ -102,6 +104,9 @@ function lint(world, events) {
       if (cause.actor !== e.actor) fail(ROLE, `${label}: is a consequence of "${e.of}", so its actor is ${cause.actor}, the causing character, not ${e.actor}`);
     }
     if (e.moves !== undefined && !Array.isArray(e.moves)) fail(ROLE, `${label}: moves is a list`);
+    for (const field of ["facing", "gesture", "face"]) {
+      if (field in e && (typeof e[field] !== "string" || !e[field].trim())) fail(ROLE, `${label}: its ${field} is a name, non-empty text, got ${JSON.stringify(e[field])}`);
+    }
     if ("emits" in e) {
       const emits = e.emits;
       if (emits === null || typeof emits !== "object" || Array.isArray(emits)) fail(ROLE, `${label}: emits is { sound?, smell?, at? }, got ${JSON.stringify(emits)}`);
@@ -222,6 +227,10 @@ function resolvePaths(world, plan, byName) {
     for (const m of world.machines.values()) if (m.places !== null || m.openStates !== null) fail("set and props", `machine ${m.name} has ${m.places !== null ? "places" : "openStates"}, so the story needs a floor plan`);
     for (const e of byName.values()) if (PATH_LAWS.includes(e.law)) fail("set and props", `event "${e.name}" walks a path, so the story needs a floor plan`);
     return resolved;
+  }
+  for (const e of byName.values()) {
+    if ("facing" in e && !plan.marks.has(e.facing)) fail(ROLE, `event "${e.name}": faces "${e.facing}", which isn't a mark of the floor plan`);
+    if ("facing" in e && !world.placeMachineOf.has(e.actor)) fail(ROLE, `event "${e.name}": ${e.actor} faces a mark but has no place machine`);
   }
   const standsAt = new Map();
   for (const [actor, m] of world.placeMachineOf) standsAt.set(actor, plan.marks.get(m.places.get(m.initial)));

@@ -1,0 +1,113 @@
+// world(t) and count: a snapshot of the solved story at any story second.
+// Each rule is proven by a planted error beside a near miss that passes.
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { solveStory } from "../events.mjs";
+import { buildFloorPlan } from "../floorplan.mjs";
+import { count, worldAt } from "../snapshot.mjs";
+import { twoRoomsStory } from "./two_rooms_story.mjs";
+import { doorwayStory } from "./doorway_story.mjs";
+import { walkingStory } from "./walking_story.mjs";
+import { assertWorldError, buildStory, replayInOrder } from "./helpers.mjs";
+
+const solveWith = (change) => {
+  const story = twoRoomsStory();
+  change(story);
+  const world = buildStory(story);
+  return solveStory(world, story.events, buildFloorPlan(world, story.plan));
+};
+const named = (story, name) => story.events.find((e) => e.name === name);
+const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} isn't ${expected}`);
+
+test("every object of the inventory is in the snapshot, each in one place", () => {
+  const solved = solveWith(() => {});
+  const snap = worldAt(solved, 0);
+  assert.deepEqual([...snap.objects.keys()].sort(), [...solved.world.inventory.actors, ...solved.world.inventory.props, ...solved.world.inventory.fixtures].sort());
+  assert.deepEqual(snap.objects.get("robot").place, { room: "living room", point: [4, 3] });
+  assert.deepEqual(snap.objects.get("ornament 1").place, { room: "living room", point: [3.5, 3] });
+  assert.equal(snap.objects.get("ornament 1").states["ornament 1"], "in the box");
+  assert.deepEqual(snap.objects.get("counter").place, { room: "kitchen", point: [11, 5.4] });
+  assert.deepEqual(snap.objects.get("kitchen").place, { room: "kitchen", point: [12, 3] });
+});
+
+test("a held prop is where its holder is, in that many of his hands", () => {
+  const solved = solveWith(() => {});
+  const t = solved.events.get("he picks up ornament 2").endSeconds;
+  const snap = worldAt(solved, t);
+  const o2 = snap.objects.get("ornament 2"), robot = snap.objects.get("robot");
+  assert.deepEqual(o2.holder, { actor: "robot", hands: 1 });
+  assert.deepEqual(o2.place, robot.place);
+  assert.deepEqual(robot.hands, { total: 2, free: 1, holding: ["ornament 2"] });
+  // Once hung, it is on the tree and his hands are free.
+  const hung = worldAt(solved, solved.events.get("he hangs ornament 2").endSeconds);
+  assert.equal(hung.objects.get("ornament 2").holder, null);
+  assert.deepEqual(hung.objects.get("ornament 2").place, { room: "living room", point: [5, 4.4] });
+  assert.equal(hung.objects.get("robot").hands.free, 2);
+});
+
+test("an actor walking stands on its path and faces along it; a held prop goes with him", () => {
+  const story = (s) => { s.events = s.events.filter((e) => e.name !== "he hangs ornament 2"); named(s, "she calls him").after = "he picks up ornament 2"; };
+  const solved = solveWith(story);
+  const walk = solved.events.get("he walks to the kitchen");
+  const mid = (walk.startSeconds + walk.endSeconds) / 2;
+  const snap = worldAt(solved, mid);
+  const robot = snap.objects.get("robot");
+  // Halfway along 9 m from (4, 3): (8.5, 3), in the hall, facing east.
+  close(robot.place.point[0], 8.5);
+  assert.equal(robot.place.room, "hall");
+  close(robot.facingRadians, Math.PI / 2);
+  assert.deepEqual(snap.objects.get("ornament 2").place, robot.place);
+  assert.equal(snap.objects.get("ornament 2").place.room, "hall");
+  // After the walk, at its end.
+  assert.deepEqual(worldAt(solved, walk.endSeconds + 1).objects.get("robot").place, { room: "kitchen", point: [13, 3] });
+});
+
+test("an event turns its actor to face a mark, and gives its gesture and face by name", () => {
+  const solved = solveWith((s) => { Object.assign(named(s, "she calls him"), { facing: "hall middle", gesture: "calling, hand cupped", face: "calm" }); });
+  const call = solved.events.get("she calls him");
+  const during = worldAt(solved, call.startSeconds + 0.1).objects.get("wife");
+  assert.equal(during.event, "she calls him");
+  assert.equal(during.gesture, "calling, hand cupped");
+  assert.equal(during.face, "calm");
+  // From (11, 4.5) toward (7.5, 3): west and a little south.
+  close(during.facingRadians, Math.atan2(-3.5, -1.5));
+  // Before it, north, and in no event of hers.
+  const before = worldAt(solved, call.startSeconds - 0.1).objects.get("wife");
+  assert.equal(before.facingRadians, 0);
+  assert.equal(before.event, null);
+  assertWorldError(() => solveWith((s) => { named(s, "she calls him").facing = "the window"; }), "director", 'faces "the window", which isn\'t a mark');
+  assertWorldError(() => solveWith((s) => { named(s, "she calls him").gesture = ""; }), "director", "its gesture is a name");
+});
+
+test("a door stands in its opening", () => {
+  const story = walkingStory();
+  const world = buildStory(story);
+  const solved = solveStory(world, story.events, buildFloorPlan(world, story.plan));
+  const door = worldAt(solved, 0).objects.get("front door");
+  assert.deepEqual(door.place, { opening: "front door", rooms: ["lawn", "hall"], point: [5, 10] });
+  assert.equal(door.holder, null);
+  assert.equal(worldAt(solved, solved.endSeconds).objects.get("front door").states["front door"], "open for the tree");
+});
+
+test("world(t) needs a story time and a floor plan", () => {
+  const solved = solveWith(() => {});
+  assertWorldError(() => worldAt(solved, -1), "director", "a story time is seconds from 0, got -1");
+  assertWorldError(() => worldAt(solved, "1 s"), "director", "a story time is seconds from 0");
+  const doorway = doorwayStory();
+  const noPlan = replayInOrder(buildStory(doorway), doorway.events);
+  assertWorldError(() => worldAt(noPlan, 0), "set and props", "world(t) places every object, so the story needs a floor plan");
+  worldAt(solved, solved.endSeconds);
+});
+
+test("counts are queries over states (machines.md 7.1)", () => {
+  const solved = solveWith(() => {});
+  const t = (name) => solved.events.get(name).endSeconds;
+  assert.equal(count(solved, "high ones", ["in the box"], 0), 2);
+  assert.equal(count(solved, "high ones", ["hung high"], t("he hangs ornament 1")), 1);
+  assert.equal(count(solved, "high ones", ["in his hand", "hung high"], t("he picks up ornament 2")), 2);
+  assert.equal(count(solved, "high ones", ["hung high"], solved.endSeconds), 2);
+  assertWorldError(() => count(solved, "low ones", ["hung high"], 0), "script supervisor", '"low ones" isn\'t a group');
+  assertWorldError(() => count(solved, "high ones", ["hung low"], 0), "script supervisor", '"hung low" is a state of no machine in group "high ones"');
+  assertWorldError(() => count(solved, "high ones", [], 0), "script supervisor", "states is a non-empty list");
+});
