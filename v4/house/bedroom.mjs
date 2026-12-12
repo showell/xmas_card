@@ -10,7 +10,8 @@ export const SIZE = { windowWidth: 1.6 };
 export function place(box, width, innerDoor) {
   return {
     box,
-    window: windows.place(box.x0 + (width - SIZE.windowWidth) / 2, SIZE.windowWidth),
+    // Its shade is down: we never see into the bedroom.
+    window: windows.place(box.x0 + (width - SIZE.windowWidth) / 2, SIZE.windowWidth, 1),
     door: { x: box.x1, a: box.z1 - 0.3 - innerDoor.width, b: box.z1 - 0.3, height: innerDoor.height },
   };
 }

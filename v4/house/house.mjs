@@ -76,8 +76,8 @@ export function place(x0, F) {
 }
 
 // The house from outside: its front wall with the door and the windows left
-// out, the roof, the windows (`cat` draws whoever is seen through the
-// living room's), the garage, the doorway (`inside`: the figures just inside
+// out, the roof, the windows (through the living room's, below its shade,
+// the bare room and whoever `cat` draws), the garage, the doorway (`inside`: the figures just inside
 // it, and the door at `doorAngle`), and the lights.
 export function draw(prims, cam, h, { doorAngle, inside, cat }) {
   const d = h.door;
@@ -85,7 +85,7 @@ export function draw(prims, cam, h, { doorAngle, inside, cat }) {
   wallTiles(prims, cam, { z: h.F, x0: h.box.x0, x1: h.box.x1, y1: h.eaves, normal: [0, 0, -1], fill: WALL, holes });
   roof.draw(prims, cam, { x0: h.box.x0, x1: h.box.x1, z0: h.box.z0, z1: h.box.z1, eaves: h.eaves, rise: SIZE.roofRise, wall: WALL });
   windows.draw(prims, cam, h.windows[0], h.F - 0.02);
-  windows.draw(prims, cam, h.windows[1], h.F - 0.02, cat);
+  windows.draw(prims, cam, h.windows[1], h.F - 0.02, { room: { ...h.living, ceiling: SIZE.ceiling }, inside: cat });
   garage.draw(prims, cam, h.garage);
   frontDoor.draw(prims, cam, d, doorAngle, inside);
   lights.draw(prims, cam, h.box, h.eaves, h.F);

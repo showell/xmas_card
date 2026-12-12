@@ -199,6 +199,7 @@ test("the cat jumps down off the sill: he falls, never faster than gravity allow
   for (let i = off; i <= down; i++) {
     const a = F[i - 1].actors.cat, b = F[i].actors.cat;
     assert.ok(b.y <= a.y + 1.2 * DT + 1e-9 && b.y >= 0, `the cat's height jumps at ${F[i].t} s`);
+    assert.ok(b.y < PLAN.sill.y + 0.1, `the cat leaps up into the shade at ${F[i].t} s`);
   }
   for (const f of F.slice(down)) {
     const c = f.actors.cat;

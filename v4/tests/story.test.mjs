@@ -7,6 +7,7 @@ import { PLAN } from "../world/plan.mjs";
 import { roomAt, path } from "../world/places.mjs";
 import { dist } from "../world/body.mjs";
 import * as house from "../house/house.mjs";
+import { shadeBottom } from "../house/windows.mjs";
 import * as truck from "../props/truck.mjs";
 import { LENGTH, CARRY, HANDS_AHEAD } from "../props/tree.mjs";
 import { HEIGHT as HUSBAND_HEIGHT } from "../actors/husband.mjs";
@@ -14,6 +15,16 @@ import { WIDE as camera } from "../crew/tripod.mjs";
 import { project } from "../../v3/crew/projection.mjs";
 
 const door = PLAN.door, ceiling = house.SIZE.ceiling;
+
+test("the shades: the bedroom's is shut; the cat's is half down, and he shows below it, sitting or standing", () => {
+  const [bed, living] = PLAN.windows;
+  assert.ok(bed.x1 < door.a && living.x0 > door.b, "the bedroom window is west of the door, the cat's east of it");
+  assert.equal(bed.shade, 1);
+  assert.equal(living.shade, 0.5);
+  assert.ok(living.x0 <= PLAN.spots.sill[0] && PLAN.spots.sill[0] <= living.x1, "the cat's sill is in the half-shaded window");
+  // Standing, he is about 0.45 m tall; his leap off the sill rises under 0.1 m.
+  assert.ok(PLAN.sill.y + 0.45 + 0.1 < shadeBottom(living), `the cat's head reaches ${(PLAN.sill.y + 0.55).toFixed(2)} m, the shade ${shadeBottom(living).toFixed(2)} m`);
+});
 
 test("the tree is taller than the front door and shorter than the ceiling", () => {
   assert.ok(LENGTH > door.height, `tree ${LENGTH} m, door ${door.height} m`);

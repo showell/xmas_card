@@ -7,7 +7,9 @@ export const SIZE = { width: 5.6, windowWidth: 1.6, windowFromWest: 0.9, sillDep
 
 export function place(box) {
   const F = box.z0;
-  const window = windows.place(box.x0 + SIZE.windowFromWest, SIZE.windowWidth);
+  // Its shade is half down: below it we see the cat on the sill, and the
+  // room behind him, bare (the furniture pushed aside for the tree).
+  const window = windows.place(box.x0 + SIZE.windowFromWest, SIZE.windowWidth, 0.5);
   const sill = { x0: window.x0, x1: window.x1, z0: F, z1: F + SIZE.sillDepth, y: windows.SIZE.sill };
   return {
     box, window, sill,
