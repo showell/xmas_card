@@ -28,7 +28,7 @@ const ROLE = "director";
 // down: `choices`, event name -> the machine its query chose. `resolved`
 // comes in holding the tumbles' args (tumbles.mjs) and goes out with every
 // path's too.
-export function resolvePaths(world, plan, byName, resolved, restOf, { shyEnds, floorProps }) {
+export function resolvePaths(world, plan, byName, resolved, restOf, { shyEnds, floorProps, lieSolids }) {
   const choices = new Map();
   for (const e of byName.values()) {
     if ("facing" in e && !plan.marks.has(e.facing)) fail(ROLE, `event "${e.name}": faces "${e.facing}", which isn't a mark of the floor plan`);
@@ -37,7 +37,7 @@ export function resolvePaths(world, plan, byName, resolved, restOf, { shyEnds, f
   for (const e of byName.values()) if (e.law === "shy") checkShyArgs(world, e);
   const standsAt = new Map();
   for (const [actor, m] of world.placeMachineOf) standsAt.set(actor, plan.marks.get(m.places.get(m.initial)));
-  const ctx = { world, plan, restOf, standsAt, resolved, choices, floorProps, taken: new Set(), fetchedBy: new Map(), placedAt: new Map() };
+  const ctx = { world, plan, restOf, standsAt, resolved, choices, floorProps, lieSolids, taken: new Set(), fetchedBy: new Map(), placedAt: new Map() };
   for (const e of byName.values()) {
     if (e.law === "shy" && shyEnds.has(e.name)) standsAt.set(e.actor, shyEnds.get(e.name));
     if (e.law === "fling") { resolveFling(ctx, e); continue; }

@@ -50,7 +50,7 @@ import { fail } from "./errors.mjs";
 import { CARRYING_LAWS, PATH_LAWS } from "./laws.mjs";
 import { PHYSICS_MEANS } from "./machines.mjs";
 import { DOG_LYING_METRES } from "./queries.mjs";
-import { capacityFails, fallSpeedLimit, footprintFails, outsidePlace, placeRegion, radiusOf, REACH, reachGap, SAME_SECONDS, solidAt, solidsAt, standsOn, staticFails, touchFails, usesAt } from "./physics.mjs";
+import { capacityFails, fallSpeedLimit, footprintFails, outsidePlace, placeRegion, REACH, reachGap, solidAt, solidsAt, standsOn, staticFails, touchFails, usesAt } from "./physics.mjs";
 import { lawCarries } from "./tumbles.mjs";
 import { actorPose, floorPropsAt, propPlace } from "./snapshot.mjs";
 
@@ -69,7 +69,9 @@ export function auditStory(solved) {
   const { world, plan } = solved;
   const found = new Map();
   const report = (check, object, seconds, message, role = "director") => {
-    const key = `${check}|${object}`;
+    // One report per rule broken per object: the same message at another
+    // sample (its numbers aside) is the same violation.
+    const key = `${check}|${object}|${message.replace(/-?\d+(\.\d+)?/g, "#")}`;
     if (!found.has(key)) found.set(key, { check, role, seconds, object, message: `(${check}) at ${seconds.toFixed(3)} s: ${message}` });
   };
   const actors = [...world.inventory.actors], props = [...world.inventory.props];
@@ -125,8 +127,10 @@ export function auditStory(solved) {
     for (const [p, { pre, post }] of now.props) {
       if (post.opening === undefined && post.enclosure === undefined && post.inside === undefined && !heldOrWorn(post)) {
         const solid = solidAt(solids, post.position, { except: p });
+        // A prop placed at a mark inside a fixture is set and props'; one a
+        // move or a law put inside a solid is the director's blocking.
         const atMark = typeof world.propPlaceMachineOf.get(p).places?.get(solved.stateAt(world.propPlaceMachineOf.get(p).name, t)) === "string";
-        if (solid) report("a", p, t, `${p} is at ${fmt(post.position)}, inside the ${solid}; solids are solid`, atMark && !tumbleOf(p, t) ? "set and props" : "director");
+        if (solid) report("a", p, t, `${p} is at ${fmt(post.position)}, inside the ${solid}; solids are solid`, atMark && !tumbleOf(p, t) && plan.fixturePlaces.has(solid) ? "set and props" : "director");
       }
       const pm = world.propPlaceMachineOf.get(p), carrier = tumbleOf(p, t);
       if (carrier && pm.places?.get(solved.stateAt(pm.name, t))?.resting === true) report("b", p, t, `${p} is "${solved.stateAt(pm.name, t)}", at rest, while "${carrier.name}" still carries it (to ${carrier.endSeconds.toFixed(3)} s); a prop comes to rest when its tumble stops, at "#rest"`);
@@ -167,7 +171,8 @@ export function auditStory(solved) {
     if (CARRYING_LAWS.includes(m.event.law)) {
       // Its own move, where its law's path ends: a fling lands where the move puts it.
       const own = solved.events.get(m.event.name), end = own.law.at(1), landed = [...end.point, end.heightMetres];
-      if (m.event.law === "fling" && dist3(landed, post.place.position) > SAME_PLACE_METRES) report("b", prop, t, `"${m.event.name}" lands ${prop} at ${fmt(landed)}, but ${m.key} puts it at ${fmt(post.place.position)}; a law's path ends where its prop lands`);
+      const puts = placeOf(prop, t, after(t), false).position;      // its place, the law aside
+      if (m.event.law === "fling" && dist3(landed, puts) > SAME_PLACE_METRES) report("b", prop, t, `"${m.event.name}" lands ${prop} at ${fmt(landed)}, but ${m.key} puts it at ${fmt(puts)}; a law's path ends where its prop lands`);
       continue;
     }
     const preHeld = pre.holder || pre.wearer, postHeld = post.holder || post.wearer;

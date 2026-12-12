@@ -42,6 +42,14 @@ test("the spring flings the bag onto his head, along the law's path", () => {
   assertWorldError(() => solve((() => { const s = bagStory({ wornBy: "robot", at: "head" }); s.events[2].moves[0].at = "start"; return s; })()), "director", 'but a flung prop lands when its fling ends: at "#land"');
 });
 
+test("a fling lands where its move puts it: on him where he then stands", () => {
+  const steps = (anchor) => (s) => { s.plan.marks["a step back"] = [4.45, 3.65]; s.events.splice(3, 0, { name: "he steps back", actor: "robot", ...anchor, law: "walk", args: { to: ["a step back"] } }); };
+  // Planted: he steps back while it flies, so it lands where he stood.
+  assertWorldError(() => solve((() => { const s = bagStory({ wornBy: "robot", at: "head" }); steps({ with: "it flings off" })(s); return s; })()), "director", '"it flings off" lands bag at [4.50, 3.70, 1.60], but bag: on the tree -> landed puts it at');
+  // The near miss: he steps back once it has landed.
+  solve((() => { const s = bagStory({ wornBy: "robot", at: "head" }); steps({ after: "it flings off" })(s); return s; })());
+});
+
 test("the spring flings the bag off onto the floor", () => {
   const solved = solve(bagStory("where it lands"));
   assert.deepEqual(worldAt(solved, solved.events.get("it flings off").endSeconds).objects.get("bag").place.position, [3.2, 3.0, 0]);

@@ -1,4 +1,4 @@
-// Contact and continuity (contact.mjs): a body moves a prop only within its
+// Contact and continuity (physics.mjs, checked by audit.mjs): a body moves a prop only within its
 // reach, and a prop goes only where its holder, a physics law's path, or
 // nothing takes it. Fixtures are solid. Each rule is proven by a planted
 // error beside a near miss that passes.

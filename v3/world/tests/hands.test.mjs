@@ -128,7 +128,7 @@ test("hands are finite from the start, and never go negative", () => {
 });
 test("a held prop's other machines are its holder's to move, with no extra hand", () => {
   // He holds the turkey in both hands and carves it: the turkey's other
-  // machine, moved by the hands that hold it (contact.mjs).
+  // machine, moved by the hands that hold it (physics.mjs capacityFails).
   const carve = (mover) => () => {
     const s = twoRoomsStory();
     s.inventory.props.push("turkey");

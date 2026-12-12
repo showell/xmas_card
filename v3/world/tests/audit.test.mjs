@@ -12,22 +12,34 @@ import { worldAt } from "../snapshot.mjs";
 import { WORN_SPOT_HEIGHT_METRES } from "../machines.mjs";
 import { twoRoomsStory } from "./two_rooms_story.mjs";
 import { strikeStory } from "./strike_story.mjs";
-import { assertWorldError, buildStory, machineSpec } from "./helpers.mjs";
+import { doorwayStory } from "./doorway_story.mjs";
+import { assertWorldError, buildStory, machineSpec, replayInOrder } from "./helpers.mjs";
 
 const solve = (s) => { const world = buildStory(s); return solveStory(world, s.events, buildFloorPlan(world, s.plan)); };
 const story = (make, change) => () => { const s = make(); change(s); return solve(s); };
 const named = (s, n) => s.events.find((e) => e.name === n);
 const beat = { law: "pause", args: { pause: "a beat" } };
 
-test("(a) nothing stands inside a fixture: the audit reads every sampled position", () => {
-  const solved = solve(strikeStory());
-  assert.deepEqual(auditStory(solved), []);
-  // Planted: the same story with the shy's table put inside the tree stand.
-  const table = solved.reactions.get("the dog shies");
-  const tampered = { ...solved, reactions: new Map([["the dog shies", { ...table, points: table.points.map(() => [5, 5]) }]]) };
-  const found = auditStory(tampered);
-  assert.ok(found.some((v) => v.check === "a" && v.object === "dog" && v.message.includes("inside the tree stand")), JSON.stringify(found));
-  assert.ok(found.some((v) => v.check === "b" && v.object === "dog" && v.message.includes("nobody teleports")), JSON.stringify(found));
+test("(a) nothing is inside a solid: a furniture prop set down where someone stands, or on a prop", () => {
+  const doorway = (mark) => () => { const s = doorwayStory(); if (mark) s.plan.marks["next to the tree"] = mark; return replayInOrder(buildStory(s), s.events); };
+  // Planted: he sets the side table down where he stands.
+  assertWorldError(doorway([9, 11.7]), "director", "robot stands at [9.00, 11.70], 0.00 m up, inside the side table; solids are solid");
+  // Planted: he sets it down on the books propping the tree.
+  assertWorldError(doorway([8.6, 12.4]), "director", "book 1 is at [8.60, 12.40, 0.00], inside the side table; solids are solid");
+  // The near miss: next to the tree, as written.
+  assert.deepEqual(auditStory(doorway(null)()), []);
+});
+
+test("(b) nobody teleports: an actor keeps under the speed limit, a leap up included", () => {
+  const leap = (height) => (s) => {
+    s.plan.surfaces = { "a high shelf": { room: "living room", x0: 4.3, x1: 4.7, z0: 3.0, z1: 3.4, heightMetres: height } };
+    s.plan.marks["on the high shelf"] = [4.5, 3.2, height];
+    s.events.splice(s.events.findIndex((e) => e.name === "she calls him"), 0, { name: "he leaps up", actor: "robot", after: "he hangs ornament 2", law: "run", args: { to: ["on the high shelf"] } });
+  };
+  // Planted: a 2.5 m leap in a run's time.
+  assertWorldError(story(twoRoomsStory, leap(2.5)), "director", "robot jumps 0.35 m in 0.033 s, from [4.50, 3.70] to [4.50, 3.63]; nobody teleports");
+  // The near miss: a step up half a metre.
+  story(twoRoomsStory, leap(0.5))();
 });
 
 test("(a) the shy steps around a fixture, never into it", () => {
@@ -48,6 +60,7 @@ test("(b) no teleports: a prop goes from place to place only in a hand, a mouth 
     named(s, "he hangs ornament 1").moves = [];
   };
   assertWorldError(story(twoRoomsStory, jump), "director", "jumps ornament 1 2.24 m, from [3.80, 3.40, 0.00] to [5.00, 4.40, 1.60], held by nobody between");
+
   // The near miss: through his hand.
   solve(twoRoomsStory());
 });
@@ -73,7 +86,12 @@ test("(d) a physics effect starts where its cause touched", () => {
       { name: "it tumbles", actor: "robot", of: "he bangs the oven open", with: "it falls", law: "tumble", args: { toward: "middle of the room" }, moves: [{ move: "ornament 1: knocked off -> on the floor", at: "#rest" }] });
   };
   assertWorldError(story(strikeStory, atADistance), "director", "ornament 1: hung high -> knocked off is by gravity, but nothing in its act touched it there (ornament 1 at [4.90, 4.60, 1.60])");
-  // The near miss: the cat's paw on it, in the swat's act.
+  // Planted: the tumble starts a while after the swat that touched it.
+  assertWorldError(story(strikeStory, (s) => { named(s, "ornament 1 tumbles").plus = "a while"; }), "director", '"ornament 1 tumbles" carries ornament 1 from [4.90, 4.60, 1.60], but its act touched it there at');
+  // Planted: it tumbles from where it would be knocked to, while it still hangs (the swat lands at its end).
+  const lower = (s) => { s.plan.marks["just below the hook"] = [4.9, 4.6, 1.2]; machineSpec(s, "ornament 1").places["knocked off"] = "just below the hook"; named(s, "he swats ornament 1").moves[0].at = "end"; };
+  assertWorldError(story(strikeStory, lower), "director", '"ornament 1 tumbles" starts at [4.90, 4.60, 1.20], but ornament 1 is at [4.90, 4.60, 1.60]; a law\'s path starts where its prop is');
+  // The near miss: the cat's paw on it, in the swat's act, as it starts.
   solve(strikeStory());
 });
 
@@ -102,6 +120,8 @@ test("worn places: the zap puts the pink one on his back and the star on his ant
   // Planted: the zap from the kitchen, beyond his charge's field.
   assertWorldError(story(twoRoomsStory, zap({ after: "he bangs the oven open" })), "director", `is by static, but ornament 1 is`);
   assertWorldError(story(twoRoomsStory, zap({ after: "he bangs the oven open" })), "director", `beyond its field (${STATIC_FIELD_METRES} m)`);
+  // Planted: static carries it to a mark, not onto the charged body.
+  assertWorldError(story(twoRoomsStory, (s) => { zap({ after: "he hangs ornament 2" })(s); machineSpec(s, "ornament 1").places["on him"] = "the box"; }), "director", "carries ornament 1 by static from [5.00, 4.40, 1.60] to [3.80, 3.40, 0.00], but static carries a prop only onto the charged body");
   // Planted: a physics move onto someone whose act doesn't cause it.
   assertWorldError(story(twoRoomsStory, (s) => { zap({ after: "he hangs ornament 2" })(s); machineSpec(s, "ornament 1").places["on him"] = { wornBy: "wife", at: "back" }; }), "set and props", "puts ornament 1 on wife by static, physics, so its mover is wife");
 });
@@ -141,12 +161,19 @@ test("worn places: she hands him the mitts, and with them on he lifts the turkey
   assert.deepEqual(end.wearing, ["mitts"]);
 });
 
-test("(e) hands never over capacity at any sample", () => {
-  const solved = solve(twoRoomsStory());
-  const inv = solved.world.inventory;
-  const oneHanded = { ...solved, world: { ...solved.world, inventory: { ...inv, meansOf: (a) => (a === "robot" ? { ...inv.meansOf(a), hands: 0 } : inv.meansOf(a)) } } };
-  assert.ok(auditStory(oneHanded).some((v) => v.check === "e" && v.message.includes("robot holds ornament 1 in 1: 1 hands of 0")));
-  assert.deepEqual(auditStory(solved), []);
+test("(e) hands are finite: the replay and the audit call one predicate (physics.mjs capacityFails)", () => {
+  // Planted: he takes the second ornament while the first is still in his
+  // one free hand, holding the box lid in the other. The replay reads the
+  // predicate at the move's moment, so it refuses first, in the audit's words.
+  const lid = (s) => {
+    s.inventory.props.push("lid"); s.plan.marks["the lid"] = [3.9, 3.4];
+    s.machines.push({ name: "lid", owner: "lid", movers: ["robot"], means: "hands 1", states: ["on the box", "in his hand"], initial: "on the box", moves: ["on the box -> in his hand"], places: { "on the box": "the lid", "in his hand": { heldBy: "robot", hands: 1 } }, widths: { "on the box": 0.3, "in his hand": 0.3 } });
+    s.events.splice(1, 0, { name: "he lifts the lid", actor: "robot", with: "she opens the oven carefully", law: "instant", moves: ["lid: on the box -> in his hand"] });
+  };
+  const both = (s) => { lid(s); named(s, "he picks up ornament 2").after = "he picks up ornament 1"; named(s, "he hangs ornament 1").after = "he picks up ornament 2"; };
+  assertWorldError(story(twoRoomsStory, both), "director", "robot moves ornament 2 by 1 while holding ornament 1 in 1, lid in 1: 3 hands of 2; hands are finite");
+  // The near miss: the lid in one hand, an ornament in the other, one at a time; the audit finds nothing.
+  assert.deepEqual(auditStory(story(twoRoomsStory, lid)()), []);
 });
 
 test("purity: nothing the caller changes after solving reaches world(t), and world(t) is frozen through", () => {

@@ -85,7 +85,7 @@ import { checkFetchAfterRest, checkPropMoveCaps, withChoices } from "./deed.mjs"
 import { actOf, checkConsequenceAnchors, lint } from "./lint.mjs";
 import { initialStates, moveKey, PERCEPTION_FORMS, PHYSICS_MEANS } from "./machines.mjs";
 import { guardFails, isTie, senses, timedEmissions } from "./perception.mjs";
-import { capacityFails, reachThroughFails, usesAt } from "./physics.mjs";
+import { capacityFails, reachThroughFails, solidsAt, usesAt } from "./physics.mjs";
 import { shiesBeforePaths, simulateReactions } from "./reactions.mjs";
 import { actorPose, floorPropsAt } from "./snapshot.mjs";
 import { solveTimes, timedMoves } from "./timing.mjs";
@@ -106,19 +106,22 @@ export function solveStory(world, events, plan) {
   const byName = lint(world, frozenCopy(events));
   const acts = new Map([...byName.values()].map((e) => [e.name, actOf(byName, e)]));
   const followed = shiesBeforePaths(byName);
-  let known = { shyEnds: new Map(), floorProps: new Map() };
+  let known = { shyEnds: new Map(), floorProps: new Map(), lieSolids: new Map() };
   for (let pass = 1; ; pass++) {
     const solved = solveOnce(world, plan, byName, acts, known);
     const shyEnds = new Map([...solved.reactions].filter(([name]) => followed.has(name)).map(([name, table]) => [name, table.points[table.points.length - 1]]));
-    const floorProps = new Map([...solved.events.values()].filter((ev) => ev.event.law === "lie down").map((ev) => [ev.name, floorPropsAt(solved, ev.endSeconds)]));
+    const lies = [...solved.events.values()].filter((ev) => ev.event.law === "lie down");
+    const floorProps = new Map(lies.map((ev) => [ev.name, floorPropsAt(solved, ev.endSeconds)]));
+    const lieSolids = new Map(lies.map((ev) => [ev.name, solidsAt(world, plan, (m) => solved.stateAt(m, ev.endSeconds))]));
     const settled = [...shyEnds].every(([name, p]) => known.shyEnds.get(name)?.every((v, i) => v === p[i]))
-      && [...floorProps].every(([name, list]) => JSON.stringify(list) === JSON.stringify(known.floorProps.get(name)));
+      && [...floorProps].every(([name, list]) => JSON.stringify(list) === JSON.stringify(known.floorProps.get(name)))
+      && [...lieSolids].every(([name, solids]) => JSON.stringify(solids.boxes) === JSON.stringify(known.lieSolids.get(name)?.boxes));
     if (settled) { checkAudit(solved); return solved; }
     // A shy's end moves only the paths after it, and those can't move the
     // shy (it reads only the tumbles); the props on the floor don't move with
     // the spot he lies on. So the second pass always settles.
     if (pass === SHY_SETTLE_PASSES) throw new Error(`internal assertion: the paths after ${[...shyEnds.keys(), ...floorProps.keys()].join(", ")} didn't settle in ${SHY_SETTLE_PASSES} passes`);
-    known = { shyEnds, floorProps };
+    known = { shyEnds, floorProps, lieSolids };
   }
 }
 
