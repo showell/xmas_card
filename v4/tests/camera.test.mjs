@@ -57,6 +57,17 @@ test("once he frames the action, everyone outside is in frame head to foot, feet
   }
 });
 
+test("his padding on the left grows with how far he has come toward the door: half of it", () => {
+  // Where he is in the frame against where the left edge would put him with
+  // no padding: the gap, in metres at his distance, grows by about half
+  // what he has walked east since the truck stopped.
+  const at = (f) => { const cam = camOf(f), h = f.actors.husband, p = cam.project([h.x, 0, h.z]); return { x: h.x, px: p.x, mPerPx: Math.hypot(h.x - cam.C[0], h.z - cam.C[2]) / cam.F }; };
+  const carry = ALL.filter((f) => f.actors.husband.step === 7), a = at(carry[0]), b = at(carry[carry.length - 1]);
+  const walked = b.x - a.x, gained = (b.px - a.px) * b.mPerPx;
+  assert.ok(walked > 3, `he walks ${walked.toFixed(2)} m east`);
+  assert.ok(gained > 0.3 * walked && gained < 0.7 * walked, `his padding grows ${gained.toFixed(2)} m for ${walked.toFixed(2)} m walked`);
+});
+
 test("the door is never out of frame", () => {
   const d = PLAN.door;
   for (const f of F) {

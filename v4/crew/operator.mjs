@@ -15,10 +15,11 @@
 // husband's, and the dog's when he is outside) a fifth of the way up from
 // the bottom of the frame.
 //
-// The left edge: it starts on the husband. When he moves left it keeps him
-// in; when he moves right (toward the house) it follows at half his pace,
-// reacting to him, so he walks toward the middle of the frame and the
-// truck slides out of it.
+// The left edge keeps the husband (and the tree, once it is out of the bed)
+// in frame, with padding: a small margin, plus half the distance he has
+// come toward the door (east) since he began framing. So as he walks to the
+// house he walks toward the middle of the frame, and the truck slides out
+// of it.
 
 import { DT } from "../world/body.mjs";
 import { PLAN } from "../world/plan.mjs";
@@ -44,22 +45,24 @@ export function start() {
   return { x: POSITION[0], z: POSITION[2], step: 0, mem: {}, cuedAt: null };
 }
 
-// How far left the husband reaches: his body, and the tree once it is out of the bed.
+// The point of the husband (or the tree, once it is out of the bed) that
+// lies furthest left in the frame.
 function leftmost(world) {
   const h = world.actors.husband, tr = world.tree;
   const pts = [[h.x - HALF_WIDTH, h.z]];
   if (!tr.inBed) { const { base, tip } = ends(tr); pts.push([base[0], base[2]], [tip[0], tip[2]]); }
-  return Math.min(...pts.map(bearing));
+  return pts.reduce((a, p) => (bearing(p) < bearing(a) ? p : a));
 }
+// How much of his progress toward the door becomes padding.
+const PADDING_PER_METRE = 0.5;
 
 export const tasks = {
   frames(me, view, s) {
     const cam = view.world.camera, fov = cam.fov * RAD, margin = MARGIN * fov;
-    const he = leftmost(view.world);
-    if (me.left === undefined) me.left = he - margin;
-    else if (he - margin < me.left) me.left = he - margin;
-    else if (he > me.lastHe) me.left += 0.5 * (he - me.lastHe);
-    me.lastHe = he;
+    const h = view.world.actors.husband, p = leftmost(view.world);
+    me.fromX = me.fromX ?? h.x;
+    const progress = Math.max(0, h.x - me.fromX);
+    me.left = bearing([p[0] - PADDING_PER_METRE * progress, p[1]]) - margin;
     const mark = bearing(MARKS[s.right]) + margin;
     me.right = me.right ?? cam.yaw + fov / 2;
     me.right += (mark - me.right) * (DT / EASE);

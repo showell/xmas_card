@@ -17,8 +17,9 @@
 // on the same side of the front wall, or by anyone if loud) and events
 // (seen by everyone: the dog is out the door). Both are made in one frame
 // and perceived in the next. A sound is heard only in the frame after it is
-// made; an event, once seen, stays seen (`saw`: every event this actor has
-// seen so far), since what it tells has happened.
+// made (`heard`); but both, once perceived, are remembered (`heardSoFar`,
+// `saw`: everything this actor has heard or seen so far), since what they
+// tell has happened.
 //
 // An actor's choices come from its directions (the call sheet: a list of
 // steps, each maybe waiting on a cue it must perceive) and, when it has no
@@ -38,7 +39,7 @@ const MAX_SECONDS = 120;
 const copy = (o) => JSON.parse(JSON.stringify(o));
 
 // Who hears a sound: anyone on the same side of the front wall, and anyone
-// at all if it is loud (the truck door, heard in the kitchen).
+// at all if it is loud (the truck's engine cutting, heard in the house).
 function hears(listener, sound) {
   return sound.loud || isOutdoors([listener.x, listener.z]) === isOutdoors(sound.at);
 }
@@ -61,14 +62,14 @@ export function run(scene) {
     const decided = {};
     for (const name of order) {
       const me = world.actors[name];
-      const view = { t: world.t, world, decided, heard: heard.filter((s) => hears(me, s)).map((s) => s.name), saw: remember(me, seen) };
+      const view = perceive(me, world, decided, heard, seen);
       decided[name] = choose(scene.cast[name], me, view);
     }
     // 5. Move.
     for (const name of order) apply(world, world.actors[name], decided[name], scene.cast[name]);
     // The crew watch the set as it now is, and work the camera.
     for (const [name, me] of Object.entries(world.crew)) {
-      const view = { t: world.t, world, decided, heard: heard.filter((s) => hears(me, s)).map((s) => s.name), saw: remember(me, seen) };
+      const view = perceive(me, world, decided, heard, seen);
       tripod.step(world.camera, choose(scene.crew[name], me, view).frame);
     }
     // 6. Carried things follow.
@@ -81,10 +82,14 @@ export function run(scene) {
   return { frames, dt: DT, seconds: world.t, end: scene.endState(world) };
 }
 
-// What an actor has seen so far: the events he had seen, and this frame's.
-function remember(me, seen) {
-  me.saw = [...(me.saw ?? []), ...seen.map((e) => e.name).filter((n) => !(me.saw ?? []).includes(n))];
-  return me.saw;
+// What an actor perceives this frame: the sounds he hears now, and
+// everything he has heard and seen so far.
+function perceive(me, world, decided, sounds, events) {
+  const now = sounds.filter((s) => hears(me, s)).map((s) => s.name);
+  const add = (had, names) => [...had, ...names.filter((n) => !had.includes(n))];
+  me.heardSoFar = add(me.heardSoFar ?? [], now);
+  me.saw = add(me.saw ?? [], events.map((e) => e.name));
+  return { t: world.t, world, decided, heard: now, heardSoFar: me.heardSoFar, saw: me.saw };
 }
 
 // One actor's choice this frame: its current step, if its cue has come

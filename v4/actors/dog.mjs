@@ -2,23 +2,31 @@
 // owner, the husband, unless told to stay; keep clear of anything big that
 // is moving or might drop. Shut in, he waits on his bed.
 //
-// The event he makes: "the dog is out the door", once he is two feet (0.6
-// m) past the threshold; whoever is watching for it sees it.
+// The events he makes: "the dog is out the door", once he is two feet (0.6
+// m) past the threshold, and "the dog sits", once he sits down outside;
+// whoever is watching for them sees them.
 
 import { followPath, headingTo, wrap, dist, dirOf, clamp } from "../world/body.mjs";
 import { path, SPOTS, isOutdoors } from "../world/places.mjs";
 import { PLAN } from "../world/plan.mjs";
-import { clearance } from "../props/tree.mjs";
+import { doorEdge } from "../house/door_opening.mjs";
+import { clearance, ends } from "../props/tree.mjs";
 
 export const name = "dog";
 // A dog speeds up and turns smoothly: no darting, no snapping round.
 export const gait = { accel: 2.2, decel: 3, yawRate: 3.0, yawAccel: 8 };
 const TROT = 1.45, INDOORS = 1.0, OUT_THE_DOOR = 0.6;
+// Half his width, and the room he wants beyond it.
+const HALF_WIDTH = 0.15, ROOM = 0.1;
+
+// Is the door open enough for him? Its free edge is clear of his way out
+// (straight out through the doorway) by his half width and a little room.
+export const roomToGo = (door) => doorEdge(door.angle)[0] <= SPOTS["inside the doorway"][0] - HALF_WIDTH - ROOM;
 export const poseRates = { wag: 3 };
 
-export function start(spot, heading) {
+export function start(spot, heading, posture = "lying") {
   const [x, z] = SPOTS[spot];
-  return { x, z, heading, speed: 0, yaw: 0, odometer: 0, at: spot, posture: "lying", pose: { wag: 0 }, settledFor: 0 };
+  return { x, z, heading, speed: 0, yaw: 0, odometer: 0, at: spot, posture, pose: { wag: 0 }, settledFor: 0 };
 }
 
 
@@ -65,14 +73,56 @@ export const tasks = {
     me.posture = out.done ? "stand" : "move";
     return { walk: out, pose: { wag: 0.8 }, done: out.done };
   },
+  // To his owner, by the tree on the ground: straight there, or, if the
+  // straight way crosses the tree, round its nearer end; then he stops.
+  "goes to his owner"(me, view, s, mem) {
+    mem.points = mem.points ?? wayRound(view.world.tree, [me.x, me.z], besideOwner(view.world));
+    const out = followPath(me, mem.points, mem, TROT, gait);
+    me.posture = out.done ? "stand" : "move";
+    return { walk: out, pose: { wag: 0.9 }, done: out.done };
+  },
   // He sits where he is, watching his owner, until `until` is true.
   "sits and watches"(me, view, s, mem) {
     const o = view.world.actors.husband, toOwner = headingTo([me.x, me.z], [o.x, o.z]);
     mem.frames = (mem.frames ?? 0) + 1;
+    const sits = mem.frames > 12 && me.posture !== "sit";
     me.posture = mem.frames > 12 ? "sit" : "stand";
-    return { walk: { speed: 0, heading: toOwner }, pose: { wag: 0.5 }, done: s.until(view) };
+    return { walk: { speed: 0, heading: toOwner }, pose: { wag: 0.5 }, done: s.until(view), events: sits ? [{ name: "the dog sits" }] : [] };
   },
 };
+
+// How far he keeps from a tree lying on the ground (from its trunk's line).
+const LYING_CLEAR = 0.6;
+
+// The distance from a point to the segment a..b.
+function fromSegment(p, a, b) {
+  const vx = b[0] - a[0], vz = b[1] - a[1], k = Math.max(0, Math.min(1, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vz) / (vx * vx + vz * vz)));
+  return Math.hypot(p[0] - (a[0] + k * vx), p[1] - (a[1] + k * vz));
+}
+// Does the straight way p..q pass within `clear` of the segment a..b?
+function crosses(p, q, a, b, clear) {
+  for (let i = 0; i <= 40; i++) { const k = i / 40; if (fromSegment([p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k], a, b) < clear) return true; }
+  return false;
+}
+// The way from p to q by a tree lying on the ground: straight, or round
+// whichever end makes it shorter, by a point past that end far enough out
+// that neither leg comes near the trunk.
+function wayRound(tree, p, q) {
+  const { base, tip } = ends(tree), a = [tip[0], tip[2]], b = [base[0], base[2]];
+  if (!tree.resting || !crosses(p, q, a, b, LYING_CLEAR)) return [q];
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]), ax = [(b[0] - a[0]) / len, (b[1] - a[1]) / len];
+  const past = (end, sign) => {
+    for (let out = LYING_CLEAR; out < 3; out += 0.1) {
+      const v = [end[0] + sign * ax[0] * out, end[1] + sign * ax[1] * out];
+      if (!crosses(p, v, a, b, LYING_CLEAR) && !crosses(v, q, a, b, LYING_CLEAR)) return v;
+    }
+    return null;
+  };
+  const ways = [past(b, 1), past(a, -1)].filter(Boolean);
+  if (!ways.length) throw new Error("[dog] no way round the tree");
+  const via = ways.reduce((u, v) => (dist(p, u) + dist(u, q) <= dist(p, v) + dist(v, q) ? u : v));
+  return [via, q];
+}
 
 // His training. Outside, he goes to his owner and stays by him, steering
 // round the tree; arrived, he sits facing him, wagging. Inside with the

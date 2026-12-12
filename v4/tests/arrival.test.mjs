@@ -9,9 +9,10 @@ import { crossesWall, roomAt, isOutdoors } from "../world/places.mjs";
 import { PLAN } from "../world/plan.mjs";
 import { FRONT_DOOR } from "../house/door_opening.mjs";
 import { reachesKnob } from "../actors/wife.mjs";
+import * as dogMod from "../actors/dog.mjs";
 import { lens } from "../crew/tripod.mjs";
 import { project } from "../../v3/crew/projection.mjs";
-import { LYING_Y } from "../props/tree.mjs";
+import { LYING_Y, ends } from "../props/tree.mjs";
 import * as scene from "../scenes/arrival.mjs";
 
 const take = run(scene), F = take.frames;
@@ -77,11 +78,36 @@ test("she is introduced: she steps into the doorway, in full view, while the dog
   assert.ok(seen.length * DT >= 0.8, `she is in full view for ${(seen.length * DT).toFixed(2)} s`);
 });
 
-test("it's cold: she checks on him and the door is shut within 5 s of the dog going out", () => {
-  const out = F.findIndex((f) => f.events.some((e) => e.name === "the dog is out the door"));
-  const shut = F.findIndex((f, i) => i > out && f.door.angle === 0);
-  assert.ok(out > 0 && shut > 0, "the dog goes out and the door shuts");
-  assert.ok(F[shut].t - F[out].t < 5, `the door shuts ${(F[shut].t - F[out].t).toFixed(2)} s after the dog is out`);
+// The frame where a sound or an event is first made, or -1.
+const soundAt = (name) => F.findIndex((f) => f.sounds.some((s) => s.name === name));
+const madeAt = (name) => F.findIndex((f) => f.events.some((e) => e.name === name));
+const secs = (i, j) => (j - i) * DT;
+const firstAfter = (i, ok) => { for (let j = i; j < F.length; j++) if (ok(F[j])) return j; return -1; };
+
+test("one event leads to the next: off camera she has the knob before the engine cuts, and opens the door at once", () => {
+  const stop = soundAt("the truck stops");
+  assert.ok(stop > 0, "the truck stops");
+  const w = F[stop].actors.wife;
+  assert.ok(w.holdingKnob && w.pose.reach > 0.9 && reachesKnob(w, 0), "her hand is on the knob when the engine cuts");
+  for (const f of F.slice(0, stop + 1)) assert.equal(f.door.angle, 0, `the door opens before the engine cuts, at ${f.t} s`);
+  const opens = firstAfter(stop, (f) => f.door.angle > 0);
+  assert.ok(secs(stop, opens) < 0.5, `the door opens ${secs(stop, opens).toFixed(2)} s after the engine cuts`);
+});
+
+test("the dog goes the moment the door is open enough", () => {
+  const stop = soundAt("the truck stops");
+  const room = firstAfter(stop, (f) => dogMod.roomToGo(f.door)), goes = firstAfter(stop, (f) => f.actors.dog.speed > 0.05);
+  assert.ok(room > 0 && goes >= room, "he waits for room");
+  assert.ok(secs(room, goes) < 0.5, `he goes ${secs(room, goes).toFixed(2)} s after there is room`);
+});
+
+test("she leans out the moment the dog is out the door, and shuts it once he sits", () => {
+  const out = madeAt("the dog is out the door"), sits = madeAt("the dog sits");
+  assert.ok(out > 0 && sits > out);
+  const leans = firstAfter(out, (f) => f.actors.wife.speed > 0.05);
+  assert.ok(secs(out, leans) < 0.5, `she leans out ${secs(out, leans).toFixed(2)} s after he is out`);
+  const shut = firstAfter(sits, (f) => f.door.angle === 0);
+  assert.ok(secs(sits, shut) < 3, `the door shuts ${secs(sits, shut).toFixed(2)} s after he sits`);
 });
 
 test("nobody walks through anybody: the wife, the dog and the husband keep apart", () => {
@@ -125,6 +151,16 @@ test("the cat watches the husband until the dog is out the door; then he notices
   const p0 = F[turned].actors.cat.pose, p1 = F[Math.min(F.length - 1, turned + 15)].actors.cat.pose;
   const turn = Math.abs(p1.look - p0.look) + Math.abs(p1.nod - p0.nod);
   assert.ok(turn > 0.3, `his head turns ${turn.toFixed(2)}`);
+});
+
+test("the dog never walks over the tree on the ground", () => {
+  for (const f of F) {
+    const d = f.actors.dog, tr = f.tree;
+    if (!tr.resting) continue;
+    const { base, tip } = ends(tr), vx = base[0] - tip[0], vz = base[2] - tip[2];
+    const k = Math.max(0, Math.min(1, ((d.x - tip[0]) * vx + (d.z - tip[2]) * vz) / (vx * vx + vz * vz)));
+    assert.ok(Math.hypot(d.x - (tip[0] + k * vx), d.z - (tip[2] + k * vz)) > 0.4, `the dog is on the tree at ${f.t} s`);
+  }
 });
 
 test("the dog keeps clear of the tree while it is carried or set down", () => {

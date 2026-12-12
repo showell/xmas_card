@@ -47,7 +47,9 @@ export function standing(me, view) {
   const look = clamp(off * 1.5, -1, 1);
   // A slow blink now and then; an ear flick at a sound or when he notices something.
   const cycle = t % 5.3, blink = cycle > 4.6 && cycle < 5.0;
-  if (view.heard.length) me.heardAt = t;
+  // A sound that starts (not one going on, like an engine) flicks his ears.
+  if (view.heard.some((n) => !(me.lastHeard ?? []).includes(n))) me.heardAt = t;
+  me.lastHeard = view.heard;
   const since = Math.min(t - (me.heardAt ?? -9), t - (me.noticedAt ?? -9));
   const twitch = since < 0.5 ? 1 : 0;
   return { walk: { speed: 0, heading: bearing }, pose: { eye: blink ? 0.15 : 1, flick: 0.5 + 0.5 * Math.sin(t * 1.7), twitch, nod, look } };

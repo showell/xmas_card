@@ -7,13 +7,15 @@
 //
 //   Husband: on "action", drive in and park; get out; take the tree from
 //            the bed and carry it halfway across the lawn; set it down.
-//   Wife:    your cue is the truck stopping: go and let the dog out; once
-//            he's out, step out and see he's all right; shut the door
-//            against the cold, and go back to the kitchen.
-//   Dog:     the truck stopping gets you up; out you go, and sit a few
-//            metres to his right, watching him get the tree out; once it's
-//            up, go to him (your training: go to your owner; keep clear of
-//            the tree).
+//   Wife:    you're inside, holding the front door's knob. The moment the
+//            engine cuts, open it for the dog. When he's out, lean out to
+//            see he doesn't run off; when he sits, step back and shut the
+//            door against the cold, and go back to the kitchen.
+//   Dog:     you're sitting behind the door. The moment it's open enough,
+//            out you go; sit off to his right and stay sitting, watching
+//            him get the tree out and carry it past you; when it thumps
+//            down, go to him (your training: go to your owner; keep clear
+//            of the tree).
 //   Cat:     stay on the sill, watching him; when the dog is out the door,
 //            notice the dog.
 //
@@ -40,7 +42,7 @@ export { rolling } from "../crew/operator.mjs";
 export const name = "the arrival";
 // How far she opens the front door for the dog: about 86 degrees.
 const DOOR_OPEN = 1.5;
-const heard = (sound) => (v) => v.heard.includes(sound);
+const heard = (sound) => (v) => v.heardSoFar.includes(sound);
 const saw = (event) => (v) => v.saw.includes(event);
 
 export const cast = {
@@ -57,28 +59,23 @@ export const cast = {
     { do: "hunches over it", seconds: 1.5 },
   ] },
   wife: { ...wife, steps: [
-    { do: "walk", to: "at the door", pace: "brisk", cue: heard("the truck stops"), react: 0.6 },
-    // She faces the doorway: the way she'll step to look out.
-    { do: "faces", heading: headingTo(SPOTS["at the door"], SPOTS["on the threshold"]) },
-    { do: "opens the door", angle: DOOR_OPEN },
+    { do: "opens the door", angle: DOOR_OPEN, cue: heard("the truck stops"), react: 0.2 },
     // Once the dog is out she lets go (the door, at rest, stays open) and
-    // steps onto the threshold, in full view, to see that he's all right;
-    // then, since it's cold, she steps back and shuts it.
+    // leans out onto the threshold, in full view, to see he doesn't run
+    // off; once he sits, she steps back and, since it's cold, shuts it.
     { do: "holds the door open", angle: DOOR_OPEN, until: saw("the dog is out the door"), react: 0.15 },
     { do: "steps", to: "on the threshold" },
-    { do: "watches", seconds: 0.8 },
+    { do: "watches", until: saw("the dog sits") },
     { do: "steps", to: "at the door", reach: 1 },
     { do: "shuts the door" },
     { do: "walk", to: "by the oven" },
     { do: "faces", heading: 0 },
   ] },
   dog: { ...dog, steps: [
-    { do: "gets up", cue: heard("the truck stops"), react: 0.4 },
-    { do: "walk", to: "dog waits" },
-    { do: "faces", heading: Math.PI },
-    { do: "goes out", cue: (v) => v.world.door.angle > 1.3, react: 0.3 },
+    { do: "goes out", cue: (v) => dog.roomToGo(v.world.door), react: 0.2 },
     { do: "trots to", to: "watching the tailgate" },
-    { do: "sits and watches", until: saw("the tree is up") },
+    { do: "sits and watches", until: heard("the tree thumps down") },
+    { do: "goes to his owner" },
   ] },
   cat: { ...cat, steps: [
     { do: "notices", subject: "dog", cue: saw("the dog is out the door"), react: 0.2 },

@@ -3,9 +3,9 @@
 //
 // At the front door she stands beside it on the knob's side, where her hand
 // reaches the knob through its whole swing and the door never reaches her.
-// She keeps her hand on the knob: she pulls it open, holds it while she
-// watches the dog go out, and swings it shut behind him (it's cold). Her
-// hand guides the door (door_opening.mjs); she never lets it swing free.
+// Her hand guides the door (door_opening.mjs); she lets go only once it is
+// at rest, so it never swings free. Once she has taken the knob she keeps
+// her hand on it (`holdingKnob`), even while she waits for a cue.
 
 import { followPath, wrap, dist, dirOf } from "../world/body.mjs";
 import { path, SPOTS } from "../world/places.mjs";
@@ -21,9 +21,10 @@ export const poseRates = { reach: 3 };
 // Shutting: aimed a little past shut, so the door reaches the frame moving and latches.
 const SHUT = { target: -0.15, gains: { stiffness: 14, damping: 4.5, most: 12 } };
 
-export function start(spot, heading) {
+// `holdingKnob`: she starts with her hand on the front door's knob.
+export function start(spot, heading, { holdingKnob = false } = {}) {
   const [x, z] = SPOTS[spot];
-  return { x, z, heading, speed: 0, yaw: 0, odometer: 0, at: spot, pose: { reach: 0 } };
+  return { x, z, heading, speed: 0, yaw: 0, odometer: 0, at: spot, pose: { reach: holdingKnob ? 1 : 0 }, holdingKnob };
 }
 
 const turned = (me, heading) => Math.abs(wrap(heading - me.heading)) < 0.06 && Math.abs(me.yaw) < 0.15;
@@ -37,7 +38,7 @@ export const tasks = {
     return { walk: out, pose: { reach: 0 }, done: out.done };
   },
   "faces"(me, view, s) { return { walk: { speed: 0, heading: s.heading }, pose: { reach: 0 }, done: turned(me, s.heading) }; },
-  // She takes the knob, then pulls the door open to `angle`.
+  // Her hand on the knob, she pulls the door open to `angle`.
   "opens the door"(me, view, s) {
     const d = view.world.door, done = Math.abs(d.angle - s.angle) < 0.05 && Math.abs(d.omega) < 0.1;
     const onKnob = me.pose.reach >= 0.95;
@@ -51,7 +52,9 @@ export const tasks = {
   },
   // A step or two straight ahead or straight back, without turning, to
   // where `to` lies along her facing; `reach`, her hand out as she goes.
+  // She lets go of the knob to step (the door, at rest, stays where it is).
   "steps"(me, view, s) {
+    me.holdingKnob = false;
     const [dx, dz] = dirOf(me.heading), to = SPOTS[s.to];
     const left = (to[0] - me.x) * dx + (to[1] - me.z) * dz;
     const speed = Math.abs(left) > 0.02 ? Math.sign(left) * Math.min(STEP, Math.sqrt(2 * gait.decel * 0.8 * Math.abs(left))) : 0;
@@ -59,21 +62,21 @@ export const tasks = {
     if (done) me.at = s.to;
     return { walk: { speed, heading: me.heading }, pose: { reach: s.reach ?? 0 }, done };
   },
-  // She stands and looks out, for `seconds`.
-  "watches"(me, view, s, mem) {
-    mem.since = mem.since ?? view.t;
-    return { walk: holdStill(me), pose: { reach: 0 }, done: view.t - mem.since >= s.seconds };
+  // She stands and looks out until `until` is true: the dog hasn't run off.
+  "watches"(me, view, s) {
+    return { walk: holdStill(me), pose: { reach: 0 }, done: s.until(view) };
   },
   // She takes the knob, swings it shut, and lets go once it latches.
   "shuts the door"(me, view) {
     const d = view.world.door, shut = d.angle === 0 && d.omega === 0, onKnob = me.pose.reach >= 0.95;
+    me.holdingKnob = !shut;
     return { walk: holdStill(me), pose: { reach: shut ? 0 : 1 }, door: !shut && onKnob ? guide(d, SHUT.target, SHUT.gains) : 0, done: shut };
   },
 };
 
-// Standing: still.
+// Standing: still, her hand on the knob if she has taken it.
 export function standing(me, view) {
-  return { walk: holdStill(me), pose: { reach: 0 } };
+  return { walk: holdStill(me), pose: { reach: me.holdingKnob ? 1 : 0 } };
 }
 
 // Can her hand reach the door's knob from where she stands?

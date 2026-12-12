@@ -31,7 +31,7 @@ export function start(at) {
 }
 
 export const tasks = {
-  // He drives in and parks; the engine stops, and it's heard in the kitchen.
+  // He drives in and parks; the engine cuts, and it's heard in the house.
   drive(me, view, s, mem) {
     const out = steer(view.world.truck, mem);
     return { drive: { speed: out.speed, curvature: out.curvature }, done: out.parked, keep: true,
@@ -69,7 +69,7 @@ export const tasks = {
   "hauls it in and lifts it"(me, view) {
     const g = view.world.tree.grip, done = Object.keys(CARRY_HOLD).every((k) => g[k] === CARRY_HOLD[k]);
     return { walk: { speed: 0, heading: me.heading }, gait: CARRYING, pose: { ...UPRIGHT, ...CARRY_HANDS },
-      gripRates: { target: CARRY_HOLD, rates: HAUL_RATES }, done, keep: true, events: done ? [{ name: "the tree is up" }] : [] };
+      gripRates: { target: CARRY_HOLD, rates: HAUL_RATES }, done };
   },
   // Carrying it, slower and turning slower; it swings round with him.
   "carries it"(me, view, s, mem) {
