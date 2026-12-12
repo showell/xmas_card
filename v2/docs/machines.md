@@ -26,9 +26,12 @@ machines; `stateAt`; door crossings), with the checks in
 | D1 to D5, D-look | the dog's beats 1 to 5, and "What he looks at" |
 | C-who, C1 to C6 | the cat's "Who he is", and his beats 1 to 6 |
 | F | "The final image" |
+| v1 ~N | v1's script (script.js at the repo root), the beat at about line N; characters.md makes v1's staging the base wherever it is silent |
 
 Anything characters.md doesn't settle is marked **proposal** (a rule
 this doc chooses, smallest first) or sent to the open questions at the end.
+A citation says only what its source says; where a start or a place is
+unsourced, the doc says so.
 
 ## 1. The inventory: every object, in one of three kinds
 
@@ -50,7 +53,7 @@ that isn't on this list.
 
 | actor | machines (section 3) |
 |---|---|
-| the robot | robot place, robot body, robot mood, robot face, static charge, robot belief |
+| the robot | robot place, robot body, robot mood, robot face, static charge, robot belief, pan lesson |
 | the wife | wife place, wife doing, wife suspicion |
 | the dog | dog place, dog doing |
 | the cat | cat place, cat doing |
@@ -94,11 +97,11 @@ drawing, not objects.
 | the rope | rope | the robot |
 | the scissors | scissors | the robot |
 | the front door | front door | the wife, the robot |
-| the oven door | oven door | the wife |
+| the oven door | oven door | the wife (see Q7) |
 | the fridge door | fridge door | the wife |
 | the ornament box | ornament box | the robot |
 | the side table | side table | the robot (the only furniture that moves) |
-| the books (each one) | book 1 ... book n | the robot |
+| the books (each one) | book 1, book 2 (v1 ~39) | the robot |
 | the star | star | the robot |
 | the twelve ornaments (each one) | one machine each | the robot; the cat (he dislodges the seven high ones with his paws); the wife (the pink one only) |
 | the oven mitts | mitts | the wife, the robot (move by move, see 4.9) |
@@ -134,8 +137,8 @@ the knocked ornaments roll to his paws, that is the cat's move (6.3).
 (G2).
 
 The pink ornament is the one prop two characters hang: he hangs it in
-the first pass (R4) and she hangs it at the end (W6). The doors and the
-mitts are the other props moved by two characters.
+the first pass (R4) and she hangs it at the end (W6). The front door and
+the mitts are the other props moved by two characters.
 
 ## 2. How the machines are written
 
@@ -153,9 +156,12 @@ This section gives the notation the rest of the doc uses.
   - `when M: a | b` (one of several states; gap G4);
   - `all G: S`, `none G: S` and `any G: S` (a quantifier over a group of
     machines G and a set of states S; gap G1);
-  - `on M: a -> b` (the move must sit on the same event as that other
-    move; gap G5);
+  - `on M: a -> b` (the two moves are one act: each holds only on an
+    event that makes both, so neither can happen without the other; it is
+    written on one of the two moves; gap G5);
   - `by: [actor]` on a single move (gap G2).
+- **Several guards on one move** are written with "and", and all of them
+  must hold. Today's guard object takes one `when` (gap G12).
 - **Groups.** `ornaments` is the twelve ornament machines; `first pass`
   is the eight a template (6.2) lets him hang before the static; `books`
   is the books.
@@ -175,54 +181,130 @@ This section gives the notation the rest of the doc uses.
 
 | move | guard | cite |
 |---|---|---|
-| in the cab -> outdoors | | R1 (he carries the tree off the truck; see Q1 on the truck) |
-| outdoors -> in the hall | `when front door: open for the tree` | R2 (carries the tree through the door) |
+| in the cab -> outdoors | `when truck: parked` | v1 ~11: the truck pulls in, and he gets out |
+| outdoors -> in the hall | `when front door: open for the tree` and `when tree: bagged with a bow` | R2 (carries the tree through the door); the tree's crossing is `on` this move (4.2) |
 | in the hall <-> in the living room | | R2, R3, R6, R7 |
-| in the hall -> in the kitchen | | R6 (the walk toward the kitchen) |
-| in the kitchen -> in the hall | `when cat place: armchair` | R6, C3 (the cat is back "before he can be caught") |
+| in the hall -> in the kitchen | `heard: the call` | R6: "His wife calls him to lift it"; a perception across rooms (5.1) |
+| in the kitchen -> in the hall | `heard: the last cling` and `when turkey: on the counter` and `when mitts: on the counter` | R6: "He heard the clings ... so he heads straight back", after setting the turkey down and leaving the mitts (5.1) |
 
 There is no move back outdoors: once he is in, he stays in (R2 to F).
-The guard on leaving the kitchen is what makes "back on the armchair
-before he can be caught" true by construction.
+He goes to the kitchen only after hearing her call, and he crosses the
+front door only with the tree tied in his bow. Leaving the kitchen reads
+no state in the living room, because between rooms the only links are
+sound and smell (characters.md, "Between the two rooms"; 5.1): it waits
+on his hearing the last cling. What then keeps the cat back on the
+armchair "before he can be caught" is Q17.
 
 ```dot
 digraph robot_place {
   node [shape=box, fontsize=11]; edge [fontsize=10];
   cab [label="in the cab"]; out [label="outdoors"]; hall [label="in the hall"];
   lr [label="in the living room"]; k [label="in the kitchen"];
-  cab -> out;
-  out -> hall [label="door open for tree"];
+  cab -> out [label="truck parked"];
+  out -> hall [label="with the bowed tree"];
   hall -> lr; lr -> hall;
-  hall -> k;
-  k -> hall [label="cat on armchair"];
+  hall -> k [label="heard the call"];
+  k -> hall [label="heard the last cling"];
 }
 ```
 
 ### 3.2 robot body
 
+He falls. roles.md (the camera crew's one exception) has him fall
+backward into the cameraman at the first sproing, and v1 stages every
+fall the story keeps: bowled into the snow and sitting up slowly (v1
+~19), flung flat on his back at the doorway (v1 ~23), and, at the second
+sproing, going over like a log, lying there and inching along until the
+bag rides off (v1 ~27 to ~29).
+
 | state | cite |
 |---|---|
 | `standing` (initial) | |
-| `thrown back` | R1: the sproing throws him backward into the cameraman |
-| `entwined in the bag` | R2: the bag lands on him |
-| `crouched` | R3 (the books go in at the stand's foot), R7 (he pets the dog lying down); proposal |
+| `thrown back` | R1 and roles.md, the camera crew: the first sproing throws him backward into the cameraman; v1 ~19: "bowls him a metre back into the snow" |
+| `flung back` | v1 ~23: at the doorway the tree springs back and "flings him flat on his back" |
+| `lying` | v1 ~19 (in the snow), v1 ~23 (flat on his back), v1 ~29 ("a beat lying there") |
+| `sitting, dazed` | v1 ~19: "Stars. He sits up slowly"; v1 ~29: "he sits up" |
+| `entwined, on his feet` | R2: the bag lands on him, "entwining him in it himself"; v1 ~27: "two stiff hops" |
+| `toppled, entwined` | v1 ~27 to ~29: "over he goes like a log", then he "inches along like a caterpillar" |
+| `crouched` | R3 (v1 ~39: he kneels to wedge the book under the stand's foot), R7 (he pets the dog, who is lying down) |
+| `jerked back from the pan` | R6: he "jerks back from the heat" |
 
-Moves: `standing -> thrown back -> standing` (R1); `standing -> entwined
-in the bag -> standing` (R2, he wriggles free); `standing <-> crouched`.
-characters.md says he is thrown backward, not that he falls, so there is
-no lying state (Q6).
-
-### 3.3 robot mood
-
-Only the three moods of R-mood: `hasty` (initial), `frustrated`,
-`resourceful`. They cycle, as R-mood says, "from hasty to frustrated to
-resourceful, and back to hasty":
+Every move into a fall or a recoil is guarded on the prop that causes
+it, so no fall can happen anywhere else:
 
 | move | guard | cite |
 |---|---|---|
-| hasty -> frustrated | today's rule "at a setback to him" | R-mood: "Frustration comes only after a setback." |
-| frustrated -> resourceful | | R-mood |
-| resourceful -> hasty | | R-mood |
+| standing -> thrown back | `on tree: on the lawn, bagged -> open on the lawn` | R1, the first sproing |
+| standing -> flung back | `on tree: jammed in the doorway -> open at the door` | v1 ~23: it springs back out of the doorway |
+| thrown back -> lying; flung back -> lying | | v1 ~19, ~23 |
+| lying -> sitting, dazed -> standing | | v1 ~19, ~29 |
+| standing -> entwined, on his feet | `on bag: loosely around the tree -> on him` | R2, the second sproing |
+| entwined, on his feet -> toppled, entwined | `when bag: on him` | v1 ~27 |
+| toppled, entwined -> lying | `on bag: on him -> on the lawn` | R2 ("He wriggles free"), v1 ~29 (the bag rides up over his head and off) |
+| standing <-> crouched | `when robot place: in the living room` | R3, R7; his own act, caused by no prop |
+| standing -> jerked back from the pan | `on pan lesson: doesn't know the pan is hot -> knows the pan is hot` | R6, the bare-handed grab (3.14) |
+| jerked back from the pan -> standing | | R6 |
+
+The tree reaches each of `open on the lawn` and `open at the door` once
+(4.2), and the bag reaches `on him` once (4.3), so each fall happens
+exactly once. Both entwined states exist only while the bag is on him.
+
+```dot
+digraph robot_body_outdoors {
+  node [shape=box, fontsize=11]; edge [fontsize=10];
+  st [label="standing"]; th [label="thrown back"]; fl [label="flung back"];
+  ly [label="lying"]; si [label="sitting, dazed"];
+  en [label="entwined,\non his feet"]; to [label="toppled,\nentwined"];
+  st -> th [label="first sproing"];
+  st -> fl [label="tree springs back"];
+  th -> ly; fl -> ly;
+  ly -> si; si -> st;
+  st -> en [label="second sproing"];
+  en -> to [label="two stiff hops"];
+  to -> ly [label="the bag rides off"];
+}
+```
+
+```dot
+digraph robot_body_indoors {
+  node [shape=box, fontsize=11]; edge [fontsize=10];
+  st [label="standing"]; cr [label="crouched"];
+  jb [label="jerked back\nfrom the pan"];
+  st -> cr [label="in the living room"]; cr -> st;
+  st -> jb [label="the bare-handed grab"]; jb -> st;
+}
+```
+
+### 3.3 robot mood
+
+Only the three moods of R-mood: `hasty` (initial; "Who he is" begins
+"Hasty", and R-mood's cycle starts there), `frustrated`, `resourceful`.
+The machine has exactly the moves the story makes, and no others:
+
+| move | guard | where the story makes it |
+|---|---|---|
+| hasty -> frustrated | today's rule "at a setback to him" | R1: the snips fail "while his frustration builds"; R7: the knocked ornaments, "a frustrated sigh" |
+| frustrated -> resourceful | | R2: "his first revelation" |
+| resourceful -> hasty | | R4: "in his haste" (after R3's "He has figured it out now"); R6: "He hastily grabs" |
+| hasty -> resourceful | | R5: "He finally understands" |
+
+The path, beat by beat, with only the moods characters.md names:
+hasty (the start) -> frustrated (R1) -> resourceful (R2 to R3) -> hasty
+(R4) -> resourceful (R5) -> hasty (R6) -> frustrated (R7). The careless
+and careful re-bags (R2) are manners, not moods: the story names no mood
+change there, so the machine has none. The hiss at the hot pan is not
+frustration either: R6 contrasts its "quick, sharp hiss" with
+frustration's slow puff, so the mood stays hasty there. After the
+frustrated sigh the story names no mood (Q15).
+
+**The cycle and the story don't fully agree.** R-mood says the mood
+cycles "from hasty to frustrated to resourceful, and back to hasty". Five
+of the six moves above fit that cycle. The sixth, hasty -> resourceful at
+R5, skips frustrated: R4 names no frustration between his haste and his
+understanding (after the zap "he simply walks back to the ornament box
+and peels"). Following the rule that the machine allows what the story
+does, it has that move, and this doc reports the mismatch rather than
+adding a frustrated beat.
 
 The machine moves only on his own events (`by: [robot]`, as today). His
 acceptance and his big smile are face events, not moods (R-face, R7).
@@ -231,41 +313,11 @@ acceptance and his big smile are face events, not moods (R-face, R7).
 digraph robot_mood {
   node [shape=ellipse, fontsize=11]; edge [fontsize=10];
   hasty -> frustrated [label="at a setback"];
-  frustrated -> resourceful [label="an aha"];
-  resourceful -> hasty;
+  frustrated -> resourceful [label="his first revelation"];
+  resourceful -> hasty [label="haste (R4, R6)"];
+  hasty -> resourceful [label="he understands (R5)"];
 }
 ```
-
-**A mood path through the story (proposal).** characters.md names some
-moods outright and leaves others between them. The strict cycle forces
-the ones marked *forced*:
-
-| beat | mood | source |
-|---|---|---|
-| R1, the tug | hasty | R-mood, the start |
-| R1, the tug fails | frustrated | a setback |
-| R1, the scissors from his hatch | resourceful | his tool stash; *forced* |
-| R1, the snips | hasty, then frustrated as two snips fail | "his frustration builds" |
-| R1, the third snip cuts | resourceful | *forced* (see Q2) |
-| R2, opening the door to push it through | hasty | "expecting simply to push" |
-| R2, the jam | frustrated | a setback |
-| R2, looking at the bag and rope | resourceful | "his first revelation" |
-| R2, the careless re-bag | hasty | "carelessly" |
-| R2, the second sproing | frustrated | a setback |
-| R2, the careful re-bag, the carry | resourceful | "carefully" |
-| R3, the bow | resourceful | "He has figured it out now" |
-| R3, into the stand | hasty | *forced* if the lean is a setback |
-| R3, it leans | frustrated | a setback |
-| R3, the books | resourceful | |
-| R4, the shuffling | hasty | "in his haste" |
-| R4, the zap | frustrated | a setback |
-| R5, the revelation and the re-hang | resourceful | "He finally understands"; "stops rushing" |
-| R6, the bare-handed grab | hasty | "He hastily grabs" |
-| R7, the knocked ornaments | frustrated | "a frustrated sigh" |
-| R7, the realisation | resourceful | proposal; it ends the card in resourceful |
-
-The hiss at the hot pan is not frustration: R6 contrasts its "quick,
-sharp hiss" with frustration's slow puff, so the mood stays hasty there.
 
 ### 3.4 robot face
 
@@ -289,7 +341,7 @@ end" (R-face, R7) can happen only once, by construction.
 |---|---|---|---|
 | none -> building | robot (his first shuffle) | `when ornament box: across the room` | R4 |
 | building -> charged | robot | `all first pass: hung, first pass` | R4: "When he has eight up, the static kicks in" |
-| charged -> clinging | robot (the zap) | | R4 |
+| charged -> clinging | robot (the zap) | `any ornaments: drifting` | R4: "the first ornament drifts toward him, then all eight zap" |
 | clinging -> spent | robot (his last peel) | `none ornaments: on his body \| hung, first pass` and `when star: on his antenna` | R4 |
 
 The charge has no move back toward `charged`, so no static effect can
@@ -312,17 +364,19 @@ digraph static_charge {
 
 ### 3.6 robot belief (what he thinks knocked the ornaments)
 
-`unaware` (initial) -> `blames the dog` -> `knows it was the cat` (final,
-absorbing).
+`unaware` (initial) -> `something happened` -> `blames the dog` ->
+`knows it was the cat` (final, absorbing).
 
 | move | guard | cite |
 |---|---|---|
-| unaware -> blames the dog | `when robot place: in the living room` and `any ornaments: at the dog's paws` | R7: he walks in, imagines the dog knocking the tree, lectures him |
+| unaware -> something happened | `heard: a cling` | R6, W4: he hears the clings, but "he knows only that something happened that he needs to address"; a perception across rooms (5.1) |
+| something happened -> blames the dog | `when robot place: in the living room` and `any ornaments: at the dog's paws` | R7: he walks in on the wreck, imagines the dog knocking the tree, lectures him |
 | blames the dog -> knows it was the cat | `when cat doing: bolting` | R7: "sees the cat bolt: his look, then his realisation" |
 
 This is roles.md's "each character knows only what they could know"
-(script supervisor 3) as a machine: he can't blame anyone before he has
-seen the ornaments, and he can't know until he has seen the cat bolt.
+(script supervisor 3) as a machine: the clings tell him only that
+something happened, he can't blame anyone before he has seen the
+ornaments, and he can't know until he has seen the cat bolt.
 
 ### 3.7 wife place
 
@@ -331,8 +385,11 @@ hall` -> `in the living room` (final). W-where: she lets the dog out,
 walks to the kitchen off camera, and stays there until she walks to the
 living room near the end.
 
-The move `in the kitchen -> in the hall` has the guard `when bone: in her
-hand` (W4: she follows "once she has picked up the dog's bone").
+| move | guard | cite |
+|---|---|---|
+| in the hall -> in the kitchen | `when front door: shut against the snow` | W1, W-where |
+| in the kitchen -> in the hall | `heard: the last cling` and `when bone: in her hand` and `when robot place: in the hall \| in the living room` | W4: she follows "a few beats after him, once she has picked up the dog's bone"; she "doesn't react as quickly as he does", because she can't stop the cat and can only clean up the mess. The clings are the cross-room link (5.1); she sees him leave her room, which is no cross-room link |
+| in the hall -> in the living room | `when robot belief: blames the dog` | W4: "we see her enter the living room just as the lecture gets going" |
 
 ### 3.8 wife doing
 
@@ -344,20 +401,47 @@ check, the pets' meals) -> `calling him` (W3) -> `helping with the turkey`
 the lecture` (W5) -> `rewarding the dog` (W6) -> `hanging the pink one`
 (W6, final).
 
+| move | guard | cite |
+|---|---|---|
+| at the door -> cooking | `when wife place: in the kitchen` | W2 |
+| cooking -> calling him | `none ornaments: in the box \| in his hand` and `when cat's food: at the end of the counter` and `when bone: at the end of the counter` | R5: "he hangs the eleventh, steps back satisfied, and only then does the turkey call come"; W2 comes before W3 |
+| calling him -> helping with the turkey | `when robot place: in the kitchen` | W3 |
+| helping with the turkey -> following him | `when wife place: in the hall` | W4 |
+| following him -> stopping the lecture | `when wife place: in the living room` | W5 |
+| stopping the lecture -> rewarding the dog | `when cat place: in the hall` | W5 (the cat bolts), then W6 |
+| rewarding the dog -> hanging the pink one | `when bone: with the dog` | W6 |
+
+The call's guard is what makes "eleven up before the turkey call"
+(R-count) a consequence rather than a schedule: the call can't come while
+any ornament is still in the box or in his hand, and the robot can't
+walk into the kitchen until she calls (3.1). Section 7.3 shows why the
+count at that moment is 11.
+
 Her glance at the clings and her eyes on the clue are head-layer events,
 not states.
 
 ### 3.9 wife suspicion
 
-`none` (initial) -> `suspects the cat` -> `sure` (final).
+`suspects the cat` (initial) -> `has heard the clings` -> `sure` (final).
+
+Her suspicion exists before any cling. W4 says she glances "because she
+already suspects the cat; we have seen her prep the cat's meal", and
+roles.md (script supervisor 3) says she "already suspects the cat; the
+clue confirms it". The prep (W2) is how the viewer comes to know it; no
+event in the card starts it. The clings, heard from the kitchen, are
+what her suspicion reads next ("She has an idea right from the start",
+W4): her glance toward the living room is the move into `has heard the
+clings`. The clue in the living room makes her sure (W5). The same
+clings tell the robot only that something happened (3.6): both hear
+them, and they conclude different things.
 
 | move | guard | cite |
 |---|---|---|
-| none -> suspects the cat | `any ornaments: knocked off` (she hears the first cling) | W4: "she already suspects the cat" |
-| suspects the cat -> sure | `none ornaments: hung high` and `when pine needle: on the cat's paw` and `when wife place: in the living room` | W5: from the bare high branches to the needle |
+| suspects the cat -> has heard the clings | `heard: a cling` | W4: she hears "cling cling cling" from the living room, and glances; a perception across rooms (5.1) |
+| has heard the clings -> sure | `none ornaments: hung high` and `when pine needle: on the cat's paw` and `when wife place: in the living room` | W5: from the bare high branches to the needle |
 
-The second guard is the clue itself, read from the states: the high
-branches are bare and the needle is on the paw.
+The last guard is the clue itself, read from the states in the room she
+is in: the high branches are bare and the needle is on the paw.
 
 ### 3.10 dog place
 
@@ -372,7 +456,12 @@ branches are bare and the needle is on the paw.
 |---|---|---|
 | in the hall -> outdoors | `when front door: open for the dog` | W1, D1 |
 | outdoors -> in the hall | `when front door: open for the tree`, `when dog doing: fleeing` | D1: he runs back inside through the open front door |
-| in the hall -> in the living room -> near the tree | | D2 |
+| in the hall -> in the living room | | D1, D2 |
+| in the living room -> near the tree | `when tree: in the stand, leaning \| in the stand, propped` | D2: "He lies near the tree" |
+
+He runs in at the second sproing, long before the tree is in the stand
+(R2, R3), so he waits in the living room until there is a tree in its
+corner to lie near.
 
 `near the tree` has no move out: he lies there from D2 to F, and the
 knocked ornaments stay at his paws (F). His small shifts and his scoot
@@ -389,6 +478,10 @@ final).
   the second sproing, "when the robot gets entwined", not the first).
 - `fleeing` is reached only from `startled` (D1: "A visible startle
   always comes before he flees"), as today's flight rule does.
+- `lying, watching -> sniffing toward the kitchen` has the guard
+  `smelled: the turkey` (D3: "he sniffs a little toward the kitchen at the
+  smell"), a perception across rooms (5.1). The smell is emitted when the
+  oven door opens with the turkey inside (4.11).
 - `lying, watching | sniffing -> flinching` has the guard `any ornaments:
   knocked off` (D4: "At the first ornament he flinches").
 
@@ -404,15 +497,19 @@ final).
 
 | move | guard | cite |
 |---|---|---|
-| on the sill -> floor -> armchair | `when tree: carried in` on the first step (proposal: "almost as soon as the tree comes into the house") | C2 |
-| armchair -> floor -> in the tree | `when robot place: in the kitchen` and `when tree: in the stand, propped` | C3, C-who; the books hold it steady |
-| in the tree -> floor -> armchair | `none ornaments: hung high` on leaving the tree | C3: he knocks all seven high ones, then goes back |
-| armchair -> floor -> in the hall | `when cat doing: bolting` | C5 |
+| on the sill -> floor | `when tree: carried in` (proposal: "almost as soon as the tree comes into the house") | C2 |
+| floor <-> armchair | | C2, C3 |
+| floor -> in the tree | `heard: the grab` and `when tree: in the stand, propped` and `any ornaments: hung high` | C3: the strike starts on the kitchen commotion (5.1); the books hold the tree steady |
+| in the tree -> floor | `none ornaments: hung high` | C3: he knocks all seven high ones, then goes back |
+| floor -> in the hall | `when cat doing: bolting` | C5 |
 
-`in the tree` is reachable only while the robot is in the kitchen. The
-robot leaves the kitchen only when the cat is on the armchair (3.1).
-Together these make C-who true by construction: whenever the cat is in
-the robot's view, he is away from the tree.
+Each move has its own guard, so the strike's climb and the bolt don't
+share one `armchair -> floor` move. The climb reads no state in the
+kitchen: it waits on the sound of the bare-handed grab, the commotion
+(5.1). That sound comes only while the robot is in the kitchen, and once
+every high ornament is knocked off there is nothing left to climb for,
+so the climb can't happen again. Whether the cat is safely back on the
+armchair before the robot walks in is now pacing, not a guard (Q17).
 
 ```dot
 digraph cat_place {
@@ -421,7 +518,7 @@ digraph cat_place {
   tree [label="in the tree"]; hall [label="in the hall"];
   sill -> floor [label="tree carried in"];
   floor -> arm; arm -> floor;
-  floor -> tree [label="robot in kitchen"];
+  floor -> tree [label="heard the grab"];
   tree -> floor [label="none hung high"];
   floor -> hall [label="bolting"];
 }
@@ -438,13 +535,30 @@ sure` (C5: "The cat sees that she knows, and bolts"). Q5 asks whether
 `caught` serves as the startle that roles.md's actors principle 3 puts
 before any flight.
 
+### 3.14 pan lesson (the robot's)
+
+`doesn't know the pan is hot` (initial) -> `knows the pan is hot`
+(final, absorbing). The move is the bare-handed grab (R6), and it emits
+the sound `the grab`, the kitchen commotion the cat hears (5.1).
+
+| move | guard | cite |
+|---|---|---|
+| doesn't know -> knows the pan is hot | `when robot place: in the kitchen` and `when oven door: open` and `when turkey: in the oven` and `when mitts: at hand \| in her hands` | R6: "He hastily grabs the hot pan bare-handed before she can hand him the mitts" |
+
+The last guard makes the story's order a fact of the machines: the grab
+comes before the mitts reach his hands, and the mitts reach his hands
+only after it (4.9). His recoil is the robot body's `jerked back from the
+pan`, `on` this move (3.2). The pan itself doesn't move: the grab is a
+failed attempt at "the pan is hot" (section 8).
+
 ## 4. The props' machines (other than the ornaments)
 
 ### 4.1 truck
 
-`arriving` (initial) -> `parked` (final) [robot]. This holds only if
-v1's arrival is kept (Q1). characters.md says only that he carries the
-tree off the truck (R1).
+`arriving` (initial) -> `parked` (final) [robot]. v1 ~11: "the truck
+pulls in off the street ... As he gets out". characters.md says only that
+he carries the tree off the truck (R1), so v1's arrival is the base (Q1,
+settled).
 
 ### 4.2 tree
 
@@ -458,8 +572,10 @@ once and no move can repeat a beat.
 | `carried off the truck` | R1, "without effort" |
 | `on the lawn, bagged` | R1 |
 | `open on the lawn` | R1, the first sproing |
-| `open at the door` | R2: dragged to the door; it's wider than the door |
+| `jammed in the doorway` | R2: dragged to the door; "It's wider than the door: he fails"; v1 ~23: "the wide tiers jam on both jambs" |
+| `open at the door` | v1 ~23: it springs back out of the doorway |
 | `loosely re-bagged` | R2: "re-bags the tree carelessly" |
+| `sprung open again` | R2: "it springs open again", the second sproing |
 | `bagged with a bow` | R2: re-bagged carefully, the rope tied |
 | `carried in` | R2: through the door; he heels it shut |
 | `open in the living room` | R3: one pull on his bow |
@@ -468,42 +584,49 @@ once and no move can repeat a beat.
 
 | move | guard | cite |
 |---|---|---|
-| in the truck -> carried off the truck -> on the lawn, bagged | | R1 |
+| in the truck -> carried off the truck | `when robot place: outdoors` | R1 |
+| carried off the truck -> on the lawn, bagged | | R1 |
 | on the lawn, bagged -> open on the lawn | `on rope: around the bag -> on the lawn, short` | R1: the third snip |
-| open on the lawn -> open at the door | `when front door: open for the tree` | R2 |
+| open on the lawn -> jammed in the doorway | `when front door: open for the tree` | R2 |
+| jammed in the doorway -> open at the door | | v1 ~23: it springs back, flinging him (3.2) |
 | open at the door -> loosely re-bagged | | R2 |
-| loosely re-bagged -> open at the door | `on bag: loosely around the tree -> on him` | R2: the second sproing |
-| open at the door -> bagged with a bow | `on rope: in his hands -> tied in a bow` | R2 |
-| bagged with a bow -> carried in | | R2 |
+| loosely re-bagged -> sprung open again | | R2: the second sproing |
+| sprung open again -> bagged with a bow | `on rope: in his hands -> tied in a bow` | R2 |
+| bagged with a bow -> carried in | `on robot place: outdoors -> in the hall` | R2: he carries it through the door |
 | carried in -> open in the living room | `when robot place: in the living room`; `on rope: tied in a bow -> on the living-room floor` | R3 |
 | open in the living room -> in the stand, leaning | | R3 |
 | in the stand, leaning -> in the stand, propped | `all books: propping the tree` | R3 |
 
-**The doorway by construction.** `open at the door` has no move inside.
-Only `carried in` crosses the door, and only the tree tied with his bow
-reaches it.
+**The doorway by construction.** The tree is a straight chain, so each
+state happens once and the story's order is the only order: the jam, the
+careless re-bag, the second sproing, then the careful one. Neither
+`jammed in the doorway` nor `open at the door` has a move inside. Only
+`carried in` crosses the door, only the tree tied with his bow reaches
+it, and it crosses only on the robot's own crossing.
 
 ```dot
 digraph tree_lawn {
   node [shape=box, fontsize=11]; edge [fontsize=10];
   truck [label="in the truck"]; carried [label="carried off\nthe truck"];
   lawn [label="on the lawn,\nbagged"]; open [label="open on the lawn"];
-  door [label="open at the door"];
+  jam [label="jammed in\nthe doorway"];
   truck -> carried -> lawn;
   lawn -> open [label="third snip"];
-  open -> door [label="dragged"];
+  open -> jam [label="dragged and pushed"];
 }
 ```
 
 ```dot
 digraph tree_doorway {
   node [shape=box, fontsize=11]; edge [fontsize=10];
-  door [label="open at the door"]; loose [label="loosely re-bagged"];
+  jam [label="jammed in\nthe doorway"]; door [label="open at the door"];
+  loose [label="loosely re-bagged"]; sprung [label="sprung open again"];
   bow [label="bagged with a bow"]; inn [label="carried in"];
+  jam -> door [label="springs back"];
   door -> loose [label="careless"];
-  loose -> door [label="second sproing"];
-  door -> bow [label="careful"];
-  bow -> inn [label="through the door"];
+  loose -> sprung [label="second sproing"];
+  sprung -> bow [label="careful"];
+  bow -> inn [label="with his crossing"];
 }
 ```
 
@@ -527,12 +650,16 @@ the floor plan (G6).
 | move | guard | cite |
 |---|---|---|
 | around the tree (initial) -> on the lawn | `on tree: on the lawn, bagged -> open on the lawn` | R1: the bag pops off onto the ground |
-| on the lawn -> in his hands | | R2 |
-| in his hands -> loosely around the tree | `when robot mood: hasty` (proposal) | R2: carelessly |
-| loosely around the tree -> on him | | R2: it lands on him |
-| on him -> on the lawn | | R2: he wriggles free |
-| in his hands -> under the bow | `when robot mood: resourceful` (proposal) | R2: carefully |
+| on the lawn -> in his hands | | R2 (twice: after the first sproing, and after he wriggles free) |
+| in his hands -> loosely around the tree | `on tree: open at the door -> loosely re-bagged` | R2: carelessly |
+| loosely around the tree -> on him | `on tree: loosely re-bagged -> sprung open again` | R2: it lands on him |
+| on him -> on the lawn | | R2: he wriggles free; v1 ~29: it rides up over his head and off |
+| in his hands -> under the bow | `on tree: sprung open again -> bagged with a bow` | R2: carefully |
 | under the bow -> on the living-room floor (final) | `on rope: tied in a bow -> on the living-room floor` | R3: out of shot; it stays there |
+
+Each re-bag is tied to one of the tree's moves, and each of those happens
+once, so there is exactly one careless re-bag and it comes first. The
+re-bags need no mood guard (Q13, settled).
 
 ```dot
 digraph bag {
@@ -543,10 +670,10 @@ digraph bag {
   floor [label="on the floor\n(living room)"];
   around -> lawn [label="first sproing"];
   lawn -> hands;
-  hands -> loose [label="hasty"];
+  hands -> loose [label="careless re-bag"];
   loose -> him [label="second sproing"];
   him -> lawn [label="wriggles free"];
-  hands -> bow [label="resourceful"];
+  hands -> bow [label="careful re-bag"];
   bow -> floor [label="pull on the bow"];
 }
 ```
@@ -582,6 +709,13 @@ a fact of the machine:
 `shut` (initial) -> `open for the dog` [wife] (W1) -> `shut against the
 snow` [wife] (W1) -> `open for the tree` [robot] (R2) -> `shut behind
 him` [robot] (R2, heeled shut with his arms full; final, absorbing).
+
+| move | guard | cite |
+|---|---|---|
+| shut -> open for the dog | | W1 |
+| open for the dog -> shut against the snow | `when dog place: outdoors` | W1 |
+| shut against the snow -> open for the tree | `when tree: open on the lawn` | R2: "Right after the first sproing he opens the front door" |
+| open for the tree -> shut behind him | `when tree: carried in` | R2: he heels it shut with his arms full |
 
 The crossings name the open state they need: the dog goes out on `open
 for the dog` (3.10), and the robot and the fleeing dog come in on `open
@@ -622,30 +756,46 @@ and it moves once.
 
 ### 4.9 mitts, with movers move by move
 
+Where the mitts start is unsourced: characters.md says only that she
+hands them to him (W3), and v1 ~51 only that she "puts the mitts in his
+hands". The initial state is named `at hand`, somewhere in the kitchen
+within her reach, and the exact place is Q14.
+
 | move | mover | guard | cite |
 |---|---|---|---|
-| by the oven (initial; proposal, v1's place) -> in her hands | wife | | W3 |
-| in her hands -> on his hands | wife (she hands them over; he puts them on) | | W3, R6 |
-| on his hands -> on the counter (final, absorbing) | robot | `when turkey: on the counter` | R6: he leaves them there |
+| at hand (initial; unsourced, Q14) -> in her hands | wife | `when wife doing: calling him \| helping with the turkey` | W3: "she calmly hands him the mitts" |
+| in her hands -> on his hands | wife (she hands them over; he puts them on) | `when pan lesson: knows the pan is hot` and `when robot place: in the kitchen` | W3, R6: the grab comes "before she can hand him the mitts" |
+| on his hands -> on the counter (final, absorbing) | robot | `when turkey: on the counter` | R6: "He leaves the mitts on the counter" |
 
 ### 4.10 turkey, in its pan [robot]
 
 The turkey and its pan are one machine: it is the hot pan he grabs.
 
-`in the oven` (initial; proposal, Q7) -> `in his mitts` -> `on the
-counter` (final, absorbing; R6: "The turkey stays in the kitchen; nobody
-carves it on screen").
+`in the oven` (initial; v1 ~51: "the oven opens ... the turkey comes
+out") -> `in his mitts` -> `on the counter` (final, absorbing; R6: "The
+turkey stays in the kitchen; nobody carves it on screen").
 
 `in the oven -> in his mitts` has the guards `when mitts: on his hands`
-and `when oven door: open`. The bare-handed grab is a failed attempt at
-"the pan is hot" and moves no machine. The wife is not a mover: it's too
-heavy for her (R6).
+and `when oven door: open`. The bare-handed grab moves no prop: it is the
+pan lesson's move (3.14). The wife is not a mover: it's too heavy for
+her (R6).
 
 ### 4.11 oven door [wife]
 
-`shut` (initial) -> `open` (final). She opens it for the lift (proposal,
-Q7). Her earlier oven check (W2) needs no state of its own: the oven is
-"steaming", which is an effect.
+`shut` (initial) <-> `open`, both moves the wife's, with the guard `when
+wife place: in the kitchen`. The door opens and shuts as often as the
+staging needs: for her oven check (W2: "checks the oven, which is
+steaming"), if the director stages the check with the door open, and for
+the lift. It has no final state, because the story never says whether it
+is shut again after the lift. Each opening while the turkey is inside
+emits the smell `the turkey`, which the dog perceives (3.11, 5.1).
+
+**The turkey must be reachable when he arrives.** He grabs the pan "before
+she can hand him the mitts" (R6), right on arriving, so the pan lesson's
+guard (3.14) needs `oven door: open` by then. Neither characters.md nor
+v1 says who opens the oven for the lift: v1 ~51 has "the oven opens",
+with no opener, and after the mitts, an order v2's R6 has reversed. That
+is Q7.
 
 ### 4.12 fridge door [wife]
 
@@ -688,8 +838,8 @@ bare" (R4, F) hold by construction.
 
 `on the shelf` (initial) -> `in his hands` -> `propping the tree` (final,
 absorbing). `in his hands -> propping the tree` has the guard `when tree:
-in the stand, leaning` (R3). characters.md doesn't say how many books
-there are (Q8).
+in the stand, leaning` (R3). There are two, book 1 and book 2: v1 ~39
+sends him "To the bookshelf for two books" (Q8, settled).
 
 ### 4.18 Props with no machine of their own
 
@@ -712,6 +862,7 @@ digraph guards_static {
   star; box [label="ornament box"]; table [label="side table"];
   mood [label="robot mood"];
   orn -> stat [label="first pass up"];
+  orn -> stat [label="one drifting"];
   stat -> orn [label="the zap"];
   stat -> star [label="the zap"];
   orn -> stat [label="none on him"];
@@ -722,19 +873,17 @@ digraph guards_static {
 }
 ```
 
-The second diagram covers the strike and the clue.
+The second diagram covers the strike and the clue, all of it inside the
+living room.
 
 ```dot
 digraph guards_strike {
   node [shape=box, fontsize=11]; edge [fontsize=10];
-  rp [label="robot place"]; cp [label="cat place"];
-  tree; orn [label="ornaments"]; needle [label="pine needle"];
-  mitts; sus [label="wife suspicion"]; cd [label="cat doing"];
-  rp -> cp [label="robot in kitchen"];
-  cp -> rp [label="cat on armchair"];
+  cp [label="cat place"]; tree; orn [label="ornaments"];
+  needle [label="pine needle"]; sus [label="wife suspicion"];
+  cd [label="cat doing"];
   tree -> cp [label="propped"];
   cp -> orn [label="cat in the tree"];
-  mitts -> orn [label="in her hands"];
   orn -> cp [label="none hung high"];
   cp -> needle [label="cat in the tree"];
   needle -> sus [label="on the paw"];
@@ -742,6 +891,86 @@ digraph guards_strike {
   sus -> cd [label="sure"];
 }
 ```
+
+The third covers the kitchen, inside the kitchen.
+
+```dot
+digraph guards_kitchen {
+  node [shape=box, fontsize=11]; edge [fontsize=10];
+  orn [label="ornaments"]; wd [label="wife doing"];
+  pan [label="pan lesson"]; oven [label="oven door"];
+  mitts; turkey; rp [label="robot place"];
+  orn -> wd [label="eleven up"];
+  oven -> pan [label="open"];
+  mitts -> pan [label="not yet handed"];
+  pan -> mitts [label="knows it's hot"];
+  mitts -> turkey [label="on his hands"];
+  oven -> turkey [label="open"];
+  turkey -> mitts [label="on the counter"];
+  turkey -> rp [label="on the counter"];
+  mitts -> rp [label="on the counter"];
+}
+```
+
+The call's guard reads the ornaments while she is in the kitchen and they
+are in the living room. It reads them before the two-room stretch
+begins: until the call, the story's order is the living room's (he hangs
+the eleventh and steps back), and the call is the first cross-room link
+(5.1). Q18 asks whether that guard should instead be pacing.
+
+### 5.1 Two rooms: the only links are sound and smell
+
+From the re-hang to the walk back, the characters are in two rooms: the
+living room and the kitchen. Within a room, order follows the story's
+pacing and the guards above. **Between rooms, the only causal links are
+sound and smell** (characters.md, "Between the two rooms"). An event can emit a sound or a smell; a character in
+the other room can act on it only after perceiving it. That is a guard on
+a perception (`heard: S`, `smelled: S`; gap G13), never a guard on a time
+and never a `when` that reads a machine in the other room.
+
+| link | emitted by | perceived by | the guarded move | cite |
+|---|---|---|---|---|
+| the call | wife doing `cooking -> calling him` (the card's only spoken line) | the robot, in the living room | robot place `in the hall -> in the kitchen` (3.1) | R6, W3 |
+| the grab | pan lesson `doesn't know -> knows the pan is hot` (the commotion: the hiss of steam) | the cat, on the armchair | cat place `floor -> in the tree` (3.12) | C3, W4 (the window opens at the grab) |
+| the turkey | oven door `shut -> open`, the turkey inside (its smell) | the dog, lying near the tree | dog doing `lying, watching -> sniffing toward the kitchen` (3.11) | D3 |
+| a cling, each | each ornament's `hung high -> knocked off` | the wife, in the kitchen | wife suspicion `suspects the cat -> has heard the clings` (3.9) | W4 |
+| a cling, each | the same | the robot, in the kitchen | robot belief `unaware -> something happened` (3.6) | R6, W4 |
+| the last cling | the seventh `hung high -> knocked off` | the robot | robot place `in the kitchen -> in the hall` (3.1) | R6: he heads straight back |
+| the last cling | the same | the wife | wife place `in the kitchen -> in the hall` (3.7), after him | W4: she follows more slowly |
+
+Both hear the clings and conclude different things: he learns only that
+something happened that he needs to address, and she, who suspected the
+cat already, reads them as the cat. Both returns wait on the last cling;
+hers also waits on the bone and on his leaving first.
+
+```dot
+digraph two_rooms {
+  rankdir=LR;
+  node [shape=box, fontsize=11]; edge [fontsize=10];
+  subgraph cluster_k { label="kitchen";
+    call [label="her call"]; grab [label="the grab"];
+    oven [label="oven opens"]; ret [label="his return"];
+    her [label="her glance, her return"]; }
+  subgraph cluster_l { label="living room";
+    hears [label="he hears the call"]; strike [label="the cat's climb"];
+    sniff [label="the dog sniffs"]; clings [label="the clings"]; }
+  call -> hears [label="sound: the call"];
+  grab -> strike [label="sound: the grab"];
+  oven -> sniff [label="smell: the turkey"];
+  clings -> ret [label="sound: the clings"];
+  clings -> her [label="sound: the clings"];
+}
+```
+
+**The strike's window.** characters.md puts the clings "from his
+bare-handed grab until the mitts go on" (W4). The window's start is a
+perception: the cat climbs only after hearing the grab. Its end is in the
+other room, so no guard on the living room's knocks can read the mitts.
+The end is a check instead (G14): the script supervisor checks that the last
+`hung high -> knocked off` comes before `mitts: in her hands -> on his
+hands` on the shared clock (roles.md, director 12). Inside each room,
+pacing makes it true: the strike is the card's four quick seconds (C3),
+and the kitchen holds the hiss, the handing over and the putting on.
 
 The guards the brief names, and where each one lives:
 
@@ -754,8 +983,15 @@ The guards the brief names, and where each one lives:
 | the needle reaches the cat's paw only from the strike | pine needle (4.15) |
 | only the robot moves furniture | the side table's mover; every other piece of furniture is a fixture (section 1) |
 | she can't lift the turkey | the turkey's movers (4.10) |
-| the cat strikes only out of the robot's sight | cat place and robot place (3.1, 3.12) |
-| the knocks fall between his grab and the mitts going on | the knock's guard `when mitts: in her hands` (6.3); the first knock is anchored on the grab, an event matter |
+| the cat strikes only out of the robot's sight | the climb waits on the sound of the grab, made only in the kitchen (3.12, 5.1); his return before the robot walks in is pacing (Q17) |
+| the knocks fall between his grab and the mitts going on | start: the climb's `heard: the grab`; end: the supervisor's check on the shared clock (5.1) |
+| he goes to the kitchen only at her call | robot place's `heard: the call` (3.1) |
+| the call comes only with eleven up | wife doing `cooking -> calling him` (3.8) |
+| the bare-handed grab comes before the mitts | pan lesson's guard and the mitts' hand-over (3.14, 4.9) |
+| the first ornament drifts before the zap | the drifter's template has no move to his body except from `drifting` (6.2); the zap needs `any ornaments: drifting` (3.5) |
+| every fall has its cause | each robot body move into a fall is `on` the prop move that causes it (3.2) |
+| the tree crosses the door only with him | tree `bagged with a bow -> carried in` is `on` his crossing (4.2) |
+| the dog lies near the tree only once it is in the stand | dog place (3.10) |
 
 ## 6. The ornaments in depth
 
@@ -790,7 +1026,7 @@ this, with no change.
 |---|---|---|
 | **pink** | 1 | in the box -> in his hand -> hung, first pass -> caught on his back -> in her hand -> hung by her |
 | **peeled, high** | 6 | in the box -> in his hand -> hung, first pass -> on his body -> in the box -> in his hand -> hung high -> knocked off -> at the dog's paws |
-| **drifter** | 1 | as peeled, high, with hung, first pass -> drifting -> on his body |
+| **drifter** | 1 | as peeled, high, but hung, first pass -> drifting -> on his body: its table has no move straight from hung, first pass to on his body, so it must drift first |
 | **low** | 4 | in the box -> in his hand -> hung low |
 
 The final states are `hung by her` (pink), `at the dog's paws` (peeled,
@@ -850,18 +1086,19 @@ digraph ornament_pink {
 
 | move | templates | mover | guard | cite |
 |---|---|---|---|---|
-| in the box -> in his hand (first pass) | pink, peeled, drifter | robot | `when ornament box: across the room` and `when star: on the treetop` (proposal, Q9) | R4 |
+| in the box -> in his hand (first pass) | pink, peeled, drifter | robot | `when ornament box: across the room` and `when star: on the treetop` | R4: the star sits "on top of them" and he "puts the star on top" (Q9, settled) |
 | in his hand -> hung, first pass | pink, peeled, drifter | robot | `when static charge: building` | R4 |
 | hung, first pass -> drifting | drifter | robot (his charge) | `when static charge: charged` | R4 |
-| hung, first pass or drifting -> on his body | peeled, drifter | robot (his charge) | `on static charge: charged -> clinging` | R4: all eight at once |
+| hung, first pass -> on his body | peeled | robot (his charge) | `on static charge: charged -> clinging` | R4: all eight at once |
+| drifting -> on his body | drifter | robot (his charge) | `on static charge: charged -> clinging` | R4: "the first ornament drifts toward him, then all eight zap" |
 | hung, first pass -> caught on his back | pink | robot (his charge) | `on static charge: charged -> clinging` | R4 |
 | on his body -> in the box | peeled, drifter | robot | `when static charge: clinging` and `when ornament box: across the room` | R4: he peels seven back into the box |
 | in the box -> in his hand (re-hang) | peeled, drifter, low | robot | `when ornament box: on the side table` | R5 |
 | in his hand -> hung low | low | robot | | R5 |
 | in his hand -> hung high | peeled, drifter | robot | `none low: in the box \| in his hand` (high branches last) | R5 |
-| hung high -> knocked off | peeled, drifter | cat | `when cat place: in the tree` and `when mitts: in her hands` | C3, W4 |
+| hung high -> knocked off | peeled, drifter | cat | `when cat place: in the tree`; each knock emits the sound `a cling`, and the seventh `the last cling` (5.1) | C3 ("one cling each in the kitchen"), W4 |
 | knocked off -> at the dog's paws | peeled, drifter | cat (the roll his knock starts) | `when dog place: near the tree` | C3, D4 |
-| caught on his back -> in her hand | pink | wife | `when wife place: in the living room` and `when robot face: big smile` | W6: "As her husband smiles and pets the dog" |
+| caught on his back -> in her hand | pink | wife | `when wife doing: hanging the pink one` and `when robot face: big smile` | W6: "As her husband smiles and pets the dog" |
 | in her hand -> hung by her | pink | wife | | W6, F |
 
 The pink ornament's `caught on his back` has no peel move, so he can't
@@ -961,7 +1198,7 @@ Each moment is a move, not a time someone writes down:
 | the static kicks in | 8 | 4 | 0 | 0 | Its guard is `all first pass: hung, first pass`, so every first-pass ornament is up. The low ornaments can't leave the box while it is across the room (their only pickup needs `ornament box: on the side table`), and they have no first-pass hang. So exactly the first-pass group is up: 8 by the roster. |
 | the zap | 0 | 4 | 8 | 0 | The zap moves are `on` the charge's one zap move, so they happen together. `clinging -> spent` requires `none: hung, first pass`, so none can be left on the tree. The star goes on the same event. |
 | the peel is done | 0 | 11 | 1 | 0 | `spent` requires `none: on his body`, so all seven peelable ones are back. The pink one's table has no peel, so it stays `caught on his back`: 7 = 8 - 1. |
-| the turkey call | 11 | 0 | 1 | 0 | The call's guard (proposal) is `none ornaments: in the box \| in his hand`: "he hangs the eleventh, steps back satisfied, and only then does the turkey call come" (R5). The pink one can leave his back only by her pluck, which comes at the end: 11 = 12 - 1. |
+| the turkey call | 11 | 0 | 1 | 0 | The call's guard (3.8) is `none ornaments: in the box \| in his hand`, from R5: "he hangs the eleventh, steps back satisfied, and only then does the turkey call come". Nothing in the box or in his hand, and the box's last pickups need the side table, so every ornament but the pink one is hung. The pink one can leave his back only by her pluck, which comes at the end: 11 = 12 - 1. |
 | after the strike | 4 | 0 | 1 | 7 | Only `hung high` has a knock move, and the cat's return needs `none: hung high`, so every high one is knocked. Rule D makes the high ones the 7 peeled. The low ones have no move out, so 4 stay. |
 | the final image | 5 | 0 | 0 | 7 | Each template's final state is absorbing: low ones stay `hung low` (4); the pink one ends `hung by her` (+1 = 5); the high ones end `at the dog's paws` (7). |
 
@@ -991,13 +1228,13 @@ can't fail. The rest rely on today's `problems` stays-check
 | problem | owner | raised by | solved by | stays | until | how it holds |
 |---|---|---|---|---|---|---|
 | the rope won't come off | robot | the tug (R1) | the third snip | rope not `around the bag` | the end | no move back to the initial state |
-| the opened tree won't fit the door | robot | the jam (R2) | the careful re-bag | tree not `open at the door` | the end | `open at the door` is reached only from `open on the lawn` or `loosely re-bagged`, which come before |
-| entwined in the bag | robot | the second sproing (R2) | he wriggles free | bag not `on him` | the end | `on him` is reachable only from `loosely around the tree`; the stays-check guards against a second careless re-bag |
+| the opened tree won't fit the door | robot | the jam (R2) | the careful re-bag | tree past `bagged with a bow` | the end | the tree is a straight chain (4.2): no move leads back to `jammed in the doorway` or `open at the door` |
+| entwined in the bag | robot | the second sproing (R2) | he wriggles free | bag not `on him` | the end | `on him` is reachable only on the tree's `loosely re-bagged -> sprung open again`, which happens once |
 | the tree won't stand straight | robot | it leans (R3) | the books | tree `in the stand, propped` | the end | absorbing |
 | the ornaments on him | robot | the zap (R4) | the last peel | static charge `spent`; no ornament `on his body` | the end | absorbing; no move into `on his body` without `charged -> clinging` |
 | the long trips | robot | his revelation (R5) | the side table and the box by the tree | ornament box `on the side table` | the end | absorbing |
 | the turkey is too heavy for her | wife | her call (R6) | his lift | turkey `on the counter` | the end | absorbing; she is not a mover |
-| the pan is hot | robot | the bare-handed grab (R6) | the mitts | turkey moves only `when mitts: on his hands` | the end | the turkey's one move needs the mitts, and the turkey is absorbing once set down: no bare hands after the mitts (roles.md, script supervisor 5) |
+| the pan is hot | robot | the bare-handed grab, pan lesson's one move (R6, 3.14) | the mitts | turkey moves only `when mitts: on his hands` | the end | the grab can't repeat (pan lesson is absorbing), the turkey's one move needs the mitts, and the turkey is absorbing once set down: no bare hands after the mitts (roles.md, script supervisor 5) |
 | he trusts the cat | robot | he walks in on the ornaments (R7) | he sees the cat bolt | robot belief `knows it was the cat` | the end | absorbing |
 
 The front door's open stretch, from his opening it until he heels it
@@ -1017,14 +1254,17 @@ can't yet express, with the smallest change proposed.
 | G1 | A guard can read only one machine. | `all first pass: ...`, `none ornaments: ...`, `any ornaments: ...` (3.5, 3.9, 3.12, 6.3, the call) | Declare groups (`Story.groups = { ornaments: [...], "first pass": [...], low: [...], books: [...] }`), plus three guard forms `all`, `none` and `any` of `{ group, in: [states] }`, each read with `ctx.stateAt` per member. |
 | G2 | `by` covers a whole machine, but the mitts, the front door and the pink ornament have different movers for different moves. Nothing requires a prop's moves to name a mover. | the "only a character moves a prop" principle | A `by: [actors]` guard form on a single move. `Machines.build` refuses a prop machine (one on the props list) with a move that has no mover, at the machine level or the move level. |
 | G3 | `final` is accepted by `build` but checked nowhere. | every final state in this doc | A check that each machine with `final` is in that state at the card's end; and `build` refuses a `final` state with a move out (absorbing). |
-| G4 | `when` takes one state. | `when cat place: on the sill \| ...`, the call's guard, and `none: a \| b` | Let `when` name a set: `"M: a \| b"`. |
-| G5 | Nothing ties moves to the same event: "all eight zap at once", and the bow pull that moves the rope, the bag and the tree together. | the zap (6.3), the star (4.16), the bow (4.2, 4.3) | A guard form `on: "M: a -> b"`: the move holds only if its event also makes that move (`ctx.event.moves`). |
+| G4 | `when` takes one state. | `when tree: in the stand, leaning \| in the stand, propped` (3.10), `when mitts: at hand \| in her hands` (3.14), the call's guard, and `none: a \| b` | Let `when` name a set: `"M: a \| b"`. |
+| G5 | Nothing ties moves to the same event: "all eight zap at once", the bow pull that moves the rope, the bag and the tree together, and a fall on the prop move that causes it. | the zap (6.3), the star (4.16), the bow and the re-bags (4.2, 4.3), the robot's falls and recoil (3.2), the tree's crossing with his (4.2) | A guard form `on: "M: a -> b"`, checked both ways: the move holds only if its event also makes that move (`ctx.event.moves`), and that move only if its event makes this one. |
 | G6 | A state can't carry a value (the rope's length, the lean's side). | the rope, the tree's lean | None needed. The rope's length follows from its state (4.4); the lean's side is a fixed fact of the floor plan, not a state. |
 | G7 | Door code (`doorActs`, `FloorPlan.openings`, the swing at `#bang`) assumes the states "open" and "shut", and a door machine is moved by its own `swing` events (`by: { actors: ["front door"], law: "swing" }`). | the front door's named states (4.6); doors moved by characters | Give each door machine `opens: [states]` so the openings read "is open" through it. Make the swing part of the character's own event (`acts: "front door"`, the swing a part of its law), with `by` naming the characters. The state still flips at the swing's end. |
 | G8 | Events may have props as actors (`lint` accepts `story.props`; `propMovers` lets the tree fling him). | the "only a character moves a prop" principle | Event actors are characters only. A move physics carries on (the sproing, the roll) is the causing character's event, a consequence (`of`) of his act. The robot's being thrown back is then his own consequence event, and `propMovers` goes. |
 | G9 | No closed inventory. | section 1 | `Story.objects = { actors, fixtures, props }` as closed lists. `lint` refuses any machine, event actor, `acts` or mark that names an object not on them, and `build` refuses a machine for a fixture. |
 | G10 | Who may move furniture, and that the dog moves nothing, aren't stated as rules. | "only the robot moves furniture"; the dog has no agency | A `furniture` list in the inventory; `build` refuses a furniture prop whose movers are anyone but the robot, and any prop move whose movers include the dog. |
 | G11 | Nothing limits what one character holds at once (his arms are full of the tree as he heels the door; she holds the mitts, then the bone). | continuity of what each character holds (roles.md, script supervisor 1) | Optional, and later: a query over the hand states (`in his hand`, `in his arms`, `in her hand(s)`) per character. Report it; don't build it now. |
+| G12 | A guard object takes one `when` (and one of each form), so a move can't need several states at once. | most guards in this doc ("and") | Let a move's guard be a list of guards, all of which must hold; `build` checks each one's form as today. |
+| G13 | Nothing models sound or smell, so a character in one room can't act on an event in another except by reading its state, which the story forbids (5.1). | the call, the grab, the turkey's smell, the clings (3.1, 3.6, 3.7, 3.9, 3.11, 3.12) | An event may declare `emits: { sound: "S" }` or `{ smell: "S" }`; the sound track (roles.md, sound) already comes from events. Two guard forms, `heard: "S"` and `smelled: "S"`, hold at the move's moment if an earlier event emitted S and the moving machine's character was in a room that S reaches (the floor plan says which rooms reach which). A check refuses, during the two-room stretch, a `when` (or `all`, `none`, `any`) that reads a machine whose character or prop is in the other room. |
+| G14 | A guard can't say "before" across rooms, and must not (5.1); but the strike's window still has an end. | the clings fall before the mitts go on (W4) | A supervisor check, not a guard: on the shared clock, the last `hung high -> knocked off` comes before `mitts: in her hands -> on his hands`. Proven once by a planted error (roles.md, script supervisor 7). |
 
 Templates (6.2) need no change: today's `ornaments.map` already builds
 one machine per individual. It would build from a template instead of
@@ -1037,19 +1277,29 @@ characters.md doesn't fix.
 
 | # | question | lean |
 |---|---|---|
-| Q1 | Does the truck arrive on screen (v1's "the truck pulls in") or stand parked from the start? | Keep v1's arrival: characters.md says to start from v1 where it is silent. The truck is a prop the robot drives. |
-| Q2 | Is the mood cycle strict (every change one step round hasty -> frustrated -> resourceful), even where that forces a brief resourceful beat, as at the third snip? | Strict: it is how R-mood words it, and the forced beats are small. |
 | Q3 | Does the static end at the zap or at his last peel? | At the last peel: each one snaps off "with a little resistance". No new gag comes of it. |
 | Q4 | Where does the pink one hang at the end: low, or anywhere? | Low, at her reach: the high branches stay bare in the final image, the clue she read. |
 | Q5 | For the cat, is `caught` (he sees that she knows) the startle that comes before his flight (roles.md, actors 3)? | Yes; no separate startle state. |
-| Q6 | At the first sproing, is he thrown back on his feet (a stagger), or onto the ground? | On his feet: characters.md says "backward into the cameraman", not a fall. |
-| Q7 | Is the turkey in the oven when she calls, and who opens the oven door? | In the oven; she opens it, as part of "she calmly hands him the mitts". |
-| Q8 | How many books? | Set and props choose, starting from v1's two; it isn't a story fact. |
-| Q9 | Does the star come out of the box first, since it sits on top of the ornaments? | Yes (the guard in 6.3). It's the box's physics, and it puts the star up before any ornament. |
+| Q7 | Who opens the oven for the lift, and when? The pan must be reachable when he arrives, since he grabs it before she can hand him the mitts (R6); v1 ~51 has "the oven opens" with no opener, and after the mitts. | She does, at her call, before he arrives: she is the oven's one mover, and the story's order (the call, his arrival, the immediate hasty grab) leaves no beat for an opening between his arrival and his grab. |
 | Q10 | Where does the pink one come in the first pass? | Fourth: in the middle, not the first hang and not the one that sets off the static. |
 | Q11 | The assignment rules B, C and D in 6.4 (the first eight by roster order, the eighth drifts, the peeled ones go high). | Accept as proposed. |
-| Q12 | Does her suspicion start at the first cling, or before (from prepping the cat's meal)? | At the first cling: W4's glance is her reaction to the sound. |
-| Q13 | Is careless = hasty and careful = resourceful, as guards on the re-bags (4.3)? | Yes: it ties the re-bags to the moods R-mood defines, and it orders them. |
+| Q14 | Where in the kitchen do the mitts start? Neither characters.md nor v1 says (4.9). | Set and props place them within her reach of the oven; no story fact depends on the exact spot. |
+| Q15 | Does his mood change after the frustrated sigh (R7)? characters.md names no mood for his realisation, acceptance or smile. | No mood move: the machine ends in frustrated, and the realisation, acceptance and smile are face events (3.4), as R-face has them. |
+| Q17 | The robot can no longer read the cat's place (5.1). What keeps the cat back on the armchair before the robot walks in (C3: "before he can be caught")? | Pacing within each room, under a supervisor check like G14: after the last cling the cat needs one jump back, while the robot still sets the turkey down, leaves the mitts and walks the whole way back. |
+| Q18 | The call's guard (3.8) reads the ornaments in the living room from the kitchen, which "Between the two rooms" forbids; but the ruling on finding 3 asks for eleven-up-before-the-call to follow from a guard. Which wins? | Keep the guard for now and report it as the one cross-room read: no sound or smell carries "the eleventh is up". If the room rule wins, the guard becomes a supervisor check like G14. |
+
+**Settled**, with their sources:
+
+| # | question | answer and source |
+|---|---|---|
+| Q1 | Does the truck arrive on screen? | Yes: v1 ~11, "the truck pulls in off the street"; characters.md is silent, so v1 is the base (4.1). |
+| Q2 | Is the mood cycle strict? | No: the mood machine has exactly the moves the story makes, and the one mismatch with R-mood's cycle is reported in 3.3. |
+| Q6 | At the first sproing, does he stay on his feet? | No, he falls: roles.md (the camera crew) has him fall backward into the cameraman, and v1 ~19 bowls him into the snow (3.2). |
+| Q8 | How many books? | Two: v1 ~39, "To the bookshelf for two books" (4.17). |
+| Q9 | Does the star come out of the box first? | Yes: R4 puts the star "on top of them" in the box and has him put "the star on top" (6.3). |
+| Q12 | When does her suspicion start? | Before the clings: W4, "she already suspects the cat"; roles.md, script supervisor 3 (3.9). |
+| Q13 | Are careless = hasty and careful = resourceful, as guards on the re-bags? | Not needed: the tree's straight chain orders the re-bags (4.2, 4.3). |
+| Q16 | Does the robot hear the clings? | Yes: R6 and W4, "He hears them too", and he knows only that something happened (3.6, 5.1). |
 
 ## 11. Dropped from today's machines
 
@@ -1071,7 +1321,6 @@ final story. Nothing from it carries over.
 | `stand screws` | the stand is a fixture she set up; the books do the propping (R3) |
 | `book 1` and `book 2` on the side table | the books come from the shelf (R3) |
 | the moods `sheepish` and `content`, and the rules "a reply", "a reply to another actor" and "scene 8" | only the three moods (R-mood); his acceptance and smile are face events |
-| robot body `sitting`, `lying` and `tangled` | `thrown back` (R1) and `entwined in the bag` (R2) |
 | cat place `treetop`; cat attitudes `resting`, `scheming`, `pleased` and `startled` | he goes up the tree, not to the top (C3); he never rests or sleeps (C-who) |
 | the dog's `anyToAny` attitude with sixteen states (`underfoot`, `pleading`, `cowering` and more) | a chain from D1 to D5 |
 | the wife's `anyToAny` doing | a chain from W1 to W6 |
