@@ -248,6 +248,12 @@ moves:
      are a limited resource: the tree and the turkey take both of his
      hands, and an ornament, a book, the bone or the cat's food takes
      one. So he heels the door shut, because both hands are on the tree.
+   - **Agency is bounded by physics.** Every actor is still subject to
+     the physics of the world. A cat can only knock ornaments, never place
+     them. He can carry the tree, but not through a wall, and the opened
+     tree is wider than the door, so it jams. She can't reach through a
+     shut oven door, but she can gently open it. A carried prop has a
+     size, and it passes an opening only if it fits.
 4. Every prop is always somewhere, and it moves only through an event.
    Nothing vanishes or teleports between cuts.
 5. Props remember what happened to them:
