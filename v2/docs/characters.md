@@ -63,8 +63,9 @@ smile at the very end.
 4. **The heavy turkey.** His wife calls him to lift it. He grabs the
    pan bare-handed, strains, and steam vents from him. She hands him
    oven mitts, which solves it. He carries the turkey with exaggerated
-   care, and a tracking shot follows him from the kitchen to the living
-   room, where he sets it on the table. Nobody carves it on screen.
+   care, and a tracking shot follows him from the oven to the kitchen
+   counter, where he sets it down. The turkey stays in the kitchen; nobody
+   carves it on screen.
 5. **Trusting the cat.** He walks in on the wrecked tree and gives the
    innocent-looking cat an approving pat, with a mild smile. Then he
    sternly lectures the dog. He isn't a fool, and he isn't out to punish
