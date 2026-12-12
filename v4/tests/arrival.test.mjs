@@ -9,12 +9,14 @@ import { crossesWall, roomAt, isOutdoors } from "../world/places.mjs";
 import { PLAN } from "../world/plan.mjs";
 import { FRONT_DOOR } from "../house/door_opening.mjs";
 import { reachesKnob } from "../actors/wife.mjs";
+import { camera } from "../crew/camera.mjs";
+import { project } from "../../v3/crew/projection.mjs";
 import { LYING_Y } from "../props/tree.mjs";
 import * as scene from "../scenes/arrival.mjs";
 
 const take = run(scene), F = take.frames;
 // Top speeds and turn rates, a little over each body's limits.
-const SPEED = { husband: 1.3, wife: 1.15, dog: 1.55, cat: 0.01 };
+const SPEED = { husband: 1.3, wife: 1.45, dog: 1.55, cat: 0.01 };
 const YAW = { husband: 2.45, wife: 2.45, dog: 4.05, cat: 3.05 };
 
 test("every actor moves continuously, at most its top speed and turn rate", () => {
@@ -76,7 +78,7 @@ test("she is introduced: she steps into the doorway, in full view, while the dog
 });
 
 test("it's cold: she checks on him and the door is shut within 5 s of the dog going out", () => {
-  const out = F.findIndex((f) => f.actors.dog.z < PLAN.F);
+  const out = F.findIndex((f) => f.events.some((e) => e.name === "the dog is out the door"));
   const shut = F.findIndex((f, i) => i > out && f.door.angle === 0);
   assert.ok(out > 0 && shut > 0, "the dog goes out and the door shuts");
   assert.ok(F[shut].t - F[out].t < 5, `the door shuts ${(F[shut].t - F[out].t).toFixed(2)} s after the dog is out`);
@@ -90,6 +92,38 @@ test("nobody walks through anybody: the wife, the dog and the husband keep apart
       assert.ok(dist([a[p].x, a[p].z], [a[q].x, a[q].z]) > 0.45, `the ${p} and the ${q} overlap at ${f.t} s`);
     }
   }
+});
+
+// The frame where the event `name` is made, or -1.
+const eventAt = (name) => F.findIndex((f) => f.events.some((e) => e.name === name));
+
+test("while the husband draws the tree out and hauls it in, the dog is outside, in the middle of the frame", () => {
+  const lens = project(camera, 1600, 900);
+  const setup = F.filter((f) => f.actors.husband.step === 5 || f.actors.husband.step === 6);
+  assert.ok(setup.length > 0);
+  const late = setup.filter((f) => {
+    const d = f.actors.dog, p = lens.project([d.x, 0.3, d.z]);
+    return !(isOutdoors([d.x, d.z]) && p && p.x > 1600 / 3 && p.x < (2 * 1600) / 3);
+  });
+  assert.ok(late.length * DT < 1.0, `the dog is not in the middle of the frame for ${(late.length * DT).toFixed(2)} s of the setup, from ${late[0]?.t} s`);
+});
+
+test("the dog is out the door once, two feet past the threshold", () => {
+  const i = eventAt("the dog is out the door");
+  assert.ok(i > 0, "the dog never goes out");
+  // He perceives where he is at the start of a frame, so the event comes
+  // the frame after he crosses.
+  assert.ok(F[i - 1].actors.dog.z < PLAN.F - 0.6 && F[i - 2].actors.dog.z >= PLAN.F - 0.6);
+  assert.equal(F.filter((f) => f.events.some((e) => e.name === "the dog is out the door")).length, 1);
+});
+
+test("the cat watches the husband until the dog is out the door; then he notices the dog, his head turning", () => {
+  const i = eventAt("the dog is out the door");
+  for (const f of F.slice(0, i + 1)) assert.equal(f.actors.cat.watching, "husband", `the cat looks away early at ${f.t} s`);
+  const turned = F.findIndex((f) => f.actors.cat.watching === "dog");
+  assert.ok(turned > i && (turned - i) * DT < 0.5, `he notices ${((turned - i) * DT).toFixed(2)} s after`);
+  const look0 = F[turned].actors.cat.pose.look, look1 = F[Math.min(F.length - 1, turned + 15)].actors.cat.pose.look;
+  assert.ok(Math.abs(look1 - look0) > 0.15, `his head turns ${Math.abs(look1 - look0).toFixed(2)}`);
 });
 
 test("the dog keeps clear of the tree while it is carried or set down", () => {

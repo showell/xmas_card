@@ -1,0 +1,41 @@
+// Scene 1a's continuity: where everything is when the camera rolls, and
+// where everything is when the director calls cut, exactly, for the next
+// scene to start from (as on a set, where continuity is kept between takes).
+
+import * as husband from "../actors/husband.mjs";
+import * as wife from "../actors/wife.mjs";
+import * as dog from "../actors/dog.mjs";
+import * as cat from "../actors/cat.mjs";
+import { NORTH_LANE } from "../outside/road.mjs";
+import { ends } from "../props/tree.mjs";
+
+// Before "action": the truck coming along the north lane with him at the
+// wheel and the tree in its bed; the door shut; her at the hall's north
+// end, just out of the kitchen; the dog on his bed; the cat on the sill.
+export function start() {
+  return {
+    truck: { x: 34, z: NORTH_LANE, heading: -Math.PI / 2, speed: 5, curvature: 0 },
+    tree: { x: 0, y: 0.75, z: 0, heading: 0, inBed: true, held: null, grip: { along: 0, y: 0.75 }, vy: 0, resting: false },
+    door: { angle: 0, omega: 0, push: 0 },
+    actors: {
+      husband: husband.start([0, 0, -Math.PI / 2]),
+      wife: wife.start("hall north", Math.PI),
+      dog: dog.start("dog's bed", Math.PI * 0.75),
+      cat: cat.start("sill", -Math.PI / 2),
+    },
+  };
+}
+
+// At "cut": where everything is, for the next scene.
+export function end(world) {
+  const a = world.actors, pick = (x) => ({ x: x.x, z: x.z, heading: x.heading });
+  return {
+    truck: { x: world.truck.x, z: world.truck.z, heading: world.truck.heading },
+    tree: { x: world.tree.x, y: world.tree.y, z: world.tree.z, heading: world.tree.heading, ...ends(world.tree) },
+    door: { angle: world.door.angle },
+    husband: { ...pick(a.husband), pose: a.husband.pose },
+    wife: { ...pick(a.wife), room: "kitchen" },
+    dog: { ...pick(a.dog), posture: a.dog.posture },
+    cat: { ...pick(a.cat), y: a.cat.y, watching: a.cat.watching },
+  };
+}

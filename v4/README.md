@@ -12,7 +12,10 @@ Every frame (`world/sim.mjs`), in this order:
    swinging, the tree falling).
 2. Carried objects wait for their actor.
 3. Actors perceive the world: what moved in step 1, everyone else where they
-   were, the last frame's sounds, and the choices already made this frame.
+   were, the last frame's sounds and events, and the choices already made
+   this frame. A sound is heard on the same side of the front wall (or
+   anywhere, if loud: the truck stopping); an event is seen by everyone
+   (the dog is out the door).
 4. Actors choose: the scene's primary first, then the rest by rank (wife,
    husband, cat, dog).
 5. Actors move. A position moves by the last frame's velocity; this frame's
@@ -48,7 +51,7 @@ thing that has it.
 | `actors/` | `husband`, `wife`, `dog`, `cat`: each one's body, what it knows how to do, and its standing orders |
 | `props/` | the `tree` (in the bed, held, falling, and the rules for carrying it), the `truck` (its body, its seat, its look) and `truck_turn` (how it is driven in: the way in and the steering, behind a two-name API) |
 | `crew/` | the `camera`: where it stands and when the operator rolls |
-| `scenes/` | the call sheets and their end states |
+| `scenes/` | each scene's call sheet (`arrival.mjs`: the directions and their cues, who leads, when to cut) and its continuity (`arrival_continuity.mjs`: where everything is at "action" and at "cut") |
 | `draw/` | one stored frame through one camera (`draw.mjs`), the figures in v1's art (`figures.mjs`), the painter's helpers (`painter.mjs`) |
 | `tests/` | the story's invariants on the world (`story.test.mjs`: the tree taller than the door and shorter than the ceiling, the husband big, the frame holding the action) and each scene's continuity and end state |
 

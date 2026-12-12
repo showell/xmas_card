@@ -13,7 +13,8 @@ import { doorEdge, guide } from "../house/door_opening.mjs";
 
 export const name = "wife";
 export const gait = { accel: 1.4, decel: 2.0, yawRate: 2.4, yawAccel: 8 };
-const WALK = 1.1, STEP = 0.9;
+// Her pace: a walk, or brisk when there's something to see to.
+const PACE = { walk: 1.1, brisk: 1.4 }, STEP = 0.9;
 // How far her hand reaches from where she stands.
 export const REACH = 0.95;
 export const poseRates = { reach: 3 };
@@ -31,7 +32,7 @@ const holdStill = (me) => ({ speed: 0, heading: me.heading });
 export const tasks = {
   walk(me, view, s, mem) {
     mem.points = mem.points ?? path(me.at, s.to);
-    const out = followPath(me, mem.points, mem, WALK, gait);
+    const out = followPath(me, mem.points, mem, PACE[s.pace ?? "walk"], gait);
     if (out.done) me.at = s.to;
     return { walk: out, pose: { reach: 0 }, done: out.done };
   },

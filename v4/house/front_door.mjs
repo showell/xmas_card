@@ -21,10 +21,10 @@ export function place(hall, hallWidth, F) {
     // the jamb, her hand on the knob through its whole swing, out of its way.
     "at the door": [door.b, F + 0.9],
   };
-  // Where she steps to look out, in full view: straight ahead of her spot,
-  // toward the doorstep, on the threshold.
-  const at = spots["at the door"], step = spots.doorstep, len = Math.hypot(step[0] - at[0], step[1] - at[1]);
-  spots["on the threshold"] = [at[0] + ((step[0] - at[0]) * 0.75) / len, at[1] + ((step[1] - at[1]) * 0.75) / len];
+  // Where she steps to look out, in full view: 0.8 m from her spot toward
+  // the middle of the doorway, just inside the threshold.
+  const at = spots["at the door"], mid = [door.mid, F], len = Math.hypot(mid[0] - at[0], mid[1] - at[1]);
+  spots["on the threshold"] = [at[0] + ((mid[0] - at[0]) * 0.8) / len, at[1] + ((mid[1] - at[1]) * 0.8) / len];
   return { door, opening: { name: "front doorway", z: F, a: door.a, b: door.b }, spots };
 }
 

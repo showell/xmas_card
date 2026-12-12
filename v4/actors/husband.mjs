@@ -31,9 +31,11 @@ export function start(at) {
 }
 
 export const tasks = {
+  // He drives in and parks; the engine stops, and it's heard in the kitchen.
   drive(me, view, s, mem) {
     const out = steer(view.world.truck, mem);
-    return { drive: { speed: out.speed, curvature: out.curvature }, done: out.parked };
+    return { drive: { speed: out.speed, curvature: out.curvature }, done: out.parked, keep: true,
+      sounds: out.parked ? [{ name: "the truck stops", at: [me.x, me.z], loud: true }] : [] };
   },
   // Engine off, he opens his door: the clunk is heard indoors.
   "opens the cab door"(me, view, s, mem) {

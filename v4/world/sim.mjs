@@ -13,6 +13,11 @@
 //      accelerations (body.mjs). A hand on the door pushes it.
 //   6. Carried objects move with their actor; a rider with his vehicle.
 //
+// What actors perceive of each other's doings: sounds (heard by whoever is
+// on the same side of the front wall, or by anyone if loud) and events
+// (seen by everyone: the dog is out the door). Both are made in one frame
+// and perceived in the next.
+//
 // An actor's choices come from its directions (the call sheet: a list of
 // steps, each maybe waiting on a cue it must perceive) and, when it has no
 // step under way, its standing orders. Nothing here knows a story time:
@@ -37,13 +42,13 @@ function hears(listener, sound) {
 
 export function run(scene) {
   const world = scene.start();
-  world.t = 0; world.sounds = [];
+  world.t = 0; world.sounds = []; world.events = [];
   for (const a of Object.values(world.actors)) Object.assign(a, { step: 0, mem: {}, cuedAt: null });
   // Carried things start where their carrier has them.
   carry(world);
   const frames = [copy(world)];
   for (let n = 1; ; n++) {
-    const heard = world.sounds; world.sounds = [];
+    const heard = world.sounds, seen = world.events; world.sounds = []; world.events = [];
     // 1. Free objects.
     stepDoor(world);
     stepTree(world);
@@ -53,7 +58,7 @@ export function run(scene) {
     const decided = {};
     for (const name of order) {
       const me = world.actors[name];
-      const view = { t: world.t, world, decided, heard: heard.filter((s) => hears(me, s)).map((s) => s.name) };
+      const view = { t: world.t, world, decided, heard: heard.filter((s) => hears(me, s)).map((s) => s.name), saw: seen.map((e) => e.name) };
       decided[name] = choose(scene.cast[name], me, view);
     }
     // 5. Move.
@@ -101,6 +106,7 @@ function apply(world, me, d, cast) {
   if (d.release) { world.tree.held = null; world.tree.vy = 0; }
   if (d.dismount) me.riding = false;
   for (const s of d.sounds ?? []) world.sounds.push(s);
+  for (const e of d.events ?? []) world.events.push(e);
 }
 
 function carry(world) {

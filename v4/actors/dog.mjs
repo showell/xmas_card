@@ -1,15 +1,19 @@
 // The dog: he always reacts. His training (standing orders): go to his
 // owner, the husband, unless told to stay; keep clear of anything big that
 // is moving or might drop. Shut in, he waits on his bed.
+//
+// The event he makes: "the dog is out the door", once he is two feet (0.6
+// m) past the threshold; whoever is watching for it sees it.
 
 import { followPath, headingTo, wrap, dist, dirOf, clamp } from "../world/body.mjs";
 import { path, SPOTS, isOutdoors } from "../world/places.mjs";
+import { PLAN } from "../world/plan.mjs";
 import { clearance } from "../props/tree.mjs";
 
 export const name = "dog";
 // A dog speeds up and turns smoothly: no darting, no snapping round.
 export const gait = { accel: 2.2, decel: 3, yawRate: 3.0, yawAccel: 8 };
-const TROT = 1.45, INDOORS = 1.0;
+const TROT = 1.45, INDOORS = 1.0, OUT_THE_DOOR = 0.6;
 export const poseRates = { wag: 3 };
 
 export function start(spot, heading) {
@@ -44,21 +48,38 @@ export const tasks = {
     me.posture = "sit";
     return { walk: { speed: 0, heading: s.heading }, pose: { wag: 0.4 }, done: Math.abs(wrap(s.heading - me.heading)) < 0.08 };
   },
-  // Out through the open door, the way he always goes.
+  // Out through the open door, the way he always goes, at a trot that
+  // carries him on; two feet out, he is out the door.
   "goes out"(me, view, s, mem) {
     mem.points = mem.points ?? [SPOTS["inside the doorway"], SPOTS.doorstep];
     const out = followPath(me, mem.points, mem, TROT, gait);
     me.posture = "move";
-    return { walk: { ...out, speed: Math.max(out.speed, 0.6) }, pose: { wag: 0.8 }, done: dist([me.x, me.z], SPOTS.doorstep) < 0.35 };
+    const isOut = me.z < PLAN.F - OUT_THE_DOOR;
+    return { walk: { ...out, speed: Math.max(out.speed, 0.6) }, pose: { wag: 0.8 }, done: isOut, keep: true,
+      events: isOut ? [{ name: "the dog is out the door" }] : [] };
+  },
+  // At a trot to a spot outside, without stopping on the way.
+  "trots to"(me, view, s, mem) {
+    mem.points = mem.points ?? [SPOTS[s.to]];
+    const out = followPath(me, mem.points, mem, TROT, gait);
+    me.posture = out.done ? "stand" : "move";
+    return { walk: out, pose: { wag: 0.8 }, done: out.done };
+  },
+  // He sits where he is, watching his owner, until `until` is true.
+  "sits and watches"(me, view, s, mem) {
+    const o = view.world.actors.husband, toOwner = headingTo([me.x, me.z], [o.x, o.z]);
+    mem.frames = (mem.frames ?? 0) + 1;
+    me.posture = mem.frames > 12 ? "sit" : "stand";
+    return { walk: { speed: 0, heading: toOwner }, pose: { wag: 0.5 }, done: s.until(view) };
   },
 };
 
 // His training. Outside, he goes to his owner and stays by him, steering
 // round the tree; arrived, he sits facing him, wagging. Inside with the
-// door shut, he lies on his bed.
+// door shut, he lies on his bed, or sits wherever he was told to wait.
 export function standing(me, view) {
   const world = view.world;
-  if (!isOutdoors([me.x, me.z])) { me.posture = "lying"; return { walk: { speed: 0, heading: me.heading }, pose: { wag: 0 } }; }
+  if (!isOutdoors([me.x, me.z])) { me.posture = me.at === "dog's bed" ? "lying" : "sit"; return { walk: { speed: 0, heading: me.heading }, pose: { wag: me.posture === "sit" ? 0.4 : 0 } }; }
   const here = [me.x, me.z], goal = besideOwner(world), owner = world.actors.husband, tr = world.tree;
   const d = dist(here, goal), toOwner = headingTo(here, [owner.x, owner.z]);
   // Arrived (and until his owner moves well away): he stands a moment, then
