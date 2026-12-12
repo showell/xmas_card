@@ -152,7 +152,7 @@ const Render = (() => {
       if (hit.shake) { ctx.translate(w / 2 + hit.shake * Math.sin(m * 97), H / 2 + hit.shake * Math.cos(m * 83)); ctx.scale(1.03, 1.03); ctx.translate(-w / 2, -H / 2); }
       let specs = null;
       cam = World.render(ctx, { story: f.story, t: m }, v.camera, w, H,
-        (front, c, back) => { specs = Stage.figures(movie.solved, f.story, c, front, back, m); });
+        (front, c, back) => { if (!World.interiorShot({ pos: c.C })) Props.houseLights(back, c); specs = Stage.figures(movie.solved, f.story, c, front, back, m); });
       overlay(ctx, cam, movie.solved, f.story, m, specs, w, H);
       if (hit.flash) { ctx.fillStyle = `rgba(255,255,255,${0.3 * hit.flash})`; ctx.fillRect(-20, -20, w + 40, H + 40); }
       ctx.restore();

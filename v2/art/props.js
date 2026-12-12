@@ -151,5 +151,45 @@ const Props = (() => {
     return { x: bx, y: by, w, h };
   }
 
-  return { ball, hung, turkey, shards, needles, mitt, books, plate, glitter, bulb, lettering, speech, caption, BOOK_COLORS };
+  // The house lights (roles.md, set and props 6): one plain string he hung
+  // himself along the front eave of his house, not skilled work. Clips at
+  // uneven spacing, the wire sagging between them, one long sag where a clip
+  // let go, and one dark bulb. World metres: the eave runs along z EAVE.z at
+  // height EAVE.y from x EAVE.x0 to EAVE.x1. Pushed into the world's back
+  // layer (drawn over the house, under everything out in front of it).
+  const EAVE = { x0: 6.4, x1: 19.6, y: 5.42, z: 15.72 };
+  const CLIPS = [6.4, 8.1, 9.6, 11.6, 15.4, 17.0, 18.3, 19.6]; // 11.6 to 15.4: a clip let go
+  const SAG = 0.12, LONG_SAG = 0.45, BULB_EVERY = 0.4, DARK_BULB = 23;
+  const BULB_COLORS = ["#e53935", "#43a047", "#fdd835", "#1e88e5"];
+  function houseLights(layer, cam) {
+    const pts = [];
+    for (let i = 1; i < CLIPS.length; i++) {
+      const a = CLIPS[i - 1], b = CLIPS[i], sag = b - a > 3 ? LONG_SAG : SAG;
+      const n = Math.max(2, Math.round((b - a) / 0.1));
+      for (let k = i === 1 ? 0 : 1; k <= n; k++) { const u = k / n; pts.push([a + (b - a) * u, EAVE.y - 4 * sag * u * (1 - u), EAVE.z]); }
+    }
+    const bulbs = [];
+    let next = EAVE.x0 + 0.2;
+    for (const p of pts) if (p[0] >= next) { bulbs.push(p); next += BULB_EVERY; }
+    layer.push({ d: 1e-3, draw(ctx) {
+      const sp = pts.map((p) => cam.project(p));
+      if (sp.some((q) => !q)) return;
+      const r0 = cam.project([EAVE.x0, EAVE.y, EAVE.z]), r1 = cam.project([EAVE.x0, EAVE.y - 0.07, EAVE.z]);
+      const r = Math.max(1.2, Math.min(7, Math.abs(r1.y - r0.y)));
+      ctx.save();
+      ctx.strokeStyle = "#2e3a2a"; ctx.lineWidth = Math.max(0.8, r * 0.35);
+      ctx.beginPath(); sp.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.stroke();
+      bulbs.forEach((p, i) => {
+        const q = cam.project([p[0], p[1] - 0.06, p[2]]);
+        if (!q) return;
+        const lit = i !== DARK_BULB;
+        if (lit) { ctx.fillStyle = BULB_COLORS[i % 4] + "55"; ctx.beginPath(); ctx.arc(q.x, q.y, r * 2.2, 0, 7); ctx.fill(); }
+        ctx.fillStyle = lit ? BULB_COLORS[i % 4] : "#5a5a52";
+        ctx.beginPath(); ctx.ellipse(q.x, q.y, r * 0.8, r * 1.15, 0, 0, 7); ctx.fill();
+      });
+      ctx.restore();
+    } });
+  }
+
+  return { ball, hung, turkey, shards, needles, mitt, books, plate, glitter, bulb, houseLights, lettering, speech, caption, BOOK_COLORS };
 })();
