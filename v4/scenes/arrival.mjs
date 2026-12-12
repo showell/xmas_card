@@ -7,17 +7,16 @@
 //
 //   Husband: on "action", drive in and park; get out; take the tree from
 //            the bed and carry it halfway across the lawn; set it down.
-//   Wife:    you're inside, holding the front door's knob. The moment the
-//            engine cuts, open it for the dog. When he's out, lean out to
-//            see he doesn't run off; when he sits, step back and shut the
-//            door against the cold, and go back to the kitchen.
+//   Wife:    you're inside, holding the front door's knob, and you watch
+//            the dog all along. The moment the engine cuts, open it for him.
+//            As soon as he clears the threshold, lean out to see he doesn't
+//            run off; a second later, step back and shut the door, gently,
+//            against the cold, and go back to the kitchen.
 //   Dog:     you're sitting behind the door. The moment it's open enough,
-//            out you go; sit off to his right and stay sitting, watching
-//            him get the tree out and carry it past you; when it thumps
-//            down, go to him (your training: go to your owner; keep clear
-//            of the tree).
-//   Cat:     stay on the sill, watching him; when the dog is out the door,
-//            notice the dog.
+//            out you go at a run; three feet out, go to your owner (your
+//            training: by him, keeping clear of the truck and the tree).
+//   Cat:     stay on the sill, watching him; when the dog is three feet out
+//            the door, notice the dog.
 //
 //   Camera 1: open on the whole house. When the truck stops, keep him on
 //            the left edge and bring the right edge in toward the cat. When
@@ -60,12 +59,12 @@ export const cast = {
   ] },
   wife: { ...wife, steps: [
     { do: "opens the door", angle: DOOR_OPEN, cue: heard("the truck stops"), react: 0.2 },
-    // Once the dog is out she lets go (the door, at rest, stays open) and
-    // leans out onto the threshold, in full view, to see he doesn't run
-    // off; once he sits, she steps back and, since it's cold, shuts it.
-    { do: "holds the door open", angle: DOOR_OPEN, until: saw("the dog is out the door"), react: 0.15 },
+    // Once the dog clears the threshold she lets go (the door, at rest,
+    // stays open) and leans out onto it, in full view, to see he doesn't
+    // run off; a second later she steps back and, since it's cold, shuts it.
+    { do: "holds the door open", angle: DOOR_OPEN, until: saw("the dog clears the threshold"), react: 0.15 },
     { do: "steps", to: "on the threshold" },
-    { do: "watches", until: saw("the dog sits") },
+    { do: "watches", seconds: 1.0 },
     { do: "steps", to: "at the door", reach: 1 },
     { do: "shuts the door" },
     { do: "walk", to: "by the oven" },
@@ -73,9 +72,6 @@ export const cast = {
   ] },
   dog: { ...dog, steps: [
     { do: "goes out", cue: (v) => dog.roomToGo(v.world.door), react: 0.2 },
-    { do: "trots to", to: "watching the tailgate" },
-    { do: "sits and watches", until: heard("the tree thumps down") },
-    { do: "goes to his owner" },
   ] },
   cat: { ...cat, steps: [
     { do: "notices", subject: "dog", cue: saw("the dog is out the door"), react: 0.2 },

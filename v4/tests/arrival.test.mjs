@@ -10,6 +10,8 @@ import { PLAN } from "../world/plan.mjs";
 import { FRONT_DOOR } from "../house/door_opening.mjs";
 import { reachesKnob } from "../actors/wife.mjs";
 import * as dogMod from "../actors/dog.mjs";
+import { room } from "../world/ways.mjs";
+import { footprint } from "../props/truck.mjs";
 import { lens } from "../crew/tripod.mjs";
 import { project } from "../../v3/crew/projection.mjs";
 import { LYING_Y, ends } from "../props/tree.mjs";
@@ -17,7 +19,7 @@ import * as scene from "../scenes/arrival.mjs";
 
 const take = run(scene), F = take.frames;
 // Top speeds and turn rates, a little over each body's limits.
-const SPEED = { husband: 1.3, wife: 1.45, dog: 1.55, cat: 0.01 };
+const SPEED = { husband: 1.3, wife: 1.45, dog: 2.05, cat: 0.01 };
 const YAW = { husband: 2.45, wife: 2.45, dog: 4.05, cat: 3.05 };
 
 test("every actor moves continuously, at most its top speed and turn rate", () => {
@@ -101,13 +103,42 @@ test("the dog goes the moment the door is open enough", () => {
   assert.ok(secs(room, goes) < 0.5, `he goes ${secs(room, goes).toFixed(2)} s after there is room`);
 });
 
-test("she leans out the moment the dog is out the door, and shuts it once he sits", () => {
-  const out = madeAt("the dog is out the door"), sits = madeAt("the dog sits");
-  assert.ok(out > 0 && sits > out);
-  const leans = firstAfter(out, (f) => f.actors.wife.speed > 0.05);
-  assert.ok(secs(out, leans) < 0.5, `she leans out ${secs(out, leans).toFixed(2)} s after he is out`);
-  const shut = firstAfter(sits, (f) => f.door.angle === 0);
-  assert.ok(secs(sits, shut) < 3, `the door shuts ${secs(sits, shut).toFixed(2)} s after he sits`);
+test("she leans out as soon as the dog clears the threshold, watches him a second, and shuts the door gently", () => {
+  const clears = madeAt("the dog clears the threshold");
+  assert.ok(clears > 0);
+  const leans = firstAfter(clears, (f) => f.actors.wife.speed > 0.05);
+  assert.ok(secs(clears, leans) < 0.3, `she leans out ${secs(clears, leans).toFixed(2)} s after he clears the threshold`);
+  // A real second leaning out, then she steps back, and the door starts
+  // shutting as soon as she is back by it.
+  const out = firstAfter(leans, (f) => Math.abs(f.actors.wife.speed) < 0.02);
+  const back = firstAfter(out, (f) => f.actors.wife.speed < -0.05);
+  assert.ok(secs(out, back) >= 1.0 && secs(out, back) < 1.5, `she starts back ${secs(out, back).toFixed(2)} s after she leans out`);
+  const there = firstAfter(back, (f) => Math.abs(f.actors.wife.speed) < 0.02);
+  const closing = firstAfter(there, (f) => f.door.omega < -0.05);
+  assert.ok(secs(there, closing) < 0.5, `the door starts shutting ${secs(there, closing).toFixed(2)} s after she is back`);
+  const shut = firstAfter(closing, (f) => f.door.angle === 0);
+  for (const f of F.slice(closing, shut)) assert.ok(Math.abs(f.door.omega) <= 1.6, `she shuts it hard at ${f.t} s`);
+});
+
+test("at the door she watches the dog, frame by frame, her head tilted down to him", () => {
+  const watching = F.filter((f) => f.actors.wife.step >= 0 && f.actors.wife.step <= 4 && (f.actors.wife.holdingKnob || f.actors.wife.at === "on the threshold"));
+  assert.ok(watching.length > 60);
+  const off = watching.filter((f) => {
+    const w = f.actors.wife, d = f.actors.dog, want = Math.min(0.7, Math.atan2(1.25, Math.max(0.5, dist([w.x, w.z], [d.x, d.z]))));
+    return Math.abs(w.pose.headTilt - want) > 0.15;
+  });
+  assert.ok(off.length / watching.length < 0.1, `her head is off the dog in ${off.length} of ${watching.length} frames`);
+});
+
+test("three feet out, the dog's target is his owner: he reaches him, keeps by him, and never runs into the truck", () => {
+  const out = madeAt("the dog is out the door"), a = F[out].actors;
+  const by = firstAfter(out, (f) => dist([f.actors.dog.x, f.actors.dog.z], [f.actors.husband.x, f.actors.husband.z]) < 2.2);
+  assert.ok(by > 0 && secs(out, by) < 8, `he reaches his owner ${secs(out, by).toFixed(2)} s after he is out`);
+  for (const f of F.slice(by)) {
+    const d = f.actors.dog, h = f.actors.husband;
+    assert.ok(dist([d.x, d.z], [h.x, h.z]) < 3.5, `the dog strays from his owner at ${f.t} s`);
+  }
+  for (const f of F.slice(out)) assert.ok(room([f.actors.dog.x, f.actors.dog.z], { box: footprint(f.truck), clear: 0.1 }) > 0, `the dog runs into the truck at ${f.t} s`);
 });
 
 test("nobody walks through anybody: the wife, the dog and the husband keep apart", () => {
@@ -123,22 +154,12 @@ test("nobody walks through anybody: the wife, the dog and the husband keep apart
 // The frame where the event `name` is made, or -1.
 const eventAt = (name) => F.findIndex((f) => f.events.some((e) => e.name === name));
 
-test("while the husband hauls the tree in, the dog is outside, in the middle of the frame", () => {
-  const setup = F.filter((f) => f.actors.husband.step === 6);
-  assert.ok(setup.length > 0);
-  const late = setup.filter((f) => {
-    const d = f.actors.dog, p = project(lens(f.camera), 1600, 900).project([d.x, 0.3, d.z]);
-    return !(isOutdoors([d.x, d.z]) && p && p.x > 1600 / 3 && p.x < (2 * 1600) / 3);
-  });
-  assert.ok(late.length * DT < 1.0, `the dog is not in the middle of the frame for ${(late.length * DT).toFixed(2)} s of the setup, from ${late[0]?.t} s`);
-});
-
-test("the dog is out the door once, two feet past the threshold", () => {
+test("the dog is out the door once, three feet past the threshold", () => {
   const i = eventAt("the dog is out the door");
   assert.ok(i > 0, "the dog never goes out");
   // He perceives where he is at the start of a frame, so the event comes
   // the frame after he crosses.
-  assert.ok(F[i - 1].actors.dog.z < PLAN.F - 0.6 && F[i - 2].actors.dog.z >= PLAN.F - 0.6);
+  assert.ok(F[i - 1].actors.dog.z < PLAN.F - 0.914 && F[i - 2].actors.dog.z >= PLAN.F - 0.914);
   assert.equal(F.filter((f) => f.events.some((e) => e.name === "the dog is out the door")).length, 1);
 });
 

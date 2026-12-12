@@ -82,3 +82,18 @@ test("the cat is in frame until the dog is out the door, and out of it by the cu
   for (const f of ALL.slice(first, dogOut)) assert.ok(inFrame(camOf(f), cat), `the cat leaves the frame early at ${f.t} s`);
   assert.ok(!inFrame(camOf(ALL[ALL.length - 1]), cat), "the cat is still in frame at the cut");
 });
+test("we see the cat turn his head to the dog before he goes out of frame", () => {
+  const n = ALL.findIndex((f) => f.actors.cat.watching === "dog");
+  assert.ok(n > 0, "he notices the dog");
+  // The turn: his head dips to the dog; its peak within a second, at least
+  // 0.4 rad (his head then keeps tracking the dog as he runs off).
+  const nod0 = ALL[n - 1].actors.cat.pose.nod;
+  let m = n;
+  for (let i = n; i < n + Math.round(1 / DT); i++) if (Math.abs(ALL[i].actors.cat.pose.nod - nod0) > Math.abs(ALL[m].actors.cat.pose.nod - nod0)) m = i;
+  assert.ok(Math.abs(ALL[m].actors.cat.pose.nod - nod0) >= 0.4, `his head turns ${Math.abs(ALL[m].actors.cat.pose.nod - nod0).toFixed(2)} rad`);
+  // All of him in frame from the cue until half a second after the turn, and big enough to see.
+  const c = ALL[n].actors.cat, corners = [[c.x - 0.25, c.y, c.z], [c.x + 0.25, c.y, c.z], [c.x - 0.25, c.y + 0.45, c.z], [c.x + 0.25, c.y + 0.45, c.z]];
+  for (const f of ALL.slice(n, m + Math.round(0.5 / DT))) for (const p of corners) assert.ok(inFrame(camOf(f), p), `the cat leaves the frame mid-turn at ${f.t} s`);
+  const cam = camOf(ALL[m]), tall = cam.project([c.x, c.y, c.z]).y - cam.project([c.x, c.y + 0.45, c.z]).y;
+  assert.ok(tall > 30, `the cat is ${tall.toFixed(0)} px tall`);
+});

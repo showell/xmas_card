@@ -14,7 +14,8 @@ import { headingTo, wrap, dist, clamp } from "../world/body.mjs";
 export const name = "cat";
 // His body turns slowly on the sill; his head leads it, quickly.
 export const gait = { accel: 2, decel: 3, yawRate: 0.7, yawAccel: 2 };
-export const poseRates = { eye: 5, flick: 2.5, twitch: 6, nod: 1.6, look: 3 };
+// His head turns quickly (nod: radians, chin down); his body slowly.
+export const poseRates = { eye: 5, flick: 2.5, twitch: 6, nod: 3, look: 3 };
 
 export function start(spot, heading) {
   const [x, z] = SPOTS[spot];
@@ -40,10 +41,12 @@ function subject(world, who) {
 export function standing(me, view) {
   const t = view.t, s = subject(view.world, me.watching), here = [me.x, me.z];
   const bearing = headingTo(here, s.at), off = wrap(bearing - me.heading);
-  // The head leads: it tilts to where the subject is (down to the dog, up
-  // to the husband) and, when the body lags, the eyes do the rest.
-  const elevation = Math.atan2(s.y - (me.y + 0.25), Math.max(1, dist(here, s.at)));
-  const nod = clamp(-elevation * 3 + 0.12 * Math.sin(t * 0.9), -0.5, 0.5);
+  // The head leads: it points where the subject is, down at the dog just
+  // below the window or level at the husband across the lawn (the drawing
+  // is side on, so pointing is turning the head down or up), and when the
+  // body lags, the eyes do the rest.
+  const elevation = Math.atan2(s.y - (me.y + 0.25), Math.max(0.5, dist(here, s.at)));
+  const nod = clamp(-elevation * 2.5 + 0.08 * Math.sin(t * 0.9), -0.4, 1.0);
   const look = clamp(off * 1.5, -1, 1);
   // A slow blink now and then; an ear flick at a sound or when he notices something.
   const cycle = t % 5.3, blink = cycle > 4.6 && cycle < 5.0;

@@ -43,6 +43,13 @@ export function spots(park) {
 }
 export const EDGES = [["seat", "cab door"], ["cab door", "truck west rear"], ["truck west rear", "truck rear"], ["truck rear", "tailgate"]];
 
+// Its footprint on the ground: a rectangle from its front bumper to its
+// tailgate, centred a metre behind the wheel.
+export function footprint(t) {
+  const ax = [Math.sin(t.heading), Math.cos(t.heading)];
+  return { c: [t.x - ax[0] * 1.0, t.z - ax[1] * 1.0], ax, hl: (SIZE.wheelToBumper + SIZE.wheelToTailgate) / 2, hw: 0.95 };
+}
+
 // The truck's middle, a metre behind its wheel, at bed height.
 export const middle = (t) => [t.x - Math.sin(t.heading) * 1.0, 0.9, t.z - Math.cos(t.heading) * 1.0];
 

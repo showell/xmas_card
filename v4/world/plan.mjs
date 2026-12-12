@@ -26,11 +26,7 @@ export function plan() {
   // metre east, on the lawn.
   const from = tailgate(park), to = h.spots.doorstep, k = 0.5;
   const halfway = [from[0] + (to[0] - from[0]) * k + 1.0, from[1] + (to[1] - from[1]) * k];
-  // While the husband gets the tree out and carries it, the dog sits off to
-  // his right, two metres in front of the house, watching him: the middle
-  // of the frame (tests/arrival.test.mjs), beyond where the tree is carried.
-  const watching = [from[0] + 3.3, F - 2.0];
-  const spots = { ...truck.spots(park), tailgate: from, halfway, "watching the tailgate": watching, ...h.spots };
+  const spots = { ...truck.spots(park), tailgate: from, halfway, ...h.spots };
 
   // Rooms, for "where is this": outside first, then inside.
   const [hw, he] = x.hedges;

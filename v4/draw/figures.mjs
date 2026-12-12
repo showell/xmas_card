@@ -41,7 +41,7 @@ export function figure(cam, name, o, t) {
       const hands = held ? [{ local: true, x: p.h0x, y: p.h0y }, { local: true, x: p.h1x, y: p.h1y }]
         : name === "wife" && p.reach > 0.05 ? [null, { local: true, x: 10 + 26 * p.reach, y: -56 - 10 * p.reach }] : [null, null];
       const pose = { x: 0, facing, turn: Math.max(0.45, Math.abs(side)), hip: (p.hip ?? 52) + g.bob, lean: (p.lean ?? 0) + (moving ? 0.05 : 0), feet: g.feet, hands, tilt: 0,
-        mood: "calm", time: t, droop: p.droop ?? 0, armSwing: moving && !held ? Math.sin((along / (2 * STRIDE)) * 2 * Math.PI) : 0, ...(name === "wife" ? WIFE : {}) };
+        mood: "calm", time: t, droop: p.droop ?? 0, headTilt: p.headTilt ?? 0, armSwing: moving && !held ? Math.sin((along / (2 * STRIDE)) * 2 * Math.PI) : 0, ...(name === "wife" ? WIFE : {}) };
       if (away > 0.8 && pose.hip > 45) Robot.backView(ctx, { ...pose, reach: held });
       else Robot.draw(ctx, pose, 0);
     }
