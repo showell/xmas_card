@@ -2,19 +2,55 @@
 
 This plan rebuilds the v2 card around the roles on the set
 ([roles.md](roles.md)) and the agreed cast ([characters.md](characters.md)).
-Those two docs are the source of truth. Where story-plan.md or
-engine-design.md differ from them, they win, and the last slice brings the
-other two into line.
+Those two docs are the source of truth, in that order. Where they are
+silent on staging, v1's staging (script.js at the repo's root) is the base,
+as characters.md says. Where story-plan.md or engine-design.md differ from
+them, they win, and the last slice brings the other two into line.
 
-The starting state is branch v2 at fed972d. check.mjs reports 87 errors and
-4 warnings. check.test.mjs fails 8 plants and then crashes. This plan
-treats that as a starting point, not a target to patch: most of the errors
-come from hand-placed cameras, which the new design removes.
+## Where the rebuild stands
 
-The sections follow the brief: (a) the modules by role, (b) the director's
-shot plan and the editor's edit list, with scene 1 as the example, (c) the
-story changes, (d) the current errors by owning role, (e) the checks with
-no traced source, and (f) the build slices.
+Slice 1 was started and is paused. Its commits run from d1bd010 to
+6ff5801. It built the director's controller, the computed cameras, the edit
+list and the supervisor's runner by role, and it staged the lawn up to the
+door being opened (events 1.1 to 1.39). The card plays scene 1 only.
+
+`node v2/supervisor/check.mjs` at 002f494 (the docs since 6ff5801 changed no
+code) reports 4 errors and 0 warnings, all on the lawn:
+
+| owner | rule | the error |
+|---|---|---|
+| director | covered | 1.5: the dog 44 per cent covered by the wife (shot 1c) |
+| director | covered | 1.28: the netting (the bag) 52 per cent covered by the robot (shot 1i) |
+| director | covered | 1.28: the scissors 96 per cent covered by the robot (shot 1i) |
+| crew | size | 1c: the dog at 13 per cent of the frame's height from movie 4.70, under the 20 per cent asked |
+
+The story was finished after slice 1 paused, and it moved scene 1's end:
+the doorway now belongs to scene 1 (see "The scenes" below). So slice 1 is
+not done at 0 errors on today's events; it also stages the doorway.
+
+`tools/check.test.mjs` is the old plant file. It edits scenes 1 and 2 as
+written and was never rebuilt, so it is not a gate until the per-role plants
+replace it.
+
+## The scenes
+
+The story no longer fits v2's eight scenes. v2 split the outdoors into two
+scenes, the lawn and the doorway; characters.md runs them as one action
+("right after the first sproing he opens the front door"), and v1 played
+them as one scene. So the outdoors is one scene again, and the card has
+seven.
+
+| scene | what happens (characters.md) | today's event file (v2) | v1 |
+|---|---|---|---|
+| 1 Outdoors | home with the tree, the first sproing, the doorway, the second sproing, in with the tree (mishaps 1 and 2) | story/scene1.js and story/scene2.js | scene 1 |
+| 2 The tree indoors | the bow pulled, the tree propped with books, the cat to the armchair (mishap 3) | story/scene3.js | scene 2 |
+| 3 The static charge | the shuffling, the star, the pink one, eight up, the zap, seven peeled back (mishap 4) | story/scene4.js | scene 3 |
+| 4 The patient re-hang | the side table, eleven up, the first split screen with the kitchen (mishap 5) | story/scene5.js | scene 3, end |
+| 5 The turkey and the strike | the call, the aerial walk, the hot pan, the cat's strike, the walk back (mishap 6) | story/scene6.js | scene 4 |
+| 6 Trusting the cat | the wreck, the glance at the cat, the lecture (mishap 7, to her hand) | story/scene7.js | scene 4, end, and 5 |
+| 7 The ending | the clue, the bolt, the bone, the smile, the pink one hung (her beats 5 and 6) | story/scene8.js | scene 5 and 6 |
+
+How the files follow the new numbers is open question 1.
 
 ## The pipeline in one picture
 
@@ -47,99 +83,104 @@ problem.
 ## (a) Every module and check, by role
 
 Legend: **keep** (moves only, if at all), **rewrite** (same job, new shape),
-**split** (its parts go to two roles), **delete**.
+**split** (its parts go to two roles), **delete**. The status column says
+whether the module exists today: **built** (done in slice 1, perhaps only
+for scene 1), **moved** (moved, unchanged), or **to do**.
 
 The new folders are role names: `director/`, `editor/`, `crew/`,
 `actors/`, `set/`, `sound/`, `supervisor/`, plus `story/` (the script),
 `render/` (the renderer) and `showrunner/` (director's mode, the
-showrunner's tool). Every move is a proposal that needs a yes before it
-happens.
+showrunner's tool). Every move not yet made is a proposal that needs a yes
+before it happens.
 
 ### The director
 
-| now | becomes | what changes |
-|---|---|---|
-| (none) | `director/controller.js` **new** | Reads the events, the beats, the floor plan and the director's staging, and writes the shot plan (section b). It checks the director's principles on the plan. |
-| (none) | `director/staging/scene1.js` .. `scene8.js` **new** | The director's authored choices per beat: marks, facings, shot type, subject, side of the line, movement, coverage and reasons. They come out of the scene files' `shots`, and out of the events' `path` and `from`. |
-| `engine/events.js` | **split**: the format and lint stay with the script (`story/format.js`); the time solver goes to `director/story_time.js` | Timing belongs to the director (principle 13). |
-| `story/beats.js` | `director/beats.js`, **keep** | A beat is the unit of the shot plan, so every beat names its action. |
-| `engine/floorplan.js` marks | marks move to `set/`; the director names marks, it doesn't define them | |
+| now | becomes | status | what changes |
+|---|---|---|---|
+| (none) | `director/controller.js` **new** | built | Reads the staging against the solved story and writes the shot plan (section b). It checks the director's principles on the plan: owner and reason, shot type and movement, the side of the line, a close-up's reason, the one shake. The split check comes with slice 4. |
+| (none) | `director/staging/scene1.js` .. `scene7.js` **new** | scene 1 built through the door opened (1.35); the doorway to do; scenes 2 to 7 to do | The director's authored choices per beat: marks, facings, shot type, subject, side of the line, movement, coverage and reasons. |
+| `engine/events.js` | **split**: the format and lint stay with the script (`story/format.js`); the time solver goes to `director/story_time.js` | to do | Timing belongs to the director (principle 13). |
+| `story/beats.js` | `director/beats.js`, **keep** | moved | A beat is the unit of the shot plan, so every beat names its action. |
+| `engine/floorplan.js` marks | marks move to `set/`; the director names marks, it doesn't define them | to do | |
 
 ### The editor
 
-| now | becomes | what changes |
-|---|---|---|
-| `engine/clock.js` | `editor/clock.js`, **keep** | Story time and movie time, holds and skips. |
-| each scene's `holds` | `editor/cuts/scene1.js` .. `scene8.js` **move** | Holds, skips and the take chosen for each beat, each with its reason. Times are anchored, never written. |
-| `engine/crew.js`: which shot is live, split panes opening and closing | `editor/edit_list.js` **rewrite** | The edit list (section b). |
-| `engine/movie.js` | `editor/movie.js`, **keep** | Assembles the edit list, the tail and the title card. |
+| now | becomes | status | what changes |
+|---|---|---|---|
+| `engine/clock.js` | `editor/clock.js`, **keep** | moved | Story time and movie time, holds and skips. Its `optional` field goes with the blame gag (slice 2). |
+| each scene's `holds` | `editor/cuts/scene1.js` .. `scene7.js` **move** | scene 1 built for the lawn; the rest to do | Holds, skips and the take chosen for each beat, each with its reason. Times are anchored, never written. |
+| `engine/crew.js`: which shot is live, split panes opening and closing | `editor/edit_list.js` **rewrite** | built: cuts and holds; splits to do (slice 4) | The edit list (section b). |
+| `engine/movie.js` | `editor/movie.js`, **keep** | moved | Assembles the edit list, the tail and the title card. |
 
 ### The camera crew
 
-| now | becomes | what changes |
-|---|---|---|
-| `engine/crew.js`: camera, aim, fov, follow, track, move | `crew/cameras.js` **rewrite** | Positions are computed, not written. From the shot type, the subject, the side of the line and the movement, the crew solves position, height, aim and lens on every frame, so that the subject is centred and sized for its shot type. A shot it can't frame becomes an error to the director. One declared shake, the first sproing, is the only allowed jolt. |
-| `engine/camera.js` | `crew/projection.js`, **keep** | world.js's projection, held to it by camera.test.mjs. |
-| `story/crew.js` (the list of establishing wides) | **delete** | The shot type in the plan replaces it. |
-| the `camera`, `aim` and `fov` numbers in scene files | **delete** | |
+| now | becomes | status | what changes |
+|---|---|---|---|
+| `engine/crew.js`: camera, aim, fov, follow, track, move | `crew/cameras.js` **rewrite** | built for establishing, wide, two-shot, medium and close-up, still and pan, the declared shake, and `over` and `foreground`; dolly, track, crane and split panes to do | Positions are computed, not written. From the shot type, the subject, the side of the line and the movement, the crew solves position, height, aim and lens on every frame. A shot it can't frame becomes an error to the director (rule `staging`). |
+| `engine/camera.js` | `crew/projection.js`, **keep** | moved | world.js's projection, held to it by camera.test.mjs. |
+| `story/crew.js` (the list of establishing wides) | **delete** | to do (the file is still there) | The shot type in the plan replaces it. |
+| the `camera`, `aim` and `fov` numbers and the `shots` lists in scene files | **delete** | to do (slice 8) | |
 
 ### The actors
 
-| now | becomes | what changes |
-|---|---|---|
-| `engine/laws.js` | `actors/laws.js`, **keep** | Gait and timing. Props' laws (the spring, the swing) go to `set/laws.js`. |
-| `engine/mood.js` | `actors/mood.js`, **rewrite** | Only the three moods characters.md gives: hasty, frustrated and resourceful. sheepish and content go. |
-| `engine/poses.js`, `art/gestures.js` | `actors/poses.js`, `actors/gestures.js`, **keep** | |
-| `engine/gaze.js` | `actors/gaze.js`, **keep** | The pets watch the action. The cat faces it at all times. |
-| `art/figures.js` | **split**: characters to `actors/figures.js`, props to `set/figures.js` | |
-| `story/faces.js` | `actors/faces.js`, **rewrite** | A mild smile only at a revelation and at the pat of the cat. The big smile once, at the end. |
-| `story/machines.js` (the characters) | `story/cast.js` | The cast's traits, tempos and starting marks. |
-| `art/STUBS.md`, `tools/stubs.mjs` | `actors/`, **keep** | Stubs with captions are allowed (showrunner principle 2), and listed. |
+| now | becomes | status | what changes |
+|---|---|---|---|
+| `engine/laws.js` | `actors/laws.js`, **keep** | to do | Gait and timing. Props' laws (the spring, the swing, the roll) go to `set/laws.js`. |
+| `engine/mood.js` | `actors/mood.js`, **rewrite** | to do | Only the three moods characters.md gives: hasty, frustrated and resourceful. Other moods go. |
+| `engine/poses.js`, `art/gestures.js` | `actors/poses.js`, `actors/gestures.js`, **keep** | to do | |
+| `engine/gaze.js` | `actors/gaze.js`, **keep** | to do | The pets watch the action. The cat faces it at all times. |
+| `art/figures.js` | **split**: characters to `actors/figures.js`, props to `set/figures.js` | to do | |
+| `story/faces.js` | `actors/faces.js`, **rewrite** | to do | Mostly neutral; frustration at setbacks; a mild smile at a revelation; his one big smile at the very end. |
+| `story/machines.js` (the characters) | `story/cast.js` | to do | The cast's traits, tempos and starting marks. |
+| `art/STUBS.md`, `tools/stubs.mjs` | `actors/`, **keep** | to do | Stubs with captions are allowed (showrunner principle 2), and listed. |
 
 ### Set and props
 
-| now | becomes | what changes |
-|---|---|---|
-| `engine/floorplan.js` | `set/floorplan.js`, **keep** | The one floor plan: marks, rooms, walls, the sill, the furniture. |
-| `engine/stage.js` | `set/stage.js`, **keep** | Every thing's box at a story second, shared by the art and the checks. |
-| `art/props.js` | `set/props.js`, **rewrite parts** | Adds the pine needle (in place of the glitter), the star, the house lights and more detailed books. Ornaments roll instead of shattering. |
-| `engine/adapter.js` | `set/world_seam.js`, **keep** | The one seam to the old card's world.js. |
-| `engine/machines.js` | `core/machines.js`, **keep** | The state-machine mechanism shared by actors and props. It has no role of its own. |
-| `story/machines.js` (the props) | `story/props.js` | |
+| now | becomes | status | what changes |
+|---|---|---|---|
+| `engine/floorplan.js` | `set/floorplan.js`, **keep** | to do | The one floor plan: marks, rooms, walls, the sill, the furniture. |
+| `engine/stage.js` | `set/stage.js`, **keep** | to do (the front window is already a thing) | Every thing's box at a story second, shared by the art and the checks. |
+| `art/props.js` | `set/props.js`, **rewrite parts** | the house lights built; the rest to do | Adds the pine needle (in place of the glitter), the star, the dog's bone and its jar, the cat's food, and more detailed books. Ornaments roll instead of shattering. The bag and rope are named as roles.md names them (today "netting" and "twine"), and the rope is shorter after the cut. |
+| `engine/adapter.js` | `set/world_seam.js`, **keep** | to do | The one seam to the old card's world.js. |
+| `engine/machines.js` | `core/machines.js`, **keep** | to do | The state-machine mechanism shared by actors and props. It has no role of its own. |
+| `story/machines.js` (the props) | `story/props.js` | to do | |
 
 ### Sound
 
-| now | becomes | what changes |
-|---|---|---|
-| events' `sounds`, render.js's lettering pass | `sound/track.js` **new** | A track of sound events, each derived from a story event and landing on its frame. The lettering renders the track. |
-| `story/lettering.js` | `sound/lettering.js`, **keep** | The allow-list of words. |
+| now | becomes | status | what changes |
+|---|---|---|---|
+| events' `sounds`, render.js's lettering pass | `sound/track.js` **new** | to do | A track of sound events, each derived from a story event and landing on its frame. The lettering renders the track. |
+| `story/lettering.js` | `sound/lettering.js`, **keep** | to do | The allow-list of words. |
 
 ### The script supervisor
 
-| now | becomes | what changes |
-|---|---|---|
-| `tools/check.mjs` | `supervisor/check.mjs` **rewrite** | One run (no cut runs). Every error names its owning role and is reported as `ROLE rule: moment, shot: message`, ranked. |
-| the lane-1 checks in check.mjs | `supervisor/script.mjs` (anchors, kinds and reasons, moves, problems, carry-over), `supervisor/set.mjs` (doors, walls, continuity of places, props) | |
-| `tools/camera_checks.mjs` | `supervisor/crew.mjs` (shows, framing, size, camera moves, camera place), `supervisor/director.mjs` (line, covered, blocking, two seconds), `supervisor/editor.mjs` (holds, skips, coverage) | |
-| `tools/art_checks.mjs` | `supervisor/actors.mjs` (faces, gaze, startle, gait), `supervisor/sound.mjs` (lettering, words) | framing and size move to crew.mjs. Blocking moves to director.mjs. |
-| `tools/check.test.mjs` | `supervisor/plants/<role>.test.mjs` **rewrite** | One plant per check, beside a near miss, per role. The current file fails 8 plants and crashes, and it edits scenes 1 and 2 as written, so it is rebuilt with each slice rather than repaired. |
-| `tools/laws.test.mjs`, `tools/camera.test.mjs` | **keep** | |
-| `engine/screenplay.js`, `tools/beats.mjs`, `tools/events.mjs` | `supervisor/`, **keep** | The beat sheet is generated from the code (supervisor principle 6). It now reads the shot plan and the edit list. |
+| now | becomes | status | what changes |
+|---|---|---|---|
+| `tools/check.mjs` | `supervisor/check.mjs` **rewrite** | built: one run, every error printed as `ROLE rule: ...` | Still to do: rank the report, and print the moment and the shot on every error. |
+| the lane-1 checks in check.mjs | `supervisor/script.mjs`, `supervisor/set.mjs` | to do | |
+| `tools/camera_checks.mjs` | `supervisor/crew.mjs`, `supervisor/director.mjs`, `supervisor/editor.mjs` | to do | |
+| `tools/art_checks.mjs` | `supervisor/actors.mjs`, `supervisor/sound.mjs` | to do | |
+| `tools/check.test.mjs` | `supervisor/plants/<role>.test.mjs` **rewrite** | to do | One plant per check, beside a near miss, per role, rebuilt with each slice rather than repaired. |
+| `tools/laws.test.mjs`, `tools/camera.test.mjs` | **keep** | | |
+| `engine/screenplay.js`, `tools/beats.mjs`, `tools/events.mjs` | `supervisor/`, **keep** | to do | The beat sheet is generated from the code (supervisor principle 6). It reads the shot plan and the edit list. |
 
 ### The renderer and the showrunner's tool
 
-| now | becomes |
-|---|---|
-| `engine/render.js`, `player.js`, `index.html`, `scripts.js`, `tools/load.mjs`, `tools/frames.mjs` | `render/` and `tools/`, **keep** |
-| `director.js` (director's mode) | `showrunner/directors_mode.js`, **rewrite parts**. It reads the shot plan and the edit list, so a comment names the camera, the shot type and the reason, correct by construction. The name `director.js` is freed for the role. |
-| `tools/directorcheck.mjs` | **keep** |
+| now | becomes | status |
+|---|---|---|
+| `engine/render.js`, `player.js`, `index.html`, `scripts.js`, `tools/load.mjs`, `tools/frames.mjs` | `render/` and `tools/`, **keep** | to do |
+| `director.js` (director's mode) | `showrunner/directors_mode.js`, **rewrite parts**. It reads the shot plan and the edit list, so a comment names the camera, the shot type and the reason. The name `director.js` sits beside the `director/` folder until then. | to do |
+| `tools/directorcheck.mjs` | **keep** | |
 
 ### Deleted outright
 
-- The blame gag: its events, holds and shot parts, and the optional-group
-  mechanism that exists only for it (`optional`, `whenCut`, `orElse`, and
-  check.mjs's second run). This deletion alone removes 42 of the 87 errors,
-  which are the cut run's repeats.
+- The blame gag (the trip over the dog, 3.11 to 3.17): its events, holds
+  and shot parts, and the optional-group mechanism that exists only for it
+  (`optional`, `whenCut`, `orElse`, `optionalGroups` in check.mjs). The cut
+  run is already gone from check.mjs; the events and the mechanism go in
+  slice 2.
+- The magnetism: the forearm slider and the shears (2.16a to 2.16c, and
+  scene 4's panel and snaps). The pull is static electricity now.
 - `story/crew.js`, the hand-placed camera numbers, and the checks listed in
   section (e).
 
@@ -148,48 +189,45 @@ happens.
 ### The shot plan: the director's output
 
 The director's staging is written per beat. The controller resolves it
-against the events and the floor plan into the shot plan. Each beat gives:
+against the events and the floor plan into the shot plan. Each beat gives
+(this is the first sproing as `director/staging/scene1.js` has it):
 
 ```js
-{ beat: "the first sproing",       // a beat in director/beats.js
-  starts: { with: "1.28" },        // an anchor, as now; never seconds
-  action: "the snip cuts; the tree springs open and throws him back",
+{ beat: "the first sproing",
+  starts: { with: "1.28" },        // an anchor, never seconds
   owner: "robot",                  // the one action that owns the frame (principle 2)
+  action: "the third snip cuts; the tree springs open and throws him back into the cameraman",
   payoff: true,                    // payoffs are held; setups are brisk (principle 3)
-  marks: {                         // where each character is in this beat, and why
-    robot: { at: "snip spot", facing: "tree", why: "the knot is at the bundle's middle" },
-    dog:   { at: "watch", facing: "robot", why: "witness: near him, out of his way" },
-    cat:   { at: "sill", facing: "lawn", why: "on the sill watching them, seen through the front window" },
-    wife:  { at: "kitchen", offstage: true } },
+  marks: {                         // where each character is, facing what, and why
+    robot: { at: "snip spot", facing: "tree" },
+    dog:   { at: "watch", facing: "robot" } },
   line: "lawn",                    // the scene's line, defined once per scene (below)
-  shots: [                         // the coverage the editor will need; the first is the main take
-    { take: "A", type: "close-up", subject: ["robot", "tree"], side: "south",
-      height: "eye", movement: "still",
-      shake: { on: "1.30#hit", why: "he is thrown back into the cameraman: the one jolt in the card" },
-      why: "the sproing lands in the viewer's face" },
-    { take: "B", type: "two-shot", subject: ["robot", "dog"], side: "south",
-      movement: "pan",
-      why: "the dog's startle, and his staying, for the cut on his look" } ],
+  shots: [                         // the coverage the editor will need
+    { take: "A", type: "close-up", subject: ["tree"], over: "robot", side: "south",
+      movement: "still",
+      foreground: { what: ["robot"], why: "he falls toward the lens, so his body may crop at the frame's edge" },
+      shake: { on: { with: "1.30#impact" }, why: "the one jolt in the card" },
+      why: "the sproing lands in the viewer's face" } ],
   reason: "the payoff of the knot: the hasty unwrap backfires" }
 ```
 
 The line is defined once per scene and holds across its cuts:
 
 ```js
-lines: { lawn: { from: "tailgate", to: "front door", cameras: "south",
+lines: { lawn: { from: "tailgate", to: "doorstep", cameras: "south",
                  why: "the truck stays left and the door right" } }
 ```
 
 The fields are:
 
-- **Shot types:** `establishing`, `wide`, `two-shot`, `close-up`,
-  `tracking` and `split`, as principle 10 lists them. Each type gives the
-  crew its framing target. `wide` keeps every character the beat names
-  whole in frame. `two-shot` and `group` fill 40 to 75 per cent of the
-  width. A `close-up` holds its subject at half the frame's height or
-  more. `establishing` sets no character size at all.
-- **Movement:** `still`, `pan`, `dolly`, `track` or `crane`. The crew
-  eases each one in and out. `shake` exists only as the declared jolt above.
+- **Shot types:** `establishing`, `wide`, `two-shot`, `medium`, `close-up`,
+  `tracking` and `split`. The first five are built. Each type gives the
+  crew its framing target: a wide keeps its subjects whole; a two-shot
+  sizes its characters, not its props; a medium and a close-up fill the
+  frame with their subject; an establishing shot sets no character size.
+- **Movement:** `still` and `pan` are built; `dolly`, `track` and `crane`
+  come when a scene needs them. The crew eases each one in and out.
+  `shake` exists only as the declared jolt above.
 - **Coverage:** every take that the editor's cuts name must exist here, or
   the editor raises an error to the director. Simultaneous rooms are one
   beat with a take per room, on the shared story clock (principle 12).
@@ -198,8 +236,10 @@ What the controller checks (director principles 1 to 13): a beat with no
 owner or no reason; a character facing away from the action, except in a
 named glance; a mark whose move has no motive; a character standing in the
 line of sight to the owner's action; a take on the wrong side of the line;
-a `split` while the viewer knows no more than the characters (each split
-names what the viewer knows); and a close-up or cutaway with no reason.
+a close-up or cutaway with no reason; and a `split` whose panes don't each
+name the action that makes their place matter. The viewer is always
+omniscient, so a split may show two places whenever both matter (director
+10, editor 8).
 
 ### The edit list: the editor's output
 
@@ -207,11 +247,9 @@ The editor's cuts are written per beat. Times are computed from anchors.
 
 ```js
 { beat: "the first sproing",
-  cuts: [ { take: "A", from: { with: "1.28" } },
-          { take: "B", from: { with: "1.31" }, on: "look",
-            why: "cut on the dog's startled look" } ],
-  holds: [ { after: "1.29", for: 1.0, rate: 0, why: "the open tree" } ],
-  why: "a payoff: the snip and the knock get their two seconds" }
+  cuts: [ { take: "A", from: { with: "1.29" }, why: "cut on the spring's motion; the snip plays in the two-shot" } ],
+  holds: [ { with: "1.30#impact", for: 1.0, rate: 0.35, why: "the knock, slowed so the jolt reads" } ],
+  why: "a payoff, held" }
 ```
 
 Resolved, the edit list is the movie's timeline. Each entry covers a span
@@ -229,158 +267,242 @@ of movie seconds:
 ### Scene 1 in this format
 
 The line for scene 1 runs along the lawn from the tailgate (west) to the
-front door (east). All cameras are south of it, so the truck is always on
-the left, the door on the right, and the robot left of the dog.
+doorstep (east). All cameras are south of it, so the truck is always on the
+left and the door on the right.
 
-| beat | starts | owner | action | marks and facings | main take | other coverage | reason |
-|---|---|---|---|---|---|---|---|
-| Home with the tree | 1.1 | robot | the truck pulls in, in the snow | robot in the cab; cat on the sill facing the street; dog in the hall; wife in the kitchen | A: **establishing**, across the street, eye level, slow **pan** with the truck. The house with its string of lights, the cat in the front window. | none | where we are (setup, brisk) |
-| The dog let out | 1.3 | wife | she opens the door, the dog trots out, and she shuts it on the snow | wife at the threshold facing the dog, then the door; dog trotting to the path | A: **wide**, from the lawn's south edge, holding the truck and the door together, **still** | B: **wide**, nearer the door, for her shut and shiver if A reads small | setup. One frame replaces today's split: the viewer knows nothing they don't (principle 10) |
-| The greeting | 1.9 | robot | he carries the bundle in a brisk stride; the dog bounds up; he sets it down and pats him | robot on the carry path facing the house, then at the lawn spot facing the dog; dog at greet facing robot | A: **two-shot**, slow **pan** | B: **wide** of the carry, so the editor can cut its middle | the relationship (a two-shot). The pat is held |
-| The knot | 1.16 | robot | tugs, scissors from his chest hatch, two failed snips, steam | robot at the snip spot facing the bundle; dog at watch facing robot; cat on the sill behind | A: **two-shot**, **still** | none | setup of the knock, brisk. The dog's worry reads in the same frame |
-| The first sproing | 1.28 | robot | the dull scissors cut on the third snip; the tree springs open and throws him back into the cameraman | as above | A: **close-up** over his shoulder on the bagged tree, 1.2 m behind him, eye level, **still**, then the declared **shake** on 1.30's hit, decaying over about 0.6 s | B: **two-shot** of robot and dog from further south, **pan**: the dog's startle, and that he stays | payoff: held. The knock is the card's one jolt (roles.md, the crew's exception) |
-| Dazed | 1.33 | robot | he sits up dazed under stars and gapes at the opened tree | robot sitting facing the tree; dog at watch facing robot | B continues: **two-shot** | none | let the beat sink in, held |
-| The door | 1.35 | robot | he looks at the house, runs to the door, shoves it open, runs back | robot on the run path facing the door and then the tree; dog's head follows | A: **wide**, slow **pan** with his run | none | sets up scene 2's doorway |
+Through the whole scene the cat is on the living-room window sill, facing
+the action, seen through the glass. The wife is in the kitchen, off stage,
+from the moment she shuts the door (1.7b). The dog watches until the second
+sproing, never looking away for more than a moment.
 
-The editor's cuts for the first sproing are A from 1.28, then B on the
-dog's startled look (1.31). The hold freezes the open tree for a second.
-Then B runs through the daze. The two seconds check counts A and B
-together.
+The first seven beats are staged in `director/staging/scene1.js`. The rest
+are to stage. For them, the coverage column gives v1's shots (script.js),
+which are the staging base; the director turns them into shot types and
+the crew computes them.
 
-## (c) The story changes characters.md needs, scene by scene
+| beat | starts | owner | action | marks and facings | coverage | reason |
+|---|---|---|---|---|---|---|
+| Home with the tree | 1.1 | robot | the truck pulls in, in the snow | robot in the cab; cat on the sill facing the truck; dog in the hall; wife in the kitchen | staged. A: **establishing**, slow **pan**: the house with its lights, the cat in the front window, the truck. B: **medium** cut-in to the cat on the sill | where we are (setup, brisk) |
+| The dog let out | 1.3 | wife | she opens the door, the dog trots out, she shivers at the snow and shuts it | wife at the threshold facing the dog; dog on the path; robot at the tailgate | staged. A: **wide**, **still**: the door, the wife and the dog | setup: she lets the dog out to meet him. The establishing shot already gave the truck's place, so one frame serves |
+| The greeting | 1.9 | robot | he carries the bundle without effort; the dog bounds up; he sets it down and pats him | robot at the lawn spot facing the dog; dog at greet facing him | staged. A: **two-shot**, **pan**. B: **wide**, **pan**, so the editor can cut the carry's middle | the relationship; the pat is held |
+| The knot | 1.16 | robot | he tugs at the rope, takes the dull scissors from the hatch on his chest, snips twice and fails, and fumes | robot at the snip spot facing the tree; dog at watch facing him; cat on the sill facing him | staged. A: **two-shot**, **still**. B: **medium** on the struggle | the setup that earns the sproing |
+| The first sproing | 1.28 | robot | the third snip cuts; he drops the scissors on the lawn, where they stay; the tree springs open; the bag pops off onto the ground and the rope lies where you'd expect; he is thrown back into the cameraman | as above | staged. A: **close-up** over him on the bagged tree, **still**, his body the declared foreground, the declared **shake** on 1.30's impact | payoff, held. The card's one jolt (roles.md, the crew's exception) |
+| Dazed | 1.33 | robot | he sits up dazed under stars and looks up at the opened tree | robot at bowled facing the tree; dog at watch facing him | staged. A: **two-shot**, **pan** | let the beat sink in, held |
+| The door opened | 1.35 | robot | he looks at the house, runs to the door, shoves it open from the latch side and runs back; the door stays open for the rest of the scene | robot at the latch side facing the door; dog at watch facing him | staged. A: **wide**, **pan** with his run. B: **wide**, **still**, the shove and the door both whole | he expects simply to push the tree through |
+| The doorway | 2.1 | robot | he drags the opened tree to the door; it jams, wider than the door; three shoves; it springs back; steam and a stomp; a charge; it flings him flat (v1) | robot at the push spot facing the door; the dog follows and sits by the house to watch (v1) | to stage. v1: a wide from the lawn south-west of the door, the jam and the dog in view; a close-up of his face and the steam, held; the wide again for the charge and the fling | his haste fails; frustration after a setback |
+| The first revelation | 2.10 | robot | he sits up, looks over at the bag and rope on the ground, then at the stuck tree; the idea in a thought bubble; "aha"; his hand over his face (v1) | robot facing the bag, then the tree; dog watching him | to stage. v1: a two-shot on his turn; over his shoulder to the bag, the lens narrowing; a wide with room for the bubble; a push-in (**dolly**) to the aha; a **close-up** of the hand over his face, held | a revelation, so a close-up (director 10); his mild smile |
+| The second sproing | 2.16 | robot | he gathers the bag and rope, pulls the tree back and re-bags it carelessly, letting go for a thumbs-up before he has tied it (v2's 2.19); it springs open again and the bag lands on him, entwining him; the dog startles visibly, then runs inside through the open door | robot at the bag spot; dog by the house facing him, then fleeing | to stage. v1: a **wide**, side on from west of the front step, holding the whole tree, him and the open door | the comedy payoff; the startle comes before the flight (actors 3) |
+| Entwined | 2.23 | robot | two stiff hops, he topples like a log, blinks, and wriggles free (v1) | robot at the bag spot | to stage. v1: a **close-up** looking down on him from beside the step | held, so the hops and the blink read |
+| The careful re-bag | 2.27 | robot | he studies the tree, re-bags it carefully and ties the rope, shorter now but it still ties, as a bow (scene 2 has him pull "his own bow") | robot at the bag middle | to stage. v1: the same side-on wide as the careless re-bag | the right way reads against the wrong one; resourceful, slow and deliberate |
+| In with the tree | 2.30 | robot | he carries the tree through the door and heels the door shut with his arms full | robot through the door | to stage. v1: the wide from the lawn south-west of the door, the same view as the failed shoves; the heel kick slowed | the payoff of the doorway |
 
-### Scene 1: outdoors
+v1's side-on camera west of the front step sits close to the lawn's line.
+The crew checks its side; if it can't stay south, that is a staging error
+to the director.
 
-1. **The first sproing knocks the cameraman.** A close take, the declared
-   shake, and B's coverage for the dog (section b).
-2. **The cat on the living-room window sill**, watching the lawn, framed in
-   the establishing shot and the lawn's two-shots through the glass
-   (`throughWindow` exists). He faces the action at all times.
-3. **The dull scissors cut after a couple of failed snips.** The bent
-   blades, the toss and the trip to the truck for the shears go. This is
-   question 1 below, because scene 2's magnetism comes from the shears.
-4. **Simple house lights**: one plain string along the front of the house,
-   in the set. world.js draws none today.
-5. **The split screen at the door goes** (principle 10). One wide frame
-   holds the truck and the door.
-6. Naming: the bag and its twine, as roles.md names them. The netting and
-   its knot are renamed to match.
+The editor's cuts for the first sproing are A from 1.29, cut on the
+spring's motion (the third snip plays in the knot's two-shot), with the
+knock slowed so the jolt reads, then the daze. The two-second check counts
+the beat across its takes.
 
-### Scene 2: the doorway
+## (c) The story changes, scene by scene
 
-1. **The second sproing tangles him** in the bag himself (now 2.20 and
-   2.21). The dog startles visibly, then runs inside (2.21s and 2.22). That
-   already exists, and the startle check holds it. Where the second sproing
-   falls is question 2.
-2. If question 1 drops the shears, the magnetism goes on to pull the
-   scissors up off the lawn (2.16a and 2.16b).
-3. He re-bags the tree, gets it through, and heels the door shut with his
-   arms full (2.30 and 2.31). This exists already.
+Each scene lists what characters.md asks for that today's v2 events don't
+yet do. Where an item names a v2 event, it is today's.
 
-### Scene 3: indoors
+### Scene 1: outdoors (today's scenes 1 and 2)
 
-1. **The trip over the dog is cut.** All of the blame gag goes (section a,
+1. **Done in slice 1:** the scissors cut on the third snip (the shears
+   detour is gone); the first sproing knocks the cameraman (the close take
+   and the shake); the cat on the window sill, seen through the glass; the
+   house lights, one simple string he hung himself; one wide frame for the
+   dog let out, with no split.
+2. **The bag and the rope** replace "netting" and "twine" everywhere, as
+   characters.md and roles.md name them. At the first sproing the bag pops
+   off onto the ground and the rope lies on the ground right where you'd
+   expect. The scissors stay on the lawn where he dropped them.
+3. **The magnetism goes from the doorway:** the forearm slider and the
+   shears flying up into his palm (2.16a to 2.16c). He simply gathers the
+   bag and rope (2.16).
+4. **The careless re-bag and the second sproing** stay (2.18 to 2.22): the
+   bag lands on him and entwines him, and the dog startles visibly and runs
+   inside through the open door. The first sproing doesn't send the dog
+   off (1.31 and 1.32 already have him startle and stay).
+5. **The careful re-bag ties the rope, shorter now, as a bow** (2.29 ties a
+   knot today). The rope's length after the cut is a prop state.
+6. The door, opened at 1.37a, stays open until he heels it shut at 2.31.
+   That already holds.
+
+### Scene 2: the tree indoors (today's scene 3)
+
+1. **The trip over the dog is cut**, with all of the blame gag (section a,
    deleted).
-2. **The cat moves from the sill to the chair** almost as soon as the tree
-   comes in (today it moves at 3.9, off screen). He moves on screen, early,
-   and from then on watches the decorating from the chair.
-3. **The books prop the tree from the side it leans toward**: a slightly
-   uneven stack of two or three books against the stand on the lean side,
-   in place of wedges under the stand. Their art shows spines, covers and
-   page edges. The lean-the-other-way beat can stay, as long as each book
-   goes on the side the tree is leaning toward.
-4. The dog watches the decorating from his rug.
+2. **One pull on his own bow** pops the rope and bag off in the living room,
+   where there is space, and the tree opens there. Today he snips the
+   netting at arm's length (3.5). The bag and rope stay on the floor, out
+   of shot.
+3. **The stand is already set up in the corner.** She set it up, and that is
+   not shown.
+4. **The books come from the shelf** (today from the side table, 3.22) and
+   prop the tree from the side it leans toward: a slightly uneven stack
+   whose art shows spines, covers and page edges, in place of wedges under
+   the stand. v1's beat where it leans the other way can stay, as long as
+   each book goes on the side the tree is leaning toward.
+5. **The cat moves from the sill to the armchair almost as soon as the tree
+   comes in.** Today he moves at the indoor sproing (3.9 to 3.9c). From then
+   on he watches from the armchair, which stands a real distance from the
+   tree. Whether the move plays on screen is open question 3.
+6. **The dog lies near the tree** and watches.
+7. **No decorating in this scene.** Today he hangs four ornaments here
+   (3.30); the decorating starts in scene 3, from the box across the room.
 
-### Scene 4: magnetism
+### Scene 3: the static charge (today's scene 4)
 
-1. **Three snaps, and one is the pink ornament**, which snaps onto his
-   back and stays there until the ending. Today the pink catches on his
-   back in scene 5 (5.10). That moves here.
-2. **The star snaps onto his antenna**, a quiet sight gag he never
-   notices. It stays for the rest of the card. The star and the antenna
-   are both new.
-3. **He turns the magnetism down on the panel on his left forearm.** Today
-   he turns it off. After the fix there are no more magnetic gags. Why the
-   pink and the star stay put is question 4.
+1. **The box of twelve ornaments, with the star on top of them, sits across
+   the room**, and he never moves it closer, so he shuffles back and forth
+   across the rug again and again in his haste.
+2. **He puts the star on top**, and among the ornaments he hangs **the pink
+   one, the only pink one, with a small moment of its own.**
+3. **A short shot of his feet shuffling on the rug, crackling**, comes just
+   before the static shows. The static is never foreshadowed outdoors and
+   needs no switch or cord.
+4. **With eight up, the static kicks in:** the first ornament drifts toward
+   him (a close-up, director 7), then all eight zap to him at once, the
+   pink one among them, and the star leaves the treetop for his antenna, a
+   quiet sight gag he doesn't notice. The treetop stays bare for the rest
+   of the card, and he never looks up.
+5. **He walks back to the box and peels seven off into it**, each snapping
+   off with a little resistance. The pink one stays: its hook is caught on
+   his back, out of his sight, and we see his back as it swings and stays.
+6. **After this there are no more static gags.** The forearm panel, the
+   slider, the magnets and the three snaps all go.
 
-### Scene 5: the re-hang and the kitchen
+### Scene 4: the patient re-hang (today's scene 5)
 
-1. The re-hang is slow and frustrating, and the split screen opens on it.
-   It does already.
-2. **The wife stays in the kitchen**: something out of the fridge, a
-   check on the steaming oven, the pan too heavy, the call. She asks for
-   help only for muscle.
-3. The cat never sleeps or fakes sleep. "The cat lifts his head" becomes a
-   turn of the head: he was already watching.
+1. **His revelation:** he made the job far harder by not thinking first. He
+   carries the little side table from beside the armchair to beside the
+   tree, puts the box on it, and stops rushing. The box sits next to the
+   tree from then on.
+2. **He hangs them patiently, the high branches last**, up to the eleventh,
+   and steps back satisfied. Then the turkey call comes (scene 5). His mood
+   is resourceful: slow and deliberate. Today's re-hang is slow and
+   frustrating; that changes.
+3. **The split screen first opens here**, on the shared clock: the real
+   passage of time as he hangs them, while the kitchen entertains the
+   viewer. The stretch is subtle, calm and unhurried, and lulls the viewer
+   before the climax.
+4. **The wife in the kitchen:** she gets on with the cooking and checks the
+   oven, which is steaming. She takes the cat's food out of the
+   refrigerator and preps it, grabs the dog's bone from a little jar on the
+   counter, and sets both at the end of the counter for later. We never see
+   the couple's own meal.
+5. **The cat never sleeps or fakes sleep.** He watches from the armchair.
+   The dog lies near the tree and watches.
 
-### Scene 6: the turkey and the strike
+### Scene 5: the turkey and the strike (today's scene 6)
 
-1. **The strike is quick, about four seconds**, while he is in the kitchen
-   with the turkey. The cat knocks the ornaments off the high hooks in
-   quick succession and settles back into his innocent pose on the chair.
-   The swipes timed to kitchen noises go, and so do the climb to the
-   treetop and the smug pose (6.13b, 6.18).
-2. **The ornaments roll to the dog's paws.** They don't shatter, and they
-   stay there (set principle 4).
-3. **The dog is a stunned witness.** He doesn't pad over to them, whine
-   toward the kitchen or cower on his rug (6.8, 6.12a, 6.13a go). He
-   stands, stunned, and the ornaments come to him.
-4. **No ornament on the dog's ear** (6.16 and 6.17 go).
-5. **A pine needle on the cat's paw replaces the glitter** (6.7). It is
-   small and true.
-6. **She hands him the mitts** (today she pulls them onto his hands).
-7. **He carries the turkey with exaggerated care, and a tracking shot
-   follows him from the kitchen to the living room.** Today he carries it
-   to the counter and she carves it there. Where it ends up is question 3.
-8. The dog reacts a little to the smell as the turkey comes in.
+1. **She calls him to lift the turkey**, the card's only spoken line, in a
+   speech bubble. It's too heavy for her.
+2. **His walk toward the kitchen is a high aerial shot with the roof off**,
+   as in v1, showing the house's geometry (a **crane**).
+3. **He grabs the hot pan bare-handed** before she can hand him the mitts,
+   and jerks back with a quick, sharp hiss of steam, unlike frustration's
+   slow, heavy puff. She calmly hands him the mitts (today she pulls them
+   onto his hands).
+4. **With the mitts on he lifts it easily, carries it with exaggerated care
+   to the kitchen counter and sets it down.** The turkey stays in the
+   kitchen; nobody carves it on screen. He leaves the mitts on the counter.
+5. **The strike, in the split screen, about four seconds**, from his
+   bare-handed grab until the mitts go on: the cat springs to the floor,
+   runs and goes up the tree (the books hold it steady), knocks the seven
+   high ornaments off with great speed, and is back on the armchair in his
+   innocent pose. The ornaments roll to the dog's paws and stay there;
+   they don't shatter. One "cling" each is heard in the kitchen. Today's
+   swipes timed to kitchen noises, the climb to the treetop, the smug pose
+   and the ornament on the dog's ear go.
+6. **She hears the clings**; he is busy with the hot pan, steam venting,
+   and doesn't notice. She glances toward the living room with a raised
+   eyebrow and a tiny head shake.
+7. **The dog** sniffs a little toward the kitchen at the smell. At the
+   first ornament he flinches and scoots back a little, then watches the
+   rest, stunned. He doesn't pad over, whine or cower.
+8. **A pine needle on the cat's paw** replaces the glitter. It is small and
+   true.
+9. **His walk back is an intimate tracking shot** that follows him all the
+   way from the kitchen to the living room (crew 3: low, behind him).
+10. **She follows a few beats after him**, once she has picked up the dog's
+    bone; the cat's food stays on the counter. Her journey is not tracked.
 
-### Scene 7: trusting the cat
+### Scene 6: trusting the cat (today's scene 7)
 
-1. He walks in with the turkey on the wreck, sets it down, and gives the
-   innocent-looking cat an approving pat with a mild smile.
-2. He lectures the dog sternly. He isn't a fool and isn't out to punish;
-   he trusts the cat too much. The evidence is the ornaments at the dog's
-   paws. The stray ornament and the ornament on the dog's ear go.
-3. The cat's sidelong glance at the dog goes. The con is stillness: the
-   more he does nothing on screen, the better it works.
-4. Today the cat comes down from the tree at the CLANK. That goes: he is
-   already back on the chair.
+1. **He walks in on the knocked-off ornaments** and lets out a frustrated
+   sigh. He stares around in disbelief, and the scene is allowed to
+   breathe. The thought bubble of the dog knocking the tree is open
+   question 2.
+2. **He glances at the innocent-looking cat**, then turns his frustration on
+   the dog: a stern lecture, told in a wagging finger, pointing at the
+   ornaments by the dog's paws, and a head shake. He isn't a fool and isn't
+   out to punish; he trusts the cat too much. The approving pat for the
+   cat and the cat's sidelong glance go.
+3. **The cat is already back on the armchair, still.** The con is
+   stillness.
+4. **The editor cuts so we see her enter just as the lecture gets going.**
 
-### Scene 8: the ending
+### Scene 7: the ending (today's scene 8)
 
-1. She walks in on the lecture and stops it.
-2. **The clue, underplayed**: her eyes go from the empty high hooks to the
-   pine needle on the cat's paw. The cat follows her eyes to his paw, sees
-   that she knows, and bolts. Her determined step toward the armchair goes.
-3. She gives the dog the first slice and pets him. Unhooking an ornament
-   from his ear goes.
-4. His one big smile comes as he pets the dog. As he does, she plucks the
-   pink ornament off his back and hangs it on the tree (only the pink; the
-   green goes).
-5. **The final image**: the robot, the wife and the dog; the dog with his
-   turkey; the robot smiling and petting him; the pink ornament back on
-   the tree; the star still on his antenna. The cat is gone. There is no
-   family photo.
-6. His moods: the ending stays within the three moods. His acceptance and
-   his smile are face and gesture events, not new moods.
+1. **She stops the lecture** with a calm hand on his raised, wagging arm.
+2. **The clue, underplayed:** her eyes go from the bare high branches, out
+   of a dog's reach, to a single pine needle on the cat's paw, with a brief
+   close-up on the paw as her eyes land there. The cat follows her eyes to
+   his paw, knows he is caught, and bolts out past her toward the hall. He
+   follows her eyes to the paw and sees the cat bolt: his look, then his
+   realisation.
+3. **She gives the dog his bone.** He accepts his mistake, and his one big
+   smile comes as he pets the dog. As he does, she plucks the pink ornament
+   off his back and hangs it on the tree.
+4. **The final image:** the robot, the wife and the dog in the room; the cat
+   gone, his food still on the kitchen counter; the dog with his bone and
+   the seven knocked ornaments at his paws; the robot smiling and petting
+   him, the star still on his antenna; five ornaments on the tree (the four
+   low ones and the pink one) and the treetop bare. There is no family
+   photo.
+5. **His moods** stay within the three. His acceptance and his smile are
+   face and gesture events, not new moods.
 
-## (d) The 87 errors, by owning role
+### The ornaments, counted
 
-The run at fed972d is 45 errors on the whole card plus 42 on the run with
-the blame gag cut. The cut run repeats the whole run, less three errors
-from shots 3a2 and 3a3. **Deleting the optional group removes those 42.** The 45
-from the whole run break down as follows.
+The props team and the continuity reviewer hold these (characters.md):
 
-| owner | count | the errors | under the new design |
-|---|---|---|---|
-| **crew** (aim and lens) | 32 | framing (16): 1a, 1b, 1b2, 1f, 2a2 and 2h (cut at the edge), 2b, 2e, 3a2, 3a3, 3c, 3c3, 5c, 6a/kitchen (robot at 103 per cent), 7c (the dog cut at the edge), 8a (the wife at minus 6 per cent). size (13): 1a2, 1b2 (span), 1b3, 1e, 1f, 2a, 2d, 3a2, 3a3, 5c, 6a/kitchen, 6b/kitchen, 8a. shows (2): 7a/hall robot, 8a wife. covered (1): 8.2, the wife outside the frame | **Gone by construction.** The crew solves aim and lens from the subject's boxes on every frame, so centring and size are outputs, not hand-tuned numbers. The size targets are set by shot type, so an establishing wide is no longer held to a close shot's size. |
-| **director** (staging) | 11 | the cat too small in a pane (6): 6a, 6b, 6b2 and 7a in the living room, 7c, 8b3, at 8 to 14 per cent. 3a: the dog at 82 per cent, and the group spanning 76 per cent (2). 3.4: the dog covered by the robot. 6.2: the cat covered by the dog. 8b3: the cat covered by the armchair | **Staging decisions.** The cat high in the tree and the dog on the floor can't share a half pane at size, which is roles.md's own example. The director gives the strike two takes, the cat at the high hooks and the ornaments rolling to the dog's paws, and the editor cuts between them on the motion. 3.4 and 6.2: someone stands in the line of sight, so the director moves a mark (principle 4). 8b3: the take goes on the chair's open side of the line. 3a: a wide by type, which also passes the size check. |
-| **story changes** (section c) | 2 | 5.10: the pink covered by the purple on the tree. 6.16: the green on the dog's ear covered by the tree | **Gone.** The pink snaps onto his back in scene 4, and no ornament lands on the dog's ear. |
+| moment | on the tree | in the box | on him | at the dog's paws |
+|---|---|---|---|---|
+| start of scene 3 | 0 (the star goes on top) | 12 | 0 | 0 |
+| the static kicks in | 8 | 4 | 0 | 0 |
+| the zap | 0 (the star to his antenna) | 4 | 8 | 0 |
+| he peels seven back | 0 | 11 | the pink one | 0 |
+| the turkey call | 11 | 0 | the pink one | 0 |
+| after the strike | 4, low | 0 | the pink one | 7 |
+| the final image | 5 | 0 | 0 | 7 |
 
-The 4 warnings are 2 repeated twice: hand timing on 1.2 (the bark 2 s
-after the truck) and 1.10 (1.55 s). Both are the **director's**. Each gets
-an anchor on a mark of the truck's or the carry's law (the engine off; the
-dog's line of sight to him), not a hand-written `plus`.
+## (d) The errors at the start, by owning role
+
+At fed972d, before slice 1, check.mjs reported 87 errors and 4 warnings: 42
+were the blame gag's cut run repeating the whole run, 32 were the crew's
+hand-placed aim and lens, 11 were the director's staging, and 2 came from
+story details characters.md removed. Slice 1 dropped the cut run, made the
+cameras computed and sized by shot type, and moved marks out of the line of
+sight, which brought scene 1 to the 4 errors in "Where the rebuild stands".
+
+What carries forward from that analysis:
+
+- **Framing is the crew's output, not a hand-tuned number.** A take the crew
+  can't frame at its type's size is a staging error to the director, as
+  roles.md's own example says: the cat high in the tree and the dog on the
+  floor can't share a half pane at size. So the strike gets more than one
+  take, and the editor cuts between them on the motion.
+- **Someone covered is a blocking error:** the director moves a mark
+  (principle 4). Three of today's four errors are this kind.
+- **Hand timing** (a `plus` with no law behind it) is the director's; each
+  gets an anchor on a mark of a law.
 
 ## (e) Every check against its source
 
@@ -389,12 +511,13 @@ These trace to roles.md or characters.md and are kept:
 | check | source |
 |---|---|
 | anchors, moves, kinds and reasons, problems, carry-over | supervisor principles 2, 4 and 5 |
-| doors, walls, continuity, overlap, camera place (as a camera never inside a solid thing) | set principles 1 and 3, actors principle 4, crew principle 1 |
+| doors, walls, continuity, overlap, camera place (a camera never inside a solid thing) | set principles 1 and 3, actors principle 4, crew principle 1 |
 | hand timing | editor: times are computed, never guessed; supervisor principle 6 |
 | line | director 9, editor 5, crew 7 |
 | covered, blocking | director 4 |
 | two seconds | director 3, editor 2 |
-| shows, framing, size (re-based on shot type) | crew 2 |
+| shows, framing, size (by shot type) | crew 2 |
+| staging (a take the crew can't frame) | the crew's report to the director |
 | camera moves (plus the one declared shake) | crew 4 and its exception |
 | gaze | director 5; characters.md for the dog and the cat |
 | startle | actors 3; characters.md for the dog |
@@ -407,32 +530,39 @@ Engine checks are kept as engine asserts that fail loudly. They are not
 story rules, so they need no trace: adapter, solve, layers, holds in
 shots, skips at cuts, doorways, the shot format.
 
-**These have no traced source and are dropped:**
+**Dropped, with no traced source.** Slice 1 removed the first six:
 
-1. **cover**: the cat's swipes on kitchen noises. It is untraced, and it
-   contradicts the four-second strike.
-2. **off screen**: a state change while no shot shows it. It is untraced,
-   and for story beats it duplicates the two seconds check.
-3. **The establishing-wides list and its cap of 3** (`Story.crew.wides`,
-   `MOST_WIDES`, `WIDE_HEIGHT`). They contradict director principle 7
-   (wides are the default). Size by shot type replaces them.
-4. **The stub-caption refusal** (in lettering). It contradicts showrunner
-   principle 2: stubs with captions beat storyboards.
-5. **At most one cry in the card** (in lettering). It is untraced.
-6. **smiles** (no smile before 8.11; only `content` may smile). It
-   contradicts the mild smiles at a revelation and at the pat, and faces
-   already covers the rule correctly.
-7. **traits: a hot oven left open over 5 s by her**. It is untraced.
+1. **cover**: the cat's swipes on kitchen noises. It contradicts the
+   four-second strike.
+2. **off screen**: a state change while no shot shows it. For story beats it
+   duplicates the two seconds check.
+3. **The establishing-wides list and its cap of 3.** It contradicts
+   director principle 7 (wides are the default). Size by shot type
+   replaces it. (`MOST_WIDES` and `WIDE_HEIGHT` are still defined in
+   art_checks.mjs; they go with `story/crew.js`.)
+4. **The stub-caption refusal.** It contradicts showrunner principle 2.
+5. **At most one cry in the card.**
+6. **smiles** (no smile before the ending). It contradicts the mild smile
+   at a revelation, and faces covers the rule correctly.
+7. **traits: a hot oven left open over 5 s by her.** Still to confirm gone
+   when scene 4 is converted.
 8. **The `MOTIVE_REACH` and `LOOK_REACH` distances in blocking** stay only
    as the measure of principle 4. The rule is "every move has a motive";
    the distances are craft and may be tuned, never loosened to pass.
 
-**New checks the roles call for:** split screens (only while the viewer
-knows more: director 10, editor 8); missing coverage (the editor's error
-to the director); the one shake (crew); props that remember (set 4: the
-star, the pink ornament, the ornaments at the paws); each character knows
-only what he could know (supervisor 3); and every error names its owning
-role (supervisor 9).
+**New checks the roles call for:**
+
+| check | source | slice |
+|---|---|---|
+| split screens: each pane names the action that makes its place matter | director 10, editor 8 (the viewer is always omniscient) | 4 |
+| missing coverage (the editor's error to the director) | editor, in the code | 1 |
+| the one shake | the crew's exception | 1 (built) |
+| props that remember: the opened tree, the star on his antenna, the pink one on his back, the ornaments at the paws | set 4 | 3 and 5 |
+| the ornament counts (the table in section c) | characters.md, the ornaments counted | 3 to 7 |
+| solved problems stay solved: no static gags after the zap, no bare hands on the turkey after the mitts | supervisor 5 | 3 and 5 |
+| each character knows only what he could know | supervisor 3 | 5 to 7 |
+| every error names its owning role | supervisor 9 | 1 (built) |
+| the report is ranked, with the moment and the shot | supervisor 8 | 1 |
 
 ## (f) The build slices
 
@@ -443,41 +573,37 @@ slice.
 
 | # | slice | builds | acceptance test |
 |---|---|---|---|
-| 1 | **The director's controller and scene 1** | `director/controller.js`, `director/story_time.js`, `director/staging/scene1.js`; the minimum of `crew/cameras.js` (computed framing for still, pan, close-up, two-shot, wide and establishing, plus the shake) and `editor/edit_list.js` (cuts and holds, no splits yet); scene 1's story changes (section c, scene 1); the supervisor's runner with owners. The dropped checks go, and so does the blame gag's cut run. | check.mjs over scene 1: 0 errors, and every message names its role. A plant per new check (director, crew, editor), each beside a near miss. The frames.mjs sheet for scene 1 is looked at: the cat in the window, the house lights, and three consecutive frames showing the knock. The beat sheet prints scene 1's shot plan. |
-| 2 | Scene 2 | its staging, cuts and story changes; the crew's tracking and dolly | as slice 1, for scenes 1 and 2; the dog's startle on screen before he flees |
-| 3 | Scene 3 | the cat to the chair early; the books on the lean side, in detail | as slice 1, for scenes 1 to 3; a close sheet of the books |
-| 4 | Scenes 4 and 5 | the three snaps with the pink and the star; the forearm panel; splits in the edit list (opening, closing, which side holds the eye); the wife's kitchen | as slice 1, for scenes 1 to 5; the split check's plant; props that remember (the star, the pink ornament) |
-| 5 | Scene 6 | the four-second strike in two takes; ornaments rolling to the paws; the pine needle; the turkey's tracking shot | as slice 1, for scenes 1 to 6; no take shows the cat under its size for its type |
-| 6 | Scenes 7 and 8 | the pat, the lecture, the clue, the bolt, the final image | the whole card at 0 errors; a cold review as a first-time viewer and as a comic director |
+| 1 | **The director's controller and scene 1** (outdoors) | **Built:** the controller, `director/staging/scene1.js` and `editor/cuts/scene1.js` through the door opened; `crew/cameras.js` for five shot types, still and pan, and the shake; `editor/edit_list.js` (cuts and holds); the runner with owners; the dropped checks gone. **Still to do:** the 4 errors; the doorway half of the scene (staging, cuts and the story changes in section c, scene 1); the **dolly** for the push-in, if the director keeps it; `director/story_time.js`; the ranked report; the plants per role. | check.mjs over scene 1: 0 errors, and every message names its role. A plant per new check (director, crew, editor), each beside a near miss. The frames.mjs sheet for scene 1 is looked at: the cat in the window, the house lights, three consecutive frames showing the knock, and the dog's startle on screen before he flees. The beat sheet prints scene 1's shot plan. |
+| 2 | Scene 2 | its staging, cuts and story changes; the bow pull; the books on the lean side, in detail; the cat to the armchair; the blame gag and the optional-group mechanism deleted | as slice 1, for scenes 1 and 2; a close sheet of the books |
+| 3 | Scene 3 | the box across the room, the shuffling and the feet's close shot, the star, the pink one's moment, the drift and the zap, the seven peeled back; the magnetism deleted | as slice 1, for scenes 1 to 3; the props-that-remember plant (the star, the pink one); the ornament counts |
+| 4 | Scene 4 | the side table moved, the patient re-hang to eleven; splits in the edit list (opening, closing, which side holds the eye); the wife's kitchen and the pets' food | as slice 1, for scenes 1 to 4; the split check's plant |
+| 5 | Scene 5 | the call; the **crane** for the aerial walk; the hot pan and the mitts; the four-second strike in more than one take; the clings; the ornaments rolling to the paws; the pine needle; the **tracking** shot of his walk back; her untracked follow | as slice 1, for scenes 1 to 5; no take shows the cat under its size for its type; four ornaments on the tree and seven at the paws |
+| 6 | Scenes 6 and 7 | the sigh and the stare, the glance at the cat, the lecture, her entrance, the clue, the bolt, the bone, the smile, the pink one hung, the final image | the whole card at 0 errors; a cold review as a first-time viewer and as a comic director |
 | 7 | Sound and the showrunner's tools | `sound/track.js`; director's mode and the beat sheet read the shot plan and the edit list | a comment saved in director's mode names the camera, the shot type and the reason from the plan; directorcheck.mjs passes |
 | 8 | Retire the old path | old crew.js, the scenes' `shots` and `holds`, old checks and tests; story-plan.md and engine-design.md brought into line with this doc, roles.md and characters.md | no file reads the old shot format; every doc agrees with roles.md |
 
-## Questions for the showrunner (each with a lean)
+## Open questions (each with a lean)
 
-**Settled:** question 1 and the magnetism. The scissors cut on the third
-snip and the shears detour goes. The pull is static electricity, built up
-indoors by his frustrated stomping on the rug; it is never foreshadowed
-outdoors, and a static zap on something grounded ends it (characters.md,
-the robot's mishaps 1 and 3). So scene 2 has no magnetism and no shears,
-the forearm panel in section (c), scene 4, is replaced by the zap, and
-question 4's lean (both caught by physics) now follows from it.
-Question 2 is settled too: the second sproing stays at the re-bag by the
-front door, where the tree springs open and entwines him.
+1. **How do the files follow the seven scenes?** Today's event files are
+   numbered by v2's eight scenes, and every event id (2.16, 6.14) is an
+   anchor used across the code. *Lean: the director's and the editor's
+   files take the new numbers (`staging/scene1.js` covers the events of
+   `story/scene1.js` and `story/scene2.js`); the event files and their ids
+   stay as they are until slice 8, which proposes any renaming.* This is a
+   file-placement question for the orchestrator, not the showrunner.
+2. **Does the thought bubble of the dog knocking the tree play in scene 6?**
+   characters.md says it "may". *Lean: yes, briefly; it shows the viewer
+   why the dog is a plausible suspect to him, and the thought bubble is
+   already the card's grammar at the first revelation.*
+3. **Does the cat's move from the sill to the armchair play on screen?**
+   characters.md says only that it comes almost as soon as the tree comes
+   in. *Lean: yes, briefly, in a wide; he is one of the four who share the
+   frame whenever they can, and seeing him settle far from the tree starts
+   the con.*
 
-1. **The scissors or the shears?** characters.md has the dull scissors cut
-   the twine after a couple of failed snips. Today they bend, and he
-   fetches pruning shears from the truck, which also sets up why his
-   magnetism goes on in scene 2. *Lean: the scissors cut on the third
-   snip; the shears detour goes; in scene 2 the magnetism pulls the
-   dropped scissors up off the lawn.*
-2. **Where is the second sproing?** characters.md lists it under the
-   unwrapping. Today it comes during the re-bag at the door, where the bag
-   traps him and the dog flees. *Lean: keep it at the re-bag.*
-3. **Where does the turkey go?** He carries it with the tracking shot from
-   the kitchen to the living room. *Lean: onto the living-room table. He
-   sets it down, then sees the wreck. She comes in with the knife and a
-   plate at the lecture and carves the dog's first slice there.*
-4. **Why do the pink ornament and the star stay on after the magnetism is
-   down?** Nothing magnetic may happen after the fix. *Lean: the pink's
-   hook caught on a bolt on his back as it snapped on, and the star is
-   impaled on his antenna. Both stay by physics, not by magnetism.*
+Settled by characters.md and removed from this list: the scissors (they cut
+on the third snip; no shears), the second sproing (at the careless re-bag
+by the open door), the turkey (it stays on the kitchen counter; nobody
+carves it), and why the pink one and the star stay (the pink one's hook is
+caught on his back; the star stays on his antenna; there is no magnetism to
+turn off).
