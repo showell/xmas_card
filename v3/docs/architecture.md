@@ -26,12 +26,15 @@ decided.
    two, each pane's rectangle on the screen, and what each pane covers
    (its subject, its room). This is where a split screen is decided,
    and where holds map movie time to story time.
-3. **The cameras** (the camera crew). `camera(shot, world(t), pane)`
+3. **The cameras** (the camera crew). `camera(shot, world(t), pane, plan)`
    gives a position, aim and lens, and it composes for the pane it is
    given: a camera that has half the screen shoots a half-screen frame.
-   A camera follows the action by reading where its subjects are in the
-   snapshot.
-4. **The drawing** (the renderer). `draw(world(t), camera, pane)` paints
+   A tripod holds one framing (its `hold`, computed once from its
+   subjects over the shot's span) and moves only by deliberate yaws and
+   tightens; only the handheld camera follows the action frame by frame,
+   reading where its subjects are in the snapshot. The floor plan is an
+   explicit argument, for the room a camera stands in and what it sees.
+4. **The drawing** (the renderer). `draw(world(t), camera, pane, plan)` paints
    one pane: the set, the props where they are, and the actors at their
    places with their gestures and faces, through that camera. It has no
    story logic and no timing.
