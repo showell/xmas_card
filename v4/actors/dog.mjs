@@ -21,10 +21,11 @@ import { findWay, clearWay, isClear, room } from "../world/ways.mjs";
 export const name = "dog";
 // A dog speeds up and turns smoothly: no darting, no snapping round.
 export const gait = { accel: 2.2, decel: 3, yawRate: 3.0, yawAccel: 8 };
-// His paces: out of the door at a run; after his owner at a trot.
-const RUN = 2.0, TROT = 1.45;
-// Half his width and half his length; three feet, in metres.
-const HALF_WIDTH = 0.15, HALF_LENGTH = 0.35, THREE_FEET = 0.914, ROOM = 0.1;
+// His paces: a quick dart out of the door; then a trot to his owner.
+const RUN = 2.0, TROT = 1.2;
+// Half his width and half his length; three feet, in metres; how far the
+// dart carries him past the threshold before he slows to a trot.
+const HALF_WIDTH = 0.15, HALF_LENGTH = 0.35, THREE_FEET = 0.914, DART = 1.5, ROOM = 0.1;
 export const poseRates = { wag: 3 };
 
 // Is the door open enough for him? Its free edge is clear of his way out
@@ -37,17 +38,18 @@ export function start(spot, heading, posture = "lying") {
 }
 
 export const tasks = {
-  // Out through the door at a run, straight out to three feet past it.
+  // A quick dart straight out through the door, a metre and a half past
+  // it, slowing to a trot as it ends.
   "goes out"(me, view, s, mem) {
     const x = SPOTS["inside the doorway"][0];
-    mem.points = mem.points ?? [SPOTS["inside the doorway"], [x, PLAN.F - THREE_FEET - 0.3]];
+    mem.points = mem.points ?? [SPOTS["inside the doorway"], [x, PLAN.F - DART - 1.0]];
     const out = followPath(me, mem.points, mem, RUN, gait);
     me.posture = "move";
     const events = [];
     if (!mem.cleared && me.z < PLAN.F - HALF_LENGTH) { mem.cleared = true; events.push({ name: "the dog clears the threshold" }); }
-    const isOut = me.z < PLAN.F - THREE_FEET;
-    if (isOut) events.push({ name: "the dog is out the door" });
-    return { walk: { ...out, speed: Math.max(out.speed, 0.8) }, pose: { wag: 0.9 }, done: isOut, keep: true, events };
+    if (!mem.out && me.z < PLAN.F - THREE_FEET) { mem.out = true; events.push({ name: "the dog is out the door" }); }
+    const past = PLAN.F - me.z, speed = past > DART - 0.5 ? Math.max(TROT, out.speed - (past - (DART - 0.5)) * 2) : Math.max(out.speed, 0.8);
+    return { walk: { ...out, speed: Math.min(speed, RUN) }, pose: { wag: 0.9 }, done: past >= DART, keep: true, events };
   },
 };
 

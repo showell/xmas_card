@@ -15,17 +15,18 @@ export const name = "cat";
 // His body turns slowly on the sill; his head leads it, quickly.
 export const gait = { accel: 2, decel: 3, yawRate: 0.7, yawAccel: 2 };
 // His head turns quickly (nod: radians, chin down); his body slowly.
-export const poseRates = { eye: 5, flick: 2.5, twitch: 6, nod: 3, look: 3 };
+export const poseRates = { eye: 5, flick: 2.5, twitch: 6, nod: 3, look: 3, rise: 2.5 };
 
 export function start(spot, heading) {
   const [x, z] = SPOTS[spot];
-  return { x, z, y: 0.9, heading, speed: 0, yaw: 0, odometer: 0, watching: "husband", pose: { eye: 1, flick: 0.5, twitch: 0, nod: 0, look: 0 } };
+  return { x, z, y: 0.9, heading, speed: 0, yaw: 0, odometer: 0, watching: "husband", alert: false, pose: { eye: 1, flick: 0.5, twitch: 0, nod: 0, look: 0, rise: 0 } };
 }
 
 export const tasks = {
-  // He notices `subject`: his head turns to it, his ears flick.
+  // He notices `subject`: he gets up from sitting to standing, his head
+  // turns to it, his ears flick.
   "notices"(me, view, s) {
-    me.watching = s.subject; me.noticedAt = view.t;
+    me.watching = s.subject; me.noticedAt = view.t; me.alert = true;
     return { ...standing(me, view), done: true, keep: true };
   },
 };
@@ -55,5 +56,5 @@ export function standing(me, view) {
   me.lastHeard = view.heard;
   const since = Math.min(t - (me.heardAt ?? -9), t - (me.noticedAt ?? -9));
   const twitch = since < 0.5 ? 1 : 0;
-  return { walk: { speed: 0, heading: bearing }, pose: { eye: blink ? 0.15 : 1, flick: 0.5 + 0.5 * Math.sin(t * 1.7), twitch, nod, look } };
+  return { walk: { speed: 0, heading: bearing }, pose: { eye: blink ? 0.15 : 1, flick: 0.5 + 0.5 * Math.sin(t * 1.7), twitch, nod, look, rise: me.alert ? 1 : 0 } };
 }

@@ -7,11 +7,12 @@
 // at rest, so it never swings free. Once she has the knob she keeps her
 // hand on it (`holdingKnob`), even while she waits for a cue.
 //
-// While she is at the door she watches the dog, frame by frame: her body
-// turns toward him as far as it can from facing the doorway (`doorHeading`),
-// and her head tilts down to him, more the nearer he is.
+// While she is at the door she watches the dog, frame by frame, with her
+// head: a robot's head swivels easily, so her body stays square to the
+// doorway (`doorHeading`) and her head tilts down to him, more the nearer
+// he is.
 
-import { followPath, wrap, dist, dirOf, headingTo, clamp } from "../world/body.mjs";
+import { followPath, wrap, dist, dirOf, clamp } from "../world/body.mjs";
 import { path, SPOTS } from "../world/places.mjs";
 import { doorEdge, guide } from "../house/door_opening.mjs";
 
@@ -23,8 +24,8 @@ export const REACH = 0.95;
 export const poseRates = { reach: 3, headTilt: 2.5 };
 // Shutting, gently: aimed a little past shut, so the door reaches the frame moving and latches.
 const SHUT = { target: -0.15, gains: { stiffness: 5, damping: 3.5, most: 4 } };
-// How far her body turns from facing the doorway to watch the dog; her eyes' height.
-const TURN = 0.35, EYES = 1.55;
+// Her eyes' height.
+const EYES = 1.55;
 
 // `holdingKnob`: she starts with her hand on the front door's knob, facing the doorway.
 export function start(spot, heading, { holdingKnob = false } = {}) {
@@ -32,13 +33,11 @@ export function start(spot, heading, { holdingKnob = false } = {}) {
   return { x, z, heading, doorHeading: heading, speed: 0, yaw: 0, odometer: 0, at: spot, pose: { reach: holdingKnob ? 1 : 0, headTilt: 0 }, holdingKnob };
 }
 
-// Where she looks: at the dog. Her body turns toward him within reach of
-// facing the doorway; her head tilts down to him.
+// Where she looks: at the dog, with her head; her body square to the doorway.
 function watchDog(me, world) {
   const d = world.actors.dog, here = [me.x, me.z];
-  const off = clamp(wrap(headingTo(here, [d.x, d.z]) - me.doorHeading), -TURN, TURN);
   const tilt = clamp(Math.atan2(EYES - 0.3, Math.max(0.5, dist(here, [d.x, d.z]))), 0, 0.7);
-  return { heading: wrap(me.doorHeading + off), headTilt: tilt };
+  return { heading: me.doorHeading, headTilt: tilt };
 }
 
 export const tasks = {
@@ -68,11 +67,8 @@ export const tasks = {
   "steps"(me, view, s) {
     me.holdingKnob = false;
     const [dx, dz] = dirOf(me.doorHeading), to = SPOTS[s.to], look = watchDog(me, view.world);
-    const left = (to[0] - me.x) * dx + (to[1] - me.z) * dz, err = Math.abs(wrap(me.heading - me.doorHeading));
-    // She squares to the doorway as she steps (a body moves the way it
-    // faces, so she starts only once she is nearly square).
-    const go = err < 0.2 ? Math.cos(err * 4) : 0;
-    const speed = Math.abs(left) > 0.02 ? go * Math.sign(left) * Math.min(STEP, Math.sqrt(2 * gait.decel * 0.8 * Math.abs(left))) : 0;
+    const left = (to[0] - me.x) * dx + (to[1] - me.z) * dz;
+    const speed = Math.abs(left) > 0.02 ? Math.sign(left) * Math.min(STEP, Math.sqrt(2 * gait.decel * 0.8 * Math.abs(left))) : 0;
     const done = Math.abs(left) <= 0.02 && Math.abs(me.speed) < 0.02 && Math.abs(wrap(me.heading - me.doorHeading)) < 0.08;
     if (done) me.at = s.to;
     return { walk: { speed, heading: me.doorHeading }, pose: { reach: s.reach ?? 0, headTilt: look.headTilt }, done };
