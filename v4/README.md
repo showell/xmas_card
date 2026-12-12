@@ -33,14 +33,24 @@ scene's starting state, for continuity.
 
 ## The layout
 
+Every thing in the world is its own small module, and a composite places
+its parts: a part owns its own sizes, its composite owns where it goes.
+A module that has a place exports `place(...)` (plain numbers) and, if it
+is seen, `draw(prims, cam, ...)`; an actor exports `start`, `gait`,
+`tasks` and `standing`. To try a size, change it in the module of the
+thing that has it.
+
 | Folder | What it holds |
 |---|---|
-| `world/` | every dimension of the house and lot in one place (`plan.mjs`: change a number there and the rooms, walls, front, spots, truck's parking and camera follow), the frame loop (`sim.mjs`), how bodies move (`body.mjs`), and the house as the world uses it (`house.mjs`: rooms, paths, walls) |
-| `actors/` | one module per actor: its gait, its pose limits, what it knows how to do, and its standing orders |
-| `props/` | the tree: in the bed, held, or falling to the ground |
-| `scenes/` | the call sheets, their cameras and their end states |
-| `draw/` | one stored frame through one camera (`draw.mjs`): the set and the house's exterior drawn from the plan (`set.mjs`, `exterior.mjs`), the figures in v1's art (`figures.mjs`), the painter's helpers (`painter.mjs`) |
-| `tests/` | continuity in every frame (nothing jumps, turns too fast, or passes through a wall) and each scene's end state |
+| `world/` | the lot (`plan.mjs`: places the house and the exterior together, the truck's parking and the story's spots), the lot as the actors use it (`places.mjs`: rooms, walks, walls), the frame loop (`sim.mjs`) and how bodies move (`body.mjs`) |
+| `house/` | the house (`house.mjs`) composed of `garage`, `bedroom`, `bathroom`, `kitchen`, `hall` (the main corridor), `front_door` and `living_room`, with its `windows`, `roof` and `lights`; how the front door swings (`door_opening.mjs`) |
+| `outside/` | the exterior (`exterior.mjs`) composed of the front fixtures, `yard`, `road`, `sidewalk`, `driveway` and `walkway` (up to the door), and `hedges`, `neighbours` and `firs` |
+| `actors/` | `husband`, `wife`, `dog`, `cat`: each one's body, what it knows how to do, and its standing orders |
+| `props/` | the `tree` (in the bed, held, falling, and the rules for carrying it), the `truck` (its body, its seat, its look) and `truck_turn` (how it is driven in: the way in and the steering, behind a two-name API) |
+| `crew/` | the `camera`: where it stands and when the operator rolls |
+| `scenes/` | the call sheets and their end states |
+| `draw/` | one stored frame through one camera (`draw.mjs`), the figures in v1's art (`figures.mjs`), the painter's helpers (`painter.mjs`) |
+| `tests/` | the story's invariants on the world (`story.test.mjs`: the tree taller than the door and shorter than the ceiling, the husband big, the frame holding the action) and each scene's continuity and end state |
 
 ## Rules learned on the opening scene
 
@@ -48,13 +58,13 @@ scene's starting state, for continuity.
   the story sets: the tree is taller than the front door (2.1 m) and
   shorter than the ceiling (2.6 to 3.0 m); the husband is big (about
   2.1 m); the walk from the parked truck to the front door is about 8 m.
-  Decide such sizes in `plan.mjs`, then check them in the frames.
+  Decide such sizes in the modules of the things that have them, and
+  state each constraint as a test in `tests/story.test.mjs`.
 - **Plan the yard as carefully as the house.** The opening scene's action
   is on the lawn and the driveway: where the truck parks, where the tree is
   set down, where the dog sits, all within one wide frame.
 - **The outside matches the inside.** The house front is drawn from the same
-  plan as the rooms: one storey (no stairs on camera), a basement behind a
-  door, an attic we never see, a garage with a garage door, and every room
+  plan as the rooms: one storey (no stairs on camera), an attic we never see, a garage with a garage door, and every room
   reachable through a door.
 - **Long things are drawn in strips.** The painter sorts each primitive by
   one depth, so a long hedge, a wall or a roof slope drawn as one polygon
@@ -71,7 +81,7 @@ scene's starting state, for continuity.
 
 ## Running it
 
-    node --test "v4/tests/*.test.mjs"
+    node --test v4/tests/story.test.mjs v4/tests/arrival.test.mjs
     node v4/tools/run.mjs 1                       # the scene as text, a line a second
     node v4/tools/frames.mjs <out> 0 47 1         # PNGs and contact sheets
 

@@ -5,14 +5,16 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { run } from "../world/sim.mjs";
 import { wrap, dist, DT } from "../world/body.mjs";
-import { crossesWall, roomAt, isOutdoors, FRONT_DOOR, PLAN } from "../world/house.mjs";
+import { crossesWall, roomAt, isOutdoors } from "../world/places.mjs";
+import { PLAN } from "../world/plan.mjs";
+import { FRONT_DOOR } from "../house/door_opening.mjs";
 import { LYING_Y } from "../props/tree.mjs";
 import * as scene from "../scenes/arrival.mjs";
 
 const take = run(scene), F = take.frames;
 // Top speeds and turn rates, a little over each body's limits.
-const SPEED = { robot: 1.3, wife: 1.15, dog: 1.55, cat: 0.01 };
-const YAW = { robot: 2.45, wife: 2.45, dog: 4.05, cat: 3.05 };
+const SPEED = { husband: 1.3, wife: 1.15, dog: 1.55, cat: 0.01 };
+const YAW = { husband: 2.45, wife: 2.45, dog: 4.05, cat: 3.05 };
 
 test("every actor moves continuously, at most its top speed and turn rate", () => {
   for (let i = 1; i < F.length; i++) for (const n of Object.keys(SPEED)) {
@@ -24,7 +26,7 @@ test("every actor moves continuously, at most its top speed and turn rate", () =
 });
 
 test("nobody walks through a wall", () => {
-  for (let i = 1; i < F.length; i++) for (const n of ["robot", "wife", "dog"]) {
+  for (let i = 1; i < F.length; i++) for (const n of ["husband", "wife", "dog"]) {
     const a = F[i - 1].actors[n], b = F[i].actors[n];
     assert.ok(!crossesWall([a.x, a.z], [b.x, b.z], F[i - 1].door.angle), `${n} goes through a wall at ${F[i].t} s`);
   }
@@ -68,8 +70,8 @@ test("it ends as the next scene starts: parked, set down, hunched, the dog by hi
   assert.ok(dist([last.truck.x, last.truck.z], PLAN.park) < 0.2, "the truck is parked in the driveway");
   assert.ok(last.tree.resting && !last.tree.held && last.tree.y === LYING_Y, "the tree lies on the ground");
   assert.equal(roomAt([last.tree.x, last.tree.z]), "lawn");
-  assert.ok(a.robot.pose.hip < 45 && a.robot.pose.lean > 0.35, "he is hunched over it");
-  assert.ok(dist([a.robot.x, a.robot.z], [last.tree.x, last.tree.z]) < 1.0, "over it");
+  assert.ok(a.husband.pose.hip < 45 && a.husband.pose.lean > 0.35, "he is hunched over it");
+  assert.ok(dist([a.husband.x, a.husband.z], [last.tree.x, last.tree.z]) < 1.0, "over it");
   assert.equal(a.dog.posture, "sit");
   assert.equal(roomAt([a.dog.x, a.dog.z]), "lawn");
   assert.equal(last.door.angle, 0);

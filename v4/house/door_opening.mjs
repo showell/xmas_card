@@ -1,0 +1,31 @@
+// How the front door swings: an angle (0 shut, up to its stop) and an
+// angular velocity. A hand's push changes the velocity; friction slows it;
+// the stop holds it; shutting it on the frame latches it, with a thunk.
+//
+//   door: { angle, omega, push }
+
+import { DT } from "../world/body.mjs";
+import { PLAN } from "../world/plan.mjs";
+
+export const FRONT_DOOR = { hinge: PLAN.door.hinge, width: PLAN.door.width, height: PLAN.door.height, stopRadians: PLAN.door.stopRadians };
+const FRICTION = 1.2;
+
+// Step 1 of the frame: the door moves on its momentum.
+export function stepDoor(world) {
+  const door = world.door;
+  door.angle += door.omega * DT;
+  if (door.angle >= FRONT_DOOR.stopRadians) { door.angle = FRONT_DOOR.stopRadians; door.omega = Math.min(0, door.omega); }
+  if (door.angle <= 0) {
+    if (door.omega < 0) world.sounds.push({ name: "the front door shuts", at: [12.6, 16], loud: false });
+    door.angle = 0; door.omega = Math.max(0, door.omega);
+  }
+  door.omega *= Math.exp(-FRICTION * DT);
+  door.omega += (door.push ?? 0) * DT;
+  door.push = 0;
+}
+
+// The door's free edge (where its knob is), at an angle.
+export function doorEdge(angle) {
+  const [hx, hz] = FRONT_DOOR.hinge;
+  return [hx + Math.cos(angle) * FRONT_DOOR.width, hz + Math.sin(angle) * FRONT_DOOR.width];
+}

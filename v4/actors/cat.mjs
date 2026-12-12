@@ -3,7 +3,7 @@
 // are wide but for the odd slow blink; his ears flick at a sound; his tail
 // tip twitches.
 
-import { SPOTS } from "../world/house.mjs";
+import { SPOTS } from "../world/places.mjs";
 import { headingTo, wrap, dist, clamp } from "../world/body.mjs";
 
 export const name = "cat";
@@ -21,7 +21,7 @@ export const tasks = {};
 // What he watches: whatever moves most among the husband (or his truck),
 // the dog and the tree; the husband when nothing does.
 function subject(world) {
-  const r = world.actors.robot, d = world.actors.dog, t = world.truck;
+  const r = world.actors.husband, d = world.actors.dog, t = world.truck;
   const options = [
     { at: r.riding ? [t.x, t.z] : [r.x, r.z], y: r.riding ? 1.2 : 1.4, moving: r.riding ? Math.abs(t.speed) : Math.abs(r.speed) + Math.abs(r.yaw) * 0.3 },
     { at: [d.x, d.z], y: 0.4, moving: Math.abs(d.speed) * 1.2 },

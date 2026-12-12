@@ -3,8 +3,8 @@
 // is moving or might drop. Shut in, he waits on his bed.
 
 import { followPath, headingTo, wrap, dist, dirOf, clamp } from "../world/body.mjs";
-import { path, SPOTS, isOutdoors } from "../world/house.mjs";
-import { TREE_HALF } from "../props/tree.mjs";
+import { path, SPOTS, isOutdoors } from "../world/places.mjs";
+import { clearance } from "../props/tree.mjs";
 
 export const name = "dog";
 // A dog speeds up and turns smoothly: no darting, no snapping round.
@@ -17,16 +17,13 @@ export function start(spot, heading) {
   return { x, z, heading, speed: 0, yaw: 0, odometer: 0, at: spot, posture: "lying", pose: { wag: 0 }, settledFor: 0 };
 }
 
-// How far he keeps from the tree's middle: past its ends, further while
-// it is held or swinging, less once it lies still.
-const clearOf = (tree) => (tree.inBed ? 0 : tree.resting ? TREE_HALF + 0.3 : TREE_HALF + 0.9);
 
 // Where he goes to be by his owner: beside him, on the camera's side
 // (south-east), and clear of the tree.
 function besideOwner(world) {
-  const r = world.actors.robot, tr = world.tree;
+  const r = world.actors.husband, tr = world.tree;
   let p = [r.x + 1.7, r.z - 0.6];
-  const R = clearOf(tr) + 0.25, d = dist(p, [tr.x, tr.z]);
+  const R = clearance(tr) + 0.25, d = dist(p, [tr.x, tr.z]);
   if (R > 0 && d < R) { const k = R / Math.max(d, 1e-6); p = [tr.x + (p[0] - tr.x) * k, tr.z + (p[1] - tr.z) * k]; }
   return p;
 }
@@ -62,7 +59,7 @@ export const tasks = {
 export function standing(me, view) {
   const world = view.world;
   if (!isOutdoors([me.x, me.z])) { me.posture = "lying"; return { walk: { speed: 0, heading: me.heading }, pose: { wag: 0 } }; }
-  const here = [me.x, me.z], goal = besideOwner(world), owner = world.actors.robot, tr = world.tree;
+  const here = [me.x, me.z], goal = besideOwner(world), owner = world.actors.husband, tr = world.tree;
   const d = dist(here, goal), toOwner = headingTo(here, [owner.x, owner.z]);
   // Arrived (and until his owner moves well away): he stands a moment, then
   // sits, watching his owner, wagging.
@@ -76,7 +73,7 @@ export function standing(me, view) {
   // Steering: toward the goal; near the tree, round it, always on the side
   // he first chose (so he doesn't dither), more sharply the closer he is.
   let h = headingTo(here, goal);
-  const R = clearOf(tr), dt = dist(here, [tr.x, tr.z]);
+  const R = clearance(tr), dt = dist(here, [tr.x, tr.z]);
   if (R > 0 && dt < R + 0.8) {
     const away = headingTo([tr.x, tr.z], here);
     me.avoidSide = me.avoidSide ?? (wrap(h - away) >= 0 ? 1 : -1);

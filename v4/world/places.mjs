@@ -1,16 +1,12 @@
-// The house and its lot as the world uses them: where a body can be, the
-// paths between named spots, and the walls a step may not cross. Every
-// number comes from plan.mjs; nothing here moves.
+// The lot as the world uses it: which room a point is in, the walks between
+// named spots, and the walls a step may not cross. Every number comes from
+// the plan (plan.mjs); nothing here moves.
 
 import { PLAN } from "./plan.mjs";
 
-export { PLAN };
 export const ROOMS = PLAN.rooms;
 export const OUTDOORS = new Set(["street", "driveway", "lawn"]);
-export const HOUSE = PLAN.house;
 export const SPOTS = PLAN.spots;
-export const SILL = PLAN.sill;
-export const FRONT_DOOR = { hinge: PLAN.door.hinge, width: PLAN.door.width, height: PLAN.door.height, stopRadians: PLAN.door.stopRadians };
 
 // The room a point is in; anywhere off the lot is the street.
 export function roomAt([x, z]) {
@@ -21,23 +17,17 @@ export const isOutdoors = (p) => OUTDOORS.has(roomAt(p));
 
 // The path between two spots: the spots along it, by breadth-first search.
 export function path(from, to) {
-  if (!SPOTS[from] || !SPOTS[to]) throw new Error(`[house] no spot "${!SPOTS[from] ? from : to}"`);
+  if (!SPOTS[from] || !SPOTS[to]) throw new Error(`[places] no spot "${!SPOTS[from] ? from : to}"`);
   const prev = new Map([[from, null]]), queue = [from];
   while (queue.length) {
     const s = queue.shift();
     if (s === to) break;
     for (const [a, b] of PLAN.edges) for (const [p, q] of [[a, b], [b, a]]) if (p === s && !prev.has(q)) { prev.set(q, s); queue.push(q); }
   }
-  if (!prev.has(to)) throw new Error(`[house] no path from "${from}" to "${to}"`);
+  if (!prev.has(to)) throw new Error(`[places] no path from "${from}" to "${to}"`);
   const out = [];
   for (let s = to; s !== null; s = prev.get(s)) out.unshift(SPOTS[s]);
   return out;
-}
-
-// The front door's free edge, at an angle.
-export function doorEdge(angle) {
-  const [hx, hz] = FRONT_DOOR.hinge;
-  return [hx + Math.cos(angle) * FRONT_DOOR.width, hz + Math.sin(angle) * FRONT_DOOR.width];
 }
 
 // Is the straight step from p to q through a wall? A step crosses a wall

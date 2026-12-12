@@ -1,0 +1,17 @@
+// The living room, east of the hall through an arch: its front window, near
+// the door, with the cat's sill inside it.
+
+import * as windows from "./windows.mjs";
+
+export const SIZE = { width: 5.6, windowWidth: 1.6, windowFromWest: 0.9, sillDepth: 0.45, arch: [0.6, 3.0] };
+
+export function place(box) {
+  const F = box.z0;
+  const window = windows.place(box.x0 + SIZE.windowFromWest, SIZE.windowWidth);
+  const sill = { x0: window.x0, x1: window.x1, z0: F, z1: F + SIZE.sillDepth, y: windows.SIZE.sill };
+  return {
+    box, window, sill,
+    arch: { name: "arch", x: box.x0, a: F + SIZE.arch[0], b: F + SIZE.arch[1] },
+    spots: { sill: [(sill.x0 + sill.x1) / 2, F + 0.25] },
+  };
+}

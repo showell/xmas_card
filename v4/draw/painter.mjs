@@ -24,6 +24,11 @@ export function face(prims, cam, pts, normal, fill, stroke, bias = 0) {
   if (normal && !faces(cam, normal, c)) return;
   prims.push({ d: cam.depth(c) - bias, draw: poly(cam, pts, fill, stroke) });
 }
+// A flat patch of ground, its corners [x, z]: painted first, in the order
+// pushed, under everything that stands on it.
+export function groundPatch(prims, cam, corners, color) {
+  prims.push({ d: Infinity, draw: poly(cam, corners.map(([x, z]) => [x, 0, z]), color) });
+}
 export function shade(hex, k = 0.85) {
   const n = parseInt(hex.slice(1), 16);
   return `rgb(${((n >> 16) & 255) * k | 0},${((n >> 8) & 255) * k | 0},${(n & 255) * k | 0})`;

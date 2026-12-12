@@ -27,7 +27,7 @@ export function catFigure(cam, o, t) {
 export function figure(cam, name, o, t) {
   const dir = [Math.sin(o.heading), 0, Math.cos(o.heading)], foot = [o.x, 0, o.z];
   const side = dir[0] * cam.r[0] + dir[2] * cam.r[2], away = dir[0] * cam.f[0] + dir[2] * cam.f[2];
-  const k = name === "robot" ? ROBOT_SCALE : 1;
+  const k = name === "husband" ? ROBOT_SCALE : 1;
   const facing = side >= 0 ? 1 : -1, along = (o.odometer * 100) / k, moving = Math.abs(o.speed) > 0.05;
   return { d: cam.depth([o.x, 0.7, o.z]), name, draw: (ctx) => {
     ctx.save();
@@ -37,7 +37,7 @@ export function figure(cam, name, o, t) {
       Pets.dog(ctx, 0, 0, t, { pose: posture, u: ((along / 60) % 1 + 1) % 1, wag: o.pose.wag, facing, look: null, ...(posture === "lying" ? { up: 1 } : {}) });
     } else {
       const g = moving ? Motion.walkFeet(along, STRIDE, 7, 1) : { feet: [{ dx: -5, lift: 0 }, { dx: 6, lift: 0 }], bob: 0 };
-      const p = o.pose, held = name === "robot" && p.hands === 1;
+      const p = o.pose, held = name === "husband" && p.hands === 1;
       const hands = held ? [{ local: true, x: p.h0x, y: p.h0y }, { local: true, x: p.h1x, y: p.h1y }]
         : name === "wife" && p.reach > 0.05 ? [null, { local: true, x: 10 + 26 * p.reach, y: -56 - 10 * p.reach }] : [null, null];
       const pose = { x: 0, facing, turn: Math.max(0.45, Math.abs(side)), hip: (p.hip ?? 52) + g.bob, lean: (p.lean ?? 0) + (moving ? 0.05 : 0), feet: g.feet, hands, tilt: 0,

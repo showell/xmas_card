@@ -2,7 +2,8 @@
 // primary: she acts on her cues and fixes what she sees.
 
 import { followPath, headingTo, wrap, dist, dirOf } from "../world/body.mjs";
-import { path, SPOTS, doorEdge } from "../world/house.mjs";
+import { path, SPOTS } from "../world/places.mjs";
+import { doorEdge } from "../house/door_opening.mjs";
 
 export const name = "wife";
 export const gait = { accel: 1.4, decel: 2.0, yawRate: 2.4, yawAccel: 8 };

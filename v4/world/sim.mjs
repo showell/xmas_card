@@ -18,11 +18,13 @@
 // step under way, its standing orders. Nothing here knows a story time:
 // the scene runs until its call sheet is done.
 
-import { DT, stepWalker, stepTruck, easeNumbers } from "./body.mjs";
-import { FRONT_DOOR, isOutdoors } from "./house.mjs";
-import { stepTree, carryTree, TREE_HALF } from "../props/tree.mjs";
+import { DT, stepWalker, easeNumbers } from "./body.mjs";
+import { isOutdoors } from "./places.mjs";
+import { stepDoor } from "../house/door_opening.mjs";
+import { stepTree, carryTree } from "../props/tree.mjs";
+import * as truck from "../props/truck.mjs";
 
-export const RANK = ["wife", "robot", "cat", "dog"];
+export const RANK = ["wife", "husband", "cat", "dog"];
 const MAX_SECONDS = 120;
 
 const copy = (o) => JSON.parse(JSON.stringify(o));
@@ -88,7 +90,7 @@ function choose(cast, me, view) {
 }
 
 function apply(world, me, d, cast) {
-  if (d.drive) stepTruck(world.truck, d.drive);
+  if (d.drive) truck.step(world.truck, d.drive);
   if (me.riding) { /* placed with the truck in step 6 */ }
   else stepWalker(me, d.walk ?? { speed: 0, heading: me.heading }, d.gait ?? cast.gait);
   if (d.pose) easeNumbers(me.pose, d.pose, cast.poseRates);
@@ -101,30 +103,7 @@ function apply(world, me, d, cast) {
   for (const s of d.sounds ?? []) world.sounds.push(s);
 }
 
-// The front door: an angle and an angular velocity. A hand's push changes
-// the velocity; friction slows it; the stop and the frame stop it, and
-// shutting it on the frame makes the thunk.
-function stepDoor(world) {
-  const door = world.door;
-  door.angle += door.omega * DT;
-  if (door.angle >= FRONT_DOOR.stopRadians) { door.angle = FRONT_DOOR.stopRadians; door.omega = Math.min(0, door.omega); }
-  if (door.angle <= 0) {
-    if (door.omega < 0) world.sounds.push({ name: "the front door shuts", at: [12.6, 16], loud: false });
-    door.angle = 0; door.omega = Math.max(0, door.omega);
-  }
-  door.omega *= Math.exp(-1.2 * DT);
-  door.omega += (door.push ?? 0) * DT;
-  door.push = 0;
-}
-
 function carry(world) {
-  const robot = world.actors.robot, t = world.truck;
-  if (robot.riding) {
-    const [dx, dz] = [Math.sin(t.heading), Math.cos(t.heading)], right = [dz, -dx];
-    robot.x = t.x - right[0] * 0.45 - dx * 0.2; robot.z = t.z - right[1] * 0.45 - dz * 0.2;
-    robot.heading = t.heading; robot.speed = 0; robot.yaw = 0;
-  }
+  for (const a of Object.values(world.actors)) if (a.riding) truck.carryRider(world.truck, a);
   carryTree(world);
 }
-
-export { TREE_HALF };

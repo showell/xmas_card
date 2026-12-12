@@ -55,19 +55,6 @@ export function followPath(w, points, mem, pace, gait) {
   return { speed: Math.min(pace, braking) * facing, heading, done: false };
 }
 
-// The truck: { x, z, heading, speed } at its wheel (the driver's end), a
-// bicycle: its yaw is its speed times its steering curvature, which is
-// limited by its turning circle. The driver chooses { speed, curvature }.
-export const TRUCK = { accel: 1.4, decel: 2.0, minRadius: 3.2, steerRate: 0.5 };
-export function stepTruck(t, controls, dt = DT) {
-  const [dx, dz] = dirOf(t.heading);
-  t.x += dx * t.speed * dt; t.z += dz * t.speed * dt;
-  t.heading = wrap(t.heading + t.speed * t.curvature * dt);
-  t.speed = approach(t.speed, controls.speed, (controls.speed > t.speed ? TRUCK.accel : TRUCK.decel) * dt);
-  const k = clamp(controls.curvature, -1 / TRUCK.minRadius, 1 / TRUCK.minRadius);
-  t.curvature = approach(t.curvature, k, TRUCK.steerRate * dt);
-}
-
 // Pose numbers ease toward their targets at a bounded rate per second, so
 // a pose can't jump either. `rates` maps a key to its rate.
 export function easeNumbers(cur, target, rates, dt = DT) {
