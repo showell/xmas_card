@@ -82,3 +82,14 @@ says otherwise.
    second cameraman steps in close and looks down from the south; the
    robot topples onto his back, face up toward the camera, so his blink,
    the reaction, is held, and the wriggle plays in the same frame.
+
+8. **The careful re-bag, in the careless one's frame.** The same
+   west-south-west wide as shot 6, so the right way and the wrong way
+   read as a pair: he re-bags it carefully and ties the shorter rope in
+   a bow.
+
+9. **In with the tree, from the failed shoves' angle.** A cut back to the
+   view of the futile pushes (shot 4): this time the bagged tree slides
+   through the same door. The editor slows the heel kick as he heels the
+   door shut with his arms full, and the scene ends on the shut door with
+   the house lights, held for a beat before we go inside.

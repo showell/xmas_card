@@ -73,6 +73,17 @@ living room.
 13. Timing belongs to the director, pacing to the editor. The director
     gives each beat its real-world length, from the characters' moods.
     The editor decides how much of it the viewer sees.
+14. **Pairs.** The story is built of rhyming pairs, and the director
+    stages each half so the viewer feels the rhyme, sometimes with the
+    same camera angle, never necessarily:
+    - the futile pushes through the door, and the carry-in that
+      finally works, from the same angle;
+    - she opens the oven door carefully, he opens it hastily;
+    - he re-bags the tree carelessly, then carefully, with a bow;
+    - he hangs ornaments with frantic trips across the room, then
+      straight from the side table to the tree;
+    - the dog reacts to events and tries to behave, the cat plans ahead
+      and schemes.
 
 **In the code:** the director is the controller.
 
