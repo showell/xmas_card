@@ -34,4 +34,10 @@ says otherwise.
 
 5. **He looks back toward the rope.** The next action after the cut: he
    looks back toward the bag and the rope. This is the one shot where the
-   camera points west. *(Its framing: not yet decided.)*
+   camera points west. Over his shoulder: the camera is just behind him,
+   east of him, low and a little to one side, looking west past him. He
+   is in the near foreground on the right; the bag and the rope lie on
+   the lawn in the middle distance, with the truck beyond them. His
+   eyeline leads the frame. After the unbroken north-facing take, the
+   turn west disorients the viewer slightly, on purpose: something is
+   shifting in his head.
