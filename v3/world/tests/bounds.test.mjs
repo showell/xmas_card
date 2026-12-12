@@ -134,12 +134,12 @@ test("nobody puts a prop into a shut oven; into an open one, yes", () => {
   const putIn = (anchor) => () => {
     const s = twoRoomsStory();
     s.inventory.props.push("pie");
-    s.machines.push({ name: "pie", owner: "pie", movers: ["wife"], means: "hands 1", states: ["by the oven", "in the oven"], initial: "by the oven", moves: ["by the oven -> in the oven"], places: { "by the oven": "at the oven", "in the oven": { inside: "oven" } } });
-    s.events.push({ name: "she puts the pie in", actor: "wife", ...anchor, law: "pause", args: { pause: "a beat" }, moves: [{ move: "pie: by the oven -> in the oven", at: "start" }] });
+    s.machines.push({ name: "pie", owner: "pie", movers: ["wife"], means: "hands 1", states: ["in her hand", "in the oven"], initial: "in her hand", moves: ["in her hand -> in the oven"], places: { "in her hand": { heldBy: "wife", hands: 1 }, "in the oven": { inside: "oven" } } });
+    s.events.push({ name: "she puts the pie in", actor: "wife", ...anchor, law: "pause", args: { pause: "a beat" }, moves: [{ move: "pie: in her hand -> in the oven", at: "start" }] });
     return solve(s);
   };
   // Planted: as she starts to open it, the door is still shut.
-  assertWorldError(putIn({ with: "she opens the oven carefully" }), "director", 'pie: by the oven -> in the oven reaches into the oven, but oven door is "shut"; nobody reaches through a shut door');
+  assertWorldError(putIn({ with: "she opens the oven carefully" }), "director", 'pie: in her hand -> in the oven reaches into the oven, but oven door is "shut"; nobody reaches through a shut door');
   // Planted: the very moment it opens is still the moment it was shut (guards read just before).
   assertWorldError(putIn({ after: "she opens the oven carefully" }), "director", 'but oven door is "shut"');
   // The near miss: a beat after it is open.

@@ -9,7 +9,7 @@
 // Each step, the dog steps away from the nearest ornament still moving (one
 // of the group his shy event names, between its tumble's start and rest) if
 // it is within his alert distance, at his own speed, staying inside his
-// room and within a short scoot of where he lay. He faces the nearest ornament that has been swatted.
+// room, out of every fixture, and within a short scoot of where he lay. He faces the nearest ornament that has been swatted.
 //
 // The ornaments ending at his paws is an outcome, not an aim: the script
 // supervisor checks it afterward on the snapshots (checkRestNear, in
@@ -73,7 +73,8 @@ export function simulateReactions(solved, poseAt) {
         let q = [Math.min(room.x1 - m, Math.max(room.x0 + m, x)), Math.min(room.z1 - m, Math.max(room.z0 + m, z))];
         const off = Math.hypot(q[0] - start.point[0], q[1] - start.point[1]);
         if (off > DOG_SHY_MAX_METRES) q = [start.point[0] + ((q[0] - start.point[0]) / off) * DOG_SHY_MAX_METRES, start.point[1] + ((q[1] - start.point[1]) / off) * DOG_SHY_MAX_METRES];
-        p = q;
+        // Fixtures are solid: a step that would take him into one isn't taken.
+        if (!solved.plan.solidAt(q, start.heightMetres ?? 0)) p = q;
       }
       if (nearestSeen && nearestSeen.d > 0) facing = Math.atan2(nearestSeen.q[0] - p[0], nearestSeen.q[1] - p[1]);
       points.push(p); facings.push(facing);

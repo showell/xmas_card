@@ -89,7 +89,7 @@ function pathLaw(gait) {
     const lengthSeconds = p.lengthMetres / GAIT_METRES_PER_SECOND[gait];
     return {
       lengthSeconds, marks: {}, path: p,
-      at: (u) => { const { point, facingRadians } = pointAlong(p, clamp01(u) * p.lengthMetres); return { point, facingRadians, metres: clamp01(u) * p.lengthMetres }; },
+      at: (u) => { const { point, heightMetres, facingRadians } = pointAlong(p, clamp01(u) * p.lengthMetres); return { point, heightMetres, facingRadians, metres: clamp01(u) * p.lengthMetres }; },
     };
   };
 }
@@ -109,10 +109,11 @@ export const ORNAMENT_ROLLING_FRICTION = 0.12;
 // The swat's start: along the floor toward its mark, and down.
 export const SWAT_ALONG_METRES_PER_SECOND = 1.2;
 export const SWAT_DOWN_METRES_PER_SECOND = 1.0;
-// The heights of the branches, named once.
-export const BRANCH_HEIGHT_METRES = { "high branches": 1.6, "low branches": 0.7 };
-
 // { from: [x, z], heightMetres, toward: [x, z] } -> its motion; "#cling" at
+// the first floor contact, "#rest" when it stops, and `restPoint`. It falls
+// from where it hung: events.mjs gives `from` and `heightMetres` from the
+// mark of the state its move leaves (a branch's height is its mark's).
+//
 // the first floor contact, "#rest" when it stops, and `restPoint`.
 function tumble(args) {
   const { from, heightMetres: h, toward, ...rest } = args;

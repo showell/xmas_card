@@ -34,10 +34,11 @@
 //                            as that move of M (he carries the tree in only
 //                            on his own crossing; he may cross without it)
 //   { forcedBy: "M: a -> b" } both ways, for physics: this move happens only
-//                            with that move, and that move can't happen
-//                            while this machine stands where this move
-//                            starts unless this move happens too (the snip
-//                            forces the sproing; the sproing forces his fall)
+//                            at the same moment as that move, in its act, and
+//                            that move can't happen while this machine stands
+//                            where this move starts unless this move happens
+//                            too, at that moment (the snip forces the sproing;
+//                            the sproing forces his fall)
 //   { heard: "S" }           the acting character heard sound S (G13)
 //   { smelled: "S" }         the acting character smells S, wafted (G13)
 //
@@ -53,19 +54,28 @@
 //
 // Places. A place machine gives every state a place on the floor plan: an
 // actor's is a mark, a prop's a mark, `{ heldBy: actor, hands }`,
-// `{ heldBy: actor, mouth: true }`, `{ inside: fixture }` or `{ resting: true }`.
-// A prop in a mouth is no wider than that mouth holds. A door's place is its
-// opening, or the enclosure it shuts (`openStates`). An object has at most
-// one place machine.
+// `{ heldBy: actor, mouth: true }`, `{ wornBy: actor, at: spot }`,
+// `{ inside: fixture }` or `{ resting: true }`. A prop in a mouth is no wider
+// than that mouth holds. A worn prop (the pink ornament caught on his back,
+// the star on his antenna, the needle on the cat's paw, the mitts on his
+// hands) moves with its wearer at the spot's height (WORN_SPOT_HEIGHT_METRES)
+// and takes no hands: worn mitts leave both hands free for the turkey. Anyone
+// may put a prop on a wearer or take it off, within reach (audit.mjs); a
+// physics move puts one there only on the actor whose act causes it (the
+// zap, his charge). A door's place is its opening, or the enclosure it shuts
+// (`openStates`). An object has at most one place machine.
 //
 // Sizes. `widths: { state: metres }` on one of a prop's machines gives its
 // width in every state of that machine; a held prop is carried through an
 // opening only if it fits (events.mjs). So the opened tree jams in the door.
 //
 // Final states (G3). `final` names the state the machine must end the story
-// in, or a set of them ("at the dog's paws | at the tree's foot"): the
-// story ends in one. Each must be absorbing (no move out), and the end
-// check (checkFinalStates in events.mjs) holds every machine to its set.
+// in, or a set of them ("on the floor | at the tree's foot"): the story ends
+// in one, and the end check (checkFinalStates in events.mjs) holds every
+// machine to it. One final state is absorbing (no move out). A set is
+// closed as a whole: every state reachable from the set can reach the set
+// again, so leaving it is only ever on the way back into it (a knocked
+// ornament on the floor may be fetched, but only to the tree's foot).
 //
 // Groups (G1). `groups: { name: [machine names] }` declares the groups a
 // quantifier reads.
@@ -77,6 +87,9 @@ import { MOOD_TEMPO_FACTORS } from "./laws.mjs";
 
 const MACHINE_FIELDS = ["name", "owner", "states", "initial", "moves", "movers", "means", "final", "places", "openStates", "setsTempo", "widths"];
 const MOVE_FIELDS = ["move", "movers", "means", "guards"];
+// The spots a prop may be worn at, and each one's height above where its
+// wearer stands. "hands" needs a wearer with hands, "paw" one with a paw.
+export const WORN_SPOT_HEIGHT_METRES = Object.freeze({ hands: 0.9, back: 1.1, head: 1.6, antenna: 1.9, paw: 0.05 });
 // A prop move's means: a body's (its mover uses it) or physics' (a
 // consequence of the causing character's act, needing no free hand).
 export const PHYSICS_MEANS = ["static", "gravity", "spring"];
@@ -232,10 +245,17 @@ function buildMachine(inventory, spec) {
     // One state, or a set "a | b": the story ends in one of them.
     const finals = typeof spec.final === "string" ? spec.final.split("|").map((s) => s.trim()) : [spec.final];
     if (new Set(finals).size !== finals.length) fail(role, `${what}: final ${JSON.stringify(spec.final)} names a state twice`);
-    for (const s of finals) {
-      if (!states.has(s)) fail(role, `${what}: final ${JSON.stringify(s)} isn't one of its states`);
-      const outs = [...table.get(s).keys()];
-      if (outs.length > 0) fail(role, `${what}: final state "${s}" has a move out (to ${outs.join(", ")}); a final state is absorbing`);
+    for (const s of finals) if (!states.has(s)) fail(role, `${what}: final ${JSON.stringify(s)} isn't one of its states`);
+    const reachableFrom = (starts) => { const seen = new Set(starts), todo = [...starts]; while (todo.length) for (const to of table.get(todo.pop()).keys()) if (!seen.has(to)) { seen.add(to); todo.push(to); } return seen; };
+    if (finals.length === 1) {
+      const outs = [...table.get(finals[0]).keys()];
+      if (outs.length > 0) fail(role, `${what}: final state "${finals[0]}" has a move out (to ${outs.join(", ")}); a final state is absorbing`);
+    } else {
+      for (const s of reachableFrom(finals)) {
+        if (![...reachableFrom([s])].some((r) => finals.includes(r))) {
+          fail(role, `${what}: final set "${finals.join(" | ")}" isn't closed: from "${s}" the story can leave it and never come back; a final set is left only on the way back into it`);
+        }
+      }
     }
     final = Object.freeze(finals);
   }
@@ -255,8 +275,18 @@ function buildMachine(inventory, spec) {
       const place = spec.places[s];
       if (typeof place === "string") continue;
       if (isActorMachine) fail(role, `${what}: place "${s}" has no mark; every place of an actor is a mark`);
-      if (place === null || typeof place !== "object" || Array.isArray(place)) fail(role, `${what}: place "${s}" is a mark, { heldBy: actor, hands }, { heldBy: actor, mouth: true }, { inside: fixture } or { resting: true }, got ${JSON.stringify(place)}`);
+      if (place === null || typeof place !== "object" || Array.isArray(place)) fail(role, `${what}: place "${s}" is a mark, { heldBy: actor, hands }, { heldBy: actor, mouth: true }, { wornBy: actor, at: spot }, { inside: fixture } or { resting: true }, got ${JSON.stringify(place)}`);
       if (place.resting === true && Object.keys(place).length === 1) continue;   // where its tumble stopped
+      if ("wornBy" in place) {
+        // Worn or attached: it moves with its wearer and takes no hands.
+        refuseUnknownFields(role, `${what}, place "${s}"`, place, ["wornBy", "at"]);
+        if (inventory.kindOf(place.wornBy) !== "actors") fail(role, `${what}: place "${s}" is worn by ${JSON.stringify(place.wornBy)}, which isn't an actor`);
+        if (!(place.at in WORN_SPOT_HEIGHT_METRES)) fail(role, `${what}: place "${s}" is worn at ${JSON.stringify(place.at)}; the spots: ${Object.keys(WORN_SPOT_HEIGHT_METRES).join(", ")}`);
+        const body = inventory.meansOf(place.wornBy);
+        if (place.at === "hands" && body.hands === 0) fail(role, `${what}: place "${s}" is worn on ${place.wornBy}'s hands, but ${place.wornBy} has no hands`);
+        if (place.at === "paw" && !body.paw) fail(role, `${what}: place "${s}" is worn on ${place.wornBy}'s paw, but ${place.wornBy} has no paw`);
+        continue;
+      }
       if ("inside" in place) {
         // Inside an enclosure (the oven): a fixture whose door gates reach (floorplan.mjs).
         refuseUnknownFields(role, `${what}, place "${s}"`, place, ["inside"]);
@@ -277,7 +307,8 @@ function buildMachine(inventory, spec) {
       const holderHands = inventory.meansOf(place.heldBy).hands;
       if (holderHands < place.hands) fail(role, `${what}: place "${s}" is held in ${place.heldBy}'s ${place.hands} hand${place.hands === 1 ? "" : "s"}, but ${place.heldBy} has ${holderHands === 0 ? "no hands" : holderHands}; only hands hold a prop`);
     }
-    places = new Map(Object.entries(spec.places));
+    // Copies, frozen: nothing the caller changes later reaches the world.
+    places = new Map(Object.entries(spec.places).map(([s, p]) => [s, typeof p === "string" ? p : Object.freeze({ ...p })]));
     // The start counts (contact.mjs, continuity): nothing carried a prop to rest before the story.
     if (places.get(spec.initial)?.resting === true) fail(role, `machine ${name}: starts "${spec.initial}", resting where a tumble stopped, but no tumble carried it there; a prop starts at a mark, held, or inside an enclosure`);
     // A move into a held place is made by its holder alone, by as many hands
@@ -291,6 +322,14 @@ function buildMachine(inventory, spec) {
       if (held === null || typeof held !== "object" || held.heldBy === undefined || PHYSICS_MEANS.includes(means.kind)) continue;
       const others = movers.filter((m) => m !== held.heldBy);
       if (others.length > 0) fail(role, `${what}, move ${from} -> ${to}: is out of ${held.heldBy}'s ${held.mouth ? "mouth" : "hands"}, so ${held.heldBy} alone makes it (or physics), not ${others.join(" or ")}; handing over is two moves (one lets go, the other takes)`);
+    }
+    // A physics move puts a prop on a wearer only on the actor whose act
+    // causes it (the zap puts the pink one on his back by his own charge).
+    for (const [from, outs] of table) for (const [to, { movers, means }] of outs) {
+      const place = places.get(to);
+      if (place === null || typeof place !== "object" || place.wornBy === undefined || !PHYSICS_MEANS.includes(means.kind)) continue;
+      const others = movers.filter((m) => m !== place.wornBy);
+      if (others.length > 0) fail(role, `${what}, move ${from} -> ${to}: puts ${spec.owner} on ${place.wornBy} by ${means.text}, physics, so its mover is ${place.wornBy}, whose act causes it, not ${others.join(" or ")}`);
     }
     for (const [from, outs] of table) for (const [to, { movers, means }] of outs) {
       const place = places.get(to);
@@ -468,6 +507,12 @@ export function buildWorld({ inventory, machines: machineSpecs, groups: groupSpe
 // Every machine's initial state: machine name -> state.
 export function initialStates(world) {
   return new Map([...world.machines.values()].map((m) => [m.name, m.initial]));
+}
+// What an actor wears, given each machine's state: [props].
+export function propsWornBy(world, stateOf, actor) {
+  const worn = [];
+  for (const pm of world.propPlaceMachineOf.values()) if (pm.places?.get(stateOf(pm.name))?.wornBy === actor) worn.push(pm.owner);
+  return worn;
 }
 // What an actor holds, given each machine's state (`stateOf(machine)`):
 // [{ prop, hands, mouth }], from the props' place machines (hands 0 for a

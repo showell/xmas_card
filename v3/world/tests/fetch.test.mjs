@@ -36,7 +36,7 @@ function deedStory() {
     { name: FETCH, actor: "dog", after: "the dog shies", law: "fetch", args: { among: "high ones", furthestFrom: "the tree's foot" },
       moves: [{ move: "high ones: on the floor -> in his mouth", at: "#take" }] },
     { name: SET_DOWN, actor: "dog", after: FETCH, law: "set down", moves: ["high ones: in his mouth -> at the tree's foot"] },
-    { name: LIE_DOWN, actor: "dog", after: SET_DOWN, law: "lie down", args: { near: "the tree's foot", clearOf: "high ones" } },
+    { name: LIE_DOWN, actor: "dog", after: SET_DOWN, law: "lie down", args: { near: "the tree's foot" } },
   );
   return s;
 }
@@ -64,7 +64,7 @@ test("he fetches the one resting furthest from the tree's foot, from where the s
   // In his mouth it goes where he goes; set down, it lies at the tree's foot.
   const carrying = worldAt(solved, fetch.startSeconds + fetch.law.marks["#take"] + 0.5);
   assert.deepEqual(carrying.objects.get("ornament 2").holder, { actor: "dog", mouth: true });
-  assert.deepEqual(carrying.objects.get("ornament 2").place, carrying.objects.get("dog").place);
+  assert.deepEqual(carrying.objects.get("ornament 2").place.point, carrying.objects.get("dog").place.point);
   assert.deepEqual(carrying.objects.get("dog").hands, { total: 0, free: 0, holding: ["ornament 2"] });
   assert.equal(solved.stateAt("ornament 2", solved.endSeconds), "at the tree's foot");
   assert.equal(solved.stateAt("ornament 1", solved.endSeconds), "on the floor");
@@ -112,8 +112,9 @@ test("his mouth holds one prop, and he moves one prop in the whole story", () =>
   };
   assertWorldError(() => deed(second(false)), "director", "takes ornament 1 into dog's mouth, but it already holds ornament 2; a mouth holds one prop");
   assertWorldError(() => deed(second(true)), "director", "dog makes 4 prop moves in the story");
-  // The near miss: with no cap, the same two fetches pass.
-  deed((s) => { second(true)(s); delete s.inventory.propMovesAtMost; });
+  // Planted: the cap left out. A mouth's limit is part of the inventory, so
+  // a story can't lift it to certify two fetches.
+  assertWorldError(() => deed((s) => { second(true)(s); delete s.inventory.propMovesAtMost; }), "set and props", "dog has a mouth among its means, so its cap on the prop moves it makes is part of the inventory");
   // Planted: the same ornament picked up again from the tree's foot counts too (moves, not props).
   const again = (s) => {
     for (const n of [1, 2]) machineSpec(s, `ornament ${n}`).moves.push({ move: "at the tree's foot -> in his mouth", movers: ["dog"], means: "mouth" });
@@ -121,7 +122,8 @@ test("his mouth holds one prop, and he moves one prop in the whole story", () =>
     s.events.push({ name: "he picks it up again", actor: "dog", after: SET_DOWN, law: "pause", args: { pause: "a beat" }, moves: ["ornament 2: at the tree's foot -> in his mouth"] }, { ...lie, after: "he picks it up again" });
 
   };
-  assertWorldError(() => deed(again), "director", "dog makes 3 prop moves in the story");
+  // His mouth acts only through the deed's queries, so a plain event can't pick it up again.
+  assertWorldError(() => deed(again), "director", 'is by mouth, so it is made only by a fetch or a set-down event, whose query chooses the prop; "he picks it up again" is a pause event');
   // The near miss: the fetch and the set-down alone are his two.
   deed();
 });
@@ -131,10 +133,12 @@ test("he sets it down where he stands", () => {
   assertWorldError(() => deed((s) => { s.events = s.events.filter((e) => e.name !== FETCH); s.events.find((e) => e.name === SET_DOWN).after = "the dog shies"; }), "director", "dog sets down what he fetched, but no fetch of his comes before it");
   // Planted: set down by mouth into a resting state, a teleport back to where it rolled.
   const backToRest = (s) => { for (const n of [1, 2]) machineSpec(s, `ornament ${n}`).moves.push({ move: "in his mouth -> on the floor", movers: ["dog"], means: "mouth" }); s.events.find((e) => e.name === SET_DOWN).moves = ["high ones: in his mouth -> on the floor"]; s.events.pop(); };
-  assertWorldError(() => deed(backToRest), "director", "puts ornament 2 at rest where a tumble stopped, but no tumble carries it there");
+  assertWorldError(() => deed(backToRest), "director", "1.80 m from ornament 2 where the move puts it");
   // Planted: he takes one in his mouth from where the shy left him, not where it lies.
   const fromAfar = (s) => { s.events = s.events.filter((e) => ![FETCH, SET_DOWN, LIE_DOWN].includes(e.name)); s.events.push({ name: "he grabs", actor: "dog", after: "the dog shies", law: "pause", args: { pause: "a beat" }, moves: ["ornament 1: on the floor -> in his mouth"] }); };
-  assertWorldError(() => deed(fromAfar), "director", "is by mouth, but dog stands at");
+  assertWorldError(() => deed(fromAfar), "director", 'is by mouth, so it is made only by a fetch or a set-down event, whose query chooses the prop; "he grabs" is a pause event');
+  // Planted: a fetch that names the other ornament outright, bypassing the query.
+  assertWorldError(() => deed((s) => { s.events.find((e) => e.name === FETCH).moves = [{ move: "ornament 1: on the floor -> in his mouth", at: "#take" }]; }), "director", "names ornament 1 outright, but a fetch event's moves name the group");
   // The near miss: as written, he sets it down where he stands.
   deed();
 });
@@ -153,8 +157,9 @@ test("he lies down near the tree on no ornament, and the knocked ones end at his
   // The outcome, unaimed: every knocked ornament within reach of his paws.
   checkRestNear(solved, atThePaws);
   // Planted: no clear spot near the tree (an ornament as wide as the room), and clear of no group.
-  assertWorldError(() => deed((s) => { machineSpec(s, "ornament 1").widths["on the floor"] = 8; }), "director", `finds no spot near "the tree's foot" where dog lies on no ornament of "high ones"`);
-  assertWorldError(() => deed((s) => { s.events.find((e) => e.name === LIE_DOWN).args.clearOf = "nobody"; }), "director", 'lies down clear of "nobody", which isn\'t a group');
+  assertWorldError(() => deed((s) => { machineSpec(s, "ornament 1").widths["on the floor"] = 8; }), "director", `finds no spot near "the tree's foot" where dog lies on no prop`);
+  // Planted: the story can't choose what he lies clear of.
+  assertWorldError(() => deed((s) => { s.events.find((e) => e.name === LIE_DOWN).args.clearOf = "high ones"; }), "director", 'unknown field "clearOf"');
 });
 test("the fetch waits for the last rest", () => {
   // Planted: no shy, and he sets off once the first has rested, while the second still rolls.

@@ -41,7 +41,7 @@ test("a guard names a sound or smell; perception needs a floor plan", () => {
   assertWorldError(solveWith((s) => { moveSpec(s, "robot place", "in the hall -> in the kitchen").guards = [{ heard: "" }]; }), "actors", 'its "heard" guard names a sound');
   const story = twoRoomsStory();
   const world = buildStory(story);
-  assertWorldError(() => solveStory(world, story.events), "set and props", 'has a "heard" guard, so the story needs a floor plan');
+  assertWorldError(() => solveStory(world, story.events), "set and props", "a story is solved on a floor plan");
 });
 
 test("heard: the sound must have been made, and reach the hearer's room", () => {

@@ -111,7 +111,7 @@ export function twoRoomsStory() {
     marks: {
       "by the tree": [4.5, 3.7],
       "the box": [3.8, 3.4],
-      "high on the tree": [5, 4.4],
+      "high on the tree": [5, 4.4, 1.6],
       "dog's spot": [3, 4],
       "hall middle": [7.5, 3],
       "by the oven": [13.4, 2.8],

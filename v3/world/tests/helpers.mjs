@@ -6,9 +6,18 @@ import { WorldError } from "../errors.mjs";
 import { buildInventory } from "../inventory.mjs";
 import { buildWorld } from "../machines.mjs";
 import { solveStory } from "../events.mjs";
+import { buildFloorPlan } from "../floorplan.mjs";
 
+// Each built world's floor plan spec, so replayInOrder can solve on it.
+const planSpecs = new WeakMap();
 export function buildStory(story) {
-  return buildWorld({ inventory: buildInventory(story.inventory), machines: story.machines, groups: story.groups });
+  const world = buildWorld({ inventory: buildInventory(story.inventory), machines: story.machines, groups: story.groups });
+  if (story.plan) planSpecs.set(world, story.plan);
+  return world;
+}
+// The floor plan of a world built by buildStory.
+export function planOf(world) {
+  return buildFloorPlan(world, planSpecs.get(world));
 }
 
 // The machine spec named `name` in the story.
@@ -43,11 +52,22 @@ export function eventsWithout(story, name) {
 }
 
 // The events one after another: names any unnamed one, gives one with no
-// law a beat's pause (so each takes time and its moves land at its end),
+// law a beat's pause (so each takes time and its moves land at its end), or,
+// with a world, a walk to the new place's mark when it moves its actor's own
+// place (its other moves at its start: he takes the tree up, then walks),
+// or a swing when it moves a door,
 // puts the first at 0 and each other after the one before it (leaving an
 // anchored one alone).
-export function inOrder(events) {
-  const named = events.map((e, i) => ({ name: `event ${i + 1}`, ...("law" in e ? {} : { law: "pause", args: { pause: "a beat" } }), ...e }));
+export function inOrder(events, world = null) {
+  const walkOf = (e) => {
+    const own = world?.placeMachineOf.get(e.actor);
+    const texts = (e.moves ?? []).map((m) => (typeof m === "string" ? m : m.move));
+    const placeMove = own && texts.find((t) => t.startsWith(`${own.name}:`));
+    if (!placeMove) return texts.some((t) => world?.machines.get(t.split(":")[0])?.openStates) ? { law: "swing", moves: e.moves } : null;
+    const to = placeMove.split("->")[1].trim();
+    return { law: "walk", args: { to: [own.places.get(to)] }, moves: (e.moves ?? []).map((m) => (m === placeMove ? m : typeof m === "string" ? { move: m, at: "start" } : m)) };
+  };
+  const named = events.map((e, i) => ({ name: `event ${i + 1}`, ...("law" in e ? {} : walkOf(e) ?? { law: "pause", args: { pause: "a beat" } }), ...e, ...("law" in e ? {} : walkOf(e) ? { moves: walkOf(e).moves } : {}) }));
   return named.map((e, i) => {
     if ("at" in e || "after" in e || "with" in e) return e;
     return i === 0 ? { ...e, at: 0 } : { ...e, after: named[i - 1].name };
@@ -56,7 +76,7 @@ export function inOrder(events) {
 
 // The solved story of the events, one after another.
 export function replayInOrder(world, events) {
-  return solveStory(world, inOrder(events));
+  return solveStory(world, inOrder(events, world), planOf(world));
 }
 
 export function assertWorldError(fn, role, fragment) {

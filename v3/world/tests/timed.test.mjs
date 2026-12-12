@@ -3,12 +3,14 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { solveStory } from "../events.mjs";
+import { solveStory as solveOn } from "../events.mjs";
 import { buildLaw, PAUSE_SECONDS } from "../laws.mjs";
 import { doorwayStory } from "./doorway_story.mjs";
-import { assertWorldError, buildStory } from "./helpers.mjs";
+import { assertWorldError, buildStory, planOf } from "./helpers.mjs";
 
 const world = buildStory(doorwayStory());
+const plan = planOf(world);
+const solveStory = (w, events) => solveOn(w, events, plan);
 const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} isn't ${expected}`);
 
 // The first sproing as one act: his snip, and the sproing and his fall as
@@ -74,8 +76,8 @@ test("after an instant event is refused: write with for simultaneous", () => {
   // The third snip is instant, so "after" it would silently be "with" it.
   const afterSnip = (e) => { const sproing = named(e, "the sproing"); delete sproing.with; sproing.after = "the third snip"; };
   assertWorldError(solveWith(afterSnip), "director", 'is after "the third snip", whose law is instant (no length), so the two would be simultaneous; write with for simultaneous');
-  // The near miss: after the sproing, which has a length.
-  solveWith((e) => { const fall = named(e, "he is thrown back"); delete fall.with; fall.after = "the sproing"; fall.moves[0].at = "start"; })();
+  // The near miss: with the snip, as written.
+  solveWith(() => {})();
 });
 
 test("an event's law is a known law with its args", () => {
@@ -85,7 +87,7 @@ test("an event's law is a known law with its args", () => {
 
 test("a move lands at its event's start, end or a mark of its law", () => {
   assertWorldError(solveWith((e) => { named(e, "the sproing").moves[0].at = "#bang"; }), "director", 'is at "#bang"; a move is at "start", "end" or a mark of its law (none)');
-  solveWith((e) => { named(e, "the sproing").moves[0].at = "end"; named(e, "he is thrown back").after = "the sproing"; delete named(e, "he is thrown back").with; })();
+  solveWith((e) => { named(e, "he is thrown back").moves[1].at = "end"; })();
 });
 
 test("a consequence is the causing character's event (G8)", () => {
@@ -113,12 +115,12 @@ test("ties hold across an act's consequences, and not across acts (G5)", () => {
   assertWorldError(solveWith((e) => { delete named(e, "he is thrown back").of; }), "director", "forces robot body: standing -> thrown back, which its act doesn't make");
 });
 
-test("a forced move comes at or after its forcing move", () => {
-  // The tree opens at the sproing's end, but his fall starts with the snip.
-  const fallsFirst = (e) => { named(e, "the sproing").moves[0].at = "end"; named(e, "he is thrown back").with = "the third snip"; };
-  assertWorldError(solveWith(fallsFirst), "director", "robot body: standing -> thrown back is forced by tree: on the lawn, bagged -> open on the lawn, which comes later");
-  // The near miss: his fall starts at the sproing's end.
-  solveWith((e) => { named(e, "the sproing").moves[0].at = "end"; named(e, "he is thrown back").after = "the sproing"; delete named(e, "he is thrown back").with; })();
+test("a forced move comes at the same moment as its forcing move", () => {
+  // Planted: his fall a beat after the sproing that causes it.
+  const fallsLate = (e) => { named(e, "he is thrown back").plus = "a beat"; };
+  assertWorldError(solveWith(fallsLate), "director", "forces robot body: standing -> thrown back, which its act doesn't make at that moment");
+  // The near miss: his fall starts with the sproing.
+  solveWith(() => {})();
 });
 
 test("laws are closed form: any moment on its own, the same every time", () => {

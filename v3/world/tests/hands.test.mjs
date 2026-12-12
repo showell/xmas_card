@@ -110,7 +110,9 @@ test("an actor's means are hands (1 or 2), a paw, a foot or a mouth", () => {
   assertWorldError(inv((i) => { i.means["oven door"] = { hands: 1 }; }), "set and props", 'means names "oven door", which isn\'t an actor');
   assertWorldError(inv((i) => { i.means.dog = { mouth: true }; }), "set and props", "dog's mouth is { holdsUpToMetres }");
   assertWorldError(inv((i) => { i.means.dog = { mouth: { holdsUpToMetres: 0 } }; }), "set and props", "dog's mouth holds a prop up to some metres wide, more than 0");
-  inv((i) => { i.means.dog = { mouth: { holdsUpToMetres: 0.12 } }; })();
+  // A mouth comes with its cap on the prop moves (the dog's limited means).
+  assertWorldError(inv((i) => { i.means.dog = { mouth: { holdsUpToMetres: 0.12 } }; }), "set and props", "dog has a mouth among its means, so its cap");
+  inv((i) => { i.means.dog = { mouth: { holdsUpToMetres: 0.12 } }; i.propMovesAtMost = { dog: 2 }; })();
   inv((i) => { i.means.wife = { hands: 1 }; })();
 });
 test("hands are finite from the start, and never go negative", () => {

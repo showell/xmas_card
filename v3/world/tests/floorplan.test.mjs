@@ -101,11 +101,11 @@ test("a prop's place is a mark or its holder, one place machine per object", () 
   twoRoomsWith(herHand)();
 });
 
-test("a story with places or paths needs a floor plan", () => {
+test("every story is solved on a floor plan: there is no physics-free world", () => {
   const story = walkingStory();
-  assertWorldError(() => solveStory(buildStory(story), story.events), "set and props", "machine robot place has places, so the story needs a floor plan");
-  const doorway = doorwayStory();
-  assertWorldError(() => solveStory(buildStory(doorway), [{ name: "a walk", actor: "robot", at: 0, law: "walk", args: { to: ["hall"] } }]), "set and props", 'event "a walk" walks a path, so the story needs a floor plan');
+  assertWorldError(() => solveStory(buildStory(story), story.events), "set and props", "a story is solved on a floor plan");
+  const world = buildStory(story);
+  solveStory(world, story.events, buildFloorPlan(world, story.plan));
 });
 
 // Walking.

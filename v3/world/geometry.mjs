@@ -1,5 +1,7 @@
 // Plane geometry on the floor plan: points are [x, z] in metres (x east,
-// z north), facings are radians (0 north, positive toward east).
+// z north), or [x, z, height] where a height matters (a mark on a branch, the
+// cat in the tree); distances along the floor read x and z alone. Facings are
+// radians (0 north, positive toward east).
 
 // A path: its points and its length, with each point's distance along it.
 export function path(points) {
@@ -11,21 +13,24 @@ export function path(points) {
 }
 
 export function isPoint(p) {
-  return Array.isArray(p) && p.length === 2 && p.every((v) => typeof v === "number" && Number.isFinite(v));
+  return Array.isArray(p) && (p.length === 2 || p.length === 3) && p.every((v) => typeof v === "number" && Number.isFinite(v));
 }
 
 export function distance(a, b) {
   return Math.hypot(b[0] - a[0], b[1] - a[1]);
 }
 
-// The point `metres` along a path, and the facing there; clamped to its ends.
+// The point `metres` along a path ([x, z]), its height (between the heights of
+// its points, 0 where a point gives none: climbing the tree), and the facing
+// there; clamped to its ends.
 export function pointAlong(p, metres) {
   const d = Math.max(0, Math.min(p.lengthMetres, metres));
   let i = 1;
   while (i < p.points.length - 1 && d > p.distances[i]) i++;
   const A = p.points[i - 1], B = p.points[i], piece = p.distances[i] - p.distances[i - 1];
   const ux = piece > 0 ? (B[0] - A[0]) / piece : 0, uz = piece > 0 ? (B[1] - A[1]) / piece : 0, s = d - p.distances[i - 1];
-  return { point: [A[0] + ux * s, A[1] + uz * s], facingRadians: Math.atan2(ux, uz) };
+  const hA = A[2] ?? 0, hB = B[2] ?? 0, share = piece > 0 ? s / piece : 1;
+  return { point: [A[0] + ux * s, A[1] + uz * s], heightMetres: hA + (hB - hA) * share, facingRadians: Math.atan2(ux, uz) };
 }
 
 // A box { x0, x1, z0, z1 } holds a point, edges included.

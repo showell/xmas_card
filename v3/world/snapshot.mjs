@@ -9,11 +9,17 @@
 //
 // Every object of the inventory is in it:
 //
-//   actor    { kind: "actors", states: { machine: state }, place: { room, point },
-//              facingRadians, event, gesture, face, hands: { total, free, holding: [props] } }
-//   prop     { kind: "props", states, place: { room, point } | { inside, room, point }
-//              | { opening, rooms, point } | { enclosure, room, point }, holder }
+//   actor    { kind: "actors", states: { machine: state }, place: { room, point, heightMetres, position },
+//              facingRadians, event, gesture, face, hands: { total, free, holding: [props] }, wearing: [props] }
+//   prop     { kind: "props", states, place: { room, point, heightMetres, position } | { inside, ... }
+//              | { opening, rooms, ... } | { enclosure, ... }, holder, wearer }
 //   fixture  { kind: "fixtures", place: { room, point } }   (a room: its centre, and itself)
+//
+// A 2.5D world (architecture.md): `point` is [x, z] on the floor plan,
+// `heightMetres` the height above the floor, and `position` the two
+// together, [x, z, height]. An actor stands at its mark's height (the cat in
+// the tree) or its path's; a held prop is at its holder's hand or mouth
+// height (HELD_HEIGHT_METRES), a worn one at its spot's (machines.mjs).
 //
 // An actor stands where its paths put it: on a path while walking it, at
 // its end after, and at its first place's mark before any. It faces its
@@ -35,15 +41,25 @@
 
 import { fail, refuseUnknownFields } from "./errors.mjs";
 import { PATH_LAWS } from "./laws.mjs";
-import { parseMoveRef, propsHeldBy } from "./machines.mjs";
+import { parseMoveRef, propsHeldBy, propsWornBy, WORN_SPOT_HEIGHT_METRES } from "./machines.mjs";
 import { sampleReaction, tumblesOf } from "./reactions.mjs";
 
 // How near the dog an ornament rests to count as at his paws.
 export const AT_THE_PAWS_METRES = 1.0;
+// How high above where its holder stands a held prop is: in a hand, at arm's
+// height; in a mouth, at the dog's.
+export const HELD_HEIGHT_METRES = Object.freeze({ hands: 0.9, mouth: 0.3 });
+
+// A place with its position, [x, z, height], every part frozen.
+export function placed(place) {
+  const point = Object.freeze([place.point[0], place.point[1]]), heightMetres = place.heightMetres ?? 0;
+  const out = { ...place, point, heightMetres, position: Object.freeze([point[0], point[1], heightMetres]) };
+  if (out.rooms) out.rooms = Object.freeze([...out.rooms]);
+  return Object.freeze(out);
+}
 
 function checkSeconds(solved, t) {
   if (typeof t !== "number" || !Number.isFinite(t) || t < 0) fail("director", `a story time is seconds from 0, got ${JSON.stringify(t)}`);
-  if (solved.plan === null) fail("set and props", "world(t) places every object, so the story needs a floor plan");
 }
 
 const centreOfBox = (b) => [(b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2];
@@ -54,13 +70,14 @@ const centreOfBox = (b) => [(b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2];
 export function actorPose(solved, actor, t, tables = solved.reactions) {
   const { world, plan } = solved;
   const pm = world.placeMachineOf.get(actor);
-  let point = pm ? plan.marks.get(pm.places.get(pm.initial)) : null, facing = 0;
+  const first = pm ? plan.marks.get(pm.places.get(pm.initial)) : null;
+  let point = first, height = first?.[2] ?? 0, facing = 0;
   const mine = [...solved.events.values()].filter((ev) => ev.event.actor === actor && ev.startSeconds <= t).sort((p, q) => p.startSeconds - q.startSeconds);
   for (const ev of mine) {
     if (PATH_LAWS.includes(ev.event.law)) {
       const u = ev.law.lengthSeconds > 0 ? Math.min(1, (t - ev.startSeconds) / ev.law.lengthSeconds) : 1;
       const at = ev.law.at(u);
-      point = at.point; facing = at.facingRadians;
+      point = at.point; height = at.heightMetres ?? 0; facing = at.facingRadians;
     } else if (ev.event.law === "shy" && tables?.has(ev.name)) {
       const at = sampleReaction(tables.get(ev.name), t);
       point = at.point; facing = at.facingRadians;
@@ -70,7 +87,7 @@ export function actorPose(solved, actor, t, tables = solved.reactions) {
       facing = Math.atan2(x - point[0], z - point[1]);
     }
   }
-  return { point, room: point ? plan.roomAt(point) : null, facingRadians: facing };
+  return { point: point && [point[0], point[1]], heightMetres: height, room: point ? plan.roomAt(point) : null, facingRadians: facing };
 }
 
 // The event an actor is in at t: the latest started that holds t.
@@ -89,21 +106,25 @@ function movesProp(world, ev, prop) {
   return (ev.event.moves ?? []).some((m) => world.machines.get(parseMoveRef("director", ev.name, typeof m === "string" ? m : m.move).machine).owner === prop);
 }
 
-// Where a resting prop stopped at t: its last tumble's rest point, or null
-// if no tumble has carried it. `events` is the solved story's events.
-export function restingPoint(world, events, prop, t) {
+// Where a resting prop stopped at t: its last tumble's rest point. A prop
+// at rest that no tumble carried there is the director's error, here, once
+// (a prop comes to rest only at its tumble's end). `events` is the solved
+// story's events.
+export function restingPoint(world, events, prop, t, state) {
   const last = [...events.values()].filter((ev) => ev.event.law === "tumble" && ev.startSeconds <= t && movesProp(world, ev, prop)).sort((x, y) => x.startSeconds - y.startSeconds).pop();
-  return last ? last.law.restPoint : null;
+  if (!last) fail("director", `${prop} is "${state}", resting where a tumble stopped, but no tumble carries it there; a prop comes to rest only at the end of its tumble, along the law's path from where it was`);
+  return last.law.restPoint;
 }
 
 // Where a prop is at t, given its machines' states (`stateOf`) and where
-// each actor stands (`placeOfActor(actor) -> { room, point }`): the one rule
-// for a prop's place, read by world(t) and by the contact rule (contact.mjs).
-// -> { place, holder }.
-export function propPlace(solved, prop, stateOf, t, placeOfActor) {
+// each actor stands (`placeOfActor(actor) -> { room, point, heightMetres }`):
+// the one rule for a prop's place, read by world(t) and by the physics audit
+// (audit.mjs). `carried: false` leaves out a tumble carrying it, for the
+// audit's check that a law starts where its prop was. -> { place, holder, wearer }.
+export function propPlace(solved, prop, stateOf, t, placeOfActor, carried = true) {
   const { world, plan } = solved;
   const pm = world.propPlaceMachineOf.get(prop);
-  let place, holder = null;
+  let place, holder = null, wearer = null;
   if (pm.openStates !== null) {
     const hung = plan.doorPlace(pm), o = hung.opening;
     if (o) {
@@ -111,33 +132,36 @@ export function propPlace(solved, prop, stateOf, t, placeOfActor) {
       place = { opening: o.name, rooms: o.rooms, point: o.x !== undefined ? [o.x, mid] : [mid, o.z] };
     } else place = { enclosure: hung.enclosure.fixture, room: hung.enclosure.room, point: hung.enclosure.point };
   } else {
-    const p = pm.places.get(stateOf(pm.name));
-    if (typeof p === "string") place = { room: plan.roomAt(plan.marks.get(p)), point: plan.marks.get(p) };
+    const state = stateOf(pm.name), p = pm.places.get(state);
+    if (typeof p === "string") { const m = plan.marks.get(p); place = { room: plan.roomAt(m), point: m, heightMetres: m[2] ?? 0 }; }
     else if (p.inside !== undefined) { const e = plan.enclosures.get(p.inside); place = { inside: e.fixture, room: e.room, point: e.point }; }
     else if (p.resting) {
-      // Where its last tumble stopped.
-      const rest = restingPoint(world, solved.events, prop, t);
-      if (!rest) fail("director", `${prop} is "${stateOf(pm.name)}", resting where it stopped, but no tumble has carried it`);
+      const rest = restingPoint(world, solved.events, prop, t, state);
       place = { room: plan.roomAt(rest), point: rest };
+    } else if (p.wornBy !== undefined) {
+      wearer = { actor: p.wornBy, at: p.at };
+      const body = placeOfActor(p.wornBy);
+      place = { room: body.room, point: body.point, heightMetres: (body.heightMetres ?? 0) + WORN_SPOT_HEIGHT_METRES[p.at] };
     } else {
       holder = p.mouth ? { actor: p.heldBy, mouth: true } : { actor: p.heldBy, hands: p.hands };
-      place = placeOfActor(p.heldBy);
+      const body = placeOfActor(p.heldBy);
+      place = { room: body.room, point: body.point, heightMetres: (body.heightMetres ?? 0) + HELD_HEIGHT_METRES[p.mouth ? "mouth" : "hands"] };
     }
   }
   // While a tumble carries it, it is where its law puts it, and how high.
   for (const ev of solved.events.values()) {
-    if (ev.event.law !== "tumble" || t < ev.startSeconds || t >= ev.endSeconds || !movesProp(world, ev, prop)) continue;
+    if (!carried || ev.event.law !== "tumble" || t < ev.startSeconds || t > ev.endSeconds || !movesProp(world, ev, prop)) continue;
     const at = ev.law.at((t - ev.startSeconds) / ev.law.lengthSeconds);
     place = { room: plan.roomAt(at.point), point: at.point, heightMetres: at.heightMetres };
   }
-  return { place, holder };
+  return { place: placed(place), holder, wearer };
 }
 
 export function worldAt(solved, t) {
   checkSeconds(solved, t);
   const { world, plan } = solved;
   const stateOf = (machine) => solved.stateAt(machine, t);
-  const statesOf = (owner) => Object.fromEntries([...world.machines.values()].filter((m) => m.owner === owner).map((m) => [m.name, stateOf(m.name)]));
+  const statesOf = (owner) => Object.freeze(Object.fromEntries([...world.machines.values()].filter((m) => m.owner === owner).map((m) => [m.name, stateOf(m.name)])));
   const objects = new Map();
 
   for (const actor of world.inventory.actors) {
@@ -146,21 +170,22 @@ export function worldAt(solved, t) {
     const holding = propsHeldBy(world, stateOf, actor);
     const total = world.inventory.meansOf(actor).hands;
     objects.set(actor, Object.freeze({
-      kind: "actors", states: statesOf(actor), place: Object.freeze({ room: pose.room, point: Object.freeze([...pose.point]) }), facingRadians: pose.facingRadians,
+      kind: "actors", states: statesOf(actor), place: placed({ room: pose.room, point: pose.point, heightMetres: pose.heightMetres }), facingRadians: pose.facingRadians,
       event: ev?.name ?? null, gesture: ev?.event.gesture ?? null, face: ev?.event.face ?? null,
-      hands: { total, free: total - holding.reduce((n, h) => n + h.hands, 0), holding: holding.map((h) => h.prop) },
+      hands: Object.freeze({ total, free: total - holding.reduce((n, h) => n + h.hands, 0), holding: Object.freeze(holding.map((h) => h.prop)) }),
+      wearing: Object.freeze(propsWornBy(world, stateOf, actor)),
     }));
   }
 
   for (const prop of world.inventory.props) {
-    const { place, holder } = propPlace(solved, prop, stateOf, t, (actor) => objects.get(actor).place);
-    objects.set(prop, Object.freeze({ kind: "props", states: statesOf(prop), place: Object.freeze({ ...place, point: Object.freeze([...place.point]) }), holder: holder && Object.freeze(holder) }));
+    const { place, holder, wearer } = propPlace(solved, prop, stateOf, t, (actor) => objects.get(actor).place);
+    objects.set(prop, Object.freeze({ kind: "props", states: statesOf(prop), place, holder: holder && Object.freeze(holder), wearer: wearer && Object.freeze(wearer) }));
   }
 
   for (const fixture of world.inventory.fixtures) {
     const box = plan.rooms.get(fixture) ?? plan.fixturePlaces.get(fixture);
     const room = plan.rooms.has(fixture) ? fixture : box.room;
-    objects.set(fixture, Object.freeze({ kind: "fixtures", place: { room, point: centreOfBox(box) } }));
+    objects.set(fixture, Object.freeze({ kind: "fixtures", place: Object.freeze({ room, point: Object.freeze(centreOfBox(box)) }) }));
   }
   return Object.freeze({ seconds: t, objects });
 }

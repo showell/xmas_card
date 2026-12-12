@@ -19,8 +19,10 @@
 // makes in the whole story ("the one time in the movie that he moves an
 // object": machines.md 1, exactly two ornament moves, the fetch and the
 // set-down). It counts moves, not props, so the same ornament picked up
-// twice counts twice. It is checked over the solved story (events.mjs);
-// each actor may otherwise make exactly the moves the machines name it as
+// twice counts twice. It is checked over the solved story (events.mjs). An
+// actor with a mouth among its means (the dog: a mouth and nothing else)
+// must give its cap: limited means come with their limit, never optional.
+// Each actor may otherwise make exactly the moves the machines name it as
 // mover for.
 //
 //   buildInventory({ actors, fixtures, props, furniture,
@@ -95,6 +97,8 @@ export function buildInventory(spec) {
     }
     means.set(actor, Object.freeze({ hands: body.hands ?? 0, paw: body.paw === true, foot: body.foot === true, mouth }));
   }
+
+  for (const [actor, body] of means) if (body.mouth && !limits.has(actor)) fail(ROLE, `inventory: ${actor} has a mouth among its means, so its cap on the prop moves it makes is part of the inventory: give propMovesAtMost: { ${actor}: N }`);
 
   const ofKind = (kind) => new Set([...kindOf].filter(([, k]) => k === kind).map(([n]) => n));
   return Object.freeze({

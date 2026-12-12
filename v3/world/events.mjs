@@ -54,22 +54,28 @@
 // `args: { among: group, furthestFrom: mark }`, walks him from where the shy
 // left him to the member of the group resting furthest from the mark, and
 // back to the mark; a `set down` event sets it down there, where he stands;
-// a `lie down` event, `args: { near: mark, clearOf: group }`, walks him to
-// the nearest spot where he lies on no ornament. A fetch or set-down event
-// names no ornament: its moves name the group, and stand for the member the
-// query chose. A mouth holds one prop at a time, and an actor's
-// `propMovesAtMost` (inventory.mjs) is checked over the whole story.
+// a `lie down` event, `args: { near: mark }`, walks him to
+// the nearest spot where he lies on no prop (the audit checks it against
+// every prop). A fetch or set-down event names no ornament: its moves name
+// the group, and stand for the member the query chose; a move into or out of
+// a mouth is made only by those two events, so the query can't be bypassed.
+// A mouth holds one prop at a time, and an actor's `propMovesAtMost`
+// (inventory.mjs) is checked over the whole story.
 //
-//   solveStory(world, events, floorPlan?) -> the solved story: events, changes, stateAt, choices
+// Every story is solved on a floor plan: there is no physics-free world.
+// solveStory ends by running the physics audit (audit.mjs) and refuses a
+// story that fails it.
+//
+//   solveStory(world, events, floorPlan) -> the solved story: events, changes, stateAt, choices
 //   checkFinalStates(world, solved) -> throws unless every machine with a
 //                                      final state ends in it (G3)
 
 import { fail, refuseUnknownFields } from "./errors.mjs";
-import { BRANCH_HEIGHT_METRES, buildLaw, MARK_PATH_LAWS, MOOD_TEMPO_FACTORS, PATH_LAWS, REACTION_BEAT_SECONDS, TEMPO_LAWS, waftSeconds, withTempo } from "./laws.mjs";
+import { buildLaw, MARK_PATH_LAWS, MOOD_TEMPO_FACTORS, PATH_LAWS, REACTION_BEAT_SECONDS, TEMPO_LAWS, waftSeconds, withTempo } from "./laws.mjs";
 import { distance } from "./geometry.mjs";
 import { furthestResting, lyingSpot } from "./queries.mjs";
 import { simulateReactions } from "./reactions.mjs";
-import { checkContact } from "./contact.mjs";
+import { checkAudit } from "./audit.mjs";
 import { actorPose, restingPoint } from "./snapshot.mjs";
 import { initialStates, moveKey, parseMoveRef, PERCEPTION_FORMS, PHYSICS_MEANS, propsHeldBy } from "./machines.mjs";
 
@@ -261,7 +267,7 @@ function withChoices(world, byName, choices) {
       if (typeof written?.move !== "string") return entry;
       const mv = parseMoveRef(ROLE, `event "${name}"`, written.move);
       const members = world.groups.get(mv.machine);
-      if (!members) return entry;
+      if (!members) fail(ROLE, `event "${name}": ${written.move} names ${mv.machine} outright, but a ${e.law} event's moves name the group and stand for the member its query chose`);
       if (!members.includes(chosen)) fail(ROLE, `event "${name}": ${written.move} names the group "${mv.machine}", but the query chose ${chosen}, which isn't in it`);
       return { ...written, move: moveKey(chosen, mv.from, mv.to) };
     });
@@ -303,26 +309,15 @@ function checkConsequenceAnchors(byName, acts) {
 // or have a place.
 function resolvePaths(world, plan, byName, shyEnds = new Map()) {
   const resolved = new Map(), choices = new Map();
-  if (plan === null) {
-    for (const e of byName.values()) if (e.law === "set down") fail("set and props", `event "${e.name}" sets down what was fetched, so the story needs a floor plan`);
-    for (const m of world.machines.values()) for (const [from, outs] of m.table) for (const [to, { guards }] of outs) {
-      const perceiving = guards.find((g) => PERCEPTION_FORMS.includes(g.form));
-      if (perceiving) fail("set and props", `machine ${m.name}, move ${from} -> ${to} has a "${perceiving.form}" guard, so the story needs a floor plan (its rooms carry sound and smell)`);
-    }
-    for (const m of world.machines.values()) if (m.places !== null || m.openStates !== null) fail("set and props", `machine ${m.name} has ${m.places !== null ? "places" : "openStates"}, so the story needs a floor plan`);
-    for (const e of byName.values()) if (PATH_LAWS.includes(e.law)) fail("set and props", `event "${e.name}" walks a path, so the story needs a floor plan`);
-    for (const e of byName.values()) if (e.law === "tumble" || e.law === "shy") fail("set and props", `event "${e.name}" moves on the floor (law "${e.law}"), so the story needs a floor plan`);
-    return { resolved, choices };
-  }
   for (const e of byName.values()) {
     if ("facing" in e && !plan.marks.has(e.facing)) fail(ROLE, `event "${e.name}": faces "${e.facing}", which isn't a mark of the floor plan`);
     if ("facing" in e && !world.placeMachineOf.has(e.actor)) fail(ROLE, `event "${e.name}": ${e.actor} faces a mark but has no place machine`);
   }
-  // A tumble's args name a branch and a mark: { height: "high branches", toward: mark }.
-  // It is physics, so it is a consequence in the causing character's act. It
-  // starts where its prop is (contact.mjs, continuity): its one move leaves
-  // a state placed at a mark, and that mark is where it falls from; the move
-  // puts the prop at rest.
+  // A tumble's args name a mark it is knocked toward: { toward: mark }. It
+  // is physics, so it is a consequence in the causing character's act. It
+  // starts where its prop is: its one move leaves a state placed at a mark,
+  // and that mark (with its height: the branch's) is where it falls from; the
+  // move puts the prop at rest. The audit checks the law's path starts there.
   for (const e of byName.values()) {
     if (e.law === "shy") {
       refuseUnknownFields(ROLE, `event "${e.name}", its args`, e.args ?? {}, ["awayFrom"]);
@@ -333,9 +328,8 @@ function resolvePaths(world, plan, byName, shyEnds = new Map()) {
     const label = `event "${e.name}"`, args = e.args ?? {};
     if (!("of" in e)) fail(ROLE, `${label}: a tumble is physics, so it is a consequence ("of") of the act that starts it`);
     if ("from" in args) fail(ROLE, `${label}: names a "from", but a tumble starts where its prop is: the mark of the state its move leaves`);
-    refuseUnknownFields(ROLE, `${label}, its args`, args, ["height", "toward"]);
+    refuseUnknownFields(ROLE, `${label}, its args`, args, ["toward"]);
     if (!plan.marks.has(args.toward)) fail(ROLE, `${label}: its tumble's toward names ${JSON.stringify(args.toward)}, which isn't a mark of the floor plan`);
-    if (!(args.height in BRANCH_HEIGHT_METRES)) fail(ROLE, `${label}: its tumble falls from a branch (${Object.keys(BRANCH_HEIGHT_METRES).join(", ")}), got ${JSON.stringify(args.height)}`);
     const written = (e.moves ?? []).map((entry) => (typeof entry === "string" ? entry : entry?.move)).filter((w) => typeof w === "string");
     if (written.length !== 1) fail(ROLE, `${label}: a tumble carries one prop, by one move to rest, got ${written.length} moves`);
     const mv = parseMoveRef(ROLE, label, written[0]), pm = world.machines.get(mv.machine);
@@ -343,7 +337,8 @@ function resolvePaths(world, plan, byName, shyEnds = new Map()) {
     if (!pm || pm.ownerKind !== "props" || world.propPlaceMachineOf.get(pm.owner) !== pm || typeof leaves !== "string" || lands?.resting !== true) {
       fail(ROLE, `${label}: ${written[0]} isn't a prop's place move from a mark to rest ({ resting: true }); a tumble carries a prop from where it is to where it stops`);
     }
-    resolved.set(e.name, { from: plan.marks.get(leaves), heightMetres: BRANCH_HEIGHT_METRES[args.height], toward: plan.marks.get(args.toward) });
+    const from = plan.marks.get(leaves), toward = plan.marks.get(args.toward);
+    resolved.set(e.name, { from: [from[0], from[1]], heightMetres: from[2] ?? 0, toward: [toward[0], toward[1]] });
   }
   // Where each tumbled machine comes to rest: its last tumble's rest point.
   const restOf = new Map();
@@ -400,15 +395,16 @@ function resolvePaths(world, plan, byName, shyEnds = new Map()) {
       continue;
     }
     if (e.law === "lie down") {
-      // The nearest spot to the mark where he lies on no ornament (queries.mjs).
-      refuseUnknownFields(ROLE, `${label}, its args`, args, ["near", "clearOf"]);
-      const members = groupOf(label, args.clearOf, "lies down clear of");
+      // The nearest spot to the mark where he lies on nothing (queries.mjs):
+      // clear of every prop a tumble or his mouth left on the floor, never
+      // a list the story chooses. The audit checks the spot against every prop.
+      refuseUnknownFields(ROLE, `${label}, its args`, args, ["near"]);
       const near = markOf(label, args.near, "lies down near");
       const roomName = plan.roomAt(near);
       const fixtures = [...plan.fixturePlaces].filter(([, box]) => box.room === roomName).map(([name, box]) => ({ name, box }));
-      const ornaments = members.filter((m) => restOf.has(m) && (!taken.has(m) || placedAt.has(m))).map((m) => ({ machine: m, point: placedAt.get(m) ?? restOf.get(m), radius: radiusOf(m) }));
+      const ornaments = [...restOf.keys()].filter((m) => !taken.has(m) || placedAt.has(m)).map((m) => ({ machine: m, point: placedAt.get(m) ?? restOf.get(m), radius: radiusOf(m) }));
       const spot = lyingSpot({ near, room: plan.rooms.get(roomName), fixtures, ornaments });
-      if (!spot) fail(ROLE, `${label}: finds no spot near "${args.near}" where ${e.actor} lies on no ornament of "${args.clearOf}"`);
+      if (!spot) fail(ROLE, `${label}: finds no spot near "${args.near}" where ${e.actor} lies on no prop`);
       resolved.set(e.name, { path: [standsAt.get(e.actor), spot] });
       standsAt.set(e.actor, spot);
       continue;
@@ -563,8 +559,16 @@ function shiesBeforePaths(byName) {
 // solve again from them until they stand still (one more pass, unless an
 // anchor ties the shy to a later path).
 const SHY_SETTLE_PASSES = 4;
-export function solveStory(world, events, plan = null) {
-  const byName = lint(world, events);
+// A copy of the caller's data, frozen through: nothing the caller changes
+// after solving reaches the solved story or world(t).
+function frozenCopy(value) {
+  if (value === null || typeof value !== "object") return value;
+  const copy = Array.isArray(value) ? value.map(frozenCopy) : Object.fromEntries(Object.entries(value).map(([k, v]) => [k, frozenCopy(v)]));
+  return Object.freeze(copy);
+}
+export function solveStory(world, events, plan) {
+  if (plan === undefined || plan === null) fail("set and props", "a story is solved on a floor plan: every object has a place, and there is no physics-free world; build one with buildFloorPlan");
+  const byName = lint(world, frozenCopy(events));
   const acts = new Map([...byName.values()].map((e) => [e.name, actOf(byName, e)]));
   const followed = shiesBeforePaths(byName);
   let shyEnds = new Map();
@@ -572,8 +576,10 @@ export function solveStory(world, events, plan = null) {
     const solved = solveOnce(world, plan, byName, acts, shyEnds);
     const ends = new Map([...solved.reactions].filter(([name]) => followed.has(name)).map(([name, table]) => [name, table.points[table.points.length - 1]]));
     const settled = [...ends].every(([name, p]) => shyEnds.get(name)?.every((v, i) => v === p[i]));
-    if (settled) { checkContact(solved, solved.moves); return solved; }
-    if (pass === SHY_SETTLE_PASSES) fail(ROLE, `the paths after ${[...ends.keys()].join(", ")} don't settle in ${SHY_SETTLE_PASSES} passes: each shy's end moves the path after it, and that path moves the shy; anchor the path after the shy`);
+    if (settled) { checkAudit(solved); return solved; }
+    // A shy's end moves only the paths after it, and those can't move the
+    // shy (it reads only the tumbles), so the second pass always settles.
+    if (pass === SHY_SETTLE_PASSES) throw new Error(`internal assertion: the paths after ${[...ends.keys()].join(", ")} didn't settle in ${SHY_SETTLE_PASSES} passes`);
     shyEnds = ends;
   }
 }
@@ -612,17 +618,12 @@ function solveOnce(world, plan, writtenByName, acts, shyEnds) {
     if (!pm) return [];
     if (pm.openStates !== null) { const hung = plan.doorPlace(pm); return hung.opening ? hung.opening.rooms : [hung.enclosure.room]; }
     const place = pm.places.get(states.get(pm.name));
-    if (place.resting) {
-      const rest = restingPoint(world, times, object, seconds);
-      if (!rest) fail("set and props", `${object} is "${states.get(pm.name)}", resting where it stopped, but no tumble has carried it`);
-      return [plan.roomAt(rest)];
-    }
+    if (place.resting) return [plan.roomAt(restingPoint(world, times, object, seconds, states.get(pm.name)))];
     if (place.inside !== undefined) return [plan.enclosures.get(place.inside).room];
-    return typeof place === "string" ? [plan.roomAt(plan.marks.get(place))] : roomsOf(place.heldBy, states, seconds);
+    return typeof place === "string" ? [plan.roomAt(plan.marks.get(place))] : roomsOf(place.heldBy ?? place.wornBy, states, seconds);
   };
   // A `when` or a quantifier reads only what the acting character could see.
   const outOfSight = (guard, m, states) => {
-    if (plan === null) return null;
     const here = roomsOf(m.event.actor, states, m.seconds)[0];
     if (!here) return null;
     for (const name of guard.form === "when" ? [guard.machine] : world.groups.get(guard.group)) {
@@ -678,7 +679,10 @@ function solveOnce(world, plan, writtenByName, acts, shyEnds) {
       // means, and its actor's own machines move as his body's reactions
       // (thrown back by the sproing). A hand, foot, paw or mouth is an act.
       if (entry.means !== null && !PHYSICS_MEANS.includes(entry.means.kind) && "of" in m.event) fail(ROLE, `${m.label}: ${m.key} is by ${entry.means.text}, an act, but "${m.event.name}" is a consequence of "${m.event.of}", which carries only physics; make it an event of its own`);
-      const unreached = plan === null ? null : reachFails(world, plan, machine, m, states);
+      // The dog's mouth acts only through his deed's queries: a move into or
+      // out of a mouth is made only by a fetch or a set-down event.
+      if (entry.means?.kind === "mouth" && m.event.law !== "fetch" && m.event.law !== "set down") fail(ROLE, `${m.label}: ${m.key} is by mouth, so it is made only by a fetch or a set-down event, whose query chooses the prop; "${m.event.name}" is a ${m.event.law ?? "instant"} event`);
+      const unreached = reachFails(world, plan, machine, m, states);
       if (unreached) fail(ROLE, `${m.label}: ${m.key} ${unreached}`);
       for (const guard of entry.guards) {
         if (isTie(guard)) continue;
@@ -718,38 +722,36 @@ function solveOnce(world, plan, writtenByName, acts, shyEnds) {
       const inMouth = propsHeldBy(world, (name) => states.get(name), place.heldBy).filter((h) => h.mouth && h.prop !== machine.owner);
       if (inMouth.length > 0) fail(ROLE, `${m.label}: ${m.key} takes ${machine.owner} into ${place.heldBy}'s mouth, but it already holds ${inMouth[0].prop}; a mouth holds one prop`);
     }
-    for (let k = i; k < j; k++) { statesBefore[k] = states; moves[k].before = states; }
+    for (let k = i; k < j; k++) { statesBefore[k] = states; moves[k].before = states; moves[k].momentIndex = i; }
     states = new Map(states);
     for (const m of moment) {
       states.set(m.machine, m.to);
       changes.get(m.machine).push({ seconds: m.seconds, from: m.from, to: m.to, event: m.event.name });
     }
-    // Free hands never go negative: what each mover holds after the moment fits its hands.
-    for (const actor of new Set(moment.map((m) => m.event.actor))) {
-      const held = propsHeldBy(world, (name) => states.get(name), actor), have = world.inventory.meansOf(actor).hands;
-      const hands = held.reduce((n, h) => n + h.hands, 0);
-      if (hands > have) fail(ROLE, `${moment[0].label}: after its moment ${actor} holds ${held.filter((h) => !h.mouth).map((h) => `${h.prop} in ${h.hands}`).join(", ")}, ${hands} hands of ${have}; hands are finite`);
-    }
+    // What each actor holds after the moment is the audit's (e), at every sample.
     i = j;
   }
 
-  // Ties, within an act (G5). `on` and `forcedBy`: the tied move is made in
-  // the same act, and a forced move no earlier than its forcing move. `forcedBy`, the other way: every machine standing where a
-  // forced move starts, at the forcing move's moment, makes it in that act,
-  // at that moment or later.
+  // Ties (G5). `on`: the tied move is made in the same event (he carries
+  // the tree in on his own crossing). `forcedBy`: in the same act, at the
+  // same moment (a fall comes with the sproing that causes it, never before
+  // or after); and the other way, every machine standing where a forced move
+  // starts, at the forcing move's moment, makes it in that act, at that moment.
   const movesOfAct = (act) => moves.filter((m) => m.act === act);
+  const when = (o) => `${o.seconds.toFixed(3)} s`;
   moves.forEach((m, index) => {
     const entry = world.machines.get(m.machine).table.get(m.from).get(m.to);
     for (const guard of entry.guards.filter(isTie)) {
       const key = moveKey(guard.machine, guard.from, guard.to);
       const tied = movesOfAct(m.act).filter((o) => o.key === key);
       if (tied.length === 0) fail(ROLE, `${m.label}: ${m.key} ${guard.form === "on" ? "happens only on" : "is forced by"} ${key}, which its act doesn't make`);
-      if (guard.form === "forcedBy" && !tied.some((o) => o.seconds <= m.seconds)) fail(ROLE, `${m.label}: ${m.key} is forced by ${key}, which comes later; a forced move comes at or after its forcing move`);
+      if (guard.form === "on" && !tied.some((o) => o.event.name === m.event.name)) fail(ROLE, `${m.label}: ${m.key} happens only on ${key}, which "${tied[0].event.name}" makes, not this event; an on-tied move is made in the same event as its tie`);
+      if (guard.form === "forcedBy" && !tied.some((o) => o.momentIndex === m.momentIndex)) fail(ROLE, `${m.label}: ${m.key} at ${when(m)} is forced by ${key}, which its act makes at ${when(tied[0])}; a forced move comes at the same moment as its forcing move`);
     }
     const forced = (world.movesForcedBy.get(m.key) ?? []).filter((t) => statesBefore[index].get(t.machine) === t.from);
     for (const machine of new Set(forced.map((t) => t.machine))) {
       const options = forced.filter((t) => t.machine === machine).map((t) => moveKey(t.machine, t.from, t.to));
-      if (!movesOfAct(m.act).some((o) => options.includes(o.key) && o.seconds >= m.seconds)) fail(ROLE, `${m.label}: ${m.key} forces ${options.join(" or ")}, which its act doesn't make`);
+      if (!movesOfAct(m.act).some((o) => options.includes(o.key) && o.momentIndex === m.momentIndex)) fail(ROLE, `${m.label}: ${m.key} forces ${options.join(" or ")}, which its act doesn't make at that moment`);
     }
   });
 
@@ -777,7 +779,7 @@ function solveOnce(world, plan, writtenByName, acts, shyEnds) {
     for (const c of changes.get(machine)) if (c.seconds < seconds - EPSILON_SECONDS) state = c.to;
     return state;
   };
-  if (plan !== null) checkWalking(world, plan, times, stateBefore);
+  checkWalking(world, plan, times, stateBefore);
   // A tumble stays in its room: no ornament rolls through a wall, and none
   // into a fixture (fixtures are solid).
   for (const t of times.values()) if (t.event.law === "tumble") {
@@ -787,9 +789,11 @@ function solveOnce(world, plan, writtenByName, acts, shyEnds) {
     if (plan.roomAt(rest) !== plan.roomAt(start)) fail(ROLE, `event "${t.name}": its ornament rolls to [${rest.map((v) => v.toFixed(2)).join(", ")}], out of the ${plan.roomAt(start)}; aim the swat at a mark nearer`);
   }
   for (const m of moves) Object.freeze(m);
-  const solved = { world, plan, events: times, changes, emissions, endSeconds, stateAt, finalStates: states, choices, moves: Object.freeze(moves) };
+  const radiusOf = (prop) => { const wm = world.widthMachineOf.get(prop); return wm ? Math.max(...wm.widths.values()) / 2 : 0; };
+  const solved = { world, plan, events: times, changes, emissions, endSeconds, stateAt, stateBefore, finalStates: states, choices, moves: Object.freeze(moves), radiusOf,
+    parseMove: (ev, entry) => parseMoveRef(ROLE, `event "${ev.name}"`, typeof entry === "string" ? entry : entry.move), actOf: (name) => acts.get(name) };
   // The reactions that aren't closed form are simulated once, here, and stored.
-  solved.reactions = plan === null ? new Map() : simulateReactions(solved, (actor, t, tables) => actorPose(solved, actor, t, tables));
+  solved.reactions = simulateReactions(solved, (actor, t, tables) => actorPose(solved, actor, t, tables));
   return Object.freeze(solved);
 }
 

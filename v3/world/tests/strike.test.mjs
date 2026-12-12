@@ -8,14 +8,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { solveStory } from "../events.mjs";
 import { buildFloorPlan } from "../floorplan.mjs";
-import { buildLaw, BRANCH_HEIGHT_METRES, GRAVITY_METRES_PER_SECOND2, SWAT_DOWN_METRES_PER_SECOND } from "../laws.mjs";
+import { buildLaw, GRAVITY_METRES_PER_SECOND2, SWAT_DOWN_METRES_PER_SECOND } from "../laws.mjs";
 import { sampleReaction } from "../reactions.mjs";
 import { checkRestNear, worldAt } from "../snapshot.mjs";
 import { strikeStory } from "./strike_story.mjs";
 import { assertWorldError, buildStory, machineSpec } from "./helpers.mjs";
 
 const close = (actual, expected, within = 1e-9) => assert.ok(Math.abs(actual - expected) < within, `${actual} isn't ${expected}`);
-const tumble = (toward) => buildLaw("tumble", { from: [5, 4.4], heightMetres: BRANCH_HEIGHT_METRES["high branches"], toward });
+const tumble = (toward) => buildLaw("tumble", { from: [5, 4.4], heightMetres: 1.6, toward });
 
 test("a tumble falls, clings at its first floor contact, bounces, and rolls to a stop", () => {
   const law = tumble([3, 3]);
@@ -75,13 +75,15 @@ test("world(t) inside the strike is the stored sample", () => {
   const o1 = named(solved, "ornament 1 tumbles");
   const mid = worldAt(solved, o1.startSeconds + 0.2).objects.get("ornament 1").place;
   assert.ok(mid.heightMetres > 0);
-  assert.deepEqual(worldAt(solved, o1.endSeconds + 1).objects.get("ornament 1").place, { room: "living room", point: o1.law.restPoint });
+  assert.deepEqual(worldAt(solved, o1.endSeconds + 1).objects.get("ornament 1").place, { room: "living room", point: o1.law.restPoint, heightMetres: 0, position: [...o1.law.restPoint, 0] });
 });
 
 test("a tumble is physics in the cat's act, and stays in its room", () => {
   assertWorldError(() => strike((s) => { delete s.events.find((e) => e.name === "ornament 1 tumbles").of; }), "director", "a tumble is physics, so it is a consequence");
   assertWorldError(() => strike((s) => { s.events.find((e) => e.name === "ornament 1 tumbles").args.toward = "hall middle"; }), "director", "out of the living room; aim the swat at a mark nearer");
-  assertWorldError(() => strike((s) => { s.events.find((e) => e.name === "ornament 1 tumbles").args.height = "the top"; }), "director", "its tumble falls from a branch");
+  // It falls from where it hangs, at its mark's height: the story gives no height of its own.
+  assertWorldError(() => strike((s) => { s.events.find((e) => e.name === "ornament 1 tumbles").args.height = 1.6; }), "director", 'unknown field "height"');
+  assertWorldError(() => strike((s) => { s.plan.marks["high on the tree"] = [5, 4.4]; s.plan.marks["in the tree"] = [4.8, 4.3]; }), "director", "the tumble law falls from a height above the floor");
   assertWorldError(() => strike((s) => { s.events.find((e) => e.name === "the dog shies").args.awayFrom = "low ones"; }), "director", 'shies away from "low ones", which isn\'t a group');
   // The near miss: the same story as written, a consequence, a branch, a group, a mark in the room.
   strike((s) => { s.events.find((e) => e.name === "ornament 1 tumbles").args.toward = "armchair spot"; });

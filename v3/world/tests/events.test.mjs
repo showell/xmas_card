@@ -8,7 +8,7 @@ import { checkFinalStates, solveStory } from "../events.mjs";
 import { buildFloorPlan } from "../floorplan.mjs";
 import { doorwayStory } from "./doorway_story.mjs";
 import { twoRoomsStory } from "./two_rooms_story.mjs";
-import { assertWorldError, buildStory, eventsThrough, eventsWithout, inOrder, moveSpec, replayInOrder } from "./helpers.mjs";
+import { assertWorldError, buildStory, eventsThrough, eventsWithout, inOrder, moveSpec, planOf, replayInOrder } from "./helpers.mjs";
 
 // Replays `events(story)` in the world of the test story after `change`.
 const replayWith = (change, events) => {
@@ -51,7 +51,7 @@ test("an unknown event field is refused", () => {
 test("an event moves only machines, each from the state it is in", () => {
   assertWorldError(replayWith(unchanged, () => [{ actor: "robot", moves: ["scissors: in the hatch -> in his hand"] }]), "director", 'names "scissors", which isn\'t a machine');
   assertWorldError(replayWith(unchanged, () => [{ actor: "robot", moves: ["side table: in his arms -> next to the tree"] }]), "director", 'but side table is "beside the armchair"');
-  replayWith(unchanged, () => [{ actor: "robot", moves: ["side table: beside the armchair -> in his arms"] }])();
+  replayWith(unchanged, (s) => eventsThrough(s, "he lifts the side table"))();
 });
 
 test("an event makes only moves in the machine's table", () => {
@@ -69,7 +69,7 @@ test("a prop's move is made only by its movers, move by move (G2)", () => {
 });
 
 test("an actor's machine moves only by that actor's own events", () => {
-  assertWorldError(replayWith(unchanged, () => [{ actor: "wife", moves: ["dog place: in the hall -> in the living room"] }]), "director", "made only by dog's events, not wife's");
+  assertWorldError(replayWith(unchanged, () => [{ actor: "wife", law: "walk", args: { to: ["dog in the living room"] }, moves: ["dog place: in the hall -> in the living room"] }]), "director", "made only by dog's events, not wife's");
   replayWith(unchanged, () => [{ actor: "dog", moves: ["dog place: in the hall -> in the living room"] }])();
 });
 
@@ -165,7 +165,7 @@ test("a story ends with every machine in its final state (G3)", () => {
   // A set of finals: the story may end in any one of them.
   const either = doorwayStory();
   const table = either.machines.find((m) => m.name === "side table");
-  table.states.push("by the door"); table.moves.push("in his arms -> by the door"); table.final = "next to the tree | by the door";
+  table.states.push("by the door"); table.moves.push("in his arms -> by the door"); table.places["by the door"] = "next to the tree"; table.final = "next to the tree | by the door";
   const eitherWorld = buildStory(either);
   checkFinalStates(eitherWorld, replayInOrder(eitherWorld, either.events));
   assertWorldError(() => checkFinalStates(eitherWorld, replayInOrder(eitherWorld, eventsWithout(either, "he sets it by the tree"))), "director", 'side table ends "in his arms", not one of its finals "next to the tree | by the door"');
@@ -191,12 +191,12 @@ test("a consequence cycle is refused", () => {
 });
 
 test("after a mark is refused: a mark is a moment, so write with", () => {
-  const s = doorwayStory();
-  const events = inOrder(s.events);
+  const s = doorwayStory(), world = buildStory(s);
+  const events = inOrder(s.events, world);
   const grunt = { name: "a grunt", actor: "robot", after: "he is thrown back#impact", law: "pause", args: { pause: "a beat" } };
-  assertWorldError(() => solveStory(buildStory(s), [...events, grunt]), "director", 'is after a mark ("he is thrown back#impact"); a mark is a moment, so write with');
+  assertWorldError(() => solveStory(world, [...events, grunt], planOf(world)), "director", 'is after a mark ("he is thrown back#impact"); a mark is a moment, so write with');
   const { after, ...withMark } = grunt;
-  solveStory(buildStory(s), [...events, { ...withMark, with: after }]);
+  solveStory(world, [...events, { ...withMark, with: after }], planOf(world));
 });
 test("simultaneity comes from anchors: moves anchored together are one moment, by name", () => {
   const solve = (change) => () => { const s = twoRoomsStory(); change(s); const w = buildStory(s); return solveStory(w, s.events, buildFloorPlan(w, s.plan)); };
@@ -216,4 +216,12 @@ test("simultaneity comes from anchors: moves anchored together are one moment, b
   // The near miss: a beat later, a moment of its own.
   const apart = solve(shut(true))();
   assert.notEqual(apart.moves.find((m) => m.event.name === "she shuts it again").moment, apart.moves.find((m) => m.event.name === "she opens the oven carefully").moment);
+});
+test("an on tie is made in the same event as its tie: a fall never comes before or after the sproing", () => {
+  const onSproing = (s) => { moveSpec(s, "robot body", "standing -> thrown back").guards = [{ on: "tree: on the lawn, bagged -> open on the lawn" }]; };
+  // Planted: his fall in an event of its own, tied by `on` to the sproing.
+  assertWorldError(replayWith(onSproing, () => snipAct()), "director", 'robot body: standing -> thrown back happens only on tree: on the lawn, bagged -> open on the lawn, which "the sproing" makes, not this event');
+  // The near miss: his fall made by the sproing's own event.
+  const oneEvent = () => snipAct().filter((e) => e.name !== "he is thrown back").map((e) => (e.name === "the sproing" ? { ...e, moves: [...e.moves, { move: "robot body: standing -> thrown back", at: "start" }] } : e));
+  replayWith(onSproing, oneEvent)();
 });
