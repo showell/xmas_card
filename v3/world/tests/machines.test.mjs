@@ -132,7 +132,7 @@ test("a guard has exactly one form, and a known one", () => {
   const move = (s) => moveSpec(s, "dog place", "in the hall -> outdoors");
   assertWorldError(storyWith((s) => { move(s).guards = [{ when: "front door: open for the dog", all: "books: on the shelf" }]; }), "actors", "a guard has exactly one form, got when and all");
   assertWorldError(storyWith((s) => { move(s).guards = [{ rule: "at a setback to him" }]; }), "actors", 'unknown guard form "rule"');
-  assertWorldError(storyWith((s) => { move(s).guards = [{ heard: "the call" }]; }), "actors", 'unknown guard form "heard"');
+  assertWorldError(storyWith((s) => { move(s).guards = [{ seen: "the call" }]; }), "actors", 'unknown guard form "seen"');
   // The near miss: the same two guards as two entries of the list.
   storyWith((s) => { move(s).guards = [{ when: "front door: open for the dog" }, { all: "books: on the shelf" }]; })();
 });

@@ -57,7 +57,7 @@ test("only the first event says at, and it says 0", () => {
 
 test("a pause is named, never written seconds", () => {
   assertWorldError(solveWith((e) => { named(e, "he sits up").plus = 0.5; }), "director", "plus is a named pause, never written seconds, got 0.5");
-  assertWorldError(solveWith((e) => { named(e, "he sits up").plus = "a long beat"; }), "director", 'the pause law names a pause (a beat), got "a long beat"');
+  assertWorldError(solveWith((e) => { named(e, "he sits up").plus = "a long beat"; }), "director", 'the pause law names a pause (a beat, ');
   solveWith((e) => { named(e, "he sits up").plus = "a beat"; })();
 });
 

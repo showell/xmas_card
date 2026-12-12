@@ -9,8 +9,22 @@
 
 import { path as makePath, pointAlong } from "./geometry.mjs";
 
-// The named pauses an event's `plus` may give, in seconds.
-export const PAUSE_SECONDS = { "a beat": 0.5 };
+// A character's beat to switch gears before acting on a sound it heard
+// (characters.md, "Between the two rooms": the sound arrives at once, but
+// even the hasty robot pauses a beat after the call). One length for every
+// character: the docs give no reason for the beats to differ.
+export const REACTION_BEAT_SECONDS = 0.5;
+
+// The named pauses an event's `plus` may give, in seconds. "A while" is
+// the dog's: the smell takes a while to waft to him.
+export const PAUSE_SECONDS = { "a beat": 0.5, "a reaction beat": REACTION_BEAT_SECONDS, "a while": 3 };
+
+// A smell drifts from room to room at one speed, the only constant of its
+// waft: the waft time is the distance between the rooms' centres over it.
+export const SMELL_DRIFT_METRES_PER_SECOND = 4;
+export function waftSeconds(metres) {
+  return metres / SMELL_DRIFT_METRES_PER_SECOND;
+}
 
 // Base speeds of the path laws, metres per story second.
 const GAIT_METRES_PER_SECOND = { walk: 1.1, run: 2.6, carry: 1.0 };

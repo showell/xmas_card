@@ -6,6 +6,7 @@
 //     plus?: "a beat",              a named pause (laws.mjs), never seconds
 //     law?: "swing", args?: {...},  the motion (laws.mjs); "instant" if none
 //     of?: "E",                     a consequence of event E (G8)
+//     emits?: { sound?: "S", smell?: "S", at?: "start" | "end" | "#mark" },   at its end by default (G13)
 //     moves?: ["M: a -> b", { move: "M: a -> b", at: "start" | "end" | "#mark" }] }
 //
 // Only the first event says `at`, and it says 0: every other time follows
@@ -33,16 +34,28 @@
 // door is in one of its open states. A door moves only by a character's
 // swing, made from one of the rooms its opening joins (G7).
 //
+// Perception (G13, with a floor plan). An event may emit a sound or a smell,
+// from its actor's room. `heard: S` holds for the acting character if a
+// sound S reached their room (plan.reaches) at its moment, and the event
+// making the guarded move starts at least a reaction beat after it (laws.mjs:
+// anchor it `plus: "a reaction beat"`). `smelled: S` holds once a smell S
+// that reaches the character's room has wafted there: the distance between
+// the rooms' centres at the one drift speed (laws.mjs). A `when` or a
+// quantifier never reads a machine whose owner stands in a room out of the
+// acting character's sight (plan.inSight): only sound and smell cross.
+//
 //   solveStory(world, events, floorPlan?) -> the solved story: events, changes, stateAt
 //   checkFinalStates(world, solved) -> throws unless every machine with a
 //                                      final state ends in it (G3)
 
 import { fail, refuseUnknownFields } from "./errors.mjs";
-import { buildLaw, PATH_LAWS } from "./laws.mjs";
-import { initialStates, moveKey, parseMoveRef } from "./machines.mjs";
+import { buildLaw, PATH_LAWS, REACTION_BEAT_SECONDS, waftSeconds } from "./laws.mjs";
+import { distance } from "./geometry.mjs";
+import { initialStates, moveKey, parseMoveRef, PERCEPTION_FORMS } from "./machines.mjs";
 
 const ROLE = "director";
-const EVENT_FIELDS = ["name", "actor", "at", "after", "with", "plus", "law", "args", "of", "moves"];
+const EVENT_FIELDS = ["name", "actor", "at", "after", "with", "plus", "law", "args", "of", "emits", "moves"];
+const EPSILON_SECONDS = 1e-9;
 const MOVE_FIELDS = ["move", "at"];
 const ANCHORS = ["at", "after", "with"];
 
@@ -89,6 +102,15 @@ function lint(world, events) {
       if (cause.actor !== e.actor) fail(ROLE, `${label}: is a consequence of "${e.of}", so its actor is ${cause.actor}, the causing character, not ${e.actor}`);
     }
     if (e.moves !== undefined && !Array.isArray(e.moves)) fail(ROLE, `${label}: moves is a list`);
+    if ("emits" in e) {
+      const emits = e.emits;
+      if (emits === null || typeof emits !== "object" || Array.isArray(emits)) fail(ROLE, `${label}: emits is { sound?, smell?, at? }, got ${JSON.stringify(emits)}`);
+      refuseUnknownFields(ROLE, `${label}, its emits`, emits, ["sound", "smell", "at"]);
+      if (!("sound" in emits) && !("smell" in emits)) fail(ROLE, `${label}: emits a sound, a smell or both`);
+      for (const kind of ["sound", "smell"]) {
+        if (kind in emits && (typeof emits[kind] !== "string" || !emits[kind].trim() || emits[kind] !== emits[kind].trim())) fail(ROLE, `${label}: its ${kind} is a name, trimmed non-empty text, got ${JSON.stringify(emits[kind])}`);
+      }
+    }
   }
   return byName;
 }
@@ -155,6 +177,10 @@ function checkConsequenceAnchors(byName, acts) {
 function resolvePaths(world, plan, byName) {
   const resolved = new Map();
   if (plan === null) {
+    for (const m of world.machines.values()) for (const [from, outs] of m.table) for (const [to, { guards }] of outs) {
+      const perceiving = guards.find((g) => PERCEPTION_FORMS.includes(g.form));
+      if (perceiving) fail("set and props", `machine ${m.name}, move ${from} -> ${to} has a "${perceiving.form}" guard, so the story needs a floor plan (its rooms carry sound and smell)`);
+    }
     for (const m of world.machines.values()) if (m.places !== null || m.openStates !== null) fail("set and props", `machine ${m.name} has ${m.places !== null ? "places" : "openStates"}, so the story needs a floor plan`);
     for (const e of byName.values()) if (PATH_LAWS.includes(e.law)) fail("set and props", `event "${e.name}" walks a path, so the story needs a floor plan`);
     return resolved;
@@ -208,7 +234,7 @@ function timedMoves(world, plan, times, acts) {
       const machine = world.machines.get(move.machine);
       let when = written.at ?? "end";
       let seconds;
-      if (machine?.places != null && machine.states.has(move.from) && machine.states.has(move.to)) {
+      if (machine?.places != null && machine.ownerKind === "actors" && machine.states.has(move.from) && machine.states.has(move.to)) {
         if (!isPath) fail(ROLE, `${label}: ${written.move} is a place move, made only by walking a path; nobody teleports`);
         if (written.at !== undefined) fail(ROLE, `${label}: ${written.move} is a place move, timed by its path; it names no "at"`);
         const fromRoom = plan.roomOfPlace(machine, move.from), toRoom = plan.roomOfPlace(machine, move.to);
@@ -235,6 +261,22 @@ function timedMoves(world, plan, times, acts) {
   return moves.sort((a, b) => a.seconds - b.seconds || a.order - b.order);
 }
 
+// Every sound and smell the events emit, timed: { kind, name, seconds, event }.
+function timedEmissions(times) {
+  const out = [];
+  for (const { name, event, law, startSeconds, endSeconds } of times.values()) {
+    if (!event.emits) continue;
+    const at = event.emits.at ?? "end";
+    let seconds;
+    if (at === "start") seconds = startSeconds;
+    else if (at === "end") seconds = endSeconds;
+    else if (typeof at === "string" && at in law.marks) seconds = startSeconds + law.marks[at];
+    else fail(ROLE, `event "${name}": emits at ${JSON.stringify(at)}; an emission is at "start", "end" or a mark of its law (${Object.keys(law.marks).join(", ") || "none"})`);
+    for (const kind of ["sound", "smell"]) if (kind in event.emits) out.push({ kind, name: event.emits[kind], seconds, event });
+  }
+  return out.sort((a, b) => a.seconds - b.seconds);
+}
+
 function guardFails(guard, states, world) {
   if (guard.form === "when") {
     const state = states.get(guard.machine);
@@ -258,10 +300,67 @@ export function solveStory(world, events, plan = null) {
   const times = solveTimes(byName, resolvedArgs);
   checkConsequenceAnchors(byName, acts);
   const moves = timedMoves(world, plan, times, acts);
+  const emissions = timedEmissions(times);
 
   // Replay the moves in time order, a moment at a time.
   let states = initialStates(world);
   const changes = new Map([...world.machines.keys()].map((m) => [m, []]));
+  // A machine's state at `seconds` from the moves replayed so far: every
+  // moment before the one being checked.
+  const stateSoFar = (machine, seconds) => {
+    let state = world.machines.get(machine).initial;
+    for (const c of changes.get(machine)) if (c.seconds <= seconds) state = c.to;
+    return state;
+  };
+  const roomOfActor = (actor, seconds) => {
+    const pm = world.placeMachineOf.get(actor);
+    return pm ? plan.roomOfPlace(pm, stateSoFar(pm.name, seconds)) : null;
+  };
+  // The rooms an object stands in (a door, both of its opening's), from `states`.
+  const roomsOf = (object, states) => {
+    if (world.inventory.kindOf(object) === "actors") {
+      const pm = world.placeMachineOf.get(object);
+      return pm ? [plan.roomOfPlace(pm, states.get(pm.name))] : [];
+    }
+    const pm = world.propPlaceMachineOf.get(object);
+    if (!pm) return [];
+    if (pm.openStates !== null) return plan.openings.find((o) => o.door === pm).rooms;
+    const place = pm.places.get(states.get(pm.name));
+    return typeof place === "string" ? [plan.roomAt(plan.marks.get(place))] : roomsOf(place.heldBy, states);
+  };
+  // A `when` or a quantifier reads only what the acting character could see.
+  const outOfSight = (guard, m, states) => {
+    if (plan === null) return null;
+    const here = roomsOf(m.event.actor, states)[0];
+    if (!here) return null;
+    for (const name of guard.form === "when" ? [guard.machine] : world.groups.get(guard.group)) {
+      const owner = world.machines.get(name).owner;
+      if (owner === m.event.actor) continue;
+      const there = roomsOf(owner, states);
+      if (there.length > 0 && there.every((r) => !plan.inSight(here, r))) return `reads ${name}, but ${owner} is in the ${there.join(" or the ")}, out of sight of ${m.event.actor} in the ${here}; between rooms out of sight only sound and smell cross (heard, smelled)`;
+    }
+    return null;
+  };
+  const perceptionFails = (guard, m) => {
+    const kind = guard.form === "heard" ? "sound" : "smell", actor = m.event.actor, S = `"${guard.name}"`;
+    const emitted = emissions.filter((x) => x.kind === kind && x.name === guard.name && x.seconds <= m.seconds);
+    if (kind === "sound") {
+      const heard = emitted.filter((x) => { const from = roomOfActor(x.event.actor, x.seconds), to = roomOfActor(actor, x.seconds); return from && to && plan.reaches("sound", from, to); });
+      if (heard.length === 0) return `needs heard ${S}, but ${actor} heard no ${S} before it${emitted.length > 0 ? ` (it was made in the ${roomOfActor(emitted[0].event.actor, emitted[0].seconds)}, out of ${actor}'s hearing)` : ""}`;
+      const start = times.get(m.event.name).startSeconds, last = heard[heard.length - 1];
+      if (!heard.some((x) => x.seconds + REACTION_BEAT_SECONDS <= start + EPSILON_SECONDS)) return `needs heard ${S}: its event starts ${(start - last.seconds).toFixed(3)} s after the sound at ${last.seconds.toFixed(3)} s, but ${actor} takes a reaction beat (${REACTION_BEAT_SECONDS} s) to switch gears before acting on a sound; anchor it plus "a reaction beat"`;
+      return null;
+    }
+    const to = roomOfActor(actor, m.seconds);
+    const reaching = emitted.map((x) => ({ ...x, from: roomOfActor(x.event.actor, x.seconds) })).filter((x) => x.from && to && plan.reaches("smell", x.from, to));
+    if (reaching.length === 0) return `needs smelled ${S}, but no ${S} reaches ${actor} in the ${to}`;
+    const waft = (x) => waftSeconds(distance(plan.centreOf(x.from), plan.centreOf(to)));
+    if (!reaching.some((x) => x.seconds + waft(x) <= m.seconds + EPSILON_SECONDS)) {
+      const last = reaching[reaching.length - 1];
+      return `needs smelled ${S}: it comes ${(m.seconds - last.seconds).toFixed(3)} s after the smell at ${last.seconds.toFixed(3)} s, before it wafts from the ${last.from} to the ${to} (${waft(last).toFixed(3)} s at the drift speed)`;
+    }
+    return null;
+  };
   const statesBefore = [];            // per move: the states just before its moment
   for (let i = 0; i < moves.length;) {
     let j = i;
@@ -282,6 +381,13 @@ export function solveStory(world, events, plan = null) {
       }
       for (const guard of entry.guards) {
         if (isTie(guard)) continue;
+        if (PERCEPTION_FORMS.includes(guard.form)) {
+          const unperceived = perceptionFails(guard, m);
+          if (unperceived) fail(ROLE, `${m.label}: ${m.key} ${unperceived}`);
+          continue;
+        }
+        const unseen = outOfSight(guard, m, states);
+        if (unseen) fail(machine.role, `${m.label}: ${m.key}'s "${guard.form}" guard ${unseen}`);
         const wrong = guardFails(guard, states, world);
         if (wrong) fail(ROLE, `${m.label}: ${m.key} ${wrong}`);
       }
@@ -325,7 +431,7 @@ export function solveStory(world, events, plan = null) {
     return state;
   };
   if (plan !== null) checkWalking(world, plan, times, stateAt);
-  return Object.freeze({ events: times, changes, endSeconds, stateAt, finalStates: states });
+  return Object.freeze({ world, plan, events: times, changes, emissions, endSeconds, stateAt, finalStates: states });
 }
 
 // The floor plan's rules on the solved story: one path at a time per actor,

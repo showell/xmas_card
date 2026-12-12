@@ -29,9 +29,18 @@
 //                            while this machine stands where this move
 //                            starts unless this move happens too (the snip
 //                            forces the sproing; the sproing forces his fall)
+//   { heard: "S" }           the acting character heard sound S (G13)
+//   { smelled: "S" }         the acting character smells S, wafted (G13)
 //
 // `when`, `all`, `none` and `any` read the world as it stands before the
-// event; `on` and `forcedBy` read the event's own moves (see events.mjs).
+// event, and only what the acting character could see (never a machine
+// whose owner stands in a room out of sight); `on` and `forcedBy` read the
+// event's own moves; `heard` and `smelled` read what events emitted, and
+// are the only links between rooms out of sight (see events.mjs).
+//
+// Places. A place machine gives every state a place on the floor plan: an
+// actor's is a mark, a prop's a mark or `{ heldBy: actor }`. A door's place
+// is its opening (`openStates`). An object has at most one place machine.
 //
 // Final states (G3). `final` names the state the machine must end the story
 // in. It must be absorbing (no move out), and the end check (checkFinalStates
@@ -46,8 +55,9 @@ import { fail, refuseUnknownFields } from "./errors.mjs";
 
 const MACHINE_FIELDS = ["name", "owner", "states", "initial", "moves", "movers", "final", "places", "openStates"];
 const MOVE_FIELDS = ["move", "movers", "guards"];
-const GUARD_FORMS = ["when", "all", "none", "any", "on", "forcedBy"];
+const GUARD_FORMS = ["when", "all", "none", "any", "on", "forcedBy", "heard", "smelled"];
 const TIE_FORMS = ["on", "forcedBy"];
+export const PERCEPTION_FORMS = ["heard", "smelled"];
 
 // The role that owns a machine's declaration: an actor's machines are the
 // actors', a prop's are set and props'.
@@ -102,6 +112,11 @@ function parseGuard(role, where, guard) {
   const form = forms[0];
   if (!GUARD_FORMS.includes(form)) fail(role, `${where}: unknown guard form "${form}"; allowed: ${GUARD_FORMS.join(", ")}`);
   if (TIE_FORMS.includes(form)) return { form, ...parseMoveRef(role, `${where}, its "${form}" guard`, guard[form]) };
+  if (PERCEPTION_FORMS.includes(form)) {
+    const name = guard[form];
+    if (typeof name !== "string" || !name.trim() || name !== name.trim()) fail(role, `${where}: its "${form}" guard names a ${form === "heard" ? "sound" : "smell"}, trimmed non-empty text, got ${JSON.stringify(name)}`);
+    return { form, name };
+  }
   const { name, states } = parseStateSet(role, `${where}, its "${form}" guard`, guard[form]);
   return form === "when" ? { form, machine: name, states } : { form, group: name, states };
 }
@@ -180,14 +195,21 @@ function buildMachine(inventory, spec) {
     final = spec.final;
   }
 
-  // A place machine (an actor's): every state names its mark on the floor
-  // plan (floorplan.mjs checks the marks).
+  // A place machine: every state names its place on the floor plan
+  // (floorplan.mjs checks the marks). An actor's place is a mark; a prop's
+  // is a mark, or `{ heldBy: actor }`, so that it goes where its holder goes.
   let places = null;
   if (spec.places !== undefined) {
-    if (!isActorMachine) fail(role, `${what}: places belong to an actor's place machine; a prop's place comes with what holds it`);
     if (spec.places === null || typeof spec.places !== "object" || Array.isArray(spec.places)) fail(role, `${what}: places is an object from state to mark`);
     for (const s of Object.keys(spec.places)) if (!states.has(s)) fail(role, `${what}: places names "${s}", which isn't one of its states`);
-    for (const s of states) if (typeof spec.places[s] !== "string") fail(role, `${what}: place "${s}" has no mark; every place has one`);
+    for (const s of states) {
+      const place = spec.places[s];
+      if (typeof place === "string") continue;
+      if (isActorMachine) fail(role, `${what}: place "${s}" has no mark; every place of an actor is a mark`);
+      if (place === null || typeof place !== "object" || Array.isArray(place)) fail(role, `${what}: place "${s}" is a mark or { heldBy: actor }, got ${JSON.stringify(place)}`);
+      refuseUnknownFields(role, `${what}, place "${s}"`, place, ["heldBy"]);
+      if (inventory.kindOf(place.heldBy) !== "actors") fail(role, `${what}: place "${s}" is held by ${JSON.stringify(place.heldBy)}, which isn't an actor; only a character holds a prop`);
+    }
     places = new Map(Object.entries(spec.places));
   }
   // A door (G7): the states in which its opening lets a path through.
@@ -198,6 +220,7 @@ function buildMachine(inventory, spec) {
     for (const s of spec.openStates) if (!states.has(s)) fail(role, `${what}: openStates names "${s}", which isn't one of its states`);
     if (spec.openStates.length === states.size) fail(role, `${what}: every state is open; an opening that never shuts has no door`);
     openStates = new Set(spec.openStates);
+    if (places !== null) fail(role, `${what}: a door's place is its opening, so it names no places`);
   }
 
   return Object.freeze({ name, owner: spec.owner, ownerKind, role, states, initial: spec.initial, final, table, places, openStates });
@@ -208,6 +231,7 @@ function checkGuardReferences(machine, machines, groups) {
   for (const [from, outs] of machine.table) for (const [to, { guards }] of outs) {
     const where = `machine ${machine.name}, move ${from} -> ${to}`;
     for (const guard of guards) {
+      if (PERCEPTION_FORMS.includes(guard.form)) continue;     // a sound or smell, emitted by events
       if (guard.form === "when" || TIE_FORMS.includes(guard.form)) {
         const read = machines.get(guard.machine);
         if (!read) fail(machine.role, `${where}: its "${guard.form}" guard names "${guard.machine}", which isn't a machine`);
@@ -257,10 +281,12 @@ export function buildWorld({ inventory, machines: machineSpecs, groups: groupSpe
   const owned = new Set([...machines.values()].map((m) => m.owner));
   for (const prop of inventory.props) if (!owned.has(prop)) fail("set and props", `prop "${prop}" has no machine; an object that never moves is a fixture`);
   for (const actor of inventory.actors) if (!owned.has(actor)) fail("actors", `actor "${actor}" has no machine`);
-  const placeMachineOf = new Map();
-  for (const m of machines.values()) if (m.places !== null) {
-    if (placeMachineOf.has(m.owner)) fail("actors", `actor "${m.owner}" has two place machines, ${placeMachineOf.get(m.owner).name} and ${m.name}`);
-    placeMachineOf.set(m.owner, m);
+  // One place machine per object, so nothing is ever in two places.
+  const placeMachineOf = new Map(), propPlaceMachineOf = new Map();
+  for (const m of machines.values()) if (m.places !== null || m.openStates !== null) {
+    const map = m.ownerKind === "actors" ? placeMachineOf : propPlaceMachineOf;
+    if (map.has(m.owner)) fail(m.role, `${m.ownerKind === "actors" ? "actor" : "prop"} "${m.owner}" has two place machines, ${map.get(m.owner).name} and ${m.name}; nothing is in two places`);
+    map.set(m.owner, m);
   }
 
   const groups = buildGroups(groupSpec, machines);
@@ -278,7 +304,7 @@ export function buildWorld({ inventory, machines: machineSpecs, groups: groupSpe
     }
   }
 
-  return Object.freeze({ inventory, machines, groups, movesForcedBy, placeMachineOf });
+  return Object.freeze({ inventory, machines, groups, movesForcedBy, placeMachineOf, propPlaceMachineOf });
 }
 
 // Every machine's initial state: machine name -> state.

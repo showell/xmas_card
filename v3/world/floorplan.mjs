@@ -5,7 +5,10 @@
 //     rooms:    { "hall": { x0, x1, z0, z1 }, ... },   each room a fixture
 //     openings: [{ name, x | z, a, b, door? }],        on a side two rooms share
 //     fixtures: { "armchair": { room, x0, x1, z0, z1 }, ... }   every other fixture's place
-//     marks:    { "doorstep": [x, z], ... } })          named points, each inside one room
+//     marks:    { "doorstep": [x, z], ... },          named points, each inside one room
+//     soundReaches: { "kitchen": ["hall", "living room"] },   the rooms a sound from a room reaches
+//     smellReaches: { "kitchen": ["hall", "living room"] },   the same for a smell
+//     outOfSight:   [["kitchen", "living room"]] })          pairs of rooms that can't see each other
 //
 // An opening with a `door` names the door's machine, a prop's machine that
 // declares its `openStates` (G7); a path crosses that opening only while
@@ -13,13 +16,20 @@
 // Walls are the rooms' sides less the openings; no path crosses a wall.
 //
 // A place machine (`places: { state: mark }`, an actor's) gives every place
-// state a mark, and so a room: the mark's room.
+// state a mark, and so a room: the mark's room. A prop's place machine
+// gives a mark or `{ heldBy: actor }` (the holder's place, so the holder
+// has a place machine). Every prop has a place: a place machine, or the
+// opening its door hangs in.
+//
+// Sound and smell (G13). A sound or smell reaches its own room and the
+// rooms listed for it; nothing else carries it. Between two rooms out of
+// sight, a character sees nothing: only sound and smell cross.
 
 import { fail, refuseUnknownFields } from "./errors.mjs";
 import { boxHolds, isPoint, lineCrossings } from "./geometry.mjs";
 
 const ROLE = "set and props";
-const PLAN_FIELDS = ["rooms", "openings", "fixtures", "marks"];
+const PLAN_FIELDS = ["rooms", "openings", "fixtures", "marks", "soundReaches", "smellReaches", "outOfSight"];
 const BOX = ["x0", "x1", "z0", "z1"];
 
 function checkBox(where, box, extra = []) {
@@ -111,19 +121,55 @@ export function buildFloorPlan(world, spec) {
     marks.set(name, point);
   }
 
-  // Every place machine's marks are marks of the plan.
+  // Every place machine's marks are marks of the plan; a holder has a place.
   for (const m of world.machines.values()) if (m.places !== null) {
-    for (const [state, mark] of m.places) if (!marks.has(mark)) fail(m.role, `machine ${m.name}: place "${state}" names mark "${mark}", which isn't a mark of the floor plan`);
+    for (const [state, place] of m.places) {
+      if (typeof place === "string") {
+        if (!marks.has(place)) fail(m.role, `machine ${m.name}: place "${state}" names mark "${place}", which isn't a mark of the floor plan`);
+      } else if (!world.placeMachineOf.has(place.heldBy)) {
+        fail(m.role, `machine ${m.name}: place "${state}" is held by ${place.heldBy}, who has no place machine, so the prop would have no place`);
+      }
+    }
   }
+  for (const prop of inventory.props) if (!world.propPlaceMachineOf.has(prop)) fail(ROLE, `prop "${prop}" has no place on the floor plan: give its machine places (a mark or { heldBy } per state), or openStates for a door`);
+
+  // How far a sound and a smell carry, and which rooms can't see each other.
+  const reachOf = (field) => {
+    const reach = new Map([...rooms.keys()].map((r) => [r, new Set([r])]));
+    const spec_ = spec[field] ?? {};
+    if (spec_ === null || typeof spec_ !== "object" || Array.isArray(spec_)) fail(ROLE, `floor plan: ${field} is an object from room to the rooms it reaches`);
+    for (const [from, tos] of Object.entries(spec_)) {
+      if (!rooms.has(from)) fail(ROLE, `floor plan: ${field} names "${from}", which isn't a room`);
+      if (!Array.isArray(tos)) fail(ROLE, `floor plan: ${field} "${from}" is a list of rooms`);
+      for (const to of tos) {
+        if (!rooms.has(to)) fail(ROLE, `floor plan: ${field} "${from}" names "${to}", which isn't a room`);
+        if (to === from) fail(ROLE, `floor plan: ${field} "${from}" names its own room; a room always reaches itself`);
+        reach.get(from).add(to);
+      }
+    }
+    return reach;
+  };
+  const soundReach = reachOf("soundReaches"), smellReach = reachOf("smellReaches");
+  const outOfSight = new Set();
+  if (spec.outOfSight !== undefined && !Array.isArray(spec.outOfSight)) fail(ROLE, "floor plan: outOfSight is a list of pairs of rooms");
+  for (const pair of spec.outOfSight ?? []) {
+    if (!Array.isArray(pair) || pair.length !== 2 || pair[0] === pair[1] || !pair.every((r) => rooms.has(r))) fail(ROLE, `floor plan: outOfSight holds ${JSON.stringify(pair)}; each entry is two different rooms`);
+    outOfSight.add(`${pair[0]}|${pair[1]}`).add(`${pair[1]}|${pair[0]}`);
+  }
+  const centreOf = (room) => { const b = rooms.get(room); return [(b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2]; };
 
   // Each opening a path crosses, with the distance along it, in order.
   const openingCrossings = (path) => openings.flatMap((o) => lineCrossings(path, o).map((metres) => ({ opening: o, metres }))).sort((p, q) => p.metres - q.metres);
   // The walls a path crosses or touches.
   const wallsCrossed = (path) => walls.filter((w) => lineCrossings(path, w).length > 0 || runsAlong(path, w));
 
-  return Object.freeze({ rooms, openings, walls, marks, fixturePlaces, roomAt, openingCrossings, wallsCrossed,
-    // The room of a place machine's state: its mark's room.
-    roomOfPlace: (machine, state) => roomAt(marks.get(machine.places.get(state))) });
+  return Object.freeze({ rooms, openings, walls, marks, fixturePlaces, roomAt, openingCrossings, wallsCrossed, centreOf,
+    // The room of an actor's place machine's state: its mark's room.
+    roomOfPlace: (machine, state) => roomAt(marks.get(machine.places.get(state))),
+    // Whether a sound (kind "sound") or smell ("smell") from one room reaches another.
+    reaches: (kind, from, to) => (kind === "sound" ? soundReach : smellReach).get(from).has(to),
+    // Whether a character in one room can see into another.
+    inSight: (a, b) => !outOfSight.has(`${a}|${b}`) });
 }
 
 // Whether a piece of the path runs along a wall's line within its span.
