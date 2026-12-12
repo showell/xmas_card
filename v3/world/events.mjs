@@ -79,7 +79,7 @@ import { tumbleCarries } from "./tumbles.mjs";
 import { checkAudit } from "./audit.mjs";
 import { actorPose, restingPoint } from "./snapshot.mjs";
 import { initialStates, moveKey, parseMoveRef, PERCEPTION_FORMS, PHYSICS_MEANS } from "./machines.mjs";
-import { capacityFails, pathSolid, propsCarriedBy, radiusOf, reachThroughFails, solidAt, solidsAt, usesAt } from "./physics.mjs";
+import { capacityFails, outsidePlace, pathSolid, placeRegion, propsCarriedBy, radiusOf, reachThroughFails, solidAt, solidsAt, standsOn, usesAt } from "./physics.mjs";
 
 const ROLE = "director";
 const EVENT_FIELDS = ["name", "actor", "at", "after", "with", "plus", "law", "args", "of", "emits", "facing", "gesture", "face", "moves"];
@@ -405,6 +405,8 @@ function resolvePaths(world, plan, byName, shyEnds = new Map()) {
     if (!Array.isArray(args.to) || args.to.length === 0) fail(ROLE, `${label}: a path's args are { to: [marks] }`);
     const points = args.to.map((mark) => {
       if (!plan.marks.has(mark)) fail(ROLE, `${label}: its path names "${mark}", which isn't a mark of the floor plan`);
+      // Nothing flies: every mark a path walks to is one to stand on (physics.mjs).
+      if (standsOn(plan, plan.marks.get(mark)) === null) fail(ROLE, `${label}: its path walks to "${mark}", ${plan.marks.get(mark)[2]} m up, on no surface; nothing flies: an actor stands on the floor or a surface the plan gives`);
       return plan.marks.get(mark);
     });
     resolved.set(e.name, { path: [standsAt.get(e.actor), ...points] });
@@ -493,6 +495,15 @@ function timedMoves(world, plan, times, acts) {
     if (crossingsUsed < crossings.length) {
       const c = crossings[crossingsUsed];
       fail(ROLE, `${label}: its path crosses the ${c.opening.name} from the ${c.from} into the ${c.into}, but ${event.actor}'s place doesn't move with it`);
+    }
+    // One source of truth for an actor's place: the path's last place move
+    // leaves the body, at the path's end, inside its new state's region
+    // (physics.mjs placeRegion; the audit holds it at every sample).
+    const placeMoves = isPath ? moves.filter((mv) => mv.event === event && world.machines.get(mv.machine) === world.placeMachineOf.get(event.actor)) : [];
+    if (placeMoves.length > 0) {
+      const lastMove = placeMoves[placeMoves.length - 1], end = law.at(1);
+      const off = outsidePlace(plan, placeRegion(plan, world.machines.get(lastMove.machine), lastMove.to), end);
+      if (off) fail(ROLE, `${label}: ${lastMove.key}, but its path ends at [${end.point.map((v) => v.toFixed(2)).join(", ")}], ${off}; a place state holds where the body is, so walk to "${world.machines.get(lastMove.machine).places.get(lastMove.to)}" or make no place move`);
     }
   }
   // A named moment's moves have one and the same seconds (each is computed
