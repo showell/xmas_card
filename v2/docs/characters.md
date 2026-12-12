@@ -34,7 +34,7 @@ smile at the very end.
 
 1. **Unwrapping the tree too early.** He sets the bagged tree on the
    lawn and tries to get the twine off: he tugs, then snips with the
-   dull scissors from his chest hatch, and a couple of snips fail while
+   dull scissors, and a couple of snips fail while
    his frustration builds (he may ham it a little). The scissors cut the
    twine on the third snip; there is no trip for other tools. The tree
    springs open: the first sproing, earned by that struggle. The camera is up
