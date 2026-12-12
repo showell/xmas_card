@@ -268,7 +268,18 @@ startled.
 
 **Who he is.** He is mischievous, agile, calculating and cunning. He
 acts like a real cat. His con is innocence: the more we see him on
-screen doing nothing, the better the con works. He never fakes sleep.
+screen doing nothing in particular, the better the con works. He never
+fakes sleep.
+
+**Acting natural, in both senses.** He consciously acts natural, as part
+of his con; and he must look natural to the viewer, so that our focus
+stays on the robot. Totally still is not natural: he makes small, real
+cat movements (a slow blink, a shift of his paws, a lick). His scheming
+shows only in three tells: his eyes follow each high ornament as it goes
+up, as if counting them; the tip of his tail twitches; and when the call
+comes from the kitchen, his ears swivel toward it a beat before he
+moves. The dog, the viewer's proxy, moves more: his reactions are
+whole-body. We see the dog; we have to notice the cat.
 Whenever he is in the husband's view, he is safely away from the tree:
 the armchair stands a real distance from it, so it looks as if the cat
 couldn't be the one.
