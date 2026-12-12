@@ -176,8 +176,8 @@ kitchen.
 3. She calls him to lift the turkey, and she calmly hands him the mitts.
    After he pulls the turkey out, she calmly closes the oven door behind
    him.
-4. While the two of them are at the turkey, from his bare-handed grab
-   until the mitts go on, she hears a tiny "cling cling cling" from the
+4. While the two of them are at the turkey, from his hasty opening of
+   the oven until the mitts go on, she hears a tiny "cling cling cling" from the
    living room as the ornaments fall: subtle, but clearly heard in the
    kitchen. He hears them too, but, busy with the
    hot pan, steam venting, he knows only that something happened that he
@@ -222,7 +222,9 @@ startled.
 2. **Indoors.** He lies near the tree and watches the decorating, the
    static and the re-hang.
 3. **The turkey.** Still lying near the tree, he sniffs a little toward
-   the kitchen at the smell.
+   the kitchen at the smell. It reaches him only when the robot opens the
+   oven hastily and lets the steam billow out; her careful opening keeps
+   the heat, and the smell, in.
 4. **The mischief.** It's over almost before he realises what is going
    on. At the first ornament he flinches and scoots back a little, then
    watches the rest, stunned. He is a witness who doesn't tattle. The
@@ -282,8 +284,10 @@ something a character heard or smelled:
 - **The call.** Her call for help with the turkey goes into the living
   room, and he goes to the kitchen.
 - **The commotion.** The cat starts his strike only when he hears the
-  kitchen commotion.
-- **The smell.** The dog perks up only when he smells the turkey.
+  kitchen commotion: the oven door banged open and the robot's hiss at
+  the steam.
+- **The smell.** The dog perks up only when he smells the turkey, which
+  first escapes at the robot's hasty opening of the oven.
 - **The clings.** They both hear the ornaments fall and draw different
   conclusions. He knows only that something happened that he needs to
   address, and he heads back. She suspects the cat from the first cling,
