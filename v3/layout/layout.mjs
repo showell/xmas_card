@@ -147,14 +147,23 @@ export function layout(edit, m) {
     } else {
       // Reshape: a pane kept by name moves; the gone ones fade out under the
       // new; the kept ones are drawn last, in their old order, so a growing
-      // box stays on top of the main picture it grows out of.
+      // box stays on top of the main picture it grows out of. The screen is
+      // never left uncovered (no black corner): the growing panes take the
+      // reshape's first half to reach their new rects, and only then do the
+      // shrinking ones give way, in its second half.
       const kept = was.map((w) => now.find((q) => q.name === w.name)).filter(Boolean);
       const gone = was.filter((w) => !now.some((q) => q.name === w.name));
       const fresh = now.filter((q) => !kept.includes(q));
+      const area = (r) => r.w * r.h;
+      const moved = (q) => {
+        const from = was.find((w) => w.name === q.name).rect;
+        const k = area(q.rect) >= area(from) ? smooth(Math.min(1, 2 * u)) : smooth(Math.max(0, 2 * u - 1));
+        return lerpRect(from, q.rect, k);
+      };
       panes = [
         ...gone.map((q) => pane(prev, q, q.rect, 1 - e)),
         ...fresh.map((q) => pane(seg, q, q.rect, e)),
-        ...kept.map((q) => pane(seg, q, lerpRect(was.find((w) => w.name === q.name).rect, q.rect, e), 1)),
+        ...kept.map((q) => pane(seg, q, moved(q), 1)),
       ];
     }
   }

@@ -7,12 +7,16 @@
 //
 // A shot is data:
 //
-//   { camera: "tripod"            on a room's south wall, its back almost to it, looking north
+//   { camera: "tripod"            on a room's south wall, its back almost to it, looking north;
+//                                 still between its deliberate yaws: its framing is fixed (hold)
 //           | "handheld"          the exterior cameraman, at the robot's height, a slow breath of drift
 //           | "aerial"            the roof off, high above, its top edge north
 //           | "over the shoulder" just behind subjects[0], looking past him at `looksAt`
 //     room?: "living room",       a tripod's room (the layout reads it too: the kitchen is the left pane)
 //     subjects: ["robot", ...],   what it frames: actors, props or fixtures of the snapshot
+//     hold?: { point: [x, z], widthMetres }   a tripod's fixed framing, named by the director,
+//          | { box: { x0, x1, y0, y1, z0, z1 } }   or its subjects' extent over the shot's whole
+//                                 span, computed once (tripodHold; the screen settles it)
 //     looksAt?: [x, z],           over the shoulder: where his attention is
 //     framing: "wide" | "medium" | "close",
 //     heading?: "north" | "west" | "south",  where it points; north unless the shot names an exception
@@ -28,8 +32,11 @@
 // Points are [x, y, z]: x east, y up, z north (projection.mjs). The pane is
 // { rect: { w, h } } in screen fractions (layout.mjs) or { aspect }.
 //
-// The crew's checks (checkFraming) read a snapshot, a camera and its pane:
-// the compass, no first-person shot, and every subject whole in frame.
+// The crew's checks (checkFraming) read a shot, a snapshot, its camera and
+// the floor plan: the compass, no first-person shot, every subject whole in
+// frame, every other character the camera can see whole in frame or wholly
+// out of it (never cut off at the edge), and every character in frame tall
+// enough to read.
 
 import { boxOnScreen, project } from "./projection.mjs";
 
@@ -55,6 +62,15 @@ export const COMPASS_SLACK_DEGREES = 60;
 export const FIRST_PERSON_METRES = 0.6;
 // The widest lens the crew uses; a shot that needs more is a staging question.
 export const WIDEST_LENS_DEGREES = 110;
+// Legible: a character in frame stands at least this share of the frame's
+// height for each metre of its height (the robot, 1.45 m: 8%).
+export const LEGIBLE_SHARE_PER_METRE = 0.055;
+// v1's roofless aerial (script.js, the cutaway): from high in the south,
+// pitched about 42 degrees down, a 60-degree lens; figures stand up enough
+// to read.
+const AERIAL = { pitchDegrees: 42, fovDegrees: 60 };
+// An explicit hold's height: the floor to a little over head height.
+const HOLD_HEIGHT_METRES = 1.7;
 const HEADINGS = { north: 0, east: 90, south: 180, west: -90 };
 
 export class CrewError extends Error {
@@ -79,6 +95,31 @@ export function subjectBox(world, name) {
   const tall = o.kind === "actors" ? FIGURE_HEIGHT_METRES[name] ?? 1 : PROP_HEIGHT_METRES;
   const half = o.kind === "actors" ? FIGURE_HALF_WIDTH_METRES[name] ?? 0.4 : PROP_HALF_WIDTH_METRES;
   return { x0: x - half, x1: x + half, y0: h0, y1: h0 + tall, z0: z - half, z1: z + half };
+}
+
+// A tripod's hold as a box: the director's point and width, or the settled
+// extent itself.
+function holdBox(hold) {
+  if (hold.box) return hold.box;
+  const ok = Array.isArray(hold.point) && hold.point.length === 2 && hold.widthMetres > 0;
+  if (!ok) fail(`a hold is { point: [x, z], widthMetres } or { box }, got ${JSON.stringify(hold)}`);
+  const [x, z] = hold.point, half = hold.widthMetres / 2;
+  return { x0: x - half, x1: x + half, y0: 0, y1: HOLD_HEIGHT_METRES, z0: z - 0.5, z1: z + 0.5 };
+}
+
+// A tripod's hold over its whole span: its subjects' extent across every
+// snapshot the shot is on screen for, computed once. Rooms as subjects are
+// the whole room.
+export function tripodHold(shot, worlds, plan) {
+  if (shot.camera !== "tripod") fail("only a tripod holds a fixed framing");
+  if (worlds.length === 0) fail(`the tripod "${shot.name ?? shot.room}" is never on screen, so it has no span to hold`);
+  const box = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity, z0: Infinity, z1: -Infinity };
+  for (const w of worlds) for (const s of shot.subjects) {
+    const b = plan.rooms.has(s) ? { ...plan.rooms.get(s), y0: 0, y1: 2.6 } : subjectBox(w, s);
+    for (const k of ["x0", "y0", "z0"]) box[k] = Math.min(box[k], b[k]);
+    for (const k of ["x1", "y1", "z1"]) box[k] = Math.max(box[k], b[k]);
+  }
+  return { box };
 }
 
 // The subjects' extent seen along a heading: across (left to right), along
@@ -115,13 +156,15 @@ function fitLens(position, aim, boxes, aspect, framing) {
 }
 
 function checkShot(shot) {
-  for (const k of Object.keys(shot)) if (!["camera", "room", "subjects", "looksAt", "framing", "heading", "why", "standDegrees", "moves", "name"].includes(k)) fail(`a shot has no field "${k}"`);
+  for (const k of Object.keys(shot)) if (!["camera", "room", "subjects", "looksAt", "framing", "heading", "why", "standDegrees", "moves", "name", "hold"].includes(k)) fail(`a shot has no field "${k}"`);
   if (!(shot.camera in CAMERA_HEIGHT_METRES)) fail(`a shot's camera is one of ${Object.keys(CAMERA_HEIGHT_METRES).join(", ")}, got ${JSON.stringify(shot.camera)}`);
   if (!Array.isArray(shot.subjects) || shot.subjects.length === 0) fail("a shot names its subjects");
   const heading = shot.heading ?? "north";
   if (!["north", "west", "south"].includes(heading)) fail(`a shot points north, or west or south when it names why, got ${JSON.stringify(heading)}`);
   if (heading !== "north" && !(typeof shot.why === "string" && shot.why.trim())) fail(`a shot pointing ${heading} says why: the compass's exceptions are named, never casual`);
   if (shot.camera === "tripod" && !shot.room) fail("a tripod stands in a room: the shot names it");
+  if (shot.camera === "tripod" && !shot.hold) fail(`the tripod "${shot.name ?? shot.room}" has no hold: a tripod is still between its deliberate yaws, so its framing is fixed (name a point and a width, or settle it over the shot's span with tripodHold)`);
+  if (shot.hold && shot.camera !== "tripod") fail("only a tripod holds a fixed framing; the handheld follows its subjects");
   if (shot.camera === "over the shoulder" && !shot.looksAt) fail("an over-the-shoulder shot names where his attention is (looksAt)");
 }
 
@@ -135,16 +178,21 @@ function placed(shot, world, aspect, plan) {
     const room = plan.rooms.get(shot.room) ?? fail(`the tripod's room "${shot.room}" isn't on the floor plan`);
     // Its back almost to the south wall, in the middle of it; it aims at its
     // subjects and its lens takes them in.
+    // Its framing is the hold, the same at every story second: no
+    // following, no zoom pumping.
     const at = [(room.x0 + room.x1) / 2, room.z0 + 0.15];
-    const e = extent(boxes, 0), aim = [e.middle[0], (e.y0 + e.y1) / 2, e.middle[1]];
+    const held = [holdBox(shot.hold)];
+    const e = extent(held, 0), aim = [e.middle[0], (e.y0 + e.y1) / 2, e.middle[1]];
     const position = [at[0], height, at[1]];
-    return { position, aim, fovDegrees: fitLens(position, aim, boxes, aspect, shot.framing) };
+    return { position, aim, fovDegrees: fitLens(position, aim, held, aspect, shot.framing) };
   }
   if (shot.camera === "aerial") {
     // The roof off: high over the subjects' middle, a little south, looking
     // down and north, so north is the frame's top.
-    const e = extent(boxes, 0), pitch = rad(62);
-    const fov = 50, span = Math.max(e.width, (e.far - e.near) * aspect, FRAMING[shot.framing ?? "wide"].minimum) * 1.25;
+    const e = extent(boxes, 0), pitch = rad(AERIAL.pitchDegrees), fov = AERIAL.fovDegrees;
+    // Far enough back for the subjects' width, and for their depth, which
+    // the pitch shortens on screen.
+    const span = Math.max(e.width, (e.far - e.near) * Math.sin(pitch) * aspect, FRAMING[shot.framing ?? "wide"].minimum) * 1.2;
     const distance = span / 2 / Math.tan(rad(fov) / 2);
     const aim = [e.middle[0], 0, e.middle[1]];
     return { position: [aim[0], distance * Math.sin(pitch), aim[2] - distance * Math.cos(pitch)], aim, fovDegrees: fov };
@@ -220,9 +268,20 @@ export function camera(shot, world, pane, plan) {
 // The heading a camera points (degrees from north, positive east).
 export const headingOf = (cam) => (Math.atan2(cam.aim[0] - cam.position[0], cam.aim[2] - cam.position[2]) * 180) / Math.PI;
 
-// The crew's checks on one frame: the compass, no first-person shot, and the
-// subjects whole in frame. Throws a CrewError naming what failed.
-export function checkFraming(shot, world, cam, { width = 800, inside = 0.98 } = {}) {
+// The room a camera stands in (or, outside every room, the room it looks
+// into); null for one above the roofs, which sees every room.
+function cameraRoom(cam, plan) {
+  if (cam.position[1] > 2.6) return null;
+  return plan.roomAt([cam.position[0], cam.position[2]]) ?? plan.roomAt([cam.aim[0], cam.aim[2]]);
+}
+
+// The crew's checks on one frame: the compass, no first-person shot, the
+// subjects whole in frame, no character the camera can see cut off at the
+// frame's edge (roles.md, the crew 2), and every character in frame legible.
+// The characters it can see are those in its room (every one, from above);
+// walls hide the rest. Throws a CrewError naming what failed.
+export function checkFraming(shot, world, cam, plan, { width = 800, inside = 0.98 } = {}) {
+  if (!plan || !plan.rooms) fail("checkFraming reads the floor plan: checkFraming(shot, world, camera, plan)");
   const want = HEADINGS[shot.heading ?? "north"];
   let off = headingOf(cam) - want; off = ((off + 540) % 360) - 180;
   if (Math.abs(off) > COMPASS_SLACK_DEGREES) fail(`the camera points ${headingOf(cam).toFixed(0)} degrees from north; the shot says ${shot.heading ?? "north"} (within ${COMPASS_SLACK_DEGREES})`);
@@ -235,9 +294,25 @@ export function checkFraming(shot, world, cam, { width = 800, inside = 0.98 } = 
   if (cam.fovDegrees > WIDEST_LENS_DEGREES) fail(`framing ${shot.subjects.join(", ")} needs a ${cam.fovDegrees.toFixed(0)}-degree lens, wider than ${WIDEST_LENS_DEGREES}: a staging question for the director`);
   const proj = project(cam, width, width / cam.aspect);
   shot.subjects.forEach((s, i) => {
+    if (plan.rooms.has(s)) return;
     const seen = boxOnScreen(proj, subjectBox(world, s));
     // Over the shoulder, his shoulder is in the near foreground, partly in frame.
     const shoulder = shot.camera === "over the shoulder" && i === 0;
     if (shoulder ? seen.inside < 0.15 : seen.inside < inside) fail(`${s} is ${(100 * seen.inside).toFixed(0)}% in frame at story ${world.seconds}; the crew keeps every subject whole`);
   });
+  const room = cameraRoom(cam, plan);
+  for (const [name, o] of world.objects) {
+    if (o.kind !== "actors") continue;
+    if (room !== null && plan.roomAt(o.place.point) !== room) continue;
+    const seen = boxOnScreen(proj, subjectBox(world, name));
+    const shoulder = shot.camera === "over the shoulder" && name === shot.subjects[0];
+    if (!shoulder && seen.inside > 0.02 && seen.inside < inside) fail(`${name} is cut off at the frame's edge (${(100 * seen.inside).toFixed(0)}% in frame) at story ${world.seconds}: every character is whole in frame or wholly out of it`);
+    if (seen.inside < inside) continue;
+    // Legible: the figure's height on screen, foot to head.
+    const y = o.place.heightMetres ?? 0, tall = FIGURE_HEIGHT_METRES[name] ?? 1;
+    const foot = proj.project([x0(o), y, z0(o)]), top = proj.project([x0(o), y + tall, z0(o)]);
+    const share = foot && top ? Math.hypot(foot.x - top.x, foot.y - top.y) / proj.H : 0;
+    if (share < LEGIBLE_SHARE_PER_METRE * tall) fail(`${name} stands ${(100 * share).toFixed(1)}% of the frame's height at story ${world.seconds}, too small to read (at least ${(100 * LEGIBLE_SHARE_PER_METRE * tall).toFixed(1)}%)`);
+  }
 }
+const x0 = (o) => o.place.point[0], z0 = (o) => o.place.point[1];

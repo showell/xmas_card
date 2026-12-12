@@ -9,7 +9,7 @@
 // world.js).
 //
 //   setOf(solved) -> the set: the floor plan, and which states of each door are open
-//   draw(world, camera, pane = { width, height }, ctx, set) -> { stubs: [captions drawn] }
+//   draw(world, camera, pane = { width, height }, ctx, set) -> { stubs: [captions drawn], drawn: [actors painted] }
 //
 // Stubs (roles.md, the showrunner: stubs with captions beat storyboards):
 // a prop other than a door is a small box with its name; a gesture other
@@ -291,18 +291,23 @@ const roomDistance = (cam, r) => Math.hypot(cam.C[0] - clamp(cam.C[0], r.x0, r.x
 // side-on the camera sees them (v1's stageTransform, simplified).
 
 const GAIT_STRIDE = 26;
-function figure(cam, world, name, o, t) {
+function figure(cam, world, name, o, t, drawn) {
   const [x, z] = o.place.point, y = o.place.heightMetres ?? 0, foot = [x, y, z];
   const dir = [Math.sin(o.facingRadians), 0, Math.cos(o.facingRadians)];
   const side = dir[0] * cam.r[0] + dir[2] * cam.r[2], away = dir[0] * cam.f[0] + dir[2] * cam.f[2];
-  const walking = o.gesture === "walking";
-  // How far along his heading he stands, in drawing units: his feet plant as he goes (v1's walkFeet).
-  const along = (x * dir[0] + z * dir[2]) * 100;
-  return { d: cam.depth([x, y + 0.7, z]), at: foot, draw: (ctx) => {
+  // The gait, from the snapshot (gait: { law, metresAlong, metresTotal } | null)
+  // when the world gives one; until then, from the gesture's name. The legs
+  // are phased by how far along the walk he is, in drawing units (100 to the
+  // metre), so his feet plant as he goes (v1's walkFeet); without a gait, by
+  // how far along his heading he stands.
+  const gait = o.gait ?? null, walking = gait !== null || o.gesture === "walking";
+  const along = gait ? gait.metresAlong * 100 : (x * dir[0] + z * dir[2]) * 100;
+  return { d: cam.depth([x, y + 0.7, z]), at: foot, name, draw: (ctx) => {
     const p = cam.project(foot), up = cam.project([x, y + 1, z]);
     if (!p || !up) return;
     const s = Math.hypot(up.x - p.x, up.y - p.y) / 100;
     if (s < 0.02) return;
+    drawn.add(name);
     ctx.save(); ctx.translate(p.x, p.y); ctx.scale(s, s);
     // The frame's roll (the knocked-over cameraman) tips the figures with the world.
     ctx.rotate(Math.atan2(up.x - p.x, p.y - up.y));
@@ -343,7 +348,7 @@ function propStub(cam, name, o) {
 
 export function draw(world, camera, pane, ctx, set) {
   const W = pane.width, H = pane.height, t = world.seconds;
-  const cam = project(camera, W, H), plan = set.plan, house = houseOf(plan), stubs = [];
+  const cam = project(camera, W, H), plan = set.plan, house = houseOf(plan), stubs = [], drawn = new Set();
   const indoorRooms = [...plan.rooms.entries()].filter(([n]) => !OUTDOOR_ROOMS.includes(n));
   const camRoom = indoorRooms.find(([, r]) => cam.C[0] >= r.x0 && cam.C[0] < r.x1 && cam.C[2] >= r.z0 && cam.C[2] < r.z1 && cam.C[1] < CEILING_METRES);
   const roofless = cam.C[1] > EAVES_METRES + ROOF_RISE_METRES;
@@ -368,7 +373,7 @@ export function draw(world, camera, pane, ctx, set) {
       // drawn, behind the wall round the doorway.
       const room = roomOf(o.place.point), [px, pz] = o.place.point;
       const inDoorway = room !== "" && frontDoor && doorOpen(world, set, frontDoor) && pz < house.z0 + 2.5 && px > frontDoor.a - 1 && px < frontDoor.b + 1;
-      contents.get(inDoorway && !inside ? "" : room).push(figure(cam, world, name, o, t));
+      contents.get(inDoorway && !inside ? "" : room).push(figure(cam, world, name, o, t, drawn));
       const words = [o.gesture && o.gesture !== "walking" ? o.gesture : null, o.face].filter(Boolean);
       if (words.length) { stubs.push(`${name}: ${words.join(", ")}`); contents.get(roomOf(o.place.point)).push(captionFor(cam, o, words.join(", "))); }
     } else if (o.kind === "props" && o.place.opening === undefined && !o.holder && !o.wearer) {
@@ -406,7 +411,7 @@ export function draw(world, camera, pane, ctx, set) {
     }
   }
   if (!inside) snow(ctx, W, H, t);
-  return { stubs };
+  return { stubs, drawn: [...drawn].sort() };
 }
 
 function captionFor(cam, o, text) {

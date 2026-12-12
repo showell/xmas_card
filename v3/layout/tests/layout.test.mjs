@@ -71,16 +71,39 @@ test("a fade crosses the old picture into the new one", () => {
   assert.equal(layout(edit(), 7).panes.length, 2);
 });
 
-test("a reshape grows the box into the left half while the main slides into the right", () => {
-  const start = layout(edit(), 9), mid = layout(edit(), 10), done = layout(edit(), 11);
+test("a reshape grows the box into the left half, then the main slides into the right", () => {
+  const start = layout(edit(), 9), grow = layout(edit(), 9.5), slide = layout(edit(), 10.5), done = layout(edit(), 11);
   const r = (l, n) => l.panes.find((p) => p.shotName === n).rect;
   assert.ok(r(start, "kitchen").w < 0.4);
-  assert.ok(r(mid, "kitchen").w > r(start, "kitchen").w && r(mid, "kitchen").w < 0.5);
-  assert.ok(r(mid, "living room").x > 0 && r(mid, "living room").x < 0.5);
+  assert.ok(r(grow, "kitchen").w > r(start, "kitchen").w && r(grow, "kitchen").w < 0.5);
+  assert.deepEqual(r(grow, "living room"), { x: 0, y: 0, w: 1, h: 1 }, "the main holds the screen while the box grows");
+  assert.ok(r(slide, "living room").x > 0 && r(slide, "living room").x < 0.5);
   assert.deepEqual(r(done, "kitchen"), { x: 0, y: 0, w: 0.5, h: 1 });
   assert.deepEqual(r(done, "living room"), { x: 0.5, y: 0, w: 0.5, h: 1 });
   // The growing box is drawn over the main picture.
-  assert.deepEqual(mid.panes.map((p) => p.shotName), ["living room", "kitchen"]);
+  assert.deepEqual(grow.panes.map((p) => p.shotName), ["living room", "kitchen"]);
+});
+
+// The screen covered by the panes at full opacity, on a grid of points.
+function uncovered(l) {
+  const holes = [];
+  for (let i = 0; i <= 32; i++) for (let j = 0; j <= 18; j++) {
+    const x = Math.min(i / 32, 0.999), y = Math.min(j / 18, 0.999);
+    if (!l.panes.some((p) => p.opacity === 1 && x >= p.rect.x && x < p.rect.x + p.rect.w && y >= p.rect.y && y < p.rect.y + p.rect.h)) holes.push([x, y]);
+  }
+  return holes;
+}
+
+test("planted: no black corner; through the box's growth into the split the screen is always covered", () => {
+  for (let m = 9; m <= 11; m += 1 / 60) {
+    const holes = uncovered(layout(edit(), m));
+    assert.deepEqual(holes, [], `at movie ${m.toFixed(3)}: uncovered at ${JSON.stringify(holes.slice(0, 3))}`);
+  }
+  // The plant: the old way, the main sliding as fast as the box grows, leaves the upper left bare.
+  const box = { x: 0.025, y: 0.635, w: 0.32, h: 0.32 }, main = { x: 0, y: 0, w: 1, h: 1 };
+  const lerp = (a, b, k) => ({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, w: a.w + (b.w - a.w) * k, h: a.h + (b.h - a.h) * k });
+  const old = { panes: [{ opacity: 1, rect: lerp(main, { x: 0.5, y: 0, w: 0.5, h: 1 }, 0.5) }, { opacity: 1, rect: lerp(box, { x: 0, y: 0, w: 0.5, h: 1 }, 0.5) }] };
+  assert.ok(uncovered(old).length > 0);
 });
 
 test("a slide pushes the old screen off as the new comes in from its side", () => {

@@ -15,7 +15,9 @@
 //
 //   demoStory() -> { inventory, machines, groups, plan, events }   fresh data each call
 //   demoSolved() -> the solved story
-//   DEMO_SHOTS, DEMO_EDIT   the crew's shots and the editor's edit list
+//   DEMO_SHOTS, DEMO_EDIT   the crew's shots and the editor's edit list (its tripods
+//                           unsettled: the screen settles their holds over their spans)
+//   story                   the demo as a story module for the screen: { title, solve, edit }
 
 import { buildInventory } from "../world/inventory.mjs";
 import { buildWorld } from "../world/machines.mjs";
@@ -108,10 +110,12 @@ export function demoSolved() {
 // The crew's shots for the demo.
 export const DEMO_SHOTS = {
   "lawn wide": { camera: "handheld", subjects: ["robot", "dog", "front door"], framing: "wide" },
-  "at the door": { camera: "handheld", subjects: ["robot", "front door"], framing: "medium", standDegrees: -20, moves: [{ kind: "tighten", from: 5, to: 7, factor: 1.15 }] },
+  // The dog sits beside the step: he is framed too, never cut off at the edge.
+  "at the door": { camera: "handheld", subjects: ["robot", "front door", "dog"], framing: "medium", standDegrees: -20 },
   "living room": { camera: "tripod", room: "living room", subjects: ["robot", "armchair"], framing: "wide" },
   "kitchen": { camera: "tripod", room: "kitchen", subjects: ["wife", "oven"], framing: "medium" },
-  "from above": { camera: "aerial", subjects: ["kitchen", "hall", "living room"], framing: "wide" },
+  // From above every character can be seen: the dog, still outside by the step, is framed too.
+  "from above": { camera: "aerial", subjects: ["kitchen", "hall", "living room", "dog"], framing: "wide" },
 };
 
 // The editor's edit list for the demo: story seconds follow the solved
@@ -128,3 +132,5 @@ export const DEMO_EDIT = {
     { seconds: 2, panes: { full: "from above" }, enter: { kind: "fade", seconds: 0.8 } },
   ],
 };
+// The demo as a story module: what the screen imports (v3/screen/screen.mjs).
+export const story = { title: "the demo world", solve: demoSolved, edit: DEMO_EDIT };
