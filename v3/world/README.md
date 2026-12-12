@@ -16,7 +16,7 @@ imports from v2. The world knows nothing of cameras, panes or frames.
 | `machines.mjs` | `buildWorld`: machines as data, movers and means per move, guards (`when`, `all`, `none`, `any`, `on`, `forcedBy`, `heard`, `smelled`), final states, groups, places, a prop's widths, mood tempo (G1 to G5, G11, G12, G13) |
 | `laws.mjs` | the laws of motion in closed form, the named pauses, the reaction beat, the smell's drift, the mood tempo factors, a knocked ornament's tumble (fall, bounces, roll), and the dog's shy |
 | `geometry.mjs` | paths and points on the floor |
-| `floorplan.mjs` | `buildFloorPlan`: rooms, fixtures' places, openings and their doors, walls, marks, how far sound and smell carry, and which rooms are out of sight |
+| `floorplan.mjs` | `buildFloorPlan`: rooms, fixtures' places, openings and their doors, enclosures (a fixture with a door, the oven), walls, marks, how far sound and smell carry, and which rooms are out of sight |
 | `events.mjs` | `solveStory` and `checkFinalStates`: timed events, every move checked against movers, means, free hands, guards, ties, perception and sight; walking on the plan |
 | `reactions.mjs` | `simulateReactions`: the dog shying from the moving ornaments, the one motion that isn't closed form, simulated once when the story is solved and stored as tables |
 | `orderings.mjs` | `checkOrderings`: the script supervisor's orderings on the shared clock (G14, G15, G16) |
@@ -57,6 +57,11 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
   the walker holds at a crossing has a width then, and it fits the
   opening's span. The opened tree is wider than the front door, so it jams;
   the bagged tree passes.
+- **Agency is bounded by physics: reach through solids.** An enclosure is a
+  fixture with a `door` on the floor plan, a door machine with
+  `openStates`. A prop placed `{ inside: fixture }` is in it, and a move
+  that takes it out or puts it in needs that door open just before the
+  move. Nobody reaches through the shut oven door.
 - **Between rooms out of sight, only sound and smell cross (G13).** A
   `when` or a quantifier never reads a machine whose owner stands out of
   the acting character's sight. `heard: S` needs the sound to have reached
@@ -69,8 +74,8 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
   make a window that no after move falls inside, and an after move follows
   it.
 - **One place per object.** An actor's place is its path or its place
-  machine's mark; a prop's is its state's mark, its holder's place, or its
-  door's opening; a tumbling ornament is where its law puts it, and a
+  machine's mark; a prop's is its state's mark, its holder's place, its
+  enclosure, or its door's opening or enclosure; a tumbling ornament is where its law puts it, and a
   resting one (`{ resting: true }`) where its tumble stopped.
 - **Ornaments never break, and physics carries them forward.** The cat's
   swat gives an ornament a start (toward a mark, and down); its tumble, a
@@ -98,9 +103,10 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
 
 1. The inventory: actors, fixtures, props, furniture, and each actor's means.
 2. The machines: for each actor its place (a mark per state), its doings
-   and its mood; for each prop its states, movers, means and places (a mark,
-   or `{ heldBy, hands }`; a door names `openStates` instead).
-3. The floor plan: rooms, openings, fixtures, marks, `soundReaches`,
+   and its mood; for each prop its states, movers, means, places (a mark,
+   `{ heldBy, hands }`, `{ inside: fixture }` or `{ resting: true }`; a door
+   names `openStates` instead) and widths.
+3. The floor plan: rooms, openings, fixtures (an enclosure names its door), marks, `soundReaches`,
    `smellReaches` and `outOfSight`.
 4. The events: an actor, one anchor, a law, the moves, and what it emits,
    faces (a mark), gestures and shows on its face (by name).

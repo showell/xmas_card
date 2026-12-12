@@ -65,7 +65,7 @@ test("an opening lies on a side two rooms share", () => {
 
 test("a door is a machine with open states, hung in one opening (G7)", () => {
   assertWorldError(walkWith((s) => { s.plan.openings[1].door = "robot place"; }), "set and props", 'its door "robot place" isn\'t a machine with openStates');
-  assertWorldError(walkWith((s) => { delete s.plan.openings[0].door; }), "set and props", "machine front door declares openStates but hangs in no opening");
+  assertWorldError(walkWith((s) => { delete s.plan.openings[0].door; }), "set and props", "machine front door declares openStates but hangs in no opening or enclosure");
   assertWorldError(walkWith((s) => { machineSpec(s, "front door").openStates = ["open for the dog", "ajar"]; }), "set and props", 'openStates names "ajar"');
   assertWorldError(walkWith((s) => { machineSpec(s, "front door").openStates = machineSpec(s, "front door").states; }), "set and props", "every state is open");
   assertWorldError(walkWith((s) => { machineSpec(s, "dog place").openStates = ["outdoors"]; }), "actors", "openStates belong to a door");
@@ -93,8 +93,8 @@ test("a prop's place is a mark or its holder, one place machine per object", () 
   assertWorldError(twoRoomsWith((s) => { hand(s)["in his hand"] = { heldBy: "robot", hands: 1, grip: "left" }; }), "set and props", 'unknown field "grip"');
   assertWorldError(twoRoomsWith((s) => { hand(s)["in his hand"] = "the porch"; }), "set and props", 'names mark "the porch", which isn\'t a mark');
   assertWorldError(twoRoomsWith((s) => { machineSpec(s, "robot place").places["in the hall"] = { heldBy: "wife", hands: 1 }; }), "actors", "every place of an actor is a mark");
-  assertWorldError(twoRoomsWith((s) => { delete machineSpec(s, "oven door").places; }), "set and props", 'prop "oven door" has no place on the floor plan');
-  assertWorldError(twoRoomsWith((s) => { s.machines.push({ ...machineSpec(s, "oven door"), name: "oven door, its heat" }); }), "set and props", 'prop "oven door" has two place machines');
+  assertWorldError(twoRoomsWith((s) => { delete machineSpec(s, "ornament 1").places; }), "set and props", 'prop "ornament 1" has no place on the floor plan');
+  assertWorldError(twoRoomsWith((s) => { s.machines.push({ ...machineSpec(s, "ornament 1"), name: "ornament 1, its shine" }); }), "set and props", 'prop "ornament 1" has two place machines');
   // A holder with no place machine would leave the prop nowhere.
   assertWorldError(twoRoomsWith((s) => { hand(s)["in his hand"] = { heldBy: "wife", hands: 1 }; delete machineSpec(s, "wife place").places; }), "set and props", "is held by wife, who has no place machine");
   twoRoomsWith((s) => { hand(s)["in his hand"] = { heldBy: "wife", hands: 1 }; })();

@@ -390,9 +390,10 @@ export function solveStory(world, events, plan = null) {
     }
     const pm = world.propPlaceMachineOf.get(object);
     if (!pm) return [];
-    if (pm.openStates !== null) return plan.openings.find((o) => o.door === pm).rooms;
+    if (pm.openStates !== null) { const hung = plan.doorPlace(pm); return hung.opening ? hung.opening.rooms : [hung.enclosure.room]; }
     const place = pm.places.get(states.get(pm.name));
     if (place.resting) return [];       // where physics left it: not a sight the guards read
+    if (place.inside !== undefined) return [plan.enclosures.get(place.inside).room];
     return typeof place === "string" ? [plan.roomAt(plan.marks.get(place))] : roomsOf(place.heldBy, states);
   };
   // A `when` or a quantifier reads only what the acting character could see.
@@ -446,6 +447,8 @@ export function solveStory(world, events, plan = null) {
       } else if (!entry.movers.includes(m.event.actor)) {
         fail(ROLE, `${m.label}: ${m.key} is moved only by ${entry.movers.join(" or ")}, not ${m.event.actor}`);
       }
+      const unreached = plan === null ? null : reachFails(world, plan, machine, m, states);
+      if (unreached) fail(ROLE, `${m.label}: ${m.key} ${unreached}`);
       for (const guard of entry.guards) {
         if (isTie(guard)) continue;
         if (PERCEPTION_FORMS.includes(guard.form)) {
@@ -525,6 +528,23 @@ export function solveStory(world, events, plan = null) {
   return Object.freeze(solved);
 }
 
+// Reach through solids: a move that takes a prop out of an enclosure, or
+// puts it in, needs the enclosure's door in one of its open states just
+// before the move's moment. She can't reach through the shut oven door.
+function reachFails(world, plan, machine, m, states) {
+  if (machine.places === null) return null;
+  const from = machine.places.get(m.from), to = machine.places.get(m.to);
+  const insideOf = (place) => (place !== null && typeof place === "object" ? place.inside ?? null : null);
+  const a = insideOf(from), b = insideOf(to);
+  if (a === b) return null;
+  for (const fixture of [a, b]) {
+    if (fixture === null) continue;
+    const door = plan.enclosures.get(fixture).door, state = states.get(door.name);
+    if (!door.openStates.has(state)) return `reaches into the ${fixture}, but ${door.name} is "${state}"; nobody reaches through a shut door`;
+  }
+  return null;
+}
+
 // Carried size through openings: every prop the walker holds at a crossing
 // has a width in its state then (machines.mjs, `widths`), and it fits the
 // opening's span. The opened tree is wider than the front door, so it jams.
@@ -566,10 +586,11 @@ function checkWalking(world, plan, times, stateAt) {
     const doors = (event.moves ?? []).map((m) => parseMoveRef(ROLE, label, typeof m === "string" ? m : m.move).machine).filter((m) => world.machines.get(m).openStates !== null);
     for (const door of doors) {
       if (event.law !== "swing") fail(ROLE, `${label}: moves the door ${door}, which moves only by a character's swing (law "swing")`);
-      const opening = plan.openings.find((o) => o.door?.name === door);
+      const hung = plan.doorPlace(world.machines.get(door));
+      const beside = hung.opening ? { name: hung.opening.name, rooms: hung.opening.rooms } : { name: hung.enclosure.fixture, rooms: [hung.enclosure.room] };
       const placeMachine = world.placeMachineOf.get(event.actor);
       const room = placeMachine ? plan.roomOfPlace(placeMachine, stateAt(placeMachine.name, startSeconds)) : null;
-      if (!opening.rooms.includes(room)) fail(ROLE, `${label}: ${event.actor} swings ${door} from ${room ? `the ${room}` : "nowhere on the plan"}, not from beside the ${opening.name} (the ${opening.rooms.join(" or the ")})`);
+      if (!beside.rooms.includes(room)) fail(ROLE, `${label}: ${event.actor} swings ${door} from ${room ? `the ${room}` : "nowhere on the plan"}, not from beside the ${beside.name} (the ${beside.rooms.join(" or the ")})`);
     }
   }
 }

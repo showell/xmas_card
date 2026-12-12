@@ -15,7 +15,7 @@
 export function twoRoomsStory() {
   const inventory = {
     actors: ["robot", "wife", "dog"],
-    fixtures: ["living room", "hall", "kitchen", "tree stand", "counter"],
+    fixtures: ["living room", "hall", "kitchen", "tree stand", "counter", "oven"],
     props: ["oven door", "ornament 1", "ornament 2"],
     furniture: ["tree stand", "counter"],
     actorsStrongEnoughForFurniture: ["robot"],
@@ -86,7 +86,7 @@ export function twoRoomsStory() {
         { move: "shut -> opened carefully -> shut again", movers: ["wife"], means: "hands 1" },
         { move: "shut again -> banged open", movers: ["robot"], means: "hands 1", guards: [{ when: "robot place: in the kitchen" }] },
       ],
-      places: { "shut": "oven", "opened carefully": "oven", "shut again": "oven", "banged open": "oven" },
+      openStates: ["opened carefully", "banged open"],
     },
     ornament(1),
     ornament(2),
@@ -107,6 +107,7 @@ export function twoRoomsStory() {
     fixtures: {
       "tree stand": { room: "living room", x0: 4.5, x1: 5.5, z0: 4.5, z1: 5.5 },
       "counter": { room: "kitchen", x0: 10, x1: 12, z0: 5, z1: 5.8 },
+      "oven": { room: "kitchen", x0: 14.2, x1: 14.9, z0: 2.6, z1: 3.4, door: "oven door" },
     },
     marks: {
       "by the tree": [4, 3],
@@ -115,7 +116,6 @@ export function twoRoomsStory() {
       "dog's spot": [3, 4],
       "hall middle": [7.5, 3],
       "by the oven": [13, 3],
-      "oven": [14.5, 3],
       "at the counter": [11, 4.5],
     },
     soundReaches: { "kitchen": ["hall", "living room"], "living room": ["hall", "kitchen"] },

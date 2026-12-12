@@ -8,7 +8,8 @@
 //
 //   actor    { kind: "actors", states: { machine: state }, place: { room, point },
 //              facingRadians, event, gesture, face, hands: { total, free, holding: [props] } }
-//   prop     { kind: "props", states, place: { room, point } | { opening, rooms, point }, holder }
+//   prop     { kind: "props", states, place: { room, point } | { inside, room, point }
+//              | { opening, rooms, point } | { enclosure, room, point }, holder }
 //   fixture  { kind: "fixtures", place: { room, point } }   (a room: its centre, and itself)
 //
 // An actor stands where its paths put it: on a path while walking it, at
@@ -18,7 +19,8 @@
 // in at t (the latest started, if several), and the gesture and face are
 // that event's, by name; drawing them comes later. A prop stands at its
 // state's mark, or, held, where its holder stands: `holder` is
-// { actor, hands }. A door stands in its opening. One place machine per
+// { actor, hands }. A prop inside an enclosure stands at its centre. A door
+// stands in its opening, or at the enclosure it shuts. One place machine per
 // object keeps every prop in one place. While a knock carries a prop (the
 // knock law), it is where the law puts it, with its height above the floor.
 //
@@ -104,12 +106,15 @@ export function worldAt(solved, t) {
     const pm = world.propPlaceMachineOf.get(prop);
     let place, holder = null;
     if (pm.openStates !== null) {
-      const o = plan.openings.find((op) => op.door === pm);
-      const mid = (o.a + o.b) / 2;
-      place = { opening: o.name, rooms: o.rooms, point: o.x !== undefined ? [o.x, mid] : [mid, o.z] };
+      const hung = plan.doorPlace(pm), o = hung.opening;
+      if (o) {
+        const mid = (o.a + o.b) / 2;
+        place = { opening: o.name, rooms: o.rooms, point: o.x !== undefined ? [o.x, mid] : [mid, o.z] };
+      } else place = { enclosure: hung.enclosure.fixture, room: hung.enclosure.room, point: hung.enclosure.point };
     } else {
       const p = pm.places.get(stateOf(pm.name));
       if (typeof p === "string") place = { room: plan.roomAt(plan.marks.get(p)), point: plan.marks.get(p) };
+      else if (p.inside !== undefined) { const e = plan.enclosures.get(p.inside); place = { inside: e.fixture, room: e.room, point: e.point }; }
       else if (p.resting) {
         // Where its last tumble stopped.
         const last = [...solved.events.values()].filter((ev) => ev.event.law === "tumble" && ev.startSeconds <= t && movesProp(world, ev, prop)).sort((x, y) => x.startSeconds - y.startSeconds).pop();

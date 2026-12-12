@@ -4,7 +4,7 @@
 //   buildFloorPlan(world, {
 //     rooms:    { "hall": { x0, x1, z0, z1 }, ... },   each room a fixture
 //     openings: [{ name, x | z, a, b, door? }],        on a side two rooms share
-//     fixtures: { "armchair": { room, x0, x1, z0, z1 }, ... }   every other fixture's place
+//     fixtures: { "armchair": { room, x0, x1, z0, z1, door? }, ... }   every other fixture's place
 //     marks:    { "doorstep": [x, z], ... },          named points, each inside one room
 //     soundReaches: { "kitchen": ["hall", "living room"] },   the rooms a sound from a room reaches
 //     smellReaches: { "kitchen": ["hall", "living room"] },   the same for a smell
@@ -13,6 +13,12 @@
 // An opening with a `door` names the door's machine, a prop's machine that
 // declares its `openStates` (G7); a path crosses that opening only while
 // the door is in one of them. An opening with no door is always open.
+//
+// An enclosure is a fixture with a `door` (the oven): a door machine with
+// `openStates` that shuts it. A prop placed `{ inside: fixture }` is in it,
+// and is reached (taken out or put in) only while that door is open
+// (events.mjs): nobody reaches through a solid. Every door hangs in exactly
+// one opening or enclosure.
 // Walls are the rooms' sides less the openings; no path crosses a wall.
 //
 // A place machine (`places: { state: mark }`, an actor's) gives every place
@@ -65,7 +71,7 @@ export function buildFloorPlan(world, spec) {
   for (const [name, place] of Object.entries(spec.fixtures ?? {})) {
     if (inventory.kindOf(name) !== "fixtures") fail(ROLE, `floor plan: "${name}" has a fixture's place but isn't a fixture; a prop's place is its machine's`);
     if (rooms.has(name)) fail(ROLE, `floor plan: "${name}" is a room and has a fixture's place too`);
-    checkBox(`fixture "${name}"`, place, ["room"]);
+    checkBox(`fixture "${name}"`, place, ["room", "door"]);
     const room = rooms.get(place.room);
     if (!room) fail(ROLE, `fixture "${name}": its room "${place.room}" isn't a room of the plan`);
     if (!(place.x0 >= room.x0 && place.x1 <= room.x1 && place.z0 >= room.z0 && place.z1 <= room.z1)) fail(ROLE, `fixture "${name}" isn't inside its room "${place.room}"`);
@@ -93,7 +99,16 @@ export function buildFloorPlan(world, spec) {
     }
     openings.push(Object.freeze({ name: o.name, x: o.x, z: o.z, a: o.a, b: o.b, rooms: joins, door }));
   }
-  for (const m of doorMachines) if (!openings.some((o) => o.door === m)) fail(ROLE, `machine ${m.name} declares openStates but hangs in no opening`);
+  // Enclosures: fixtures with a door.
+  const enclosures = new Map();
+  for (const [name, place] of fixturePlaces) {
+    if (place.door === undefined) continue;
+    const door = world.machines.get(place.door);
+    if (!door || door.openStates === null) fail(ROLE, `fixture "${name}": its door ${JSON.stringify(place.door)} isn't a machine with openStates`);
+    if (openings.some((o) => o.door === door) || [...enclosures.values()].some((e) => e.door === door)) fail(ROLE, `fixture "${name}": its door "${place.door}" hangs in another opening or enclosure too`);
+    enclosures.set(name, Object.freeze({ fixture: name, room: place.room, door, point: [(place.x0 + place.x1) / 2, (place.z0 + place.z1) / 2] }));
+  }
+  for (const m of doorMachines) if (!openings.some((o) => o.door === m) && ![...enclosures.values()].some((e) => e.door === m)) fail(ROLE, `machine ${m.name} declares openStates but hangs in no opening or enclosure`);
 
   // Walls: every room side, less its openings.
   const walls = [];
@@ -126,6 +141,8 @@ export function buildFloorPlan(world, spec) {
     for (const [state, place] of m.places) {
       if (typeof place === "string") {
         if (!marks.has(place)) fail(m.role, `machine ${m.name}: place "${state}" names mark "${place}", which isn't a mark of the floor plan`);
+      } else if (place.inside !== undefined) {
+        if (!enclosures.has(place.inside)) fail(m.role, `machine ${m.name}: place "${state}" is inside "${place.inside}", which has no door on the floor plan; an enclosure is a fixture with a door`);
       } else if (!place.resting && !world.placeMachineOf.has(place.heldBy)) {
         fail(m.role, `machine ${m.name}: place "${state}" is held by ${place.heldBy}, who has no place machine, so the prop would have no place`);
       }
@@ -163,7 +180,12 @@ export function buildFloorPlan(world, spec) {
   // The walls a path crosses or touches.
   const wallsCrossed = (path) => walls.filter((w) => lineCrossings(path, w).length > 0 || runsAlong(path, w));
 
-  return Object.freeze({ rooms, openings, walls, marks, fixturePlaces, roomAt, openingCrossings, wallsCrossed, centreOf,
+  return Object.freeze({ rooms, openings, enclosures, walls, marks, fixturePlaces, roomAt, openingCrossings, wallsCrossed, centreOf,
+    // Where a door hangs: { opening } or { enclosure }.
+    doorPlace: (machine) => {
+      const opening = openings.find((o) => o.door === machine);
+      return opening ? { opening } : { enclosure: [...enclosures.values()].find((e) => e.door === machine) };
+    },
     // The room of an actor's place machine's state: its mark's room.
     roomOfPlace: (machine, state) => roomAt(marks.get(machine.places.get(state))),
     // Whether a sound (kind "sound") or smell ("smell") from one room reaches another.

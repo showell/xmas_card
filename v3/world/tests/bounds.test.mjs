@@ -1,11 +1,13 @@
 // Agency is bounded by physics (roles.md, set and props 3): a carried prop
-// passes an opening only if it fits. Each rule is proven by a planted error
-// beside a near miss that passes.
+// passes an opening only if it fits, and nobody reaches through a shut
+// door. Each rule is proven by a planted error beside a near miss that
+// passes.
 
 import { test } from "node:test";
 import { solveStory } from "../events.mjs";
 import { buildFloorPlan } from "../floorplan.mjs";
 import { walkingStory } from "./walking_story.mjs";
+import { twoRoomsStory } from "./two_rooms_story.mjs";
 import { assertWorldError, buildStory, machineSpec } from "./helpers.mjs";
 
 const solve = (story) => { const world = buildStory(story); return solveStory(world, story.events, buildFloorPlan(world, story.plan)); };
@@ -59,4 +61,34 @@ test("widths are a prop's, every state's, in one machine", () => {
   assertWorldError(build((s) => { machineSpec(s, "tree").widths = { "on the lawn": 1, "in his arms": 1 }; }), "set and props", 'prop "tree" has two machines with widths, tree and tree shape');
   assertWorldError(build((s) => { machineSpec(s, "robot place").widths = {}; }), "actors", "widths belong to a prop's machine");
   build(() => {})();
+});
+
+// The two-rooms story with the turkey inside the oven, lifted out in his
+// two mitted hands once he has banged the oven door open.
+function liftTheTurkey(change = () => {}) {
+  const s = twoRoomsStory();
+  s.inventory.props.push("turkey");
+  s.machines.push({
+    name: "turkey", owner: "turkey", movers: ["robot"], means: "hands 2",
+    states: ["in the oven", "in his mitts"], initial: "in the oven", moves: ["in the oven -> in his mitts"],
+    places: { "in the oven": { inside: "oven" }, "in his mitts": { heldBy: "robot", hands: 2 } },
+  });
+  s.events.push({ name: "he lifts the turkey out", actor: "robot", after: "he bangs the oven open", law: "pause", args: { pause: "a beat" }, moves: ["turkey: in the oven -> in his mitts"] });
+  change(s);
+  return s;
+}
+
+test("nobody reaches through a shut oven door; through an open one, yes", () => {
+  // Planted: he reaches in as soon as he arrives, before the door is open.
+  const early = (s) => { named(s, "he lifts the turkey out").after = "he walks to the kitchen"; };
+  assertWorldError(() => solve(liftTheTurkey(early)), "director", 'turkey: in the oven -> in his mitts reaches into the oven, but oven door is "shut again"; nobody reaches through a shut door');
+  solve(liftTheTurkey());
+});
+
+test("a prop is inside an enclosure: a fixture with a door", () => {
+  const inside = (where) => (s) => { machineSpec(s, "turkey").places["in the oven"] = { inside: where }; };
+  assertWorldError(() => solve(liftTheTurkey(inside("counter"))), "set and props", 'place "in the oven" is inside "counter", which has no door on the floor plan');
+  assertWorldError(() => solve(liftTheTurkey(inside("oven door"))), "set and props", 'is inside "oven door", which isn\'t a fixture');
+  assertWorldError(() => solve(liftTheTurkey((s) => { s.plan.fixtures.counter.door = "oven door"; })), "set and props", 'its door "oven door" hangs in another opening or enclosure too');
+  assertWorldError(() => solve(liftTheTurkey((s) => { s.plan.fixtures.oven.door = "turkey"; })), "set and props", 'fixture "oven": its door "turkey" isn\'t a machine with openStates');
 });

@@ -46,7 +46,7 @@ function withTheTurkey(change) {
   s.machines.push({
     name: "turkey", owner: "turkey", movers: ["robot"], means: "hands 2",
     states: ["in the oven", "in his mitts"], initial: "in the oven", moves: ["in the oven -> in his mitts"],
-    places: { "in the oven": "oven", "in his mitts": { heldBy: "robot", hands: 2 } },
+    places: { "in the oven": { inside: "oven" }, "in his mitts": { heldBy: "robot", hands: 2 } },
   });
   s.events.push({ name: "he lifts the turkey out", actor: "robot", after: "he bangs the oven open", law: "pause", args: { pause: "a beat" }, moves: ["turkey: in the oven -> in his mitts"] });
   change(s);
