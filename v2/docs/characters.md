@@ -108,11 +108,13 @@ mild smile at a revelation, and his one big smile at the very end.
 6. **The turkey.** His wife calls him to lift it; it's too heavy for
    her. His walk TOWARD the kitchen is a high aerial shot with the roof
    off, as in v1: it shows the viewer the house's geometry. It breaks
-   physics but not movie convention. He hastily grabs the hot pan
-   bare-handed before she can hand him the mitts, and jerks back from
-   the heat with a quick, sharp hiss of steam, unlike frustration's slow,
-   heavy puff. With
-   the mitts on, he lifts it easily and carries it with exaggerated care
+   physics but not movie convention. He hastily opens the oven himself
+   and leans into the steam, and jerks back from the heat with a quick,
+   sharp hiss of steam, unlike frustration's slow, heavy puff. He never
+   touches the hot pan bare-handed: he is not quite that hasty. With
+   the mitts on, he pulls the turkey out, and she calmly closes the oven
+   door behind him, just being helpful, because his hands are full. He
+   lifts it easily and carries it with exaggerated care
    to the kitchen counter, and sets it down. The turkey stays in the
    kitchen; nobody carves it on screen. He leaves the mitts on the
    counter. He heard the clings, but all he knows is that something
@@ -132,7 +134,8 @@ mild smile at a revelation, and his one big smile at the very end.
    hand on his raised, wagging arm. He follows
    her eyes to the cat's paw and sees the cat bolt: his look, then his
    realisation. He accepts his mistake, and his one big smile comes as
-   he pets the dog.
+   he pets the dog. His mood at the end is decided only after the whole
+   movie has been seen playing out; until then the machines leave it open.
 
 **The ornaments, counted** (the robot doesn't count them, but the props
 team and the continuity reviewer do): twelve in the box, with the star.
@@ -163,12 +166,16 @@ kitchen.
 1. She lets the dog out to greet the robot, then closes the door behind
    him, because it's snowing.
 2. During the split screen she gets on with the cooking and checks the
-   oven, which is steaming. She also does just enough prep for the pets'
+   oven, which is steaming. She opens it while he is still working on the
+   tree, and carefully, so that she doesn't lean into the steam or let
+   the heat run out, and she closes it again before she calls him. She also does just enough prep for the pets'
    meals that they can be fed right before she finishes the meal: she
    takes the cat's food out of the refrigerator and preps it, and grabs
    the dog's bone from a little jar on the counter. She sets both down at
    the end of the counter for later. We never see the couple's own meal.
 3. She calls him to lift the turkey, and she calmly hands him the mitts.
+   After he pulls the turkey out, she calmly closes the oven door behind
+   him.
 4. While the two of them are at the turkey, from his bare-handed grab
    until the mitts go on, she hears a tiny "cling cling cling" from the
    living room as the ornaments fall: subtle, but clearly heard in the
