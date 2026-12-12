@@ -96,11 +96,11 @@ Story.scenes[1] = {
 
       law: "carry", args: { holds: "middle", tree: "ahead" }, from: "tailgate", path: ["path"], until: { with: "1.11" } },
 
-    { id: "1.10", name: "the dog bounds to meet him", actor: "dog", with: "1.9",
+    { id: "1.10", name: "the dog watches him lift it and set off, then bounds to meet him", actor: "dog", with: "1.9",
       reason: "friendly: to meet him, right up to him",
       story: true,
 
-      law: "gallop", from: "path", path: ["greet"] },
+      law: "seq", parts: [{ length: 1.55 }, { law: "gallop", path: ["greet"] }] },
 
     { id: "1.11", name: "he sees the dog", actor: "robot", after: "1.10",
       answers: "1.10",
@@ -132,12 +132,12 @@ Story.scenes[1] = {
 
       law: "gallop", path: ["watch"] },
 
-    { id: "1.16", name: "he tugs at the netting", actor: "robot", after: "1.15",
+    { id: "1.16", name: "he steps round to the knot and tugs at the twine", actor: "robot", after: "1.15",
       reason: "hasty: unwraps it here on the lawn, too early",
       problem: "the knot",
       story: true,
 
-      law: "tug", args: { n: 3 } },
+      law: "seq", parts: [{ law: "walk", path: ["snip spot"] }, { law: "tug", args: { n: 3 } }] },
 
     { id: "1.17", name: "the dog tilts his head", actor: "dog", with: "1.16#pull2",
       answers: "1.16",
@@ -174,7 +174,7 @@ Story.scenes[1] = {
 
       length: 1.6 },
 
-    { id: "1.28", name: "he snips a third time, and the dull scissors cut the twine", actor: "robot", after: "1.21",
+    { id: "1.28", name: "he snips a third time, and the dull scissors cut the twine", actor: "robot", after: "1.22",
       reason: "hasty: harder, not smarter",
       changes: ["netting: tight on the tree -> heap", "scissors: in his hand -> on the lawn"],
       solves: "the knot",

@@ -15,7 +15,7 @@ Story.cuts[1] = [
   { beat: "the knot", cuts: [{ take: "A", from: { with: "1.16" } }],
     holds: [
       { with: "1.21", for: 1.2, rate: 0.3, why: "the first puff, and the dog's worry" }], why: "his frustration building, held enough to read" },
-  { beat: "the first sproing", cuts: [{ take: "A", from: { with: "1.28" } }],
+  { beat: "the first sproing", cuts: [{ take: "A", from: { with: "1.29" }, why: "cut on the spring's motion; the snip plays in the two-shot" }],
     holds: [{ with: "1.30#impact", for: 1.0, rate: 0.35, why: "the knock, slowed so the jolt reads" }], why: "a payoff, held" },
   { beat: "dazed", cuts: [{ take: "A", from: { with: "1.33" }, why: "cut on his fall's end to the dog who stayed" }],
     holds: [{ with: "1.33", for: 1.4, rate: 0.4, why: "dazed under the stars" }], why: "let it sink in" },

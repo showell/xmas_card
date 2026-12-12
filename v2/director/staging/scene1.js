@@ -20,7 +20,7 @@ Story.staging[1] = {
       action: "she opens the door, the dog trots out, and she shuts it on the snow",
       marks: { wife: { at: "threshold", facing: "dog" }, dog: { at: "path" }, robot: { at: "tailgate", facing: "truck" } },
       line: "lawn",
-      shots: [{ take: "A", type: "wide", subject: ["robot", "truck", "front door", "dog"], side: "south", movement: "still",
+      shots: [{ take: "A", type: "wide", subject: ["robot", "truck", "front door", { what: "dog", from: { with: "1.5" } }], side: "south", movement: "still",
         why: "one frame holds the truck and the door: the viewer knows nothing the characters don't, so no split" }],
       reason: "a setup: she lets the dog out to meet him" },
     { beat: "the greeting", starts: { with: "1.9" }, owner: "robot",

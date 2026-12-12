@@ -42,7 +42,11 @@ const EditList = (() => {
       s.storyEnd = clock.clockAt(s.movieEnd).story;
       s.before = i > 0 ? shots[i - 1] : null;
       if (!(s.movieEnd > s.movieStart)) { const x = new Error(`${s.title} gets no screen time (cut at movie ${s.movieStart.toFixed(2)})`); x.role = "editor"; x.rule = "cuts"; throw x; }
-      for (const v of s.takes) { v.shot = s; v.showing = v.shows.map((what) => ({ what, from: s.movieStart, until: s.movieEnd })); v.pushes = []; }
+      for (const v of s.takes) {
+        v.shot = s; v.pushes = [];
+        v.showing = v.shows.map((x) => typeof x === "string" ? { what: x, from: s.movieStart, until: s.movieEnd }
+          : { what: x.what, from: Math.max(s.movieStart, clock.shownAt(Events.timeAt(solved, x.from))), until: s.movieEnd });
+      }
     });
     const cameraOf = (v, m) => cameras.cameraOf(v.shot.plan, m, v.shot.movieStart, v.shot.movieEnd);
     const viewsOf = (s, m) => s.takes.map((v) => ({ take: v, name: "", rect: [0, 1], full: true, camera: cameraOf(v, m) }));

@@ -148,8 +148,12 @@ export function checkCamera(g, { cut = [] } = {}, error, warn) {
     const cams = [];
     for (let i = 0; i <= n; i++) cams.push(crew.cameraOf(t, Math.min(s.movieEnd - 1e-6, s.movieStart + i * STEP)));
     let lastV = null, lastP = null, bad = null;
+    // The crew's one declared jolt (the first sproing's knock) is exempt over its own span.
+    const sh = s.plan && s.plan.shake, hit = sh ? clock.shownAt(Events.timeAt(solved, sh.on)) : null;
+    const jolting = (m) => sh && m >= hit - 1e-9 && m <= hit + g.Cameras.SHAKE_FOR + STEP;
     for (let i = 1; i < cams.length && !bad; i++) {
       const a = cams[i - 1], b = cams[i], m = s.movieStart + i * STEP;
+      if (jolting(m)) { lastV = null; lastP = null; continue; }
       const v = Math.hypot(b.pos[0] - a.pos[0], b.pos[1] - a.pos[1], b.pos[2] - a.pos[2]) / STEP, pan = angle(unit(a), unit(b)) / STEP, zoom = Math.abs(b.fov - a.fov) / STEP;
       if (v > MOST_SPEED) bad = `moves its camera at ${v.toFixed(1)} m/s at movie ${fmt(m)} (at most ${MOST_SPEED}: no jumps within a shot)`;
       else if (pan > MOST_PAN) bad = `pans ${pan.toFixed(0)} degrees a second at movie ${fmt(m)} (at most ${MOST_PAN})`;

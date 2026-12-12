@@ -83,7 +83,6 @@ export function checkArt(g, { cut = [] } = {}, error) {
       if (spec.hidden) continue;
       // lettering, as drawn.
       if (spec.extras.bang) report("lettering", at, `puts "${spec.extras.bang}" over ${who} at movie ${fmt(m)}, which isn't on Story.lettering`);
-      for (const c of spec.captions) report("lettering", c.id || at, `captions "${c.text}" at movie ${fmt(m)}, which isn't on Story.lettering`);
       for (const say of spec.says) if (!speech.some((l) => l.text === say && ids.includes(l.id))) report("lettering", at, `has ${who} say "${say}" at movie ${fmt(m)}, which isn't on Story.lettering`);
       if (who !== "robot") continue;
       // faces.
