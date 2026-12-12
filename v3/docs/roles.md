@@ -150,7 +150,10 @@ lens, aim and movement, frame by frame.
      the robot and shoot handheld.
    - Put the room's depth behind the action.
 4. Movement is smooth, and it has a reason. Start and stop gently, with
-   no jerks or jumps. A still frame is fine when nothing moves.
+   no jerks or jumps. A still frame is fine when nothing moves. The
+   exterior cameramen are very skilled: handheld, they drift only a
+   little, a slow breath, never a shake. Inside, the tripods are still
+   between their deliberate yaws.
 5. Leave room ahead of a moving or looking character.
 6. Anticipate a little, but never lead the story.
 7. Keep coverage on the director's side of the line.
@@ -198,7 +201,11 @@ lens, aim and movement, frame by frame.
 
 **The one exception to smooth movement:** the first sproing. The camera
 is up close on the bagged tree. When it springs open, the robot falls
-backward into the cameraman, and the whole frame shakes.
+backward into the cameraman and knocks him over, and the frame goes with
+him. The director and the editor watch the playback and agree not to
+reshoot it. Because the knocked-over cameraman can't hold any continuity,
+the editor makes a real cut straight after it, to a different camera at a
+different angle.
 
 **In the code:**
 
