@@ -55,9 +55,10 @@ mild smile at a revelation, and his one big smile at the very end.
    lawn, where they stay. The tree springs open: the first sproing,
    earned by that struggle. The bag pops off onto the ground, and the
    rope lies on the ground right where you'd expect. The camera is up
-   close, and the sproing throws him backward into the cameraman, so the
-   whole frame shakes. The cameraman is felt only as that shake, never
-   seen. This is the one place the camera is not smooth; see roles.md.
+   close, and the sproing throws him backward into the cameraman and
+   knocks him over, so the frame goes down with him. The cameraman is
+   felt only in that, never seen, and the next shot is a real cut to
+   another angle. This is the one place the camera is not smooth; see roles.md.
 2. **The doorway.** Right after the first sproing he opens the front
    door, expecting simply to push the tree through, and drags the opened
    tree to it. It's wider than the door: he fails. The door stays open
