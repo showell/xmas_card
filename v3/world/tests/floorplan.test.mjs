@@ -96,8 +96,9 @@ test("a prop's place is a mark or its holder, one place machine per object", () 
   assertWorldError(twoRoomsWith((s) => { delete machineSpec(s, "ornament 1").places; }), "set and props", 'prop "ornament 1" has no place on the floor plan');
   assertWorldError(twoRoomsWith((s) => { s.machines.push({ ...machineSpec(s, "ornament 1"), name: "ornament 1, its shine" }); }), "set and props", 'prop "ornament 1" has two place machines');
   // A holder with no place machine would leave the prop nowhere.
-  assertWorldError(twoRoomsWith((s) => { hand(s)["in his hand"] = { heldBy: "wife", hands: 1 }; delete machineSpec(s, "wife place").places; }), "set and props", "is held by wife, who has no place machine");
-  twoRoomsWith((s) => { hand(s)["in his hand"] = { heldBy: "wife", hands: 1 }; })();
+  const herHand = (s) => { hand(s)["in his hand"] = { heldBy: "wife", hands: 1 }; machineSpec(s, "ornament 1").movers = ["wife"]; };
+  assertWorldError(twoRoomsWith((s) => { herHand(s); delete machineSpec(s, "wife place").places; }), "set and props", "is held by wife, who has no place machine");
+  twoRoomsWith(herHand)();
 });
 
 test("a story with places or paths needs a floor plan", () => {

@@ -262,6 +262,17 @@ function buildMachine(inventory, spec) {
       if (holderHands < place.hands) fail(role, `${what}: place "${s}" is held in ${place.heldBy}'s ${place.hands} hand${place.hands === 1 ? "" : "s"}, but ${place.heldBy} has ${holderHands === 0 ? "no hands" : holderHands}; only hands hold a prop`);
     }
     places = new Map(Object.entries(spec.places));
+    // A move into a held place is made by its holder alone, by as many hands
+    // as hold it (events.mjs then checks those hands are free at its
+    // moment). Handing over is two moves: she lets go, he takes.
+    for (const [from, outs] of table) for (const [to, { movers, means }] of outs) {
+      const place = places.get(to);
+      if (place === null || typeof place !== "object" || place.heldBy === undefined) continue;
+      const where = `${what}, move ${from} -> ${to}`;
+      const others = movers.filter((m) => m !== place.heldBy);
+      if (others.length > 0) fail(role, `${where}: is into ${place.heldBy}'s hands, so ${place.heldBy} alone makes it, not ${others.join(" or ")}; handing over is two moves (one lets go, the other takes)`);
+      if (means.kind !== "hands" || means.hands !== place.hands) fail(role, `${where}: is into ${place.heldBy}'s ${place.hands} hand${place.hands === 1 ? "" : "s"}, so its means is hands ${place.hands}, not ${means.text}`);
+    }
   }
   // A door (G7): the states in which its opening lets a path through.
   let openStates = null;

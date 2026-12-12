@@ -1,6 +1,6 @@
 // Agency is bounded by physics (roles.md, set and props 3): a carried prop
-// passes an opening only if it fits, and nobody reaches through a shut
-// door. Each rule is proven by a planted error beside a near miss that
+// passes an opening only if it fits, nobody reaches through a shut door,
+// and only the holder moves a prop into his own hands. Each rule is proven by a planted error beside a near miss that
 // passes.
 
 import { test } from "node:test";
@@ -91,4 +91,25 @@ test("a prop is inside an enclosure: a fixture with a door", () => {
   assertWorldError(() => solve(liftTheTurkey(inside("oven door"))), "set and props", 'is inside "oven door", which isn\'t a fixture');
   assertWorldError(() => solve(liftTheTurkey((s) => { s.plan.fixtures.counter.door = "oven door"; })), "set and props", 'its door "oven door" hangs in another opening or enclosure too');
   assertWorldError(() => solve(liftTheTurkey((s) => { s.plan.fixtures.oven.door = "turkey"; })), "set and props", 'fixture "oven": its door "turkey" isn\'t a machine with openStates');
+});
+
+// The two-rooms story with the oven mitts on the counter, moved into his
+// two hands by `movers`, by `means`.
+function theMitts(movers, means) {
+  const s = twoRoomsStory();
+  s.inventory.props.push("mitts");
+  s.machines.push({
+    name: "mitts", owner: "mitts", movers, means,
+    states: ["on the counter", "in his hands"], initial: "on the counter", moves: ["on the counter -> in his hands"],
+    places: { "on the counter": "at the counter", "in his hands": { heldBy: "robot", hands: 2 } },
+  });
+  return () => buildStory(s);
+}
+
+test("a move into a held place is made by its holder, by as many hands as hold it", () => {
+  assertWorldError(theMitts(["wife"], "hands 2"), "set and props", "machine mitts, move on the counter -> in his hands: is into robot's hands, so robot alone makes it, not wife; handing over is two moves");
+  assertWorldError(theMitts(["robot", "wife"], "hands 2"), "set and props", "so robot alone makes it, not wife");
+  assertWorldError(theMitts(["robot"], "hands 1"), "set and props", "is into robot's 2 hands, so its means is hands 2, not hands 1");
+  assertWorldError(theMitts(["robot"], "foot"), "set and props", "so its means is hands 2, not foot");
+  theMitts(["robot"], "hands 2")();
 });

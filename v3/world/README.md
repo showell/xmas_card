@@ -41,6 +41,10 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
   hands of its mover at its moment, not counting the props it moves. So
   with the tree in both arms he heels the door shut by foot, and the turkey
   needs both hands.
+- **A move into a held place is made by its holder.** Every mover of a
+  move into `{ heldBy, hands }` is that holder, by `hands N` where N is the
+  place's hands; the free-hands check then covers his hands at that
+  moment. Handing over is two moves: she lets go, he takes.
 - **Times follow from anchors and laws.** Only the first event says
   `at: 0`; every other is `after` or `with` another event (or its mark),
   plus a named pause. `after` an instant event is refused: write `with`.

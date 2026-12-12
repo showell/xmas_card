@@ -98,7 +98,7 @@ test("every prop move names one means, from the list, in one place", () => {
   assertWorldError(build((s) => { moveSpec(s, "ornament 1", "in the box -> in his hand -> hung high").means = "hands 1"; }), "set and props", "means is named on the machine and on the move");
   assertWorldError(build((s) => { machineSpec(s, "robot mood").means = "hands 1"; }), "actors", "an actor's machine names no means");
   // The near miss: a physics means needs no body.
-  build((s) => { machineSpec(s, "ornament 1").means = "gravity"; })();
+  build((s) => { machineSpec(s, "ornament 1").means = "gravity"; machineSpec(s, "ornament 1").places["in his hand"] = "the box"; })();
 });
 
 test("an actor's means are hands (1 or 2), a paw or a foot; the dog has none", () => {
