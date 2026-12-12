@@ -5,6 +5,7 @@
 // trajectory is stored as a table, and world(t) samples it, so any frame is
 // still drawn on its own.
 //
+// The shy lasts until the last ornament of its group comes to rest (laws.mjs).
 // Each step, the dog steps away from the nearest ornament still moving (one
 // of the group his shy event names, between its tumble's start and rest) if
 // it is within his alert distance, at his own speed, staying inside his
@@ -50,7 +51,9 @@ export function simulateReactions(solved, poseAt) {
     const tumbles = tumblesOf(solved, group);
     const start = poseAt(ev.event.actor, ev.startSeconds, tables);
     const room = solved.plan.rooms.get(solved.plan.roomAt(start.point));
-    const steps = Math.round(ev.law.lengthSeconds / REACTION_STEP_SECONDS);
+    // Whole steps that end within the shy: the table never runs past it, so
+    // the sample just before its end is its last point.
+    const steps = Math.floor(ev.law.lengthSeconds / REACTION_STEP_SECONDS + 1e-9);
     let p = start.point, facing = start.facingRadians;
     const points = [p], facings = [facing];
     for (let i = 1; i <= steps; i++) {

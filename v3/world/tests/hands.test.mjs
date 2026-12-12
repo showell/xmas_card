@@ -94,18 +94,20 @@ test("the cat strikes with his paw and carries nothing", () => {
 test("every prop move names one means, from the list, in one place", () => {
   const build = (change) => () => { const s = twoRoomsStory(); change(s); return buildStory(s); };
   assertWorldError(build((s) => { delete machineSpec(s, "ornament 1").means; }), "set and props", "a prop's move names its means");
-  assertWorldError(build((s) => { machineSpec(s, "ornament 1").means = "teeth"; }), "set and props", 'means is one of hands 1, hands 2, paw, foot, static, gravity, spring, got "teeth"');
+  assertWorldError(build((s) => { machineSpec(s, "ornament 1").means = "teeth"; }), "set and props", 'means is one of hands 1, hands 2, paw, foot, mouth, static, gravity, spring, got "teeth"');
   assertWorldError(build((s) => { moveSpec(s, "ornament 1", "in the box -> in his hand -> hung high").means = "hands 1"; }), "set and props", "means is named on the machine and on the move");
   assertWorldError(build((s) => { machineSpec(s, "robot mood").means = "hands 1"; }), "actors", "an actor's machine names no means");
   // The near miss: a physics means needs no body.
   build((s) => { machineSpec(s, "ornament 1").means = "gravity"; machineSpec(s, "ornament 1").places["in his hand"] = "the box"; })();
 });
 
-test("an actor's means are hands (1 or 2), a paw or a foot; the dog has none", () => {
+test("an actor's means are hands (1 or 2), a paw, a foot or a mouth", () => {
   const inv = (change) => () => { const s = twoRoomsStory().inventory; change(s); return buildInventory(s); };
   assertWorldError(inv((i) => { i.means.robot.hands = 3; }), "set and props", "robot has 1 or 2 hands, got 3");
   assertWorldError(inv((i) => { i.means.robot.tail = true; }), "set and props", 'unknown field "tail"');
   assertWorldError(inv((i) => { i.means["oven door"] = { hands: 1 }; }), "set and props", 'means names "oven door", which isn\'t an actor');
-  assertWorldError(inv((i) => { i.means.dog = { paw: true }; }), "set and props", '"dog" moves no prop, so has no means');
+  assertWorldError(inv((i) => { i.means.dog = { mouth: true }; }), "set and props", "dog's mouth is { holdsUpToMetres }");
+  assertWorldError(inv((i) => { i.means.dog = { mouth: { holdsUpToMetres: 0 } }; }), "set and props", "dog's mouth holds a prop up to some metres wide, more than 0");
+  inv((i) => { i.means.dog = { mouth: { holdsUpToMetres: 0.12 } }; })();
   inv((i) => { i.means.wife = { hands: 1 }; })();
 });

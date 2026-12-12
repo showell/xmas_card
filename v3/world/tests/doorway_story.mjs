@@ -11,7 +11,6 @@ export function doorwayStory() {
     props: ["front door", "tree", "rope", "book 1", "book 2", "side table"],
     furniture: ["armchair", "bookshelf", "tree stand", "side table"],
     actorsStrongEnoughForFurniture: ["robot"],
-    actorsWhoMoveNoProp: ["dog"],
     means: { robot: { hands: 2, foot: true }, wife: { hands: 2, foot: true } },
   };
 

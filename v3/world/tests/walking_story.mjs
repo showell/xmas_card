@@ -17,7 +17,6 @@ export function walkingStory() {
     props: ["front door"],
     furniture: ["armchair"],
     actorsStrongEnoughForFurniture: ["robot"],
-    actorsWhoMoveNoProp: ["dog"],
     means: { robot: { hands: 2, foot: true }, wife: { hands: 2, foot: true } },
   };
 

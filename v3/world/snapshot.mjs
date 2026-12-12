@@ -19,7 +19,7 @@
 // in at t (the latest started, if several), and the gesture and face are
 // that event's, by name; drawing them comes later. A prop stands at its
 // state's mark, or, held, where its holder stands: `holder` is
-// { actor, hands }. A prop inside an enclosure stands at its centre. A door
+// { actor, hands }, or { actor, mouth: true } in a mouth. A prop inside an enclosure stands at its centre. A door
 // stands in its opening, or at the enclosure it shuts. One place machine per
 // object keeps every prop in one place. While a tumble carries a prop (the
 // tumble law), it is where the law puts it, with its height above the floor;
@@ -131,7 +131,7 @@ export function worldAt(solved, t) {
         if (!rest) fail("set and props", `${prop} is "${stateOf(pm.name)}", resting where it stopped, but no tumble has carried it`);
         place = { room: plan.roomAt(rest), point: rest };
       } else {
-        holder = { actor: p.heldBy, hands: p.hands };
+        holder = p.mouth ? { actor: p.heldBy, mouth: true } : { actor: p.heldBy, hands: p.hands };
         place = objects.get(p.heldBy).place;
       }
     }
@@ -160,10 +160,11 @@ export function count(solved, group, states, t) {
   if (typeof t !== "number" || !Number.isFinite(t) || t < 0) fail("director", `a story time is seconds from 0, got ${JSON.stringify(t)}`);
   return members.filter((m) => states.includes(solved.stateAt(m, t))).length;
 }
-// The script supervisor's outcome check on the snapshots: every tumbled
-// member of `group` rests within AT_THE_PAWS_METRES of `actor` (the knocked
-// ornaments at the dog's paws, C3, F). An outcome, not an aim: no law aims
-// at it, so a miss is the director's blocking (the swat's aim, the dog's place).
+// The script supervisor's outcome check on the snapshots: at the story's
+// end, every tumbled member of `group` lies within AT_THE_PAWS_METRES of
+// `actor` where he lies (the knocked ornaments at the dog's paws, C3, F; the
+// fetched one where he set it down). An outcome, not an aim: no law aims at
+// it, so a miss is the director's blocking (the swat's aim, the dog's place).
 export function checkRestNear(solved, spec) {
   const role = "script supervisor";
   refuseUnknownFields(role, "rest check", spec, ["group", "actor", "why"]);
@@ -173,9 +174,10 @@ export function checkRestNear(solved, spec) {
   if (typeof spec.why !== "string" || !spec.why.trim()) fail(role, "rest check: says why, citing the story");
   const tumbles = tumblesOf(solved, group);
   if (tumbles.length === 0) fail("director", `rest check: no member of "${spec.group}" tumbles, so none rests by ${spec.actor} (${spec.why})`);
-  for (const { machine, ev } of tumbles) {
-    const at = actorPose(solved, spec.actor, ev.endSeconds).point;
-    const [x, z] = ev.law.restPoint, d = Math.hypot(x - at[0], z - at[1]);
+  const end = worldAt(solved, solved.endSeconds);
+  const at = end.objects.get(spec.actor).place.point;
+  for (const { machine } of tumbles) {
+    const [x, z] = end.objects.get(solved.world.machines.get(machine).owner).place.point, d = Math.hypot(x - at[0], z - at[1]);
     if (d > AT_THE_PAWS_METRES) fail("director", `rest check: ${machine} rests at [${x.toFixed(2)}, ${z.toFixed(2)}], ${d.toFixed(2)} m from ${spec.actor}, beyond ${AT_THE_PAWS_METRES} m (${spec.why})`);
   }
 }

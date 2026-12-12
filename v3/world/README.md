@@ -12,12 +12,13 @@ imports from v2. The world knows nothing of cameras, panes or frames.
 | module | what it gives |
 |---|---|
 | `errors.mjs` | `WorldError`, which names the role that owns each error |
-| `inventory.mjs` | `buildInventory`: actors, fixtures and props, furniture, who may move what, and each actor's means (hands, paw, foot) (G9, G10) |
+| `inventory.mjs` | `buildInventory`: actors, fixtures and props, furniture, who may move what, each actor's means (hands, paw, foot, mouth) and its cap on the props it moves (G9, G10) |
 | `machines.mjs` | `buildWorld`: machines as data, movers and means per move, guards (`when`, `all`, `none`, `any`, `on`, `forcedBy`, `heard`, `smelled`), final states, groups, places, a prop's widths, mood tempo (G1 to G5, G11, G12, G13) |
-| `laws.mjs` | the laws of motion in closed form, the named pauses, the reaction beat, the smell's drift, the mood tempo factors, a knocked ornament's tumble (fall, bounces, roll), and the dog's shy |
+| `laws.mjs` | the laws of motion in closed form, the named pauses, the reaction beat, the smell's drift, the mood tempo factors, a knocked ornament's tumble (fall, bounces, roll), the dog's shy, and his fetch, set-down and lie-down |
 | `geometry.mjs` | paths and points on the floor |
 | `floorplan.mjs` | `buildFloorPlan`: rooms, fixtures' places, openings and their doors, enclosures (a fixture with a door, the oven), walls, marks, how far sound and smell carry, and which rooms are out of sight |
 | `events.mjs` | `solveStory` and `checkFinalStates`: timed events, every move checked against movers, means, free hands, guards, ties, perception and sight; walking on the plan |
+| `queries.mjs` | the dog's good deed as queries: which ornament he fetches (the one resting furthest from the tree's foot) and where he lies (the nearest spot on no ornament), each with a named rule for ties |
 | `reactions.mjs` | `simulateReactions`: the dog shying from the moving ornaments, the one motion that isn't closed form, simulated once when the story is solved and stored as tables |
 | `orderings.mjs` | `checkOrderings`: the script supervisor's orderings on the shared clock (G14, G15, G16) |
 | `snapshot.mjs` | `worldAt(solved, t)`, the architecture's `world(t)`; `count(solved, group, states, t)` (machines.md 7.1); and `checkRestNear`, the supervisor's check that the knocked ornaments rest at the dog's paws |
@@ -29,13 +30,20 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
 
 - **The inventory is closed.** Every object is one actor, fixture or prop;
   nothing else appears. A fixture has no machine; every prop and actor has
-  one. Only an actor strong enough moves furniture; the dog moves no prop.
+  one. Only an actor strong enough moves furniture.
+- **An actor moves at most its cap of props.** `propsMovedAtMost: { dog: 1 }`
+  is checked over the solved story: the dog moves one prop, once. Otherwise
+  an actor makes exactly the moves the machines name it as mover for.
 - **Machines are data.** States, moves (`a -> b`, chains, `a <-> b`),
   guards, final states (absorbing, checked at the end) and groups.
 - **Every prop move has movers and a means.** Means are `hands 1` or
-  `hands 2`, `paw`, `foot`, or the physics means `static`, `gravity` and
-  `spring`. Each mover has the body for it: the cat has a paw and no hands,
-  and the dog has nothing.
+  `hands 2`, `paw`, `foot`, `mouth`, or the physics means `static`, `gravity`
+  and `spring`. Each mover has the body for it: the cat has a paw and no
+  hands, and the dog has only his mouth.
+- **A mouth holds one small prop.** A prop's place may be `{ heldBy, mouth:
+  true }`; it is no wider there than the mouth's `holdsUpToMetres`. A move by
+  mouth takes a prop into its mover's mouth or sets it down out of it, and
+  nothing else (no door), and a move into a mouth needs it empty.
 - **Hands are finite (G11, now required, not optional).** A held prop sits
   in 1 or 2 of its holder's hands, and a move by hands needs that many free
   hands of its mover at its moment, not counting the props it moves. So
@@ -94,13 +102,22 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
   moving ornament within his alert distance, at his own speed, within a
   short scoot and inside his room. That depends on the ornaments' earlier
   places, so it is simulated once when the story is solved, at a fixed step
-  with no randomness, and `world(t)` samples the stored table. A path he
+  with no randomness, and `world(t)` samples the stored table. The shy lasts
+  until the last ornament of its group comes to rest. A path he
   walks after a shy starts where the shy left him: the story is solved
   again from the shy's end until it stands still. A shy counts as a path
   for "one path at a time".
+- **The dog's good deed is queries, not authored.** A `fetch` event (`{
+  among, furthestFrom }`) walks him from where the shy left him to the
+  group's member resting furthest from the mark (a tie goes to the first in
+  the group), takes it in his mouth at `#take`, and walks back to the mark;
+  its moves name the group and stand for the chosen one. A `set down` event
+  sets it down where he stands (its state's mark must be there). A `lie down`
+  event (`{ near, clearOf }`) walks him to the nearest spot to the mark where
+  his footprint lies on no ornament, no fixture and inside his room.
 - **At the dog's paws is an outcome, not an aim.** `checkRestNear` checks
-  afterward that every tumbled ornament rests within a named distance of
-  the dog.
+  afterward that, at the story's end, every tumbled ornament lies within a
+  named distance of the dog.
 
 ## How to write a story
 
@@ -112,10 +129,11 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
     checkRestNear(solved, { group: "high ones", actor: "dog", why: "..." });
     const snapshot = worldAt(solved, 12.5);
 
-1. The inventory: actors, fixtures, props, furniture, and each actor's means.
+1. The inventory: actors, fixtures, props, furniture, each actor's means, and
+   any actor's cap on the props it moves.
 2. The machines: for each actor its place (a mark per state), its doings
    and its mood; for each prop its states, movers, means, places (a mark,
-   `{ heldBy, hands }`, `{ inside: fixture }` or `{ resting: true }`; a door
+   `{ heldBy, hands }`, `{ heldBy, mouth: true }`, `{ inside: fixture }` or `{ resting: true }`; a door
    names `openStates` instead) and widths.
 3. The floor plan: rooms, openings, fixtures (an enclosure names its door), marks, `soundReaches`,
    `smellReaches` and `outOfSight`.
@@ -126,7 +144,8 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
 The test stories show each piece small: `tests/doorway_story.mjs` (machines
 and guards), `tests/walking_story.mjs` (the plan and doors) and
 `tests/two_rooms_story.mjs` (perception, tempo, hands, orderings and the
-snapshot).
+snapshot) and `tests/strike_story.mjs` (the strike, and with
+`tests/fetch.test.mjs` the dog's good deed).
 
 ## Tests
 

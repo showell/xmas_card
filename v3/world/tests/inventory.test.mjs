@@ -46,8 +46,15 @@ test("furniture is a fixture or a prop", () => {
   inventoryWith((s) => { s.furniture.push("hall"); })();
 });
 
-test("the strong and the actors who move no prop are actors, and not both", () => {
+test("the strong are actors", () => {
   assertWorldError(inventoryWith((s) => { s.actorsStrongEnoughForFurniture.push("tree"); }), "set and props", '"actorsStrongEnoughForFurniture" names "tree", which isn\'t an actor');
-  assertWorldError(inventoryWith((s) => { s.actorsWhoMoveNoProp.push("robot"); }), "set and props", '"robot" is strong enough for furniture but moves no prop');
-  inventoryWith((s) => { s.actorsWhoMoveNoProp.push("wife"); delete s.means.wife; })();
+  inventoryWith((s) => { s.actorsStrongEnoughForFurniture.push("wife"); })();
+});
+
+test("a cap on the props an actor moves names an actor and a whole count", () => {
+  assertWorldError(inventoryWith((s) => { s.propsMovedAtMost = { tree: 1 }; }), "set and props", '"propsMovedAtMost" names "tree", which isn\'t an actor');
+  assertWorldError(inventoryWith((s) => { s.propsMovedAtMost = { dog: 0.5 }; }), "set and props", "dog moves at most a whole number of props");
+  const inventory = inventoryWith((s) => { s.propsMovedAtMost = { dog: 1 }; })();
+  assert.equal(inventory.propsMovedAtMost("dog"), 1);
+  assert.equal(inventory.propsMovedAtMost("robot"), undefined);
 });

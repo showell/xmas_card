@@ -102,8 +102,8 @@ test("a mover is a character", () => {
   assertWorldError(storyWith((s) => { machineSpec(s, "rope").movers = ["robot", "cat"]; }), "set and props", 'mover "cat" is not in the inventory');
 });
 
-test("an actor who moves no prop is no prop's mover (the dog)", () => {
-  assertWorldError(storyWith((s) => { machineSpec(s, "rope").movers = ["robot", "dog"]; }), "set and props", 'mover "dog" moves no prop');
+test("a mover has the body for the move's means (the dog has no hands)", () => {
+  assertWorldError(storyWith((s) => { machineSpec(s, "rope").movers = ["robot", "dog"]; }), "set and props", "is by hands 1, but dog has no hands");
   storyWith((s) => { machineSpec(s, "rope").movers = ["robot", "wife"]; })();
 });
 

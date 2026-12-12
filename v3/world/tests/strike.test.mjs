@@ -11,7 +11,7 @@ import { buildFloorPlan } from "../floorplan.mjs";
 import { buildLaw, BRANCH_HEIGHT_METRES, GRAVITY_METRES_PER_SECOND2, SWAT_DOWN_METRES_PER_SECOND } from "../laws.mjs";
 import { sampleReaction } from "../reactions.mjs";
 import { checkRestNear, worldAt } from "../snapshot.mjs";
-import { twoRoomsStory } from "./two_rooms_story.mjs";
+import { strikeStory } from "./strike_story.mjs";
 import { assertWorldError, buildStory, machineSpec } from "./helpers.mjs";
 
 const close = (actual, expected, within = 1e-9) => assert.ok(Math.abs(actual - expected) < within, `${actual} isn't ${expected}`);
@@ -35,40 +35,9 @@ test("a tumble falls, clings at its first floor contact, bounces, and rolls to a
   assert.deepEqual(law.at(0.37), law.at(0.37));
 });
 
-// The two-rooms story with the cat's strike: two swats, each ornament's
-// tumble a consequence of its swat, and the dog shying.
+// The strike story, solved, after `change`.
 function strike(change = () => {}) {
-  const s = twoRoomsStory();
-  s.inventory.actors.push("cat");
-  s.inventory.means.cat = { paw: true };
-  s.machines.push({
-    name: "cat place", owner: "cat", states: ["on the armchair", "in the tree"], initial: "on the armchair",
-    moves: ["on the armchair <-> in the tree"], places: { "on the armchair": "armchair spot", "in the tree": "in the tree" },
-  });
-  for (const n of [1, 2]) {
-    const o = machineSpec(s, `ornament ${n}`);
-    delete o.movers; delete o.means; delete o.final;
-    o.states.push("knocked off", "on the floor");
-    o.moves = [
-      { move: "in the box -> in his hand -> hung high", movers: ["robot"], means: "hands 1" },
-      { move: "hung high -> knocked off", movers: ["cat"], means: "paw" },
-      { move: "knocked off -> on the floor", movers: ["cat"], means: "gravity" },
-    ];
-    Object.assign(o.places, { "knocked off": "high on the tree", "on the floor": { resting: true } });
-    Object.assign(o.widths, { "knocked off": 0.08, "on the floor": 0.08 });
-  }
-  Object.assign(s.plan.marks, { "armchair spot": [1, 4.3], "in the tree": [4.8, 4.3], "high on the tree 2": [4.4, 4.4], "middle of the room": [2.5, 3.5], "by the east wall": [5.9, 4.4] });
-  const beat = { law: "pause", args: { pause: "a beat" } };
-  s.events.push(
-    { name: "the cat runs up the tree", actor: "cat", after: "he hangs ornament 2", law: "run", args: { to: ["in the tree"] }, moves: ["cat place: on the armchair -> in the tree"] },
-    { name: "he swats ornament 1", actor: "cat", after: "the cat runs up the tree", ...beat, moves: [{ move: "ornament 1: hung high -> knocked off", at: "start" }] },
-    { name: "ornament 1 tumbles", actor: "cat", of: "he swats ornament 1", with: "he swats ornament 1", law: "tumble",
-      args: { from: "high on the tree", height: "high branches", toward: "middle of the room" }, moves: [{ move: "ornament 1: knocked off -> on the floor", at: "#rest" }] },
-    { name: "he swats ornament 2", actor: "cat", after: "he swats ornament 1", ...beat, moves: [{ move: "ornament 2: hung high -> knocked off", at: "start" }] },
-    { name: "ornament 2 tumbles", actor: "cat", of: "he swats ornament 2", with: "he swats ornament 2", law: "tumble",
-      args: { from: "high on the tree 2", height: "high branches", toward: "middle of the room" }, moves: [{ move: "ornament 2: knocked off -> on the floor", at: "#rest" }] },
-    { name: "the dog shies", actor: "dog", with: "he swats ornament 1", law: "shy", args: { awayFrom: "high ones" } },
-  );
+  const s = strikeStory();
   change(s);
   const world = buildStory(s);
   return solveStory(world, s.events, buildFloorPlan(world, s.plan));

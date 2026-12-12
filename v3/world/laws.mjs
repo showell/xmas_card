@@ -152,18 +152,57 @@ function tumble(args) {
 // The dog shying away from the ornaments during the strike (characters.md,
 // the dog 4: he flinches and scoots back a little, then watches, stunned).
 // His motion is not closed form: it depends on where the ornaments were, so
-// reactions.mjs simulates it once when the story is solved. The law gives
-// its length; { awayFrom: group }.
-export const DOG_SHY_SECONDS = 4;
+// reactions.mjs simulates it once when the story is solved. He stops
+// retreating when the last ornament of the group comes to rest (the dog 5),
+// so its length is resolved from the tumbles (events.mjs), never written:
+// { awayFrom: group }, plus the resolved `untilSeconds`.
 function shy(args) {
-  const { awayFrom, ...rest } = args;
+  const { awayFrom, untilSeconds, ...rest } = args;
   noArgs("shy", rest);
   if (typeof awayFrom !== "string") throw new Error(`the shy law's args are { awayFrom: group }, got ${JSON.stringify(awayFrom)}`);
-  return { lengthSeconds: DOG_SHY_SECONDS, marks: {}, at: (u) => ({ share: clamp01(u) }) };
+  if (typeof untilSeconds !== "number" || !(untilSeconds > 0)) throw new Error(`the shy lasts until the last of "${awayFrom}" comes to rest, after it starts, got ${JSON.stringify(untilSeconds)} s`);
+  return { lengthSeconds: untilSeconds, marks: {}, at: (u) => ({ share: clamp01(u) }) };
 }
 
-export const LAWS = { instant, pause, swing, spring, fall, tumble, shy, walk: pathLaw("walk"), run: pathLaw("run"), carry: pathLaw("carry") };
-export const PATH_LAWS = ["walk", "run", "carry"];
+// The dog's good deed (characters.md, the dog 5). He walks to the ornament
+// the query chose (queries.mjs) and takes it in his mouth ("#take"), then
+// walks back to the tree's foot: { path: [where he stands, the ornament,
+// the tree's foot] }, resolved, at his walk.
+function fetch(args) {
+  const { path: points, ...rest } = args;
+  noArgs("fetch", rest);
+  if (!Array.isArray(points) || points.length !== 3) throw new Error(`the fetch law's path is [where he stands, the ornament, the tree's foot], got ${JSON.stringify(points)}`);
+  const law = pathLaw("walk")({ path: points });
+  const there = law.path.distances[1] / GAIT_METRES_PER_SECOND.walk;
+  return { ...law, marks: { "#take": there } };
+}
+// He sets it down gently with his mouth: a short lowering of the head, in
+// place.
+export const SET_DOWN_SECONDS = 0.8;
+function setDown(args) {
+  noArgs("set down", args);
+  return { lengthSeconds: SET_DOWN_SECONDS, marks: {}, at: (u) => ({ share: smooth(clamp01(u)) }) };
+}
+// He walks to the spot the query chose (queries.mjs) and lies down there,
+// resigned: { path: [where he stands, the spot] }, resolved; "#lying" when he
+// is down.
+export const LIE_DOWN_SECONDS = 1.2;
+function lieDown(args) {
+  const { path: points, ...rest } = args;
+  noArgs("lie down", rest);
+  const walk = pathLaw("walk")({ path: points });
+  const lengthSeconds = walk.lengthSeconds + LIE_DOWN_SECONDS;
+  return {
+    lengthSeconds, marks: { "#lying": lengthSeconds }, path: walk.path,
+    at: (u) => walk.at(walk.lengthSeconds > 0 ? Math.min(1, (clamp01(u) * lengthSeconds) / walk.lengthSeconds) : 1),
+  };
+}
+
+export const LAWS = { instant, pause, swing, spring, fall, tumble, shy, walk: pathLaw("walk"), run: pathLaw("run"), carry: pathLaw("carry"), fetch, "set down": setDown, "lie down": lieDown };
+// The laws that walk a path on the floor. The first three walk through
+// marks (`{ to: [marks] }`); fetch and lie down walk where a query sends them.
+export const PATH_LAWS = ["walk", "run", "carry", "fetch", "lie down"];
+export const MARK_PATH_LAWS = ["walk", "run", "carry"];
 
 // Mood sets the tempo (characters.md, "Mood sets his tempo"): hasty is
 // quick, frustrated slow and heavy, resourceful slow and deliberate. Each

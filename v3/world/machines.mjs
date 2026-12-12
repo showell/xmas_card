@@ -15,11 +15,13 @@
 // movers: they move only by that actor's own events.
 //
 // Means. A prop's every move names its means, once on the machine or on
-// each move, like its movers: "hands 1" or "hands 2", "paw" or "foot" (each
-// mover must have it: inventory.mjs), or a physics means, "static",
+// each move, like its movers: "hands 1" or "hands 2", "paw", "foot" or
+// "mouth" (each mover must have it: inventory.mjs), or a physics means, "static",
 // "gravity" or "spring" (a consequence in the causing character's act). A
 // move by hands needs that many free hands of its mover (events.mjs):
-// hands are finite (G11, required).
+// hands are finite (G11, required). A move by mouth takes a prop into its
+// mover's mouth or sets it down out of it, and nothing else: the dog fetches
+// a small prop, he never pushes a door.
 //
 // Guards (G1, G4, G5, G12). A move's guards are a list, and all must hold.
 // Each guard is an object with one form:
@@ -51,7 +53,8 @@
 //
 // Places. A place machine gives every state a place on the floor plan: an
 // actor's is a mark, a prop's a mark, `{ heldBy: actor, hands }`,
-// `{ inside: fixture }` or `{ resting: true }`. A door's place is its
+// `{ heldBy: actor, mouth: true }`, `{ inside: fixture }` or `{ resting: true }`.
+// A prop in a mouth is no wider than that mouth holds. A door's place is its
 // opening, or the enclosure it shuts (`openStates`). An object has at most
 // one place machine.
 //
@@ -76,7 +79,7 @@ const MOVE_FIELDS = ["move", "movers", "means", "guards"];
 // A prop move's means: a body's (its mover uses it) or physics' (a
 // consequence of the causing character's act, needing no free hand).
 export const PHYSICS_MEANS = ["static", "gravity", "spring"];
-const MEANS_TEXTS = ["hands 1", "hands 2", "paw", "foot", ...PHYSICS_MEANS];
+const MEANS_TEXTS = ["hands 1", "hands 2", "paw", "foot", "mouth", ...PHYSICS_MEANS];
 
 // "hands 2" -> { kind: "hands", hands: 2 }; "paw" -> { kind: "paw", hands: 0 }.
 function parseMeans(role, where, text) {
@@ -196,7 +199,7 @@ function buildMachine(inventory, spec) {
     if (written.means !== undefined && isActorMachine) fail("actors", `${where}: an actor's machine names no means; means belong to prop moves`);
     if (written.means !== undefined && machineMeans) fail(role, `${where}: means is named on the machine and on the move; name it in one place`);
     const means = isActorMachine ? null : written.means !== undefined ? parseMeans(role, where, written.means) : machineMeans;
-    if (!isActorMachine && !means) fail(role, `${where}: a prop's move names its means (hands 1 or 2, paw, foot, or a physics means: ${PHYSICS_MEANS.join(", ")})`);
+    if (!isActorMachine && !means) fail(role, `${where}: a prop's move names its means (hands 1 or 2, paw, foot, mouth, or a physics means: ${PHYSICS_MEANS.join(", ")})`);
     if (written.guards !== undefined && !Array.isArray(written.guards)) fail(role, `${where}: guards is a list, all of which must hold`);
     const guards = (written.guards ?? []).map((g) => parseGuard(role, where, g));
     for (const [from, to] of parseMoveText(role, where, written.move)) {
@@ -215,10 +218,9 @@ function buildMachine(inventory, spec) {
       for (const mover of movers) {
         const kind = inventory.kindOf(mover);
         if (kind !== "actors") fail("set and props", `${where}: mover "${mover}" is ${kind ? `one of the ${kind}` : "not in the inventory"}; only a character moves a prop`);
-        if (inventory.actorsWhoMoveNoProp.has(mover)) fail("set and props", `${where}: mover "${mover}" moves no prop`);
         const body = inventory.meansOf(mover);
         if (means.kind === "hands" && body.hands < means.hands) fail("set and props", `${where}: is by ${means.text}, but ${mover} has ${body.hands === 0 ? "no hands" : `${body.hands} hand${body.hands === 1 ? "" : "s"}`}`);
-        if ((means.kind === "paw" || means.kind === "foot") && !body[means.kind]) fail("set and props", `${where}: is by ${means.kind}, but ${mover} has no ${means.kind}`);
+        if ((means.kind === "paw" || means.kind === "foot" || means.kind === "mouth") && !body[means.kind]) fail("set and props", `${where}: is by ${means.kind}, but ${mover} has no ${means.kind}`);
         if (isFurniture && !inventory.actorsStrongEnoughForFurniture.has(mover)) fail("set and props", `${where}: "${spec.owner}" is furniture, and "${mover}" isn't strong enough to move furniture`);
       }
     }
@@ -247,12 +249,20 @@ function buildMachine(inventory, spec) {
       const place = spec.places[s];
       if (typeof place === "string") continue;
       if (isActorMachine) fail(role, `${what}: place "${s}" has no mark; every place of an actor is a mark`);
-      if (place === null || typeof place !== "object" || Array.isArray(place)) fail(role, `${what}: place "${s}" is a mark, { heldBy: actor, hands }, { inside: fixture } or { resting: true }, got ${JSON.stringify(place)}`);
+      if (place === null || typeof place !== "object" || Array.isArray(place)) fail(role, `${what}: place "${s}" is a mark, { heldBy: actor, hands }, { heldBy: actor, mouth: true }, { inside: fixture } or { resting: true }, got ${JSON.stringify(place)}`);
       if (place.resting === true && Object.keys(place).length === 1) continue;   // where its tumble stopped
       if ("inside" in place) {
         // Inside an enclosure (the oven): a fixture whose door gates reach (floorplan.mjs).
         refuseUnknownFields(role, `${what}, place "${s}"`, place, ["inside"]);
         if (inventory.kindOf(place.inside) !== "fixtures") fail(role, `${what}: place "${s}" is inside ${JSON.stringify(place.inside)}, which isn't a fixture; a prop is inside an enclosure, a fixture with a door`);
+        continue;
+      }
+      if ("mouth" in place) {
+        // In a mouth (the dog's): one small prop.
+        refuseUnknownFields(role, `${what}, place "${s}"`, place, ["heldBy", "mouth"]);
+        if (place.mouth !== true) fail(role, `${what}: place "${s}" is { heldBy, mouth: true }, got ${JSON.stringify(place)}`);
+        if (inventory.kindOf(place.heldBy) !== "actors") fail(role, `${what}: place "${s}" is held by ${JSON.stringify(place.heldBy)}, which isn't an actor; only a character holds a prop`);
+        if (!inventory.meansOf(place.heldBy).mouth) fail(role, `${what}: place "${s}" is in ${place.heldBy}'s mouth, but ${place.heldBy} has no mouth among its means`);
         continue;
       }
       refuseUnknownFields(role, `${what}, place "${s}"`, place, ["heldBy", "hands"]);
@@ -269,10 +279,23 @@ function buildMachine(inventory, spec) {
       const place = places.get(to);
       if (place === null || typeof place !== "object" || place.heldBy === undefined) continue;
       const where = `${what}, move ${from} -> ${to}`;
+      const holds = place.mouth ? "mouth" : "hands";
       const others = movers.filter((m) => m !== place.heldBy);
-      if (others.length > 0) fail(role, `${where}: is into ${place.heldBy}'s hands, so ${place.heldBy} alone makes it, not ${others.join(" or ")}; handing over is two moves (one lets go, the other takes)`);
-      if (means.kind !== "hands" || means.hands !== place.hands) fail(role, `${where}: is into ${place.heldBy}'s ${place.hands} hand${place.hands === 1 ? "" : "s"}, so its means is hands ${place.hands}, not ${means.text}`);
+      if (others.length > 0) fail(role, `${where}: is into ${place.heldBy}'s ${holds}, so ${place.heldBy} alone makes it, not ${others.join(" or ")}; handing over is two moves (one lets go, the other takes)`);
+      if (place.mouth) {
+        if (means.kind !== "mouth") fail(role, `${where}: is into ${place.heldBy}'s mouth, so its means is mouth, not ${means.text}`);
+      } else if (means.kind !== "hands" || means.hands !== place.hands) fail(role, `${where}: is into ${place.heldBy}'s ${place.hands} hand${place.hands === 1 ? "" : "s"}, so its means is hands ${place.hands}, not ${means.text}`);
     }
+  }
+  // A move by mouth takes a prop into its mover's mouth or sets it down out
+  // of it, and nothing else: no door, nothing pushed (characters.md, the dog 5).
+  for (const [from, outs] of table) for (const [to, { movers, means }] of outs) {
+    if (means?.kind !== "mouth") continue;
+    const inMouthOf = (state) => { const p = places?.get(state); return p !== null && typeof p === "object" && p.mouth === true ? p.heldBy : null; };
+    const holder = inMouthOf(to) ?? inMouthOf(from);
+    if (holder === null) fail("set and props", `${what}, move ${from} -> ${to}: is by mouth, but it takes ${spec.owner} neither into a mouth nor out of one; a mouth only picks up a small prop and sets it down`);
+    const others = movers.filter((m) => m !== holder);
+    if (others.length > 0) fail("set and props", `${what}, move ${from} -> ${to}: is by ${holder}'s mouth, so ${holder} alone makes it, not ${others.join(" or ")}`);
   }
   // A door (G7): the states in which its opening lets a path through.
   let openStates = null;
@@ -385,6 +408,16 @@ export function buildWorld({ inventory, machines: machineSpecs, groups: groupSpe
     if (widthMachineOf.has(m.owner)) fail(m.role, `prop "${m.owner}" has two machines with widths, ${widthMachineOf.get(m.owner).name} and ${m.name}; a prop has one width at a time`);
     widthMachineOf.set(m.owner, m);
   }
+  // A mouth holds one small prop: a prop in a mouth has a width there, and
+  // it is no wider than that mouth holds.
+  for (const m of propPlaceMachineOf.values()) for (const [state, place] of m.places ?? []) {
+    if (place === null || typeof place !== "object" || place.mouth !== true) continue;
+    const wm = widthMachineOf.get(m.owner);
+    if (!wm) fail("set and props", `machine ${m.name}: place "${state}" is in ${place.heldBy}'s mouth, but ${m.owner} has no width; give one of its machines widths`);
+    const metres = wm === m ? wm.widths.get(state) : Math.max(...wm.widths.values());
+    const holds = inventory.meansOf(place.heldBy).mouth.holdsUpToMetres;
+    if (metres > holds) fail("set and props", `machine ${m.name}: place "${state}" is in ${place.heldBy}'s mouth, but ${m.owner} is ${metres} m wide and the mouth holds up to ${holds} m; a mouth holds one small prop`);
+  }
 
   const groups = buildGroups(groupSpec, machines);
   for (const machine of machines.values()) checkGuardReferences(machine, machines, groups);
@@ -409,12 +442,13 @@ export function initialStates(world) {
   return new Map([...world.machines.values()].map((m) => [m.name, m.initial]));
 }
 // What an actor holds, given each machine's state (`stateOf(machine)`):
-// [{ prop, hands }], from the props' place machines.
+// [{ prop, hands, mouth }], from the props' place machines (hands 0 for a
+// prop in the mouth).
 export function propsHeldBy(world, stateOf, actor) {
   const held = [];
   for (const pm of world.propPlaceMachineOf.values()) {
     const place = pm.places?.get(stateOf(pm.name));
-    if (place && typeof place === "object" && place.heldBy !== undefined && place.heldBy === actor) held.push({ prop: pm.owner, hands: place.hands });
+    if (place && typeof place === "object" && place.heldBy !== undefined && place.heldBy === actor) held.push({ prop: pm.owner, hands: place.hands ?? 0, mouth: place.mouth === true });
   }
   return held;
 }
