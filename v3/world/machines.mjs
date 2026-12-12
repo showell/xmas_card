@@ -272,6 +272,8 @@ function buildMachine(inventory, spec) {
       if (holderHands < place.hands) fail(role, `${what}: place "${s}" is held in ${place.heldBy}'s ${place.hands} hand${place.hands === 1 ? "" : "s"}, but ${place.heldBy} has ${holderHands === 0 ? "no hands" : holderHands}; only hands hold a prop`);
     }
     places = new Map(Object.entries(spec.places));
+    // The start counts (contact.mjs, continuity): nothing carried a prop to rest before the story.
+    if (places.get(spec.initial)?.resting === true) fail(role, `machine ${name}: starts "${spec.initial}", resting where a tumble stopped, but no tumble carried it there; a prop starts at a mark, held, or inside an enclosure`);
     // A move into a held place is made by its holder alone, by as many hands
     // as hold it (events.mjs then checks those hands are free at its
     // moment). Handing over is two moves: she lets go, he takes.

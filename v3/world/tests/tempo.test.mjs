@@ -20,7 +20,7 @@ const solveWith = (change) => () => {
 const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-9, `${actual} isn't ${expected}`);
 const lengthOf = (solved, name) => solved.events.get(name).law.lengthSeconds;
 // His walk to the kitchen at the plain gait: from the tree to the hall to the oven.
-const plainWalk = buildLaw("walk", { path: [[4, 3], [7.5, 3], [13, 3]] }).lengthSeconds;
+const plainWalk = buildLaw("walk", { path: [[4.5, 3.7], [7.5, 3], [13.4, 2.8]] }).lengthSeconds;
 const hurries = (at) => (s) => { s.events.push({ name: "he hurries", actor: "robot", ...at, moves: ["robot mood: resourceful -> hasty"] }); };
 
 test("his walk goes at his mood's tempo, read at its start", () => {

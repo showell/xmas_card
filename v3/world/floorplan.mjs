@@ -23,16 +23,22 @@
 //
 // A place machine (`places: { state: mark }`, an actor's) gives every place
 // state a mark, and so a room: the mark's room. A prop's place machine
-// gives a mark or `{ heldBy: actor }` (the holder's place, so the holder
-// has a place machine). Every prop has a place: a place machine, or the
-// opening its door hangs in.
+// gives a mark, `{ heldBy: actor, hands }` or `{ heldBy: actor, mouth: true }`
+// (the holder's place, so the holder has a place machine), `{ inside:
+// fixture }` (an enclosure) or `{ resting: true }` (where its tumble
+// stopped). Every prop has a place: a place machine, or the opening or
+// enclosure its door hangs in. Every actor has a place machine, so every
+// character stands somewhere and the sight rule always applies.
+//
+// Fixtures are solid: no path and no tumble enters a fixture's box
+// (`solidsEntered`); touching its edge is allowed.
 //
 // Sound and smell (G13). A sound or smell reaches its own room and the
 // rooms listed for it; nothing else carries it. Between two rooms out of
 // sight, a character sees nothing: only sound and smell cross.
 
 import { fail, refuseUnknownFields } from "./errors.mjs";
-import { boxHolds, isPoint, lineCrossings } from "./geometry.mjs";
+import { boxHolds, isPoint, lineCrossings, segmentEntersBox } from "./geometry.mjs";
 
 const ROLE = "set and props";
 const PLAN_FIELDS = ["rooms", "openings", "fixtures", "marks", "soundReaches", "smellReaches", "outOfSight"];
@@ -133,7 +139,7 @@ export function buildFloorPlan(world, spec) {
     for (const [fixture, place] of fixturePlaces) if (boxHolds(place, point) && !(point[0] === place.x0 || point[0] === place.x1 || point[1] === place.z0 || point[1] === place.z1)) {
       fail(ROLE, `mark "${name}" stands inside fixture "${fixture}"`);
     }
-    marks.set(name, point);
+    marks.set(name, Object.freeze([...point]));
   }
 
   // Every place machine's marks are marks of the plan; a holder has a place.
@@ -148,6 +154,7 @@ export function buildFloorPlan(world, spec) {
       }
     }
   }
+  for (const actor of inventory.actors) if (!world.placeMachineOf.has(actor)) fail("actors", `actor "${actor}" has no place machine; on a floor plan every character stands somewhere, so the sight rule applies to all`);
   for (const prop of inventory.props) if (!world.propPlaceMachineOf.has(prop)) fail(ROLE, `prop "${prop}" has no place on the floor plan: give its machine places (a mark or { heldBy } per state), or openStates for a door`);
 
   // How far a sound and a smell carry, and which rooms can't see each other.
@@ -179,8 +186,10 @@ export function buildFloorPlan(world, spec) {
   const openingCrossings = (path) => openings.flatMap((o) => lineCrossings(path, o).map((metres) => ({ opening: o, metres }))).sort((p, q) => p.metres - q.metres);
   // The walls a path crosses or touches.
   const wallsCrossed = (path) => walls.filter((w) => lineCrossings(path, w).length > 0 || runsAlong(path, w));
+  // The fixtures whose box a line through `points` enters: fixtures are solid.
+  const solidsEntered = (points) => [...fixturePlaces].filter(([, box]) => points.some((p, i) => i > 0 && segmentEntersBox(points[i - 1], p, box))).map(([name]) => name);
 
-  return Object.freeze({ rooms, openings, enclosures, walls, marks, fixturePlaces, roomAt, openingCrossings, wallsCrossed, centreOf,
+  return Object.freeze({ rooms, openings, enclosures, walls, marks, fixturePlaces, roomAt, openingCrossings, wallsCrossed, solidsEntered, centreOf,
     // Where a door hangs: { opening } or { enclosure }.
     doorPlace: (machine) => {
       const opening = openings.find((o) => o.door === machine);

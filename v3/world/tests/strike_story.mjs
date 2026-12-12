@@ -23,7 +23,8 @@ export function strikeStory() {
       { move: "hung high -> knocked off", movers: ["cat"], means: "paw" },
       { move: "knocked off -> on the floor", movers: ["cat"], means: "gravity" },
     ];
-    Object.assign(o.places, { "knocked off": "high on the tree", "on the floor": { resting: true } });
+    const hung = n === 1 ? "high on the tree" : "high on the tree 2";
+    Object.assign(o.places, { "hung high": hung, "knocked off": hung, "on the floor": { resting: true } });
     Object.assign(o.widths, { "knocked off": 0.08, "on the floor": 0.08 });
   }
   Object.assign(s.plan.marks, { "armchair spot": [1, 4.3], "in the tree": [4.8, 4.3], "high on the tree 2": [4.4, 4.4], "middle of the room": [2.5, 3.5], "by the east wall": [5.9, 4.4] });
@@ -32,10 +33,10 @@ export function strikeStory() {
     { name: "the cat runs up the tree", actor: "cat", after: "he hangs ornament 2", law: "run", args: { to: ["in the tree"] }, moves: ["cat place: on the armchair -> in the tree"] },
     { name: "he swats ornament 1", actor: "cat", after: "the cat runs up the tree", ...beat, moves: [{ move: "ornament 1: hung high -> knocked off", at: "start" }] },
     { name: "ornament 1 tumbles", actor: "cat", of: "he swats ornament 1", with: "he swats ornament 1", law: "tumble",
-      args: { from: "high on the tree", height: "high branches", toward: "middle of the room" }, moves: [{ move: "ornament 1: knocked off -> on the floor", at: "#rest" }] },
+      args: { height: "high branches", toward: "middle of the room" }, moves: [{ move: "ornament 1: knocked off -> on the floor", at: "#rest" }] },
     { name: "he swats ornament 2", actor: "cat", after: "he swats ornament 1", ...beat, moves: [{ move: "ornament 2: hung high -> knocked off", at: "start" }] },
     { name: "ornament 2 tumbles", actor: "cat", of: "he swats ornament 2", with: "he swats ornament 2", law: "tumble",
-      args: { from: "high on the tree 2", height: "high branches", toward: "middle of the room" }, moves: [{ move: "ornament 2: knocked off -> on the floor", at: "#rest" }] },
+      args: { height: "high branches", toward: "middle of the room" }, moves: [{ move: "ornament 2: knocked off -> on the floor", at: "#rest" }] },
     { name: "the dog shies", actor: "dog", with: "he swats ornament 1", law: "shy", args: { awayFrom: "high ones" } },
   );
   return s;

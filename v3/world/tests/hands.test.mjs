@@ -19,14 +19,16 @@ function treeInHisArms(heelMeans) {
   s.machines.push({
     name: "tree", owner: "tree", movers: ["robot"], means: "hands 2",
     states: ["on the lawn", "in his arms"], initial: "on the lawn", moves: ["on the lawn -> in his arms"],
-    places: { "on the lawn": "by the truck", "in his arms": { heldBy: "robot", hands: 2 } },
+    places: { "on the lawn": "by the doorstep", "in his arms": { heldBy: "robot", hands: 2 } },
     widths: { "on the lawn": 0.5, "in his arms": 0.5 },
   });
+  // The tree lies by the doorstep, in his reach, and he heels the door from just inside it.
+  Object.assign(s.plan.marks, { "by the doorstep": [5.6, 8.6], "just inside": [5, 10.6] });
   const door = machineSpec(s, "front door");
   door.states.push("shut behind him");
   door.moves.push({ move: "open for the tree -> shut behind him", movers: ["robot"], means: heelMeans });
   const walkIn = named(s, "he walks in");
-  walkIn.after = "he lifts the tree"; walkIn.args.to = ["hall middle"]; walkIn.moves = ["robot place: outdoors -> in the hall"];
+  walkIn.after = "he lifts the tree"; walkIn.args.to = ["just inside"]; walkIn.moves = ["robot place: outdoors -> in the hall"];
   s.events.push(
     { name: "he lifts the tree", actor: "robot", after: "he opens the door", law: "pause", args: { pause: "a beat" }, moves: ["tree: on the lawn -> in his arms"] },
     { name: "he heels the door shut", actor: "robot", after: "he walks in", law: "swing", moves: ["front door: open for the tree -> shut behind him"] },

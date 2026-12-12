@@ -6,6 +6,7 @@ import assert from "node:assert/strict";
 import { solveStory } from "../events.mjs";
 import { buildFloorPlan } from "../floorplan.mjs";
 import { count, worldAt } from "../snapshot.mjs";
+import { buildLaw } from "../laws.mjs";
 import { twoRoomsStory } from "./two_rooms_story.mjs";
 import { doorwayStory } from "./doorway_story.mjs";
 import { walkingStory } from "./walking_story.mjs";
@@ -24,8 +25,8 @@ test("every object of the inventory is in the snapshot, each in one place", () =
   const solved = solveWith(() => {});
   const snap = worldAt(solved, 0);
   assert.deepEqual([...snap.objects.keys()].sort(), [...solved.world.inventory.actors, ...solved.world.inventory.props, ...solved.world.inventory.fixtures].sort());
-  assert.deepEqual(snap.objects.get("robot").place, { room: "living room", point: [4, 3] });
-  assert.deepEqual(snap.objects.get("ornament 1").place, { room: "living room", point: [3.5, 3] });
+  assert.deepEqual(snap.objects.get("robot").place, { room: "living room", point: [4.5, 3.7] });
+  assert.deepEqual(snap.objects.get("ornament 1").place, { room: "living room", point: [3.8, 3.4] });
   assert.equal(snap.objects.get("ornament 1").states["ornament 1"], "in the box");
   assert.deepEqual(snap.objects.get("counter").place, { room: "kitchen", point: [11, 5.4] });
   assert.deepEqual(snap.objects.get("kitchen").place, { room: "kitchen", point: [12, 3] });
@@ -53,14 +54,17 @@ test("an actor walking stands on its path and faces along it; a held prop goes w
   const mid = (walk.startSeconds + walk.endSeconds) / 2;
   const snap = worldAt(solved, mid);
   const robot = snap.objects.get("robot");
-  // Halfway along 9 m from (4, 3): (8.5, 3), in the hall, facing east.
-  close(robot.place.point[0], 8.5);
+  // Halfway along his path from the tree through the hall to the oven: in the hall, facing about east.
+  const half = buildLaw("walk", { path: [[4.5, 3.7], [7.5, 3], [13.4, 2.8]] }).at(0.5);
+  close(robot.place.point[0], half.point[0]);
+  close(robot.place.point[1], half.point[1]);
   assert.equal(robot.place.room, "hall");
-  close(robot.facingRadians, Math.PI / 2);
+  close(robot.facingRadians, half.facingRadians);
+  assert.ok(Math.abs(robot.facingRadians - Math.PI / 2) < 0.1);
   assert.deepEqual(snap.objects.get("ornament 2").place, robot.place);
   assert.equal(snap.objects.get("ornament 2").place.room, "hall");
   // After the walk, at its end.
-  assert.deepEqual(worldAt(solved, walk.endSeconds + 1).objects.get("robot").place, { room: "kitchen", point: [13, 3] });
+  assert.deepEqual(worldAt(solved, walk.endSeconds + 1).objects.get("robot").place, { room: "kitchen", point: [13.4, 2.8] });
 });
 
 test("an event turns its actor to face a mark, and gives its gesture and face by name", () => {
@@ -70,8 +74,8 @@ test("an event turns its actor to face a mark, and gives its gesture and face by
   assert.equal(during.event, "she calls him");
   assert.equal(during.gesture, "calling, hand cupped");
   assert.equal(during.face, "calm");
-  // From (11, 4.5) toward (7.5, 3): west and a little south.
-  close(during.facingRadians, Math.atan2(-3.5, -1.5));
+  // From (13.4, 3.8) toward (7.5, 3): west and a little south.
+  close(during.facingRadians, Math.atan2(-5.9, -0.8));
   // Before it, north, and in no event of hers.
   const before = worldAt(solved, call.startSeconds - 0.1).objects.get("wife");
   assert.equal(before.facingRadians, 0);

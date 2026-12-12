@@ -93,6 +93,43 @@ export function restingPoint(world, events, prop, t) {
   return last ? last.law.restPoint : null;
 }
 
+// Where a prop is at t, given its machines' states (`stateOf`) and where
+// each actor stands (`placeOfActor(actor) -> { room, point }`): the one rule
+// for a prop's place, read by world(t) and by the contact rule (contact.mjs).
+// -> { place, holder }.
+export function propPlace(solved, prop, stateOf, t, placeOfActor) {
+  const { world, plan } = solved;
+  const pm = world.propPlaceMachineOf.get(prop);
+  let place, holder = null;
+  if (pm.openStates !== null) {
+    const hung = plan.doorPlace(pm), o = hung.opening;
+    if (o) {
+      const mid = (o.a + o.b) / 2;
+      place = { opening: o.name, rooms: o.rooms, point: o.x !== undefined ? [o.x, mid] : [mid, o.z] };
+    } else place = { enclosure: hung.enclosure.fixture, room: hung.enclosure.room, point: hung.enclosure.point };
+  } else {
+    const p = pm.places.get(stateOf(pm.name));
+    if (typeof p === "string") place = { room: plan.roomAt(plan.marks.get(p)), point: plan.marks.get(p) };
+    else if (p.inside !== undefined) { const e = plan.enclosures.get(p.inside); place = { inside: e.fixture, room: e.room, point: e.point }; }
+    else if (p.resting) {
+      // Where its last tumble stopped.
+      const rest = restingPoint(world, solved.events, prop, t);
+      if (!rest) fail("director", `${prop} is "${stateOf(pm.name)}", resting where it stopped, but no tumble has carried it`);
+      place = { room: plan.roomAt(rest), point: rest };
+    } else {
+      holder = p.mouth ? { actor: p.heldBy, mouth: true } : { actor: p.heldBy, hands: p.hands };
+      place = placeOfActor(p.heldBy);
+    }
+  }
+  // While a tumble carries it, it is where its law puts it, and how high.
+  for (const ev of solved.events.values()) {
+    if (ev.event.law !== "tumble" || t < ev.startSeconds || t >= ev.endSeconds || !movesProp(world, ev, prop)) continue;
+    const at = ev.law.at((t - ev.startSeconds) / ev.law.lengthSeconds);
+    place = { room: plan.roomAt(at.point), point: at.point, heightMetres: at.heightMetres };
+  }
+  return { place, holder };
+}
+
 export function worldAt(solved, t) {
   checkSeconds(solved, t);
   const { world, plan } = solved;
@@ -106,42 +143,15 @@ export function worldAt(solved, t) {
     const holding = propsHeldBy(world, stateOf, actor);
     const total = world.inventory.meansOf(actor).hands;
     objects.set(actor, Object.freeze({
-      kind: "actors", states: statesOf(actor), place: { room: pose.room, point: pose.point }, facingRadians: pose.facingRadians,
+      kind: "actors", states: statesOf(actor), place: Object.freeze({ room: pose.room, point: Object.freeze([...pose.point]) }), facingRadians: pose.facingRadians,
       event: ev?.name ?? null, gesture: ev?.event.gesture ?? null, face: ev?.event.face ?? null,
       hands: { total, free: total - holding.reduce((n, h) => n + h.hands, 0), holding: holding.map((h) => h.prop) },
     }));
   }
 
   for (const prop of world.inventory.props) {
-    const pm = world.propPlaceMachineOf.get(prop);
-    let place, holder = null;
-    if (pm.openStates !== null) {
-      const hung = plan.doorPlace(pm), o = hung.opening;
-      if (o) {
-        const mid = (o.a + o.b) / 2;
-        place = { opening: o.name, rooms: o.rooms, point: o.x !== undefined ? [o.x, mid] : [mid, o.z] };
-      } else place = { enclosure: hung.enclosure.fixture, room: hung.enclosure.room, point: hung.enclosure.point };
-    } else {
-      const p = pm.places.get(stateOf(pm.name));
-      if (typeof p === "string") place = { room: plan.roomAt(plan.marks.get(p)), point: plan.marks.get(p) };
-      else if (p.inside !== undefined) { const e = plan.enclosures.get(p.inside); place = { inside: e.fixture, room: e.room, point: e.point }; }
-      else if (p.resting) {
-        // Where its last tumble stopped.
-        const rest = restingPoint(world, solved.events, prop, t);
-        if (!rest) fail("set and props", `${prop} is "${stateOf(pm.name)}", resting where it stopped, but no tumble has carried it`);
-        place = { room: plan.roomAt(rest), point: rest };
-      } else {
-        holder = p.mouth ? { actor: p.heldBy, mouth: true } : { actor: p.heldBy, hands: p.hands };
-        place = objects.get(p.heldBy).place;
-      }
-    }
-    // While a tumble carries it, it is where its law puts it, and how high.
-    for (const ev of solved.events.values()) {
-      if (ev.event.law !== "tumble" || t < ev.startSeconds || t >= ev.endSeconds || !movesProp(world, ev, prop)) continue;
-      const at = ev.law.at((t - ev.startSeconds) / ev.law.lengthSeconds);
-      place = { room: plan.roomAt(at.point), point: at.point, heightMetres: at.heightMetres };
-    }
-    objects.set(prop, Object.freeze({ kind: "props", states: statesOf(prop), place, holder }));
+    const { place, holder } = propPlace(solved, prop, stateOf, t, (actor) => objects.get(actor).place);
+    objects.set(prop, Object.freeze({ kind: "props", states: statesOf(prop), place: Object.freeze({ ...place, point: Object.freeze([...place.point]) }), holder: holder && Object.freeze(holder) }));
   }
 
   for (const fixture of world.inventory.fixtures) {

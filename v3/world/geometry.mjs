@@ -33,6 +33,32 @@ export function boxHolds(box, [x, z]) {
   return x >= box.x0 && x <= box.x1 && z >= box.z0 && z <= box.z1;
 }
 
+// The distance from a point to a box (0 on or inside it).
+export function distanceToBox([x, z], box) {
+  return Math.hypot(Math.max(box.x0 - x, 0, x - box.x1), Math.max(box.z0 - z, 0, z - box.z1));
+}
+
+// The distance from a point to the segment A-B.
+export function distanceToSegment(p, A, B) {
+  const dx = B[0] - A[0], dz = B[1] - A[1], len2 = dx * dx + dz * dz;
+  const u = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((p[0] - A[0]) * dx + (p[1] - A[1]) * dz) / len2));
+  return distance(p, [A[0] + u * dx, A[1] + u * dz]);
+}
+
+// Whether the segment A-B enters a box's inside (running along or touching
+// its edges doesn't): the open interval of the segment inside the open box
+// is non-empty.
+export function segmentEntersBox(A, B, box) {
+  let lo = 0, hi = 1;
+  for (const [axis, min, max] of [[0, box.x0, box.x1], [1, box.z0, box.z1]]) {
+    const a = A[axis], d = B[axis] - a;
+    if (d === 0) { if (!(a > min && a < max)) return false; continue; }
+    const t1 = (min - a) / d, t2 = (max - a) / d;
+    lo = Math.max(lo, Math.min(t1, t2)); hi = Math.min(hi, Math.max(t1, t2));
+  }
+  return lo < hi;
+}
+
 // Where a path meets a straight line segment along x = c or z = c (a wall
 // or an opening: `{ x | z, a, b }`, spanning a to b on the other axis):
 // the distances along the path, each counted once.

@@ -22,7 +22,7 @@ function carryTheTree(shape, change = () => {}) {
     {
       name: "tree", owner: "tree", movers: ["robot"], means: "hands 2",
       states: ["on the lawn", "in his arms"], initial: "on the lawn", moves: ["on the lawn -> in his arms"],
-      places: { "on the lawn": "by the truck", "in his arms": { heldBy: "robot", hands: 2 } },
+      places: { "on the lawn": "by the doorstep", "in his arms": { heldBy: "robot", hands: 2 } },
     },
     {
       name: "tree shape", owner: "tree", movers: ["robot"], means: "spring",
@@ -30,6 +30,7 @@ function carryTheTree(shape, change = () => {}) {
       widths: { "bagged": 0.5, "open": 1.4 },
     },
   );
+  s.plan.marks["by the doorstep"] = [5.6, 8.6];   // in his reach from the doorstep
   const walkIn = named(s, "he walks in");
   walkIn.after = "he lifts the tree"; walkIn.args.to = ["hall middle"]; walkIn.moves = ["robot place: outdoors -> in the hall"];
   s.events.push({ name: "he lifts the tree", actor: "robot", after: "he opens the door", law: "pause", args: { pause: "a beat" }, moves: ["tree: on the lawn -> in his arms"] });

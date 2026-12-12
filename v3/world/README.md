@@ -21,6 +21,7 @@ imports from v2. The world knows nothing of cameras, panes or frames.
 | `queries.mjs` | the dog's good deed as queries: which ornament he fetches (the one resting furthest from the tree's foot) and where he lies (the nearest spot on no ornament), each with a named rule for ties |
 | `reactions.mjs` | `simulateReactions`: the dog shying from the moving ornaments, the one motion that isn't closed form, simulated once when the story is solved and stored as tables |
 | `orderings.mjs` | `checkOrderings`: the script supervisor's orderings on the shared clock (G14, G15, G16) |
+| `contact.mjs` | `checkContact`: the one home of contact and continuity, applied to every prop move: a body moves a prop only within its means' reach (`REACH_METRES`), and a prop's place changes only while held, along a physics law's path from where it was, or never |
 | `snapshot.mjs` | `worldAt(solved, t)`, the architecture's `world(t)`; `count(solved, group, states, t)` (machines.md 7.1); and `checkRestNear`, the supervisor's check that the knocked ornaments rest at the dog's paws |
 
 ## The rules
@@ -72,6 +73,19 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
   the walker holds at a crossing has a width then, and it fits the
   opening's span. The opened tree is wider than the front door, so it jams;
   the bagged tree passes.
+- **Agency is bounded by physics: contact and continuity (`contact.mjs`).**
+  Every prop move, whatever its means or event, passes two checks. Contact:
+  a move by hands, foot, paw or mouth needs its mover within that means'
+  reach (hands 1.0 m, foot 0.9 m, paw 0.5 m, mouth 0.3 m) of the prop where
+  it is just before the move and where the move puts it; a door is reached
+  at its opening, an enclosure at its box. Continuity: a prop's place
+  changes only while held (it follows its holder), along a physics law's
+  path that starts exactly where it was, or never. A move by physics leaves
+  its prop where it was, unless it is a tumble's own move to rest; a prop
+  comes to rest (`{ resting: true }`) only at its tumble's end, never starts
+  at rest, and nothing else moves it while it tumbles. A tumble names no
+  `from`: it falls from the mark of the state its move leaves. Fixtures are
+  solid: no path and no tumble enters a fixture's box.
 - **Agency is bounded by physics: reach through solids.** An enclosure is a
   fixture with a `door` on the floor plan, a door machine with
   `openStates`. A prop placed `{ inside: fixture }` is in it, and a move
@@ -94,7 +108,7 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
   resting one (`{ resting: true }`) where its tumble stopped, for
   `world(t)` and for the guards' sight alike.
 - **Ornaments never break, and physics carries them forward.** The cat's
-  swat gives an ornament a start (toward a mark, and down); its tumble, a
+  swat gives an ornament a start (from where it hangs, toward a mark, and down); its tumble, a
   consequence in his act, falls under gravity, bounces with a coefficient
   of restitution, and rolls under rolling friction to wherever it stops,
   inside its room. `#cling` is its first floor contact.
