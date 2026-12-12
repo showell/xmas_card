@@ -26,7 +26,7 @@ and when they do they still face the action. Each has a reason:
 
 **Who he is.** Hasty, but somewhat resourceful. He is the only actor who
 gets to ham it up a little, and even he is kept in check. He has real
-robot muscles and is physically bigger than his wife: he carries the
+robot muscles and is physically bigger than his wife: he lifts the
 whole tree off the truck without effort. It's his lack of patience, not
 of muscle, that makes his work hard, which is what makes the doorway
 funny.
@@ -46,8 +46,11 @@ mild smile at a revelation, and his one big smile at the very end.
 
 **His mishaps, in order:**
 
-1. **Unwrapping the tree too early.** He carries the bagged tree off the
-   truck without effort and sets it on the lawn. He tries to get the
+1. **Unwrapping the tree too early.** He lifts the bagged tree off the
+   truck without effort and carries it toward the front door. He is
+   strong, but the tree is heavy too, and about halfway to the door he is
+   tired enough to set it down on the lawn, and he starts on it right
+   there, halfway. He tries to get the
    rope off: he tugs, then snips with the dull scissors from the hatch on
    his chest, his tool stash, and a couple of
    snips fail while his frustration builds (he may ham it a little). The

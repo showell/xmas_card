@@ -289,8 +289,9 @@ moves:
      snip, it still traces to that character's act.
    - **Strength decides who can move what, and it has limits.** Only the
      robot is strong enough to move furniture, and he does it once: the
-     little side table. He lifts and carries the tree easily, but he can't
-     push the opened tree through the door. She can't lift the turkey,
+     little side table. He lifts the tree easily, but carrying it tires him
+     by halfway to the door, and he can't push the opened tree through
+     the door. She can't lift the turkey,
      which is why she calls him. The cat is strong enough to dislodge
      ornaments with his paws.
    - **Every prop move has a means.** Nearly always it is a hand or a
