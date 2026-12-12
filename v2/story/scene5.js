@@ -244,7 +244,7 @@ Story.scenes[5] = {
       panes: [
         { operator: "F", position: "kitchen corner", aim: [8.07, 0.8, 24.37], fov: 28, at: [0, 0.5],
           shows: ["wife", "oven door"] },
-        { operator: "D", position: "corner", aim: [15.44, 0.8, 20.72], fov: 72, at: [0.5, 1],
+        { operator: "D", position: "corner", aim: [16.18, 0.8, 21.3], fov: 50, at: [0.5, 1],
           shows: [{ what: "robot", until: { with: "5.13" } }, "cat", "ornament box"] },
       ] },
   ],
