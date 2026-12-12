@@ -25,7 +25,7 @@ machines; `stateAt`; door crossings), with the checks in
 | R-mood, R-face | the robot's "Mood sets his tempo" and "His face" |
 | R-count | "The ornaments, counted" |
 | W-where, W1 to W6 | the wife's "Where she is", and her beats 1 to 6 |
-| D1 to D5, D-look | the dog's beats 1 to 5, and "What he looks at" |
+| D1 to D6, D-look | the dog's beats 1 to 6, and "What he looks at" |
 | C-who, C1 to C6 | the cat's "Who he is", and his beats 1 to 6 |
 | F | "The final image" |
 | v1 ~N | v1's script (script.js at the repo root), the beat at about line N; characters.md makes v1's staging the base wherever it is silent |
@@ -106,7 +106,7 @@ drawing, not objects.
 | the side table | side table | the robot (the only furniture that moves) |
 | the books (each one) | book 1, book 2 (v1 ~39) | the robot |
 | the star | star | the robot |
-| the twelve ornaments (each one) | one machine each | the robot; the cat (he dislodges the seven high ones with his paws); the wife (the pink one only) |
+| the twelve ornaments (each one) | one machine each | the robot; the cat (he dislodges the seven high ones with his paws); the wife (the pink one only); the dog (one knocked one, by mouth: he fetches it and sets it down, D5) |
 | the oven mitts | mitts | the wife, the robot (move by move, see 4.9) |
 | the turkey in its pan | turkey | the robot |
 | the cat's food | cat's food | the wife |
@@ -130,14 +130,21 @@ props 3), so he is a mover of the ornaments he knocks: each move from
 carries only the pine needle, and only because his strike puts it on his
 paw (C3, C5).
 
-**The dog moves nothing.** He is the viewer's stand-in and, like the
-viewer, has no agency: "he never moves a prop or changes what happens"
-(characters.md, the dog's "Who he is"). So the dog is in no prop's mover
-list, and his own place and doing (3.10, 3.11) are his only machines.
-When he gets his bone, that is her move of the bone, not his (4.14). When
-the knocked ornaments roll to his paws, that is the cat's move (6.3).
-`Machines.build` can hold this as a rule: no prop's movers name the dog
-(G2).
+**The dog moves one thing, once.** He is the viewer's stand-in and, like
+the viewer, has almost no agency: "he never moves a prop or changes what
+happens, with one exception, his good deed after the strike" (characters.md,
+the dog's "Who he is"). His only means is his mouth, which holds one small
+prop (roles.md, set and props 3: "the dog has his mouth, which he uses
+once"). So the dog is a mover of exactly two ornament moves, by mouth: the
+fetch (`at the dog's paws -> in the dog's mouth`) and the set-down (`in the
+dog's mouth -> at the tree's foot`), on the knocked ornaments' template
+(6.2, 6.3). Which ornament he fetches is not authored: it is a query, the
+knocked one resting furthest from the tree's foot once the last has come
+to rest (D5; 6.4). A cap on the inventory, "the dog moves at most one prop
+in the story", is checked over the solved story, so he fetches one. When he
+gets his bone, that is her move of the bone, not his (4.14). When the
+knocked ornaments roll to his paws, that is the cat's move (6.3). He never
+fetches the rope or carries anything else (G10).
 
 The pink ornament is the one prop two characters hang: he hangs it in
 the first pass (R4) and she hangs it at the end (W6). The front door, the
@@ -478,15 +485,19 @@ He runs in at the second sproing, long before the tree is in the stand
 corner to lie near.
 
 `near the tree` has no move out: he lies there from D2 to F, and the
-knocked ornaments stay at his paws (F). His small shifts and his scoot
-back (D-look, D4) stay inside that place box.
+knocked ornaments stay at his paws (F). His small shifts, his scoot back
+(D-look, D4) and his good deed (D5: the walk to the furthest ornament, back
+to the tree's foot, and to a spot where he lies on no ornament) are paths
+inside the living room, not place moves. Where he scoots is simulated from
+the ornaments' rolls; where he walks to and lies are queries (6.4).
 
 ### 3.11 dog doing
 
 `watching the lawn` (initial, D1) -> `startled` -> `fleeing` (D1) ->
 `lying, watching` (D2) <-> `sniffing toward the kitchen` (D3) ->
-`flinching` (D4) -> `stunned` (D4) -> `lectured` (D5) -> `rewarded` (D5,
-final).
+`flinching` (D4) -> `shying` (D4: he scoots back and watches, stunned) ->
+`fetching` (D5) -> `setting down` (D5) -> `lying resigned` (D5) ->
+`lectured` (D6) -> `rewarded` (D6, final).
 
 - `watching the lawn -> startled` has the guard `when bag: on him` (D1:
   the second sproing, "when the robot gets entwined", not the first).
@@ -499,6 +510,30 @@ final).
   (4.11): her careful opening keeps the heat, and the smell, in (D3).
 - `lying, watching | sniffing -> flinching` has the guard `any ornaments:
   knocked off` (D4: "At the first ornament he flinches").
+- `shying -> fetching` has the guard `none ornaments: knocked off` (D5:
+  "After the cat knocks the last ornament, he stops retreating"). His shy
+  lasts exactly until the last ornament comes to rest, and the fetch walk
+  starts where the shy left him.
+- `fetching -> setting down` has the guard `any ornaments: in the dog's
+  mouth`: he has taken the fetched one and walked back to the tree's foot
+  with it (D5).
+- `setting down -> lying resigned` has the guard `none ornaments: in the
+  dog's mouth`: he sets it down gently, then lies where he lies on no
+  ornament (D5: "resigned: the cat got him").
+
+```dot
+digraph dog_doing_deed {
+  node [shape=box, fontsize=11]; edge [fontsize=10];
+  fl [label="flinching"]; sh [label="shying"]; fe [label="fetching"];
+  sd [label="setting down"]; ly [label="lying resigned"];
+  le [label="lectured"]; rw [label="rewarded"];
+  fl -> sh;
+  sh -> fe [label="none knocked off"];
+  fe -> sd [label="one in his mouth"];
+  sd -> ly [label="none in his mouth"];
+  ly -> le; le -> rw;
+}
+```
 
 ### 3.12 cat place
 
@@ -838,7 +873,7 @@ move out, so "no dinner for him" holds by construction.
 
 `in the jar` (initial) -> `in her hand` (W2) -> `at the end of the
 counter` (W2) -> `in her hand` (W4) -> `with the dog` (final, absorbing;
-W6, D5, F). The jar is a fixture: "the jar holds the bone" is the same
+W6, D6, F). The jar is a fixture: "the jar holds the bone" is the same
 fact as "the bone is in the jar".
 
 ### 4.15 pine needle [cat]
@@ -1040,6 +1075,8 @@ The guards the brief names, and where each one lives:
 | every fall has its cause | each robot body move into a fall is `on` the prop move that causes it (3.2) |
 | the tree crosses the door only with him | tree `bagged with a bow -> carried in` is `on` his crossing (4.2) |
 | the dog lies near the tree only once it is in the stand | dog place (3.10) |
+| the dog moves one prop, once, by mouth | his only means is his mouth, which holds one small prop; the ornaments' fetch and set-down are his only moves; the inventory's cap of one prop is checked over the story (section 1, 6.3) |
+| he fetches only after the last ornament rests | dog doing `shying -> fetching` needs `none ornaments: knocked off`; his shy ends at the last rest (3.11) |
 
 ## 6. The ornaments in depth
 
@@ -1058,7 +1095,9 @@ The union of every template's states:
 | `hung low` | yes | the re-hang's low branches (R5) |
 | `hung high` | yes | the re-hang's high branches, hung last (R5) |
 | `knocked off` | | falling and rolling (C3) |
-| `at the dog's paws` | | where the knocked ones end (C3, D4, F) |
+| `at the dog's paws` | | resting where its roll stopped (C3, D4, F) |
+| `in the dog's mouth` | | the one he fetches (D5) |
+| `at the tree's foot` | | where he sets it down, near the others (D5, F) |
 | `in her hand` | | the pink one, plucked off his back (W6) |
 | `hung by her` | yes | the pink one, back on the tree (W6, F), low, at her reach (Q4) |
 
@@ -1073,13 +1112,20 @@ this, with no change.
 | template | how many | path |
 |---|---|---|
 | **pink** | 1 | in the box -> in his hand -> hung, first pass -> caught on his back -> in her hand -> hung by her |
-| **peeled, high** | 6 | in the box -> in his hand -> hung, first pass -> on his body -> in the box -> in his hand -> hung high -> knocked off -> at the dog's paws |
+| **peeled, high** | 6 | in the box -> in his hand -> hung, first pass -> on his body -> in the box -> in his hand -> hung high -> knocked off -> at the dog's paws, and for the one he fetches, on -> in the dog's mouth -> at the tree's foot |
 | **drifter** | 1 | as peeled, high, but hung, first pass -> drifting -> on his body: its table has no move straight from hung, first pass to on his body, so it must drift first |
 | **low** | 4 | in the box -> in his hand -> hung low |
 
-The final states are `hung by her` (pink), `at the dog's paws` (peeled,
-high and drifter) and `hung low` (low). Each is absorbing, so nothing
-leaves the tree or the dog's paws once there (roles.md, set and props 5).
+The final states are `hung by her` (pink) and `hung low` (low), each
+absorbing, so nothing leaves the tree once there (roles.md, set and props
+5). A knocked one (peeled, high and drifter) ends `at the dog's paws` or,
+the one he fetched, `at the tree's foot`. `at the tree's foot` is
+absorbing; `at the dog's paws` has one move out, the fetch, and the dog's
+cap of one prop lets only one ornament take it. Which one is the fetch
+query's (6.4), so every knocked template carries the fetch path, and
+exactly one ornament walks it. The end check is that none is `knocked off`
+or `in the dog's mouth`; the supervisor's paws check then confirms each
+lies within reach of where he lies, an outcome, not an aim.
 
 ```dot
 digraph ornament_peeled_high {
@@ -1088,6 +1134,7 @@ digraph ornament_peeled_high {
   first [label="hung, first pass"]; body [label="on his body"];
   high [label="hung high"]; knocked [label="knocked off"];
   paws [label="at the dog's paws"];
+  mouth [label="in the dog's mouth"]; foot [label="at the tree's foot"];
   box -> hand;
   hand -> first [label="static building"];
   first -> body [label="on the zap"];
@@ -1095,6 +1142,8 @@ digraph ornament_peeled_high {
   hand -> high [label="box by the tree"];
   high -> knocked [label="cat in the tree"];
   knocked -> paws;
+  paws -> mouth [label="the fetch (one)"];
+  mouth -> foot [label="set down gently"];
 }
 ```
 
@@ -1146,6 +1195,8 @@ digraph ornament_pink {
 | in his hand -> hung high | peeled, drifter | robot | `none low: in the box \| in his hand` (high branches last) | R5 |
 | hung high -> knocked off | peeled, drifter | cat | `when cat place: in the tree`; each knock emits the sound `a cling`, and the seventh `the last cling` (5.1) | C3 ("one cling each in the kitchen"), W4 |
 | knocked off -> at the dog's paws | peeled, drifter | cat (the roll his knock starts) | `when dog place: near the tree` | C3, D4 |
+| at the dog's paws -> in the dog's mouth | peeled, drifter (the one the fetch query picks, 6.4) | dog, by mouth | `none ornaments: knocked off`; the dog's cap of one prop | D5: "he finds the ornament that rolled furthest from the tree, fetches it in his mouth" |
+| in the dog's mouth -> at the tree's foot | the same one | dog, by mouth | | D5: "He gently sets the ornament down at the foot of the tree with his mouth, near the others" |
 | caught on his back -> in her hand | pink | wife | `when wife doing: hanging the pink one` and `when robot face: big smile` | W6: "As her husband smiles and pets the dog" |
 | in her hand -> hung by her | pink | wife | | W6, F |
 
@@ -1178,6 +1229,21 @@ them (Q10, Q11, settled: the showrunner, 12-12).
   alternative is "the first four he takes out go low", which gives the
   same counts but needs the re-hang order as data.
 
+- **Rule E (the fetch, a query).** Which knocked ornament the dog
+  fetches is not authored (D5: "the ornament that rolled furthest from the
+  tree"). When the last knocked ornament comes to rest, the one resting
+  furthest from the tree's foot (a mark set and props place) is fetched. A
+  tie goes to the first in roster order. Where each one rests comes from
+  the strike's forward physics (roles.md, set and props 8), so the roster
+  can't say in advance which it will be; moving the tree's foot can change
+  it.
+- **Rule F (his lying spot, a query).** He lies at the spot nearest the
+  tree's foot where his footprint (his lying size, as data) covers no
+  ornament and no fixture and stays inside the room (D5: "finds a place to
+  lie down where he isn't lying on any ornament"). Spots are tried ring by
+  ring outward, and on a ring clockwise from the bearing toward the room's
+  centre, so the answer is the same every time.
+
 The roster, using today's colour names (set and props may rename them):
 
 | # | ornament | template | first pass | peeled | re-hang | knocked | at the end |
@@ -1198,7 +1264,9 @@ The roster, using today's colour names (set and props may rename them):
 The eight first hung are 1 to 8. The seven peeled back are 1 to 3 and 5
 to 8. The eleven in the re-hang are 9 to 12 (low, hung first) and 1 to 3
 and 5 to 8 (high, hung last). The seven the cat knocks off are the high
-ones, 1 to 3 and 5 to 8.
+ones, 1 to 3 and 5 to 8. One of those seven, chosen by Rule E when the
+strike has run, ends at the tree's foot instead, which still counts as at
+the dog's paws (7.1).
 
 ## 7. The counts follow from the states
 
@@ -1220,12 +1288,13 @@ construction.
 | IN THE BOX | in the box |
 | ON HIM | on his body; caught on his back |
 | IN A HAND | in his hand; in her hand |
-| AT THE PAWS | at the dog's paws |
+| IN A MOUTH | in the dog's mouth |
+| AT THE PAWS | at the dog's paws; at the tree's foot |
 | IN THE AIR | knocked off |
 
 `count(SET, t)` is the number of ornament machines whose `stateAt(t)` is
 in SET. Every ornament is in exactly one state at every moment, because
-a machine has one state. So the six sets always sum to the roster's
+a machine has one state. So the seven sets always sum to the roster's
 length, and an ornament can neither vanish nor be counted twice.
 
 ### 7.2 The moments
@@ -1240,6 +1309,7 @@ Each moment is a move, not a time someone writes down:
 | the peel is done | static charge: clinging -> spent |
 | the turkey call | wife doing: cooking -> calling him |
 | after the strike | cat place: floor -> armchair (his return) |
+| the dog lies down | dog doing: setting down -> lying resigned |
 | the final image | the card's end |
 
 ### 7.3 The table, as queries, and why each number can't be wrong
@@ -1252,7 +1322,8 @@ Each moment is a move, not a time someone writes down:
 | the peel is done | 0 | 11 | 1 | 0 | `spent` requires `none: on his body`, so all seven peelable ones are back. The pink one's table has no peel, so it stays `caught on his back`: 7 = 8 - 1. |
 | the turkey call | 11 | 0 | 1 | 0 | Not by a guard: the call's guard reads only the kitchen (3.8, Q18). The supervisor's check G15 holds R5's order ("he hangs the eleventh, steps back satisfied, and only then does the turkey call come") on the shared clock: the seventh `in his hand -> hung high` comes before `cooking -> calling him`. Given that order, the machines do the rest: the high hangs need every low one hung first, so by the seventh high hang nothing is in the box or in his hand, and every ornament but the pink one is hung. The pink one can leave his back only by her pluck, which comes at the end: 11 = 12 - 1. If the check were dropped, nothing would stop the call coming at 10. |
 | after the strike | 4 | 0 | 1 | 7 | Only `hung high` has a knock move, and the cat's return needs `none: hung high`, so every high one is knocked. Rule D makes the high ones the 7 peeled. The low ones have no move out, so 4 stay. |
-| the final image | 5 | 0 | 0 | 7 | Each template's final state is absorbing: low ones stay `hung low` (4); the pink one ends `hung by her` (+1 = 5); the high ones end `at the dog's paws` (7). |
+| the dog lies down | 4 | 0 | 1 | 7 | His one fetch moves one knocked ornament from `at the dog's paws` through his mouth to `at the tree's foot`, and both are AT THE PAWS: 6 + 1 = 7. His cap of one prop means no second fetch; `lying resigned` needs `none: in the dog's mouth`, so none is left in his mouth. |
+| the final image | 5 | 0 | 0 | 7 | Low ones stay `hung low` (absorbing, 4); the pink one ends `hung by her` (absorbing, +1 = 5); the knocked ones stay AT THE PAWS: the fetched one at the tree's foot is absorbing, and the other six could leave `at the dog's paws` only by the fetch, which the dog's cap has used (7). |
 
 The derived numbers, written as arithmetic so a reviewer can trace them:
 
@@ -1260,7 +1331,8 @@ The derived numbers, written as arithmetic so a reviewer can trace them:
 - 11 up = 12 minus ON HIM, which is only the pink one.
 - 7 knocked = the high ones = the peeled ones (Rule D).
 - 4 low left = 12 minus the first pass = the ones no knock move exists for.
-- 5 at the end = 4 low plus the pink one; 7 at the paws = the knocked ones.
+- 5 at the end = 4 low plus the pink one; 7 at the paws = the knocked ones
+  = 6 where they rolled + 1 he fetched to the tree's foot (his cap of one).
 
 The beat sheet prints this table from the queries. A continuity reviewer
 compares it with characters.md by eye, and no check asserts an 8 or a 7.
@@ -1294,7 +1366,8 @@ shut (R2), is no longer a problem with an until. The door's chain of
 named states makes it hold by construction (4.6).
 
 The knocked ornaments are never solved: they stay at the dog's paws by
-design (F).
+design (F). His good deed tidies one of them to the tree's foot, near the
+others, where it is still at his paws (D5).
 
 ## 9. Gaps in the mechanism
 
@@ -1312,7 +1385,7 @@ can't yet express, with the smallest change proposed.
 | G7 | Door code (`doorActs`, `FloorPlan.openings`, the swing at `#bang`) assumes the states "open" and "shut", and a door machine is moved by its own `swing` events (`by: { actors: ["front door"], law: "swing" }`). | the front door's and the oven door's named states (4.6, 4.11); doors moved by characters | Give each door machine `opens: [states]` so the openings read "is open" through it. Make the swing part of the character's own event (`acts: "front door"`, the swing a part of its law), with `by` naming the characters. The state still flips at the swing's end. |
 | G8 | Events may have props as actors (`lint` accepts `story.props`; `propMovers` lets the tree fling him). | the "only a character moves a prop" principle | Event actors are characters only. A move physics carries on (the sproing, the roll) is the causing character's event, a consequence (`of`) of his act. The robot's being thrown back is then his own consequence event, and `propMovers` goes. |
 | G9 | No closed inventory. | section 1 | `Story.objects = { actors, fixtures, props }` as closed lists. `lint` refuses any machine, event actor, `acts` or mark that names an object not on them, and `build` refuses a machine for a fixture. |
-| G10 | Who may move furniture, and that the dog moves nothing, aren't stated as rules. | "only the robot moves furniture"; the dog has no agency | A `furniture` list in the inventory; `build` refuses a furniture prop whose movers are anyone but the robot, and any prop move whose movers include the dog. |
+| G10 | Who may move furniture, and that the dog moves only one thing once, aren't stated as rules. | "only the robot moves furniture"; the dog has almost no agency: his one good deed (D5) | A `furniture` list in the inventory; `build` refuses a furniture prop whose movers are anyone but the robot. Means are per actor: the dog's only means is `mouth`, which holds one small prop (a width limit), and a move by mouth only takes a prop into the mover's mouth or sets it down out of it, so he can never push a door or carry the rope. A per-actor cap on the inventory, `propsMovedAtMost: { dog: 1 }`, is checked over the solved story. |
 | G11 | Nothing limits what one character holds at once (his arms are full of the tree as he heels the door; she holds the mitts, then the bone). | continuity of what each character holds (roles.md, script supervisor 1) | Optional, and later: a query over the hand states (`in his hand`, `in his arms`, `in her hand(s)`) per character. Report it; don't build it now. |
 | G12 | A guard object takes one `when` (and one of each form), so a move can't need several states at once. | most guards in this doc ("and") | Let a move's guard be a list of guards, all of which must hold; `build` checks each one's form as today. |
 | G13 | Nothing models sound or smell, so a character in one room can't act on an event in another except by reading its state, which the story forbids (5.1). | the call, the commotion, the turkey's smell, the clings (3.1, 3.6, 3.7, 3.9, 3.11, 3.12, 4.11) | An event may declare `emits: { sound: "S" }` or `{ smell: "S" }`; the sound track (roles.md, sound) already comes from events. Two guard forms, `heard: "S"` and `smelled: "S"`, hold at the move's moment if an earlier event emitted S and the moving machine's character was in a room that S reaches (the floor plan says which rooms reach which). `heard` holds from the sound's moment; the move it guards is anchored a reaction beat after it, from the character's law (an anchor offset, not a written time). `smelled` holds only from the emitting event plus the waft time, computed by one law from one named constant (the rooms' distance over a drift speed, or a fixed waft delay). A plant proves each: a move on `smelled` before the waft time, and a move on `heard` with no reaction beat. A check refuses, during the two-room stretch, a `when` (or `all`, `none`, `any`) that reads a machine whose character or prop is in the other room. |
@@ -1372,7 +1445,7 @@ final story. Nothing from it carries over.
 | `book 1` and `book 2` on the side table | the books come from the shelf (R3) |
 | the moods `sheepish` and `content`, and the rules "a reply", "a reply to another actor" and "scene 8" | only the three moods (R-mood); his acceptance and smile are face events |
 | cat place `treetop`; cat attitudes `resting`, `scheming`, `pleased` and `startled` | he goes up the tree, not to the top (C3); he never rests or sleeps (C-who) |
-| the dog's `anyToAny` attitude with sixteen states (`underfoot`, `pleading`, `cowering` and more) | a chain from D1 to D5 |
+| the dog's `anyToAny` attitude with sixteen states (`underfoot`, `pleading`, `cowering` and more) | a chain from D1 to D6 |
 | the wife's `anyToAny` doing | a chain from W1 to W6 |
 | `fridge door`, `oven door` moved by their own swing events | kept, but moved by the characters: the fridge door by her, the oven door by her and by him (4.11, G7) |
 | the kitchen clock (named in the file's header) | not in the story |
