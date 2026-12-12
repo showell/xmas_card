@@ -68,3 +68,11 @@ says otherwise.
      enough for the hand over his face. The camera gets the idea with
      him: the movie's second deliberate tighten, after the opening
      wide's.
+
+6. **The second sproing, one wide.** The second exterior cameraman,
+   west-south-west of the action and low-ish, holds the robot, the tree
+   and the open front door in one frame, as v1 did. He re-bags it
+   carelessly, it springs open again, and the bag lands on him in the
+   foreground and entwines him; behind him, the dog startles visibly and
+   then bolts through the open doorway into the house. No cut: the
+   startle and the flight play in the same frame as their cause.
