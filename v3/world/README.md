@@ -16,8 +16,16 @@ imports from v2. The world knows nothing of cameras, panes or frames.
 | `machines.mjs` | `buildWorld`: machines as data, movers and means per move, guards (`when`, `all`, `none`, `any`, `on`, `forcedBy`, `heard`, `smelled`), final states, groups, places (held, worn, at a mark, inside, resting), a prop's widths, mood tempo (G1 to G5, G11, G12, G13) |
 | `laws.mjs` | the laws of motion in closed form, the named pauses, the reaction beat, the smell's drift, the mood tempo factors, a knocked ornament's tumble (fall, bounces, roll), the dog's shy, and his fetch, set-down and lie-down |
 | `geometry.mjs` | paths and points on the floor |
+| `physics.mjs` | physical truth's one home: every predicate the construction checks and the audit share (solids in 2.5D, standing, place regions, reach, hands and mouths in use, carrying, causes, the fall speed limit) |
+| `frozen.mjs` | `frozenCopy`, and `frozenMap`, a Map that refuses changes |
 | `floorplan.mjs` | `buildFloorPlan`: rooms, fixtures' places (solids up to their height), openings and their doors, enclosures (a fixture with a door, the oven), walls, marks (with heights), how far sound and smell carry, and which rooms are out of sight |
-| `events.mjs` | `solveStory` and `checkFinalStates`: timed events, every move checked against movers, means, free hands, guards, ties, perception and sight; walking on the plan; ends by running the physics audit |
+| `events.mjs` | `solveStory` and `checkFinalStates`: replays the moves a moment at a time against movers, means, guards and ties, and ends by running the physics audit |
+| `lint.mjs` | the events' format: fields, names, actors, anchors, pauses, consequences |
+| `timing.mjs` | every event's times and marks at its actor's tempo; moments named by their anchor chains; moves timed |
+| `walking.mjs` | paths resolved from their marks, crossings timed, and the plan's rules on the solved story |
+| `perception.mjs` | emissions, state guards, and what a character could see, hear and smell (G13) |
+| `deed.mjs` | the dog's deed resolved by its queries, and each actor's cap on its prop moves |
+| `tumbles.mjs` | which prop a tumble carries, its law's args from where the prop hangs, and its check against the solids |
 | `audit.mjs` | `auditStory` and `checkAudit`: the physics audit, the backstop for physical truth on positions alone (below) |
 | `queries.mjs` | the dog's good deed as queries: which ornament he fetches (the one resting furthest from the tree's foot) and where he lies (the nearest spot on no prop), each with a named rule for ties |
 | `reactions.mjs` | `simulateReactions`: the dog shying from the moving ornaments, the one motion that isn't closed form, simulated once when the story is solved and stored as tables |

@@ -17,9 +17,16 @@
 //
 //   simulateReactions(solved, poseAt) -> Map(shy event name -> { stepSeconds, startSeconds, points, facings })
 //   sampleReaction(table, t) -> { point, facingRadians } at the last step at or before t
+//   checkShyArgs(world, e) -> a shy event's args name a group, and its actor has a place
+//   shyUntil(world, byName, e, startSeconds, solveEvent) -> when the shy ends
+//   shiesBeforePaths(byName) -> the shies a later path of the same actor starts from
 
+import { fail, refuseUnknownFields } from "./errors.mjs";
+import { PATH_LAWS } from "./laws.mjs";
 import { solidAt, solidsAt } from "./physics.mjs";
-import { tumblesOf } from "./tumbles.mjs";
+import { tumbleCarries, tumblesOf } from "./tumbles.mjs";
+
+const ROLE = "director";
 
 export const REACTION_STEP_SECONDS = 1 / 60;
 export const DOG_SHY_METRES_PER_SECOND = 0.8;
@@ -78,3 +85,37 @@ export function sampleReaction(table, t) {
   return { point: table.points[i], facingRadians: table.facings[i] };
 }
 
+
+// The dog stops retreating when the last ornament of his shy's group comes
+// to rest (characters.md, the dog 5): the latest end of the group's tumbles.
+export function shyUntil(world, byName, e, startSeconds, solveEvent) {
+  const label = `event "${e.name}"`, group = e.args?.awayFrom;
+  const members = world.groups.get(group) ?? [];
+  let last = null;
+  for (const other of byName.values()) {
+    if (members.includes(tumbleCarries(other))) last = Math.max(last ?? -Infinity, solveEvent(other.name).endSeconds);
+  }
+  if (last === null) fail(ROLE, `${label}: shies from "${group}" until the last of it comes to rest, but none of it tumbles`);
+  if (!(last > startSeconds)) fail(ROLE, `${label}: starts at ${startSeconds.toFixed(3)} s, when the last of "${group}" has already come to rest (${last.toFixed(3)} s); he shies only while they move`);
+  return last;
+}
+
+// The shies an actor's later path starts from, in the story's order.
+export function shiesBeforePaths(byName) {
+  const lastShyOf = new Map(), out = new Set();
+  for (const e of byName.values()) {
+    if (e.law === "shy") lastShyOf.set(e.actor, e.name);
+    else if (PATH_LAWS.includes(e.law)) {
+      if (lastShyOf.has(e.actor)) out.add(lastShyOf.get(e.actor));
+      lastShyOf.delete(e.actor);
+    }
+  }
+  return out;
+}
+
+// A shy event's args: { awayFrom: group }; its actor has a place machine.
+export function checkShyArgs(world, e) {
+  refuseUnknownFields(ROLE, `event "${e.name}", its args`, e.args ?? {}, ["awayFrom"]);
+  if (!world.groups.has(e.args?.awayFrom)) fail(ROLE, `event "${e.name}": shies away from ${JSON.stringify(e.args?.awayFrom)}, which isn't a group`);
+  if (!world.placeMachineOf.has(e.actor)) fail(ROLE, `event "${e.name}": ${e.actor} shies but has no place machine`);
+}
