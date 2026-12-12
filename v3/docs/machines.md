@@ -809,6 +809,14 @@ settled: the showrunner, 12-12); no story fact depends on the exact spot.
 | in her hands -> on his hands | wife (she hands them over; he puts them on) | `when robot place: in the kitchen` and `when oven door: banged open` | W3; W4: the window runs "from his hasty opening of the oven until the mitts go on", so the mitts go on after his opening; R6: "With the mitts on, he pulls the turkey out" |
 | on his hands -> on the counter (final, absorbing) | robot | `when turkey: on the counter` | R6: "He leaves the mitts on the counter" |
 
+`on his hands` is a worn place, `{ wornBy: robot, at: "hands" }`, not a
+held one: the mitts go where his hands go and take no hands, so with them
+on he lifts the turkey in both hands (4.10). The hand-over is honest under
+that model: she holds them in both hands (`in her hands`, held), and her
+one move puts them on him, made from within her reach of his hands (the
+physics audit checks it). Nobody else takes a prop out of a holder's
+hands, so the move is hers, not his.
+
 ### 4.10 turkey, in its pan [robot]
 
 The turkey and its pan are one machine.
@@ -1123,7 +1131,8 @@ absorbing, so nothing leaves the tree once there (roles.md, set and props
 5). A knocked one (peeled, high and drifter) ends `at the dog's paws` or,
 the one he fetched, `at the tree's foot`. `at the tree's foot` is
 absorbing; `at the dog's paws` has one move out, the fetch, and the dog's
-cap of one prop lets only one ornament take it. Which one is the fetch
+cap of two prop moves (the fetch and the set-down) lets only one ornament
+take it. Which one is the fetch
 query's (6.4), so every knocked template carries the fetch path, and
 exactly one ornament walks it. The end check is that none is `knocked off`
 or `in the dog's mouth`; the supervisor's paws check then confirms each
@@ -1324,8 +1333,8 @@ Each moment is a move, not a time someone writes down:
 | the peel is done | 0 | 11 | 1 | 0 | `spent` requires `none: on his body`, so all seven peelable ones are back. The pink one's table has no peel, so it stays `caught on his back`: 7 = 8 - 1. |
 | the turkey call | 11 | 0 | 1 | 0 | Not by a guard: the call's guard reads only the kitchen (3.8, Q18). The supervisor's check G15 holds R5's order ("he hangs the eleventh, steps back satisfied, and only then does the turkey call come") on the shared clock: the seventh `in his hand -> hung high` comes before `cooking -> calling him`. Given that order, the machines do the rest: the high hangs need every low one hung first, so by the seventh high hang nothing is in the box or in his hand, and every ornament but the pink one is hung. The pink one can leave his back only by her pluck, which comes at the end: 11 = 12 - 1. If the check were dropped, nothing would stop the call coming at 10. |
 | after the strike | 4 | 0 | 1 | 7 | Only `hung high` has a knock move, and the cat's return needs `none: hung high`, so every high one is knocked. Rule D makes the high ones the 7 peeled. The low ones have no move out, so 4 stay. |
-| the dog lies down | 4 | 0 | 1 | 7 | His one fetch moves one knocked ornament from `at the dog's paws` through his mouth to `at the tree's foot`, and both are AT THE PAWS: 6 + 1 = 7. His cap of one prop means no second fetch; `lying resigned` needs `none: in the dog's mouth`, so none is left in his mouth. |
-| the final image | 5 | 0 | 0 | 7 | Low ones stay `hung low` (absorbing, 4); the pink one ends `hung by her` (absorbing, +1 = 5); the knocked ones stay AT THE PAWS: the fetched one at the tree's foot is absorbing, and the other six could leave `at the dog's paws` only by the fetch, which the dog's cap has used (7). |
+| the dog lies down | 4 | 0 | 1 | 7 | His one fetch moves one knocked ornament from `at the dog's paws` through his mouth to `at the tree's foot`, and both are AT THE PAWS: 6 + 1 = 7. His cap of two prop moves (the fetch and the set-down) means no second fetch; `lying resigned` needs `none: in the dog's mouth`, so none is left in his mouth. |
+| the final image | 5 | 0 | 0 | 7 | Low ones stay `hung low` (absorbing, 4); the pink one ends `hung by her` (absorbing, +1 = 5); the knocked ones stay AT THE PAWS: the fetched one at the tree's foot is absorbing, and the other six could leave `at the dog's paws` only by the fetch, which the dog's cap of two prop moves has used (7). |
 
 The derived numbers, written as arithmetic so a reviewer can trace them:
 
@@ -1334,7 +1343,7 @@ The derived numbers, written as arithmetic so a reviewer can trace them:
 - 7 knocked = the high ones = the peeled ones (Rule D).
 - 4 low left = 12 minus the first pass = the ones no knock move exists for.
 - 5 at the end = 4 low plus the pink one; 7 at the paws = the knocked ones
-  = 6 where they rolled + 1 he fetched to the tree's foot (his cap of one).
+  = 6 where they rolled + 1 he fetched to the tree's foot (his cap of two prop moves: one fetch, one set-down).
 
 The beat sheet prints this table from the queries. A continuity reviewer
 compares it with characters.md by eye, and no check asserts an 8 or a 7.
@@ -1387,7 +1396,7 @@ can't yet express, with the smallest change proposed.
 | G7 | Door code (`doorActs`, `FloorPlan.openings`, the swing at `#bang`) assumes the states "open" and "shut", and a door machine is moved by its own `swing` events (`by: { actors: ["front door"], law: "swing" }`). | the front door's and the oven door's named states (4.6, 4.11); doors moved by characters | Give each door machine `opens: [states]` so the openings read "is open" through it. Make the swing part of the character's own event (`acts: "front door"`, the swing a part of its law), with `by` naming the characters. The state still flips at the swing's end. |
 | G8 | Events may have props as actors (`lint` accepts `story.props`; `propMovers` lets the tree fling him). | the "only a character moves a prop" principle | Event actors are characters only. A move physics carries on (the sproing, the roll) is the causing character's event, a consequence (`of`) of his act. The robot's being thrown back is then his own consequence event, and `propMovers` goes. |
 | G9 | No closed inventory. | section 1 | `Story.objects = { actors, fixtures, props }` as closed lists. `lint` refuses any machine, event actor, `acts` or mark that names an object not on them, and `build` refuses a machine for a fixture. |
-| G10 | Who may move furniture, and that the dog moves only one thing once, aren't stated as rules. | "only the robot moves furniture"; the dog has almost no agency: his one good deed (D5) | A `furniture` list in the inventory; `build` refuses a furniture prop whose movers are anyone but the robot. Means are per actor: the dog's only means is `mouth`, which holds one small prop (a width limit), and a move by mouth only takes a prop into the mover's mouth or sets it down out of it, so he can never push a door or carry the rope. A per-actor cap on the inventory, `propsMovedAtMost: { dog: 1 }`, is checked over the solved story. |
+| G10 | Who may move furniture, and that the dog moves only one thing once, aren't stated as rules. | "only the robot moves furniture"; the dog has almost no agency: his one good deed (D5) | A `furniture` list in the inventory; `build` refuses a furniture prop whose movers are anyone but the robot. Means are per actor: the dog's only means is `mouth`, which holds one small prop (a width limit), and a move by mouth only takes a prop into the mover's mouth or sets it down out of it, so he can never push a door or carry the rope. A per-actor cap on the inventory, `propMovesAtMost: { dog: 2 }` (counting moves, not props: the fetch and the set-down), is checked over the solved story, and it is required data for any actor with a mouth, so no story can leave it out. A move into or out of a mouth is made only by a fetch or a set-down event, whose query chooses the ornament. |
 | G11 | Nothing limits what one character holds at once (his arms are full of the tree as he heels the door; she holds the mitts, then the bone). | continuity of what each character holds (roles.md, script supervisor 1) | Optional, and later: a query over the hand states (`in his hand`, `in his arms`, `in her hand(s)`) per character. Report it; don't build it now. |
 | G12 | A guard object takes one `when` (and one of each form), so a move can't need several states at once. | most guards in this doc ("and") | Let a move's guard be a list of guards, all of which must hold; `build` checks each one's form as today. |
 | G13 | Nothing models sound or smell, so a character in one room can't act on an event in another except by reading its state, which the story forbids (5.1). | the call, the commotion, the turkey's smell, the clings (3.1, 3.6, 3.7, 3.9, 3.11, 3.12, 4.11) | An event may declare `emits: { sound: "S" }` or `{ smell: "S" }`; the sound track (roles.md, sound) already comes from events. Two guard forms, `heard: "S"` and `smelled: "S"`, hold at the move's moment if an earlier event emitted S and the moving machine's character was in a room that S reaches (the floor plan says which rooms reach which). `heard` holds from the sound's moment; the move it guards is anchored a reaction beat after it, from the character's law (an anchor offset, not a written time). `smelled` holds only from the emitting event plus the waft time, computed by one law from one named constant (the rooms' distance over a drift speed, or a fixed waft delay). A plant proves each: a move on `smelled` before the waft time, and a move on `heard` with no reaction beat. A check refuses, during the two-room stretch, a `when` (or `all`, `none`, `any`) that reads a machine whose character or prop is in the other room. |

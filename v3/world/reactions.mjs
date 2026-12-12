@@ -27,15 +27,23 @@ export const DOG_WALL_MARGIN_METRES = 0.3;
 // He scoots back only a little: never farther than this from where he lay.
 export const DOG_SHY_MAX_METRES = 0.4;
 
+// The machine a tumble event carries, or null for any other event: the one
+// home of "which prop does this tumble carry" (a tumble makes exactly one
+// move, its prop's to rest: events.mjs). Read by the shy, the fetch, the
+// rest points, world(t) and the audit.
+export function tumbleCarries(event) {
+  if (event.law !== "tumble") return null;
+  const entry = (event.moves ?? [])[0];
+  const text = typeof entry === "string" ? entry : entry?.move;
+  return typeof text === "string" ? parseMoveRef("director", `event "${event.name}"`, text).machine : null;
+}
+
 // The tumble events that carry each machine of a group: [{ machine, ev }].
 export function tumblesOf(solved, group) {
   const out = [];
   for (const ev of solved.events.values()) {
-    if (ev.event.law !== "tumble") continue;
-    for (const m of ev.event.moves ?? []) {
-      const machine = parseMoveRef("director", ev.name, typeof m === "string" ? m : m.move).machine;
-      if (group.includes(machine)) { out.push({ machine, ev }); break; }
-    }
+    const machine = tumbleCarries(ev.event);
+    if (machine !== null && group.includes(machine)) out.push({ machine, ev });
   }
   return out;
 }

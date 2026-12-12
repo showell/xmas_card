@@ -74,7 +74,7 @@ import { fail, refuseUnknownFields } from "./errors.mjs";
 import { buildLaw, MARK_PATH_LAWS, MOOD_TEMPO_FACTORS, PATH_LAWS, REACTION_BEAT_SECONDS, TEMPO_LAWS, waftSeconds, withTempo } from "./laws.mjs";
 import { distance } from "./geometry.mjs";
 import { furthestResting, lyingSpot } from "./queries.mjs";
-import { simulateReactions } from "./reactions.mjs";
+import { simulateReactions, tumbleCarries } from "./reactions.mjs";
 import { checkAudit } from "./audit.mjs";
 import { actorPose, restingPoint } from "./snapshot.mjs";
 import { initialStates, moveKey, parseMoveRef, PERCEPTION_FORMS, PHYSICS_MEANS, propsHeldBy } from "./machines.mjs";
@@ -239,9 +239,7 @@ function shyUntil(world, byName, e, startSeconds, solveEvent) {
   const members = world.groups.get(group) ?? [];
   let last = null;
   for (const other of byName.values()) {
-    if (other.law !== "tumble") continue;
-    const moved = (other.moves ?? []).some((entry) => { const w = typeof entry === "string" ? entry : entry?.move; return typeof w === "string" && members.includes(parseMoveRef(ROLE, `event "${other.name}"`, w).machine); });
-    if (moved) last = Math.max(last ?? -Infinity, solveEvent(other.name).endSeconds);
+    if (members.includes(tumbleCarries(other))) last = Math.max(last ?? -Infinity, solveEvent(other.name).endSeconds);
   }
   if (last === null) fail(ROLE, `${label}: shies from "${group}" until the last of it comes to rest, but none of it tumbles`);
   if (!(last > startSeconds)) fail(ROLE, `${label}: starts at ${startSeconds.toFixed(3)} s, when the last of "${group}" has already come to rest (${last.toFixed(3)} s); he shies only while they move`);
@@ -283,12 +281,11 @@ function checkFetchAfterRest(world, times) {
   for (const f of times.values()) {
     if (f.event.law !== "fetch") continue;
     const members = world.groups.get(f.event.args?.among) ?? [];
-    const rests = [...times.values()].filter((t) => t.event.law === "tumble" && movesOnChoiceAny(world, t.event, members)).map((t) => ({ name: t.name, seconds: t.endSeconds }));
+    const rests = [...times.values()].filter((t) => members.includes(tumbleCarries(t.event))).map((t) => ({ name: t.name, seconds: t.endSeconds }));
     const last = rests.sort((a, b) => a.seconds - b.seconds).pop();
     if (last && f.startSeconds < last.seconds) fail(ROLE, `event "${f.name}": fetches from "${f.event.args.among}" at ${f.startSeconds.toFixed(3)} s, but "${last.name}" comes to rest only at ${last.seconds.toFixed(3)} s; he fetches once the last has come to rest`);
   }
 }
-const movesOnChoiceAny = (world, e, members) => members.some((m) => movesOnChoice(world, e, m).length > 0);
 
 // A consequence is anchored on its cause or another event of its act.
 function checkConsequenceAnchors(byName, acts) {
@@ -346,12 +343,7 @@ function resolvePaths(world, plan, byName, shyEnds = new Map()) {
     if (e.law !== "tumble") continue;
     let point;
     try { point = buildLaw("tumble", resolved.get(e.name)).restPoint; } catch (err) { fail(ROLE, `event "${e.name}": ${err.message}`); }
-    for (const entry of e.moves ?? []) {
-      const w = typeof entry === "string" ? entry : entry?.move;
-      if (typeof w !== "string") continue;
-      const machine = parseMoveRef(ROLE, `event "${e.name}"`, w).machine;
-      if (world.machines.has(machine)) restOf.set(machine, point);
-    }
+    restOf.set(tumbleCarries(e), point);
   }
   const groupOf = (label, group, what) => { const members = world.groups.get(group); if (!members) fail(ROLE, `${label}: ${what} ${JSON.stringify(group)}, which isn't a group`); return members; };
   const markOf = (label, mark, what) => { if (!plan.marks.has(mark)) fail(ROLE, `${label}: ${what} ${JSON.stringify(mark)}, which isn't a mark of the floor plan`); return plan.marks.get(mark); };
@@ -791,7 +783,7 @@ function solveOnce(world, plan, writtenByName, acts, shyEnds) {
   for (const m of moves) Object.freeze(m);
   const radiusOf = (prop) => { const wm = world.widthMachineOf.get(prop); return wm ? Math.max(...wm.widths.values()) / 2 : 0; };
   const solved = { world, plan, events: times, changes, emissions, endSeconds, stateAt, stateBefore, finalStates: states, choices, moves: Object.freeze(moves), radiusOf,
-    parseMove: (ev, entry) => parseMoveRef(ROLE, `event "${ev.name}"`, typeof entry === "string" ? entry : entry.move), actOf: (name) => acts.get(name) };
+    actOf: (name) => acts.get(name) };
   // The reactions that aren't closed form are simulated once, here, and stored.
   solved.reactions = simulateReactions(solved, (actor, t, tables) => actorPose(solved, actor, t, tables));
   return Object.freeze(solved);

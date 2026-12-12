@@ -309,7 +309,7 @@ function buildMachine(inventory, spec) {
     }
     // Copies, frozen: nothing the caller changes later reaches the world.
     places = new Map(Object.entries(spec.places).map(([s, p]) => [s, typeof p === "string" ? p : Object.freeze({ ...p })]));
-    // The start counts (contact.mjs, continuity): nothing carried a prop to rest before the story.
+    // The start counts (continuity, audit.mjs): nothing carried a prop to rest before the story.
     if (places.get(spec.initial)?.resting === true) fail(role, `machine ${name}: starts "${spec.initial}", resting where a tumble stopped, but no tumble carried it there; a prop starts at a mark, held, or inside an enclosure`);
     // A move into a held place is made by its holder alone, by as many hands
     // as hold it (events.mjs then checks those hands are free at its

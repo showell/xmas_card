@@ -41,8 +41,8 @@
 
 import { fail, refuseUnknownFields } from "./errors.mjs";
 import { PATH_LAWS } from "./laws.mjs";
-import { parseMoveRef, propsHeldBy, propsWornBy, WORN_SPOT_HEIGHT_METRES } from "./machines.mjs";
-import { sampleReaction, tumblesOf } from "./reactions.mjs";
+import { propsHeldBy, propsWornBy, WORN_SPOT_HEIGHT_METRES } from "./machines.mjs";
+import { sampleReaction, tumbleCarries, tumblesOf } from "./reactions.mjs";
 
 // How near the dog an ornament rests to count as at his paws.
 export const AT_THE_PAWS_METRES = 1.0;
@@ -101,9 +101,10 @@ function currentEvent(solved, actor, t) {
   return current;
 }
 
-// Whether an event moves a machine of `prop`.
-function movesProp(world, ev, prop) {
-  return (ev.event.moves ?? []).some((m) => world.machines.get(parseMoveRef("director", ev.name, typeof m === "string" ? m : m.move).machine).owner === prop);
+// Whether a tumble event carries `prop`.
+function carries(world, ev, prop) {
+  const machine = tumbleCarries(ev.event);
+  return machine !== null && world.machines.get(machine).owner === prop;
 }
 
 // Where a resting prop stopped at t: its last tumble's rest point. A prop
@@ -111,7 +112,7 @@ function movesProp(world, ev, prop) {
 // (a prop comes to rest only at its tumble's end). `events` is the solved
 // story's events.
 export function restingPoint(world, events, prop, t, state) {
-  const last = [...events.values()].filter((ev) => ev.event.law === "tumble" && ev.startSeconds <= t && movesProp(world, ev, prop)).sort((x, y) => x.startSeconds - y.startSeconds).pop();
+  const last = [...events.values()].filter((ev) => ev.startSeconds <= t && carries(world, ev, prop)).sort((x, y) => x.startSeconds - y.startSeconds).pop();
   if (!last) fail("director", `${prop} is "${state}", resting where a tumble stopped, but no tumble carries it there; a prop comes to rest only at the end of its tumble, along the law's path from where it was`);
   return last.law.restPoint;
 }
@@ -150,7 +151,7 @@ export function propPlace(solved, prop, stateOf, t, placeOfActor, carried = true
   }
   // While a tumble carries it, it is where its law puts it, and how high.
   for (const ev of solved.events.values()) {
-    if (!carried || ev.event.law !== "tumble" || t < ev.startSeconds || t > ev.endSeconds || !movesProp(world, ev, prop)) continue;
+    if (!carried || t < ev.startSeconds || t > ev.endSeconds || !carries(world, ev, prop)) continue;
     const at = ev.law.at((t - ev.startSeconds) / ev.law.lengthSeconds);
     place = { room: plan.roomAt(at.point), point: at.point, heightMetres: at.heightMetres };
   }

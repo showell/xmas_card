@@ -12,17 +12,17 @@ imports from v2. The world knows nothing of cameras, panes or frames.
 | module | what it gives |
 |---|---|
 | `errors.mjs` | `WorldError`, which names the role that owns each error |
-| `inventory.mjs` | `buildInventory`: actors, fixtures and props, furniture, who may move what, each actor's means (hands, paw, foot, mouth) and its cap on the props it moves (G9, G10) |
-| `machines.mjs` | `buildWorld`: machines as data, movers and means per move, guards (`when`, `all`, `none`, `any`, `on`, `forcedBy`, `heard`, `smelled`), final states, groups, places, a prop's widths, mood tempo (G1 to G5, G11, G12, G13) |
+| `inventory.mjs` | `buildInventory`: actors, fixtures and props, furniture, who may move what, each actor's means (hands, paw, foot, mouth) and its cap on the prop moves it makes, required for an actor with a mouth (G9, G10) |
+| `machines.mjs` | `buildWorld`: machines as data, movers and means per move, guards (`when`, `all`, `none`, `any`, `on`, `forcedBy`, `heard`, `smelled`), final states, groups, places (held, worn, at a mark, inside, resting), a prop's widths, mood tempo (G1 to G5, G11, G12, G13) |
 | `laws.mjs` | the laws of motion in closed form, the named pauses, the reaction beat, the smell's drift, the mood tempo factors, a knocked ornament's tumble (fall, bounces, roll), the dog's shy, and his fetch, set-down and lie-down |
 | `geometry.mjs` | paths and points on the floor |
-| `floorplan.mjs` | `buildFloorPlan`: rooms, fixtures' places, openings and their doors, enclosures (a fixture with a door, the oven), walls, marks, how far sound and smell carry, and which rooms are out of sight |
-| `events.mjs` | `solveStory` and `checkFinalStates`: timed events, every move checked against movers, means, free hands, guards, ties, perception and sight; walking on the plan |
-| `queries.mjs` | the dog's good deed as queries: which ornament he fetches (the one resting furthest from the tree's foot) and where he lies (the nearest spot on no ornament), each with a named rule for ties |
+| `floorplan.mjs` | `buildFloorPlan`: rooms, fixtures' places (solids up to their height), openings and their doors, enclosures (a fixture with a door, the oven), walls, marks (with heights), how far sound and smell carry, and which rooms are out of sight |
+| `events.mjs` | `solveStory` and `checkFinalStates`: timed events, every move checked against movers, means, free hands, guards, ties, perception and sight; walking on the plan; ends by running the physics audit |
+| `audit.mjs` | `auditStory` and `checkAudit`: the physics audit, the backstop for physical truth on positions alone (below) |
+| `queries.mjs` | the dog's good deed as queries: which ornament he fetches (the one resting furthest from the tree's foot) and where he lies (the nearest spot on no prop), each with a named rule for ties |
 | `reactions.mjs` | `simulateReactions`: the dog shying from the moving ornaments, the one motion that isn't closed form, simulated once when the story is solved and stored as tables |
 | `orderings.mjs` | `checkOrderings`: the script supervisor's orderings on the shared clock (G14, G15, G16) |
-| `contact.mjs` | `checkContact`: the one home of contact and continuity, applied to every prop move: a body moves a prop only within its means' reach (`REACH_METRES`), and a prop's place changes only while held, along a physics law's path from where it was, or never |
-| `snapshot.mjs` | `worldAt(solved, t)`, the architecture's `world(t)`; `count(solved, group, states, t)` (machines.md 7.1); and `checkRestNear`, the supervisor's check that the knocked ornaments rest at the dog's paws |
+| `snapshot.mjs` | `worldAt(solved, t)`, the architecture's `world(t)`, every place with its height and `position` [x, z, height]; `count(solved, group, states, t)` (machines.md 7.1); and `checkRestNear`, the supervisor's check that the knocked ornaments rest at the dog's paws |
 
 ## The rules
 
@@ -34,11 +34,15 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
   one. Only an actor strong enough moves furniture.
 - **An actor makes at most its cap of prop moves.** `propMovesAtMost: { dog: 2 }`
   is checked over the solved story, counting moves, not props: the dog's
-  fetch and set-down (machines.md 1), so he can't pick the same one up again. Otherwise
-  an actor makes exactly the moves the machines name it as mover for.
+  fetch and set-down (machines.md 1), so he can't pick the same one up again.
+  The cap is required data for an actor with a mouth: limited means come
+  with their limit. Otherwise an actor makes exactly the moves the machines
+  name it as mover for.
 - **Machines are data.** States, moves (`a -> b`, chains, `a <-> b`),
-  guards, final states (one, or a set `"a | b"`; absorbing, checked at the
-  end) and groups.
+  guards, final states and groups. A final state is one state, absorbing,
+  or a set `"a | b"` closed as a whole: every state reachable from the set
+  can reach the set again (a knocked ornament on the floor may be fetched,
+  but only to the tree's foot). The end check holds every machine to it.
 - **Every prop move has movers and a means.** Means are `hands 1` or
   `hands 2`, `paw`, `foot`, `mouth`, or the physics means `static`, `gravity`
   and `spring`. Each mover has the body for it: the cat has a paw and no
@@ -52,9 +56,18 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
   in 1 or 2 of its holder's hands, and a move by hands needs that many free
   hands of its mover at its moment, not counting the props it moves. So
   with the tree in both arms he heels the door shut by foot, and the turkey
-  needs both hands. What an actor holds at the start fits its hands, and
-  after every moment too. A held prop's other machines (the turkey carved
-  in his arms) are moved by its holder with no extra hand.
+  needs both hands. What an actor holds at the start fits its hands; the
+  audit holds it at every sample after. A held prop's other machines (the
+  turkey carved in his arms) are moved by its holder with no extra hand.
+- **Worn places take no hands.** A place may be `{ wornBy: actor, at }`, at
+  one of the spots in `WORN_SPOT_HEIGHT_METRES` (hands, back, head,
+  antenna, paw; hands needs a wearer with hands, paw one with a paw): the
+  pink ornament on his back, the star on his antenna, the needle on the
+  cat's paw, the mitts on his hands. It moves with its wearer at the
+  spot's height. Anyone puts a prop on a wearer or takes it off, within
+  reach; a physics move puts one on only the actor whose act causes it
+  (the zap, by his charge). With the mitts worn, his hands are free for the
+  turkey, and she hands them over by one move of hers.
 - **A move into a held place is made by its holder.** Every mover of a
   move into `{ heldBy, hands }` is that holder, by `hands N` where N is the
   place's hands; the free-hands check then covers his hands at that
@@ -69,8 +82,11 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
   `plus`) is the director's timing and keeps its length, and a consequence
   keeps physics' own time whatever its law and length (gravity doesn't
   hurry for a hasty robot).
-- **Physics is a consequence** in the causing character's act; ties (`on`,
-  `forcedBy`) are made within an act. A consequence carries only physics:
+- **Physics is a consequence** in the causing character's act. Ties: an
+  `on`-tied move is made in the same event as its tie (the tree carried in
+  on his crossing); a `forcedBy`-tied move in the same act at the same
+  moment as its forcing move (his fall comes with the sproing, never a beat
+  before or after). A consequence carries only physics:
   its prop moves are by `static`, `gravity` or `spring`, and its actor's own
   machines move only as his body's reactions (thrown back); a move by hands,
   foot, paw or mouth there is refused. A prop move by a physics means
@@ -91,27 +107,44 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
   the walker holds at a crossing has a width then, and it fits the
   opening's span. The opened tree is wider than the front door, so it jams;
   the bagged tree passes.
-- **Agency is bounded by physics: contact and continuity (`contact.mjs`).**
-  Every prop move, whatever its means or event, passes two checks. Contact:
-  a move by hands, foot, paw or mouth needs its mover within that means'
-  reach (hands 1.0 m, foot 0.9 m, paw 0.5 m, mouth 0.3 m) of the prop where
-  it is just before the move and where the move puts it; a door is reached
-  at its opening, an enclosure at its box. Continuity: a prop's place
-  changes only while held (it follows its holder), along a physics law's
-  path that starts exactly where it was, or never. A move by physics leaves
-  its prop where it was, unless it is a tumble's own move to rest; a prop
-  comes to rest (`{ resting: true }`) only at its tumble's end, never starts
-  at rest, and nothing else moves it while it tumbles. A tumble names no
-  `from`: it falls from the mark of the state its move leaves. Fixtures are
-  solid: no path and no tumble enters a fixture's box.
+- **A 2.5D world.** Every place has a height: a mark is `[x, z]` on the
+  floor or `[x, z, height]` (a branch, the cat's perch in the tree); a
+  fixture is a solid up to its `heightMetres` (to the ceiling if it gives
+  none), and a mark may stand on top of one, never inside; a path climbs
+  between its points' heights; a held prop is at its holder's hand or mouth
+  height, a worn one at its spot's. Only a tumble is real 3D. A tumble
+  names no `from` and no height: it falls from the mark of the state its
+  move leaves, at that mark's height.
+- **The physics audit (`audit.mjs`) is the backstop for physical truth.**
+  solveStory runs it on every story, and refuses one that fails. It
+  samples the world every `AUDIT_STEP_SECONDS` (1/30 s) and at every
+  moment a move falls on, and checks positions alone: (a) nothing is in a
+  wall or inside a fixture (actors walking, shying and lying; props
+  resting, held and tumbling), and the dog lies clear of every prop on the
+  floor; (b) continuity: a prop moves only while held or worn (with its
+  holder), or carried by a physics law whose path starts exactly where it
+  was, and nothing else moves it while a law carries it; a move between two
+  places, neither held nor worn, leaves it where it was; actors and
+  tumbling props keep under a speed limit; (c) every prop move by a body
+  has its mover's 3D reach (`REACH`: so far along the floor, from so low to
+  so high above where the mover stands; the dog's mouth reaches only low)
+  around the prop where it is and where it goes; (d) every physics effect
+  starts where its cause touched: gravity and spring within `TOUCH_METRES`
+  of a prop a body moved earlier in its act, static within
+  `STATIC_FIELD_METRES` of the charged body; (e) hands and mouths are never
+  over capacity. Each violation is reported once, at its first sample, with
+  its role. (f), the counts and the final states, are queries the caller
+  runs on a whole story (`count`, `checkFinalStates`). The rules at
+  construction stay, as earlier and friendlier errors.
 - **Agency is bounded by physics: reach through solids.** An enclosure is a
   fixture with a `door` on the floor plan, a door machine with
   `openStates`. A prop placed `{ inside: fixture }` is in it, and a move
   that takes it out or puts it in needs that door open just before the
   move. Nobody reaches through the shut oven door.
-- **Every actor has a place on a plan.** With a floor plan, every actor
-  has a place machine, so every character stands somewhere and the sight
-  rule below always applies.
+- **Every story is solved on a floor plan.** There is no physics-free
+  world: solveStory refuses a story without one. Every actor has a place
+  machine, so every character stands somewhere and the sight rule below
+  always applies.
 - **Between rooms out of sight, only sound and smell cross (G13).** Reading
   across is the director's error: the guard is fine, the blocking puts its
   reader out of sight. A
@@ -127,10 +160,12 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
   it.
 - **One place per object.** An actor's place is its path or its place
   machine's mark; a prop's is its state's mark, its holder's place, its
-  enclosure, or its door's opening or enclosure; a tumbling ornament is where its law puts it, and a
-  resting one (`{ resting: true }`) where its tumble stopped, for
-  `world(t)` and for the guards' sight alike. `world(t)` shares nothing
-  mutable with the plan: its places and points are frozen copies.
+  enclosure, its wearer, or its door's opening or enclosure; a tumbling
+  ornament is where its law puts it, and a resting one (`{ resting: true }`)
+  where its tumble stopped, for `world(t)` and for the guards' sight alike.
+  A prop at rest that no tumble carried there is the director's error. The
+  solved story keeps frozen copies of the caller's events and places, and
+  `world(t)` is frozen through, so nothing a caller changes reaches another.
 - **Ornaments never break, and physics carries them forward.** The cat's
   swat gives an ornament a start (from where it hangs, toward a mark, and down); its tumble, a
   consequence in his act, falls under gravity, bounces with a coefficient
@@ -140,8 +175,9 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
   moving ornament within his alert distance, at his own speed, within a
   short scoot and inside his room. That depends on the ornaments' earlier
   places, so it is simulated once when the story is solved, at a fixed step
-  with no randomness, and `world(t)` samples the stored table. The shy lasts
-  until the last ornament of its group comes to rest. A path he
+  with no randomness, and `world(t)` samples the stored table. He never
+  steps into a fixture. The shy lasts until the last ornament of its group
+  comes to rest. A path he
   walks after a shy starts where the shy left him: the story is solved
   again from the shy's end until it stands still. A shy counts as a path
   for "one path at a time".
@@ -150,10 +186,13 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
   group comes to rest, walks him from where the shy left him to the
   group's member resting furthest from the mark (a tie goes to the first in
   the group), takes it in his mouth at `#take`, and walks back to the mark;
-  its moves name the group and stand for the chosen one. A `set down` event
-  sets it down where he stands (its state's mark must be there). A `lie down`
-  event (`{ near, clearOf }`) walks him to the nearest spot to the mark where
-  his footprint lies on no ornament, no fixture and inside his room.
+  its moves name the group and stand for the chosen one (naming a member
+  outright is refused). A `set down` event sets it down where he stands
+  (its state's mark must be there). A move into or out of a mouth is made
+  only by these two events, so no story bypasses the query. A `lie down`
+  event (`{ near }`) walks him to the nearest spot to the mark where his
+  footprint lies on no prop the strike or his mouth left on the floor, no
+  fixture and inside his room; the audit checks the spot against every prop.
 - **At the dog's paws is an outcome, not an aim.** `checkRestNear` checks
   afterward that, at the story's end, every tumbled ornament lies within a
   named distance of the dog.
@@ -172,9 +211,9 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
    any actor's cap on the props it moves.
 2. The machines: for each actor its place (a mark per state), its doings
    and its mood; for each prop its states, movers, means, places (a mark,
-   `{ heldBy, hands }`, `{ heldBy, mouth: true }`, `{ inside: fixture }` or `{ resting: true }`; a door
+   `{ heldBy, hands }`, `{ heldBy, mouth: true }`, `{ wornBy, at }`, `{ inside: fixture }` or `{ resting: true }`; a door
    names `openStates` instead) and widths.
-3. The floor plan: rooms, openings, fixtures (an enclosure names its door), marks, `soundReaches`,
+3. The floor plan (required): rooms, openings, fixtures (an enclosure names its door; a solid's `heightMetres`), marks (`[x, z]` or `[x, z, height]`), `soundReaches`,
    `smellReaches` and `outOfSight`.
 4. The events: an actor, one anchor, a law, the moves, and what it emits,
    faces (a mark), gestures and shows on its face (by name).
@@ -184,7 +223,9 @@ The test stories show each piece small: `tests/doorway_story.mjs` (machines
 and guards), `tests/walking_story.mjs` (the plan and doors) and
 `tests/two_rooms_story.mjs` (perception, tempo, hands, orderings and the
 snapshot) and `tests/strike_story.mjs` (the strike, and with
-`tests/fetch.test.mjs` the dog's good deed).
+`tests/fetch.test.mjs` the dog's good deed). `tests/audit.test.mjs` plants an
+error for each of the audit's checks beside a near miss, with the worn
+places (the zap, the needle, the mitts).
 
 ## Tests
 
