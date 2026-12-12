@@ -125,12 +125,12 @@ Story.scenes[4] = {
 
   shots: [
     { id: "4a", title: "the pull", with: "4.2",
-      operator: "G", position: "fireside", aim: [18.01, 0.95, 23.25], fov: 22,
+      operator: "G", position: "fireside", aim: [18.12, 1.18, 23.38], fov: 80,
       technique: "close-up",
       why: "The one shot in the living room without all three: a long lens across the red one's hook and his chest, so the creep on its string toward him reads, and the CLINK.",
       shows: ["red"] },
     { id: "4b", title: "magnetic", with: "4.4",
-      operator: "D", position: "corner", aim: [16.99, 0.9, 22.83], fov: 32,
+      operator: "D", position: "corner", aim: [17.54, 1.41, 22.74], fov: 45,
       technique: "medium",
       why: "The purple and the blue snap on, and his cross-eyed look up at the one on his brow, with the dog and the cat in.",
       shows: ["robot", "dog", "cat", "red"] },
@@ -152,7 +152,7 @@ Story.scenes[4] = {
       panes: [
         { operator: "F", position: "kitchen corner", aim: [7.12, 0.9, 21.41], fov: 34, at: [0, 0.5],
           shows: ["wife", "fridge door"] },
-        { operator: "G", position: "fireside", aim: [17.51, 0.8, 22.52], fov: 30, at: [0.5, 1],
+        { operator: "G", position: "fireside", aim: [17.5, 0.78, 22.55], fov: 40, at: [0.5, 1],
           shows: ["robot"] },
       ] },
   ],

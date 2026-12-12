@@ -205,7 +205,7 @@ Story.scenes[5] = {
       technique: "split-screen",
       why: "Her fridge and her table at the left; at the right, from D in the corner, the re-hang, the look into the box and the sigh, the dog's head following each ornament.",
       panes: [
-        { operator: "F", position: "kitchen corner", aim: [7.16, 0.9, 21.69], fov: 40.8, at: [0, 0.5],
+        { operator: "F", position: "kitchen corner", aim: [7.72, 1.04, 21.68], fov: 40, at: [0, 0.5],
           shows: ["wife"] },
         { operator: "D", position: "corner", aim: [16.83, 0.9, 23.84], fov: 22, at: [0.5, 1],
           shows: ["robot", "dog"] },
@@ -214,8 +214,8 @@ Story.scenes[5] = {
       technique: "split-screen",
       why: "Low from the fireside, close on him grinding through the rest, crouched under the branches for the last; at the left she goes to the oven and pulls on the mitts.",
       panes: [
-        { operator: "F", position: "kitchen corner", aim: [7.3, 0.9, 22.0], fov: 40.8, at: [0, 0.5],
-          move: { with: "5.7", to: { with: "5.7@at the oven" }, aim: [7.9, 0.8, 24.0] },
+        { operator: "F", position: "kitchen corner", aim: [8.33, 1.01, 22.48], fov: 56, at: [0, 0.5],
+          move: { with: "5.7", to: { with: "5.7@at the oven" }, aim: [7.87, 1.03, 24.07], fov: 36 },
           shows: [{ what: "wife", until: { with: "5.7" } }, { what: "wife", from: { with: "5.7@at the oven" } }] },
         { operator: "G", position: "fireside", aim: [17.51, 0.8, 22.52], fov: 30, at: [0.5, 1],
           shows: ["robot"] },
@@ -235,7 +235,7 @@ Story.scenes[5] = {
       panes: [
         { operator: "F", position: "kitchen corner", aim: [8.07, 0.8, 24.37], fov: 28, at: [0, 0.5],
           shows: ["wife", "oven door"] },
-        { operator: "G", position: "fireside", aim: [17.51, 0.8, 22.52], fov: 30, at: [0.5, 1],
+        { operator: "G", position: "fireside", aim: [17.35, 0.44, 22.23], fov: 36, at: [0.5, 1],
           shows: ["robot", { what: "pink", from: { with: "5.10" } }] },
       ] },
     { id: "5c", title: "the box, and out", with: "5.11",
@@ -244,7 +244,7 @@ Story.scenes[5] = {
       panes: [
         { operator: "F", position: "kitchen corner", aim: [8.07, 0.8, 24.37], fov: 28, at: [0, 0.5],
           shows: ["wife", "oven door"] },
-        { operator: "D", position: "corner", aim: [16.18, 0.8, 21.3], fov: 50, at: [0.5, 1],
+        { operator: "D", position: "corner", aim: [15.56, 0.04, 22.42], fov: 28, at: [0.5, 1],
           shows: [{ what: "robot", until: { with: "5.13" } }, "cat", "ornament box"] },
       ] },
   ],

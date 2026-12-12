@@ -269,8 +269,8 @@ Story.scenes[6] = {
       panes: [
         { operator: "F", position: "kitchen corner", aim: [9.49, 0.9, 25.2], fov: 88.8, at: [0, 0.5],
           shows: [{ what: "robot", from: { after: "5.13" } }, "wife", "oven door"] },
-        { operator: "D", position: "corner", aim: [15.26, 0.6, 23.09], fov: 20.8, at: [0.5, 1],
-          move: { with: "6.6a", to: { after: "6.6a" }, aim: [16.64, 0.7, 23.76] },
+        { operator: "D", position: "corner", aim: [14.66, 1.28, 23.93], fov: 62, at: [0.5, 1],
+          move: { with: "6.6a", to: { after: "6.6a" }, aim: [16.39, 0.85, 23.13], fov: 45 },
           shows: ["dog", "cat"] },
       ] },
     // In tight on the oven as he grabs the pan (6.6b is a hair after he
@@ -281,7 +281,7 @@ Story.scenes[6] = {
       panes: [
         { operator: "F", position: "kitchen corner", aim: [8.2, 0.9, 24.45], fov: 43.2, at: [0, 0.5],
           shows: ["robot", "wife"] },
-        { operator: "D", position: "corner", aim: [17.3, 1.0, 23.99], fov: 28, at: [0.5, 1],
+        { operator: "D", position: "corner", aim: [17.6, 1.65, 23.84], fov: 28, at: [0.5, 1],
           shows: ["dog", "cat", "tree"] },
       ] },
     { id: "6b2", title: "the aimed drop", with: "6.13b",
@@ -290,7 +290,7 @@ Story.scenes[6] = {
       panes: [
         { operator: "F", position: "kitchen corner", aim: [9.71, 0.8, 25.28], fov: 46.8, at: [0, 0.3],
           shows: ["oven door", "robot"] },
-        { operator: "D", position: "corner", aim: [17.03, 1.0, 23.91], fov: 28.8, at: [0.3, 1],
+        { operator: "D", position: "corner", aim: [17.43, 1.53, 23.68], fov: 36, at: [0.3, 1],
           shows: ["dog", "cat"] },
       ] },
     { id: "6c", title: "down without a sound, and out", with: "6.20",
@@ -299,7 +299,7 @@ Story.scenes[6] = {
       panes: [
         { operator: "F", position: "kitchen corner", aim: [10.01, 0.9, 25.37], fov: 80, at: [0, 0.5],
           shows: [{ what: "robot", until: { with: "7.1", plus: 1.0 } }, "wife"] },
-        { operator: "D", position: "corner", aim: [16.5, 0.9, 23.72], fov: 36, at: [0.5, 1],
+        { operator: "D", position: "corner", aim: [15.64, 1.36, 23.26], fov: 56, at: [0.5, 1],
           shows: ["dog", "cat"] },
       ] },
   ],
