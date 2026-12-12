@@ -78,6 +78,18 @@ thing that has it.
   tree at its middle, under his arm, on the side away from the camera.
 - **A door is pulled by its knob.** Whoever opens it stands clear of its
   swing, and a test checks that the swing never passes through anyone.
+- **One event leads to the next.** Every cue is an explicit sound or event
+  (the engine cutting, the dog clearing the threshold, the dog three feet
+  out), and each reaction is tested to follow its cue within a reaction
+  time. Know which synchronization points matter (the cat must be seen
+  getting up before the camera clips him) and which are coincidental (where
+  the husband is when the dog reaches him).
+- **Script only what the camera sees.** Actors start where the on-camera
+  action needs them (she is already holding the knob); nothing is
+  orchestrated out of sight.
+- **Actors perceive and anticipate.** The dog sees his owner, the truck and
+  the tree, and where his owner and the tree will be a moment on, and
+  finds his way round them (`world/ways.mjs`).
 - **Look at consecutive frames wherever something moves.** A contact sheet
   of one frame a second hides a snap between two frames; the continuity
   tests catch the snaps the eye misses.
