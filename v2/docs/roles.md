@@ -50,7 +50,7 @@ living room.
 
 7. Wide shots are the default. The story is four characters
    interacting, so keep them in frame together. Cut closer only when a
-   detail is the story: the ornament creep, the pine needle.
+   detail is the story: the first ornament drifting toward him, the pine needle.
 8. The camera follows slowly, and only for a reason. Slow pans and
    dollies keep the action centred. Cutaways are rare, and each one
    needs a reason.
@@ -210,7 +210,9 @@ moves:
 
 - the tree, its bag and rope, the stand, and the scissors;
 - the ornaments, their box and the star;
+- the little side table;
 - the turkey, its pan and the oven mitts;
+- the cat's food, the dog's bone and its jar;
 - the books;
 - the pine needle.
 
@@ -220,7 +222,8 @@ moves:
    same world.
 2. The geography serves the story.
    - The door is narrower than the opened tree.
-   - The high hooks are out of a dog's reach.
+   - The high branches are out of a dog's reach.
+   - The armchair stands a real distance from the tree.
    - The window sill looks out on the lawn.
 3. Every prop is always somewhere, and it moves only through an event.
    Nothing vanishes or teleports between cuts.
@@ -230,8 +233,8 @@ moves:
    - the star stays on his antenna;
    - the pink ornament stays on his back until she takes it.
 5. Props obey the same physics as the actors. The exceptions are the
-   jokes: the tree springing open, and the ornaments drifting to him
-   while his static charge lasts.
+   jokes: the tree springing open, and the ornaments zapping to him
+   (the first one drifting) while his static charge lasts.
 6. Props are chosen carefully, because they mostly distract from the
    action. The snow and the tree already say it's Christmas. The front
    of the house gets a simple string of lights. He hung them himself, and
