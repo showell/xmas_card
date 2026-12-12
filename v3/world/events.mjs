@@ -49,7 +49,7 @@
 //                                      final state ends in it (G3)
 
 import { fail, refuseUnknownFields } from "./errors.mjs";
-import { buildLaw, PATH_LAWS, REACTION_BEAT_SECONDS, waftSeconds } from "./laws.mjs";
+import { buildLaw, MOOD_TEMPO_FACTORS, PATH_LAWS, REACTION_BEAT_SECONDS, TEMPO_LAWS, waftSeconds, withTempo } from "./laws.mjs";
 import { distance } from "./geometry.mjs";
 import { initialStates, moveKey, parseMoveRef, PERCEPTION_FORMS } from "./machines.mjs";
 
@@ -123,16 +123,49 @@ function actOf(byName, e, seen = new Set()) {
   return actOf(byName, byName.get(e.of), seen);
 }
 
-// Every event's start, end and marks, from its anchor and its law.
-function solveTimes(byName, resolvedArgs) {
+// Whether `ancestor` is on the anchor chain of `e` (or is `e`): then `e`
+// starts no earlier than `ancestor` does.
+function anchoredOn(byName, e, ancestor) {
+  for (let at = e; ; ) {
+    if (at.name === ancestor) return true;
+    if ("at" in at) return false;
+    at = byName.get(parseAnchorRef(at.after ?? at.with).event);
+  }
+}
+
+// Every event's start, end and marks, from its anchor and its law. An
+// actor's own acting and walking laws go at the tempo of the actor's mood
+// as it stood just before the event's start (characters.md, "Mood sets his
+// tempo"; laws.mjs MOOD_TEMPO_FACTORS); a consequence is physics, at no
+// one's tempo.
+function solveTimes(world, byName, resolvedArgs) {
   const solved = new Map(), open = new Set();
+  // The actor's mood just before `seconds`, for event `name`. Only events
+  // not anchored on it can move the mood before it starts.
+  const moodBefore = (tempoMachine, seconds, name, chain) => {
+    const moodMoves = [];
+    for (const other of byName.values()) {
+      if (anchoredOn(byName, other, name)) continue;
+      for (const entry of other.moves ?? []) {
+        const written = typeof entry === "string" ? { move: entry } : entry;
+        if (typeof written?.move !== "string") continue;
+        const move = parseMoveRef(ROLE, `event "${other.name}"`, written.move);
+        if (move.machine !== tempoMachine.name) continue;
+        const t = solve(other.name, [...chain, `${name} (its tempo)`]);
+        const when = written.at ?? "end";
+        const at = when === "start" ? t.startSeconds : when === "end" ? t.endSeconds : t.startSeconds + (t.law.marks[when] ?? NaN);
+        moodMoves.push({ seconds: at, to: move.to });
+      }
+    }
+    let mood = tempoMachine.initial;
+    for (const m of moodMoves.sort((a, b) => a.seconds - b.seconds)) if (m.seconds < seconds) mood = m.to;
+    return mood;
+  };
   const solve = (name, chain) => {
     if (solved.has(name)) return solved.get(name);
     if (open.has(name)) fail(ROLE, `event "${name}" is in an anchor cycle: ${[...chain, name].join(" -> ")}`);
     open.add(name);
     const e = byName.get(name), label = `event "${name}"`;
-    let law;
-    try { law = buildLaw(e.law ?? "instant", resolvedArgs.get(name) ?? e.args ?? {}); } catch (err) { fail(ROLE, `${label}: ${err.message}`); }
     let anchorSeconds = 0;
     if (!("at" in e)) {
       const kind = "after" in e ? "after" : "with", ref = parseAnchorRef(e[kind]);
@@ -154,7 +187,12 @@ function solveTimes(byName, resolvedArgs) {
       try { pauseSeconds = buildLaw("pause", { pause: e.plus }).lengthSeconds; } catch (err) { fail(ROLE, `${label}: its plus: ${err.message}`); }
     }
     const startSeconds = anchorSeconds + pauseSeconds;
-    const out = { name, event: e, law, startSeconds, endSeconds: startSeconds + law.lengthSeconds };
+    const lawName = e.law ?? "instant";
+    const tempoMachine = world.tempoMachineOf.get(e.actor);
+    const mood = tempoMachine && TEMPO_LAWS.includes(lawName) && !("of" in e) ? moodBefore(tempoMachine, startSeconds, name, chain) : null;
+    let law;
+    try { law = withTempo(buildLaw(lawName, resolvedArgs.get(name) ?? e.args ?? {}), mood === null ? 1 : MOOD_TEMPO_FACTORS[mood]); } catch (err) { fail(ROLE, `${label}: ${err.message}`); }
+    const out = { name, event: e, law, mood, startSeconds, endSeconds: startSeconds + law.lengthSeconds };
     open.delete(name);
     solved.set(name, out);
     return out;
@@ -297,7 +335,7 @@ export function solveStory(world, events, plan = null) {
   const byName = lint(world, events);
   const acts = new Map([...byName.values()].map((e) => [e.name, actOf(byName, e)]));
   const resolvedArgs = resolvePaths(world, plan, byName);
-  const times = solveTimes(byName, resolvedArgs);
+  const times = solveTimes(world, byName, resolvedArgs);
   checkConsequenceAnchors(byName, acts);
   const moves = timedMoves(world, plan, times, acts);
   const emissions = timedEmissions(times);

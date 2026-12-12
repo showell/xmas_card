@@ -38,6 +38,10 @@
 // event's own moves; `heard` and `smelled` read what events emitted, and
 // are the only links between rooms out of sight (see events.mjs).
 //
+// Tempo. `setsTempo: true` marks an actor's mood machine: every state is a
+// mood with a factor in laws.mjs, and the actor's walking and acting laws
+// go at its tempo (events.mjs).
+//
 // Places. A place machine gives every state a place on the floor plan: an
 // actor's is a mark, a prop's a mark or `{ heldBy: actor }`. A door's place
 // is its opening (`openStates`). An object has at most one place machine.
@@ -52,8 +56,9 @@
 //   buildWorld({ inventory, machines, groups }) -> the built world
 
 import { fail, refuseUnknownFields } from "./errors.mjs";
+import { MOOD_TEMPO_FACTORS } from "./laws.mjs";
 
-const MACHINE_FIELDS = ["name", "owner", "states", "initial", "moves", "movers", "final", "places", "openStates"];
+const MACHINE_FIELDS = ["name", "owner", "states", "initial", "moves", "movers", "final", "places", "openStates", "setsTempo"];
 const MOVE_FIELDS = ["move", "movers", "guards"];
 const GUARD_FORMS = ["when", "all", "none", "any", "on", "forcedBy", "heard", "smelled"];
 const TIE_FORMS = ["on", "forcedBy"];
@@ -223,7 +228,14 @@ function buildMachine(inventory, spec) {
     if (places !== null) fail(role, `${what}: a door's place is its opening, so it names no places`);
   }
 
-  return Object.freeze({ name, owner: spec.owner, ownerKind, role, states, initial: spec.initial, final, table, places, openStates });
+  // A mood machine sets its actor's tempo: every state has a factor.
+  if (spec.setsTempo !== undefined) {
+    if (spec.setsTempo !== true) fail(role, `${what}: setsTempo is true or left out, got ${JSON.stringify(spec.setsTempo)}`);
+    if (!isActorMachine) fail(role, `${what}: setsTempo belongs to an actor's mood machine`);
+    for (const s of states) if (!(s in MOOD_TEMPO_FACTORS)) fail(role, `${what}: sets the tempo, but "${s}" has no tempo factor; the moods with one: ${Object.keys(MOOD_TEMPO_FACTORS).join(", ")}`);
+  }
+
+  return Object.freeze({ name, owner: spec.owner, ownerKind, role, states, initial: spec.initial, final, table, places, openStates, setsTempo: spec.setsTempo === true });
 }
 
 // The guards' names must name what exists: machines, groups, states, moves.
@@ -289,6 +301,12 @@ export function buildWorld({ inventory, machines: machineSpecs, groups: groupSpe
     map.set(m.owner, m);
   }
 
+  const tempoMachineOf = new Map();
+  for (const m of machines.values()) if (m.setsTempo) {
+    if (tempoMachineOf.has(m.owner)) fail("actors", `actor "${m.owner}" has two machines that set the tempo, ${tempoMachineOf.get(m.owner).name} and ${m.name}`);
+    tempoMachineOf.set(m.owner, m);
+  }
+
   const groups = buildGroups(groupSpec, machines);
   for (const machine of machines.values()) checkGuardReferences(machine, machines, groups);
 
@@ -304,7 +322,7 @@ export function buildWorld({ inventory, machines: machineSpecs, groups: groupSpe
     }
   }
 
-  return Object.freeze({ inventory, machines, groups, movesForcedBy, placeMachineOf, propPlaceMachineOf });
+  return Object.freeze({ inventory, machines, groups, movesForcedBy, placeMachineOf, propPlaceMachineOf, tempoMachineOf });
 }
 
 // Every machine's initial state: machine name -> state.

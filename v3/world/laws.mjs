@@ -97,6 +97,22 @@ function pathLaw(gait) {
 export const LAWS = { instant, pause, swing, spring, fall, walk: pathLaw("walk"), run: pathLaw("run"), carry: pathLaw("carry") };
 export const PATH_LAWS = ["walk", "run", "carry"];
 
+// Mood sets the tempo (characters.md, "Mood sets his tempo"): hasty is
+// quick, frustrated slow and heavy, resourceful slow and deliberate. Each
+// mood's factor multiplies the length of the actor's own acting and walking
+// laws (TEMPO_LAWS), read from the mood at the event's start. Physics (the
+// spring, a fall) and the director's named pauses keep their own time.
+export const MOOD_TEMPO_FACTORS = { hasty: 0.75, frustrated: 1.5, resourceful: 1.25 };
+export const TEMPO_LAWS = ["walk", "run", "carry", "swing"];
+
+// A built law at a tempo: its length and its marks times `factor`; its
+// motion, a formula of u from 0 to 1, is the same.
+export function withTempo(law, factor) {
+  if (factor === 1) return law;
+  const marks = Object.fromEntries(Object.entries(law.marks).map(([k, s]) => [k, s * factor]));
+  return { ...law, lengthSeconds: law.lengthSeconds * factor, marks };
+}
+
 // The built law for an event's `law` and `args`; throws a plain Error the
 // caller wraps with the event and its role.
 export function buildLaw(name, args = {}) {

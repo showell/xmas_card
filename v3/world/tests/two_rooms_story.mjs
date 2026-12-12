@@ -48,6 +48,7 @@ export function twoRoomsStory() {
       states: ["hasty", "frustrated", "resourceful"],
       initial: "resourceful",
       moves: ["hasty -> frustrated -> resourceful -> hasty"],
+      setsTempo: true,
     },
     {
       name: "wife place", owner: "wife",
