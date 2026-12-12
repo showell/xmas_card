@@ -45,7 +45,10 @@ The world is a 2D floor plan with a height for every object: two and a
 half dimensions. Only falling things need real 3D, and the ornaments'
 falls are the one place that matters: they fall, bounce and roll under
 gravity in three dimensions. Nothing flies or swims, so nothing else
-needs a richer model. Things are held (in hands or a mouth), worn or
+needs a richer model, and the world layer enforces both halves: an actor
+stands on the floor or on a surface the floor plan gives as data (a
+fixture's top, the tree's branches), and nothing is ever inside a wall, a
+fixture or a furniture prop standing at its mark. Things are held (in hands or a mouth), worn or
 attached (the pink ornament on his back, the star on his antenna, the
 pine needle on the cat's paw, the mitts on his hands: they move with
 their wearer and take no hands), resting on a place, or carried by a
