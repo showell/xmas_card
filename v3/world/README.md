@@ -1,27 +1,101 @@
 # v3/world: the world layer
 
 Layer 1 of [the architecture](../docs/architecture.md): the closed
-inventory, the state machines and the events that move them. The design is
+inventory, the state machines, the events that move them on one floor plan,
+and `world(t)`, the snapshot at any story time. The design is
 [machines.md](../docs/machines.md); this code covers its gaps (section 9)
 from the start. Plain JavaScript modules with no dependencies; nothing here
-imports from v2.
+imports from v2. The world knows nothing of cameras, panes or frames.
+
+## What it gives
 
 | module | what it gives |
 |---|---|
 | `errors.mjs` | `WorldError`, which names the role that owns each error |
-| `inventory.mjs` | `buildInventory`: actors, fixtures and props, furniture, and who may move what (G9, G10) |
-| `machines.mjs` | `buildWorld`: machines as data, movers per move, guards (`when`, `all`, `none`, `any`, `on`, `forcedBy`), final states, groups (G1 to G5, G12) |
-| `laws.mjs` | the laws of motion in closed form, and the named pauses |
+| `inventory.mjs` | `buildInventory`: actors, fixtures and props, furniture, who may move what, and each actor's means (hands, paw, foot) (G9, G10) |
+| `machines.mjs` | `buildWorld`: machines as data, movers and means per move, guards (`when`, `all`, `none`, `any`, `on`, `forcedBy`, `heard`, `smelled`), final states, groups, places, mood tempo (G1 to G5, G11, G12, G13) |
+| `laws.mjs` | the laws of motion in closed form, the named pauses, the reaction beat, the smell's drift, the mood tempo factors, and the knocked ornament's fall, bounces and roll |
 | `geometry.mjs` | paths and points on the floor |
-| `floorplan.mjs` | `buildFloorPlan`: rooms, fixtures' places, openings and their doors, walls, marks |
-| `events.mjs` | `solveStory` and `checkFinalStates`: timed events (anchors, laws, consequences), each move checked against movers, guards and ties; walking on the plan (place moves at crossings, no walls, doors open where crossed, swung from beside them) |
+| `floorplan.mjs` | `buildFloorPlan`: rooms, fixtures' places, openings and their doors, walls, marks, how far sound and smell carry, and which rooms are out of sight |
+| `events.mjs` | `solveStory` and `checkFinalStates`: timed events, every move checked against movers, means, free hands, guards, ties, perception and sight; walking on the plan |
+| `orderings.mjs` | `checkOrderings`: the script supervisor's orderings on the shared clock (G14, G15, G16) |
+| `snapshot.mjs` | `worldAt(solved, t)`, the architecture's `world(t)`, and `count(solved, group, states, t)` (machines.md 7.1) |
 
-Still to come: perception across rooms and the clock checks, props' places
-and holders, and `world(t)`.
+## The rules
+
+Each rule is a check that throws a `WorldError` naming its owning role, and
+each is proven in `tests/` by a planted error beside a near miss that passes.
+
+- **The inventory is closed.** Every object is one actor, fixture or prop;
+  nothing else appears. A fixture has no machine; every prop and actor has
+  one. Only an actor strong enough moves furniture; the dog moves no prop.
+- **Machines are data.** States, moves (`a -> b`, chains, `a <-> b`),
+  guards, final states (absorbing, checked at the end) and groups.
+- **Every prop move has movers and a means.** Means are `hands 1` or
+  `hands 2`, `paw`, `foot`, or the physics means `static`, `gravity` and
+  `spring`. Each mover has the body for it: the cat has a paw and no hands,
+  and the dog has nothing.
+- **Hands are finite (G11, now required, not optional).** A held prop sits
+  in 1 or 2 of its holder's hands, and a move by hands needs that many free
+  hands of its mover at its moment, not counting the props it moves. So
+  with the tree in both arms he heels the door shut by foot, and the turkey
+  needs both hands.
+- **Times follow from anchors and laws.** Only the first event says
+  `at: 0`; every other is `after` or `with` another event (or its mark),
+  plus a named pause. `after` an instant event is refused: write `with`.
+- **Mood sets the tempo.** An actor's mood machine (`setsTempo`) scales its
+  walking and acting laws by one table of factors, read just before the
+  event's start. Consequences (physics) and pauses keep their own time.
+- **Physics is a consequence** in the causing character's act; ties (`on`,
+  `forcedBy`) are made within an act.
+- **Walking.** A place move happens only on a path, at its crossing; no
+  wall is crossed; a door is crossed only while open, and swung from beside
+  it.
+- **Between rooms out of sight, only sound and smell cross (G13).** A
+  `when` or a quantifier never reads a machine whose owner stands out of
+  the acting character's sight. `heard: S` needs the sound to have reached
+  the hearer's room, and the reacting event to start a reaction beat after
+  it (`plus: "a reaction beat"`). `smelled: S` holds only once the smell has
+  wafted between the rooms' centres at the one drift speed.
+- **Orderings on the shared clock (G14 to G16)** are the script
+  supervisor's checks over a solved story, not guards:
+  `{ before, after, why }`. The before moves (a machine's or a group's)
+  make a window that no after move falls inside, and an after move follows
+  it.
+- **One place per object.** An actor's place is its path or its place
+  machine's mark; a prop's is its state's mark, its holder's place, or its
+  door's opening; a knocked ornament is where its law puts it.
+- **Ornaments never break.** A knock falls under gravity, bounces with a
+  coefficient of restitution, and rolls under rolling friction to rest
+  exactly at its spot, solved backward; a spot beyond a knock's speed is
+  refused with the speed it needs. `#cling` is its first floor contact.
+
+## How to write a story
+
+    const world = buildWorld({ inventory: buildInventory(inventory), machines, groups });
+    const plan = buildFloorPlan(world, floorPlan);
+    const solved = solveStory(world, events, plan);
+    checkFinalStates(world, solved);
+    checkOrderings(solved, orderings);
+    const snapshot = worldAt(solved, 12.5);
+
+1. The inventory: actors, fixtures, props, furniture, and each actor's means.
+2. The machines: for each actor its place (a mark per state), its doings
+   and its mood; for each prop its states, movers, means and places (a mark,
+   or `{ heldBy, hands }`; a door names `openStates` instead).
+3. The floor plan: rooms, openings, fixtures, marks, `soundReaches`,
+   `smellReaches` and `outOfSight`.
+4. The events: an actor, one anchor, a law, the moves, and what it emits,
+   faces (a mark), gestures and shows on its face (by name).
+5. The orderings the story needs across rooms, each with its why.
+
+The test stories show each piece small: `tests/doorway_story.mjs` (machines
+and guards), `tests/walking_story.mjs` (the plan and doors) and
+`tests/two_rooms_story.mjs` (perception, tempo, hands, orderings and the
+snapshot).
 
 ## Tests
 
-Every rule has a planted error that it catches, beside a near miss that
-passes. From the repo root:
+From the repo root:
 
     node --test "v3/world/tests/*.test.mjs"
