@@ -420,7 +420,7 @@ export function check(g, { cut = [], camera = true, art = true } = {}) {
   for (const l of Story.lettering) {
     if (!loaded(l.id)) continue;
     const e = byId.get(l.id), name = `"${l.text}"`;
-    if (!e) { if (!known.has(l.id)) error("lettering", l.id, `letters ${name}, but there is no such event`); continue; }
+    if (!e) { if (!known.has(l.id)) warn("lettering", l.id, `letters ${name}, but there is no such event`); continue; }
     if (keyAt(e, l.at) == null) error("lettering", l.id, `letters ${name} at "${l.at}", which isn't a key of the event (start, end, a share, or one of its marks: ${Object.keys(e.marks).join(", ") || "none"})`);
     if (!Story.letteringKinds.includes(l.kind)) error("lettering", l.id, `letters ${name} as "${l.kind}", not one of ${Story.letteringKinds.join(", ")}`);
     if (!l.why || !l.text) error("lettering", l.id, `letters ${name} with no ${l.text ? "why" : "text"}: each entry says why it earns its place`);

@@ -414,7 +414,7 @@ plant("startle: a bolt with no startle first", /^startle: 2\.22 takes dog attitu
   (S) => { ev(S, "2.21s").length = 0.7; });
 plant("startle: a bolt too soon after the startle", /^startle: 2\.22 flees 0\.30 s after the startle \(2\.21s\)/,
   (S) => { delete ev(S, "2.22").after; Object.assign(ev(S, "2.22"), { with: "2.21s", plus: 0.3 }); },
-  (S) => { delete ev(S, "2.22").after; Object.assign(ev(S, "2.22"), { with: "2.21s", plus: 0.5 }); });
+  (S) => { delete ev(S, "2.22").after; Object.assign(ev(S, "2.22"), { with: "2.21s", plus: 0.6 }); });
 plant("startle: a startle off its cause", /^startle: 2\.21s startles dog, but not on its cause/,
   (S) => { ev(S, "2.21s").plus = 0.4; }, (S) => { ev(S, "2.21s").plus = 0.2; });
 
@@ -438,19 +438,20 @@ artPlant("lettering: a gesture's grunt not on the list", /^lettering: 2\.27 lett
   (S, g) => { S.lettering.push({ id: "2.27", at: 0.4, text: "hmm...", kind: "noise", why: "a plant's near miss" }); });
 artPlant("lettering: a \"!\" over him", /^lettering: 1\.34 puts "!" over him from its gesture/,
   (S, g) => { g.Gestures.TABLE["1.34"].bang = "!"; }, (S, g) => { g.Gestures.TABLE["1.34"].up = true; });
-artPlant("faces: a mild smile at an unlisted moment", /^faces: 1\.16 smiles at movie/,
-  (S, g) => { g.Gestures.TABLE["1.16"].smile = "mild"; }, (S, g) => { g.Gestures.TABLE["1.16"].smile = "mild"; S.faces.mild["1.16"] = "a plant's near miss"; });
-artPlant("faces: a frown away from a setback", /^faces: 1\.15 frowns at movie/,
-  (S, g) => { g.Gestures.TABLE["1.15"] = { g: "fume" }; }, (S, g) => { g.Gestures.TABLE["1.15"] = { g: "fume" }; S.faces.cross["1.15"] = "a plant's near miss"; });
+artPlant("faces: a mild smile at an unlisted moment", /^faces: 1\.18 smiles at movie/,
+  (S, g) => { g.Gestures.TABLE["1.18"].smile = "mild"; }, (S, g) => { g.Gestures.TABLE["1.18"].smile = "mild"; S.faces.mild["1.18"] = "a plant's near miss"; });
+artPlant("faces: a frown away from a setback", /^faces: 1\.12 frowns at movie/,
+  (S, g) => { g.Gestures.TABLE["1.12"] = { g: "fume" }; }, (S, g) => { g.Gestures.TABLE["1.12"] = { g: "fume" }; S.faces.cross["1.12"] = "a plant's near miss"; });
 // The dog's head turned away by a pose bug for 1.5 story seconds (refused) or 0.6 (a glance's length).
 const turnedAway = (from, len) => (S, g) => { const dog = g.Poses.dog; g.Poses.dog = (solved, s, m) => { const o = dog(solved, s, m); if (s >= from && s < from + len) o.a = { ...o.a, dir: [-o.a.dir[0], -o.a.dir[1]] }; return o; }; };
-artPlant("gaze: the dog looks away for 1.5 s", /^gaze: 3\.\d+ has the dog looking away from it/, turnedAway(150.0, 1.5), turnedAway(150.0, 0.6));
+artPlant("gaze: the dog looks away for 1.5 s", /^gaze: 2\.\d+ has the dog looking away from it/, turnedAway(58.5, 1.5), turnedAway(58.5, 0.6));
 artPlant("gait: a trot whose paws slide", /^gait: 1\.5 slides dog's planted feet/,
   (S, g) => { g.Poses.PET_GAITS["dog trot"].half = 0.45; }, (S, g) => { g.Poses.PET_GAITS["dog trot"].half = 0.185; });
 artPlant("framing: the innocent pose pushed to the frame's edge", /^framing: 7a has the action/,
   (S) => { shotOf(S, "7a").aim = [16.4, 0.5, 24.2]; }, (S) => { shotOf(S, "7a").aim = [15.33, 0.5, 23.25]; });
 artPlant("blocking: a walk to a place nothing uses", /^blocking: 7\.5 walks him to/,
-  (S, g) => { g.Gestures.TABLE["7.5a"] = { g: "stop" }; }, (S, g) => { g.Gestures.TABLE["7.5a"] = { g: "stop", look: "cat" }; });
+  (S, g) => { g.Gestures.TABLE["7.5a"] = { g: "stop" }; delete g.Gestures.TABLE["7.6"].look; delete g.Gestures.TABLE["7.6"].on; },
+  (S, g) => { g.Gestures.TABLE["7.5a"] = { g: "stop", look: "cat" }; delete g.Gestures.TABLE["7.6"].look; delete g.Gestures.TABLE["7.6"].on; });
 
 cam("shows: the robot at the frame's edge", /^shows: 2a claims robot, which is 5\d% inside the frame/,
   (S) => Object.assign(shotOf(S, "2a"), { aim: [12.0, 0.7, 14.2], fov: 70 }),
