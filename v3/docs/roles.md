@@ -141,13 +141,24 @@ lens, aim and movement, frame by frame.
    - Size the characters so the acting character reads clearly.
    - Never cut a character off at the edge of the frame.
 3. Use height and depth. Keep the camera at eye level for the
-   characters' world. Go low for a pet's point of view and for the
-   intimate follow behind him. Put the room's depth behind the action.
+   characters' world. Go low, to a pet's height, for the pets and
+   for the intimate follow behind him. Put the room's depth behind the action.
 4. Movement is smooth, and it has a reason. Start and stop gently, with
    no jerks or jumps. A still frame is fine when nothing moves.
 5. Leave room ahead of a moving or looking character.
 6. Anticipate a little, but never lead the story.
 7. Keep coverage on the director's side of the line.
+8. **The screen is 16:9 landscape.** A split is two panes side by side,
+   each a near-square half, and each camera composes for the pane it is
+   given.
+9. **The cameras keep one orientation.** Interior cameras point generally
+   toward the back of the house; exterior cameras point generally toward
+   the front of the house. Exterior angles are chosen with special care.
+10. **No first-person shots, but the camera follows his attention.** The
+    robot is the star, and the camera reflects where his attention lies:
+    over his shoulder, with room on the side he is looking toward, or a
+    cut to what he is looking at from a third-person angle. Never
+    through his eyes.
 
 **The one exception to smooth movement:** the first sproing. The camera
 is up close on the bagged tree. When it springs open, the robot falls
