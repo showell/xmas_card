@@ -7,13 +7,13 @@
 // watches the dog go out, and swings it shut behind him (it's cold). Her
 // hand guides the door (door_opening.mjs); she never lets it swing free.
 
-import { followPath, wrap, dist } from "../world/body.mjs";
+import { followPath, wrap, dist, dirOf } from "../world/body.mjs";
 import { path, SPOTS } from "../world/places.mjs";
 import { doorEdge, guide } from "../house/door_opening.mjs";
 
 export const name = "wife";
 export const gait = { accel: 1.4, decel: 2.0, yawRate: 2.4, yawAccel: 8 };
-const WALK = 1.1;
+const WALK = 1.1, STEP = 0.9;
 // How far her hand reaches from where she stands.
 export const REACH = 0.95;
 export const poseRates = { reach: 3 };
@@ -48,10 +48,25 @@ export const tasks = {
     const done = mem.sawAt !== undefined && view.t - mem.sawAt >= (s.react ?? 0);
     return { walk: holdStill(me), pose: { reach: 1 }, door: guide(view.world.door, s.angle), done, keep: true };
   },
-  // She swings it shut, and lets go once it latches.
+  // A step or two straight ahead or straight back, without turning, to
+  // where `to` lies along her facing; `reach`, her hand out as she goes.
+  "steps"(me, view, s) {
+    const [dx, dz] = dirOf(me.heading), to = SPOTS[s.to];
+    const left = (to[0] - me.x) * dx + (to[1] - me.z) * dz;
+    const speed = Math.abs(left) > 0.02 ? Math.sign(left) * Math.min(STEP, Math.sqrt(2 * gait.decel * 0.8 * Math.abs(left))) : 0;
+    const done = Math.abs(left) <= 0.02 && Math.abs(me.speed) < 0.02;
+    if (done) me.at = s.to;
+    return { walk: { speed, heading: me.heading }, pose: { reach: s.reach ?? 0 }, done };
+  },
+  // She stands and looks out, for `seconds`.
+  "watches"(me, view, s, mem) {
+    mem.since = mem.since ?? view.t;
+    return { walk: holdStill(me), pose: { reach: 0 }, done: view.t - mem.since >= s.seconds };
+  },
+  // She takes the knob, swings it shut, and lets go once it latches.
   "shuts the door"(me, view) {
-    const d = view.world.door, shut = d.angle === 0 && d.omega === 0;
-    return { walk: holdStill(me), pose: { reach: shut ? 0 : 1 }, door: shut ? 0 : guide(d, SHUT.target, SHUT.gains), done: shut };
+    const d = view.world.door, shut = d.angle === 0 && d.omega === 0, onKnob = me.pose.reach >= 0.95;
+    return { walk: holdStill(me), pose: { reach: shut ? 0 : 1 }, door: !shut && onKnob ? guide(d, SHUT.target, SHUT.gains) : 0, done: shut };
   },
 };
 

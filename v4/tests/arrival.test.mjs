@@ -67,19 +67,19 @@ test("the door never swings free: while it moves, her hand is on its knob, withi
   }
 });
 
-test("she is seen through the doorway while she opens, holds and shuts the door", () => {
-  for (const f of F) {
+test("she is introduced: she steps into the doorway, in full view, while the dog is out", () => {
+  const seen = F.filter((f) => {
     const w = f.actors.wife;
-    if (w.pose.reach < 0.9) continue;
-    assert.ok(w.x - 0.2 > PLAN.door.a && w.x + 0.2 < PLAN.door.b + 0.1, `she is behind the wall at ${f.t} s (x ${w.x.toFixed(2)})`);
-  }
+    return w.x - 0.2 >= PLAN.door.a && w.x + 0.2 <= PLAN.door.b && w.z < PLAN.F + 0.5 && f.actors.dog.z < PLAN.F;
+  });
+  assert.ok(seen.length * DT >= 0.8, `she is in full view for ${(seen.length * DT).toFixed(2)} s`);
 });
 
-test("it's cold: the door is shut within 1.5 s of the dog going out", () => {
+test("it's cold: she checks on him and the door is shut within 5 s of the dog going out", () => {
   const out = F.findIndex((f) => f.actors.dog.z < PLAN.F);
   const shut = F.findIndex((f, i) => i > out && f.door.angle === 0);
   assert.ok(out > 0 && shut > 0, "the dog goes out and the door shuts");
-  assert.ok(F[shut].t - F[out].t < 1.5, `the door shuts ${(F[shut].t - F[out].t).toFixed(2)} s after the dog is out`);
+  assert.ok(F[shut].t - F[out].t < 5, `the door shuts ${(F[shut].t - F[out].t).toFixed(2)} s after the dog is out`);
 });
 
 test("nobody walks through anybody: the wife, the dog and the husband keep apart", () => {

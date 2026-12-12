@@ -46,8 +46,13 @@ export const cast = {
     { do: "walk", to: "at the door", cue: (v) => v.heard.includes("the truck door"), react: 0.6 },
     { do: "faces", heading: headingTo(SPOTS["at the door"], SPOTS.doorstep) },
     { do: "opens the door", angle: DOOR_OPEN },
-    // It's cold: the moment the dog is out, she shuts it behind him.
-    { do: "holds the door open", angle: DOOR_OPEN, until: (v) => v.world.actors.dog.z < PLAN.F - 0.35, react: 0.15 },
+    // Once the dog is out she lets go (the door, at rest, stays open) and
+    // steps onto the threshold, in full view, to see that he's all right;
+    // then, since it's cold, she steps back and shuts it.
+    { do: "holds the door open", angle: DOOR_OPEN, until: (v) => v.world.actors.dog.z < PLAN.F, react: 0.15 },
+    { do: "steps", to: "on the threshold" },
+    { do: "watches", seconds: 0.8 },
+    { do: "steps", to: "at the door", reach: 1 },
     { do: "shuts the door" },
     { do: "walk", to: "by the oven" },
     { do: "faces", heading: 0 },

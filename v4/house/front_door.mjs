@@ -17,11 +17,14 @@ export function place(hall, hallWidth, F) {
   const spots = {
     doorstep: [door.mid, F - 0.7],
     "inside the doorway": [door.mid - 0.15, F + 0.3],
-    // Where she opens it, holds it and shuts it: on the knob's side, her
-    // hand on the knob through its whole swing, out of its way, and seen
-    // through the doorway (tests/arrival.test.mjs holds her to all three).
-    "at the door": [door.b - 0.15, F + 0.92],
+    // Where she opens it, holds it and shuts it: on the knob's side, beside
+    // the jamb, her hand on the knob through its whole swing, out of its way.
+    "at the door": [door.b, F + 0.9],
   };
+  // Where she steps to look out, in full view: straight ahead of her spot,
+  // toward the doorstep, on the threshold.
+  const at = spots["at the door"], step = spots.doorstep, len = Math.hypot(step[0] - at[0], step[1] - at[1]);
+  spots["on the threshold"] = [at[0] + ((step[0] - at[0]) * 0.75) / len, at[1] + ((step[1] - at[1]) * 0.75) / len];
   return { door, opening: { name: "front doorway", z: F, a: door.a, b: door.b }, spots };
 }
 
