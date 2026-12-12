@@ -62,6 +62,10 @@ export const PLACE_REGION_METRES = 0.5;
 export const SAME_SECONDS = 1e-9;
 const SAME_HEIGHT_METRES = 1e-9;
 
+// How high above where its holder stands a held prop is: in a hand, at arm's
+// height; in a mouth, at the dog's.
+export const HELD_HEIGHT_METRES = Object.freeze({ hands: 0.9, mouth: 0.3 });
+
 // ---- solids ----
 
 // A fixture's solid: { name, box, topMetres }.

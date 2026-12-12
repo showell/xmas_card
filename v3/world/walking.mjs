@@ -15,6 +15,7 @@ import { parseMoveRef } from "./machines.mjs";
 import { outsidePlace, pathSolid, placeRegion, propsCarriedBy, solidsAt, standsOn } from "./physics.mjs";
 import { resolveDeedStep } from "./deed.mjs";
 import { checkShyArgs } from "./reactions.mjs";
+import { resolveFling } from "./tumbles.mjs";
 
 const ROLE = "director";
 
@@ -39,6 +40,7 @@ export function resolvePaths(world, plan, byName, resolved, restOf, shyEnds = ne
   const ctx = { world, plan, restOf, standsAt, resolved, choices, taken: new Set(), fetchedBy: new Map(), placedAt: new Map() };
   for (const e of byName.values()) {
     if (e.law === "shy" && shyEnds.has(e.name)) standsAt.set(e.actor, shyEnds.get(e.name));
+    if (e.law === "fling") { resolveFling(ctx, e); continue; }
     if (!PATH_LAWS.includes(e.law) && e.law !== "set down") continue;
     const label = `event "${e.name}"`;
     if (!world.placeMachineOf.has(e.actor)) fail(ROLE, `${label}: ${e.actor} walks a path but has no place machine`);

@@ -150,6 +150,31 @@ function tumble(args) {
   };
 }
 
+// A prop flung by a spring or knocked loose under gravity, along a law's path
+// (the bag the sproing throws off the tree, onto him or onto the ground): a
+// ballistic arc under gravity from where it was to where it lands, its top
+// FLING_APEX_METRES above the higher end (to tune when drawn). { from: [x, z,
+// height], to: [x, z, height] }, resolved by tumbles.mjs from where the prop
+// is and where its move puts it; "#land" when it lands; `topSpeed`, its
+// fastest, for the audit.
+export const FLING_APEX_METRES = 0.3;
+function fling(args) {
+  const { from, to, ...rest } = args;
+  noArgs("fling", rest);
+  for (const p of [from, to]) if (!Array.isArray(p) || p.length !== 3 || !p.every(Number.isFinite)) throw new Error(`the fling law's from and to are [x, z, height] in metres, got ${JSON.stringify(p)}`);
+  const g = GRAVITY_METRES_PER_SECOND2, top = Math.max(from[2], to[2]) + FLING_APEX_METRES;
+  const upSeconds = Math.sqrt((2 * (top - from[2])) / g), downSeconds = Math.sqrt((2 * (top - to[2])) / g), lengthSeconds = upSeconds + downSeconds;
+  const across = Math.hypot(to[0] - from[0], to[1] - from[1]) / lengthSeconds;
+  return {
+    lengthSeconds, marks: { "#land": lengthSeconds }, topSpeed: Math.hypot(across, g * Math.max(upSeconds, downSeconds)),
+    at: (u) => {
+      const s = clamp01(u) * lengthSeconds, share = s / lengthSeconds;
+      const height = s < upSeconds ? from[2] + g * upSeconds * s - (g * s * s) / 2 : top - (g * (s - upSeconds) ** 2) / 2;
+      return { point: [from[0] + (to[0] - from[0]) * share, from[1] + (to[1] - from[1]) * share], heightMetres: height };
+    },
+  };
+}
+
 // The dog shying away from the ornaments during the strike (characters.md,
 // the dog 4: he flinches and scoots back a little, then watches, stunned).
 // His motion is not closed form: it depends on where the ornaments were, so
@@ -199,11 +224,13 @@ function lieDown(args) {
   };
 }
 
-export const LAWS = { instant, pause, swing, spring, fall, tumble, shy, walk: pathLaw("walk"), run: pathLaw("run"), carry: pathLaw("carry"), fetch, "set down": setDown, "lie down": lieDown };
+export const LAWS = { instant, pause, swing, spring, fall, tumble, fling, shy, walk: pathLaw("walk"), run: pathLaw("run"), carry: pathLaw("carry"), fetch, "set down": setDown, "lie down": lieDown };
 // The laws that walk a path on the floor. The first three walk through
 // marks (`{ to: [marks] }`); fetch and lie down walk where a query sends them.
 export const PATH_LAWS = ["walk", "run", "carry", "fetch", "lie down"];
 export const MARK_PATH_LAWS = ["walk", "run", "carry"];
+// The laws that carry a prop along their path: physics, in a consequence.
+export const CARRYING_LAWS = ["tumble", "fling"];
 
 // Mood sets the tempo (characters.md, "Mood sets his tempo"): hasty is
 // quick, frustrated slow and heavy, resourceful slow and deliberate. Each

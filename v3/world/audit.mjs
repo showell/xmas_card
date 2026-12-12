@@ -47,11 +47,11 @@
 //   checkAudit(solved) -> throws the first violation's WorldError, naming how many more
 
 import { fail } from "./errors.mjs";
-import { PATH_LAWS } from "./laws.mjs";
+import { CARRYING_LAWS, PATH_LAWS } from "./laws.mjs";
 import { PHYSICS_MEANS } from "./machines.mjs";
 import { DOG_LYING_METRES } from "./queries.mjs";
 import { capacityFails, fallSpeedLimit, footprintFails, outsidePlace, placeRegion, radiusOf, REACH, reachGap, SAME_SECONDS, solidAt, solidsAt, standsOn, staticFails, touchFails, usesAt } from "./physics.mjs";
-import { tumbleCarries } from "./tumbles.mjs";
+import { lawCarries } from "./tumbles.mjs";
 import { actorPose, propPlace } from "./snapshot.mjs";
 
 export const AUDIT_STEP_SECONDS = 1 / 30;
@@ -76,9 +76,11 @@ export function auditStory(solved) {
   const poseAt = (actor, t) => actorPose(solved, actor, t);
   const placeOf = (prop, t, stateOf, carried = true) => propPlace(solved, prop, stateOf, t, (a) => poseAt(a, t), carried).place;
   const after = (t) => (m) => solved.stateAt(m, t), before = (t) => (m) => solved.stateBefore(m, t);
-  const tumbles = [...solved.events.values()].filter((ev) => ev.event.law === "tumble");
-  const carries = (ev, prop) => world.machines.get(tumbleCarries(ev.event)).owner === prop;
-  const tumbleOf = (prop, t) => tumbles.find((ev) => t >= ev.startSeconds && t < ev.endSeconds && carries(ev, prop));
+  // The laws carrying a prop (tumbles, flings), and the one carrying a prop at t.
+  const carriers = [...solved.events.values()].filter((ev) => CARRYING_LAWS.includes(ev.event.law));
+  const carries = (ev, prop) => world.machines.get(lawCarries(ev.event)).owner === prop;
+  const tumbleOf = (prop, t) => carriers.find((ev) => t >= ev.startSeconds && t < ev.endSeconds && carries(ev, prop));
+  const speedLimitOf = (ev) => (ev.event.law === "tumble" ? fallLimit : ev.law.topSpeed);
   const heldOrWorn = (place) => Boolean(place.holder || place.wearer);
   const fallLimit = fallSpeedLimit(plan);
   const onTheWay = (actor, t) => [...solved.events.values()].some((ev) => ev.event.actor === actor && MOVING_LAWS.includes(ev.event.law) && t > ev.startSeconds && t < ev.endSeconds);
@@ -98,7 +100,9 @@ export function auditStory(solved) {
     const solids = solidsAt(world, plan, after(t));
     for (const a of actors) now.actors.set(a, poseAt(a, t));
     for (const p of props) {
-      const { place, holder, wearer } = propPlace(solved, p, before(t), t, (a) => now.actors.get(a));
+      // Just before t: a law starting at t doesn't carry it yet.
+      const startsNow = carriers.some((ev) => ev.startSeconds === t && carries(ev, p));
+      const { place, holder, wearer } = propPlace(solved, p, before(t), t, (a) => now.actors.get(a), !startsNow);
       const settled = propPlace(solved, p, after(t), t, (a) => now.actors.get(a));
       now.props.set(p, { pre: { ...place, holder, wearer }, post: { ...settled.place, holder: settled.holder, wearer: settled.wearer } });
     }
@@ -130,7 +134,8 @@ export function auditStory(solved) {
         const was = last.props.get(p).post, dt = t - last.t, d = dist3(was.position, pre.position);
         const carrying = tumbleOf(p, last.t) ?? carrier;
         if (carrying) {
-          if (d > fallLimit * dt + SAME_PLACE_METRES) report("b", p, t, `${p} flies ${d.toFixed(2)} m in ${dt.toFixed(3)} s; faster than any fall (${fallLimit.toFixed(2)} m/s)`);
+          const limit = speedLimitOf(carrying);
+          if (d > limit * dt + SAME_PLACE_METRES) report("b", p, t, `${p} flies ${d.toFixed(2)} m in ${dt.toFixed(3)} s; faster than its ${carrying.event.law} goes (${limit.toFixed(2)} m/s)`);
         } else if (!(heldOrWorn(was) && heldOrWorn(pre) && (was.holder?.actor ?? was.wearer.actor) === (pre.holder?.actor ?? pre.wearer.actor)) && d > SAME_PLACE_METRES) {
           report("b", p, t, `${p} moves ${d.toFixed(2)} m, from ${fmt(was.position)} to ${fmt(pre.position)}, neither held, worn nor carried by a physics law`);
         }
@@ -155,11 +160,16 @@ export function auditStory(solved) {
     if (machine.ownerKind !== "props") continue;
     const prop = machine.owner, { means } = machine.table.get(m.from).get(m.to), t = m.seconds;
     const pm = world.propPlaceMachineOf.get(prop);
-    const carrier = tumbles.find((ev) => t > ev.startSeconds && t < ev.endSeconds && carries(ev, prop));
+    const carrier = carriers.find((ev) => t > ev.startSeconds && t < ev.endSeconds && carries(ev, prop));
     if (carrier && m.event.name !== carrier.name) report("b", prop, t, `"${m.event.name}" moves ${prop} (${m.key}) while "${carrier.name}" carries it, from ${carrier.startSeconds.toFixed(3)} s to ${carrier.endSeconds.toFixed(3)} s; while physics carries a prop, nothing else moves it`);
-    if (m.event.law === "tumble") continue;            // its own move to rest, where its law's path ends
     const pre = propPlace(solved, prop, (x) => m.before.get(x), t, (a) => poseAt(a, t));
     const post = propPlace(solved, prop, after(t), t, (a) => poseAt(a, t));
+    if (CARRYING_LAWS.includes(m.event.law)) {
+      // Its own move, where its law's path ends: a fling lands where the move puts it.
+      const own = solved.events.get(m.event.name), end = own.law.at(1), landed = [...end.point, end.heightMetres];
+      if (m.event.law === "fling" && dist3(landed, post.place.position) > SAME_PLACE_METRES) report("b", prop, t, `"${m.event.name}" lands ${prop} at ${fmt(landed)}, but ${m.key} puts it at ${fmt(post.place.position)}; a law's path ends where its prop lands`);
+      continue;
+    }
     const preHeld = pre.holder || pre.wearer, postHeld = post.holder || post.wearer;
     const prePlace = pre.place, postPlace = post.place;
     const moved = dist3(prePlace.position, postPlace.position);
@@ -191,12 +201,12 @@ export function auditStory(solved) {
     touched.get(m.act).push({ seconds: t, position: prePlace.position }, { seconds: t, position: postPlace.position });
   }
 
-  // (b), (d) for each tumble: its law's path starts exactly where its prop
+  // (b), (d) for each carrying law: its path starts exactly where its prop
   // was, and where and when its act touched the prop.
-  for (const tv of tumbles) {
-    const prop = world.machines.get(tumbleCarries(tv.event)).owner, t = tv.startSeconds;
+  for (const tv of carriers) {
+    const prop = world.machines.get(lawCarries(tv.event)).owner, t = tv.startSeconds;
     const start = tv.law.at(0), from = [...start.point, start.heightMetres];
-    const was = placeOf(prop, t, before(t), false);
+    const was = placeOf(prop, t, after(t), false);         // after its cause's moves at t; its own lands at its end
     if (dist3(was.position, from) > SAME_PLACE_METRES) report("b", prop, t, `"${tv.name}" starts at ${fmt(from)}, but ${prop} is at ${fmt(was.position)}; a law's path starts where its prop is`);
     const why = touchFails(touched.get(solved.actOf(tv.name)) ?? [], from, t);
     if (why) report("d", prop, t, `"${tv.name}" carries ${prop} from ${fmt(from)}, but ${why}; a physics effect starts where and when its cause touched`);

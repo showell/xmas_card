@@ -43,15 +43,13 @@ import { fail, refuseUnknownFields } from "./errors.mjs";
 import { frozenMap } from "./frozen.mjs";
 import { PATH_LAWS } from "./laws.mjs";
 import { WORN_SPOT_HEIGHT_METRES } from "./machines.mjs";
-import { propsHeldBy, propsWornBy } from "./physics.mjs";
+import { HELD_HEIGHT_METRES, propsHeldBy, propsWornBy } from "./physics.mjs";
 import { sampleReaction } from "./reactions.mjs";
-import { tumbleCarries, tumblesOf } from "./tumbles.mjs";
+import { lawCarries, tumblesOf } from "./tumbles.mjs";
 
 // How near the dog an ornament rests to count as at his paws.
 export const AT_THE_PAWS_METRES = 1.0;
-// How high above where its holder stands a held prop is: in a hand, at arm's
-// height; in a mouth, at the dog's.
-export const HELD_HEIGHT_METRES = Object.freeze({ hands: 0.9, mouth: 0.3 });
+export { HELD_HEIGHT_METRES } from "./physics.mjs";
 
 // A place with its position, [x, z, height], every part frozen.
 export function placed(place) {
@@ -104,9 +102,9 @@ function currentEvent(solved, actor, t) {
   return current;
 }
 
-// Whether a tumble event carries `prop`.
+// Whether a carrying law's event (a tumble, a fling) carries `prop`.
 function carries(world, ev, prop) {
-  const machine = tumbleCarries(ev.event);
+  const machine = lawCarries(ev.event);
   return machine !== null && world.machines.get(machine).owner === prop;
 }
 
@@ -115,7 +113,7 @@ function carries(world, ev, prop) {
 // (a prop comes to rest only at its tumble's end). `events` is the solved
 // story's events.
 export function restingPoint(world, events, prop, t, state) {
-  const last = [...events.values()].filter((ev) => ev.startSeconds <= t && carries(world, ev, prop)).sort((x, y) => x.startSeconds - y.startSeconds).pop();
+  const last = [...events.values()].filter((ev) => ev.event.law === "tumble" && ev.startSeconds <= t && carries(world, ev, prop)).sort((x, y) => x.startSeconds - y.startSeconds).pop();
   if (!last) fail("director", `${prop} is "${state}", resting where a tumble stopped, but no tumble carries it there; a prop comes to rest only at the end of its tumble, along the law's path from where it was`);
   return last.law.restPoint;
 }
@@ -152,7 +150,7 @@ export function propPlace(solved, prop, stateOf, t, placeOfActor, carried = true
       place = { room: body.room, point: body.point, heightMetres: (body.heightMetres ?? 0) + HELD_HEIGHT_METRES[p.mouth ? "mouth" : "hands"] };
     }
   }
-  // While a tumble carries it, it is where its law puts it, and how high.
+  // While a law carries it (a tumble, a fling), it is where the law puts it, and how high.
   for (const ev of solved.events.values()) {
     if (!carried || t < ev.startSeconds || t > ev.endSeconds || !carries(world, ev, prop)) continue;
     const at = ev.law.at((t - ev.startSeconds) / ev.law.lengthSeconds);
