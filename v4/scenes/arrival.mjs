@@ -9,12 +9,13 @@
 //            the bed and carry it halfway across the lawn; set it down.
 //            (Your standing order: never step on the dog.)
 //   Wife:    you're inside, holding the front door's knob, and you watch
-//            the dog all along. The moment the engine cuts, open it for him.
+//            the dog all along. The moment the engine cuts, open it for him,
+//            briskly, just far enough for him and for you to lean out.
 //            As soon as he clears the threshold, lean out to see he doesn't
 //            run off; a second later, step back and shut the door, gently,
 //            against the cold, and go back to the kitchen.
 //   Dog:     you're sitting in the living room, facing the door. The moment
-//            it's open enough, out you go at a run, past her legs and out on
+//            it's open enough, you dart out, past her legs and out on
 //            the slant, south-west; keep that line at a trot. Within a
 //            couple of feet of the driveway, lie down, and stay down: watch
 //            your owner from there, turning to keep him in sight. You're the
@@ -24,7 +25,7 @@
 //            sill into the room (out of sight behind the wall).
 //
 //   Camera 1: open on the whole house. When the truck stops, keep him on
-//            the left edge and bring the right edge in, unhurried, toward
+//            the left edge and bring the right edge in, briskly, toward
 //            the cat. When the dog is out the door, bring the right edge in
 //            past the cat, to just right of the door. Once the door is shut,
 //            slowly bring it in past the door too, just enough to leave the
@@ -42,12 +43,11 @@ import * as operator from "../crew/operator.mjs";
 import * as continuity from "./arrival_continuity.mjs";
 import { SPOTS, ROOMS } from "../world/places.mjs";
 import { headingTo } from "../world/body.mjs";
+import { FRONT_DOOR, fromPanel } from "../house/door_opening.mjs";
 export { WIDE as camera } from "../crew/tripod.mjs";
 export { rolling } from "../crew/operator.mjs";
 
 export const name = "the arrival";
-// How far she opens the front door for the dog: about 86 degrees.
-const DOOR_OPEN = 1.5;
 const heard = (sound) => (v) => v.heardSoFar.includes(sound);
 const saw = (event) => (v) => v.saw.includes(event);
 // How far a point is from the driveway (0 on it).
@@ -56,6 +56,22 @@ function fromDriveway([x, z]) {
   const d = ROOMS.driveway;
   return Math.hypot(Math.max(d.x0 - x, 0, x - d.x1), Math.max(d.z0 - z, 0, z - d.z1));
 }
+
+// Where the dog heads out for: two feet from the driveway, two metres in from the street.
+const OUT_TOWARD = [ROOMS.driveway.x1 + TWO_FEET, ROOMS.driveway.z0 + 2.0];
+// How far she opens the front door: just enough to let the dog out and to
+// lean out herself (the panel clear of where she leans by her half width
+// and a little), and a hair more.
+const LEANS_CLEAR = 0.35;
+function openEnough() {
+  for (let a = 0; a <= FRONT_DOOR.stopRadians; a += 0.01) {
+    if (dog.roomToGo({ angle: a }, OUT_TOWARD) && fromPanel(SPOTS["on the threshold"], a) >= LEANS_CLEAR) return a + 0.05;
+  }
+  throw new Error("[arrival] the door can't open far enough for the dog and her");
+}
+const DOOR_OPEN = openEnough();
+// She opens it briskly, to let him out (her hand's spring, door_opening.mjs guide).
+const BRISK = { stiffness: 40, damping: 11, most: 40 };
 
 export const cast = {
   husband: { ...husband, steps: [
@@ -71,7 +87,7 @@ export const cast = {
     { do: "hunches over it", seconds: 1.5 },
   ] },
   wife: { ...wife, steps: [
-    { do: "opens the door", angle: DOOR_OPEN, cue: heard("the truck stops"), react: 0.2 },
+    { do: "opens the door", angle: DOOR_OPEN, gains: BRISK, cue: heard("the truck stops") },
     // Once the dog clears the threshold she lets go (the door, at rest,
     // stays open) and leans out onto it, in full view, to see he doesn't
     // run off; a second later she steps back and, since it's cold, shuts it.
@@ -87,18 +103,18 @@ export const cast = {
     // Out on the slant, south-west, for a spot two feet from the driveway
     // and two metres in from the street (room for his owner to work), and
     // on that line until he is near the driveway.
-    { do: "goes out", toward: [ROOMS.driveway.x1 + TWO_FEET, ROOMS.driveway.z0 + 2.0], cue: (v) => dog.roomToGo(v.world.door), react: 0.2, until: (v, me) => fromDriveway([me.x, me.z]) <= TWO_FEET },
+    { do: "goes out", toward: OUT_TOWARD, cue: (v) => dog.roomToGo(v.world.door, OUT_TOWARD), until: (v, me) => fromDriveway([me.x, me.z]) <= TWO_FEET },
     { do: "lies down" },
   ] },
   cat: { ...cat, steps: [
-    { do: "notices", subject: "dog", cue: saw("the dog is out the door"), react: 0.2 },
+    { do: "notices", subject: "dog", cue: saw("the dog is out the door") },
     { do: "jumps down", to: "below the sill" },
   ] },
 };
 
 export const crew = {
   operator: { ...operator, steps: [
-    { do: "frames", right: "the cat", ease: 2.0, cue: heard("the truck stops"), until: saw("the dog is out the door") },
+    { do: "frames", right: "the cat", ease: 1.0, cue: heard("the truck stops"), until: saw("the dog is out the door") },
     { do: "frames", right: "the door", until: (v) => v.world.door.angle === 0 },
     { do: "frames", right: "short of the door", ease: 3.0 },
   ] },

@@ -102,13 +102,15 @@ test("we see the cat get up and turn his head to the dog before he goes out of f
   const up = ALL.findIndex((f, i) => i >= n && f.actors.cat.pose.rise >= 0.98);
   assert.ok(up > 0, "he gets up");
   m = Math.max(m, up);
-  // All of him in frame from the cue until half a second after the turn, and big enough to see.
+  // All of him in frame from the cue until a beat (a fifth of a second)
+  // after the turn, and big enough to see. He's quick.
+  const BEAT = Math.round(0.2 / DT);
   const c = ALL[n].actors.cat, corners = [[c.x - 0.25, c.y, c.z], [c.x + 0.25, c.y, c.z], [c.x - 0.25, c.y + 0.45, c.z], [c.x + 0.25, c.y + 0.45, c.z]];
-  for (const f of ALL.slice(n, m + Math.round(0.5 / DT))) for (const p of corners) assert.ok(inFrame(camOf(f), p), `the cat leaves the frame mid-turn at ${f.t} s`);
+  for (const f of ALL.slice(n, m + BEAT)) for (const p of corners) assert.ok(inFrame(camOf(f), p), `the cat leaves the frame mid-turn at ${f.t} s`);
   const cam = camOf(ALL[m]), tall = cam.project([c.x, c.y, c.z]).y - cam.project([c.x, c.y + 0.45, c.z]).y;
   assert.ok(tall > 30, `the cat is ${tall.toFixed(0)} px tall`);
   // He stays on the sill until we have seen it all.
-  for (const f of ALL.slice(n, m + Math.round(0.5 / DT))) assert.deepEqual([f.actors.cat.x, f.actors.cat.z, f.actors.cat.y], [c.x, c.z, c.y], `he leaves the sill before we see him turn, at ${f.t} s`);
+  for (const f of ALL.slice(n, m + BEAT)) assert.deepEqual([f.actors.cat.x, f.actors.cat.z, f.actors.cat.y], [c.x, c.z, c.y], `he leaves the sill before we see him turn, at ${f.t} s`);
 });
 
 test("down on the floor, the cat is hidden by the wall below the window", () => {

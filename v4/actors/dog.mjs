@@ -27,7 +27,7 @@ export const gait = { accel: 2.2, decel: 3, yawRate: 3.0, yawAccel: 8 };
 // gradually; his head leads. If his owner gets near the end of his neck's
 // reach, he shuffles round quicker (SHUFFLE), so he never has to look away.
 const LYING = { accel: 2.2, decel: 3, yawRate: 0.3, yawAccel: 1.2 };
-const SHUFFLE = { accel: 2.2, decel: 3, yawRate: 1.0, yawAccel: 3 };
+const SHUFFLE = { accel: 2.2, decel: 3, yawRate: 0.34, yawAccel: 3 };
 // His neck: how far his head turns from his body (radians, across), how
 // far up or down, how quickly it turns, and where it pivots in his own
 // frame ([forward, up] metres), standing and lying. His gaze (`me.gaze`:
@@ -38,19 +38,38 @@ export const NECK = { turn: 2.0, pitch: [-0.6, 1.0], rate: 6, pivot: { stand: [0
 // His body turns to keep his owner within his neck's reach, and if it ever
 // could not, the scene stops here rather than show him looking away.
 const REACH_SAFE = NECK.turn - 0.2;
-// His paces: a quick dart out of the door; then a trot to his owner.
-const RUN = 2.0, TROT = 0.96;
+// His paces: a dart out of the door, off the mark like a shot; then a trot
+// to his owner.
+const RUN = 4.0, TROT = 0.96;
+const DARTING = { accel: 8, decel: 5, yawRate: 4.0, yawAccel: 30 }, CORNER = 1.2, LEAD = 0.15;
 // Where he looks when he watches his owner: his face.
 const OWNER_FACE = 1.75;
 // Half his width and half his length; three feet, in metres; how far the
 // dart carries him past the threshold before he slows to a trot.
-const HALF_WIDTH = 0.15, HALF_LENGTH = 0.35, THREE_FEET = 0.914, DART = 1.5, ROOM = 0.1;
+const HALF_WIDTH = 0.15, HALF_LENGTH = 0.35, THREE_FEET = 0.914, DART = 1.5, ROOM = 0.2;
 // `down`: 0 standing, 1 lying; he lies down (and gets up) in a little under a second.
 export const poseRates = { wag: 3, down: 1.5 };
 
-// Is the door open enough for him? Its free edge is clear of his way out
-// (straight out through the doorway) by his half width and a little room.
-export const roomToGo = (door) => doorEdge(door.angle)[0] <= SPOTS["inside the doorway"][0] - HALF_WIDTH - ROOM;
+// His way out: through the arch, past her, and on along the slant toward
+// `toward`, a metre beyond it.
+export function wayOut(toward) {
+  const from = SPOTS["past her"], len = dist(from, toward), on = (len + 1) / len;
+  return [SPOTS["arch, front end"], from, [from[0] + (toward[0] - from[0]) * on, from[1] + (toward[1] - from[1]) * on]];
+}
+// Is the door open enough for him? Its panel, hinge to free edge, is clear
+// of his way out by his half width and a little room.
+export function roomToGo(door, toward) {
+  const panel = [PLAN.door.hinge, doorEdge(door.angle)], way = wayOut(toward);
+  for (let i = 0; i + 1 < way.length; i++) if (segmentsApart(panel, [way[i], way[i + 1]]) < HALF_WIDTH + ROOM) return false;
+  return true;
+}
+// How far apart two segments are (0 if they cross).
+function segmentsApart([a, b], [c, d]) {
+  const cross = (o, p, q) => (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0]);
+  if (Math.sign(cross(a, b, c)) !== Math.sign(cross(a, b, d)) && Math.sign(cross(c, d, a)) !== Math.sign(cross(c, d, b))) return 0;
+  const toSeg = (p, [s, e]) => { const vx = e[0] - s[0], vz = e[1] - s[1], k = Math.max(0, Math.min(1, ((p[0] - s[0]) * vx + (p[1] - s[1]) * vz) / (vx * vx + vz * vz))); return Math.hypot(p[0] - s[0] - k * vx, p[1] - s[1] - k * vz); };
+  return Math.min(toSeg(a, [c, d]), toSeg(b, [c, d]), toSeg(c, [a, b]), toSeg(d, [a, b]));
+}
 
 export function start(spot, heading, posture = "lying") {
   const [x, z] = SPOTS[spot];
@@ -63,14 +82,27 @@ export const tasks = {
   // is the watcher). A quick dart, slowing to a trot a metre and a half past
   // the door; on he trots along the same line until `until` (view, me).
   "goes out"(me, view, s, mem) {
-    const from = SPOTS["past her"], len = dist(from, s.toward), on = (len + 1) / len;
-    mem.points = mem.points ?? [SPOTS["arch, front end"], from, [from[0] + (s.toward[0] - from[0]) * on, from[1] + (s.toward[1] - from[1]) * on]];
-    const out = followPath(me, mem.points, mem, RUN, gait);
+    mem.points = mem.points ?? wayOut(s.toward);
+    // Like a runner, he leans into each turn a little before its corner.
+    mem.leg = mem.leg ?? 0;
+    if (mem.leg < mem.points.length - 1 && dist([me.x, me.z], mem.points[mem.leg]) < Math.max(0.35, me.speed * LEAD)) mem.leg++;
+    const out = followPath(me, mem.points, mem, RUN, DARTING);
     me.posture = "move";
     const events = [];
     if (!mem.cleared && me.z < PLAN.F - HALF_LENGTH) { mem.cleared = true; events.push({ name: "the dog clears the threshold" }); }
     if (!mem.out && me.z < PLAN.F - THREE_FEET) { mem.out = true; events.push({ name: "the dog is out the door" }); }
-    const past = PLAN.F - me.z, speed = past > DART - 0.5 ? Math.max(TROT, out.speed - (past - (DART - 0.5)) * 2) : Math.max(out.speed, 0.8);
+    const past = PLAN.F - me.z;
+    let speed = past > DART - 0.5 ? Math.max(TROT, out.speed - (past - (DART - 0.5)) * 2) : Math.max(out.speed, 0.8);
+    // He brakes into each corner of his way, so he turns on it and not wide
+    // into the jamb or the door; then bursts on out of it.
+    // (The sharper the corner, the slower he takes it: his turning circle
+    // at CORNER m/s turned a radian.)
+    const leg = mem.leg ?? 0, P = mem.points;
+    if (leg < P.length - 1) {
+      const turn = Math.abs(wrap(headingTo(P[leg], P[leg + 1]) - headingTo([me.x, me.z], P[leg])));
+      const fast = Math.min(RUN, CORNER / Math.max(0.1, turn));
+      speed = Math.min(speed, Math.sqrt(fast ** 2 + 2 * DARTING.decel * 0.8 * Math.max(0, dist([me.x, me.z], P[leg]) - 0.35)));
+    }
     // Inside, he looks where he runs; past the threshold, at his owner.
     // (Between the threshold and three feet out his head turns to his
     // owner; from three feet out the invariant holds.)
@@ -79,7 +111,7 @@ export const tasks = {
     if (!mem.cleared) gazeToward(me, { heading: out.heading, pitch: -0.1 });
     else if (!mem.out) { gazeToward(me, gazeAt(me, face)); look = face; }
     else look = onOwner(me, view);
-    return { walk: { ...out, speed: Math.min(speed, RUN) }, look, pose: { wag: 0.9 }, done: mem.out && s.until(view, me), keep: true, events };
+    return { walk: { ...out, speed: Math.min(speed, RUN) }, gait: DARTING, look, pose: { wag: 0.9 }, done: mem.out && s.until(view, me), keep: true, events };
   },
   // He stops where he is and lies down, and stays down: from now on he
   // watches his owner from there (his standing orders, `me.down`).

@@ -23,7 +23,7 @@ import * as scene from "../scenes/arrival.mjs";
 const take = run(scene), F = take.frames;
 // Top speeds and turn rates, a little over each body's limits.
 // The cat's: his leap off the sill, and his twist as he leaps.
-const SPEED = { husband: 1.55, wife: 1.45, dog: 2.05, cat: 1.5 };
+const SPEED = { husband: 1.55, wife: 1.45, dog: 4.05, cat: 1.5 };
 const YAW = { husband: 2.45, wife: 2.45, dog: 4.05, cat: 3.05 };
 
 test("every actor moves continuously, at most its top speed and turn rate", () => {
@@ -96,15 +96,27 @@ test("one event leads to the next: off camera she has the knob before the engine
   const w = F[stop].actors.wife;
   assert.ok(w.holdingKnob && w.pose.reach > 0.9 && reachesKnob(w, 0), "her hand is on the knob when the engine cuts");
   for (const f of F.slice(0, stop + 1)) assert.equal(f.door.angle, 0, `the door opens before the engine cuts, at ${f.t} s`);
-  const opens = firstAfter(stop, (f) => f.door.angle > 0);
-  assert.ok(secs(stop, opens) < 0.5, `the door opens ${secs(stop, opens).toFixed(2)} s after the engine cuts`);
+  const opens = firstAfter(stop, (f) => f.door.omega > 0);
+  // She hears it the frame after it's made and pulls; the door swings with her pull the frame after that.
+  assert.ok(opens - stop <= 2, `the door opens ${opens - stop} frames after the engine cuts`);
 });
 
-test("the dog goes the moment the door is open enough", () => {
-  const stop = soundAt("the truck stops");
-  const room = firstAfter(stop, (f) => dogMod.roomToGo(f.door)), goes = firstAfter(stop, (f) => f.actors.dog.speed > 0.05);
+test("she opens the door briskly, just far enough for the dog and for her to lean out, well short of a right angle", () => {
+  const most = Math.max(...F.map((f) => f.door.angle)), toward = scene.cast.dog.steps[0].toward;
+  assert.ok(dogMod.roomToGo({ angle: most }, toward), "not far enough for the dog");
+  assert.ok(most < 1.2, `she opens it ${(most * 180 / Math.PI).toFixed(0)} degrees`);
+  const stop = soundAt("the truck stops"), room = firstAfter(stop, (f) => dogMod.roomToGo(f.door, toward));
+  assert.ok(secs(stop, room) < 0.6, `the dog has room ${secs(stop, room).toFixed(2)} s after the engine cuts`);
+});
+
+test("the dog darts: he goes the frame he has room, and is out over the threshold in a moment", () => {
+  const stop = soundAt("the truck stops"), toward = scene.cast.dog.steps[0].toward;
+  const room = firstAfter(stop, (f) => dogMod.roomToGo(f.door, toward)), goes = firstAfter(stop, (f) => f.actors.dog.speed > 0.05);
   assert.ok(room > 0 && goes >= room, "he waits for room");
-  assert.ok(secs(room, goes) < 0.5, `he goes ${secs(room, goes).toFixed(2)} s after there is room`);
+  assert.ok(goes - room <= 1, `he goes ${goes - room} frames after there is room`);
+  const clears = madeAt("the dog clears the threshold");
+  // About two metres from where he waits to all of him over the threshold.
+  assert.ok(secs(goes, clears) < 1.1, `he clears the threshold ${secs(goes, clears).toFixed(2)} s after he goes`);
 });
 
 test("she leans out as soon as the dog clears the threshold, watches him a second, and shuts the door gently", () => {

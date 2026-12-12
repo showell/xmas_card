@@ -17,7 +17,7 @@ export const ASPECT = 9 / 16;
 const WIDE_AIM = [lotMid, 1.9, PLAN.F - 2], WIDE_FOV = 48;
 const d = [WIDE_AIM[0] - POSITION[0], WIDE_AIM[1] - POSITION[1], WIDE_AIM[2] - POSITION[2]];
 // The head's limits: degrees a second, and degrees a second each second.
-export const LIMITS = { yawRate: 3, yawAccel: 2, tiltRate: 2, tiltAccel: 1.5, fovRate: 4, fovAccel: 2.5 };
+export const LIMITS = { yawRate: 5, yawAccel: 4, tiltRate: 3, tiltAccel: 2.5, fovRate: 8, fovAccel: 6 };
 const RAD = Math.PI / 180;
 
 export function start() {

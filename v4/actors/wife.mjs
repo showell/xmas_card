@@ -50,10 +50,11 @@ export const tasks = {
   "faces"(me, view, s) {
     return { walk: { speed: 0, heading: s.heading }, pose: { reach: 0, headTilt: 0 }, done: Math.abs(wrap(s.heading - me.heading)) < 0.06 && Math.abs(me.yaw) < 0.15 };
   },
-  // Her hand on the knob, she pulls the door open to `angle`, watching the dog.
+  // Her hand on the knob, she pulls the door open to `angle` (as briskly
+  // as `gains` say), watching the dog.
   "opens the door"(me, view, s) {
     const d = view.world.door, look = watchDog(me, view.world), done = Math.abs(d.angle - s.angle) < 0.05 && Math.abs(d.omega) < 0.1;
-    return { walk: { speed: 0, heading: look.heading }, pose: { reach: 1, headTilt: look.headTilt }, door: me.pose.reach >= 0.95 ? guide(d, s.angle) : 0, done };
+    return { walk: { speed: 0, heading: look.heading }, pose: { reach: 1, headTilt: look.headTilt }, door: me.pose.reach >= 0.95 ? guide(d, s.angle, s.gains) : 0, done };
   },
   // She holds it at `angle`, watching the dog, until `until` has been true for `react` seconds.
   "holds the door open"(me, view, s, mem) {

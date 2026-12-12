@@ -34,6 +34,13 @@ export function guide(door, target, { stiffness = 8, damping = 4, most = 6 } = {
   return Math.max(-most, Math.min(most, push));
 }
 
+// How far a point [x, z] is from the door's panel, hinge to free edge, at an angle.
+export function fromPanel(p, angle) {
+  const [hx, hz] = FRONT_DOOR.hinge, [ex, ez] = doorEdge(angle), vx = ex - hx, vz = ez - hz;
+  const k = Math.max(0, Math.min(1, ((p[0] - hx) * vx + (p[1] - hz) * vz) / (vx * vx + vz * vz)));
+  return Math.hypot(p[0] - (hx + k * vx), p[1] - (hz + k * vz));
+}
+
 // The door's free edge (where its knob is), at an angle.
 export function doorEdge(angle) {
   const [hx, hz] = FRONT_DOOR.hinge;

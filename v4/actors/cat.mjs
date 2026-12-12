@@ -26,10 +26,11 @@ const TWIST = { accel: 2, decel: 3, yawRate: 3, yawAccel: 15 };
 // His head turns quickly (nod: radians, chin down). `rise`: 0 lying, 1 up
 // and arched. `leap`: the leap's phase (0 gathering .. 0.4 the push .. 1
 // landed; the art's keyed leap), quick.
-export const poseRates = { eye: 5, flick: 2.5, twitch: 6, nod: 3, look: 3, rise: 2.5, leap: 1.6 };
-// How long he looks at what he noticed before he jumps down (seconds); how
-// hard he springs up as he leaves the sill (m/s); the leap's phases.
-const LOOK = 1.0, SPRING = 1.2, PUSH = 0.4, AIR = 0.85, LANDED = 1;
+export const poseRates = { eye: 5, flick: 2.5, twitch: 6, nod: 4, look: 4, rise: 5, leap: 3 };
+// How long he looks at what he noticed before he jumps down (seconds): a
+// glance, he's quick; how hard he springs up as he leaves the sill (m/s);
+// the leap's phases.
+const LOOK = 0.35, SPRING = 1.2, PUSH = 0.4, AIR = 0.85, LANDED = 1;
 
 export function start(spot, heading) {
   const [x, z] = SPOTS[spot];
