@@ -447,8 +447,18 @@ const turnedAway = (from, len) => (S, g) => { const dog = g.Poses.dog; g.Poses.d
 artPlant("gaze: the dog looks away for 1.5 s", /^gaze: 2\.\d+ has the dog looking away from it/, turnedAway(58.5, 1.5), turnedAway(58.5, 0.6));
 artPlant("gait: a trot whose paws slide", /^gait: 1\.5 slides dog's planted feet/,
   (S, g) => { g.Poses.PET_GAITS["dog trot"].half = 0.45; }, (S, g) => { g.Poses.PET_GAITS["dog trot"].half = 0.185; });
-artPlant("framing: the innocent pose pushed to the frame's edge", /^framing: 7a has the action/,
+artPlant("framing: the innocent pose pushed to the frame's edge", /^framing: 7a has its subject, cat/,
   (S) => { shotOf(S, "7a").aim = [16.4, 0.5, 24.2]; }, (S) => { shotOf(S, "7a").aim = [15.33, 0.5, 23.25]; });
+artPlant("framing: her walk to the tree cut at the frame's edge", /^framing: 8f wife cuts wife \(8\.15\)/,
+  (S) => Object.assign(shotOf(S, "8f"), { aim: [17.29, 1.0, 23.99], fov: 43.2, move: { ...shotOf(S, "8f").move, aim: [18.71, 1.3, 23.67], fov: 28.8 } }),
+  (S) => Object.assign(shotOf(S, "8f"), { aim: [15.7, 1.1, 22.4], fov: 46 }));
+artPlant("size: the lecture pulled back past 30%", /^size: 7d has its subject, robot \(\S+\), \d+% of the frame's height .* \(at least 30%\)/,
+  (S) => { shotOf(S, "7d").fov = 70; }, (S) => { shotOf(S, "7d").fov = 50; });
+artPlant("size: an establishing wide held to 15%", /^size: 7d has its subject, robot \(\S+\), \d+% .*, an establishing wide\)/,
+  (S) => { S.crew.wides = { "7d": "a plant" }; shotOf(S, "7d").fov = 110; }, (S) => { S.crew.wides = { "7d": "a plant" }; shotOf(S, "7d").fov = 70; });
+artPlant("size: more than three establishing wides", /^size: - lists 4 establishing wides/,
+  (S) => { S.crew.wides = { "1a": "a plant", "1c": "a plant", "3a": "a plant", "8a": "a plant" }; },
+  (S) => { S.crew.wides = { "1a": "a plant", "1c": "a plant", "3a": "a plant" }; });
 artPlant("blocking: a walk to a place nothing uses", /^blocking: 7\.5 walks him to/,
   (S, g) => { g.Gestures.TABLE["7.5a"] = { g: "stop" }; delete g.Gestures.TABLE["7.6"].look; delete g.Gestures.TABLE["7.6"].on; },
   (S, g) => { g.Gestures.TABLE["7.5a"] = { g: "stop", look: "cat" }; delete g.Gestures.TABLE["7.6"].look; delete g.Gestures.TABLE["7.6"].on; });

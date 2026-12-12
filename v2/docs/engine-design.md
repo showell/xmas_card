@@ -299,11 +299,12 @@ each cut.
 | startle | a pet's flight state (`Story.flights`: the dog's `bolting`, the cat's `fled`) reached from anything but `startled`; a startle not on its cause (within 0.2 s); a flight under 0.5 s after its startle; the startle on screen under 0.5 movie s | error |
 | faces | his face away from neutral but at the listed moments (`story/faces.js`): a mild smile outside a `mild` event, the beam before `full`, a frown away from a setback (2.5 s after it) and not a listed cross act | error |
 | gaze | on screen and still, the dog (and the cat) faces the action's focus (`engine/gaze.js`) more than 40 degrees off for over 1 movie s; a glance (`glance:`) is at most 0.4 story s | error |
-| framing | in a view, the action (the things of the beats under way) is centred outside the middle third for over 1 movie s; a character of a beat is cut by the frame's edge (part in, part out) for over 1 movie s, but in a close-up | error |
+| framing | in a view, the main subject (the thing of the latest story beat under way that the view shows, else of the latest body event; or the shot's written `subject`, a reaction shot's) is centred outside the middle third for over 0.5 movie s; a character of a beat is cut by the frame's edge (part in, part out) for over 1 movie s, but in a close-up | error |
+| size | a character subject's standing height on screen is under 30% of the frame's height for over 0.5 movie s (15% in an establishing wide on `Story.crew.wides`: at most 3, each with its reason) | error |
 | blocking | a move of his ends more than 2.5 m from anything it or his next two events handle (6 m of what they look at); idle, he hides a beat's thing from the camera for over 1 s | error |
 | gait | in a walk, trot, gallop, tiptoe, carry or drag, planted feet slide over 25% of the distance covered (per stance, averaged) | error |
 
-The last seven are the director's rules of 12-12 (silent film, the dog
+The last eight are the director's rules of 12-12 (silent film, the dog
 watches the action, startles before flights, feet that step, a neutral
 face, blocking and framing). `tools/art_checks.mjs` runs the ones over
 drawn poses, with the drawing scripts loaded in Node (`load({ page: true
