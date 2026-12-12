@@ -239,7 +239,8 @@ moves:
      robot is strong enough to move furniture, and he does it once: the
      little side table. He lifts and carries the tree easily, but he can't
      push the opened tree through the door. She can't lift the turkey,
-     which is why she calls him.
+     which is why she calls him. The cat is strong enough to dislodge
+     ornaments with his paws.
 4. Every prop is always somewhere, and it moves only through an event.
    Nothing vanishes or teleports between cuts.
 5. Props remember what happened to them:
