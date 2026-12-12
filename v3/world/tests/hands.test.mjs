@@ -20,6 +20,7 @@ function treeInHisArms(heelMeans) {
     name: "tree", owner: "tree", movers: ["robot"], means: "hands 2",
     states: ["on the lawn", "in his arms"], initial: "on the lawn", moves: ["on the lawn -> in his arms"],
     places: { "on the lawn": "by the truck", "in his arms": { heldBy: "robot", hands: 2 } },
+    widths: { "on the lawn": 0.5, "in his arms": 0.5 },
   });
   const door = machineSpec(s, "front door");
   door.states.push("shut behind him");
@@ -78,6 +79,7 @@ function withTheCat(change) {
   o.states.push("knocked off");
   o.moves = [{ move: "in the box -> in his hand -> hung high", movers: ["robot"], means: "hands 1" }, { move: "hung high -> knocked off", movers: ["cat"], means: "paw" }];
   o.places["knocked off"] = "dog's spot";
+  o.widths["knocked off"] = 0.08;
   change(s);
   return () => buildStory(s);
 }

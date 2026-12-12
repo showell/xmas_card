@@ -13,7 +13,7 @@ imports from v2. The world knows nothing of cameras, panes or frames.
 |---|---|
 | `errors.mjs` | `WorldError`, which names the role that owns each error |
 | `inventory.mjs` | `buildInventory`: actors, fixtures and props, furniture, who may move what, and each actor's means (hands, paw, foot) (G9, G10) |
-| `machines.mjs` | `buildWorld`: machines as data, movers and means per move, guards (`when`, `all`, `none`, `any`, `on`, `forcedBy`, `heard`, `smelled`), final states, groups, places, mood tempo (G1 to G5, G11, G12, G13) |
+| `machines.mjs` | `buildWorld`: machines as data, movers and means per move, guards (`when`, `all`, `none`, `any`, `on`, `forcedBy`, `heard`, `smelled`), final states, groups, places, a prop's widths, mood tempo (G1 to G5, G11, G12, G13) |
 | `laws.mjs` | the laws of motion in closed form, the named pauses, the reaction beat, the smell's drift, the mood tempo factors, a knocked ornament's tumble (fall, bounces, roll), and the dog's shy |
 | `geometry.mjs` | paths and points on the floor |
 | `floorplan.mjs` | `buildFloorPlan`: rooms, fixtures' places, openings and their doors, walls, marks, how far sound and smell carry, and which rooms are out of sight |
@@ -52,6 +52,11 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
 - **Walking.** A place move happens only on a path, at its crossing; no
   wall is crossed; a door is crossed only while open, and swung from beside
   it.
+- **Agency is bounded by physics: carried size through openings.** A prop
+  has a width in every state of one of its machines (`widths`). Every prop
+  the walker holds at a crossing has a width then, and it fits the
+  opening's span. The opened tree is wider than the front door, so it jams;
+  the bagged tree passes.
 - **Between rooms out of sight, only sound and smell cross (G13).** A
   `when` or a quantifier never reads a machine whose owner stands out of
   the acting character's sight. `heard: S` needs the sound to have reached

@@ -34,7 +34,8 @@
 // crossing into the new place's room (or at its end, within one room). A
 // path crosses no wall, and crosses an opening with a door only while the
 // door is in one of its open states. A door moves only by a character's
-// swing, made from one of the rooms its opening joins (G7).
+// swing, made from one of the rooms its opening joins (G7). A prop the
+// walker holds at a crossing has a width then, and fits the opening.
 //
 // Perception (G13, with a floor plan). An event may emit a sound or a smell,
 // from its actor's room. `heard: S` holds for the acting character if a
@@ -524,9 +525,23 @@ export function solveStory(world, events, plan = null) {
   return Object.freeze(solved);
 }
 
+// Carried size through openings: every prop the walker holds at a crossing
+// has a width in its state then (machines.mjs, `widths`), and it fits the
+// opening's span. The opened tree is wider than the front door, so it jams.
+function checkCarriedFits(world, label, actor, crossing, stateAt) {
+  const { opening, seconds } = crossing;
+  const openingMetres = opening.b - opening.a;
+  for (const { prop } of propsHeldBy(world, (name) => stateAt(name, seconds), actor)) {
+    const wm = world.widthMachineOf.get(prop);
+    if (!wm) fail("set and props", `${label}: ${actor} carries ${prop} through the ${opening.name}, but ${prop} has no width; give one of its machines widths`);
+    const state = stateAt(wm.name, seconds), metres = wm.widths.get(state);
+    if (metres > openingMetres) fail(ROLE, `${label}: ${actor} carries ${prop} through the ${opening.name} at ${seconds.toFixed(3)} s, but ${prop} is ${metres} m wide (${wm.name}: ${state}) and the ${opening.name} is ${openingMetres} m wide; it jams`);
+  }
+}
+
 // The floor plan's rules on the solved story: one path at a time per actor,
-// no wall crossed, doors open where crossed, and doors swung from beside
-// them. (A path's rooms match its actor's place by construction: every
+// no wall crossed, carried props fit the openings they pass, doors open
+// where crossed, and doors swung from beside them. (A path's rooms match its actor's place by construction: every
 // crossing carries a place move, and every place move a crossing.)
 function checkWalking(world, plan, times, stateAt) {
   const lastPathOf = new Map();
@@ -542,6 +557,7 @@ function checkWalking(world, plan, times, stateAt) {
       const walls = plan.wallsCrossed(law.path);
       if (walls.length > 0) fail(ROLE, `${label}: its path crosses the ${walls[0].room}'s wall at ${walls[0].x !== undefined ? `x ${walls[0].x}` : `z ${walls[0].z}`}`);
       for (const c of timedCrossings(plan, t)) {
+        checkCarriedFits(world, label, event.actor, c, stateAt);
         if (c.opening.door === null) continue;
         const state = stateAt(c.opening.door.name, c.seconds);
         if (!c.opening.door.openStates.has(state)) fail(ROLE, `${label}: crosses the ${c.opening.name} at ${c.seconds.toFixed(3)} s, while ${c.opening.door.name} is "${state}"`);

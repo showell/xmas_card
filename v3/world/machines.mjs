@@ -53,6 +53,10 @@
 // actor's is a mark, a prop's a mark or `{ heldBy: actor }`. A door's place
 // is its opening (`openStates`). An object has at most one place machine.
 //
+// Sizes. `widths: { state: metres }` on one of a prop's machines gives its
+// width in every state of that machine; a held prop is carried through an
+// opening only if it fits (events.mjs). So the opened tree jams in the door.
+//
 // Final states (G3). `final` names the state the machine must end the story
 // in. It must be absorbing (no move out), and the end check (checkFinalStates
 // in events.mjs) holds every machine to it.
@@ -65,7 +69,7 @@
 import { fail, refuseUnknownFields } from "./errors.mjs";
 import { MOOD_TEMPO_FACTORS } from "./laws.mjs";
 
-const MACHINE_FIELDS = ["name", "owner", "states", "initial", "moves", "movers", "means", "final", "places", "openStates", "setsTempo"];
+const MACHINE_FIELDS = ["name", "owner", "states", "initial", "moves", "movers", "means", "final", "places", "openStates", "setsTempo", "widths"];
 const MOVE_FIELDS = ["move", "movers", "means", "guards"];
 // A prop move's means: a body's (its mover uses it) or physics' (a
 // consequence of the causing character's act, needing no free hand).
@@ -267,7 +271,22 @@ function buildMachine(inventory, spec) {
     for (const s of states) if (!(s in MOOD_TEMPO_FACTORS)) fail(role, `${what}: sets the tempo, but "${s}" has no tempo factor; the moods with one: ${Object.keys(MOOD_TEMPO_FACTORS).join(", ")}`);
   }
 
-  return Object.freeze({ name, owner: spec.owner, ownerKind, role, states, initial: spec.initial, final, table, places, openStates, setsTempo: spec.setsTempo === true });
+  // A prop's size: its width in metres in every state of this machine (the
+  // tree bagged is narrow, the tree open is wide). A carried prop passes an
+  // opening only if its width fits (events.mjs).
+  let widths = null;
+  if (spec.widths !== undefined) {
+    if (isActorMachine) fail(role, `${what}: widths belong to a prop's machine`);
+    if (spec.widths === null || typeof spec.widths !== "object" || Array.isArray(spec.widths)) fail(role, `${what}: widths is an object from state to metres`);
+    for (const s of Object.keys(spec.widths)) if (!states.has(s)) fail(role, `${what}: widths names "${s}", which isn't one of its states`);
+    for (const s of states) {
+      const w = spec.widths[s];
+      if (typeof w !== "number" || !Number.isFinite(w) || !(w > 0)) fail(role, `${what}: state "${s}" has a width in metres, more than 0, got ${JSON.stringify(w)}`);
+    }
+    widths = new Map(Object.entries(spec.widths));
+  }
+
+  return Object.freeze({ name, owner: spec.owner, ownerKind, role, states, initial: spec.initial, final, table, places, openStates, setsTempo: spec.setsTempo === true, widths });
 }
 
 // The guards' names must name what exists: machines, groups, states, moves.
@@ -339,6 +358,13 @@ export function buildWorld({ inventory, machines: machineSpecs, groups: groupSpe
     tempoMachineOf.set(m.owner, m);
   }
 
+  // One width machine per prop, so a prop has one width at a time.
+  const widthMachineOf = new Map();
+  for (const m of machines.values()) if (m.widths !== null) {
+    if (widthMachineOf.has(m.owner)) fail(m.role, `prop "${m.owner}" has two machines with widths, ${widthMachineOf.get(m.owner).name} and ${m.name}; a prop has one width at a time`);
+    widthMachineOf.set(m.owner, m);
+  }
+
   const groups = buildGroups(groupSpec, machines);
   for (const machine of machines.values()) checkGuardReferences(machine, machines, groups);
 
@@ -354,7 +380,7 @@ export function buildWorld({ inventory, machines: machineSpecs, groups: groupSpe
     }
   }
 
-  return Object.freeze({ inventory, machines, groups, movesForcedBy, placeMachineOf, propPlaceMachineOf, tempoMachineOf });
+  return Object.freeze({ inventory, machines, groups, movesForcedBy, placeMachineOf, propPlaceMachineOf, tempoMachineOf, widthMachineOf });
 }
 
 // Every machine's initial state: machine name -> state.

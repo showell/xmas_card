@@ -29,6 +29,7 @@ export function twoRoomsStory() {
     initial: "in the box",
     moves: ["in the box -> in his hand -> hung high"],
     places: { "in the box": "the box", "in his hand": { heldBy: "robot", hands: 1 }, "hung high": "high on the tree" },
+    widths: { "in the box": 0.08, "in his hand": 0.08, "hung high": 0.08 },
     final: "hung high",
   });
 

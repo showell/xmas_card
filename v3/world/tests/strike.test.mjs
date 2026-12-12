@@ -55,6 +55,7 @@ function strike(change = () => {}) {
       { move: "knocked off -> on the floor", movers: ["cat"], means: "gravity" },
     ];
     Object.assign(o.places, { "knocked off": "high on the tree", "on the floor": { resting: true } });
+    Object.assign(o.widths, { "knocked off": 0.08, "on the floor": 0.08 });
   }
   Object.assign(s.plan.marks, { "armchair spot": [1, 4.3], "in the tree": [4.8, 4.3], "high on the tree 2": [4.4, 4.4], "middle of the room": [2.5, 3.5], "by the east wall": [5.9, 4.4] });
   const beat = { law: "pause", args: { pause: "a beat" } };
