@@ -333,6 +333,13 @@ const Robot = {
     // The arms swing with the stride, seen end on: the fist going back
     // (toward us) rises and grows, the one going forward drops and shrinks.
     for (const side of [-1, 1]) {
+      if (pose.reach) {
+        // Arms full (`reach`): both arms forward round what he carries, the
+        // forearms hidden by his body; no fists swing.
+        ctx.strokeStyle = side < 0 ? Robot.dark : paint; ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.moveTo(side * 18, top + 8 - hunch); ctx.lineTo(side * 24, top + 26); ctx.lineTo(side * 12, top + 36); ctx.stroke();
+        continue;
+      }
       const back = ph * side, sh = { x: side * 18, y: top + 8 - hunch }, hand = { x: side * (23 + 2 * Math.abs(ph)), y: top + 48 - 9 * back };
       ctx.strokeStyle = side < 0 ? Robot.dark : paint; ctx.lineWidth = 8;
       ctx.beginPath(); ctx.moveTo(sh.x, sh.y); ctx.lineTo(side * 22, top + 28 - 4 * back); ctx.lineTo(hand.x, hand.y); ctx.stroke();
@@ -345,12 +352,13 @@ const Robot = {
     ctx.strokeStyle = Robot.trim; ctx.lineWidth = 1.5;
     for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(-6, top + 12 + k * 5); ctx.lineTo(6, top + 12 + k * 5); ctx.stroke(); }
     ctx.fillStyle = Robot.trim; ctx.fillRect(-S.width / 2, -hip - 4, S.width, 6);
-    // The back of his head: plain, three vent slots across it, a bolt in
-    // each corner (nothing that could read as a face), the antenna on top.
+    // The back of his head: plain, a seam down its middle, a bolt in each
+    // corner (nothing that could read as a face: three slots across it read
+    // as a grille mouth), the antenna on top.
     ctx.fillStyle = Robot.trim; ctx.fillRect(-4, top - S.neck - 1 + hunch, 8, S.neck + 2 - hunch);
     ctx.fillStyle = paint; ctx.strokeStyle = Robot.trim; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.roundRect(-S.headW / 2, headTop, S.headW, S.headH, 5); ctx.fill(); ctx.stroke();
-    ctx.lineWidth = 2.2; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(-9, headTop + 9 + k * 4); ctx.lineTo(9, headTop + 9 + k * 4); ctx.stroke(); }
+    ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(0, headTop + 3); ctx.lineTo(0, headTop + S.headH - 3); ctx.stroke();
     ctx.fillStyle = Robot.trim; for (const [x, y] of [[-11, 4], [11, 4], [-11, S.headH - 4], [11, S.headH - 4]]) ctx.fillRect(x - 1.5, headTop + y - 1.5, 3, 3);
     ctx.beginPath(); ctx.moveTo(0, headTop); ctx.lineTo(0, headTop - 12); ctx.stroke();
     const blink = pose.mood === "cross" && Math.sin(pose.time * 20) > 0;
@@ -365,6 +373,41 @@ const Robot = {
     }
     ctx.restore();
     return { back: { x: 4, y: top + 22 } };
+  },
+
+  // Seen from the front, square on, origin between his feet, y up negative:
+  // the face-up figure the drawing lays on the ground when the camera looks
+  // down at him lying (draw.mjs). Two eyes (shut in a blink), a grille
+  // mouth, his chest panel and light, arms at his sides, legs straight.
+  frontView(ctx, pose) {
+    const S = Robot.size, hip = 52, paint = pose.paint || Robot.paint;
+    const top = -hip - S.torso, headTop = top - S.neck - S.headH;
+    ctx.lineCap = "round"; ctx.lineJoin = "round";
+    for (const side of [-1, 1]) {
+      ctx.strokeStyle = side < 0 ? Robot.dark : paint; ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.moveTo(side * 8, -hip); ctx.lineTo(side * 9, -hip / 2); ctx.lineTo(side * 9, -3); ctx.stroke();
+      ctx.fillStyle = Robot.trim; ctx.fillRect(side * 9 - 7, -6, 14, 7);
+      ctx.strokeStyle = side < 0 ? Robot.dark : paint; ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.moveTo(side * 18, top + 8); ctx.lineTo(side * 23, top + 28); ctx.lineTo(side * 22, top + 48); ctx.stroke();
+      ctx.fillStyle = Robot.trim; ctx.beginPath(); ctx.arc(side * 22, top + 50, 6, 0, 7); ctx.fill();
+    }
+    ctx.fillStyle = paint; ctx.strokeStyle = Robot.trim; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(-S.width / 2, top, S.width, S.torso + 4, 6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#d9e4ee"; ctx.fillRect(-8, top + 10, 16, 14);
+    ctx.fillStyle = Robot.trim; ctx.fillRect(-S.width / 2, -hip - 4, S.width, 6);
+    ctx.fillStyle = pose.mood === "cross" ? "#e04848" : "#5fc96a"; ctx.beginPath(); ctx.arc(0, top + 32, 2.5, 0, 7); ctx.fill();
+    ctx.fillStyle = Robot.trim; ctx.fillRect(-4, top - S.neck - 1, 8, S.neck + 2);
+    ctx.fillStyle = paint; ctx.strokeStyle = Robot.trim; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(-S.headW / 2, headTop, S.headW, S.headH, 5); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, headTop); ctx.lineTo(0, headTop - 12); ctx.stroke();
+    ctx.fillStyle = "#f2c230"; ctx.beginPath(); ctx.arc(0, headTop - 12, 3, 0, 7); ctx.fill();
+    for (const ex of [-7, 7]) {
+      if (pose.blink) { ctx.strokeStyle = "#1c2430"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(ex - 6, headTop + 10); ctx.lineTo(ex + 6, headTop + 10); ctx.stroke(); continue; }
+      ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(ex, headTop + 10, 6, 0, 7); ctx.fill(); ctx.strokeStyle = Robot.trim; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = "#1c2430"; ctx.beginPath(); ctx.arc(ex, headTop + 10, 3, 0, 7); ctx.fill();
+    }
+    ctx.strokeStyle = Robot.trim; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-6, headTop + 20); ctx.lineTo(6, headTop + 20); ctx.stroke();
+    return { headTop };
   },
 
   // Puffs of steam rising off his head, more of them the crosser he is.

@@ -92,15 +92,17 @@ export function floorPlan() {
       "the tree on the lawn": [8.6, 13.0],         // the bagged tree, and later the bag and the rope where they fell
       "the scissors on the lawn": [8.2, 12.9],     // where he drops them; they stay
       "where the dog greets him": [9.0, 12.1],
-      "the dog's watch": [9.7, 11.4],              // where his startle leaps him back to, and where he watches the doorway
+      "the dog's watch": [9.9, 12.9],              // where his startle leaps him back to, and where he watches the doorway (near enough for the shoves' medium-wide)
+      "the dog's way round": [12.0, 13.2],         // his bolt to the door, round south of the robot at the door
       "the doorstep": [12.6, 15.3],
       "beside the step": [13.4, 15.2],             // east of the doorway, round the tree
       "the push spot": [12.6, 14.0],               // he holds the tree's tip; its base meets the door line
-      "the charge spot": [12.6, 12.4],             // 1.6 m back, where the charge starts
+      "the charge spot": [12.6, 10.8],             // 3.2 m back, where the charge starts: a run-up that reads
+      "the tree's west side": [11.9, 15.0],        // where he looks along the jammed tree's branches
       "the tree at the door": [12.6, 14.9],        // the opened tree's middle, its base in the doorway
       "by the door": [11.9, 14.4],                 // where he re-bags it, west of the tree
       "the rope by the door": [11.6, 14.6],
-      "hopped clear": [11.3, 13.6],                // where two stiff hops take him
+      "hopped clear": [11.3, 13.6],                // where two stiff hops take him (he hops facing east, so he lies across the frame)
       "the bag off him": [11.0, 13.3],
       // The hall.
       "at the front door": [12.3, 16.5],           // the wife, inside, at the door

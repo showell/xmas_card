@@ -1,8 +1,9 @@
 // Scene 1's shots and edit list (docs/shots.md, scene 1, shots 1 to 9; the
 // crew's and the editor's principles in docs/roles.md), on the solved story
 // of scene1.mjs. The story's seconds below are the beat sheet's
-// (tools/beats.mjs); every segment's movie length is computed from the story
-// span it shows and its rate, never guessed.
+// (tools/beats.mjs), and from the dog's bolt on they are read from the solved
+// story by event name; every segment's movie length is computed from the
+// story span it shows and its rate, never guessed.
 //
 //   solveScene1() -> the solved story
 //   SCENE1_SHOTS, SCENE1_EDIT   the crew's shots and the editor's edit list
@@ -44,8 +45,22 @@ const T = {
   lift: 12.76,              // he lifts the bagged tree off the truck: the cut on motion
   knot: 17.35, thirdSnip: 19.85,
   knockedOver: 19.98,       // the sproing throws him back into the first cameraman
-  sitsUpFacingSouth: 45.68, looksWest: 46.18, aha: 46.68, hand: 47.18, getsUp: 47.68,
+  stepIn: [31.4, 33.8],      // the second cameraman steps in as the tree reaches the door
+  shoves: [34.37, 37.27, 40.17],   // each shove; then its spring back, and his three looks
+  sitsUpFacingSouth: 51.78, looksWest: 52.28, aha: 52.78, hand: 53.28, getsUp: 53.78,
 };
+
+// From the dog's bolt on, the edit reads its story seconds from the solved
+// story by event name, so a change in the blocking upstream carries through.
+const SOLVED = solveScene1();
+const eventTimes = (name) => {
+  const ev = [...SOLVED.events.values()].find((e) => e.event.name === name);
+  if (!ev) throw new Error(`[editor] the edit names the event "${name}", which isn't in scene 1`);
+  return { start: ev.startSeconds, end: ev.endSeconds };
+};
+const start = (name) => eventTimes(name).start, end = (name) => eventTimes(name).end;
+// He hits the ground a little over half way through the topple (the fall law's impact).
+T.toppled = start("he topples onto his back") + 0.34;
 
 export const SCENE1_SHOTS = {
   // Shot 1. The establishing wide, from the neighbour's house: a tripod at
@@ -65,8 +80,14 @@ export const SCENE1_SHOTS = {
     moves: [{ kind: "tighten", from: T.knot, to: T.thirdSnip, factor: 1.12 }, { kind: "fall", at: T.knockedOver, seconds: 0.35 }] },
   // Shots 4 and 9. The second exterior cameraman, further back, south of
   // the lawn and a little west, handheld at his height: the aftermath and
-  // the doorway in one take, the dog watching in the same frame.
-  "the second cameraman": { camera: "handheld", subjects: ["robot", "tree", "dog", "front door"], framing: "wide", standDegrees: 12 },
+  // the doorway in one take, the dog watching in the same frame. As the tree
+  // reaches the door he steps in, round to the west-south-west (the same
+  // side of the dog and the robot), to a medium-wide that still holds the
+  // door, the tree and the dog, the dog watching in the near foreground:
+  // the shoves read side on, his reactions turned to us read as a face, and
+  // the cat in the front window stays out of the frame.
+  "the second cameraman": { camera: "handheld", subjects: ["robot", "tree", "dog", "front door"], framing: "wide", standDegrees: 12,
+    moves: [{ kind: "step", from: T.stepIn[0], to: T.stepIn[1], standDegrees: 40, framing: "medium" }] },
   // Shot 9, from the failed shoves' angle: the same stand, the bagged tree
   // and the door (the dog has fled inside).
   "the carry-in": { camera: "handheld", subjects: ["robot", "tree", "front door"], framing: "wide", standDegrees: 12 },
@@ -78,9 +99,10 @@ export const SCENE1_SHOTS = {
   // Shot 5. The revelation: north-pointing, on his face as he sits up
   // facing south; the slow push-in to the aha, held wide enough for the
   // hand over his face.
-  // A little west of south, so the cat in the window behind him stays out
-  // of the frame instead of cut at its edge.
-  "the revelation": { camera: "handheld", subjects: ["robot"], framing: "medium", standDegrees: 14,
+  // From the stepped-in cameraman's side, south-east, with the dog watching
+  // in frame: the cat in the window behind him stays out of the frame, and
+  // the dog whole in it, never cut at its edge.
+  "the revelation": { camera: "handheld", subjects: ["robot", "dog"], framing: "medium", standDegrees: -40,
     moves: [{ kind: "tighten", from: T.aha - 0.25, to: T.aha + 0.25, factor: 1.25 }] },
   // Over his shoulder, looking west at the bag and the rope: the one shot
   // that points west.
@@ -93,9 +115,13 @@ export const SCENE1_SHOTS = {
   // it, so 55: far enough round that the dog isn't in the line of sight.)
   "the re-bag wide": { camera: "handheld", subjects: ["robot", "tree", "front door", "dog"], framing: "wide", standDegrees: 55 },
   "the careful re-bag wide": { camera: "handheld", subjects: ["robot", "tree", "front door"], framing: "wide", standDegrees: 55 },
-  // Shot 7. Entwined, close: stepping in and looking down from the south.
-  // A little east of south, so the cat in the window stays out of frame.
-  "entwined, close": { camera: "handheld", subjects: ["robot", "bag"], framing: "close", standDegrees: -15 },
+  // Shot 7. Entwined, close: the second cameraman steps in from the south,
+  // close on his hops and the topple; on its impact, a cut to him looking
+  // down, so lying on his back he is face up to us, his blink and his
+  // wriggle in one frame. A little east of south, so the cat in the window
+  // stays out of frame.
+  "entwined, close": { camera: "handheld", subjects: ["robot"], framing: "close", standDegrees: -15, pitchDegrees: 10 },
+  "entwined, looking down": { camera: "handheld", subjects: ["robot"], framing: "close", standDegrees: -15, pitchDegrees: 55 },
 };
 
 // One segment of the edit: a shot from story second `from` to `to` at
@@ -124,36 +150,43 @@ export const SCENE1_EDIT = {
     seg("the second cameraman", 25.62, 26.07, 0.4, "he swings the door wide open"),
     seg("the second cameraman", 26.07, 29.74, 1.5, "hasty, back for the tree"),
     seg("the second cameraman", 29.74, 30.24, 0.4, "he takes hold of the opened tree"),
-    seg("the second cameraman", 30.24, 33.87, 1.25, "he drags it to the door"),
-    seg("the second cameraman", 33.87, 34.37, 0.4, "it jams in the doorway"),
-    ...[[34.37, 35.27, 36.27], [36.27, 37.17, 38.17], [38.17, 39.07, 40.07]].flatMap(([shove, back, next], i) => [
-      seg("the second cameraman", shove, back, 0.5, `shove ${i + 1} and the spring back`),
-      seg("the second cameraman", back, next, 0.3, `the stares after shove ${i + 1}: the door, then the tree`),
+    seg("the second cameraman", 30.24, 33.87, 1.25, "he drags it to the door; the cameraman steps in"),
+    seg("the second cameraman", 33.87, 34.37, 0.25, "it jams in the doorway"),
+    // The escalation breathes: every beat its two seconds (roles.md, the editor 2).
+    ...T.shoves.flatMap((s, i) => [
+      seg("the second cameraman", s, s + 0.5, 0.25, `shove ${i + 1}: the tree squashed into the doorway, deeper than the last`),
+      seg("the second cameraman", s + 0.5, s + 1.4, 0.45, `the spring back from shove ${i + 1}, as hard as the shove`),
+      seg("the second cameraman", s + 1.4, s + 1.9, 0.25, `after shove ${i + 1}: he stares up at the door frame, measuring it`),
+      seg("the second cameraman", s + 1.9, s + 2.4, 0.25, `after shove ${i + 1}: he turns to us, baffled`),
+      seg("the second cameraman", s + 2.4, s + 2.9, 0.25, `after shove ${i + 1}: he looks along the branches`),
     ]),
-    seg("the second cameraman", 40.07, 40.57, 0.3, "steam and a stomp"),
-    seg("the second cameraman", 40.57, 42.75, 1, "he backs up for a charge"),
-    seg("the second cameraman", 42.75, 43.68, 1, "the charge, hasty"),
-    seg("the second cameraman", 43.68, 44.58, 0.75, "the charge hits; the branches give and spring back"),
-    seg("the second cameraman", 44.58, 44.91, 0.3, "shots.md 4: the tree flings him back, held; the director calls cut"),
+    seg("the second cameraman", 43.07, 43.57, 0.25, "steam and a stomp"),
+    seg("the second cameraman", 43.57, 47.94, 1.75, "he backs up for a charge, a long way back"),
+    seg("the second cameraman", 47.94, 49.78, 0.9, "the run-up and the charge"),
+    seg("the second cameraman", 49.78, 50.68, 0.45, "the charge hits: the tree squashed deepest"),
+    seg("the second cameraman", 50.68, 51.1, 0.2, "shots.md 4: the tree flings him back, held; the director calls cut"),
     // ---- Shot 5: the revelation, three beats ----
-    seg("the revelation", 45.0, T.looksWest, 0.5, "shots.md 5: he sits up dazed, facing south, his face to the camera"),
+    seg("the revelation", 51.15, T.looksWest, 0.5, "shots.md 5: he sits up dazed, facing south, his face to the camera"),
     seg("over his shoulder", T.looksWest, T.aha, 0.25, "shots.md 5: over his shoulder, west, the bag and the rope: a cut on his look"),
     seg("the revelation", T.aha, T.getsUp, 0.25, "shots.md 5: back to the camera, the slow push-in to the aha, the hand over his face held"),
-    seg("the revelation", T.getsUp, 47.9, 1, "he gets up: the cut on motion"),
+    seg("the revelation", T.getsUp, 54.0, 1, "he gets up: the cut on motion"),
     // ---- Shot 6: the second sproing, one wide ----
-    seg("the re-bag wide", 47.9, 54.93, 1.75, "shots.md 6: hasty, for the bag and the rope and back"),
-    seg("the re-bag wide", 54.93, 55.93, 0.5, "the rope down, the bag yanked over carelessly"),
-    seg("the re-bag wide", 55.93, 57.3, 0.4, "the second sproing; the bag lands on him; the dog startles"),
-    seg("the re-bag wide", 57.3, 59.95, 0.75, "the hops and the topple; the dog bolts through the open door, in the same frame as its cause"),
+    seg("the re-bag wide", 54.0, 61.04, 1.75, "shots.md 6: hasty, for the bag and the rope and back"),
+    seg("the re-bag wide", 61.04, 62.04, 0.5, "the rope down, the bag yanked over carelessly"),
+    seg("the re-bag wide", 62.04, 63.41, 0.4, "the second sproing; the bag lands on him; the dog startles"),
+    seg("the re-bag wide", 63.41, start("he hops twice, stiffly"), 0.75, "the dog bolts through the open door, in the same frame as its cause"),
     // ---- Shot 7: entwined, close ----
-    seg("entwined, close", 59.95, 61.58, 0.75, "shots.md 7: close, looking down from the south; he wriggles free"),
+    seg("entwined, close", start("he hops twice, stiffly"), T.toppled, 0.5, "shots.md 7: close from the south: the two stiff hops and the topple"),
+    seg("entwined, looking down", T.toppled, start("he blinks"), 0.5, "a cut on the impact: looking down at him, face up"),
+    seg("entwined, looking down", start("he blinks"), end("he blinks"), 0.25, "he lies there face up and blinks, held"),
+    seg("entwined, looking down", start("he wriggles free"), end("he wriggles free"), 1, "he wriggles free, in the same frame"),
     // ---- Shot 8: the careful re-bag ----
-    seg("the careful re-bag wide", 61.9, 64.95, 1.25, "shots.md 8: the careless one's frame: up, the bag, the rope"),
-    seg("the careful re-bag wide", 64.95, 67.95, 1, "he re-bags it carefully and ties the shorter rope in a bow"),
+    seg("the careful re-bag wide", start("he gets up again") - 0.2, start("he re-bags it carefully and ties a bow"), 1.25, "shots.md 8: the careless one's frame: up, the bag, the rope"),
+    seg("the careful re-bag wide", start("he re-bags it carefully and ties a bow"), end("he re-bags it carefully and ties a bow"), 1, "he re-bags it carefully and ties the shorter rope in a bow"),
     // ---- Shot 9 ----
-    seg("the carry-in", 68.2, 71.5, 1, "shots.md 9: the failed shoves' angle; this time it slides through"),
-    seg("the carry-in", 71.5, 72.25, 0.4, "the heel kick, slowed"),
-    hold("the shut door and the lights", 72.25, 2.5, "the shut door with the house lights, held for a beat before we go inside"),
+    seg("the carry-in", start("he carries the tree in") - 0.25, start("he heels the door shut"), 1, "shots.md 9: the failed shoves' angle; this time it slides through, ahead of him"),
+    seg("the carry-in", start("he heels the door shut"), end("he heels the door shut"), 0.4, "the heel kick, slowed: his heel and the door swinging shut"),
+    hold("the shut door and the lights", end("he heels the door shut"), 2.5, "the shut door with the house lights, held for a beat before we go inside"),
   ],
 };
 

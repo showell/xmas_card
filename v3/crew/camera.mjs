@@ -25,9 +25,13 @@
 //     why?: "...",                why an exception (required with a heading other than north)
 //     standDegrees?: 25,          handheld: stand off-axis, swung round the subjects (positive: from the west,
 //                                 looking a little east of north; negative: from the east)
+//     pitchDegrees?: 40,          handheld: looking down at its subjects at this angle, from as far
+//                                 (shots.md 7: the cameraman looks down at him lying in the bag)
 //     moves?: [ { kind: "yaw", from, to, degrees }      story seconds; turns the aim (positive: east)
 //             | { kind: "tighten", from, to, factor }   the lens narrows by `factor` (2: twice as tight)
 //             | { kind: "fall", at, seconds }           the knocked-over cameraman: down, rolled, aim up
+//             | { kind: "step", from, to, standDegrees?, framing?, pitchDegrees? }   the handheld
+//                                 steps to a new stand, framing or pitch, smoothly, within one take
 //             ] }
 //
 //   camera(...) -> { position: [x, y, z], aim: [x, y, z], fovDegrees (horizontal), rollRadians, aspect }
@@ -39,7 +43,10 @@
 // the floor plan: the compass, no first-person shot, every subject whole in
 // frame, every other character the camera can see whole in frame or wholly
 // out of it (never cut off at the edge), and every character in frame tall
-// enough to read.
+// enough to read. The one allowance: while a named yaw or tighten is under
+// way, a character the shot doesn't frame may cross the frame's edge on its
+// way out (shot 1's cat, the first to leave the frame); once the move ends,
+// it is whole in frame or wholly out again.
 
 import { boxOnScreen, project } from "./projection.mjs";
 
@@ -90,11 +97,31 @@ const rad = (d) => (d * Math.PI) / 180;
 const dirOf = (deg) => [Math.sin(rad(deg)), Math.cos(rad(deg))];
 export const paneAspect = (pane) => pane.aspect ?? (pane.rect.w * SCREEN_ASPECT) / pane.rect.h;
 
-// A subject's standing box in the world: where it is, how high and wide.
+// A figure's body states the crew sizes by (the robot's body machine): down
+// (falling, lying, toppled), a lying body's extent: as long as he is tall,
+// along the ground from his feet, low; sitting, half his height.
+const DOWN_BODY = /thrown back|flung back|lying|toppled/;
+const DOWN_HEIGHT_METRES = 0.5, DOWN_LENGTH_METRES = 1.5, DOWN_HALF_METRES = 0.35;
+
+// A subject's box in the world: where it is, how high and wide; a figure's
+// by its body state, standing, sitting or down.
 export function subjectBox(world, name) {
   const o = world.objects.get(name);
   if (!o) fail(`the shot frames "${name}", which isn't in the world`);
   const [x, z] = o.place.point, h0 = o.place.heightMetres ?? 0;
+  const body = o.kind === "actors" ? o.states?.[`${name} body`] ?? "" : "";
+  if (DOWN_BODY.test(body) || /sitting/.test(body)) {
+    // Down, he lies from his feet back along the ground (whichever way the
+    // drawing lays him, the box round his feet holds him); sitting, he is
+    // half as tall.
+    const sitting = /sitting/.test(body), full = FIGURE_HEIGHT_METRES[name] ?? 1;
+    const reach = sitting ? 0.6 : DOWN_LENGTH_METRES, half = sitting ? 0.4 : DOWN_HALF_METRES;
+    const tall = DOWN_BODY.test(body) ? DOWN_HEIGHT_METRES : full * 0.65;
+    // His feet's end to his head's, along the ground behind him, as wide as `half` each side.
+    const f = o.facingRadians ?? 0, d = [Math.sin(f), Math.cos(f)], s = [d[1], -d[0]], xs = [], zs = [];
+    for (const along of [0.15, -reach]) for (const side of [-half, half]) { xs.push(x + d[0] * along + s[0] * side); zs.push(z + d[1] * along + s[1] * side); }
+    return { x0: Math.min(...xs), x1: Math.max(...xs), y0: h0, y1: h0 + tall, z0: Math.min(...zs), z1: Math.max(...zs) };
+  }
   const tall = o.kind === "actors" ? FIGURE_HEIGHT_METRES[name] ?? 1 : PROP_HEIGHT_METRES;
   const half = o.kind === "actors" ? FIGURE_HALF_WIDTH_METRES[name] ?? 0.4 : PROP_HALF_WIDTH_METRES;
   return { x0: x - half, x1: x + half, y0: h0, y1: h0 + tall, z0: z - half, z1: z + half };
@@ -159,7 +186,8 @@ function fitLens(position, aim, boxes, aspect, framing) {
 }
 
 function checkShot(shot) {
-  for (const k of Object.keys(shot)) if (!["camera", "room", "subjects", "looksAt", "framing", "heading", "why", "standDegrees", "moves", "name", "hold", "stand"].includes(k)) fail(`a shot has no field "${k}"`);
+  for (const k of Object.keys(shot)) if (!["camera", "room", "subjects", "looksAt", "framing", "heading", "why", "standDegrees", "pitchDegrees", "moves", "name", "hold", "stand"].includes(k)) fail(`a shot has no field "${k}"`);
+  if (shot.pitchDegrees !== undefined && !(shot.camera === "handheld" && shot.pitchDegrees > 0 && shot.pitchDegrees < 80)) fail(`only a handheld pitches down, by 0 to 80 degrees, got ${JSON.stringify(shot.pitchDegrees)}`);
   if (!(shot.camera in CAMERA_HEIGHT_METRES)) fail(`a shot's camera is one of ${Object.keys(CAMERA_HEIGHT_METRES).join(", ")}, got ${JSON.stringify(shot.camera)}`);
   if (!Array.isArray(shot.subjects) || shot.subjects.length === 0) fail("a shot names its subjects");
   const heading = shot.heading ?? "north";
@@ -216,16 +244,39 @@ function placed(shot, world, aspect, plan) {
   // as far back as its lens needs to frame them.
   const deg = heading + (shot.standDegrees ?? 0);
   const e = extent(boxes, deg), [dx, dz] = dirOf(deg);
-  const f = FRAMING[shot.framing] ?? fail(`a framing is wide, medium or close, got ${JSON.stringify(shot.framing)}`);
+  const f = (typeof shot.framing === "object" ? shot.framing : FRAMING[shot.framing]) ?? fail(`a framing is wide, medium or close, got ${JSON.stringify(shot.framing)}`);
   // The lens keeps its vertical angle whatever the pane's shape: a half
   // pane is the full frame's middle, so the camera steps back for the width.
   const tH = Math.tan(rad(HANDHELD_FOV) / 2) * Math.min(1, aspect / SCREEN_ASPECT), tV = tH / aspect;
   const w = Math.max(e.width * f.margin, f.minimum), h = (e.y1 - e.y0) * f.margin;
   const distance = Math.max(w / 2 / tH, h / 2 / tV) + (e.far - e.near) / 2;
-  const nm = (e.near + e.far) / 2 - distance;
   const mid = e.middle, across = [dz, -dx], am = mid[0] * across[0] + mid[1] * across[1];
-  const pos = [am * across[0] + nm * dx, height, am * across[1] + nm * dz];
+  // Far enough back that a near subject is whole too: subjects spread in
+  // depth (a stand swung round them) grow toward the camera.
+  let nm = (e.near + e.far) / 2 - distance;
   const aim = [mid[0], (e.y0 + e.y1) / 2, mid[1]];
+  const at = (n) => [am * across[0] + n * dx, height, am * across[1] + n * dz];
+  const fits = (position, margin) => {
+    const probe = project({ position, aim, fovDegrees: 90 }, 2, 2);
+    for (const b of boxes) for (const x of [b.x0, b.x1]) for (const y of [b.y0, b.y1]) for (const z of [b.z0, b.z1]) {
+      const v = probe.view([x, y, z]);
+      if (v[2] <= 0.1 || Math.abs(v[0] / v[2]) > tH / margin || Math.abs(v[1] / v[2]) > tV / margin) return false;
+    }
+    return true;
+  };
+  let pos;
+  if (shot.pitchDegrees) {
+    // Looking down at the pitch: from the aim back along the stand's
+    // bearing and up, stepping back until its subjects fit with the
+    // framing's margin, and showing at least its minimum width.
+    const p = rad(shot.pitchDegrees), down = (D) => [aim[0] - dx * D * Math.cos(p), aim[1] + D * Math.sin(p), aim[2] - dz * D * Math.cos(p)];
+    let D = Math.max(1, f.minimum / 2 / tH);
+    while (D < 30 && !fits(down(D), f.margin)) D += 0.1;
+    pos = down(D);
+  } else {
+    for (let i = 0; i < 40 && !fits(at(nm), 1.06); i++) nm -= 0.25;
+    pos = at(nm);
+  }
   return { position: pos, aim, fovDegrees: (2 * Math.atan(tH) * 180) / Math.PI };
 }
 
@@ -245,7 +296,20 @@ const turnAbout = (C, A, deg) => {
 export function camera(shot, world, pane, plan) {
   checkShot(shot);
   const aspect = paneAspect(pane), t = world.seconds;
-  let { position, aim, fovDegrees } = placed(shot, world, aspect, plan);
+  // Steps: each from the stand and framing before it to its own, smoothly:
+  // the stand swings round and the framing's width eases between the two,
+  // so every frame on the way is framed as the crew frames.
+  let stood = shot;
+  for (const mv of shot.moves ?? []) {
+    if (mv.kind !== "step") continue;
+    if (shot.camera !== "handheld") fail("only the handheld steps");
+    if (t <= mv.from) break;
+    const k = smooth((t - mv.from) / (mv.to - mv.from)), a = FRAMING[stood.framing] ?? stood.framing, b = FRAMING[mv.framing] ?? a, s0 = stood.standDegrees ?? 0;
+    const p0 = stood.pitchDegrees ?? 0;
+    stood = { ...stood, standDegrees: s0 + ((mv.standDegrees ?? s0) - s0) * k, pitchDegrees: p0 + ((mv.pitchDegrees ?? p0) - p0) * k,
+      framing: { minimum: a.minimum + (b.minimum - a.minimum) * k, margin: a.margin + (b.margin - a.margin) * k } };
+  }
+  let { position, aim, fovDegrees } = placed(stood, world, aspect, plan);
   let roll = 0;
   if (shot.camera === "handheld") {
     const d = drift(t);
@@ -264,7 +328,7 @@ export function camera(shot, world, pane, plan) {
       position = [position[0], position[1] - (position[1] - 0.25) * e, position[2] - 0.4 * e];
       aim = [aim[0], aim[1] + 3 * e, aim[2]];
       roll = 1.2 * e;
-    } else fail(`a move is yaw, tighten or fall, got ${JSON.stringify(mv.kind)}`);
+    } else if (mv.kind !== "step") fail(`a move is yaw, tighten, fall or step, got ${JSON.stringify(mv.kind)}`);
   }
   return { position, aim, fovDegrees, rollRadians: roll, aspect };
 }
@@ -273,9 +337,11 @@ export function camera(shot, world, pane, plan) {
 export const headingOf = (cam) => (Math.atan2(cam.aim[0] - cam.position[0], cam.aim[2] - cam.position[2]) * 180) / Math.PI;
 
 // The room a camera stands in (or, outside every room, the room it looks
-// into); null for one above the roofs, which sees every room.
+// into); null for one above the roofs (over the eaves), which sees every
+// room. A handheld raised to look down stays below them.
+const ABOVE_THE_ROOFS_METRES = 5;
 function cameraRoom(cam, plan) {
-  if (cam.position[1] > 2.6) return null;
+  if (cam.position[1] > ABOVE_THE_ROOFS_METRES) return null;
   return plan.roomAt([cam.position[0], cam.position[2]]) ?? plan.roomAt([cam.aim[0], cam.aim[2]]);
 }
 
@@ -305,12 +371,14 @@ export function checkFraming(shot, world, cam, plan, { width = 800, inside = 0.9
     if (shoulder ? seen.inside < 0.15 : seen.inside < inside) fail(`${s} is ${(100 * seen.inside).toFixed(0)}% in frame at story ${world.seconds}; the crew keeps every subject whole`);
   });
   const room = cameraRoom(cam, plan);
+  const turning = (shot.moves ?? []).some((mv) => (mv.kind === "yaw" || mv.kind === "tighten") && world.seconds >= mv.from && world.seconds <= mv.to);
   for (const [name, o] of world.objects) {
     if (o.kind !== "actors") continue;
     if (room !== null && plan.roomAt(o.place.point) !== room) continue;
     const seen = boxOnScreen(proj, subjectBox(world, name));
     const shoulder = shot.camera === "over the shoulder" && name === shot.subjects[0];
-    if (!shoulder && seen.inside > 0.02 && seen.inside < inside) fail(`${name} is cut off at the frame's edge (${(100 * seen.inside).toFixed(0)}% in frame) at story ${world.seconds}: every character is whole in frame or wholly out of it`);
+    const leaving = turning && !shot.subjects.includes(name);
+    if (!shoulder && !leaving && seen.inside > 0.02 && seen.inside < inside) fail(`${name} is cut off at the frame's edge (${(100 * seen.inside).toFixed(0)}% in frame) at story ${world.seconds}: every character is whole in frame or wholly out of it`);
     if (seen.inside < inside) continue;
     // Legible: the figure's height on screen, foot to head.
     const y = o.place.heightMetres ?? 0, tall = FIGURE_HEIGHT_METRES[name] ?? 1;
@@ -320,3 +388,4 @@ export function checkFraming(shot, world, cam, plan, { width = 800, inside = 0.9
   }
 }
 const x0 = (o) => o.place.point[0], z0 = (o) => o.place.point[1];
+

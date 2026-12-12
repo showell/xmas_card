@@ -19,7 +19,8 @@ export const DRAWN_GESTURES = new Set([
   "lifts it without effort", "carries the bagged tree", "sets it down, tired", "tugs at the knot", "opens his chest hatch, takes the scissors",
   "snips; the dull blades slip", "snips harder, hamming it a little", "snips; the rope parts; he lets the scissors drop",
   "thrown back south, falling", "sprawled", "gets up", "swings the door wide open", "grabs it by the tip", "drags it by the tip",
-  "pushes it at the door", "shoves", "shoves harder", "shoves hardest", "stares at the door", "stares at the tree",
+  "pushes it at the door", "shoves", "shoves harder", "shoves hardest", "rocked back by the spring", "stares up at the door frame, measuring it",
+  "turns to us, baffled", "looks along the branches", "the charge hits",
   "steam from his vent, a stomp", "backs up", "charges, shoulder first", "flung back south, flat", "flat on his back",
   "turns his head west", "the aha, a thought bubble", "hand over his face, held", "gathers them up", "drops the rope",
   "yanks the bag over it, carelessly", "two stiff hops in the bag", "topples like a log, onto his back, face up",
@@ -34,12 +35,34 @@ export const DRAWN_FACES = new Set(["frustrated", "warm look", "mild smile", "da
 const bell = (u) => Math.sin(Math.PI * Math.max(0, Math.min(1, u)));
 const FLAT = -Math.PI / 2;
 
+// The doorway escalation (shots.md 4): how far each push drives the tree's
+// base into the doorway, in metres: each shove a little harder, the charge
+// hardest. The spring back is as big as the push, overshooting at him.
+export const DOOR_PUSH_METRES = { "shove 1": 0.3, "shove 2": 0.5, "shove 3": 0.75, "he charges": 1.0 };
+// The share of the fling event spent in the air, before he lands (the fall
+// law's impact, about a half of it).
+const FLING_AIR = 0.55;
+const springBack = (a, u) => a * Math.exp(-3 * u) * Math.cos(3 * Math.PI * u) * (1 - u * u);
+// How far the tree at the door is pushed in at this moment (negative: sprung
+// back past its rest, at him), and how far he has stepped in after it, read
+// from his event and its progress `u`. -> { tree, him }
+export function doorPush(o, u) {
+  const ev = o?.event ?? "";
+  const shove = /^shove \d$/.test(ev) ? ev : (/^the tree springs back from (shove \d)$/.exec(ev) ?? [])[1];
+  if (/^shove \d$/.test(ev)) { const p = DOOR_PUSH_METRES[ev] * M.smooth(Math.min(1, u * 1.6)); return { tree: p, him: 0.8 * p }; }
+  if (shove) { const p = springBack(DOOR_PUSH_METRES[shove], u); return { tree: p, him: Math.min(0.8 * p, 0.8 * DOOR_PUSH_METRES[shove]) }; }
+  const charge = DOOR_PUSH_METRES["he charges"];
+  if (ev === "the tree springs back from the charge") { const p = charge * M.smooth(Math.min(1, u * 4)); return { tree: p, him: 0.8 * p }; }
+  if (ev === "it flings him back") return { tree: springBack(charge, u), him: 0.8 * charge * (1 - M.smooth(Math.min(1, u / FLING_AIR))) };
+  return { tree: 0, him: 0 };
+}
+
 // The robot. `o` is his snapshot; `u` his event's progress.
 export function robotLook(o, u, t) {
   const g = o.gesture ?? "", body = o.states["robot body"] ?? "standing", face = o.face;
   const holding = o.hands?.holding ?? [];
   const p = { hip: 52, lean: 0, tilt: 0, headTilt: 0, hands: [null, null], feetOverride: null, mood: "calm", steam: 0 };
-  const x = { hatch: 0, scissors: null, bagOn: false, slip: 0, idea: null, stars: false, hop: 0, bang: null, palm: false, droop: 0, blink: false, smile: false };
+  const x = { hatch: 0, scissors: null, bagOn: false, slip: 0, idea: null, stars: false, hop: 0, bang: null, palm: false, droop: 0, blink: false, smile: false, ahead: doorPush(o, u).him };
   // His face, the event's (the face machine's state reads the same).
   if (face === "frustrated") p.mood = "strain";
   if (face === "warm look" || face === "mild smile") x.smile = true;
@@ -126,22 +149,60 @@ export function robotLook(o, u, t) {
       p.lean = 0.25; p.hands = [{ local: true, x: 30, y: -58 }, { local: true, x: 26, y: -54 }];
       break;
     case "pushes it at the door": case "shoves": case "shoves harder": case "shoves hardest": {
+      // Each shove a little harder: a deeper lean, a lower hip, the back
+      // foot further back, his arms driving the tree in.
       const k = { "pushes it at the door": 0, shoves: 1, "shoves harder": 2, "shoves hardest": 3 }[g];
-      const push = bell(Math.min(1, u * 1.6));
-      p.lean = 0.25 + 0.1 * k * push; p.hip = 52 - 3 * k * push; p.mood = k ? "strain" : "calm"; p.steam = k === 3 ? 0.3 : 0;
-      p.hands = [{ local: true, x: 34 + 12 * push, y: -74 }, { local: true, x: 30 + 12 * push, y: -70 }];
-      p.feetOverride = [{ dx: -16 - 4 * k, lift: 0 }, { dx: 12, lift: 0 }];
+      const push = M.smooth(Math.min(1, u * 1.6));
+      p.lean = 0.25 + 0.14 * k * push; p.hip = 52 - 4 * k * push; p.mood = k ? "strain" : "calm"; p.steam = k === 3 ? 0.4 : 0;
+      p.hands = [{ local: true, x: 34 + 14 * push, y: -74 }, { local: true, x: 30 + 14 * push, y: -70 }];
+      p.feetOverride = [{ dx: -16 - 7 * k * push, lift: 0 }, { dx: 12, lift: 0 }];
       break;
     }
-    case "stares at the door": p.headTilt = -0.12; break;
-    case "stares at the tree": p.headTilt = 0.15; break;
-    case "steam from his vent, a stomp":
+    case "rocked back by the spring": {
+      // The tree springs back at him: rocked back on his heels, arms up.
+      const k = M.clamp(1 - u * 1.4, 0, 1);
+      p.lean = -0.35 * k; p.mood = "strain";
+      p.hands = [{ local: true, x: 22, y: M.lerp(-70, -96, k) }, { local: true, x: 26, y: M.lerp(-66, -92, k) }];
+      p.feetOverride = [{ dx: -10, lift: 0 }, { dx: 10, lift: 8 * k }];
+      break;
+    }
+    case "stares up at the door frame, measuring it":
+      // Up at the frame: his head back, a hand held up flat, sizing it.
+      p.headTilt = -0.45 * M.smooth(Math.min(1, u * 3));
+      p.hands = [null, { local: true, x: 26, y: M.lerp(-70, -150, M.smooth(Math.min(1, u * 3))) }]; x.palm = u > 0.3;
+      break;
+    case "turns to us, baffled":
+      // His reaction, to the camera: brow up, head cocked.
+      p.mood = "puzzled"; p.headTilt = 0.18 * M.smooth(Math.min(1, u * 3));
+      break;
+    case "looks along the branches":
+      // Along the tree: bent to it, head down, a hand running along it.
+      p.lean = 0.3; p.headTilt = 0.35; p.hip = 48;
+      p.hands = [null, { local: true, x: M.lerp(26, 46, u), y: -52 }];
+      break;
+    case "steam from his vent, a stomp": {
+      // Steam, and two heavy stomps.
       p.steam = 1; p.mood = "cross";
-      p.feetOverride = [{ dx: -7, lift: 0 }, { dx: 7, lift: 16 * bell(Math.min(1, u * 2)) }];
+      const stomp = Math.abs(Math.sin(u * 2 * Math.PI));
+      p.hip = 52 - 4 * stomp; p.lean = -0.1;
+      p.feetOverride = [{ dx: -7, lift: 0 }, { dx: 9, lift: 30 * stomp }];
+      p.hands = [{ local: true, x: -6, y: -56 }, { local: true, x: 4, y: -56 }];
+      break;
+    }
+    case "the charge hits":
+      // Shoulder first into the tree, driving it in.
+      p.lean = 0.6; p.mood = "cross"; p.hip = 46;
+      p.hands = [{ local: true, x: 10, y: -72 }, { local: true, x: 14, y: -68 }];
+      p.feetOverride = [{ dx: -30, lift: 0 }, { dx: 8, lift: 6 }];
       break;
     case "backs up": p.mood = "cross"; p.steam = 0.5; break;
     case "charges, shoulder first": p.lean = 0.5; p.mood = "cross"; p.hands = [{ local: true, x: 8, y: -70 }, { local: true, x: 12, y: -66 }]; break;
-    case "flung back south, flat": p.mood = "cross"; p.steam = 0.6 * (1 - u); break;
+    case "flung back south, flat":
+      // Thrown: up and back through the air before he lands flat.
+      p.mood = "cross"; p.steam = 0.6 * (1 - u);
+      x.hop = 75 * bell(Math.min(1, u / FLING_AIR));
+      p.hands = [{ local: true, x: -10, y: -150 }, { local: true, x: 6, y: -150 }];
+      break;
     case "turns his head west": p.headTilt = 0.1; break;
     case "the aha, a thought bubble":
       x.idea = u; p.headTilt = -0.3;
@@ -185,7 +246,7 @@ export function robotLook(o, u, t) {
     }
     case "heels the door shut, arms full": {
       const k = bell(u);
-      p.feetOverride = [{ dx: -7 - 25 * k, lift: 18 * k }, { dx: 7, lift: 0 }];
+      p.feetOverride = [{ dx: -7 - 25 * k, lift: 34 * k }, { dx: 7, lift: 0 }];
       break;
     }
     default: break;

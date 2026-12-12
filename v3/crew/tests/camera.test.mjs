@@ -132,6 +132,37 @@ test("planted: a character who isn't a subject, cut off at the frame's edge", ()
   if (seen.inside === 0) checkFraming(tight, w, tc, plan);
 });
 
+test("a character the shot doesn't frame may cross the frame's edge while a named yaw or tighten is under way, and only then", () => {
+  // The old "at the door" cuts the dog at the right edge (above). With a
+  // tighten under way at that moment, he may be on his way out of frame.
+  const old = { camera: "handheld", subjects: ["robot", "front door"], framing: "medium", standDegrees: -20 };
+  const w = worldAt(solved, 6), cam = camera(old, w, FULL, plan);
+  checkFraming({ ...old, moves: [{ kind: "tighten", from: 5.5, to: 6.5, factor: 1 }] }, w, cam, plan);
+  checkFraming({ ...old, moves: [{ kind: "yaw", from: 5.5, to: 6.5, degrees: 0 }] }, w, cam, plan);
+  // Near misses: the move over, or not yet begun, he is cut off again; and a subject never may be.
+  throwsCrew(() => checkFraming({ ...old, moves: [{ kind: "tighten", from: 4, to: 5, factor: 1 }] }, w, cam, plan), "dog is cut off at the frame's edge");
+  throwsCrew(() => checkFraming({ ...old, moves: [{ kind: "yaw", from: 6.5, to: 7, degrees: 0 }] }, w, cam, plan), "dog is cut off at the frame's edge");
+});
+
+test("a step swings the handheld's stand and framing smoothly; a pitch looks down from as far", () => {
+  const w = worldAt(solved, 6), base = SHOTS["at the door"];
+  const stepped = { ...base, moves: [{ kind: "step", from: 5, to: 7, standDegrees: 30, framing: "close" }] };
+  const at = (t) => camera(stepped, w, FULL, plan);
+  // Before the step it is the shot as it was; half way, between; after, the new stand.
+  const before = camera({ ...stepped, moves: [{ ...stepped.moves[0], from: 6.5, to: 7 }] }, w, FULL, plan), plain = camera(base, w, FULL, plan);
+  assert.deepEqual(before.position, plain.position);
+  const done = camera({ ...stepped, moves: [{ ...stepped.moves[0], from: 4, to: 5 }] }, w, FULL, plan);
+  const target = camera({ ...base, standDegrees: 30, framing: "close" }, w, FULL, plan);
+  assert.ok(done.position.every((v, i) => Math.abs(v - target.position[i]) < 1e-9));
+  const mid = at(6);
+  assert.ok(headingOf(mid) > Math.min(headingOf(plain), headingOf(target)) && headingOf(mid) < Math.max(headingOf(plain), headingOf(target)));
+  // Looking down: the camera rises above the aim at the pitch.
+  const down = camera({ ...base, pitchDegrees: 50 }, w, FULL, plan);
+  const pitch = (Math.atan2(down.position[1] - down.aim[1], Math.hypot(down.position[0] - down.aim[0], down.position[2] - down.aim[2])) * 180) / Math.PI;
+  assert.ok(Math.abs(pitch - 50) < 1.5, `${pitch}`);
+  throwsCrew(() => camera({ ...SHOTS["living room"], pitchDegrees: 30 }, w, FULL, plan), "only a handheld pitches");
+});
+
 test("planted: a heading west without a why; a first-person camera; a subject cut off; a camera pointing south", () => {
   const w = worldAt(solved, 2);
   throwsCrew(() => camera({ ...SHOTS["lawn wide"], heading: "west" }, w, FULL, plan), "says why");

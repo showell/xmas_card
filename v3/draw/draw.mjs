@@ -21,7 +21,7 @@ import { Motion } from "./art/motion.mjs";
 import { Pets } from "./art/pets.mjs";
 import { Robot } from "./art/robot.mjs";
 import { Tree, neighbourhood, truck, treeFigures, heap, ropeOnGround, scissorsOnGround, scissors, bagOn, nettingFlat, hatch, stars, puff, idea } from "./art/props.mjs";
-import { robotLook, dogLook, catLook, DRAWN_GESTURES, DRAWN_FACES } from "./gestures.mjs";
+import { robotLook, dogLook, catLook, doorPush, DRAWN_GESTURES, DRAWN_FACES } from "./gestures.mjs";
 
 // The rooms under the sky; every other room is inside the house.
 export const OUTDOOR_ROOMS = ["street", "driveway", "lawn"];
@@ -231,8 +231,13 @@ function doorway(prims, cam, world, set, o, z) {
   const dark = [poly(cam, [[o.a - 3, 0, z + 3], [o.b + 3, 0, z + 3], [o.b + 3, 4, z + 3], [o.a - 3, 4, z + 3]], "#1f1610"),
     poly(cam, [[o.a, 0, z], [o.a, 0, z + 1], [o.a, h, z + 1], [o.a, h, z]], "#3a2a1e"),
     poly(cam, [[o.b, 0, z], [o.b, 0, z + 1], [o.b, h, z + 1], [o.b, h, z]], "#3a2a1e")];
-  // Open: swung in on its west hinge, back along the hall's side (v1's doorPanel).
-  const a = open ? (95 * Math.PI) / 180 : 0, px = o.a + Math.cos(a) * (o.b - o.a), pz = z + Math.sin(a) * (o.b - o.a);
+  // Open: swung in on its west hinge, back along the hall's side (v1's
+  // doorPanel). A swing under way turns it between the two, by the swing's
+  // progress: the state still reads the old one until the swing ends.
+  const swing = [...(set.events ?? [])].find(([n, ev]) => ev.law === "swing" && / door/.test(n) && world.seconds >= ev.start && world.seconds < ev.end);
+  const k = swing ? progressOf(set, swing[0], world.seconds) : null;
+  const turned = k === null ? (open ? 1 : 0) : open ? 1 - k * k * (3 - 2 * k) : k * k * (3 - 2 * k);
+  const a = (95 * Math.PI * turned) / 180, px = o.a + Math.cos(a) * (o.b - o.a), pz = z + Math.sin(a) * (o.b - o.a);
   // Open, the panel stands in the hall's shadow (v2's DOOR.openFill), so the
   // doorway reads as open from beside the path too.
   const panel = [[o.a, 0, z + 0.02], [px, 0, pz], [px, h - 0.05, pz], [o.a, h - 0.05, z + 0.02]];
@@ -244,8 +249,11 @@ function doorway(prims, cam, world, set, o, z) {
     ctx.fillStyle = "#d33"; ctx.beginPath(); ctx.arc(p.x, p.y + r, Math.max(1.5, r * 0.25), 0, 7); ctx.fill();
   };
   const mid = cam.depth([(o.a + o.b) / 2, 1.05, z]);
-  prims.push({ d: mid + 2, draw: (ctx) => { for (const f of dark) f(ctx); if (open) { poly(cam, panel, "#33190f", "#24110a")(ctx); } } });
-  if (!open) prims.push({ d: mid - 0.5, draw: (ctx) => { poly(cam, panel, "#7a3b2a", "#4a2418")(ctx); wreath(ctx); } });
+  const swinging = k !== null;
+  prims.push({ d: mid + 2, draw: (ctx) => { for (const f of dark) f(ctx); if (open && !swinging) { poly(cam, panel, "#33190f", "#24110a")(ctx); } } });
+  // Swinging, its outside face (the wreath) turns into view, at its own depth.
+  if (swinging) prims.push({ d: cam.depth(centre(panel)) - 0.05, draw: (ctx) => { poly(cam, panel, "#7a3b2a", "#4a2418")(ctx); wreath(ctx); } });
+  else if (!open) prims.push({ d: mid - 0.5, draw: (ctx) => { poly(cam, panel, "#7a3b2a", "#4a2418")(ctx); wreath(ctx); } });
   const frame = [[[o.a - 0.1, 0, z - 0.03], [o.a, 0, z - 0.03], [o.a, h + 0.1, z - 0.03], [o.a - 0.1, h + 0.1, z - 0.03]],
     [[o.b, 0, z - 0.03], [o.b + 0.1, 0, z - 0.03], [o.b + 0.1, h + 0.1, z - 0.03], [o.b, h + 0.1, z - 0.03]],
     [[o.a - 0.1, h, z - 0.03], [o.b + 0.1, h, z - 0.03], [o.b + 0.1, h + 0.12, z - 0.03], [o.a - 0.1, h + 0.12, z - 0.03]]];
@@ -347,8 +355,11 @@ function catFigure(cam, o, t) {
   } };
 }
 function figure(cam, world, name, o, t, drawn, set) {
-  const [x, z] = o.place.point, y = o.place.heightMetres ?? 0, foot = [x, y, z];
   const dir = [Math.sin(o.facingRadians), 0, Math.cos(o.facingRadians)];
+  // Pushing at the door, he steps in after the tree and is thrown back from
+  // it (gestures.mjs doorPush): drawn that far ahead of his mark.
+  const ahead = name === "robot" ? doorPush(o, progressOf(set, o.event, t)).him : 0;
+  const x = o.place.point[0] + dir[0] * ahead, z = o.place.point[1] + dir[2] * ahead, y = o.place.heightMetres ?? 0, foot = [x, y, z];
   const side = dir[0] * cam.r[0] + dir[2] * cam.r[2], away = dir[0] * cam.f[0] + dir[2] * cam.f[2];
   // The gait, from the snapshot (gait: { law, metresAlong, metresTotal } | null)
   // when the world gives one; until then, from the gesture's name. The legs
@@ -358,6 +369,12 @@ function figure(cam, world, name, o, t, drawn, set) {
   const gait = o.gait ?? null, walking = gait !== null || o.gesture === "walking";
   const along = gait ? gait.metresAlong * 100 : (x * dir[0] + z * dir[2]) * 100;
   return { d: cam.depth([x, y + 0.7, z]), at: foot, name, draw: (ctx) => {
+    // Lying on his back with the camera looking down at him: face up on the
+    // ground, seen from above (shots.md 7).
+    if (name === "robot") {
+      const look = robotLook(o, progressOf(set, o.event, t), t);
+      if (Math.abs(look.tilt - FLAT) < 0.15 && cam.f[1] < -0.4) { drawn.add(name); lyingFaceUp(ctx, cam, foot, dir, look, t); return; }
+    }
     const p = cam.project(foot), up = cam.project([x, y + 1, z]);
     if (!p || !up) return;
     const s = Math.hypot(up.x - p.x, up.y - p.y) / 100;
@@ -397,7 +414,7 @@ function figure(cam, world, name, o, t, drawn, set) {
         pose.hands = [null, { local: true, x: 36, y: -80 }];
       }
       // Seen from behind only while upright: lying or sitting, he is side on.
-      if (away > (name === "robot" ? 0.85 : 0.75) && !pose.tilt && pose.hip > 40) Robot.backView(ctx, pose);
+      if (away > (name === "robot" ? 0.85 : 0.75) && !pose.tilt && pose.hip > 40) Robot.backView(ctx, { ...pose, reach: (o.hands?.holding ?? []).length > 0 });
       else {
         Robot.draw(ctx, pose, 0);
         if (extras) robotExtras(ctx, pose, extras, o, t);
@@ -407,6 +424,36 @@ function figure(cam, world, name, o, t, drawn, set) {
     }
     ctx.restore();
   } };
+}
+
+const FLAT = -Math.PI / 2;
+// Him lying face up, laid on the ground from his feet back along his
+// heading: his front view mapped onto the ground's plane, so a camera looking
+// down sees his face. A wriggle rocks him; the bag over him slides off
+// toward his feet as he wriggles free.
+function lyingFaceUp(ctx, cam, foot, dir, look, t) {
+  const right = [dir[2], 0, -dir[0]];
+  const at = (along, side) => [foot[0] - dir[0] * along + right[0] * side, foot[1] + 0.03, foot[2] - dir[2] * along + right[2] * side];
+  const o = cam.project(at(0, 0)), h = cam.project(at(1, 0)), s = cam.project(at(0, 1));
+  if (!o || !h || !s) return;
+  const x = look.extras;
+  ctx.save();
+  ctx.transform((s.x - o.x) / 100, (s.y - o.y) / 100, -(h.x - o.x) / 100, -(h.y - o.y) / 100, o.x, o.y);
+  ctx.translate(0, -60); ctx.rotate(look.tilt - FLAT); ctx.translate(0, 60);
+  Robot.frontView(ctx, { mood: look.mood, blink: x.blink });
+  if (x.bagOn) {
+    // The netting over him, sliding down off his feet as he wriggles free.
+    const slip = x.slip, y0 = -160 + slip * 150, y1 = 6 + slip * 150;
+    ctx.save(); ctx.beginPath(); ctx.rect(-32, y0, 64, y1 - y0); ctx.clip();
+    ctx.strokeStyle = `rgba(245,240,225,${0.7 * (1 - slip * 0.7)})`; ctx.lineWidth = 1.4;
+    for (let k = -9; k <= 9; k++) {
+      ctx.beginPath(); ctx.moveTo(k * 13 - 40, y0); ctx.lineTo(k * 13 + 40, y1); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(k * 13 + 40, y0); ctx.lineTo(k * 13 - 40, y1); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.strokeStyle = "#c9a45a"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-32, y0); ctx.lineTo(32, y0); ctx.stroke();
+  }
+  ctx.restore();
 }
 
 // What goes on him and in his hands, in his own frame (ground at 0): the
@@ -452,8 +499,6 @@ function propStub(cam, name, o) {
 const SCENE1_PROPS = new Set(["truck", "tree", "bag", "rope", "scissors"]);
 // The tree's half length along its trunk, base to tip (v1's 195 units).
 const TREE_HALF = Tree.length / 200;
-// The tree jammed at the front door: its base in the doorway, its tip toward him.
-const AT_DOOR = { base: 15.95, shoved: 0.3 };
 // The way the tree lies on the lawn, tip to base (north-west).
 const LAWN_TREE = [-0.6, 0.8];
 
@@ -490,15 +535,22 @@ function sceneProps(prims, cam, world, set, t) {
       // Dragged by its tip: the tip in his hands, the base along the ground ahead.
       const hx = x + dir[0] * 0.35, hz = z + dir[1] * 0.35;
       tip = [hx, 0.85, hz]; base = [hx + dir[0] * 1.85, Tree.lyingY(1) - 0.1, hz + dir[1] * 1.85];
+    } else if (treeO.holder && ts === "carried in") {
+      // Carried in under his right arm, level at his hip, base first: it
+      // goes through the door ahead of him, and from behind it shows beside him.
+      const right = [dir[1], -dir[0]], hx = x + right[0] * 0.34, hz = z + right[1] * 0.34, y = 0.8;
+      base = [hx + dir[0] * 1.35, y, hz + dir[1] * 1.35]; tip = [hx - dir[0] * 0.6, y - 0.05, hz - dir[1] * 0.6];
     } else if (treeO.holder) {
       // Carried in his arms, along the way he faces, base first.
       const hx = x + dir[0] * 0.3, hz = z + dir[1] * 0.3, y = treeO.place.heightMetres + 0.1;
       base = [hx + dir[0] * TREE_HALF, y + 0.05, hz + dir[1] * TREE_HALF]; tip = [hx - dir[0] * TREE_HALF, y - 0.1, hz - dir[1] * TREE_HALF];
     } else if (/door|shoved|charged|re-bagged|sprung open again|bagged with a bow/.test(ts) && Math.abs(x - 12.6) < 1.5) {
       // At the front door: its base in the doorway, its tip back toward him.
-      let b = door ? door.z - 0.05 : z + TREE_HALF;
-      if (ts === "shoved" || ts === "charged into") b += AT_DOOR.shoved * Math.min(1, (t - (spring?.start ?? t)) * 8 + 1);
-      if (spring && !opening && ts !== "shoved") b += AT_DOOR.shoved * Math.exp(-6 * dt) * Math.cos(14 * dt);
+      // Each push drives it in (its wide tiers squashed against the wall
+      // round the doorway) and it springs back, as hard as it was pushed.
+      const robotO = get("robot"), push = doorPush(robotO, progressOf(set, robotO?.event, t)).tree;
+      const b = (door ? door.z - 0.05 : z + TREE_HALF) + push;
+      opts.squeeze = Math.max(0, Math.min(1, push));
       const y = Tree.lyingY(opts.net ? Tree.wrapped : open);
       base = [x, y, b]; tip = [x, y, b - 2 * TREE_HALF];
     } else {

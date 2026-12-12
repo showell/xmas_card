@@ -21,7 +21,8 @@ test("the edit list passes the editor's checks; its length is the sum of its seg
   for (const s of SCENE1_EDIT.segments) if (s.clock.rate > 0) assert.ok(s.seconds > 0);
   // It starts in the arrival and ends on the heel kick's last second, held.
   const last = frameAt(movie, movie.seconds).panes[0];
-  assert.equal(last.storyTime, movie.solved.endSeconds);
+  // (The edit's story seconds are the beat sheet's, to the millisecond.)
+  assert.ok(last.storyTime >= movie.solved.endSeconds && last.storyTime - movie.solved.endSeconds < 0.001, `${last.storyTime}`);
   assert.equal(last.world.objects.get("front door").states["front door"], "shut behind him");
 });
 
@@ -34,6 +35,16 @@ test("every pane of every scene 1 frame passes the crew's checks, but the knocke
     try { checkFraming(shot, p.world, p.camera, movie.solved.plan); } catch (e) { throw new Error(`movie ${m.toFixed(1)}, ${p.shotName}: ${e.message}`); }
   }
   assert.ok(fallen > 0 && fallen < 15, `the fall's frames are few: ${fallen}`);
+});
+
+test("the dog startles and bolts in the second sproing's wide; the close-up holds the hops, the topple, the blink and the wriggle", () => {
+  const ev = (name) => [...movie.solved.events.values()].find((e) => e.event.name === name);
+  const bolt = ev("the dog bolts into the house"), hops = ev("he hops twice, stiffly");
+  assert.ok(ev("the dog startles").endSeconds <= bolt.startSeconds && bolt.endSeconds <= hops.startSeconds);
+  const shotAt = (t) => SCENE1_EDIT.segments.find((s) => s.clock.rate > 0 && t >= s.clock.story && t < s.clock.story + s.seconds * s.clock.rate)?.panes.full;
+  assert.equal(shotAt(bolt.startSeconds + 0.1), "the re-bag wide");
+  assert.equal(shotAt(hops.startSeconds + 0.1), "entwined, close");
+  for (const name of ["he blinks", "he wriggles free"]) assert.equal(shotAt(ev(name).startSeconds + 0.1), "entwined, looking down", name);
 });
 
 test("only the over-the-shoulder shot points west, and none south", () => {

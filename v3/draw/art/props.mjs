@@ -159,7 +159,7 @@ export function truck(prims, cam, wheel, heading) {
 // careless re-bag); `open` is how far the rest have sprung. At the front
 // door (`door`: { x0, x1, z, h }) a tier that doesn't fit bunches against
 // the wall. `bands`: the rope's twine round the bundle; `bow`: tied in a bow.
-export function treeFigures(prims, cam, base, tip, { net = 0, loose = 0, open = 1, door = null, floorAt = () => 0.02, bands = false, bow = false } = {}) {
+export function treeFigures(prims, cam, base, tip, { net = 0, loose = 0, open = 1, door = null, floorAt = () => 0.02, bands = false, bow = false, squeeze = 0 } = {}) {
   const ax = [tip[0] - base[0], tip[1] - base[1], tip[2] - base[2]], len = Math.hypot(...ax);
   if (len < 1e-3) return;
   const a = ax.map((v) => v / len);
@@ -170,8 +170,10 @@ export function treeFigures(prims, cam, base, tip, { net = 0, loose = 0, open = 
   const rim = (f) => {
     const c = [base[0] + ax[0] * f, base[1] + ax[1] * f, base[2] + ax[2] * f];
     const spread = net > 0 ? Tree.wrapped * (1 + loose * (0.6 + 0.4 * Math.sin(f * 9))) : open;
-    const r = (Tree.halfWidth(Math.min(f, 0.999)) / 100) * 1.35 * spread;
     const nearDoor = door && c[0] > door.x0 - 1.5 && c[0] < door.x1 + 1.5;
+    // Shoved into the doorway (`squeeze` 0..1), the tiers by the base fold
+    // back and squash: narrower, and pressed flat against the wall.
+    const r = (Tree.halfWidth(Math.min(f, 0.999)) / 100) * 1.35 * spread * (nearDoor ? 1 - 0.3 * squeeze * Math.max(0, 1 - 1.5 * f) : 1);
     const fits = r <= 0.62;
     if (nearDoor && !fits) c[2] = Math.min(c[2], door.z - 0.06 - 0.4 * (r - 0.62));
     const inside = nearDoor && fits && c[2] >= door.z;

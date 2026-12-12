@@ -116,23 +116,27 @@ const BEATS = [
   { name: "he pushes it into the doorway", actor: "robot", after: "he drags it to the door", ...beat, facing: "the tree at the door", gesture: "pushes it at the door",
     reason: "mishap 2: it's wider than the door",
     moves: [{ move: "tree: pushed at the door -> jammed in the doorway", at: "start" }] },
+  // Each shove pushes the tree into the doorway (the drawing compresses it
+  // there, deeper each time) and, as he lets up, it springs back at him.
   ...[1, 2, 3].flatMap((n) => {
     const shove = `shove ${n}`, back = `the tree springs back from shove ${n}`;
-    const prev = n === 1 ? "he pushes it into the doorway" : `he stares at the tree after shove ${n - 1}`;
+    const prev = n === 1 ? "he pushes it into the doorway" : `he looks along the branches after shove ${n - 1}`;
     return [
-      { name: shove, actor: "robot", after: prev, ...beat, gesture: ["shoves", "shoves harder", "shoves hardest"][n - 1],
+      { name: shove, actor: "robot", after: prev, ...beat, facing: "the doorstep", gesture: ["shoves", "shoves harder", "shoves hardest"][n - 1],
         reason: "shots.md 4, v1's escalation: three shoves, each a little harder",
-        moves: [{ move: "tree: jammed in the doorway -> shoved", at: "start" }] },
-      { name: back, actor: "robot", of: shove, with: shove, law: "spring",
-        reason: "shots.md 4: the tree springing back each time",
+        moves: ["tree: jammed in the doorway -> shoved"] },
+      { name: back, actor: "robot", of: shove, after: shove, law: "spring", gesture: "rocked back by the spring",
+        reason: "shots.md 4: the tree springing back each time, harder as he shoves harder",
         moves: ["tree: shoved -> jammed in the doorway"] },
-      { name: `he stares at the door after shove ${n}`, actor: "robot", after: back, ...beat, facing: "the doorstep", gesture: "stares at the door",
+      { name: `he stares up at the door frame after shove ${n}`, actor: "robot", after: back, ...beat, facing: "the doorstep", gesture: "stares up at the door frame, measuring it",
         reason: "shots.md 4: after each failed shove he stares at the door, as if it might give" },
-      { name: `he stares at the tree after shove ${n}`, actor: "robot", after: `he stares at the door after shove ${n}`, ...beat, facing: "the tree at the door", gesture: "stares at the tree",
+      { name: `he turns to us after shove ${n}`, actor: "robot", after: `he stares up at the door frame after shove ${n}`, ...beat, facing: "the charge spot", gesture: "turns to us, baffled",
+        reason: "roles.md, the crew 9: his reactions must be seen, so the actor turns toward the camera for them" },
+      { name: `he looks along the branches after shove ${n}`, actor: "robot", after: `he turns to us after shove ${n}`, ...beat, facing: "the tree's west side", gesture: "looks along the branches",
         reason: "shots.md 4: then at the tree, as if it might give" },
     ];
   }),
-  { name: "steam and a stomp", actor: "robot", after: "he stares at the tree after shove 3", ...beat, gesture: "steam from his vent, a stomp", face: "frustrated",
+  { name: "steam and a stomp", actor: "robot", after: "he looks along the branches after shove 3", ...beat, gesture: "steam from his vent, a stomp", face: "frustrated",
     reason: "shots.md 4: steam and a stomp; characters.md: frustrated is slow and heavy, with steam from his vent",
     moves: [{ move: "robot mood: hasty -> frustrated", at: "start" }, { move: "robot face: neutral -> frustrated", at: "start" }] },
   { name: "he backs up for a charge", actor: "robot", after: "steam and a stomp", ...walk("the charge spot"), facing: "the tree at the door", gesture: "backs up",
@@ -140,7 +144,7 @@ const BEATS = [
   { name: "he charges", actor: "robot", after: "he backs up for a charge", ...run("the push spot"), facing: "the tree at the door", gesture: "charges, shoulder first",
     reason: "shots.md 4: a running charge",
     moves: ["tree: jammed in the doorway -> charged into"] },
-  { name: "the tree springs back from the charge", actor: "robot", of: "he charges", after: "he charges", law: "spring",
+  { name: "the tree springs back from the charge", actor: "robot", of: "he charges", after: "he charges", law: "spring", gesture: "the charge hits",
     reason: "shots.md 4: the tree knocks him back",
     moves: ["tree: charged into -> open at the door"] },
   { name: "it flings him back", actor: "robot", of: "he charges", after: "the tree springs back from the charge", law: "fall", gesture: "flung back south, flat",
@@ -194,13 +198,17 @@ const BEATS = [
   { name: "the dog startles", actor: "dog", with: "the bag flies onto him#land", ...beat, gesture: "startles visibly: jumps, ears back",
     reason: "the dog 1: at the second sproing, when the robot gets entwined, he startles visibly; a visible startle always comes before he flees",
     moves: ["dog doing: watching the lawn -> startled"] },
-  { name: "the dog bolts into the house", actor: "dog", after: "the dog startles", plus: "a beat", ...run("the doorstep", "inside the front door", "the hall's middle"), gesture: "bolts",
-    reason: "the dog 1: he runs back inside through the open front door",
+  { name: "the dog bolts into the house", actor: "dog", after: "the dog startles", plus: "a beat", ...run("the dog's way round", "the doorstep", "inside the front door"), gesture: "bolts",
+    reason: "the dog 1: he runs back inside through the open front door, right after his startle",
     moves: [{ move: "dog doing: startled -> fleeing", at: "start" }, "dog place: outdoors -> in the hall"] },
+  { name: "the dog runs on down the hall", actor: "dog", after: "the dog bolts into the house", ...run("the hall's middle"), gesture: "bolts",
+    reason: "the dog 1: he runs on inside, out of sight of the lawn" },
 
   // ---- Shot 7: entwined, close ----
-  { name: "he hops twice, stiffly", actor: "robot", after: "the bag flies onto him", ...walk("hopped clear"), facing: "the charge spot", gesture: "two stiff hops in the bag",
-    reason: "v1's beats: two stiff hops in the bag" },
+  // The hops wait for the dog's bolt, so the second sproing's wide holds the
+  // startle and the flight, and the close-up holds the hops on.
+  { name: "he hops twice, stiffly", actor: "robot", after: "the dog bolts into the house", ...walk("hopped clear"), facing: "the push spot", gesture: "two stiff hops in the bag",
+    reason: "v1's beats: two stiff hops in the bag (facing east, so he topples across the close-up's frame)" },
   { name: "he topples onto his back", actor: "robot", after: "he hops twice, stiffly", law: "fall", gesture: "topples like a log, onto his back, face up",
     reason: "v1: he topples over like a log; shots.md 7: onto his back, face up toward the camera",
     moves: [{ move: "robot body: entwined, on his feet -> toppled, entwined", at: "#impact" }, "robot mood: hasty -> frustrated"] },
