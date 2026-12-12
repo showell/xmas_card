@@ -35,7 +35,10 @@ says otherwise.
    handheld at the robot's height. Its first frame is the aftermath, all
    in one: the robot sprawled and then sitting up dazed, the tree sprung
    open, the bag and the rope on the ground (planted for his revelation),
-   and the dog startled but staying. The take runs on, unbroken: he
+   and the dog caught at the tail of his startle: he has just leapt
+   back and is still crouched, ears flat, and within the shot he eases
+   up and settles back to watch. (His startle itself falls in the
+   knocked-over frames, where nothing reads.) The take runs on, unbroken: he
    opens the front door and tries to push the opened tree through it,
    with the dog still there watching. The futile pushes are drawn out;
    the scene breathes. The tree knocks him back (but not the second
