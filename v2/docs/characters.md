@@ -40,8 +40,9 @@ smile at the very end.
    springs open: the first sproing, earned by that struggle. The camera is up
    close, and the sproing throws him backward into the cameraman, so the
    whole frame shakes. This is the one place the camera is not smooth;
-   see roles.md. Then he gets tangled in the rope himself, the second
-   sproing.
+   see roles.md. The second sproing comes at the re-bag by the front
+   door: the tree springs open again and he gets entwined in it, a pure
+   comedy beat.
 2. **The doorway.** The opened tree is wider than the front door. He
    re-bags it, gets it through, and heels the door shut with his arms
    full.

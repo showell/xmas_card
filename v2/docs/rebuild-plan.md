@@ -461,6 +461,8 @@ outdoors, and a static zap on something grounded ends it (characters.md,
 the robot's mishaps 1 and 3). So scene 2 has no magnetism and no shears,
 the forearm panel in section (c), scene 4, is replaced by the zap, and
 question 4's lean (both caught by physics) now follows from it.
+Question 2 is settled too: the second sproing stays at the re-bag by the
+front door, where the tree springs open and entwines him.
 
 1. **The scissors or the shears?** characters.md has the dull scissors cut
    the twine after a couple of failed snips. Today they bend, and he
