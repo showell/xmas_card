@@ -7,6 +7,7 @@
 
 import { followPath, wrap } from "../world/body.mjs";
 import { path } from "../world/places.mjs";
+import { findWay, clearWay } from "../world/ways.mjs";
 import { steer } from "../props/truck_turn.mjs";
 import { CARRY as CARRY_HOLD, HAUL_RATES, SET_DOWN, gripWhereItIs } from "../props/tree.mjs";
 
@@ -25,6 +26,20 @@ const REACH = { hands: 1, h0x: 32, h0y: -42, h1x: 28, h1y: -38 };
 const CARRY_HANDS = { hands: 1, h0x: 10, h0y: -64, h1x: 4, h1y: -60 };
 const LOWERING = { hip: 40, lean: 0.35, hands: 1, h0x: 32, h0y: -26, h1x: 28, h1y: -22 };
 const HUNCHED = { hip: 42, lean: 0.45, hands: 1, h0x: 14, h0y: -24, h1x: 18, h1y: -22, droop: 0.5 };
+
+// His standing order: never step on the dog lying down (a dog on his feet
+// keeps out of his way himself). He may pass close: his way goes round the
+// dog with a little room for his feet, and more for the tree he carries.
+const DOG = { r: 0.4, clear: 0.4, carrying: 0.8 };
+function minding(me, view, mem) {
+  const d = view.world.actors.dog;
+  if (!d.down) return;
+  const clear = view.world.tree.held === name ? DOG.carrying : DOG.clear;
+  const obs = [{ circle: { c: [d.x, d.z], r: DOG.r }, clear }], here = [me.x, me.z];
+  const pts = mem.points, leg = Math.min(mem.leg ?? 0, pts.length - 1);
+  if (clearWay(here, pts[leg], obs)) return;
+  mem.points = [...findWay(here, pts[leg], obs), ...pts.slice(leg + 1)]; mem.leg = 0;
+}
 
 export function start(at) {
   return { x: at[0], z: at[1], heading: at[2], speed: 0, yaw: 0, odometer: 0, riding: true, pose: { ...UPRIGHT, hands: 0, h0x: 0, h0y: -40, h1x: 0, h1y: -40 }, mood: "calm" };
@@ -49,6 +64,7 @@ export const tasks = {
   },
   walk(me, view, s, mem) {
     mem.points = mem.points ?? (s.points ?? path(s.from, s.to));
+    minding(me, view, mem);
     const out = followPath(me, mem.points, mem, WALK, gait);
     return { walk: out, pose: { ...UPRIGHT, hands: 0 }, done: out.done };
   },
@@ -74,6 +90,7 @@ export const tasks = {
   // Carrying it, slower and turning slower; it swings round with him.
   "carries it"(me, view, s, mem) {
     mem.points = mem.points ?? [s.to];
+    minding(me, view, mem);
     const out = followPath(me, mem.points, mem, CARRY, CARRYING);
     return { walk: out, gait: CARRYING, pose: { ...UPRIGHT, ...CARRY_HANDS }, done: out.done };
   },

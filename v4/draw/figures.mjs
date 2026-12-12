@@ -31,10 +31,14 @@ export function figure(cam, name, o, t) {
   const facing = side >= 0 ? 1 : -1, along = (o.odometer * 100) / k, moving = Math.abs(o.speed) > 0.05;
   return { d: cam.depth([o.x, 0.7, o.z]), name, draw: (ctx) => {
     ctx.save();
+    const base = ctx.getTransform();
     if (!stand(ctx, cam, foot, k)) { ctx.restore(); return; }
     if (name === "dog") {
       const posture = o.posture === "move" ? (moving ? "trot" : "stand") : o.posture;
-      Pets.dog(ctx, 0, 0, t, { pose: posture, u: ((along / 60) % 1 + 1) % 1, wag: o.pose.wag, facing, look: null, ...(posture === "lying" ? { up: 1 } : {}) });
+      // What he looks at (`o.look`, a point in the world), in his drawing's own units.
+      const q = o.look ? cam.project(o.look) : null;
+      const look = q ? ctx.getTransform().inverse().transformPoint(base.transformPoint(new DOMPoint(q.x, q.y))) : null;
+      Pets.dog(ctx, 0, 0, t, { pose: posture, u: ((along / 60) % 1 + 1) % 1, wag: o.pose.wag, facing, look, gaze: !!look, ...(posture === "lying" ? { up: 1 } : {}) });
     } else {
       const g = moving ? Motion.walkFeet(along, STRIDE, 7, 1) : { feet: [{ dx: -5, lift: 0 }, { dx: 6, lift: 0 }], bob: 0 };
       const p = o.pose, held = name === "husband" && p.hands === 1;

@@ -68,12 +68,19 @@ test("his padding on the left grows with how far he has come toward the door: ha
   assert.ok(gained > 0.3 * walked && gained < 0.7 * walked, `his padding grows ${gained.toFixed(2)} m for ${walked.toFixed(2)} m walked`);
 });
 
-test("the door is never out of frame", () => {
-  const d = PLAN.door;
-  for (const f of F) {
+test("the door is in frame until it is shut; then he slowly leaves it out, trim and all, and only just", () => {
+  const d = PLAN.door, opened = ALL.findIndex((f) => f.door.angle > 0), shut = ALL.findIndex((f, i) => i > opened && f.door.angle === 0);
+  assert.ok(opened > 0 && shut > opened);
+  for (const f of ALL.slice(first, shut + 1)) {
     const cam = camOf(f);
     for (const x of [d.a, d.b]) assert.ok(inFrame(cam, [x, 0, d.z]) && inFrame(cam, [x, d.height, d.z]), `the door leaves the frame at ${f.t} s`);
   }
+  // Slowly: the door's left jamb is still in frame a second after it shuts.
+  assert.ok(inFrame(camOf(ALL[shut + Math.round(1 / DT)]), [d.a, 1, d.z]), "he leaves the door out in a hurry");
+  // At the cut: the door and its trim out; a metre short of it, still in.
+  const cam = camOf(ALL[ALL.length - 1]);
+  assert.ok(cam.project([d.a - 0.1, 1, d.z]).x > W, "the door is still in frame at the cut");
+  assert.ok(inFrame(cam, [d.a - 1.0, 1, d.z]), "he leaves out more than the door");
 });
 
 test("the cat is in frame until the dog is out the door, and out of it by the cut", () => {

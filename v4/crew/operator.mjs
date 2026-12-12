@@ -9,7 +9,8 @@
 //   frames, right: <mark>   the left edge on the husband, the right edge
 //                           easing toward the mark: "the cat" (just past
 //                           him on the sill) or "the door" (just past its
-//                           right jamb; the door never leaves the frame);
+//                           right jamb), or "short of the door" (just
+//                           left of it and its trim, to leave it out);
 //                           `ease`, if given, is how unhurried the right
 //                           edge is (its time constant, seconds)
 //
@@ -37,10 +38,12 @@ const MARGIN = 0.06, EASE = 1.5, HALF_WIDTH = 0.5;
 // The feet, as a share of the half height below the middle: a fifth of the
 // way up from the bottom is 0.6 of the way down from the middle.
 const FEET = 0.6;
-// The marks for the right edge, just past each.
+// The marks for the right edge: just past what he keeps in frame (with a
+// margin), or just short of what he leaves out (the door, trim and all).
 const MARKS = {
-  "the cat": [PLAN.spots.sill[0] + 0.4, PLAN.spots.sill[1]],
-  "the door": [PLAN.door.b + 0.3, PLAN.F],
+  "the cat": { at: [PLAN.spots.sill[0] + 0.4, PLAN.spots.sill[1]], keep: true },
+  "the door": { at: [PLAN.door.b + 0.3, PLAN.F], keep: true },
+  "short of the door": { at: [PLAN.door.a - 0.15, PLAN.F], keep: false },
 };
 
 export function start() {
@@ -65,7 +68,7 @@ export const tasks = {
     me.fromX = me.fromX ?? h.x;
     const progress = Math.max(0, h.x - me.fromX);
     me.left = bearing([p[0] - PADDING_PER_METRE * progress, p[1]]) - margin;
-    const mark = bearing(MARKS[s.right]) + margin;
+    const m = MARKS[s.right], mark = bearing(m.at) + (m.keep ? margin : 0);
     me.right = me.right ?? cam.yaw + fov / 2;
     me.right += (mark - me.right) * (DT / (s.ease ?? EASE));
     const fovDeg = (me.right - me.left) / RAD;

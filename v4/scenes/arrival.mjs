@@ -7,6 +7,7 @@
 //
 //   Husband: on "action", drive in and park; get out; take the tree from
 //            the bed and carry it halfway across the lawn; set it down.
+//            (Your standing order: never step on the dog.)
 //   Wife:    you're inside, holding the front door's knob, and you watch
 //            the dog all along. The moment the engine cuts, open it for him.
 //            As soon as he clears the threshold, lean out to see he doesn't
@@ -15,18 +16,21 @@
 //   Dog:     you're sitting behind the door. The moment it's open enough,
 //            out you go at a run; three feet out, go to your owner (your
 //            training: by him, keeping clear of the truck and the tree).
+//            Within a couple of feet of the driveway, lie down, and stay
+//            down: watch him from there, turning to keep him in sight.
 //   Cat:     stay on the sill, watching him; when the dog is three feet out
 //            the door, notice the dog: get up, look, and jump down off the
 //            sill into the room (out of sight behind the wall).
 //
 //   Camera 1: open on the whole house. When the truck stops, keep him on
 //            the left edge and bring the right edge in, unhurried, toward
-//            the cat. When
-//            the dog is out the door, bring the right edge in past the cat,
-//            to just right of the door. (operator.mjs: how he does it.)
+//            the cat. When the dog is out the door, bring the right edge in
+//            past the cat, to just right of the door. Once the door is shut,
+//            slowly bring it in past the door too, just enough to leave the
+//            door out. (operator.mjs: how he does it.)
 //
 // It ends with the truck parked, the tree on the ground, him hunched over
-// it, the dog beside him, the door shut, the cat on the living room floor
+// it, the dog lying near the driveway watching him, the door shut, the cat on the living room floor
 // and her back in the kitchen.
 
 import * as husband from "../actors/husband.mjs";
@@ -35,7 +39,7 @@ import * as dog from "../actors/dog.mjs";
 import * as cat from "../actors/cat.mjs";
 import * as operator from "../crew/operator.mjs";
 import * as continuity from "./arrival_continuity.mjs";
-import { SPOTS } from "../world/places.mjs";
+import { SPOTS, ROOMS } from "../world/places.mjs";
 import { headingTo } from "../world/body.mjs";
 export { WIDE as camera } from "../crew/tripod.mjs";
 export { rolling } from "../crew/operator.mjs";
@@ -45,6 +49,12 @@ export const name = "the arrival";
 const DOOR_OPEN = 1.5;
 const heard = (sound) => (v) => v.heardSoFar.includes(sound);
 const saw = (event) => (v) => v.saw.includes(event);
+// How far a point is from the driveway (0 on it).
+const TWO_FEET = 0.61;
+function fromDriveway([x, z]) {
+  const d = ROOMS.driveway;
+  return Math.hypot(Math.max(d.x0 - x, 0, x - d.x1), Math.max(d.z0 - z, 0, z - d.z1));
+}
 
 export const cast = {
   husband: { ...husband, steps: [
@@ -74,6 +84,7 @@ export const cast = {
   ] },
   dog: { ...dog, steps: [
     { do: "goes out", cue: (v) => dog.roomToGo(v.world.door), react: 0.2 },
+    { do: "lies down", cue: (v, me) => fromDriveway([me.x, me.z]) <= TWO_FEET },
   ] },
   cat: { ...cat, steps: [
     { do: "notices", subject: "dog", cue: saw("the dog is out the door"), react: 0.2 },
@@ -84,7 +95,8 @@ export const cast = {
 export const crew = {
   operator: { ...operator, steps: [
     { do: "frames", right: "the cat", ease: 2.0, cue: heard("the truck stops"), until: saw("the dog is out the door") },
-    { do: "frames", right: "the door" },
+    { do: "frames", right: "the door", until: (v) => v.world.door.angle === 0 },
+    { do: "frames", right: "short of the door", ease: 3.0 },
   ] },
 };
 
@@ -101,7 +113,7 @@ export function primary(world) {
 export function over(world) {
   const a = world.actors, done = (n) => a[n].step >= cast[n].steps.length;
   const still = Object.values(a).every((x) => Math.abs(x.speed) < 0.02);
-  const settled = done("husband") && done("wife") && done("dog") && done("cat") && world.door.angle === 0 && world.tree.resting && a.dog.posture === "sit" && still;
+  const settled = done("husband") && done("wife") && done("dog") && done("cat") && world.door.angle === 0 && world.tree.resting && a.dog.posture === "lying" && still;
   if (settled && world.cutAt === undefined) world.cutAt = world.t + 1.0;
   if (!settled) world.cutAt = undefined;
   return world.cutAt !== undefined && world.t >= world.cutAt;

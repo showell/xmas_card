@@ -132,15 +132,49 @@ test("at the door she watches the dog, frame by frame, her head tilted down to h
   assert.ok(off.length / watching.length < 0.1, `her head is off the dog in ${off.length} of ${watching.length} frames`);
 });
 
-test("three feet out, the dog's target is his owner: he reaches him, keeps by him, and never runs into the truck", () => {
-  const out = madeAt("the dog is out the door"), a = F[out].actors;
-  const by = firstAfter(out, (f) => dist([f.actors.dog.x, f.actors.dog.z], [f.actors.husband.x, f.actors.husband.z]) < 2.2);
-  assert.ok(by > 0 && secs(out, by) < 8, `he reaches his owner ${secs(out, by).toFixed(2)} s after he is out`);
-  for (const f of F.slice(by)) {
-    const d = f.actors.dog, h = f.actors.husband;
-    assert.ok(dist([d.x, d.z], [h.x, h.z]) < 3.5, `the dog strays from his owner at ${f.t} s`);
-  }
+// How far a point is from the driveway (0 on it).
+function fromDriveway([x, z]) {
+  const d = PLAN.rooms.driveway;
+  return Math.hypot(Math.max(d.x0 - x, 0, x - d.x1), Math.max(d.z0 - z, 0, z - d.z1));
+}
+
+test("three feet out, the dog heads for his owner, never runs into the truck, and within two feet of the driveway lies down for good", () => {
+  const out = madeAt("the dog is out the door");
+  const toward = firstAfter(out + 15, (f) => f.actors.dog.speed > 0.3);
+  const d0 = F[out].actors, d1 = F[toward + 15].actors, gap = (a) => dist([a.dog.x, a.dog.z], [a.husband.x, a.husband.z]);
+  assert.ok(gap(d1) < gap(d0), "he heads for his owner");
   for (const f of F.slice(out)) assert.ok(room([f.actors.dog.x, f.actors.dog.z], { box: footprint(f.truck), clear: 0.1 }) > 0, `the dog runs into the truck at ${f.t} s`);
+  // The cue: two feet from the driveway. He stops within a stride and lies down.
+  const near = firstAfter(out, (f) => fromDriveway([f.actors.dog.x, f.actors.dog.z]) <= 0.61);
+  const down = firstAfter(near, (f) => f.actors.dog.posture === "lying");
+  assert.ok(near > 0 && down > 0 && secs(near, down) < 1.0, `he lies down ${secs(near, down).toFixed(2)} s after he is near the driveway`);
+  const at = [F[near].actors.dog.x, F[near].actors.dog.z];
+  for (const f of F.slice(near)) assert.ok(dist([f.actors.dog.x, f.actors.dog.z], at) < 0.3, `the dog walks on at ${f.t} s`);
+  assert.equal(roomAt(at), "lawn");
+});
+
+test("down, the dog watches his owner: his head on his owner's face, his owner always before him (he gets up to turn)", () => {
+  const down = F.findIndex((f) => f.actors.dog.down && f.actors.dog.posture === "lying");
+  assert.ok(down > 0, "he lies down");
+  for (let i = down; i < F.length; i++) {
+    const f = F[i], d = f.actors.dog, h = f.actors.husband, seen = F[i - 1].actors.husband;
+    // He looks at his owner as he perceived him: at the start of this frame.
+    assert.ok(dist([d.look[0], d.look[2]], [seen.x, seen.z]) < 1e-9 && d.look[1] > 1.5, `he looks away at ${f.t} s`);
+    const off = Math.abs(wrap(Math.atan2(h.x - d.x, h.z - d.z) - d.heading));
+    assert.ok(off < 1.75 || d.posture === "stand", `his owner is behind him, and he lies there, at ${f.t} s`);
+  }
+});
+
+test("the husband never steps on the dog lying down, nor carries the tree over him", () => {
+  for (const f of F) {
+    const d = f.actors.dog, h = f.actors.husband, tr = f.tree;
+    if (!d.down) continue;
+    assert.ok(dist([d.x, d.z], [h.x, h.z]) >= 0.8, `he steps on the dog at ${f.t} s`);
+    if (!tr.held) continue;
+    const { base, tip } = ends(tr), vx = base[0] - tip[0], vz = base[2] - tip[2];
+    const k = Math.max(0, Math.min(1, ((d.x - tip[0]) * vx + (d.z - tip[2]) * vz) / (vx * vx + vz * vz)));
+    assert.ok(Math.hypot(d.x - (tip[0] + k * vx), d.z - (tip[2] + k * vz)) >= 0.7, `he carries the tree over the dog at ${f.t} s`);
+  }
 });
 
 test("nobody walks through anybody: the wife, the dog and the husband keep apart", () => {
@@ -186,10 +220,10 @@ test("the dog never walks over the tree on the ground", () => {
   }
 });
 
-test("the dog keeps clear of the tree while it is carried or set down", () => {
+test("on his feet, the dog keeps clear of the tree while it is carried", () => {
   for (const f of F) {
     const d = f.actors.dog, tr = f.tree;
-    if (tr.held && isOutdoors([d.x, d.z])) assert.ok(dist([d.x, d.z], [tr.x, tr.z]) > 1.2, `the dog is under the tree at ${f.t} s`);
+    if (tr.held && !d.down && isOutdoors([d.x, d.z])) assert.ok(dist([d.x, d.z], [tr.x, tr.z]) > 1.2, `the dog is under the tree at ${f.t} s`);
   }
 });
 
@@ -208,7 +242,7 @@ test("the cat jumps down off the sill: he falls, never faster than gravity allow
   }
 });
 
-test("it ends as the next scene starts: parked, set down, hunched, the dog by him, the door shut, the cat on the living room floor, her in the kitchen", () => {
+test("it ends as the next scene starts: parked, set down, hunched, the dog lying by the driveway, the door shut, the cat on the living room floor, her in the kitchen", () => {
   const last = F[F.length - 1], a = last.actors;
   assert.equal(last.truck.speed, 0);
   assert.ok(dist([last.truck.x, last.truck.z], PLAN.park) < 0.2, "the truck is parked in the driveway");
@@ -216,8 +250,9 @@ test("it ends as the next scene starts: parked, set down, hunched, the dog by hi
   assert.equal(roomAt([last.tree.x, last.tree.z]), "lawn");
   assert.ok(a.husband.pose.hip < 45 && a.husband.pose.lean > 0.35, "he is hunched over it");
   assert.ok(dist([a.husband.x, a.husband.z], [last.tree.x, last.tree.z]) < 1.0, "over it");
-  assert.equal(a.dog.posture, "sit");
+  assert.equal(a.dog.posture, "lying");
   assert.equal(roomAt([a.dog.x, a.dog.z]), "lawn");
+  assert.ok(fromDriveway([a.dog.x, a.dog.z]) <= 0.61, "the dog lies by the driveway");
   assert.equal(last.door.angle, 0);
   assert.ok(a.cat.y === 0 && roomAt([a.cat.x, a.cat.z]) === "living room", "the cat is on the floor");
   assert.equal(a.cat.step, scene.cast.cat.steps.length);

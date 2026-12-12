@@ -4,6 +4,7 @@
 // owner that is clear of them all, on the camera's side if he can, and
 // goes there by a way round whatever is between (world/ways.mjs). There he
 // sits and watches; when his owner moves off, he gets up and keeps by him.
+// Told to lie down, he stops where he is and stays down, watching his owner.
 // Shut in, he lies on his bed, or sits wherever he was told to wait.
 //
 // The events he makes, for whoever is watching: "the dog clears the
@@ -21,8 +22,15 @@ import { findWay, clearWay, isClear, room } from "../world/ways.mjs";
 export const name = "dog";
 // A dog speeds up and turns smoothly: no darting, no snapping round.
 export const gait = { accel: 2.2, decel: 3, yawRate: 3.0, yawAccel: 8 };
+// Lying down, he can shift round on his elbows, a little and slowly; his
+// head does the rest. His owner past this (radians off his nose), he gets
+// up, turns to face him, and lies down again.
+const LYING = { accel: 2.2, decel: 3, yawRate: 0.2, yawAccel: 1 };
+const BEHIND = 1.2;
 // His paces: a quick dart out of the door; then a trot to his owner.
-const RUN = 2.0, TROT = 1.2;
+const RUN = 2.0, TROT = 0.96;
+// Where he looks when he watches his owner: his face.
+const OWNER_FACE = 1.75;
 // Half his width and half his length; three feet, in metres; how far the
 // dart carries him past the threshold before he slows to a trot.
 const HALF_WIDTH = 0.15, HALF_LENGTH = 0.35, THREE_FEET = 0.914, DART = 1.5, ROOM = 0.1;
@@ -51,7 +59,30 @@ export const tasks = {
     const past = PLAN.F - me.z, speed = past > DART - 0.5 ? Math.max(TROT, out.speed - (past - (DART - 0.5)) * 2) : Math.max(out.speed, 0.8);
     return { walk: { ...out, speed: Math.min(speed, RUN) }, pose: { wag: 0.9 }, done: past >= DART, keep: true, events };
   },
+  // He stops where he is and lies down, and stays down: from now on he
+  // watches his owner from there (his standing orders, `me.down`).
+  "lies down"(me, view) {
+    me.down = true;
+    const out = watch(me, view);
+    return { ...out, done: me.posture === "lying" };
+  },
 };
+
+// Down, he watches his owner, his head and eyes on his owner's face. He
+// shifts round on his elbows to keep his owner before him; if his owner
+// goes round behind him, he gets up, turns to face him, and lies down again.
+// He never walks a step.
+function watch(me, view) {
+  const owner = view.world.actors.husband, here = [me.x, me.z];
+  const toOwner = headingTo(here, [owner.x, owner.z]), off = Math.abs(wrap(toOwner - me.heading));
+  const look = [owner.x, OWNER_FACE, owner.z];
+  if (Math.abs(me.speed) > 0.02) { me.posture = "stand"; return { walk: { speed: 0, heading: me.heading }, look, pose: { wag: 0.4 } }; }
+  if (off > BEHIND) me.turning = true;
+  if (me.turning && off < 0.15 && Math.abs(me.yaw) < 0.2) me.turning = false;
+  if (me.turning) { me.posture = "stand"; return { walk: { speed: 0, heading: toOwner }, look, pose: { wag: 0.4 } }; }
+  me.posture = "lying";
+  return { walk: { speed: 0, heading: toOwner }, gait: LYING, look, pose: { wag: 0.3 } };
+}
 
 // What is in his way, as he perceives it: the truck, the tree (given a
 // wide berth while it is held or falling), and his owner's legs; and, since
@@ -108,6 +139,7 @@ function besideOwner(me, world, obs) {
 export function standing(me, view) {
   const world = view.world, here = [me.x, me.z];
   if (!isOutdoors(here)) { me.posture = me.at === "dog's bed" ? "lying" : "sit"; return { walk: { speed: 0, heading: me.heading }, pose: { wag: me.posture === "sit" ? 0.4 : 0 } }; }
+  if (me.down) return watch(me, view);
   const owner = world.actors.husband, obs = obstacles(world), goal = besideOwner(me, world, obs);
   const toOwner = headingTo(here, [owner.x, owner.z]), d = dist(here, goal);
   // Arrived, he sits and watches his owner, until his owner moves off or

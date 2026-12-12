@@ -16,7 +16,7 @@ export function stepDoor(world) {
   door.angle += door.omega * DT;
   if (door.angle >= FRONT_DOOR.stopRadians) { door.angle = FRONT_DOOR.stopRadians; door.omega = Math.min(0, door.omega); }
   if (door.angle <= 0) {
-    if (door.omega < 0) world.sounds.push({ name: "the front door shuts", at: [12.6, 16], loud: false });
+    if (door.omega < 0) world.sounds.push({ name: "the front door shuts", at: [(PLAN.door.a + PLAN.door.b) / 2, PLAN.F + 0.1], loud: false });
     door.angle = 0; door.omega = Math.max(0, door.omega);
   }
   door.omega *= Math.exp(-FRICTION * DT);
