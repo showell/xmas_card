@@ -140,9 +140,15 @@ lens, aim and movement, frame by frame.
    - Centre the action and keep the group whole.
    - Size the characters so the acting character reads clearly.
    - Never cut a character off at the edge of the frame.
-3. Use height and depth. Keep the camera at eye level for the
-   characters' world. Go low, to a pet's height, for the pets and
-   for the intimate follow behind him. Put the room's depth behind the action.
+3. Use height and depth.
+   - **Inside,** the camera sits a little below the wife's eye level,
+     because the dog is the viewer's proxy. It is never at the dog's
+     height and never a first-person (or first-dog) view. It goes lower
+     for the intimate follow behind him.
+   - **Outside,** the first shot, the wide from the neighbour's house,
+     is much higher. After it, the exterior cameramen are as tall as
+     the robot and shoot handheld.
+   - Put the room's depth behind the action.
 4. Movement is smooth, and it has a reason. Start and stop gently, with
    no jerks or jumps. A still frame is fine when nothing moves.
 5. Leave room ahead of a moving or looking character.
