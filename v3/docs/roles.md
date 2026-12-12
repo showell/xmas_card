@@ -172,7 +172,16 @@ lens, aim and movement, frame by frame.
     over his shoulder, with room on the side he is looking toward, or a
     cut to what he is looking at from a third-person angle. Never
     through his eyes.
-11. **The living-room camera stands almost with its back to the south
+11. **A real house, not a studio set, scouted for its camera-friendly
+    layout.** No wall is ever removed for a camera: each room's south
+    wall is its fourth wall, and the cameras live on or just inside it,
+    looking north, never wandering into the middle of a room. The
+    exceptions are the ones named: the first sproing's close-up, the
+    aerial view with the roof off (it breaks physics, not movie
+    convention), and the tracking shot down the hall. The living room
+    runs longer north to south than east to west, so a camera at its
+    south wall has depth behind the action.
+12. **The living-room camera stands almost with its back to the south
     wall,** looking north, the whole time it films the living room. It
     keeps the central actors and the observers in frame with subtle yaws
     and a slightly tightened lens rather than cuts. In the strike, the
