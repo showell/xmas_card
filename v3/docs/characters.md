@@ -200,7 +200,9 @@ kitchen.
 
 ## The dog
 
-**Who he is.** Loyal and friendly, but oblivious, like his owner. He is
+**Who he is.** Loyal and friendly, and more innocent than dumb. He
+isn't unaware: he can work out what happened after it happens, but he
+never schemes. He is
 never named, so viewers can picture their own dog. He is the audience's
 stand-in: he watches the action, and we watch with him. Like the viewer,
 he has almost no agency: he never moves a prop or changes what
