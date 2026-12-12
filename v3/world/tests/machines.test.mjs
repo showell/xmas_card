@@ -118,6 +118,10 @@ test("furniture is moved only by an actor strong enough", () => {
 test("a final state is one of the states, and absorbing", () => {
   assertWorldError(storyWith((s) => { machineSpec(s, "rope").final = "in a bow"; }), "set and props", 'final "in a bow" isn\'t one of its states');
   assertWorldError(storyWith((s) => { machineSpec(s, "side table").final = "in his arms"; }), "set and props", 'final state "in his arms" has a move out');
+  // A set of final states: each a state, each absorbing.
+  assertWorldError(storyWith((s) => { machineSpec(s, "side table").final = "next to the tree | in his arms"; }), "set and props", 'final state "in his arms" has a move out');
+  assertWorldError(storyWith((s) => { machineSpec(s, "side table").final = "next to the tree | by the door"; }), "set and props", 'final "by the door" isn\'t one of its states');
+  assert.deepEqual(buildStory((() => { const s = doorwayStory(); machineSpec(s, "rope").final = "on the lawn, short"; return s; })()).machines.get("rope").final, ["on the lawn, short"]);
   // The near miss: a machine with no final state (the robot's place) builds.
   assert.equal(buildStory(doorwayStory()).machines.get("robot place").final, null);
 });

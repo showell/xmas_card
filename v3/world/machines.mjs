@@ -63,8 +63,9 @@
 // opening only if it fits (events.mjs). So the opened tree jams in the door.
 //
 // Final states (G3). `final` names the state the machine must end the story
-// in. It must be absorbing (no move out), and the end check (checkFinalStates
-// in events.mjs) holds every machine to it.
+// in, or a set of them ("at the dog's paws | at the tree's foot"): the
+// story ends in one. Each must be absorbing (no move out), and the end
+// check (checkFinalStates in events.mjs) holds every machine to its set.
 //
 // Groups (G1). `groups: { name: [machine names] }` declares the groups a
 // quantifier reads.
@@ -228,10 +229,15 @@ function buildMachine(inventory, spec) {
 
   let final = null;
   if (spec.final !== undefined) {
-    if (!states.has(spec.final)) fail(role, `${what}: final ${JSON.stringify(spec.final)} isn't one of its states`);
-    const outs = [...table.get(spec.final).keys()];
-    if (outs.length > 0) fail(role, `${what}: final state "${spec.final}" has a move out (to ${outs.join(", ")}); a final state is absorbing`);
-    final = spec.final;
+    // One state, or a set "a | b": the story ends in one of them.
+    const finals = typeof spec.final === "string" ? spec.final.split("|").map((s) => s.trim()) : [spec.final];
+    if (new Set(finals).size !== finals.length) fail(role, `${what}: final ${JSON.stringify(spec.final)} names a state twice`);
+    for (const s of finals) {
+      if (!states.has(s)) fail(role, `${what}: final ${JSON.stringify(s)} isn't one of its states`);
+      const outs = [...table.get(s).keys()];
+      if (outs.length > 0) fail(role, `${what}: final state "${s}" has a move out (to ${outs.join(", ")}); a final state is absorbing`);
+    }
+    final = Object.freeze(finals);
   }
 
   // A place machine: every state names its place on the floor plan

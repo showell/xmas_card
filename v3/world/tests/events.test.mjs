@@ -162,6 +162,13 @@ test("a story ends with every machine in its final state (G3)", () => {
   const short = replayInOrder(world, eventsThrough(story, "he lifts the side table"));
   assertWorldError(() => checkFinalStates(world, short), "director", 'side table ends "in his arms", not its final "next to the tree"');
   checkFinalStates(world, replayInOrder(world, story.events));
+  // A set of finals: the story may end in any one of them.
+  const either = doorwayStory();
+  const table = either.machines.find((m) => m.name === "side table");
+  table.states.push("by the door"); table.moves.push("in his arms -> by the door"); table.final = "next to the tree | by the door";
+  const eitherWorld = buildStory(either);
+  checkFinalStates(eitherWorld, replayInOrder(eitherWorld, either.events));
+  assertWorldError(() => checkFinalStates(eitherWorld, replayInOrder(eitherWorld, eventsWithout(either, "he sets it by the tree"))), "director", 'side table ends "in his arms", not one of its finals "next to the tree | by the door"');
   // A machine with no final state may end anywhere: the robot's place.
   assert.equal(world.machines.get("robot place").final, null);
 });

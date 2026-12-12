@@ -827,7 +827,7 @@ export function checkFinalStates(world, solved) {
   const wrong = [];
   for (const machine of world.machines.values()) {
     const end = solved.finalStates.get(machine.name);
-    if (machine.final !== null && end !== machine.final) wrong.push(`${machine.name} ends "${end}", not its final "${machine.final}"`);
+    if (machine.final !== null && !machine.final.includes(end)) wrong.push(`${machine.name} ends "${end}", not ${machine.final.length === 1 ? "its final" : "one of its finals"} "${machine.final.join(" | ")}"`);
   }
   if (wrong.length > 0) fail(ROLE, `the story ends with ${wrong.length} machine${wrong.length === 1 ? "" : "s"} outside ${wrong.length === 1 ? "its" : "their"} final state: ${wrong.join("; ")}`);
 }
