@@ -264,9 +264,12 @@ moves:
    he isn't skilled enough for anything elaborate.
 8. **The ornaments are the most important prop after the tree,** so
    their physics gets extra realism. They are durable and never break.
-   A knocked ornament falls from its branch under gravity, bounces a
-   little off the floor, and rolls, slowing to a stop at the dog's paws.
-   Each takes its own path from where it hung.
+   The cat's short path through the tree and his swats send them toward
+   the middle of the room, mostly downward; then physics carries them
+   forward: the fall, a little bounce, and a roll that slows to wherever
+   it stops. The dog reacts, moving away from the nearest ornament frame
+   by frame, so the ornaments ending at his paws is an outcome, not a
+   target.
 9. **The books are a key prop.** They prop the tree from the side it
    leans toward. They get more detail than other props: not intricate,
    but more than a box. Show spines, covers and page edges, in a
