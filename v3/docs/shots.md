@@ -105,3 +105,8 @@ says otherwise.
   kitchen is; and her careful oven opening, the first thing we see in the
   kitchen, is the first half of a pair: his hasty one later plays in the
   same left pane.
+- **The call straddles the split.** Her speech bubble, "Dear, I need your
+  help!", has its tail to her in the kitchen pane and reaches across the
+  dividing line into his pane: the sound crossing rooms, made visible. A
+  reaction beat later he looks up in his pane, and he pauses a beat,
+  switching gears, before he walks to the kitchen.
