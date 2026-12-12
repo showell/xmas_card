@@ -116,7 +116,6 @@ const Render = (() => {
   function impactAt(solved, story) {
     let shake = 0, flash = 0;
     for (const e of solved.events) {
-      if (e.law === "fall" && e.marks["#impact"] != null) { const a = (story - e.marks["#impact"]) / IMPACT_FOR; if (a >= 0 && a < 1) shake = Math.max(shake, 7 * (1 - a)); }
       if (e.law === "snap" && Story.ornaments.includes(e.actor)) { const a = (story - e.end) / IMPACT_FOR; if (a >= 0 && a < 1) { flash = Math.max(flash, 1 - a); shake = Math.max(shake, 4 * (1 - a)); } }
     }
     return { shake, flash };

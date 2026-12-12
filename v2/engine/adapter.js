@@ -46,6 +46,9 @@ const Adapter = (() => {
       if (k.key in out[k.section]) throw new Error(`${s.event.id} is a second ${s.cause.actor} swing to ${s.to}; world.js draws one`);
       out[k.section][k.key] = s.event.start;
     }
+    // While the rebuild plays only the scenes converted so far, a swing of a
+    // later scene isn't there: the door stays as it was left, to the end.
+    for (const k of KEYS) if (!(k.key in out[k.section]) && solved.byId.has("1.1") && !solved.events.some((e) => e.scene > 1)) out[k.section][k.key] = Infinity;
     return out;
   }
 

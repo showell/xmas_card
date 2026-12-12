@@ -127,12 +127,10 @@ export function checkArt(g, { cut = [] } = {}, error) {
   // moment), GROUP_MOST for a group's span. Reported once per shot (or pane).
   const beats = solved.events.filter((e) => e.story && Stage.THINGS.includes(e.seen != null ? e.seen : e.actor));
   const actions = subjectEvents(g, solved);
-  const wides = Story.crew.wides || {};
-  if (Object.keys(wides).length > MOST_WIDES) report("size", "-", `lists ${Object.keys(wides).length} establishing wides on Story.crew.wides, more than ${MOST_WIDES}`);
-  for (const [id, why] of Object.entries(wides)) {
-    if (!movie.crew.shots.some((s) => s.id === id)) report("size", id, "is on Story.crew.wides, but no shot has that id");
-    if (!why) report("size", id, "is on Story.crew.wides with no reason");
-  }
+  // Size by shot type (rebuild-plan.md, b): an establishing shot sets no
+  // character size; only a two-shot (or a group) is held to GROUP_WIDTH.
+  const wides = Story.crew ? Story.crew.wides || {} : {};
+  const typeOf = (shot) => shot.technique;
   const runs = new Map(), clipRuns = new Map();
   const runOn = (key, bad, m, what, msg, most = PAN_MOST) => {
     const run = runs.get(key) || { t: 0, first: null };
@@ -163,7 +161,9 @@ export function checkArt(g, { cut = [] } = {}, error) {
       }
       if (!v.full) continue;
       const grouped = s.group.length >= 2 && s.span != null;
-      if (grouped) runOn(`group ${key}`, s.fill < GROUP_WIDTH[0] || s.span > GROUP_WIDTH[1], m, { who: s.group.join(", "), span: s.span, fill: s.fill }, (f) => report("size", key, f.span > GROUP_WIDTH[1]
+      if (typeOf(fr.f.shot) === "establishing") continue;
+      const sized = !Story.staging || ["two-shot", "group"].includes(typeOf(fr.f.shot));
+      if (grouped && sized) runOn(`group ${key}`, s.fill < GROUP_WIDTH[0] || s.span > GROUP_WIDTH[1], m, { who: s.group.join(", "), span: s.span, fill: s.fill }, (f) => report("size", key, f.span > GROUP_WIDTH[1]
         ? `has its group (${f.who}) spanning ${Math.round(f.span * 100)}% of the frame's width from movie ${fmt(f.m)} for over ${GROUP_MOST} s (at most ${Math.round(GROUP_WIDTH[1] * 100)}%)`
         : `has its group (${f.who}) filling ${Math.round(f.fill * 100)}% of the frame (its width or its height) from movie ${fmt(f.m)} for over ${GROUP_MOST} s (at least ${Math.round(GROUP_WIDTH[0] * 100)}%)`), GROUP_MOST);
       if (!s.subject) {

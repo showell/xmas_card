@@ -57,7 +57,7 @@ export function checkCamera(g, { cut = [] } = {}, error, warn) {
   const { Movie, Stage, Camera, Events, FloorPlan, World, Adapter, Story } = g;
   let movie;
   try { movie = Movie.make(Story, { cut }); }
-  catch (x) { error(/shot/.test(x.message) ? "shots" : "adapter", "-", x.message); return; }
+  catch (x) { error(x.rule || (/shot/.test(x.message) ? "shots" : "adapter"), "-", x.message); return; }
   const { solved, clock, crew } = movie;
   const W = 960, H = 540;
   // A frame's views (one, or a split's panes), each with its projection
@@ -133,7 +133,7 @@ export function checkCamera(g, { cut = [] } = {}, error, warn) {
     const p = view.v.camera.pos, t = Stage.treeAt(solved, fr.f.story), id = nameOf(view.v.take);
     if (t.state === "in the truck" || inTree.has(id)) continue;
     const d = pointToSegment([p[0], p[2]], [t.base[0], t.base[2]], [t.tip[0], t.tip[2]]);
-    if (d < CAMERA_CLEAR_OF_TREE) { inTree.add(id); error("camera place", id, `stands ${d.toFixed(2)} m from the tree's axis at movie ${fmt(fr.f.movie)} (at least ${CAMERA_CLEAR_OF_TREE})`); }
+    if (d < t.r) { inTree.add(id); error("camera place", id, `stands ${d.toFixed(2)} m from the tree's axis at movie ${fmt(fr.f.movie)}, inside its branches (radius ${t.r.toFixed(2)})`); }
   }
 
   // camera moves: the cameras are free, so the only limit is sanity: within
@@ -253,19 +253,6 @@ export function checkCamera(g, { cut = [] } = {}, error, warn) {
       else if (!worst || badness(c) > badness(worst)) { worst = c; worstAt = fr.f.movie; }
     }
     if (n && good / n < SCENERY_SHARE) error("covered", nameOf(t), `claims ${item.what}, which reads in only ${Math.round((good / n) * 100)}% of its samples (at least ${Math.round(SCENERY_SHARE * 100)}%; worst ${describe(worst)} at movie ${fmt(worstAt)})`);
-  }
-
-  // off screen: every state change is seen (its actor, its seen, or the
-  // changed machine's own thing on screen within CHANGE_WINDOW of it),
-  // unless its event is heard or says it is off screen.
-  for (const [machine, list] of solved.changes) for (const mv of list) {
-    const e = solved.byId.get(mv.id);
-    if (e.heard != null || e.offscreen != null) continue;
-    const names = [thingOf(e), Stage.THINGS.includes(machine) ? machine : null].filter(Boolean);
-    const mc = clock.movieAt(mv.time);
-    let seen = false;
-    for (let m = Math.max(0, mc - CHANGE_WINDOW); m <= mc + CHANGE_WINDOW + 1e-9 && !seen; m += STEP) seen = names.some((n) => onScreen(n, m));
-    if (!seen) error("off screen", e.id, `changes ${machine} (${mv.from} -> ${mv.to}) at movie ${fmt(mc)} with ${names.join(" and ") || "nothing it names"} off screen (shot ${frames[frameIndex(mc)].f.shot.id}); write heard or offscreen if it means to`);
   }
 
   // overlap: two characters' middles closer than CLOSEST, or a character

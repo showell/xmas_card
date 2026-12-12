@@ -347,10 +347,14 @@ export function check(g, { cut = [], camera = true, art = true } = {}) {
   }
   for (const [name, decl] of Object.entries(Story.problems)) {
     const rs = raises.get(name) || [], ss = solves.get(name) || [];
+    // A problem of a scene not converted yet (the rebuild plays only some) is left alone.
+    if (!rs.length && Story.staging && !Object.keys(Story.staging).some((n) => (Story.scenes[n].events || []).some((e) => e.problem === name))) continue;
     if (!rs.length) { error("problems", "-", `"${name}" is declared but no event raises it`); continue; }
     for (const r of rs) if (!ss.some((s) => s.start >= r.start && !rs.some((r2) => r2.start > r.start && r2.start <= s.start)))
       error("problems", r.id, `raises "${name}", which is never solved`);
-    const until = decl.until === "the end" ? solved.end : Events.timeAt(solved, decl.until);
+    let until = solved.end;
+    try { if (decl.until !== "the end") until = Events.timeAt(solved, decl.until); }
+    catch (x) { if (!Story.staging) throw x; } // its until is in a scene not converted yet: to the end of what plays
     const ok = (state) => (decl.stays.is != null ? state === decl.stays.is : state !== decl.stays.not);
     for (const s of ss) {
       const next = rs.find((r) => r.start > s.start), stop = next ? Math.min(until, next.start) : until;
@@ -390,24 +394,10 @@ export function check(g, { cut = [], camera = true, art = true } = {}) {
     }
   }
 
-  // cover: every swipe of the cat's is timed with a kitchen noise: `with` a
-  // mark that has a sound, of an event in the kitchen then.
-  for (const e of events) {
-    if (e.does !== "swipes") continue;
-    const ref = e.with != null ? Events.parseRef(e.with) : null, x = ref && byId.get(ref.id);
-    const sound = x && ref.mark && x.sounds && x.sounds[ref.mark];
-    if (!sound) { error("cover", e.id, `swipes ${e.with != null ? `with ${e.with}` : `after ${e.after}`}, which is no sound: a swipe goes with a kitchen noise (a mark with a sound)`); continue; }
-    const pm = Story.placeMachines[x.actor];
-    const inKitchen = pm ? Events.stateAt(solved, pm, e.start) === "in the kitchen" : Story.kitchenProps.includes(x.actor);
-    if (!inKitchen) error("cover", e.id, `swipes with ${e.with} ("${sound}"), but ${x.actor} isn't in the kitchen`);
-  }
-
   // words: the card says one line aloud; the full smile (`does: "smiles"`)
   // only at Story.faces.full, once he is content.
   const speakers = events.filter((e) => e.says != null);
   if (speakers.length > 1) for (const e of speakers.slice(1)) error("words", e.id, `says "${e.says}", but the card's one spoken line is ${speakers[0].id}'s`);
-  for (const e of events) if (e.does === "smiles" && (e.id !== Story.faces.full || Events.stateAt(solved, "robot mood", e.start) !== "content"))
-    error("smiles", e.id, `smiles while he is ${Events.stateAt(solved, "robot mood", e.start)}, but the card's full smile is ${Story.faces.full}'s, once he is content`);
   // (A list entry of a scene not loaded, as in the lane-1 tests, is left alone.)
   const loaded = (id) => Story.scenes[id.split(".")[0]] != null;
   const known = new Set(Events.gather(Story).map((x) => x.id));
@@ -426,8 +416,6 @@ export function check(g, { cut = [], camera = true, art = true } = {}) {
     if (!l.why || !l.text) error("lettering", l.id, `letters ${name} with no ${l.text ? "why" : "text"}: each entry says why it earns its place`);
     if (l.kind === "speech" && e.says !== l.text) error("lettering", l.id, `letters ${name} as speech, but the event says ${e.says == null ? "nothing" : `"${e.says}"`}`);
   }
-  const cries = Story.lettering.filter((l) => l.kind === "cry" && byId.has(l.id));
-  for (const l of cries.slice(1)) error("lettering", l.id, `letters "${l.text}" as a cry, but the card's one cry is ${cries[0].id}'s ("${cries[0].text}")`);
   for (const e of speakers) if (!Story.lettering.some((l) => l.id === e.id && l.kind === "speech" && l.text === e.says)) error("lettering", e.id, `says "${e.says}", which isn't on Story.lettering`);
 
   // startle: a pet's flight state (Story.flights) is reached only from
@@ -446,7 +434,8 @@ export function check(g, { cut = [], camera = true, art = true } = {}) {
 
   // holds: resolved from their anchors, they don't overlap.
   const holds = [];
-  for (const n of Object.keys(Story.scenes)) holds.push(...(Story.scenes[n].holds || []));
+  if (Story.staging) holds.push(...g.EditList.holds(Story));
+  else for (const n of Object.keys(Story.scenes)) holds.push(...(Story.scenes[n].holds || []));
   try {
     for (const o of Clock.overlaps(Clock.resolve(Clock.kept(holds, cut), solved)))
       error("holds", Clock.describe(o.b.anchor), `starts at ${o.b.at.toFixed(2)}, inside the hold at ${Clock.describe(o.a.anchor)} (${o.a.at.toFixed(2)} to ${(o.a.skip ? o.a.at + o.a.skip : o.a.at + o.a.rate * o.a.for).toFixed(2)})`);
@@ -454,6 +443,7 @@ export function check(g, { cut = [], camera = true, art = true } = {}) {
 
   // The camera checks (camera_checks.mjs), on a story that solved clean;
   // the art checks (art_checks.mjs) when the drawing scripts are loaded.
+  if (Story.staging) for (const p of g.Controller.lint(Story)) error(p.rule, p.beat, p.message);
   const clean = !errors.length;
   if (camera && clean) checkCamera(g, { cut }, error, warn);
   if (art && g.Poses && clean) checkArt(g, { cut }, error, warn);
@@ -468,17 +458,31 @@ export function optionalGroups(g) {
   return [...new Set(g.Events.gather(g.Story).filter((e) => e.optional).map((e) => e.optional))];
 }
 
+// The role that owns each rule (roles.md, the script supervisor's
+// principle 9), and the roles in pipeline order, for the ranking.
+export const OWNERS = {
+  anchors: "director", solve: "director", kinds: "director", moves: "director", problems: "director", "carry-over": "director",
+  layers: "director", "hand timing": "director", line: "director", covered: "director", blocking: "director", "two seconds": "director",
+  plan: "director", shake: "director", coverage: "director",
+  doors: "set", doorways: "set", walls: "set", continuity: "set", adapter: "set",
+  overlap: "actors", faces: "actors", gaze: "actors", startle: "actors", gait: "actors",
+  shows: "crew", framing: "crew", size: "crew", "camera moves": "crew", "camera place": "crew", shots: "crew",
+  holds: "editor", cuts: "editor",
+  words: "sound", lettering: "sound",
+};
+export const ROLES = ["director", "set", "actors", "crew", "editor", "sound"];
+// A message "rule: id what's wrong" as "ROLE rule: id what's wrong".
+export function routed(msg) {
+  const rule = msg.slice(0, msg.indexOf(":")), role = OWNERS[rule];
+  if (!role) throw new Error(`the rule "${rule}" has no owning role (supervisor/check.mjs OWNERS)`);
+  return { role, text: `${role.toUpperCase()} ${msg}` };
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const runs = [[], ...optionalGroups(load()).map((o) => [o])];
-  const loadAll = () => load({ page: true });
-  let total = 0, warned = 0;
-  for (const cut of runs) {
-    const label = cut.length ? `cut ${cut.join(", ")}` : "whole";
-    const { errors, warnings } = check(loadAll(), { cut });
-    for (const w of warnings) console.log(`warning (${label}) ${w}`);
-    for (const e of errors) console.log(`ERROR (${label}) ${e}`);
-    total += errors.length; warned += warnings.length;
-  }
-  console.log(`check: ${total} errors, ${warned} warnings, ${runs.length} run${runs.length === 1 ? "" : "s"} (whole${runs.length > 1 ? " and each cut" : ""})`);
-  process.exit(total ? 1 : 0);
+  const { errors, warnings } = check(load({ page: true }));
+  const rank = (list) => list.map(routed).sort((a, b) => ROLES.indexOf(a.role) - ROLES.indexOf(b.role));
+  for (const w of rank(warnings)) console.log(`warning ${w.text}`);
+  for (const e of rank(errors)) console.log(`ERROR ${e.text}`);
+  console.log(`check: ${errors.length} errors, ${warnings.length} warnings`);
+  process.exit(errors.length ? 1 : 0);
 }

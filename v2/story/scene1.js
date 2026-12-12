@@ -21,7 +21,7 @@ Story.scenes[1] = {
 
       law: "drive", length: 3.2 },
 
-    { id: "1.2", name: "the dog barks behind the door", actor: "dog", with: "1.1", plus: 2.0,
+    { id: "1.2", name: "the dog barks behind the door", actor: "dog", after: "1.1",
       reason: "friendly: he knows the truck",
       changes: ["dog attitude: alert -> eager"],
       heard: "behind the shut door",
@@ -96,7 +96,7 @@ Story.scenes[1] = {
 
       law: "carry", args: { holds: "middle", tree: "ahead" }, from: "tailgate", path: ["path"], until: { with: "1.11" } },
 
-    { id: "1.10", name: "the dog bounds to meet him", actor: "dog", with: "1.9", plus: 1.55,
+    { id: "1.10", name: "the dog bounds to meet him", actor: "dog", with: "1.9",
       reason: "friendly: to meet him, right up to him",
       story: true,
 
@@ -227,7 +227,7 @@ Story.scenes[1] = {
 
       law: "fall", args: { back: 1.0, toward: "bowled" } },
 
-    { id: "1.31", name: "the dog jumps up, startled", actor: "dog", with: "1.29", plus: 0.15,
+    { id: "1.31", name: "the dog jumps up, startled", actor: "dog", with: "1.30#impact",
       answers: "1.29",
       changes: ["dog attitude: watching -> startled"],
       story: true,
@@ -293,21 +293,7 @@ Story.scenes[1] = {
   // Places a law works out: where the carry stopped is where the bundle lies.
   computed: { "lawn spot": { at: "1.9" } },
 
-  // Holds (story-plan.md section 8): `for` movie seconds, the story at `rate`.
-  holds: [
-    { with: "1.5", for: 1.0, rate: 0.5, why: "the dog out of the door, in the narrowed wide" },
-    // The carry's middle, cut: from his first strides to the dog bounding up.
-    { with: "1.9", plus: 1.2, skipTo: { after: "1.9" }, why: "the carry's middle, cut: from his first strides with the bundle to the dog right up to him" },
-    { with: "1.13", plus: 0.4, for: 1.0, rate: 0.5, why: "the pat" },
-    { with: "1.21", for: 1.2, rate: 0.3, cam: { push: 0.06 }, why: "the first puff, and the dog's worry" },
-    { after: "1.23", for: 0.9, rate: 0, why: "the bent blades" },
-    { after: "1.29", for: 1.0, rate: 0, why: "the open tree" },
-    { with: "1.33", for: 1.4, rate: 0.4, cam: { push: 0.06 }, why: "dazed under the stars" },
-    // The shears: the walk to the truck and back is cut around, not shown.
-    { with: "1.26", plus: 0.5, skipTo: { with: "1.26@tailgate" }, why: "the walk to the truck, cut: we see him set off, then the shears in his hand" },
-    { with: "1.26@tailgate", for: 1.4, rate: 0.35, why: "the shears in his hand: the insert, slowed so it reads" },
-    { with: "1.26@tailgate", plus: 0.5, skipTo: { after: "1.26" }, why: "the walk back, cut: from the shears in his hand to the snip" },
-  ],
+  // Holds and cuts: editor/cuts/scene1.js. Staging: director/staging/scene1.js.
 
   // The shots (story-plan.md section 7): each places its own camera (aim
   // and lens), free and invisible; `follow` pans slowly after whoever acts.
