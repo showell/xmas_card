@@ -13,10 +13,11 @@ imports from v2.
 | `machines.mjs` | `buildWorld`: machines as data, movers per move, guards (`when`, `all`, `none`, `any`, `on`, `forcedBy`), final states, groups (G1 to G5, G12) |
 | `laws.mjs` | the laws of motion in closed form, and the named pauses |
 | `geometry.mjs` | paths and points on the floor |
-| `events.mjs` | `solveStory` and `checkFinalStates`: timed events (anchors, laws, consequences), each move checked against movers, guards and ties |
+| `floorplan.mjs` | `buildFloorPlan`: rooms, fixtures' places, openings and their doors, walls, marks |
+| `events.mjs` | `solveStory` and `checkFinalStates`: timed events (anchors, laws, consequences), each move checked against movers, guards and ties; walking on the plan (place moves at crossings, no walls, doors open where crossed, swung from beside them) |
 
-Still to come: doors and the floor plan, perception across rooms and the
-clock checks, and `world(t)`.
+Still to come: perception across rooms and the clock checks, props' places
+and holders, and `world(t)`.
 
 ## Tests
 

@@ -44,7 +44,7 @@
 
 import { fail, refuseUnknownFields } from "./errors.mjs";
 
-const MACHINE_FIELDS = ["name", "owner", "states", "initial", "moves", "movers", "final"];
+const MACHINE_FIELDS = ["name", "owner", "states", "initial", "moves", "movers", "final", "places", "openStates"];
 const MOVE_FIELDS = ["move", "movers", "guards"];
 const GUARD_FORMS = ["when", "all", "none", "any", "on", "forcedBy"];
 const TIE_FORMS = ["on", "forcedBy"];
@@ -180,7 +180,27 @@ function buildMachine(inventory, spec) {
     final = spec.final;
   }
 
-  return Object.freeze({ name, owner: spec.owner, ownerKind, role, states, initial: spec.initial, final, table });
+  // A place machine (an actor's): every state names its mark on the floor
+  // plan (floorplan.mjs checks the marks).
+  let places = null;
+  if (spec.places !== undefined) {
+    if (!isActorMachine) fail(role, `${what}: places belong to an actor's place machine; a prop's place comes with what holds it`);
+    if (spec.places === null || typeof spec.places !== "object" || Array.isArray(spec.places)) fail(role, `${what}: places is an object from state to mark`);
+    for (const s of Object.keys(spec.places)) if (!states.has(s)) fail(role, `${what}: places names "${s}", which isn't one of its states`);
+    for (const s of states) if (typeof spec.places[s] !== "string") fail(role, `${what}: place "${s}" has no mark; every place has one`);
+    places = new Map(Object.entries(spec.places));
+  }
+  // A door (G7): the states in which its opening lets a path through.
+  let openStates = null;
+  if (spec.openStates !== undefined) {
+    if (isActorMachine) fail(role, `${what}: openStates belong to a door, a prop's machine`);
+    if (!Array.isArray(spec.openStates) || spec.openStates.length === 0) fail(role, `${what}: openStates is a non-empty list of its states`);
+    for (const s of spec.openStates) if (!states.has(s)) fail(role, `${what}: openStates names "${s}", which isn't one of its states`);
+    if (spec.openStates.length === states.size) fail(role, `${what}: every state is open; an opening that never shuts has no door`);
+    openStates = new Set(spec.openStates);
+  }
+
+  return Object.freeze({ name, owner: spec.owner, ownerKind, role, states, initial: spec.initial, final, table, places, openStates });
 }
 
 // The guards' names must name what exists: machines, groups, states, moves.
@@ -237,6 +257,11 @@ export function buildWorld({ inventory, machines: machineSpecs, groups: groupSpe
   const owned = new Set([...machines.values()].map((m) => m.owner));
   for (const prop of inventory.props) if (!owned.has(prop)) fail("set and props", `prop "${prop}" has no machine; an object that never moves is a fixture`);
   for (const actor of inventory.actors) if (!owned.has(actor)) fail("actors", `actor "${actor}" has no machine`);
+  const placeMachineOf = new Map();
+  for (const m of machines.values()) if (m.places !== null) {
+    if (placeMachineOf.has(m.owner)) fail("actors", `actor "${m.owner}" has two place machines, ${placeMachineOf.get(m.owner).name} and ${m.name}`);
+    placeMachineOf.set(m.owner, m);
+  }
 
   const groups = buildGroups(groupSpec, machines);
   for (const machine of machines.values()) checkGuardReferences(machine, machines, groups);
@@ -253,7 +278,7 @@ export function buildWorld({ inventory, machines: machineSpecs, groups: groupSpe
     }
   }
 
-  return Object.freeze({ inventory, machines, groups, movesForcedBy });
+  return Object.freeze({ inventory, machines, groups, movesForcedBy, placeMachineOf });
 }
 
 // Every machine's initial state: machine name -> state.

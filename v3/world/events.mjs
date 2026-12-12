@@ -23,12 +23,21 @@
 // the world as it stood just before that moment. Every error here is the
 // director's: the story's events are the director's blocking.
 //
-//   solveStory(world, events) -> the solved story: events, changes, stateAt
+// Walking (with a floor plan). A path law's args are `{ to: [marks] }`: the
+// path runs from where the actor stands (the end of their last path, or
+// their first place's mark) through those marks. A place move of an actor
+// is made only by walking: in that actor's path event, timed at the path's
+// crossing into the new place's room (or at its end, within one room). A
+// path crosses no wall, and crosses an opening with a door only while the
+// door is in one of its open states. A door moves only by a character's
+// swing, made from one of the rooms its opening joins (G7).
+//
+//   solveStory(world, events, floorPlan?) -> the solved story: events, changes, stateAt
 //   checkFinalStates(world, solved) -> throws unless every machine with a
 //                                      final state ends in it (G3)
 
 import { fail, refuseUnknownFields } from "./errors.mjs";
-import { buildLaw } from "./laws.mjs";
+import { buildLaw, PATH_LAWS } from "./laws.mjs";
 import { initialStates, moveKey, parseMoveRef } from "./machines.mjs";
 
 const ROLE = "director";
@@ -92,7 +101,7 @@ function actOf(byName, e, seen = new Set()) {
 }
 
 // Every event's start, end and marks, from its anchor and its law.
-function solveTimes(byName) {
+function solveTimes(byName, resolvedArgs) {
   const solved = new Map(), open = new Set();
   const solve = (name, chain) => {
     if (solved.has(name)) return solved.get(name);
@@ -100,7 +109,7 @@ function solveTimes(byName) {
     open.add(name);
     const e = byName.get(name), label = `event "${name}"`;
     let law;
-    try { law = buildLaw(e.law ?? "instant", e.args ?? {}); } catch (err) { fail(ROLE, `${label}: ${err.message}`); }
+    try { law = buildLaw(e.law ?? "instant", resolvedArgs.get(name) ?? e.args ?? {}); } catch (err) { fail(ROLE, `${label}: ${err.message}`); }
     let anchorSeconds = 0;
     if (!("at" in e)) {
       const kind = "after" in e ? "after" : "with", ref = parseAnchorRef(e[kind]);
@@ -135,25 +144,86 @@ function checkConsequenceAnchors(byName, acts) {
   }
 }
 
+// The paths: each path event's args resolved from its marks, from where
+// its actor stands. Without a floor plan, nothing may walk or have a place.
+function resolvePaths(world, plan, byName) {
+  const resolved = new Map();
+  if (plan === null) {
+    for (const m of world.machines.values()) if (m.places !== null || m.openStates !== null) fail("set and props", `machine ${m.name} has ${m.places !== null ? "places" : "openStates"}, so the story needs a floor plan`);
+    for (const e of byName.values()) if (PATH_LAWS.includes(e.law)) fail("set and props", `event "${e.name}" walks a path, so the story needs a floor plan`);
+    return resolved;
+  }
+  const standsAt = new Map();
+  for (const [actor, m] of world.placeMachineOf) standsAt.set(actor, plan.marks.get(m.places.get(m.initial)));
+  for (const e of byName.values()) {
+    if (!PATH_LAWS.includes(e.law)) continue;
+    const label = `event "${e.name}"`;
+    if (!world.placeMachineOf.has(e.actor)) fail(ROLE, `${label}: ${e.actor} walks a path but has no place machine`);
+    const args = e.args ?? {};
+    refuseUnknownFields(ROLE, `${label}, its args`, args, ["to"]);
+    if (!Array.isArray(args.to) || args.to.length === 0) fail(ROLE, `${label}: a path's args are { to: [marks] }`);
+    const points = args.to.map((mark) => {
+      if (!plan.marks.has(mark)) fail(ROLE, `${label}: its path names "${mark}", which isn't a mark of the floor plan`);
+      return plan.marks.get(mark);
+    });
+    resolved.set(e.name, { path: [standsAt.get(e.actor), ...points] });
+    standsAt.set(e.actor, points[points.length - 1]);
+  }
+  return resolved;
+}
+
+// A path event's crossings of openings, timed: { opening, seconds, into }.
+function timedCrossings(plan, solvedEvent) {
+  const { law, startSeconds } = solvedEvent;
+  let room = plan.roomAt(law.path.points[0]);
+  return plan.openingCrossings(law.path).map(({ opening, metres }) => {
+    const into = opening.rooms.find((r) => r !== room);
+    const out = { opening, seconds: startSeconds + (metres / law.path.lengthMetres) * law.lengthSeconds, from: room, into };
+    room = into;
+    return out;
+  });
+}
+
 // Every move of every event, parsed and timed, in time order.
-function timedMoves(world, times, acts) {
+function timedMoves(world, plan, times, acts) {
   const moves = [];
   let order = 0;
-  for (const { name, event, law, startSeconds, endSeconds } of times.values()) {
+  for (const solvedEvent of times.values()) {
+    const { name, event, law, startSeconds, endSeconds } = solvedEvent;
     const label = `event "${name}"`;
+    const isPath = PATH_LAWS.includes(event.law);
+    const crossings = isPath ? timedCrossings(plan, solvedEvent) : [];
+    let crossingsUsed = 0;
     for (const entry of event.moves ?? []) {
       const written = typeof entry === "string" ? { move: entry } : entry;
       if (written === null || typeof written !== "object") fail(ROLE, `${label}: a move is text or { move, at }, got ${JSON.stringify(entry)}`);
       refuseUnknownFields(ROLE, `${label}, a move`, written, MOVE_FIELDS);
       const move = parseMoveRef(ROLE, label, written.move);
-      const when = written.at ?? "end";
+      const machine = world.machines.get(move.machine);
+      let when = written.at ?? "end";
       let seconds;
-      if (when === "start") seconds = startSeconds;
+      if (machine?.places != null && machine.states.has(move.from) && machine.states.has(move.to)) {
+        if (!isPath) fail(ROLE, `${label}: ${written.move} is a place move, made only by walking a path; nobody teleports`);
+        if (written.at !== undefined) fail(ROLE, `${label}: ${written.move} is a place move, timed by its path; it names no "at"`);
+        const fromRoom = plan.roomOfPlace(machine, move.from), toRoom = plan.roomOfPlace(machine, move.to);
+        if (fromRoom !== toRoom) {
+          const crossing = crossings[crossingsUsed++];
+          if (!crossing || crossing.from !== fromRoom || crossing.into !== toRoom) fail(ROLE, `${label}: ${written.move} goes from the ${fromRoom} to the ${toRoom}, but its path's ${crossing ? `next crossing is from the ${crossing.from} into the ${crossing.into}` : "crossings are all used"}`);
+          when = null;
+          seconds = crossing.seconds;
+        }
+      }
+      if (when === null) { /* timed by its crossing */ }
+      else if (when === "start") seconds = startSeconds;
       else if (when === "end") seconds = endSeconds;
       else if (typeof when === "string" && when in law.marks) seconds = startSeconds + law.marks[when];
       else fail(ROLE, `${label}: ${written.move} is at ${JSON.stringify(when)}; a move is at "start", "end" or a mark of its law (${Object.keys(law.marks).join(", ") || "none"})`);
       if (!world.machines.has(move.machine)) fail(ROLE, `${label}: ${written.move} names "${move.machine}", which isn't a machine`);
       moves.push({ ...move, key: moveKey(move.machine, move.from, move.to), seconds, event, label, act: acts.get(name), order: order++ });
+    }
+    if (crossingsUsed < crossings.length) {
+      const c = crossings[crossingsUsed];
+      fail(ROLE, `${label}: its path crosses the ${c.opening.name} from the ${c.from} into the ${c.into}, but ${event.actor}'s place doesn't move with it`);
     }
   }
   return moves.sort((a, b) => a.seconds - b.seconds || a.order - b.order);
@@ -175,12 +245,13 @@ function guardFails(guard, states, world) {
 
 const isTie = (guard) => guard.form === "on" || guard.form === "forcedBy";
 
-export function solveStory(world, events) {
+export function solveStory(world, events, plan = null) {
   const byName = lint(world, events);
   const acts = new Map([...byName.values()].map((e) => [e.name, actOf(byName, e)]));
-  const times = solveTimes(byName);
+  const resolvedArgs = resolvePaths(world, plan, byName);
+  const times = solveTimes(byName, resolvedArgs);
   checkConsequenceAnchors(byName, acts);
-  const moves = timedMoves(world, times, acts);
+  const moves = timedMoves(world, plan, times, acts);
 
   // Replay the moves in time order, a moment at a time.
   let states = initialStates(world);
@@ -247,7 +318,42 @@ export function solveStory(world, events) {
     for (const c of changes.get(machine)) if (c.seconds <= seconds) state = c.to;
     return state;
   };
+  if (plan !== null) checkWalking(world, plan, times, stateAt);
   return Object.freeze({ events: times, changes, endSeconds, stateAt, finalStates: states });
+}
+
+// The floor plan's rules on the solved story: one path at a time per actor,
+// no wall crossed, doors open where crossed, and doors swung from beside
+// them. (A path's rooms match its actor's place by construction: every
+// crossing carries a place move, and every place move a crossing.)
+function checkWalking(world, plan, times, stateAt) {
+  const lastPathOf = new Map();
+  for (const t of times.values()) {
+    if (!PATH_LAWS.includes(t.event.law)) continue;
+    const last = lastPathOf.get(t.event.actor);
+    if (last && t.startSeconds < last.endSeconds) fail(ROLE, `event "${t.name}": starts at ${t.startSeconds.toFixed(3)} s, before ${t.event.actor}'s path "${last.name}" ends at ${last.endSeconds.toFixed(3)} s; an actor walks one path at a time, in the story's order`);
+    lastPathOf.set(t.event.actor, t);
+  }
+  for (const t of times.values()) {
+    const { name, event, law, startSeconds } = t, label = `event "${name}"`;
+    if (PATH_LAWS.includes(event.law)) {
+      const walls = plan.wallsCrossed(law.path);
+      if (walls.length > 0) fail(ROLE, `${label}: its path crosses the ${walls[0].room}'s wall at ${walls[0].x !== undefined ? `x ${walls[0].x}` : `z ${walls[0].z}`}`);
+      for (const c of timedCrossings(plan, t)) {
+        if (c.opening.door === null) continue;
+        const state = stateAt(c.opening.door.name, c.seconds);
+        if (!c.opening.door.openStates.has(state)) fail(ROLE, `${label}: crosses the ${c.opening.name} at ${c.seconds.toFixed(3)} s, while ${c.opening.door.name} is "${state}"`);
+      }
+    }
+    const doors = (event.moves ?? []).map((m) => parseMoveRef(ROLE, label, typeof m === "string" ? m : m.move).machine).filter((m) => world.machines.get(m).openStates !== null);
+    for (const door of doors) {
+      if (event.law !== "swing") fail(ROLE, `${label}: moves the door ${door}, which moves only by a character's swing (law "swing")`);
+      const opening = plan.openings.find((o) => o.door?.name === door);
+      const placeMachine = world.placeMachineOf.get(event.actor);
+      const room = placeMachine ? plan.roomOfPlace(placeMachine, stateAt(placeMachine.name, startSeconds)) : null;
+      if (!opening.rooms.includes(room)) fail(ROLE, `${label}: ${event.actor} swings ${door} from ${room ? `the ${room}` : "nowhere on the plan"}, not from beside the ${opening.name} (the ${opening.rooms.join(" or the ")})`);
+    }
+  }
 }
 
 export function checkFinalStates(world, solved) {
