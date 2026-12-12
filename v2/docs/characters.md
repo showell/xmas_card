@@ -33,8 +33,11 @@ smile at the very end.
 **His mishaps, in order:**
 
 1. **Unwrapping the tree too early.** He sets the bagged tree on the
-   lawn and cuts the twine with dull scissors, after a couple of failed
-   snips. The tree springs open: the first sproing. The camera is up
+   lawn and tries to get the twine off: he tugs, then snips with the
+   dull scissors from his chest hatch, and a couple of snips fail while
+   his frustration builds (he may ham it a little). The scissors cut the
+   twine on the third snip; there is no trip for other tools. The tree
+   springs open: the first sproing, earned by that struggle. The camera is up
    close, and the sproing throws him backward into the cameraman, so the
    whole frame shakes. This is the one place the camera is not smooth;
    see roles.md. Then he gets tangled in the rope himself, the second
@@ -42,14 +45,20 @@ smile at the very end.
 2. **The doorway.** The opened tree is wider than the front door. He
    re-bags it, gets it through, and heels the door shut with his arms
    full.
-3. **His magnetism, left on.** While he decorates, ornaments creep
-   toward him and snap onto him, three times. One of them is the pink
-   ornament, which stays on his back until the ending. The star snaps
-   onto his antenna as a quiet sight gag, which he doesn't notice. He
-   realises what is happening and turns his magnetism down on the panel
-   of his left forearm. The re-hang that follows is slow and
-   frustrating, and the split screen opens on it. After the fix there
-   are no more magnetic gags.
+3. **His static charge.** The pull is static electricity, not a switch
+   or a cord, and it is never foreshadowed outdoors. Indoors, working on
+   the tree, his frustration builds and he paces in little stomping
+   circles on the living-room rug, shuffling his metal feet; small
+   crackles at his feet show the charge. When he steps back to the tree,
+   the ornaments start drifting off the branches toward him and snap onto
+   him, three times. One of them is the pink ornament; the star lands on
+   his antenna as a quiet sight gag, which he doesn't notice. It ends
+   with a static zap when he touches something grounded, and whatever
+   only the static held drops then. The pink ornament's hook is caught on
+   his back and the star is caught on his antenna, so both stay: the pink
+   until she takes it at the ending, the star for the rest of the card.
+   The re-hang that follows is slow and frustrating, and the split screen
+   opens on it. After the zap there are no more static gags.
 4. **The heavy turkey.** His wife calls him to lift it. He grabs the
    pan bare-handed, strains, and steam vents from him. She hands him
    oven mitts, which solves it. He carries the turkey with exaggerated

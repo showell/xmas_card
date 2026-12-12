@@ -454,6 +454,14 @@ slice.
 
 ## Questions for the showrunner (each with a lean)
 
+**Settled:** question 1 and the magnetism. The scissors cut on the third
+snip and the shears detour goes. The pull is static electricity, built up
+indoors by his frustrated stomping on the rug; it is never foreshadowed
+outdoors, and a static zap on something grounded ends it (characters.md,
+the robot's mishaps 1 and 3). So scene 2 has no magnetism and no shears,
+the forearm panel in section (c), scene 4, is replaced by the zap, and
+question 4's lean (both caught by physics) now follows from it.
+
 1. **The scissors or the shears?** characters.md has the dull scissors cut
    the twine after a couple of failed snips. Today they bend, and he
    fetches pruning shears from the truck, which also sets up why his
