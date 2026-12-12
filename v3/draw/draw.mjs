@@ -390,6 +390,9 @@ function figure(cam, world, name, o, t, drawn, set) {
         if (walking && rest.hands.some(Boolean)) pose.armSwing = 0;
         pose.bang = extras.bang; pose.palm = extras.palm; pose.droop = extras.droop; pose.blink = extras.blink; pose.smile = extras.smile;
         if (extras.hop) ctx.translate(0, -extras.hop);
+        // Falling, lying or sitting, he is drawn fully side on, so the fall
+        // reads whichever way he faces (the actor turns his reactions to us).
+        if (Math.abs(pose.tilt) > 0.05 || pose.hip < 40) pose.turn = 1;
       } else if (o.gesture === "opens the door" || o.gesture === "shuts the door") {
         pose.hands = [null, { local: true, x: 36, y: -80 }];
       }
@@ -472,7 +475,8 @@ function sceneProps(prims, cam, world, set, t) {
     const spring = springAt(set, t), dt = spring ? t - spring.start : Infinity;
     const opening = spring && /sproing/.test(spring.name);
     const bagS = bagO?.states.bag ?? "", ropeS = ropeO?.states.rope ?? "";
-    const netted = ["around the tree", "loosely around the tree", "under the bow"].includes(bagS) && !(bagS === "loosely around the tree" && ts === "sprung open again");
+    // Bursting open (a sproing under way), the netting is off it whatever the states say yet.
+    const netted = !opening && ["around the tree", "loosely around the tree", "under the bow"].includes(bagS) && !(bagS === "loosely around the tree" && ts === "sprung open again");
     let open = netted ? Tree.wrapped : 1;
     if (opening) open = Tree.spring(dt);
     const opts = { net: netted ? 1 : 0, loose: bagS === "loosely around the tree" ? 1 : 0, open, door: doorBox, bands: ropeS === "around the bag", bow: ropeS === "tied in a bow" };
@@ -510,7 +514,7 @@ function sceneProps(prims, cam, world, set, t) {
   if (bagO) {
     const s = bagO.states.bag;
     if (s === "on the lawn" || s === "off him, on the lawn") heap(prims, cam, [bagO.place.point[0], 0, bagO.place.point[1]]);
-    else if (s === "loosely around the tree" && treeO?.states.tree === "sprung open again") {
+    else if (s === "loosely around the tree" && (treeO?.states.tree === "sprung open again" || /sproing/.test(springAt(set, t)?.name ?? ""))) {
       // Flying off the tree onto him: a bunch of netting on its arc.
       const at = [bagO.place.point[0], bagO.place.heightMetres ?? 0, bagO.place.point[1]];
       prims.push({ d: cam.depth(at), draw: (ctx) => {

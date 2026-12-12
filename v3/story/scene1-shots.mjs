@@ -133,7 +133,8 @@ export const SCENE1_EDIT = {
     seg("the second cameraman", 40.07, 40.57, 0.3, "steam and a stomp"),
     seg("the second cameraman", 40.57, 42.75, 1, "he backs up for a charge"),
     seg("the second cameraman", 42.75, 43.68, 1, "the charge, hasty"),
-    seg("the second cameraman", 43.68, 44.91, 0.6, "shots.md 4: the tree flings him back; the director calls cut"),
+    seg("the second cameraman", 43.68, 44.58, 0.75, "the charge hits; the branches give and spring back"),
+    seg("the second cameraman", 44.58, 44.91, 0.3, "shots.md 4: the tree flings him back, held; the director calls cut"),
     // ---- Shot 5: the revelation, three beats ----
     seg("the revelation", 45.0, T.looksWest, 0.5, "shots.md 5: he sits up dazed, facing south, his face to the camera"),
     seg("over his shoulder", T.looksWest, T.aha, 0.25, "shots.md 5: over his shoulder, west, the bag and the rope: a cut on his look"),
