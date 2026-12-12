@@ -114,3 +114,19 @@ test("a move into a held place is made by its holder, by as many hands as hold i
   assertWorldError(theMitts(["robot"], "foot"), "set and props", "so its means is hands 2, not foot");
   theMitts(["robot"], "hands 2")();
 });
+test("a move out of a held place is its holder's, or physics'", () => {
+  // Planted: she takes the ornament straight out of his hand; the cat paws it out.
+  const out = (mover, means, to) => () => {
+    const s = twoRoomsStory();
+    const o = machineSpec(s, "ornament 1"); delete o.movers; delete o.means; delete o.final;
+    o.states.push("away"); o.places.away = to; o.widths.away = 0.08;
+    o.moves = [{ move: "in the box -> in his hand -> hung high", movers: ["robot"], means: "hands 1" }, { move: "in his hand -> away", movers: [mover], means }];
+    if (mover === "cat") { s.inventory.actors.push("cat"); s.inventory.means.cat = { paw: true }; s.machines.push({ name: "cat doing", owner: "cat", states: ["a", "b"], initial: "a", moves: ["a -> b"] }); }
+    return buildStory(s);
+  };
+  assertWorldError(out("wife", "hands 1", "the box"), "set and props", "is out of robot's hands, so robot alone makes it (or physics), not wife");
+  assertWorldError(out("cat", "paw", "the box"), "set and props", "so robot alone makes it (or physics), not cat");
+  // The near misses: he puts it down himself, or physics (a zap) takes it.
+  out("robot", "hands 1", "the box")();
+  out("wife", "static", "the box")();
+});

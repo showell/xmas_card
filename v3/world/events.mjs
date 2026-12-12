@@ -57,7 +57,7 @@
 // the nearest spot where he lies on no ornament. A fetch or set-down event
 // names no ornament: its moves name the group, and stand for the member the
 // query chose. A mouth holds one prop at a time, and an actor's
-// `propsMovedAtMost` (inventory.mjs) is checked over the whole story.
+// `propMovesAtMost` (inventory.mjs) is checked over the whole story.
 //
 //   solveStory(world, events, floorPlan?) -> the solved story: events, changes, stateAt, choices
 //   checkFinalStates(world, solved) -> throws unless every machine with a
@@ -673,6 +673,12 @@ function solveOnce(world, plan, writtenByName, acts, shyEnds) {
       states.set(m.machine, m.to);
       changes.get(m.machine).push({ seconds: m.seconds, from: m.from, to: m.to, event: m.event.name });
     }
+    // Free hands never go negative: what each mover holds after the moment fits its hands.
+    for (const actor of new Set(moment.map((m) => m.event.actor))) {
+      const held = propsHeldBy(world, (name) => states.get(name), actor), have = world.inventory.meansOf(actor).hands;
+      const hands = held.reduce((n, h) => n + h.hands, 0);
+      if (hands > have) fail(ROLE, `${moment[0].label}: after its moment ${actor} holds ${held.filter((h) => !h.mouth).map((h) => `${h.prop} in ${h.hands}`).join(", ")}, ${hands} hands of ${have}; hands are finite`);
+    }
     i = j;
   }
 
@@ -696,12 +702,12 @@ function solveOnce(world, plan, writtenByName, acts, shyEnds) {
     }
   });
 
-  // An actor's cap on the props it moves (inventory.mjs), over the whole
-  // story: the dog moves one, once.
+  // An actor's cap on the prop moves it makes (inventory.mjs), over the
+  // whole story, counting moves: the dog's fetch and set-down, two.
   for (const actor of world.inventory.actorsWithPropLimits) {
-    const most = world.inventory.propsMovedAtMost(actor);
-    const moved = [...new Set(moves.filter((m) => m.event.actor === actor && world.machines.get(m.machine).ownerKind === "props").map((m) => world.machines.get(m.machine).owner))];
-    if (moved.length > most) fail(ROLE, `${actor} moves ${moved.length} prop${moved.length === 1 ? "" : "s"} in the story (${moved.join(", ")}), but moves at most ${most}`);
+    const most = world.inventory.propMovesAtMost(actor);
+    const made = moves.filter((m) => m.event.actor === actor && world.machines.get(m.machine).ownerKind === "props");
+    if (made.length > most) fail(ROLE, `${actor} makes ${made.length} prop move${made.length === 1 ? "" : "s"} in the story (${made.map((m) => `${m.key} in "${m.event.name}"`).join("; ")}), but makes at most ${most}`);
   }
 
   const endSeconds = Math.max(...[...times.values()].map((t) => t.endSeconds));

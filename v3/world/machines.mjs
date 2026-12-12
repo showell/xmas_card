@@ -276,7 +276,16 @@ function buildMachine(inventory, spec) {
     if (places.get(spec.initial)?.resting === true) fail(role, `machine ${name}: starts "${spec.initial}", resting where a tumble stopped, but no tumble carried it there; a prop starts at a mark, held, or inside an enclosure`);
     // A move into a held place is made by its holder alone, by as many hands
     // as hold it (events.mjs then checks those hands are free at its
-    // moment). Handing over is two moves: she lets go, he takes.
+    // moment). Handing over is two moves: she lets go, he takes. A move out
+    // of a held place is the holder's too, or physics' (a consequence of
+    // someone's act, such as a static zap): nobody else takes a prop out of
+    // a hand or a mouth, and the cat's paw can't knock one out of his hand.
+    for (const [from, outs] of table) for (const [to, { movers, means }] of outs) {
+      const held = places.get(from);
+      if (held === null || typeof held !== "object" || held.heldBy === undefined || PHYSICS_MEANS.includes(means.kind)) continue;
+      const others = movers.filter((m) => m !== held.heldBy);
+      if (others.length > 0) fail(role, `${what}, move ${from} -> ${to}: is out of ${held.heldBy}'s ${held.mouth ? "mouth" : "hands"}, so ${held.heldBy} alone makes it (or physics), not ${others.join(" or ")}; handing over is two moves (one lets go, the other takes)`);
+    }
     for (const [from, outs] of table) for (const [to, { movers, means }] of outs) {
       const place = places.get(to);
       if (place === null || typeof place !== "object" || place.heldBy === undefined) continue;
@@ -396,6 +405,17 @@ export function buildWorld({ inventory, machines: machineSpecs, groups: groupSpe
     const map = m.ownerKind === "actors" ? placeMachineOf : propPlaceMachineOf;
     if (map.has(m.owner)) fail(m.role, `${m.ownerKind === "actors" ? "actor" : "prop"} "${m.owner}" has two place machines, ${map.get(m.owner).name} and ${m.name}; nothing is in two places`);
     map.set(m.owner, m);
+  }
+
+  // Hands are finite from the start: what each actor holds at the start
+  // fits its hands, and its mouth holds at most one prop (events.mjs keeps
+  // it so at every moment after).
+  for (const actor of inventory.actors) {
+    const held = propsHeldBy({ propPlaceMachineOf }, (name) => machines.get(name).initial, actor);
+    const hands = held.reduce((n, h) => n + h.hands, 0), have = inventory.meansOf(actor).hands;
+    if (hands > have) fail("set and props", `actor "${actor}" starts holding ${held.filter((h) => !h.mouth).map((h) => `${h.prop} in ${h.hands}`).join(", ")}: ${hands} hands, but ${actor} has ${have}; hands are finite from the start`);
+    const mouthful = held.filter((h) => h.mouth);
+    if (mouthful.length > 1) fail("set and props", `actor "${actor}" starts with ${mouthful.map((h) => h.prop).join(" and ")} in its mouth; a mouth holds one prop`);
   }
 
   const tempoMachineOf = new Map();

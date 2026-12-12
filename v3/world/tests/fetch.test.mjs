@@ -22,7 +22,7 @@ const FETCH = "he fetches the furthest", SET_DOWN = "he sets it down", LIE_DOWN 
 function deedStory() {
   const s = strikeStory();
   s.inventory.means.dog = { mouth: { holdsUpToMetres: 0.12 } };
-  s.inventory.propsMovedAtMost = { dog: 1 };
+  s.inventory.propMovesAtMost = { dog: 2 };
   for (const n of [1, 2]) {
     const o = machineSpec(s, `ornament ${n}`);
     o.states.push("in his mouth", "at the tree's foot");
@@ -109,9 +109,19 @@ test("his mouth holds one prop, and he moves one prop in the whole story", () =>
     );
   };
   assertWorldError(() => deed(second(false)), "director", "takes ornament 1 into dog's mouth, but it already holds ornament 2; a mouth holds one prop");
-  assertWorldError(() => deed(second(true)), "director", "dog moves 2 props in the story (ornament 2, ornament 1), but moves at most 1");
+  assertWorldError(() => deed(second(true)), "director", "dog makes 4 prop moves in the story");
   // The near miss: with no cap, the same two fetches pass.
-  deed((s) => { second(true)(s); delete s.inventory.propsMovedAtMost; });
+  deed((s) => { second(true)(s); delete s.inventory.propMovesAtMost; });
+  // Planted: the same ornament picked up again from the tree's foot counts too (moves, not props).
+  const again = (s) => {
+    for (const n of [1, 2]) machineSpec(s, `ornament ${n}`).moves.push({ move: "at the tree's foot -> in his mouth", movers: ["dog"], means: "mouth" });
+    const lie = s.events.pop();
+    s.events.push({ name: "he picks it up again", actor: "dog", after: SET_DOWN, law: "pause", args: { pause: "a beat" }, moves: ["ornament 2: at the tree's foot -> in his mouth"] }, { ...lie, after: "he picks it up again" });
+
+  };
+  assertWorldError(() => deed(again), "director", "dog makes 3 prop moves in the story");
+  // The near miss: the fetch and the set-down alone are his two.
+  deed();
 });
 
 test("he sets it down where he stands", () => {

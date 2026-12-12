@@ -32,8 +32,9 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
 - **The inventory is closed.** Every object is one actor, fixture or prop;
   nothing else appears. A fixture has no machine; every prop and actor has
   one. Only an actor strong enough moves furniture.
-- **An actor moves at most its cap of props.** `propsMovedAtMost: { dog: 1 }`
-  is checked over the solved story: the dog moves one prop, once. Otherwise
+- **An actor makes at most its cap of prop moves.** `propMovesAtMost: { dog: 2 }`
+  is checked over the solved story, counting moves, not props: the dog's
+  fetch and set-down (machines.md 1), so he can't pick the same one up again. Otherwise
   an actor makes exactly the moves the machines name it as mover for.
 - **Machines are data.** States, moves (`a -> b`, chains, `a <-> b`),
   guards, final states (absorbing, checked at the end) and groups.

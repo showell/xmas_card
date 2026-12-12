@@ -52,9 +52,9 @@ test("the strong are actors", () => {
 });
 
 test("a cap on the props an actor moves names an actor and a whole count", () => {
-  assertWorldError(inventoryWith((s) => { s.propsMovedAtMost = { tree: 1 }; }), "set and props", '"propsMovedAtMost" names "tree", which isn\'t an actor');
-  assertWorldError(inventoryWith((s) => { s.propsMovedAtMost = { dog: 0.5 }; }), "set and props", "dog moves at most a whole number of props");
-  const inventory = inventoryWith((s) => { s.propsMovedAtMost = { dog: 1 }; })();
-  assert.equal(inventory.propsMovedAtMost("dog"), 1);
-  assert.equal(inventory.propsMovedAtMost("robot"), undefined);
+  assertWorldError(inventoryWith((s) => { s.propMovesAtMost = { tree: 1 }; }), "set and props", '"propMovesAtMost" names "tree", which isn\'t an actor');
+  assertWorldError(inventoryWith((s) => { s.propMovesAtMost = { dog: 0.5 }; }), "set and props", "dog makes at most a whole number of prop moves");
+  const inventory = inventoryWith((s) => { s.propMovesAtMost = { dog: 2 }; })();
+  assert.equal(inventory.propMovesAtMost("dog"), 2);
+  assert.equal(inventory.propMovesAtMost("robot"), undefined);
 });

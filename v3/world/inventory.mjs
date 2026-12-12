@@ -15,13 +15,16 @@
 // dog's only means: characters.md, the dog 5). Hands are finite: a held prop
 // occupies them (machines.mjs, events.mjs).
 //
-// Limits: `propsMovedAtMost: { dog: 1 }` caps how many props an actor moves
-// in the whole story ("the one time in the movie that he moves an object").
-// It is checked over the solved story (events.mjs); each actor may otherwise
-// make exactly the moves the machines name it as mover for.
+// Limits: `propMovesAtMost: { dog: 2 }` caps how many prop moves an actor
+// makes in the whole story ("the one time in the movie that he moves an
+// object": machines.md 1, exactly two ornament moves, the fetch and the
+// set-down). It counts moves, not props, so the same ornament picked up
+// twice counts twice. It is checked over the solved story (events.mjs);
+// each actor may otherwise make exactly the moves the machines name it as
+// mover for.
 //
 //   buildInventory({ actors, fixtures, props, furniture,
-//                    actorsStrongEnoughForFurniture, propsMovedAtMost: { dog: 1 },
+//                    actorsStrongEnoughForFurniture, propMovesAtMost: { dog: 2 },
 //                    means: { robot: { hands: 2, foot: true }, cat: { paw: true },
 //                             dog: { mouth: { holdsUpToMetres: 0.12 } } } })
 
@@ -29,7 +32,7 @@ import { fail, refuseUnknownFields } from "./errors.mjs";
 
 const ROLE = "set and props";
 const KINDS = ["actors", "fixtures", "props"];
-const FIELDS = [...KINDS, "furniture", "actorsStrongEnoughForFurniture", "propsMovedAtMost", "means"];
+const FIELDS = [...KINDS, "furniture", "actorsStrongEnoughForFurniture", "propMovesAtMost", "means"];
 export const BODY_MEANS = ["hands", "paw", "foot", "mouth"];
 
 function nameList(spec, field) {
@@ -65,11 +68,11 @@ export function buildInventory(spec) {
   for (const name of strong) if (kindOf.get(name) !== "actors") fail(ROLE, `inventory: "actorsStrongEnoughForFurniture" names "${name}", which isn't an actor`);
 
   const limits = new Map();
-  const limitSpec = spec.propsMovedAtMost ?? {};
-  if (limitSpec === null || typeof limitSpec !== "object" || Array.isArray(limitSpec)) fail(ROLE, "inventory: propsMovedAtMost is an object from actor to a count");
+  const limitSpec = spec.propMovesAtMost ?? {};
+  if (limitSpec === null || typeof limitSpec !== "object" || Array.isArray(limitSpec)) fail(ROLE, "inventory: propMovesAtMost is an object from actor to a count");
   for (const [actor, n] of Object.entries(limitSpec)) {
-    if (kindOf.get(actor) !== "actors") fail(ROLE, `inventory: "propsMovedAtMost" names "${actor}", which isn't an actor`);
-    if (!Number.isInteger(n) || n < 0) fail(ROLE, `inventory: ${actor} moves at most a whole number of props, 0 or more, got ${JSON.stringify(n)}`);
+    if (kindOf.get(actor) !== "actors") fail(ROLE, `inventory: "propMovesAtMost" names "${actor}", which isn't an actor`);
+    if (!Number.isInteger(n) || n < 0) fail(ROLE, `inventory: ${actor} makes at most a whole number of prop moves, 0 or more, got ${JSON.stringify(n)}`);
     limits.set(actor, n);
   }
 
@@ -100,8 +103,8 @@ export function buildInventory(spec) {
     props: ofKind("props"),
     furniture,
     actorsStrongEnoughForFurniture: strong,
-    // An actor's cap on the props it moves in the story, or undefined.
-    propsMovedAtMost: (actor) => limits.get(actor),
+    // An actor's cap on the prop moves it makes in the story, or undefined.
+    propMovesAtMost: (actor) => limits.get(actor),
     actorsWithPropLimits: [...limits.keys()],
     // An actor's means { hands, paw, foot, mouth }; none at all if not listed.
     meansOf: (actor) => means.get(actor) ?? Object.freeze({ hands: 0, paw: false, foot: false, mouth: null }),

@@ -113,3 +113,14 @@ test("an actor's means are hands (1 or 2), a paw, a foot or a mouth", () => {
   inv((i) => { i.means.dog = { mouth: { holdsUpToMetres: 0.12 } }; })();
   inv((i) => { i.means.wife = { hands: 1 }; })();
 });
+test("hands are finite from the start, and never go negative", () => {
+  const holding = (hands) => () => {
+    const s = twoRoomsStory();
+    s.inventory.props.push("tree", "turkey");
+    for (const p of ["tree", "turkey"]) s.machines.push({ name: p, owner: p, movers: ["robot"], means: `hands ${hands}`, states: ["in his arms", "down"], initial: "in his arms", moves: ["in his arms -> down"], places: { "in his arms": { heldBy: "robot", hands }, "down": "by the tree" } });
+    return buildStory(s);
+  };
+  assertWorldError(holding(2), "set and props", 'actor "robot" starts holding tree in 2, turkey in 2: 4 hands, but robot has 2');
+  // The near miss: one in each hand.
+  holding(1)();
+});
