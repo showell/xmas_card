@@ -246,6 +246,12 @@ happens, with one exception, his good deed after the strike. He never
 fetches the rope or carries anything else. He acts like a real dog,
 not like a person in a dog suit.
 
+**Always the witness.** The dog is always witness to the actions we want
+the viewer to see, so he stays with his owner. They are apart only when
+we need the robot in tight focus (his lowest moment, entwined outside the
+door, after the dog has bolted inside) or when things happen behind the
+robot's back (the cat's strike).
+
 **What he looks at.** He never looks away from the action for more than
 a moment. Small shifts of where he stands keep him alive without
 stealing focus. He can even gently retreat, unless he is actually
@@ -261,7 +267,11 @@ startled.
    startle always comes before he flees.
 2. **Indoors.** He lies near the tree and watches the decorating, the
    static and the re-hang.
-3. **The turkey.** Still lying near the tree, he sniffs a little toward
+3. **The turkey.** At her call he gets up to follow the robot, but the
+   robot, distracted, waves him to stay without really looking: he
+   misunderstands the dog and assumes he'll get underfoot. The dog lies
+   back down near the tree, exactly where the cat needs him. Still lying
+   there, he sniffs a little toward
    the kitchen at the smell. It reaches him only when the robot opens the
    oven hastily and lets the steam billow out; her careful opening keeps
    the heat, and the smell, in.
