@@ -101,5 +101,13 @@ export function endState(world) {
 }
 
 // The camera: one tripod, the establishing wide, from the neighbour's
-// upstairs window across the street, holding the whole arrival.
-export const camera = { position: [8.4, 5.6, -15.8], aim: [8.6, 1.9, 14.0], fovDegrees: 34 };
+// upstairs window across the street, wide enough to hold the whole house,
+// the driveway and the lawn. The cameraman is told to start rolling only
+// once the truck reaches the middle of his frame, so the movie never opens
+// on an empty street.
+export const camera = { position: [8.4, 5.6, -15.8], aim: [8.6, 1.9, 14.0], fovDegrees: 48 };
+export function rolling(frame, cam) {
+  const t = frame.truck, mid = [t.x - Math.sin(t.heading), 1.0, t.z - Math.cos(t.heading)];
+  const p = cam.project(mid);
+  return p !== null && p.x <= cam.W / 2;
+}
