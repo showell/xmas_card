@@ -1,4 +1,5 @@
-// The tree, bagged: a 1.95 m bundle lying on its side. Its state is its
+// The tree, bagged: a 2.4 m bundle lying on its side (taller than the
+// front door's 2.1 m, shorter than the 2.6 m ceiling). Its state is its
 // middle { x, y, z } (y the trunk's height off the ground), its heading
 // (the way its base points) and who has it: in the truck's bed it rides
 // the truck; held, it moves with his hands; let go, it falls under gravity
@@ -10,13 +11,14 @@
 
 import { DT, dirOf } from "../world/body.mjs";
 
-export const TREE_HALF = 1.95 / 2;
+export const TREE_HALF = 2.4 / 2;
 // Its trunk's height lying bagged on the ground (v1's lyingY, netted).
 export const LYING_Y = 0.2;
-// In the bed: its middle this far behind the truck's wheel, at this height.
-const BED_BEHIND_WHEEL = 2.15, BED_Y = 0.75;
-// His hands: this far ahead of him.
-export const HANDS_AHEAD = 0.35;
+// In the bed: its middle this far behind the truck's wheel, at this height;
+// its base against the cab, its tip a little past the tailgate.
+const BED_BEHIND_WHEEL = 2.25, BED_Y = 0.75;
+// His hands: this far ahead of him (he is big: 2.1 m tall).
+export const HANDS_AHEAD = 0.45;
 
 export const handsOf = (robot) => { const [dx, dz] = dirOf(robot.heading); return [robot.x + dx * HANDS_AHEAD, robot.z + dz * HANDS_AHEAD]; };
 

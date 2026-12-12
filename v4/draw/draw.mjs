@@ -8,7 +8,8 @@ import { project } from "../../v3/crew/projection.mjs";
 import { Motion } from "../../v3/draw/art/motion.mjs";
 import { Pets } from "../../v3/draw/art/pets.mjs";
 import { Robot } from "../../v3/draw/art/robot.mjs";
-import { Tree, neighbourhood, truck, treeFigures } from "../../v3/draw/art/props.mjs";
+import { Tree, truck, treeFigures } from "../../v3/draw/art/props.mjs";
+import { neighbourhood } from "./set.mjs";
 import { HOUSE, FRONT_DOOR, SILL, isOutdoors } from "../world/house.mjs";
 import { ends } from "../props/tree.mjs";
 
@@ -16,6 +17,7 @@ const EAVES = 5.0, ROOF_RISE = 2.4, DOOR_H = FRONT_DOOR.height;
 const DOOR = { a: 12.1, b: 13.1, z: HOUSE.z0 };
 const WIFE = { paint: "#a9d8c8", trim: "#4a7a6a", dark: "#86b5a5", wife: true };
 const STRIDE = 26;
+export const ROBOT_SCALE = 1.3;
 
 // ---- The painter's helpers (v1's world.js).
 function screenPoly(cam, pts) {
@@ -162,10 +164,11 @@ function wreath(ctx, cam, at) {
 
 // ---- The figures: v1's flat drawings stood up square to the camera, 100
 // drawing units to the metre, turned by how side-on the camera sees them.
-function stand(ctx, cam, foot) {
+// `k` scales the drawing: the husband is cast big (v1's figure at 1.3, about 2.1 m).
+function stand(ctx, cam, foot, k = 1) {
   const p = cam.project(foot), up = cam.project([foot[0], foot[1] + 1, foot[2]]);
   if (!p || !up) return false;
-  const s = Math.hypot(up.x - p.x, up.y - p.y) / 100;
+  const s = (k * Math.hypot(up.x - p.x, up.y - p.y)) / 100;
   ctx.translate(p.x, p.y); ctx.scale(s, s); ctx.rotate(Math.atan2(up.x - p.x, p.y - up.y));
   return true;
 }
@@ -176,10 +179,11 @@ function catFigure(cam, o, t) {
 function figure(cam, name, o, t) {
   const dir = [Math.sin(o.heading), 0, Math.cos(o.heading)], foot = [o.x, 0, o.z];
   const side = dir[0] * cam.r[0] + dir[2] * cam.r[2], away = dir[0] * cam.f[0] + dir[2] * cam.f[2];
-  const facing = side >= 0 ? 1 : -1, along = o.odometer * 100, moving = Math.abs(o.speed) > 0.05;
+  const k = name === "robot" ? ROBOT_SCALE : 1;
+  const facing = side >= 0 ? 1 : -1, along = (o.odometer * 100) / k, moving = Math.abs(o.speed) > 0.05;
   return { d: cam.depth([o.x, 0.7, o.z]), name, draw: (ctx) => {
     ctx.save();
-    if (!stand(ctx, cam, foot)) { ctx.restore(); return; }
+    if (!stand(ctx, cam, foot, k)) { ctx.restore(); return; }
     if (name === "dog") {
       const posture = o.posture === "move" ? (moving ? "trot" : "stand") : o.posture;
       Pets.dog(ctx, 0, 0, t, { pose: posture, u: ((along / 60) % 1 + 1) % 1, wag: o.pose.wag, facing, look: null, ...(posture === "lying" ? { up: 1 } : {}) });

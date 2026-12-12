@@ -42,7 +42,7 @@ export const SPOTS = {
   "cab door": [1.25, 13.4],
   "truck west rear": [1.25, 9.35],
   "truck rear": [2.6, 9.25],
-  tailgate: [2.6, 9.95],
+  tailgate: [2.6, 9.7],
   halfway: [7.9, 12.4],
   // Inside.
   "by the oven": [8.4, 24.3],

@@ -4,6 +4,7 @@
 
 import { followPath, headingTo, wrap, dist, dirOf, clamp } from "../world/body.mjs";
 import { path, SPOTS, isOutdoors } from "../world/house.mjs";
+import { TREE_HALF } from "../props/tree.mjs";
 
 export const name = "dog";
 export const gait = { accel: 3, decel: 4, yawRate: 4, yawAccel: 14 };
@@ -15,8 +16,9 @@ export function start(spot, heading) {
   return { x, z, heading, speed: 0, yaw: 0, odometer: 0, at: spot, posture: "lying", pose: { wag: 0 }, settledFor: 0 };
 }
 
-// How far he keeps from the tree: held or swinging, further; lying still, less.
-const clearOf = (tree) => (tree.inBed ? 0 : tree.resting ? 1.2 : 1.9);
+// How far he keeps from the tree's middle: past its ends, further while
+// it is held or swinging, less once it lies still.
+const clearOf = (tree) => (tree.inBed ? 0 : tree.resting ? TREE_HALF + 0.3 : TREE_HALF + 0.9);
 
 // Where he goes to be by his owner: beside him, on the camera's side
 // (south-east), and clear of the tree.
