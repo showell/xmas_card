@@ -110,3 +110,11 @@ says otherwise.
   dividing line into his pane: the sound crossing rooms, made visible. A
   reaction beat later he looks up in his pane, and he pauses a beat,
   switching gears, before he walks to the kitchen.
+- **His walk to the kitchen, from above.** After his pause, the split
+  fades into v1's roofless aerial view: the two rooms become one house,
+  with him walking down the hall, her in the kitchen, the cat on the
+  armchair and the dog by the tree. It re-establishes the geography
+  before the later southward tracking shot. As he reaches the kitchen,
+  the aerial fades back into the split, kitchen left and living room
+  right, which holds through his hasty oven opening, the strike and the
+  clings, until the walk back.
