@@ -368,7 +368,9 @@ const World = (() => {
     flatFace([[x1, 0, z], [x1, 0, z + 1], [x1, h, z + 1], [x1, h, z]], "#3a2a1e");
     const a = doorAngle(), panel = doorPanel(a), px = panel[1][0], pz = panel[1][2], hinge = panel[0][0];
     // Nearly shut, the panel is part of the front wall: it hides the hall.
-    if (a > 0.35) flatFace(panel, "#7a3b2a", "#4a2418");
+    // (v2 sets DOOR.openFill: the swung panel in the hall's shadow, so the
+    // doorway reads as open from beside the path too.)
+    if (a > 0.35) flatFace(panel, DOOR.openFill || "#7a3b2a", DOOR.openEdge || "#4a2418");
     const shutPanel = a > 0.35 ? null : (ctx) => { const sp = screenPoly(cam, panel); if (sp) fillPoly(ctx, sp, "#7a3b2a", "#4a2418"); };
     const w = [(hinge + px) / 2, 1.5, (z + pz) / 2];
     const wreath = (ctx) => {

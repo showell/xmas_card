@@ -67,6 +67,10 @@ const Adapter = (() => {
     const t = timing(solved);
     const card = guarded({ scene1: guarded(t.scene1, "CARD.scene1"), indoors: guarded(t.indoors, "CARD.indoors") }, "CARD");
     globalThis.CARD = card;
+    // The front door swung open lies in the hall's shadow: drawn dark, its
+    // free edge lit, so from beside the path (C) it reads as open, not as
+    // the shut door's red face.
+    World.DOOR.openFill = "#3b2418"; World.DOOR.openEdge = "#c9a27a";
     return card;
   }
 
