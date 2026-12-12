@@ -20,9 +20,11 @@ import { project } from "../crew/projection.mjs";
 import { Motion } from "./art/motion.mjs";
 import { Pets } from "./art/pets.mjs";
 import { Robot } from "./art/robot.mjs";
+import { Tree, neighbourhood, truck, treeFigures, heap, ropeOnGround, scissorsOnGround, scissors, bagOn, nettingFlat, hatch, stars, puff, idea } from "./art/props.mjs";
+import { robotLook, dogLook, catLook, DRAWN_GESTURES, DRAWN_FACES } from "./gestures.mjs";
 
 // The rooms under the sky; every other room is inside the house.
-export const OUTDOOR_ROOMS = ["lawn"];
+export const OUTDOOR_ROOMS = ["street", "driveway", "lawn"];
 // The ceiling inside (v1's CEIL), and the house's height outside, to the eaves.
 export const CEILING_METRES = 2.6;
 const EAVES_METRES = 5.0, ROOF_RISE_METRES = 2.4;
@@ -42,11 +44,20 @@ const WIFE = { paint: "#a9d8c8", trim: "#4a7a6a", dark: "#86b5a5", wife: true };
 export function setOf(solved) {
   const openStates = new Map();
   for (const o of solved.plan.openings) if (o.door) {
-    const m = solved.world.machines.get(o.door);
-    openStates.set(o.door, new Set(m?.openStates ?? []));
+    const m = solved.world.machines.get(doorName(o));
+    openStates.set(doorName(o), new Set(m?.openStates ?? []));
   }
-  return Object.freeze({ plan: solved.plan, openStates });
+  // Each event's span, by name, so a gesture knows how far through it an
+  // actor is (the art's own timing comes from the story's, never its own).
+  const events = new Map([...solved.events.values()].map((ev) => [ev.event.name, Object.freeze({ start: ev.startSeconds, end: ev.endSeconds, law: ev.event.law ?? null, actor: ev.event.actor })]));
+  return Object.freeze({ plan: solved.plan, openStates, events });
 }
+// How far through its event (by name) an object is at t, 0 to 1.
+const progressOf = (set, name, t) => {
+  const ev = name ? set.events?.get(name) : null;
+  if (!ev || !(ev.end > ev.start)) return 0;
+  return Math.max(0, Math.min(1, (t - ev.start) / (ev.end - ev.start)));
+};
 
 // ---- v1's painter: polygons clipped at the near plane, faces by depth.
 
@@ -102,21 +113,39 @@ function houseOf(plan) {
   return { x0: Math.min(...inside.map((b) => b.x0)), x1: Math.max(...inside.map((b) => b.x1)), z0: Math.min(...inside.map((b) => b.z0)), z1: Math.max(...inside.map((b) => b.z1)) };
 }
 const openingHeight = (o) => (o.door ? DOOR_HEIGHT : ARCH_HEIGHT);
+// An opening's door machine's name: the plan gives the name (the demo's) or the machine itself (the card's).
+const doorName = (o) => (typeof o.door === "string" ? o.door : o.door?.name);
 function doorOpen(world, set, o) {
   if (!o.door) return true;
-  const obj = world.objects.get(o.door), state = obj?.states?.[o.door];
-  return set.openStates.get(o.door)?.has(state) ?? false;
+  const obj = world.objects.get(o.door.owner ?? o.door), state = obj?.states?.[doorName(o)];
+  return set.openStates.get(doorName(o))?.has(state) ?? false;
 }
 
 // ---- Outside: snow, street, firs, the house and its lights.
 
 function outdoors(prims, cam, world, set, house) {
   const G = (pts, color) => prims.push({ d: Infinity, ground: true, draw: poly(cam, pts.map(([x, z]) => [x, 0, z]), color) });
+  // v1's ground (world.js `ground`): the snow, the road and its two
+  // pavements, his driveway, his path, and the neighbours' drives.
   G([[-80, -60], [100, -60], [100, 80], [-80, 80]], "#f3f6f9");
-  G([[-80, -8], [100, -8], [100, -2.4], [-80, -2.4]], "#9aa3ab");
-  G([[-80, -2.4], [100, -2.4], [100, -0.8], [-80, -0.8]], "#d7dde2");
-  const door = set.plan.openings.find((o) => o.z === house.z0 && o.door);
-  if (door) G([[door.a, -0.8], [door.b, -0.8], [door.b, house.z0], [door.a, house.z0]], "#d2d8dd");
+  const street = set.plan.rooms.get("street"), door = set.plan.openings.find((o) => o.z === house.z0 && o.door);
+  if (street) {
+    // The card's street: the road with a pavement each side (its kerb at
+    // the street's north edge), his driveway, his path and the neighbours' drives.
+    const kerb = street.z1, road = [kerb - 9.6, kerb - 1.6];
+    G([[-80, road[0]], [100, road[0]], [100, road[1]], [-80, road[1]]], "#9aa3ab");
+    G([[-80, road[1]], [100, road[1]], [100, kerb], [-80, kerb]], "#d7dde2");
+    G([[-80, road[0] - 1.6], [100, road[0] - 1.6], [100, road[0]], [-80, road[0]]], "#d7dde2");
+    const drive = set.plan.rooms.get("driveway");
+    if (drive) G([[drive.x0, drive.z0], [drive.x1, drive.z0], [drive.x1, drive.z1], [drive.x0, drive.z1]], "#c9d0d6");
+    for (const [x0, x1, z0, z1] of [[-14, -11, kerb, 16], [30, 33, kerb, 16], [2, 5, -16, road[0] - 1.6], [17, 20, -16, road[0] - 1.6]]) G([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], "#c9d0d6");
+    if (door) G([[door.a, kerb], [door.b, kerb], [door.b, house.z0], [door.a, house.z0]], "#d2d8dd");
+    neighbourhood(prims, cam);
+  } else {
+    G([[-80, -8], [100, -8], [100, -2.4], [-80, -2.4]], "#9aa3ab");
+    G([[-80, -2.4], [100, -2.4], [100, -0.8], [-80, -0.8]], "#d7dde2");
+    if (door) G([[door.a, -0.8], [door.b, -0.8], [door.b, house.z0], [door.a, house.z0]], "#d2d8dd");
+  }
   // Snowy firs behind the house, in a row (v1's `fir`).
   for (let i = 0; i < 16; i++) {
     const x = house.x0 - 20 + i * 4.6 + 2 * Motion.random(71, i), z = house.z1 + 10 + 3 * Motion.random(72, i);
@@ -161,13 +190,25 @@ function houseFaces(prims, cam, world, set, h) {
   for (const [z, nz] of [[h.z0, -1], [h.z1, 1]]) {
     face(prims, cam, [[h.x0 - 0.3, EAVES_METRES, z + nz * 0.3], [h.x1 + 0.3, EAVES_METRES, z + nz * 0.3], [h.x1 + 0.3, EAVES_METRES + ROOF_RISE_METRES, ridge], [h.x0 - 0.3, EAVES_METRES + ROOF_RISE_METRES, ridge]], [0, 0.8, nz], "#eef2f5", "#7a4a2a", -0.2);
   }
-  // Windows: a row upstairs, and downstairs clear of the door.
+  // Windows (v1's houseFaces): a row upstairs, two downstairs clear of the
+  // door; the one over the front window sill shows the cat on it.
   const wins = [];
-  for (let x = h.x0 + 1.2; x + 1.4 < h.x1; x += 3.4) wins.push([x, 3.0]);
-  for (let x = h.x0 + 1.2; x + 1.4 < h.x1; x += 4.2) if (!door || x + 1.4 < door.a - 0.5 || x > door.b + 0.5) wins.push([x, 1.0]);
+  for (let x = h.x0 + 1.2; x + 1.4 < h.x1; x += 3.4) wins.push([x, 3.2]);
+  for (let x = h.x0 + 1.2; x + 1.4 < h.x1; x += 6.8) if (!door || Math.abs(x + 0.7 - (door.a + door.b) / 2) > 1.4) wins.push([x, 1.0]);
   for (const [x, y] of wins) {
-    const z = front - 0.02;
-    face(prims, cam, [[x, y, z], [x + 1.4, y, z], [x + 1.4, y + 1.2, z], [x, y + 1.2, z]], [0, 0, -1], "#f6d98a", "#fffaf0", 1.0);
+    const z = front - 0.02, pts = [[x, y, z], [x + 1.4, y, z], [x + 1.4, y + 1.2, z], [x, y + 1.2, z]];
+    face(prims, cam, pts, [0, 0, -1], "#f6d98a", "#fffaf0", 1.0);
+    const cat = world.objects.get("cat"), sill = set.plan.fixturePlaces?.get("front window sill");
+    if (cat && sill && y < 2 && cat.place.point[0] > x && cat.place.point[0] < x + 1.4 && cat.place.room === sill.room && cam.C[2] < front) {
+      // The cat on the sill, seen through the glass: clipped to the window.
+      const d = cam.depth(centre(pts)) - 1.0 - 0.01;
+      prims.push({ d, draw: (ctx) => {
+        const sp = screenPoly(cam, pts); if (!sp) return;
+        ctx.save(); ctx.beginPath(); sp.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.closePath(); ctx.clip();
+        catFigure(cam, cat, world.seconds).draw(ctx);
+        ctx.restore();
+      } });
+    }
   }
   if (door) doorway(prims, cam, world, set, door, front);
   // The lights: one simple string along the front eaves, alternating colours.
@@ -192,6 +233,8 @@ function doorway(prims, cam, world, set, o, z) {
     poly(cam, [[o.b, 0, z], [o.b, 0, z + 1], [o.b, h, z + 1], [o.b, h, z]], "#3a2a1e")];
   // Open: swung in on its west hinge, back along the hall's side (v1's doorPanel).
   const a = open ? (95 * Math.PI) / 180 : 0, px = o.a + Math.cos(a) * (o.b - o.a), pz = z + Math.sin(a) * (o.b - o.a);
+  // Open, the panel stands in the hall's shadow (v2's DOOR.openFill), so the
+  // doorway reads as open from beside the path too.
   const panel = [[o.a, 0, z + 0.02], [px, 0, pz], [px, h - 0.05, pz], [o.a, h - 0.05, z + 0.02]];
   const wreathAt = [(o.a + px) / 2, 1.5, (z + pz) / 2 - 0.02];
   const wreath = (ctx) => {
@@ -201,7 +244,7 @@ function doorway(prims, cam, world, set, o, z) {
     ctx.fillStyle = "#d33"; ctx.beginPath(); ctx.arc(p.x, p.y + r, Math.max(1.5, r * 0.25), 0, 7); ctx.fill();
   };
   const mid = cam.depth([(o.a + o.b) / 2, 1.05, z]);
-  prims.push({ d: mid + 2, draw: (ctx) => { for (const f of dark) f(ctx); if (open) { poly(cam, panel, "#5a2c1f", "#3a1c12")(ctx); wreath(ctx); } } });
+  prims.push({ d: mid + 2, draw: (ctx) => { for (const f of dark) f(ctx); if (open) { poly(cam, panel, "#33190f", "#24110a")(ctx); } } });
   if (!open) prims.push({ d: mid - 0.5, draw: (ctx) => { poly(cam, panel, "#7a3b2a", "#4a2418")(ctx); wreath(ctx); } });
   const frame = [[[o.a - 0.1, 0, z - 0.03], [o.a, 0, z - 0.03], [o.a, h + 0.1, z - 0.03], [o.a - 0.1, h + 0.1, z - 0.03]],
     [[o.b, 0, z - 0.03], [o.b + 0.1, 0, z - 0.03], [o.b + 0.1, h + 0.1, z - 0.03], [o.b, h + 0.1, z - 0.03]],
@@ -291,7 +334,19 @@ const roomDistance = (cam, r) => Math.hypot(cam.C[0] - clamp(cam.C[0], r.x0, r.x
 // side-on the camera sees them (v1's stageTransform, simplified).
 
 const GAIT_STRIDE = 26;
-function figure(cam, world, name, o, t, drawn) {
+// The cat, side on, square to the camera (Pets.cat in centimetres: 100 to the metre).
+function catFigure(cam, o, t) {
+  const [x, z] = o.place.point, y = o.place.heightMetres ?? 0;
+  const dir = [Math.sin(o.facingRadians), 0, Math.cos(o.facingRadians)], side = dir[0] * cam.r[0] + dir[2] * cam.r[2];
+  return { d: cam.depth([x, y + 0.2, z]), draw: (ctx) => {
+    const p = cam.project([x, y, z]), up = cam.project([x, y + 1, z]); if (!p || !up) return;
+    const s = Math.hypot(up.x - p.x, up.y - p.y) / 100;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.scale(s, s); ctx.rotate(Math.atan2(up.x - p.x, p.y - up.y));
+    Pets.cat(ctx, 0, 0, t, { ...catLook(o, t), facing: side >= 0 ? 1 : -1 });
+    ctx.restore();
+  } };
+}
+function figure(cam, world, name, o, t, drawn, set) {
   const [x, z] = o.place.point, y = o.place.heightMetres ?? 0, foot = [x, y, z];
   const dir = [Math.sin(o.facingRadians), 0, Math.cos(o.facingRadians)];
   const side = dir[0] * cam.r[0] + dir[2] * cam.r[2], away = dir[0] * cam.f[0] + dir[2] * cam.f[2];
@@ -312,18 +367,63 @@ function figure(cam, world, name, o, t, drawn) {
     // The frame's roll (the knocked-over cameraman) tips the figures with the world.
     ctx.rotate(Math.atan2(up.x - p.x, p.y - up.y));
     const facing = side >= 0 ? 1 : -1;
+    const u = progressOf(set, o.event, t);
     if (name === "dog") {
-      Pets.dog(ctx, 0, 0, t, walking ? { pose: "trot", u: ((along / 60) % 1 + 1) % 1, facing } : { pose: "sit", facing, look: null });
+      const running = gait?.law === "run";
+      const look = dogLook(o, u, t, walking, running);
+      const phase = ((along / (running ? 120 : 60)) % 1 + 1) % 1;
+      ctx.translate(0, -look.lift);
+      Pets.dog(ctx, 0, 0, t, { ...look.opts, u: walking || running ? phase : look.opts.u ?? 0, facing, look: null });
+    } else if (name === "cat") {
+      Pets.cat(ctx, 0, 0, t, { ...catLook(o, t), facing });
     } else if (name === "robot" || name === "wife") {
       const gait = walking ? Motion.walkFeet(along, GAIT_STRIDE, 7, 1) : { feet: [{ dx: -5, lift: 0 }, { dx: 6, lift: 0 }], bob: 0 };
       const pose = { x: 0, facing, turn: Math.max(0.45, Math.abs(side)), hip: 54 + gait.bob, lean: walking ? 0.05 : 0, feet: gait.feet, hands: [null, null], tilt: 0,
         mood: "calm", time: t, armSwing: walking ? Math.sin((along / (2 * GAIT_STRIDE)) * 2 * Math.PI) : 0, ...(name === "wife" ? WIFE : {}) };
-      if (away > 0.75) Robot.backView(ctx, pose); else Robot.draw(ctx, pose, 0);
+      let extras = null;
+      if (name === "robot") {
+        const look = robotLook(o, u, t);
+        extras = look.extras;
+        const { feetOverride, extras: _x, ...rest } = look;
+        Object.assign(pose, rest, { hip: rest.hip + gait.bob, lean: walking && rest.lean === 0 ? 0.05 : rest.lean });
+        if (feetOverride && !walking) pose.feet = feetOverride;
+        if (walking && rest.hands.some(Boolean)) pose.armSwing = 0;
+        pose.bang = extras.bang; pose.palm = extras.palm; pose.droop = extras.droop; pose.blink = extras.blink; pose.smile = extras.smile;
+        if (extras.hop) ctx.translate(0, -extras.hop);
+      } else if (o.gesture === "opens the door" || o.gesture === "shuts the door") {
+        pose.hands = [null, { local: true, x: 36, y: -80 }];
+      }
+      // Seen from behind only while upright: lying or sitting, he is side on.
+      if (away > (name === "robot" ? 0.85 : 0.75) && !pose.tilt && pose.hip > 40) Robot.backView(ctx, pose);
+      else {
+        Robot.draw(ctx, pose, 0);
+        if (extras) robotExtras(ctx, pose, extras, o, t);
+      }
     } else {
       stubCaption(ctx, name, 0, -40);
     }
     ctx.restore();
   } };
+}
+
+// What goes on him and in his hands, in his own frame (ground at 0): the
+// chest hatch, the scissors, the bag bunched in his hands or over him, the
+// rope coiled in his hand, and the dazed stars.
+function robotExtras(ctx, pose, x, o, t) {
+  const holding = o.hands?.holding ?? [];
+  if (x.hatch > 0.01) hatch(ctx, pose, x.hatch);
+  const near = Robot.handAt(pose, 0, 1), far = Robot.handAt(pose, 0, 0);
+  if (x.scissors || holding.includes("scissors")) scissors(ctx, { at: { x: near.x + 6 * pose.facing, y: near.y }, facing: pose.facing, open: x.scissors?.open ?? 0.3, scale: 1 });
+  if (holding.includes("bag") && !holding.includes("tree")) {
+    ctx.save(); ctx.translate((near.x + far.x) / 2, (near.y + far.y) / 2 + 14); ctx.scale(0.5, 0.5); nettingFlat(ctx, { x: 0, y: 0 }, false); ctx.restore();
+  }
+  if (holding.includes("rope") && !holding.includes("tree")) {
+    ctx.save(); ctx.strokeStyle = "#c9a45a"; ctx.lineWidth = 2.4;
+    for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.ellipse(near.x, near.y + 8 + 2 * i, 8 - i, 3, 0.3, 0, 7); ctx.stroke(); }
+    ctx.restore();
+  }
+  if (x.bagOn || (o.wearing ?? []).includes("bag")) bagOn(ctx, pose, x.slip);
+  if (x.stars) stars(ctx, t, pose);
 }
 
 function stubCaption(ctx, text, x, y) {
@@ -342,6 +442,91 @@ function propStub(cam, name, o) {
   const b = { x0: x - 0.12, x1: x + 0.12, y0: y, y1: y + 0.2, z0: z - 0.12, z1: z + 0.12 };
   const box = boxFigure(cam, b, "#c9a0dc");
   return { d: box.d, at: [x, y, z], draw: (ctx) => { box.draw(ctx); const p = cam.project([x, y + 0.3, z]); if (p) stubCaption(ctx, `${name} (stub)`, p.x, p.y); } };
+}
+
+// ---- Scene 1's props, drawn from their states (art/props.mjs, v1's art).
+
+const SCENE1_PROPS = new Set(["truck", "tree", "bag", "rope", "scissors"]);
+// The tree's half length along its trunk, base to tip (v1's 195 units).
+const TREE_HALF = Tree.length / 200;
+// The tree jammed at the front door: its base in the doorway, its tip toward him.
+const AT_DOOR = { base: 15.95, shoved: 0.3 };
+// The way the tree lies on the lawn, tip to base (north-west).
+const LAWN_TREE = [-0.6, 0.8];
+
+// The spring event under way at t, if any (the sproings and the spring-backs).
+function springAt(set, t) {
+  let hit = null;
+  for (const [name, ev] of set.events ?? []) if (ev.law === "spring" && t >= ev.start && t < ev.end && (!hit || ev.start > hit.start)) hit = { name, ...ev };
+  return hit;
+}
+
+function sceneProps(prims, cam, world, set, t) {
+  const get = (n) => world.objects.get(n);
+  const truckO = get("truck"), treeO = get("tree"), bagO = get("bag"), ropeO = get("rope"), scO = get("scissors");
+  const door = set.plan.openings.find((o) => doorName(o) === "front door");
+  const doorBox = door ? { x0: door.a, x1: door.b, z: door.z, h: DOOR_HEIGHT } : null;
+  if (truckO) truck(prims, cam, truckO.place.point, truckO.facingRadians);
+  if (treeO) {
+    const ts = treeO.states.tree, [x, z] = treeO.place.point;
+    const spring = springAt(set, t), dt = spring ? t - spring.start : Infinity;
+    const opening = spring && /sproing/.test(spring.name);
+    const bagS = bagO?.states.bag ?? "", ropeS = ropeO?.states.rope ?? "";
+    const netted = ["around the tree", "loosely around the tree", "under the bow"].includes(bagS) && !(bagS === "loosely around the tree" && ts === "sprung open again");
+    let open = netted ? Tree.wrapped : 1;
+    if (opening) open = Tree.spring(dt);
+    const opts = { net: netted ? 1 : 0, loose: bagS === "loosely around the tree" ? 1 : 0, open, door: doorBox, bands: ropeS === "around the bag", bow: ropeS === "tied in a bow" };
+    const f = treeO.facingRadians, dir = [Math.sin(f), Math.cos(f)];
+    let base, tip;
+    if (ts === "in the truck") {
+      const y = treeO.place.heightMetres + 0.2;
+      base = [x + dir[0] * 0.9, y, z + dir[1] * 0.9]; tip = [x - dir[0] * 1.05, y, z - dir[1] * 1.05];
+      opts.floorAt = (qx, qz) => (Math.hypot(qx - truckO.place.point[0], qz - truckO.place.point[1]) < 4.5 ? 0.57 : 0.02);
+    } else if (treeO.holder && ts === "pushed at the door") {
+      // Dragged by its tip: the tip in his hands, the base along the ground ahead.
+      const hx = x + dir[0] * 0.35, hz = z + dir[1] * 0.35;
+      tip = [hx, 0.85, hz]; base = [hx + dir[0] * 1.85, Tree.lyingY(1) - 0.1, hz + dir[1] * 1.85];
+    } else if (treeO.holder) {
+      // Carried in his arms, along the way he faces, base first.
+      const hx = x + dir[0] * 0.3, hz = z + dir[1] * 0.3, y = treeO.place.heightMetres + 0.1;
+      base = [hx + dir[0] * TREE_HALF, y + 0.05, hz + dir[1] * TREE_HALF]; tip = [hx - dir[0] * TREE_HALF, y - 0.1, hz - dir[1] * TREE_HALF];
+    } else if (/door|shoved|charged|re-bagged|sprung open again|bagged with a bow/.test(ts) && Math.abs(x - 12.6) < 1.5) {
+      // At the front door: its base in the doorway, its tip back toward him.
+      let b = door ? door.z - 0.05 : z + TREE_HALF;
+      if (ts === "shoved" || ts === "charged into") b += AT_DOOR.shoved * Math.min(1, (t - (spring?.start ?? t)) * 8 + 1);
+      if (spring && !opening && ts !== "shoved") b += AT_DOOR.shoved * Math.exp(-6 * dt) * Math.cos(14 * dt);
+      const y = Tree.lyingY(opts.net ? Tree.wrapped : open);
+      base = [x, y, b]; tip = [x, y, b - 2 * TREE_HALF];
+    } else {
+      // Lying on the lawn where he set it down: its tip end at its mark, by
+      // him (where he works at the knot and later takes hold of it), its
+      // trunk off to the north-west, clear of the dog sitting south-east of it.
+      const y = Tree.lyingY(opts.net ? Tree.wrapped : open);
+      tip = [x, y, z]; base = [x + LAWN_TREE[0] * 2 * TREE_HALF, y, z + LAWN_TREE[1] * 2 * TREE_HALF];
+    }
+    treeFigures(prims, cam, base, tip, opts);
+    if (opening) puff(prims, cam, [x, 0.5, z], dt);
+  }
+  if (bagO) {
+    const s = bagO.states.bag;
+    if (s === "on the lawn" || s === "off him, on the lawn") heap(prims, cam, [bagO.place.point[0], 0, bagO.place.point[1]]);
+    else if (s === "loosely around the tree" && treeO?.states.tree === "sprung open again") {
+      // Flying off the tree onto him: a bunch of netting on its arc.
+      const at = [bagO.place.point[0], bagO.place.heightMetres ?? 0, bagO.place.point[1]];
+      prims.push({ d: cam.depth(at), draw: (ctx) => {
+        const q = cam.project(at); if (!q) return;
+        const k = (cam.F * 0.012) / cam.view(at)[2];
+        ctx.save(); ctx.translate(q.x, q.y); ctx.scale(k, k); ctx.rotate(t * 9); nettingFlat(ctx, { x: 0, y: 0 }, false); ctx.restore();
+      } });
+    }
+  }
+  if (ropeO) {
+    const s = ropeO.states.rope, [x, z] = ropeO.place.point;
+    // On the lawn, the cut rope lies by the bag, not under it.
+    if (s === "on the lawn, short") ropeOnGround(prims, cam, [x + 0.45, 0, z - 0.25]);
+    else if (s === "by the door") ropeOnGround(prims, cam, [x, 0, z], true);
+  }
+  if (scO && scO.states.scissors === "on the lawn") scissorsOnGround(prims, cam, [scO.place.point[0], 0, scO.place.point[1]]);
 }
 
 // ---- One pane.
@@ -367,20 +552,29 @@ export function draw(world, camera, pane, ctx, set) {
     contents.get(roomOf([(f.x0 + f.x1) / 2, (f.z0 + f.z1) / 2])).push(boxFigure(cam, { x0: f.x0, x1: f.x1, z0: f.z0, z1: f.z1, y0: 0, y1: f.heightMetres ?? CEILING_METRES }, c, top));
   }
   const frontDoor = plan.openings.find((o) => o.z === house.z0 && o.door);
+  // Seen from outside, one just in through the open front door is still
+  // drawn, behind the wall round the doorway.
+  const inDoorway = (pt) => { const [px, pz] = pt; return roomOf(pt) !== "" && frontDoor && doorOpen(world, set, frontDoor) && pz < house.z0 + 2.5 && px > frontDoor.a - 1 && px < frontDoor.b + 1; };
+  const placeFor = (pt) => (inDoorway(pt) && !inside ? "" : roomOf(pt));
   for (const [name, o] of world.objects) {
     if (o.kind === "actors") {
-      // Seen from outside, one just in through the open front door is still
-      // drawn, behind the wall round the doorway.
-      const room = roomOf(o.place.point), [px, pz] = o.place.point;
-      const inDoorway = room !== "" && frontDoor && doorOpen(world, set, frontDoor) && pz < house.z0 + 2.5 && px > frontDoor.a - 1 && px < frontDoor.b + 1;
-      contents.get(inDoorway && !inside ? "" : room).push(figure(cam, world, name, o, t, drawn));
-      const words = [o.gesture && o.gesture !== "walking" ? o.gesture : null, o.face].filter(Boolean);
-      if (words.length) { stubs.push(`${name}: ${words.join(", ")}`); contents.get(roomOf(o.place.point)).push(captionFor(cam, o, words.join(", "))); }
+      // He is out of sight in the truck's cab until he climbs out.
+      const inCab = name === "robot" && (o.states["robot place"] === "on the street" || (o.states["robot place"] === "in the cab" && !o.gait));
+      // Outside, the cat on the sill is seen through the front window (houseFaces).
+      if (inCab || (name === "cat" && !inside && roomOf(o.place.point) !== "")) continue;
+      contents.get(placeFor(o.place.point)).push(figure(cam, world, name, o, t, drawn, set));
+      const words = [o.gesture && o.gesture !== "walking" && !DRAWN_GESTURES.has(o.gesture) ? o.gesture : null, o.face && !DRAWN_FACES.has(o.face) ? o.face : null].filter(Boolean);
+      if (words.length) { stubs.push(`${name}: ${words.join(", ")}`); contents.get(placeFor(o.place.point)).push(captionFor(cam, o, words.join(", "))); }
+    } else if (o.kind === "props" && SCENE1_PROPS.has(name)) {
+      continue;   // drawn below, from their states (sceneProps)
     } else if (o.kind === "props" && o.place.opening === undefined && !o.holder && !o.wearer) {
-      stubs.push(`${name}: a box`);
+      if (inside || roomOf(o.place.point) === "") stubs.push(`${name}: a box`);
       contents.get(roomOf(o.place.point)).push(propStub(cam, name, o));
     }
   }
+  const outsideProps = [];
+  sceneProps(outsideProps, cam, world, set, t);
+  for (const q of outsideProps) contents.get(q.at ? placeFor([q.at[0], q.at[2]]) : "").push(q);
 
   const out = [];
   if (!inside) outdoors(out, cam, world, set, house);
@@ -411,6 +605,12 @@ export function draw(world, camera, pane, ctx, set) {
     }
   }
   if (!inside) snow(ctx, W, H, t);
+  // His idea, in a thought bubble over him, over everything (the aha).
+  const robot = world.objects.get("robot");
+  if (robot && robot.gesture === "the aha, a thought bubble") {
+    const [x, z] = robot.place.point, head = cam.project([x, 1.0, z]);
+    if (head) idea(ctx, head.x, head.y, Math.min(1, progressOf(set, robot.event, t) / 0.75), W, H);
+  }
   return { stubs, drawn: [...drawn].sort() };
 }
 

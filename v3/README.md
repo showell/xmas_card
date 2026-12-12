@@ -13,14 +13,14 @@ director's shot list is [docs/shots.md](docs/shots.md).
 | `crew/` | the camera crew: `camera(shot, world, pane, plan)`, the projection, `checkFraming` |
 | `draw/` | the renderer: `draw(world, camera, pane, ctx, set)`, with v1's art in `draw/art/` |
 | `screen/` | the screen: a story module made a movie, and any frame drawn from its movie second |
+| `story/` | the card's story: inventory, machines, floor plan, scene 1's events (`scene1.mjs`), and its shots and edit list (`scene1-shots.mjs`) |
 | `demo/` | the demo world, a test fixture for the layers below the world (not the card's story) |
 | `tools/` | `frames.mjs`, frames and contact sheets rendered headless |
 
 ## Status (2026-12-12)
 
-The screen plays the demo world. Scene 1's story is being written in
-`world/`; once it exports a story module, the page plays it by changing
-one import.
+The screen plays scene 1, outdoors (shots.md, shots 1 to 9), from the
+truck pulling in to the heel kick; `play.html?demo` plays the demo world.
 
 ## Play and scrub
 
@@ -42,7 +42,7 @@ does as well.
   stubs drawn (props and gestures not drawn yet, captioned).
 
 **Choosing the story:** `play.html` imports `story` from one module
-(`./demo/demo.mjs` now). A story module exports
+(`./story/scene1-shots.mjs`; `./demo/demo.mjs` with `?demo`). A story module exports
 `story = { title, solve, edit }`: `solve()` gives the solved story, and
 `edit` is the edit list with the crew's shots (`layout/layout.mjs`).
 `screen/screen.mjs` settles each tripod's fixed framing over the span it

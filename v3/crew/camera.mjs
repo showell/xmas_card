@@ -13,6 +13,8 @@
 //           | "aerial"            the roof off, high above, its top edge north
 //           | "over the shoulder" just behind subjects[0], looking past him at `looksAt`
 //     room?: "living room",       a tripod's room (the layout reads it too: the kitchen is the left pane)
+//     stand?: [x, y, z],          a tripod outside the rooms' south walls: where it stands and how high
+//                                 (the establishing wide from the neighbour's upstairs window)
 //     subjects: ["robot", ...],   what it frames: actors, props or fixtures of the snapshot
 //     hold?: { point: [x, z], widthMetres }   a tripod's fixed framing, named by the director,
 //          | { box: { x0, x1, y0, y1, z0, z1 } }   or its subjects' extent over the shot's whole
@@ -21,7 +23,8 @@
 //     framing: "wide" | "medium" | "close",
 //     heading?: "north" | "west" | "south",  where it points; north unless the shot names an exception
 //     why?: "...",                why an exception (required with a heading other than north)
-//     standDegrees?: -25,         handheld: stand off-axis, swung round the subjects (negative: from the west)
+//     standDegrees?: 25,          handheld: stand off-axis, swung round the subjects (positive: from the west,
+//                                 looking a little east of north; negative: from the east)
 //     moves?: [ { kind: "yaw", from, to, degrees }      story seconds; turns the aim (positive: east)
 //             | { kind: "tighten", from, to, factor }   the lens narrows by `factor` (2: twice as tight)
 //             | { kind: "fall", at, seconds }           the knocked-over cameraman: down, rolled, aim up
@@ -156,7 +159,7 @@ function fitLens(position, aim, boxes, aspect, framing) {
 }
 
 function checkShot(shot) {
-  for (const k of Object.keys(shot)) if (!["camera", "room", "subjects", "looksAt", "framing", "heading", "why", "standDegrees", "moves", "name", "hold"].includes(k)) fail(`a shot has no field "${k}"`);
+  for (const k of Object.keys(shot)) if (!["camera", "room", "subjects", "looksAt", "framing", "heading", "why", "standDegrees", "moves", "name", "hold", "stand"].includes(k)) fail(`a shot has no field "${k}"`);
   if (!(shot.camera in CAMERA_HEIGHT_METRES)) fail(`a shot's camera is one of ${Object.keys(CAMERA_HEIGHT_METRES).join(", ")}, got ${JSON.stringify(shot.camera)}`);
   if (!Array.isArray(shot.subjects) || shot.subjects.length === 0) fail("a shot names its subjects");
   const heading = shot.heading ?? "north";
@@ -165,6 +168,7 @@ function checkShot(shot) {
   if (shot.camera === "tripod" && !shot.room) fail("a tripod stands in a room: the shot names it");
   if (shot.camera === "tripod" && !shot.hold) fail(`the tripod "${shot.name ?? shot.room}" has no hold: a tripod is still between its deliberate yaws, so its framing is fixed (name a point and a width, or settle it over the shot's span with tripodHold)`);
   if (shot.hold && shot.camera !== "tripod") fail("only a tripod holds a fixed framing; the handheld follows its subjects");
+  if (shot.stand !== undefined && !(shot.camera === "tripod" && Array.isArray(shot.stand) && shot.stand.length === 3 && shot.stand.every(Number.isFinite))) fail(`only a tripod stands at a named point, [x, y, z], got ${JSON.stringify(shot.stand)}`);
   if (shot.camera === "over the shoulder" && !shot.looksAt) fail("an over-the-shoulder shot names where his attention is (looksAt)");
 }
 
@@ -180,10 +184,10 @@ function placed(shot, world, aspect, plan) {
     // subjects and its lens takes them in.
     // Its framing is the hold, the same at every story second: no
     // following, no zoom pumping.
-    const at = [(room.x0 + room.x1) / 2, room.z0 + 0.15];
+    const at = shot.stand ? [shot.stand[0], shot.stand[2]] : [(room.x0 + room.x1) / 2, room.z0 + 0.15];
     const held = [holdBox(shot.hold)];
     const e = extent(held, 0), aim = [e.middle[0], (e.y0 + e.y1) / 2, e.middle[1]];
-    const position = [at[0], height, at[1]];
+    const position = [at[0], shot.stand ? shot.stand[1] : height, at[1]];
     return { position, aim, fovDegrees: fitLens(position, aim, held, aspect, shot.framing) };
   }
   if (shot.camera === "aerial") {

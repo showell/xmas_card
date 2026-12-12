@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <!-- The v3 card's screen: play, pause and scrub. Every frame is drawn from
      the movie second alone (screen/screen.mjs). The story is chosen by the
-     one import below (the demo now; scene 1 next). Served over http (ES
+     one import below (scene 1; ?demo for the demo world). Served over http (ES
      modules don't load from file://): see v3/README.md.
 
      play.html          the player: the picture, then play/pause, the scrubber and the clocks
      play.html?t=12.8   opens paused at movie second 12.8
      play.html?still    the picture alone, filling the window (the frames tool's mode)
+     play.html?demo     the demo world, not scene 1
 
      Keys: space plays and pauses; left and right step a frame (1/30 s),
      with shift a second; home goes to the start. -->
@@ -36,11 +37,12 @@
 </div>
 <div id="caption"></div>
 <script type="module">
-import { story } from "./demo/demo.mjs";
 import { movieOf, drawFrame } from "./screen/screen.mjs";
 
-const movie = movieOf(story);
 const params = new URLSearchParams(location.search), still = params.has("still");
+// Scene 1; play.html?demo plays the demo world instead.
+const { story } = await import(params.has("demo") ? "./demo/demo.mjs" : "./story/scene1-shots.mjs");
+const movie = movieOf(story);
 if (still) document.body.classList.add("still");
 document.title = `Xmas card v3: ${movie.title}`;
 
