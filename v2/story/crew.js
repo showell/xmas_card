@@ -5,5 +5,7 @@
 "use strict";
 
 Story.crew = {
-  wides: {},
+  wides: {
+    "1a": "the street: the house and the truck pulling in",
+  },
 };

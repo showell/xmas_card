@@ -28,18 +28,12 @@ const SCENES_1_2 = SCRIPTS.filter((s) => !/scene[3-9]\.js$/.test(s));
 // it for an edit that needs the floor plan). `all` loads every scene,
 // `cut` checks with those optional groups cut, and `camera` adds the
 // camera checks.
-// Scenes 1 and 2 alone: only the set-ups that leave on one of their events.
-function ownSetups(g) {
-  const ids = new Set(g.Events.gather(g.Story).map((e) => e.id));
-  g.Story.crew.setups = g.Story.crew.setups.filter((u) => ids.has(String(u.leaves.with || u.leaves.after).split(/[#@]/)[0]));
-}
 function checked(edit, { all = false, cut = [], camera = false } = {}) {
   const g = load(all ? {} : { scripts: SCENES_1_2 });
-  // Scenes 1 and 2 alone: only their problems (the later scenes raise the rest), and their own set-ups.
+  // Scenes 1 and 2 alone: only their problems (the later scenes raise the rest).
   if (!all) {
     const raised = new Set(g.Events.gather(g.Story).map((e) => e.problem).filter(Boolean));
     for (const k of Object.keys(g.Story.problems)) if (!raised.has(k)) delete g.Story.problems[k];
-    ownSetups(g);
   }
   edit(g.Story, g);
   return check(g, { cut, camera });
@@ -447,15 +441,24 @@ const turnedAway = (from, len) => (S, g) => { const dog = g.Poses.dog; g.Poses.d
 artPlant("gaze: the dog looks away for 1.5 s", /^gaze: 2\.\d+ has the dog looking away from it/, turnedAway(58.5, 1.5), turnedAway(58.5, 0.6));
 artPlant("gait: a trot whose paws slide", /^gait: 1\.5 slides dog's planted feet/,
   (S, g) => { g.Poses.PET_GAITS["dog trot"].half = 0.45; }, (S, g) => { g.Poses.PET_GAITS["dog trot"].half = 0.185; });
-artPlant("framing: the innocent pose pushed to the frame's edge", /^framing: 7a has its subject, cat/,
-  (S) => { shotOf(S, "7a").aim = [16.4, 0.5, 24.2]; }, (S) => { shotOf(S, "7a").aim = [15.33, 0.5, 23.25]; });
+// He stops dead in the arch: a fixed aim a metre and a half off him (refused), or on him (passes); the follow does it for itself.
+const aimed = (dz) => (S) => { const s = shotOf(S, "7b3"); delete s.follow; s.aim = [14.3, 0.8, 18.6 + dz]; };
+artPlant("framing: he stops dead at the frame's edge", /^framing: 7b3 has its subject, robot/, aimed(2.2), aimed(0));
 artPlant("framing: her walk to the tree cut at the frame's edge", /^framing: 8f wife cuts wife \(8\.15\)/,
-  (S) => Object.assign(shotOf(S, "8f"), { aim: [17.29, 1.0, 23.99], fov: 43.2, move: { ...shotOf(S, "8f").move, aim: [18.71, 1.3, 23.67], fov: 28.8 } }),
-  (S) => Object.assign(shotOf(S, "8f"), { aim: [15.7, 1.1, 22.4], fov: 46 }));
-artPlant("size: the lecture pulled back past 30%", /^size: 7d has its subject, robot \(\S+\), \d+% of the frame's height .* \(at least 30%\)/,
-  (S) => { shotOf(S, "7d").fov = 70; }, (S) => { shotOf(S, "7d").fov = 50; });
+  (S) => { const s = shotOf(S, "8f"); delete s.follow; Object.assign(s, { aim: [17.29, 1.0, 23.99], fov: 43.2, move: { with: "8.15", to: { with: "8.15@at the tree" }, aim: [18.71, 1.3, 23.67], fov: 28.8 } }); },
+  (S) => { shotOf(S, "8f").fov = 46; });
+artPlant("size: the lecture pulled back past 20%", /^size: 7d has its subject, robot \(\S+\), \d+% of the frame's height .* \(at least 20%\)/,
+  (S) => { shotOf(S, "7d").fov = 110; }, (S) => { shotOf(S, "7d").fov = 80; });
 artPlant("size: an establishing wide held to 15%", /^size: 7d has its subject, robot \(\S+\), \d+% .*, an establishing wide\)/,
-  (S) => { S.crew.wides = { "7d": "a plant" }; shotOf(S, "7d").fov = 110; }, (S) => { S.crew.wides = { "7d": "a plant" }; shotOf(S, "7d").fov = 70; });
+  (S) => { S.crew.wides = { "7d": "a plant" }; shotOf(S, "7d").fov = 125; }, (S) => { S.crew.wides = { "7d": "a plant" }; shotOf(S, "7d").fov = 98; });
+// The director's group framing: the lecture's two fill 40% to 75% of the frame.
+artPlant("size: a group lost in a wide frame", /^size: 7d has its group \(robot, dog\) filling \d+%/,
+  (S) => { shotOf(S, "7d").fov = 140; }, (S) => { shotOf(S, "7d").fov = 55; });
+artPlant("size: a group spread past three quarters of the frame", /^size: 7d has its group \(robot, dog\) spanning \d+%/,
+  (S) => { shotOf(S, "7d").fov = 24; }, (S) => { shotOf(S, "7d").fov = 34; });
+// In a group shot the acting one may sit off the middle third, but not past the middle 60%.
+artPlant("framing: the lecturer pushed out of the group's middle", /^framing: 7d has its subject, robot \(7\.8\), centred at \d+% across .* outside the middle 60% \(a group shot\)/,
+  (S) => { const s = shotOf(S, "7d"); s.follow = { who: ["dog"] }; s.fov = 34; }, (S) => { const s = shotOf(S, "7d"); s.follow = { who: ["robot", "dog"] }; s.fov = 34; });
 artPlant("size: more than three establishing wides", /^size: - lists 4 establishing wides/,
   (S) => { S.crew.wides = { "1a": "a plant", "1c": "a plant", "3a": "a plant", "8a": "a plant" }; },
   (S) => { S.crew.wides = { "1a": "a plant", "1c": "a plant", "3a": "a plant" }; });
@@ -463,35 +466,28 @@ artPlant("blocking: a walk to a place nothing uses", /^blocking: 7\.5 walks him 
   (S, g) => { g.Gestures.TABLE["7.5a"] = { g: "stop" }; delete g.Gestures.TABLE["7.6"].look; delete g.Gestures.TABLE["7.6"].on; },
   (S, g) => { g.Gestures.TABLE["7.5a"] = { g: "stop", look: "cat" }; delete g.Gestures.TABLE["7.6"].look; delete g.Gestures.TABLE["7.6"].on; });
 
-cam("shows: the robot at the frame's edge", /^shows: 2a claims robot, which is 5\d% inside the frame/,
-  (S) => Object.assign(shotOf(S, "2a"), { aim: [12.0, 0.7, 14.2], fov: 70 }),
-  (S) => Object.assign(shotOf(S, "2a"), { aim: [12.0, 0.7, 14.1], fov: 74 }));
+// A fixed aim (no follow) swung north of the robot, so he sits at the frame's left edge, or short of it.
+const SWING_OUT = 1.2, SWING_IN = 0.8;
+const swung = (dz) => (S) => { const s = shotOf(S, "2a"); delete s.follow; s.aim = [12.4, 0.8, 14.6 + dz]; };
+cam("shows: the robot at the frame's edge", /^shows: 2a claims robot, which is [1-5]\d% inside the frame/, swung(SWING_OUT), swung(SWING_IN), true);
 cam("shows: a thing the stage doesn't know", /^shows: 1b shows "snowman"/,
   (S) => shotOf(S, "1b").shows.push("snowman"), (S) => shotOf(S, "1b").shows.push("truck"));
-cam("line: B across the line", /^line: 1b swaps dog and robot left and right across the cut from 1a/,
-  (S) => { S.crew.positions["lawn east"] = [8.4, 2.4, 15.8]; Object.assign(shotOf(S, "1b"), { aim: [8.3, 0.4, 11.6], fov: 84 }); },
-  (S) => { S.crew.positions["lawn east"] = [8.4, 2.4, 15.8]; Object.assign(shotOf(S, "1b"), { aim: [8.3, 0.4, 11.6], fov: 84, crosses: "the plant's near miss" }); for (const n of [1, 2]) for (const s of S.scenes[n].shots) if (s.id !== "1a" && s.id !== "1b") s.crosses = "lawn east moved, the plant's near miss"; }, true);
-cam("crew in frame: the director's chair in 1a's wide", /^crew in frame: 1a has the director's chair in frame/,
-  (S) => { S.crew.chair = [15.6, 0, 4.9]; }, (S) => { S.crew.chair = [17.45, 0, 4.9]; });
-cam("crew in frame: B's set-up walked through 1a's wide", /^crew in frame: 1a has operator B \(walking a set-up\) in frame/,
-  (S) => { S.crew.setups.find((u) => u.operator === "B").via = [[12.0, 6.0]]; },
-  (S) => { S.crew.setups.find((u) => u.operator === "B").via = [[19.0, 9.6]]; });
-cam("crew: a set-up that arrives late", /^crew: 1d needs C at path east at story [\d.]+, but the set-up from east lawn north \([\d.]+ m\) arrives at/,
-  (S) => { S.crew.setups.find((u) => u.operator === "C").leaves = { after: "1.25" }; },
-  (S) => { S.crew.setups.find((u) => u.operator === "C").leaves = { with: "1.20" }; });
-cam("crew: a set-up through the hedge", /^crew: C walks the set-up to path east through east hedge/,
-  (S) => { S.crew.operators.C.start = "east yard"; S.crew.positions["east yard"] = [23.0, 1.2, 12.0]; },
-  (S) => { S.crew.operators.C.start = "east yard"; S.crew.positions["east yard"] = [21.3, 1.2, 12.0]; });
-// 1b has no move of its own now; 1a's push-in carries the dolly.
-cam("camera moves: a dolly over 1 m", /^camera moves: 1a dollies 1\.\d+ m/,
-  (S) => { shotOf(S, "1a").move.dolly = [0.75, 0.05, 0.75]; }, (S) => { shotOf(S, "1a").move.dolly = [0.3, 0.0, 0.3]; }, true);
-cam("camera moves: a zoom over 20 degrees", /^camera moves: 1a zooms 2[1-9]/,
-  (S) => { shotOf(S, "1a").move.fov = 22; }, (S) => { shotOf(S, "1a").move.fov = 26; });
+// 1b2 from north of the two of them: the cut back to 1b3 swaps them.
+cam("line: 1b2 shot from the far side", /^line: 1b3 swaps dog and robot left and right across the cut from 1b2/,
+  (S) => { Object.assign(shotOf(S, "1b2"), { camera: [8.4, 2.4, 15.8], fov: 75 }); },
+  (S) => { Object.assign(shotOf(S, "1b2"), { camera: [8.4, 2.4, 15.8], fov: 75 }); shotOf(S, "1b3").crosses = "the plant's near miss"; }, true);
+// The cameras are free, so a move is limited only by sanity: 1a's camera
+// carried east over 1.1 (2.46 story s), 8 m (refused) or 3 m (passes).
+const carried = (dx, more = {}) => (S) => { const s = shotOf(S, "1a"); s.move = { with: "1.1", to: { after: "1.1" }, camera: [s.camera[0] + dx, s.camera[1], s.camera[2]], ...more }; };
+cam("camera moves: a camera that jumps or lurches within a shot", /^camera moves: 1a (moves its camera at|changes its camera's speed by) [\d.]+ m\/s/, carried(8), carried(3), true);
+cam("camera moves: a zoom too fast to read", /^camera moves: 1a zooms 2\d degrees a second/, carried(0, { fov: 30 + 40 }), carried(0, { fov: 30 + 25 }), true);
 cam("holds: a skip that lands on no cut", /^holds: 1\.26 \+0\.5 skips the story at movie [\d.]+, where no shot starts/,
-  (S) => { shotOf(S, "1d").plus = 0.3; }, (S) => { shotOf(S, "1d").plus = 0; });
-cam("two seconds: the door cut away from as it opens", /^two seconds: 1\.37a has front door off screen/,
-  (S) => { S.scenes[1].shots.push({ id: "1f", title: "the lawn", after: "1.37a", operator: "A", position: "window", aim: [6.6, 0.4, 11.3], fov: 20, technique: "wide", why: "a plant", shows: ["truck"] }); },
-  (S) => { S.scenes[1].shots.push({ id: "1f", title: "the door", after: "1.37a", operator: "A", position: "window", aim: [12.6, 1.0, 16.0], fov: 10, technique: "wide", why: "a plant", shows: ["front door"] }); });
+  (S) => { shotOf(S, "1d").plus = 0.3; }, (S) => { shotOf(S, "1d").plus = 0; }, true);
+// Readable across cuts: cut away from the door as it opens (refused), or
+// to another angle on it (passes: the seconds add up across the cut).
+cam("two seconds: the door cut away from as it opens", /^two seconds: 1\.37a has front door on screen [\d.]+ movie s in all/,
+  (S) => { S.scenes[1].shots.push({ id: "1g", title: "the lawn", after: "1.37a", camera: [6.0, 5.6, -15.8], aim: [6.6, 0.4, 11.3], fov: 20, technique: "wide", why: "a plant", shows: ["truck"] }); },
+  (S) => { S.scenes[1].shots.push({ id: "1g", title: "the door", after: "1.37a", camera: [12.6, 1.6, 9.0], aim: [12.6, 1.0, 16.0], fov: 30, technique: "wide", why: "a plant", shows: ["front door"] }); }, true);
 cam("off screen: the dog's fright at the end of his bolt, unseen", /^off screen: 2\.22 changes dog attitude \(bolting -> frightened\)/,
   (S) => { ev(S, "2.22").changes[1] = "dog attitude: startled -> bolting -> frightened"; },
   (S) => { ev(S, "2.22").changes[1] = { change: "dog attitude: startled -> bolting -> frightened", at: "@doorstep" }; });
@@ -505,28 +501,31 @@ cam("adapter: a front-door swing world.js can't draw", /^adapter: .*1\.3a swings
 // The house's walls and glass (Stage.hidden), and the split's panes.
 const ALL_CAM = { all: true, camera: true };
 // A long lens on the cat on the front window's sill, from the lawn, as the door shuts.
-const sillShot = { id: "2i", title: "the sill", after: "2.31a", operator: "B", position: "lawn east", aim: [14.7, 1.2, 16.0], fov: 24, technique: "insert", why: "a plant", shows: ["cat"] };
+const sillShot = { id: "2i", title: "the sill", after: "2.31a", camera: [15.83, 1.35, 7.35], aim: [14.7, 1.2, 16.0], fov: 24, technique: "insert", why: "a plant", shows: ["cat"] };
 cam("shows: a wall hides the cat; the front window's glass doesn't", /^shows: 2i claims cat, which is hidden behind a building/,
   (S, g) => { S.scenes[2].shots.push({ ...sillShot }); Object.assign(g.World.INSIDE.windows[0], { a: 15.5, b: 16.9 }); },
   (S, g) => { S.scenes[2].shots.push({ ...sillShot }); Object.assign(g.World.INSIDE.windows[0], { a: 14.1, b: 15.5 }); }, true);
-const hallOperator = (S, at) => { S.crew.operators.H = { rig: "tripod", start: "hallway", outdoors: false }; S.crew.positions.hallway = at; };
-plant("crew in frame: an operator seen through the arch; a wall hides one", /^crew in frame: 3a has operator H in frame/,
-  (S) => hallOperator(S, [13.0, 1.5, 18.0]), (S) => hallOperator(S, [12.0, 1.5, 23.0]), ALL_CAM);
-const paneOf = (S, id, op) => shotOf(S, id).panes.find((p) => p.operator === op);
-plant("shows: a pane's claim is held to its own pane", /^shows: 5c\/F claims ornament box, which (is hidden|is behind|is \d+% inside)/,
-  (S) => paneOf(S, "5c", "F").shows.push("ornament box"), (S) => paneOf(S, "5a", "G").shows.push("ornament box"), ALL_CAM);
-plant("two seconds: a pane easing open shows only part of its picture", /^two seconds: 5\.2 has wife off screen/,
-  (S) => { shotOf(S, "5a").opens = 3.0; }, (S) => { shotOf(S, "5a").opens = 0.8; }, ALL_CAM);
+const paneOf = (S, id, name) => shotOf(S, id).panes.find((p) => p.name === name);
+plant("shows: a pane's claim is held to its own pane", /^shows: 5c\/kitchen claims ornament box, which (is hidden|is behind|is \d+% inside)/,
+  (S) => paneOf(S, "5c", "kitchen").shows.push("ornament box"), (S) => paneOf(S, "5c", "living room").shows.push("ornament box"), { ...ALL_CAM, onlyItsCheck: true });
+plant("two seconds: a pane easing open shows only part of its picture", /^two seconds: 5\.2 has wife on screen/,
+  (S) => { shotOf(S, "5a").opens = 3.0; }, (S) => { shotOf(S, "5a").opens = 0.8; }, { ...ALL_CAM, onlyItsCheck: true });
 plant("shots: a split whose panes don't tile the frame", /^shots: - shot 5a has panes that don't tile the frame left to right \(one starts at 0\.55, not 0\.5\)/,
-  (S) => { paneOf(S, "5a", "G").at = [0.55, 1]; },
-  (S) => { paneOf(S, "5a", "G").at = [0.55, 1]; paneOf(S, "5a", "F").at = [0, 0.55]; }, { ...ALL_CAM, onlyItsCheck: true });
+  (S) => { paneOf(S, "5a", "living room").at = [0.55, 1]; },
+  (S) => { paneOf(S, "5a", "living room").at = [0.55, 1]; paneOf(S, "5a", "kitchen").at = [0, 0.55]; }, { ...ALL_CAM, onlyItsCheck: true });
+plant("shots: a split whose panes share a name", /^shots: - shot 5a names two panes alike/,
+  (S) => { paneOf(S, "5a", "living room").name = "kitchen"; },
+  (S) => { paneOf(S, "5a", "living room").name = "the tree"; }, { ...ALL_CAM, onlyItsCheck: true });
+// The track: a dolly on his route, from a point, behind or ahead of him (one of them).
+plant("shots: a track neither behind nor ahead", /^shots: - shot 7a tracks no one, or not from one distance/,
+  (S) => { paneOf(S, "7a", "hall").track.ahead = 1.0; },
+  (S) => { delete paneOf(S, "7a", "hall").track.behind; paneOf(S, "7a", "hall").track.ahead = 2.0; }, { ...ALL_CAM, onlyItsCheck: true });
 
 // covered: Stage.coverage on a stage made for the case (a camera looking
 // north at the robot, 6 m off, and a box or a wall slab beside his line),
 // then the check over the story with a shot that hides its actor.
 {
   const g = load({ scripts: SCENES_1_2 });
-  ownSetups(g);
   const solved = g.Movie.make(g.Story, {}).solved;   // the movie sets up world.js's card (the door) too
   // The stage: the first half second he stands on the lawn with nothing
   // else within 3 m either side of the camera's line to him (6 m south of
@@ -596,7 +595,7 @@ plant("shots: a split whose panes don't tile the frame", /^shots: - shot 5a has 
 }
 // The check over the story: 1b shot past the truck's cab at him on the
 // lawn, at head height (the cab hides him) and from up a ladder (he shows over it).
-const behindCab = (y) => (S) => { S.crew.positions.plant = [1.0, y, 15.2]; Object.assign(shotOf(S, "1b"), { position: "plant", aim: [6.57, 0.8, 11.31], fov: 50, crosses: "a plant" }); delete shotOf(S, "1b").move; };
+const behindCab = (y) => (S) => { Object.assign(shotOf(S, "1b"), { camera: [1.0, y, 15.2], aim: [6.57, 0.8, 11.31], fov: 50, crosses: "a plant" }); delete shotOf(S, "1b").follow; };
 cam("covered: 1b's robot behind the truck's cab", /^covered: (1\.\S+ has robot|1b claims robot,) \d+% covered \(most by truck\)/, behindCab(1.4), behindCab(5.0), true);
 
 console.log(`check tests: ${passed} passed, ${failed} failed`);

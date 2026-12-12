@@ -11,7 +11,7 @@
 //     camera: [6.0, 5.6, -15.8], aim: [8.0, 1.0, 13.8], fov: 46,
 //     move: { with: "1.1", to: { after: "1.3a" }, camera: [...], aim: [...], fov: 30 },
 //     follow: { who: ["robot", "dog"], lag: 0.8 },     // a slow pan that keeps them centred
-//     track: { who: "robot", behind: 2.4, y: 1.6, lag: 0.6 }, // a dolly on his own route, behind him
+//     track: { who: "robot", ahead: 2.2, y: 1.3, lag: 0.6 }, // a dolly on his own route, leading him
 //     technique: "establishing", why: "...",
 //     shows: ["robot", { what: "wife", until: { after: "1.7a" } }],
 //     subject: "dog",                                 // a reaction shot's main subject (else the latest beat's thing)
@@ -21,14 +21,17 @@
 // over the movie seconds between its two anchors, and any hold's `cam`
 // push inside it) are on the movie clock, so a hold never freezes a pan.
 //
-// `follow` aims the camera at the middle of the characters it names (each
-// one's box on the stage), averaged over `lag` movie seconds either side,
+// `follow` aims the camera at the middle of the characters it names (their
+// boxes on the stage: the mean of their middles, halfway up from the
+// lowest foot to the highest head), averaged over `lag` movie seconds either side,
 // so the camera turns slowly after them and never jerks: the operator's
 // pan that keeps the action centred. It replaces `aim` (and a move's aim).
 //
 // `track` is a camera on a dolly track laid along the route its character
-// walks: it stays `behind` metres back along his own path (before his
-// first step, back along his first stretch), `y` metres up, averaged over
+// walks: it stays `behind` metres back along his own path, or `ahead`
+// metres on along it, looking back at him (the route runs on straight past
+// its ends; `from` lays it from a floor point [x, z] before his first
+// step), `y` metres up, averaged over
 // `lag` movie seconds either side so it starts and stops smoothly; it aims
 // at him unless `follow` says otherwise. The route is the walks of his
 // between the shot's start and its end, so the dolly goes only where he
@@ -61,7 +64,7 @@ const Crew = (() => {
   const CLOSE_FIELDS = ["with", "after", "plus", "over", "to"];
   const MOVE_FIELDS = ["with", "after", "plus", "to", "camera", "aim", "fov"];
   const FOLLOW_FIELDS = ["who", "lag"];
-  const TRACK_FIELDS = ["who", "behind", "y", "lag"];
+  const TRACK_FIELDS = ["who", "behind", "ahead", "from", "y", "lag"];
   const SHOW_FIELDS = ["what", "from", "until"];
   // The techniques a shot may name (the old card's list).
   const TECHNIQUES = ["establishing", "wide", "medium", "close-up", "extreme-close-up", "insert", "reaction", "two-shot", "group",
@@ -101,7 +104,7 @@ const Crew = (() => {
     }
     if (take.track) {
       for (const k of Object.keys(take.track)) if (!TRACK_FIELDS.includes(k)) out.push(`has a track with an unknown field "${k}"`);
-      if (typeof take.track.who !== "string" || !(take.track.behind > 0)) out.push("tracks no one, or from no distance (track: { who, behind })");
+      if (typeof take.track.who !== "string" || (take.track.behind > 0) === (take.track.ahead > 0)) out.push("tracks no one, or not from one distance (track: { who, behind } or { who, ahead })");
     }
     return out;
   }
@@ -134,7 +137,7 @@ const Crew = (() => {
   // A take in words: where its camera is and what it does.
   function rigOf(t) {
     const p = (v) => v.map((x) => x.toFixed(1)).join(", ");
-    const where = t.track ? `a dolly ${t.track.behind} m behind the ${t.track.who}` : `camera at ${p(t.camera)}`;
+    const where = t.track ? `a dolly ${t.track.ahead || t.track.behind} m ${t.track.ahead ? "ahead of" : "behind"} the ${t.track.who}` : `camera at ${p(t.camera)}`;
     const aim = t.follow ? `, following ${t.follow.who.join(" and ")}` : "";
     return `${t.name ? t.name + ": " : ""}${where}${aim}, ${t.fov} degrees${t.move ? ", moving" : ""}`;
   }
@@ -170,7 +173,7 @@ const Crew = (() => {
           t.moveTo = clock.shownAt(Events.timeAt(solved, t.move.to));
           if (!(t.moveTo > t.moveFrom)) throw new Error(`shot ${s.id}'s move ends (${t.moveTo.toFixed(2)}) no later than it starts (${t.moveFrom.toFixed(2)})`);
         }
-        if (t.track) t.route = routeOf(t.track.who, s.storyStart, s.storyEnd);
+        if (t.track) t.route = routeOf(t.track.who, s.storyStart, s.storyEnd, t.track.from);
         // The holds whose camera moves play inside this shot (in every pane).
         t.pushes = holds.filter((h) => h.cam && clock.shownAt(h.at) >= s.movieStart && clock.shownAt(h.at) < s.movieEnd)
           .map((h) => ({ hold: h, from: clock.shownAt(h.at), for: h.for, push: h.cam.push || 0 }));
@@ -185,10 +188,11 @@ const Crew = (() => {
     });
 
     // A track's route: the floor points `who` walks between story seconds
-    // a and b, in order, as one polyline with the distance along it at each
-    // point; and where along it `who` is at story second t.
-    function routeOf(who, a, b) {
-      const pts = [];
+    // a and b, in order (after a written `from`, where the track is laid
+    // from), as one polyline with the distance along it at each point; and
+    // where along it `who` is at story second t.
+    function routeOf(who, a, b, from) {
+      const pts = from ? [from] : [];
       for (const e of solved.events) {
         if ((e.mover || e.actor) !== who || !e.motion || !e.motion.track || e.end < a || e.start > b) continue;
         for (const p of e.motion.track.points) if (!pts.length || Math.hypot(p[0] - pts[pts.length - 1][0], p[1] - pts[pts.length - 1][1]) > 1e-6) pts.push(p);
@@ -199,13 +203,13 @@ const Crew = (() => {
       return { pts, along };
     }
     // The floor point d metres along a route; before its start, back along
-    // its first stretch.
+    // its first stretch; past its end, on along its last.
     function pointOn(route, d) {
       const { pts, along } = route;
       if (pts.length === 1) return pts[0];
       if (d <= 0) { const dx = pts[1][0] - pts[0][0], dz = pts[1][1] - pts[0][1], L = Math.hypot(dx, dz) || 1; return [pts[0][0] + (dx / L) * d, pts[0][1] + (dz / L) * d]; }
       for (let i = 1; i < pts.length; i++) if (d <= along[i] || i === pts.length - 1) {
-        const u = Math.min(1, (d - along[i - 1]) / Math.max(1e-9, along[i] - along[i - 1]));
+        const u = (d - along[i - 1]) / Math.max(1e-9, along[i] - along[i - 1]);
         return [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * u, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * u];
       }
       return pts[pts.length - 1];
@@ -233,10 +237,12 @@ const Crew = (() => {
       }
       return sum.map((x) => x / SMOOTH_SAMPLES);
     }
-    // The middle of the characters `who` on the stage at story second t.
+    // The middle of the characters `who` on the stage at story second t:
+    // across the floor, the mean of their middles; up, halfway between the
+    // lowest foot and the highest head, so all of them fit in height.
     const middleOf = (who, t) => {
-      const cs = who.map((n) => Stage.centreOf(Stage.bounds(solved, n, t)));
-      return [0, 1, 2].map((k) => cs.reduce((a, c) => a + c[k], 0) / cs.length);
+      const bs = who.map((n) => Stage.bounds(solved, n, t)), cs = bs.map(Stage.centreOf);
+      return [cs.reduce((a, c) => a + c[0], 0) / cs.length, (Math.min(...bs.map((b) => b.y0)) + Math.max(...bs.map((b) => b.y1))) / 2, cs.reduce((a, c) => a + c[2], 0) / cs.length];
     };
 
     // The part of the frame's width take `t` fills at movie second m: [x0, x1].
@@ -281,7 +287,8 @@ const Crew = (() => {
       }
       if (t.track) {
         const k = t.track, lag = k.lag == null ? 0.6 : k.lag;
-        const p = averaged(s, m, lag, (st) => { const q = pointOn(t.route, alongOf(t.route, k.who, st) - k.behind); return [q[0], q[1]]; });
+        const off = k.ahead > 0 ? k.ahead : -k.behind;
+        const p = averaged(s, m, lag, (st) => { const q = pointOn(t.route, alongOf(t.route, k.who, st) + off); return [q[0], q[1]]; });
         pos = [p[0], k.y == null ? 1.6 : k.y, p[1]];
         if (!t.follow) at = averaged(s, m, lag, (st) => middleOf([k.who], st));
       }

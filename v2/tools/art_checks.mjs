@@ -43,10 +43,11 @@ export const PAN_MOST = 0.5, EDGE_MOST = 1.0;
 // frame's height; in an establishing wide (Story.crew.wides, at most
 // MOST_WIDES of them, each with its reason), WIDE_HEIGHT.
 export const SUBJECT_HEIGHT = 0.20, WIDE_HEIGHT = 0.15, MOST_WIDES = 3;
-// A group (two or more of the characters a take shows, in view) spans this
-// share of the frame's width, from its leftmost to its rightmost, but for
-// runs of at most GROUP_MOST movie seconds; its acting character stands in
-// the middle GROUP_BAND of the width.
+// A group (two or more of the characters a take shows, in view) fills at
+// least the first share of the frame (its width from its leftmost to its
+// rightmost, or its height, whichever is more) and spans at most the second
+// of its width, but for runs of at most GROUP_MOST movie seconds; its
+// acting character stands in the middle GROUP_BAND of the width.
 export const GROUP_WIDTH = [0.40, 0.75], GROUP_MOST = 1.0, GROUP_BAND = [0.2, 0.8];
 export const MOTIVE_REACH = 2.5, LOOK_REACH = 6.0, MOTIVE_NEXT = 2, IDLE_COVER = 0.25;
 export const GAIT_STEP = 1 / 120, SLIDE_SHARE = 0.25, MIN_STANCE = 0.05;
@@ -162,7 +163,9 @@ export function checkArt(g, { cut = [] } = {}, error) {
       }
       if (!v.full) continue;
       const grouped = s.group.length >= 2 && s.span != null;
-      if (grouped) runOn(`group ${key}`, s.span < GROUP_WIDTH[0] || s.span > GROUP_WIDTH[1], m, { who: s.group.join(", "), span: s.span }, (f) => report("size", key, `has its group (${f.who}) spanning ${Math.round(f.span * 100)}% of the frame's width from movie ${fmt(f.m)} for over ${GROUP_MOST} s (${Math.round(GROUP_WIDTH[0] * 100)}% to ${Math.round(GROUP_WIDTH[1] * 100)}%)`), GROUP_MOST);
+      if (grouped) runOn(`group ${key}`, s.fill < GROUP_WIDTH[0] || s.span > GROUP_WIDTH[1], m, { who: s.group.join(", "), span: s.span, fill: s.fill }, (f) => report("size", key, f.span > GROUP_WIDTH[1]
+        ? `has its group (${f.who}) spanning ${Math.round(f.span * 100)}% of the frame's width from movie ${fmt(f.m)} for over ${GROUP_MOST} s (at most ${Math.round(GROUP_WIDTH[1] * 100)}%)`
+        : `has its group (${f.who}) filling ${Math.round(f.fill * 100)}% of the frame (its width or its height) from movie ${fmt(f.m)} for over ${GROUP_MOST} s (at least ${Math.round(GROUP_WIDTH[0] * 100)}%)`), GROUP_MOST);
       if (!s.subject) {
         if (grouped) runOn(`centre ${key}`, s.middle < 1 / 3 || s.middle > 2 / 3, m, { who: s.group.join(", "), x: s.middle }, (f) => report("framing", key, `has its group (${f.who}) centred at ${Math.round(f.x * 100)}% across from movie ${fmt(f.m)}, with nobody acting, outside the middle third for over ${PAN_MOST} s`));
         continue;
@@ -330,7 +333,7 @@ export function subjectsOf(g, solved, fr, live, W, H) {
   const byStart = [...live].sort((a, b) => (b.story ? 1 : 0) - (a.story ? 1 : 0) || b.start - a.start);
   return fr.f.views.map((v, i) => {
     const cam = fr.cams[i], key = `${fr.f.shot.id}${fr.f.views.length > 1 ? "/" + v.name : ""}`;
-    const out = { i, v, key, subject: null, id: null, x: null, h: null, group: [], span: null, middle: null };
+    const out = { i, v, key, subject: null, id: null, x: null, h: null, group: [], span: null, middle: null, fill: null };
     // The group: the characters the take shows now that are in view at all.
     const m = fr.f.movie, boxes = [];
     for (const item of v.take.showing || []) {
@@ -341,7 +344,8 @@ export function subjectsOf(g, solved, fr, live, W, H) {
     }
     if (boxes.length >= 2) {
       const x0 = Math.min(...boxes.map((b) => b.x0)), x1 = Math.max(...boxes.map((b) => b.x1));
-      out.span = (x1 - x0) / cam.W; out.middle = (x0 + x1) / 2 / cam.W;
+      const y0 = Math.min(...boxes.map((b) => b.y0)), y1 = Math.max(...boxes.map((b) => b.y1));
+      out.span = (x1 - x0) / cam.W; out.middle = (x0 + x1) / 2 / cam.W; out.fill = Math.max(out.span, (y1 - y0) / cam.H);
     }
     const written = v.take.subject;
     const picks = written ? [{ what: written, id: "its subject" }] : byStart.map((e) => ({ what: e.seen != null ? e.seen : e.actor, id: e.id }));

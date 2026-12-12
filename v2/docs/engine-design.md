@@ -217,20 +217,30 @@ camera's perspective; a robot seen from behind uses `Robot.backView`.
   (just behind him), as the old card does (porting.md), so he is always
   on one side of it; the part through the doorway is its own figure.
 
-### crew.js: operators, positions, shots
+### crew.js: free cameras, shots
 
-- `story/crew.js`: operators, positions, the director's chair.
-- `story/shots.js`: `{ name, from, plus, operator, position, aim, fov,
-  dolly?, aimTo?, fovTo?, technique, why, shows }`; a split as `{ panes:
-  [left, right], ... }`, each pane its own operator; `closes`.
-- `Crew.cameraAt(movie)`: the shot (or panes) on screen, each a camera
-  `{ pos, at, fov }` with its moves eased over the shot. A shot's story
-  start is converted with `shownAt` semantics (a hold starting at the
-  same instant counts from the hold's start).
-- `Crew.whereAt(operator, story)`: where an operator is, including set-up
-  walks (on the **story clock**: a walk during a rate-0 hold takes no
-  story time, so set-ups are planned on story seconds), for the map now
-  and the stinger later.
+The cameras are invisible and free, as on a real set (the director,
+12-12: "cameramen are effectively invisible... they often shoot half of
+the scene at a time"). There are no operators, positions or set-up walks:
+each shot places its own camera where it frames its subject best, and a
+scene may be covered in separate takes from different sides.
+
+- Each scene's `shots`: `{ id, title, with/after, plus, camera, aim, fov,
+  move?, follow?, track?, technique, why, shows, subject?, crosses? }`; a
+  split as `{ panes: [...], opens?, closes? }`, each pane a named take
+  with its own camera and `at` (its part of the frame's width).
+- `move` eases the camera to a new point, aim and lens between two anchors.
+- `follow: { who, lag }` aims at the middle of the named characters,
+  averaged over `lag` movie seconds either side: the slow pan that keeps
+  the action centred, the default way to keep it in the middle without a cut.
+- `track: { who, behind | ahead, from?, y, lag }` is a dolly laid along the
+  character's own route (so it goes through doorways, never walls),
+  smoothed the same way. The robot's march from the kitchen to the living
+  room (7a) is one such track.
+- `Crew.plan(...).liveAt(movie)`: the shot (or panes) on screen, each a
+  camera `{ pos, at, fov }`. A shot's story start is converted with
+  `shownAt` semantics (a hold starting at the same instant counts from the
+  hold's start). `Crew.rigOf(take)` says a take in words.
 
 ### clock.js: the two clocks
 
@@ -280,15 +290,13 @@ each cut.
 | traits | per-trait rules (a hasty move at tempo under 1; a hot oven left open over 5 s by her) | warning |
 | problems | a `solves` with no earlier `problem`; a problem never solved; a problem's `stays` broken before its `until` | error |
 | off screen | a state changes while no live shot shows its actor or prop by projection, and the event has no `heard` or `offscreen` | error |
-| two seconds | a `story: true` event has under 2 movie seconds from its start in shots that show its actor (or its `seen`) by projection | error |
+| two seconds | a `story: true` event isn't readable: its actor (or its `seen`) is on screen, by projection, under 2 movie seconds in all from its start to 1.5 s after its span (at least 2 s) ends; the seconds add up across cuts, a cutaway to it included | error |
 | shows | a shot's `shows` item is less than 60% inside the frame (its bounding box from feet to head), at any 0.1-movie-second sample of the shot | error |
 | covered (strict) | a `story: true` event's actor (or its `seen`) is more than 40% covered by nearer things (figures, props, furniture, walls) or more than 40% outside its frame or pane, at any 0.2-movie-second sample of its seconds (start to end, at least 2 s), in the view that shows it best; and each stage thing its changes move (the prop the beat is about), from 1 movie second before each change to 1 after. A payoff's actor is always held here, whatever its shot claims | error |
 | covered (scenery) | a shot's `shows` item reads (40% covered or cropped at most) in under half of its samples while its view is full: scenery such as the front door while the tree is carried past it need not read every moment, only most of the shot | error |
 | line | at a cut, two characters both shots show swap left and right (projected 0.1 s either side), unless the shot says `crosses: "<why>"` | error |
-| crew in frame | an off-duty operator, the director's chair, or any point of a set-up walk projects inside a live frame and isn't hidden behind a building | error |
-| crew | an operator live in two places, a set-up that doesn't fit (1.0 m/s plus 3 s, story clock), a set-up through a shut door, a camera inside a prop's footprint | error |
-| crew in the way | an operator within 0.4 m of an actor's path while the actor walks it | warning |
-| camera moves | a dolly over 1 m or a zoom over 20 degrees within a shot | error |
+| camera place | a camera within 2 m of the lying tree's axis (inside its branches) | error |
+| camera moves | within a take, a camera that jumps (travels over 4 m/s, pans over 60 degrees a second, zooms over 20 degrees a second) or jerks (its travel or its pan changes speed by over 4 m/s or 240 degrees a second, per second); otherwise a free camera may go anywhere | error |
 | holds | holds overlap, or a hold's story stretch leaves its shot | error |
 | carry-over | a machine ends one scene in a state other than the next scene's declared start | error |
 | adapter | the swing length, or `World.doorOpen` at a key, disagrees (section 1) | error |
@@ -299,8 +307,8 @@ each cut.
 | startle | a pet's flight state (`Story.flights`: the dog's `bolting`, the cat's `fled`) reached from anything but `startled`; a startle not on its cause (within 0.2 s); a flight under 0.5 s after its startle; the startle on screen under 0.5 movie s | error |
 | faces | his face away from neutral but at the listed moments (`story/faces.js`): a mild smile outside a `mild` event, the beam before `full`, a frown away from a setback (2.5 s after it) and not a listed cross act | error |
 | gaze | on screen and still, the dog (and the cat) faces the action's focus (`engine/gaze.js`) more than 40 degrees off for over 1 movie s; a glance (`glance:`) is at most 0.4 story s | error |
-| framing | in a view, the main subject (the thing of the latest story beat under way that the view shows, else of the latest body event; or the shot's written `subject`, a reaction shot's) is centred outside the middle third for over 0.5 movie s; a character of a beat is cut by the frame's edge (part in, part out) for over 1 movie s, but in a close-up | error |
-| size | a character subject's standing height on screen is under 30% of the frame's height for over 0.5 movie s (15% in an establishing wide on `Story.crew.wides`: at most 3, each with its reason) | error |
+| framing | in a view, the acting character (the thing of the latest story beat under way that the view shows, else of the latest body event; or the shot's written `subject`, a reaction shot's) is centred outside the middle third for over 0.5 movie s, or outside the middle 60% in a group shot (two or more of the characters its take shows in view); with nobody acting, the group's middle outside the middle third; a character who matters (of a beat, or shown) cut by the frame's edge (part in, part out) for over 1 movie s, but in a close-up | error |
+| size | the acting character's standing height on screen is under 20% of the frame's height for over 0.5 movie s (15% in an establishing wide on `Story.crew.wides`: at most 3, each with its reason); a group fills under 40% of the frame (its width from leftmost to rightmost, or its height) or spans over 75% of its width, for over 1 movie s | error |
 | blocking | a move of his ends more than 2.5 m from anything it or his next two events handle (6 m of what they look at); idle, he hides a beat's thing from the camera for over 1 s | error |
 | gait | in a walk, trot, gallop, tiptoe, carry or drag, planted feet slide over 25% of the distance covered (per stance, averaged) | error |
 
@@ -320,7 +328,7 @@ the hand-written `shows` lists, so a typo can't pass them.
 |---|---|---|
 | `v2/tools/check.mjs` | the checks | `shotcheck.mjs`, `cutcheck.mjs`, `directorcheck.mjs` |
 | `v2/tools/events.mjs` | the solved event table (start, end, actor, kind, changes) and each machine's timeline | (none) |
-| `v2/tools/beats.mjs` | the beat sheet: each beat with its movie and story seconds, its screenplay text, its shots with their words (operator, position, aim, lens, technique, why, shows) and lengths on screen, and the holds; every `plus` over 0.5 s marked | `tools/beats.mjs` |
+| `v2/tools/beats.mjs` | the beat sheet: each beat with its movie and story seconds, its screenplay text, its shots with their words (camera, lens, technique, why, shows) and lengths on screen, and the holds; every `plus` over 0.5 s marked | `tools/beats.mjs` |
 | `v2/tools/screenplay.mjs` | only the screenplay text, as story-plan.md section 9 shows it | (none) |
 | `v2/tools/frames.mjs` | frames at movie seconds with headless Chromium; a name with `map` shows the map with the crew, `plan` the floor plan with marks and paths | `tools/frames.mjs` |
 
@@ -342,7 +350,7 @@ orchestrator runs before merging. Every lane keeps `check.mjs` green.
 |---|---|---|---|
 | 1 | The solver | `map.js`, `machines.js`, `events.js`, `clock.js`, and each law's `length` and `marks` only (not `at`), `Mood.tempo`; `story/machines.js`; scene 1's and scene 2's events; `check.mjs` with anchors, hand timing, moves, kinds, doors, walls, continuity, problems, holds; `events.mjs` | check passes on scenes 1 and 2; a planted error of each kind (a cycle, an illegal move, a failed guard, a path through the shut door, a choice with no reason, a reply to its own event) fails with a message naming the event; `events.mjs` prints scenes 1 and 2 with every `#` and `@` mark resolved |
 | 2 | Laws in motion | each law's `at(u)` and `Mood.manner`, with `v2/tools/laws.test.mjs` | each law passes its own test in the table above, and the same `u` gives the same answer twice |
-| 3a | The camera plan, without art | `index.html`, the adapter and its Proxies, `camera.js` (and its test against `World.render`), `stage.js` with placeholder figures (boxes the size of each character), `crew.js`, `render.js`, the player; every scene's events, shots and holds (scenes 3 to 8's events as a first pass); the checks shows, line, crew in frame, crew, camera moves, two seconds, off screen, overlap, carry-over, adapter | every check passes over all eight scenes; frames.mjs renders the placeholder card every 0.5 movie seconds; a cold reviewer as the camera and story-camera personas says the shot plan works on the placeholders |
+| 3a | The camera plan, without art | `index.html`, the adapter and its Proxies, `camera.js` (and its test against `World.render`), `stage.js` with placeholder figures (boxes the size of each character), `crew.js`, `render.js`, the player; every scene's events, shots and holds (scenes 3 to 8's events as a first pass); the checks shows, line, camera place, camera moves, two seconds, off screen, overlap, carry-over, adapter | every check passes over all eight scenes; frames.mjs renders the placeholder card every 0.5 movie seconds; a cold reviewer as the camera and story-camera personas says the shot plan works on the placeholders |
 | 3b | Scene 1 and 2 drawn | `poses.js` for the robot, the dog, the wife and the tree; `art/props.js`; `throughDoor`; the netting states | frames at 1.3, 1.5, 2.22 and 2.31 show the doorway figures clipped right; a cold review (first-time viewer, comic director) says PUBLISH AS WIP for scenes 1 and 2 |
 | 4 | Indoors: scenes 3 and 4 | the cat's poses, the box, books, ornaments, the chest plate, the long-lens close-up | as 3b, plus the story-logic persona over the blame gag (kept and cut) and the magnetism |
 | 5 | The split: scenes 5 and 6 | panes, the kitchen props (fridge and oven doors, mitts, the pan, the clock), the noise-timed swipes, the glitter | as 3b, plus the camera persona on the split's grammar |
@@ -378,7 +386,7 @@ use bounding boxes, not points.
 |---|---|
 | M1, shots that can't hold their `shows` | Done: every shot re-aimed or re-sited (the crew moved east of the action outdoors; E and G indoors); the numbers are in story-plan.md section 7. |
 | M2, the line crossed at 1e to 1f | Done: one line per beat (the characters a shot is about); the scene-1 cameras now sit on one side of the robot and the dog; the `line` check is added. |
-| M3, operators in each other's frames | Done: B and C wait behind the east hedge and set up outside live frames; the director's chair moved east; indoors, E and G are outside D's frames and each other's; the `crew in frame` check is added (with a building hiding a crew member). |
+| M3, operators in each other's frames | Done: B and C wait behind the east hedge and set up outside live frames; the director's chair moved east; indoors, E and G are outside D's frames and each other's; the `crew in frame` check is added (with a building hiding a crew member). Retired 12-12 with the operators: the cameras are invisible and free. |
 | M4, figures in the hall seen from outdoors | Done: `throughDoor` copied into stage.js; lane 3b renders 1.3, 1.5, 2.22 and 2.31. |
 | M5, the adapter's door keys | Done: each door move is its own 0.45 s swing event; the keys are the swings' starts; the check is exact at each key. |
 | M6, lane 1 can't run without lane 2 | Done: lane 1 takes the laws' lengths and marks and the tempo; lane 2 the motion; adapter and forbidden move to 3a; carry-over runs once two scenes exist. |
@@ -403,6 +411,6 @@ use bounding boxes, not points.
 | NIT, 1b's "door behind" | Gone with the new 1b. |
 | NIT, 8c's arch | Done: the words say he leaves at the left, toward the arch. |
 | NIT, `Scene1.idea` at 960 | Noted in the risks. |
-| NIT, dolly and zoom limits | Done: the `camera moves` check. |
+| NIT, dolly and zoom limits | Done: the `camera moves` check; since 12-12 only a sanity limit on speed and smoothness. |
 | NIT, the camera copy | Done: one copy in camera.js, tested against `World.render`'s returned camera. |
 | NIT, `shownAt` | Done: `Crew.cameraAt` uses it. |

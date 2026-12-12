@@ -133,36 +133,42 @@ Story.scenes[7] = {
   ],
 
   shots: [
-    // The split cut to G low by the fireside, aimed west of the fireplace
-    // so its slab stays out of the frame, long enough to hold the cat on
-    // the armchair, the dog and the wreck under the tree together.
-    { id: "7a", title: "the innocent pose", after: "6.21", plus: 0.5,
-      camera: [19.75, 0.6, 19.2], aim: [15.31, 0.5, 23.23], fov: 34,
-      technique: "wide",
-      why: "The cat, back on the armchair (his dash ended the split), settles neat as if he had never moved; the dog with the green on his ear, and the wreck under the tree.",
-      shows: ["cat", "dog"] },
-    { id: "7b", title: "he comes in", with: "7.5",
-      camera: [19.5, 1.65, 16.3], aim: [13.51, 1.32, 18.09], fov: 40,
-      technique: "medium",
-      why: "He comes in through the arch at the left with his proud stride.",
-      shows: [{ what: "robot", from: { with: "7.5", plus: 0.3 } }] },
+    // The walk from the kitchen to the living room is one tracking shot: a
+    // dolly laid along his own route (from beside the oven), two metres
+    // behind him, out of the kitchen, down the hall and through the arch,
+    // so the room and the wreck open up past him as he comes in. While he
+    // walks, the living room plays beside it (the split goes on from 6c):
+    // the cat hears him, comes down and strikes his pose. As he reaches the
+    // arch the split closes onto the dolly, and he comes into the room.
+    { id: "7a", title: "the march back, and the innocent pose", with: "7.1",
+      technique: "split-screen",
+      why: "One unbroken track with him from the counter to the arch, proud and heavy-footed, in the middle; at the left she carves, at the right the cat dashes back to the armchair at the sound of him; the split closes onto him as he comes into the room.",
+      opens: 0.6, closes: { with: "7.5", over: 0.5, to: 1 },
+      panes: [
+        { name: "kitchen", camera: [10.2, 1.45, 22.6], aim: [9.3, 0.9, 25.0], fov: 40, follow: { who: ["wife"] }, at: [0, 0.3],
+          shows: ["wife"] },
+        { name: "hall", track: { who: "robot", behind: 2.0, from: [8.6, 24.0], y: 1.4, lag: 1.0 }, fov: 56, at: [0.3, 0.65],
+          shows: ["robot"] },
+        { name: "living room", camera: [18.36, 0.8, 19.91], aim: [15.64, 1.36, 23.26], fov: 40, follow: { who: ["dog", "cat"] }, at: [0.65, 1],
+          shows: ["dog", "cat"] },
+      ] },
     { id: "7b2", title: "the wreck", with: "7.5", plus: 0.7,
-      camera: [19.5, 1.65, 16.3], aim: [17.56, 0.3, 23.55], fov: 20,
+      camera: [16.25, 0.8, 20.48], aim: [17.56, 0.3, 23.55], fov: 40, follow: { who: ["dog"] },
       technique: "insert",
-      why: "What he stops dead at: the smashed ornaments under the tree, and the dog with the green hooked on his ear.",
+      why: "A cutaway, the one way this beat reads: what he stops dead at, the smashed ornaments under the tree and the dog with the green hooked on his ear.",
       shows: ["dog"] },
     { id: "7b3", title: "he stops dead", with: "7.5", plus: 0.8,
-      camera: [19.5, 1.65, 16.3], aim: [14.27, 1.02, 18.65], fov: 45,
+      camera: [19.5, 1.45, 16.3], aim: [14.27, 1.02, 18.65], fov: 51.56, follow: { who: ["robot"] },
       technique: "medium",
       why: "Back on him: the proud stride cut short, he stops dead.",
       shows: ["robot"] },
     { id: "7c", title: "the pat", with: "7.6", plus: 0.5, crosses: "the skip: he is at the armchair, beside the cat",
-      camera: [19.5, 1.65, 16.3], aim: [14.5, 1.11, 24.09], fov: 32,
+      camera: [18.31, 1.45, 18.55], aim: [14.5, 1.11, 24.09], fov: 40, follow: { who: ["robot", "cat", "dog"] },
       technique: "medium",
       why: "After the skip of his walk, wide enough for the wronged dog at the right: his hand on the cat's head, the cat leaning into it, the sidelong glance, and his look following it to the green on the dog's ear.",
       shows: ["robot", "cat", "dog"] },
     { id: "7d", title: "the lecture", with: "7.8a",
-      camera: [19.5, 1.65, 16.3], aim: [16.54, 0.85, 22.64], fov: 28,
+      camera: [18.81, 1.45, 17.86], aim: [16.54, 0.85, 22.64], fov: 40, follow: { who: ["robot", "dog"] },
       technique: "two-shot",
       why: "He goes over to the dog and lectures him: the finger wagged at the dog beside him, the jab at the green on his ear, the dog's ears down, and the pink one swinging from the bolt on his back the whole time.",
       shows: ["robot", "dog", "pink"] },

@@ -202,31 +202,40 @@ oven` only before he arrives, and at `oven side` from 6.1 on.
 
 ### The crew
 
-A real crew on the map, invisible by default. Each operator has one
-camera. A **shot** is an operator at a named position with an aim and a
-lens (horizontal field of view, degrees). Within a shot an operator may
-pan, tilt, zoom (at most 20 degrees of field of view) and dolly up to 1 m.
-Moving between positions is a **set-up**: only while that operator is not
-live, at 1.0 m/s on the story clock plus 3 s, along a path that obeys the
-actors' rules. **Off duty, an operator stays out of every live frame**,
-set-ups included (the check `crew in frame`). The outdoor crew never goes
-indoors; the indoor crew was inside before the story starts.
+The cameras are invisible and free (the director, 12-12: "cameramen are
+effectively invisible... when real movies and tv shows are filmed, they
+often shoot half of the scene at a time"). A **shot** places its own
+camera, aim and lens (horizontal field of view, degrees) where it frames
+its subject best; a scene may be covered in separate takes from different
+sides, and a camera may move, pan and zoom freely within a shot, so long as
+it never jumps or jerks (`camera moves`). There are no operators,
+positions or set-up walks.
 
-The positions, the operators, the director's chair and the set-ups are
-`story/crew.js`; each scene's `shots` say who is live where.
-`node v2/tools/events.mjs` lists every shot with its operator, position,
-lens and claims. The checks (`camera_checks.mjs`) hold the crew out of
-every live frame, set-ups included, and hold each story beat's actor and
-each claim to at most 40% covered by nearer things (figures, props, the
-tree, furniture such as the chimney breast, walls) and at most 40%
-outside its frame or pane (`covered`).
+How a shot frames (the director, 12-12): keep the characters in the scene
+together for the most part, in group shots that hold the robot and the dog
+(and the cat when he is in the room); follow whoever acts with a slow pan
+(`follow`), or a dolly along his route (`track`: the march from the kitchen
+to the living room is one tracking shot); cut away to a reaction only
+where a beat can't read any other way, and say why. The group fills about
+40 to 75% of the frame's width, the acting character stands at least 20%
+of its height, and nobody who matters is cut by an edge (art_checks.mjs's
+framing and size rules).
 
-**The line.** Scene 1: the axis is the robot and the dog; A and B both see
-the robot left of the dog. Scene 2: B and C are both east of the push
-into the door and see the robot left of the dog. Indoors, D, E and G are
-all south of the living room's action (z about 23 to 24.5): in scenes 3 to
-5 the robot at the tree is right of the dog; in scenes 7 and 8 the cat is
-left of the dog. The kitchen has one camera.
+Each scene's `shots` hold the cameras; `story/crew.js` holds only the
+list of establishing wides. `node v2/tools/events.mjs` lists every shot
+with its camera, lens and claims. The checks (`camera_checks.mjs`) hold
+each story beat's actor and each claim to at most 40% covered by nearer
+things (figures, props, the tree, furniture such as the chimney breast,
+walls) and at most 40% outside its frame or pane (`covered`).
+
+**The line.** Free cameras still keep the 180-degree rule (the check
+`line`). Scene 1: the axis is the robot and the dog; the cameras are south
+and east of the lawn and see the robot left of the dog. Scene 2: the
+cameras are east of the push into the door and see the robot left of the
+dog. Indoors, the cameras are south of the living room's action (z about
+23 to 24.5): in scenes 3 to 5 the robot at the tree is right of the dog;
+in scenes 7 and 8 the cat is left of the dog. The kitchen is seen from
+its south-east.
 
 **Split screens** only where the viewer is omniscient: the kitchen pane
 on the **left** (it is west), the living room on the **right**. A walk
@@ -243,9 +252,10 @@ events and to the marks laws publish (`at: "6.4#pull2"`, `skipTo:
 "5.13@kitchen door"`), never to written seconds. Holds go on payoffs,
 never on setups. A `plus` over 0.5 s warns, so hand timing shows.
 
-Each `story: true` event gets **two movie seconds** on screen from its
-start, in shots where its actor (or what it lists in `seen`, for an actor
-who leaves) is in frame by projection.
+Each `story: true` event is **readable**: its actor (or what it lists in
+`seen`, for an actor who leaves) is in frame by projection two movie
+seconds in all, from its start to 1.5 s after it ends; the seconds add up
+across cuts, a cutaway to it included.
 
 ## 6. Scene by scene
 
