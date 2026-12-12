@@ -13,6 +13,22 @@ The narrative spine is the robot's mishaps. He makes goofs, but he also
 solves problems. The humour is that as soon as he solves one problem,
 another one arrives. A solved problem stays solved.
 
+**Intent and its antagonists.** Intent drives the story. The robot wants
+to help his wife: get the tree up and decorated, and the turkey out of
+the oven. His antagonists are his own haste, real physics, and a naughty
+cat. Texture (the small wags of the dog's tail, his sniff toward the
+turkey, the cat's tells) is table stakes for watching, never the story.
+
+**What each believes** (the theory of mind at play):
+
+- **The husband** obeys his wife, trusts the cat, and misunderstands the
+  dog.
+- **The wife** competently fixes problems as she sees them.
+- **The cat** plans and schemes and waits for the owners to leave, but
+  thinks the dog too dumb to worry about.
+- **The dog** follows his male owner around, mostly ignores the cat, and
+  tries to stay out of trouble.
+
 **Stepping back.** All four characters can step backward to a degree,
 and when they do they still face the action. Each has a reason:
 

@@ -57,6 +57,27 @@ pine needle on the cat's paw, the mitts on his hands: they move with
 their wearer and take no hands), resting on a place, or carried by a
 physics law.
 
+## Behavior: intent and texture
+
+An actor's behavior has two sources. **Intent** comes from the script:
+events, which drive the story. **Texture** comes from reacting: small,
+simulated responses to what the actor perceives (a tail wag, a sniff, a
+step back from the nearest ornament), which make the film watchable but
+never change the story. Each actor reacts through his theory of mind
+(characters.md, "What each believes").
+
+Every actor's body follows rules borrowed from rocco-soccer: he goes face
+first, his head leads his body, he turns at a human rate, and nothing is
+choreographed (no two actors start the same gesture in the same instant).
+The audit checks them on the sampled frames. The one exception is the
+robot squirming out of the bag at the second sproing: real physics there
+would spoil the joke.
+
+## Clocks as types
+
+Story seconds and movie seconds are distinct types, never bare numbers,
+and they cross in one module, as rocco-soccer's clocks do.
+
 ## Where the checks sit
 
 The checks sit at the layers' boundaries:
