@@ -76,3 +76,9 @@ says otherwise.
    foreground and entwines him; behind him, the dog startles visibly and
    then bolts through the open doorway into the house. No cut: the
    startle and the flight play in the same frame as their cause.
+
+7. **Entwined, close.** v1's beats: two stiff hops in the bag, he
+   topples over like a log, lies there and blinks, and wriggles free. The
+   second cameraman steps in close and looks down from the south; the
+   robot topples onto his back, face up toward the camera, so his blink,
+   the reaction, is held, and the wriggle plays in the same frame.
