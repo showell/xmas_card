@@ -80,8 +80,9 @@ living room.
       finally works, from the same angle;
     - she opens the oven door carefully, he opens it hastily;
     - he re-bags the tree carelessly, then carefully, with a bow;
-    - he hangs ornaments with frantic trips across the room, then
-      straight from the side table to the tree;
+    - he hangs ornaments with frantic trips across the room, two at a
+      time, then calmly, one at a time, straight from the side table to
+      the tree;
     - the dog reacts to events and tries to behave, the cat plans ahead
       and schemes.
 

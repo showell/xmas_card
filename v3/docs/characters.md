@@ -89,9 +89,12 @@ mild smile at a revelation, and his one big smile at the very end.
    top of them, sits across the room, toward the camera's south wall: not
    extreme, but at least three paces from the tree, and he never moves it closer to
    the tree, so in his haste to get the job done he shuffles back and
-   forth across the rug again and again: a lot of wasted motion. He puts
-   the star on top, and among the ornaments he hangs the pink one, the
-   only pink one, with a small moment of its own. The static builds
+   forth across the rug again and again: a lot of wasted motion. His
+   first trip carries the star alone, and he puts it on top. Then he
+   carries the ornaments two at a time, one in each hand, on four round
+   trips: lazy enough to want fewer trips, too hasty to bring the box.
+   The pink one, the only pink one, comes in the second pair, with a
+   small moment of its own. The static builds
    naturally from all that hasty shuffling; a short shot of his feet
    shuffling on the rug, crackling, comes just before it shows. It is
    never foreshadowed outdoors and needs no switch or cord. When he has
