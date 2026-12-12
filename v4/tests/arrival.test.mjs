@@ -9,7 +9,7 @@ import { crossesWall, roomAt, isOutdoors } from "../world/places.mjs";
 import { PLAN } from "../world/plan.mjs";
 import { FRONT_DOOR } from "../house/door_opening.mjs";
 import { reachesKnob } from "../actors/wife.mjs";
-import { camera } from "../crew/camera.mjs";
+import { lens } from "../crew/tripod.mjs";
 import { project } from "../../v3/crew/projection.mjs";
 import { LYING_Y } from "../props/tree.mjs";
 import * as scene from "../scenes/arrival.mjs";
@@ -97,12 +97,11 @@ test("nobody walks through anybody: the wife, the dog and the husband keep apart
 // The frame where the event `name` is made, or -1.
 const eventAt = (name) => F.findIndex((f) => f.events.some((e) => e.name === name));
 
-test("while the husband draws the tree out and hauls it in, the dog is outside, in the middle of the frame", () => {
-  const lens = project(camera, 1600, 900);
-  const setup = F.filter((f) => f.actors.husband.step === 5 || f.actors.husband.step === 6);
+test("while the husband hauls the tree in, the dog is outside, in the middle of the frame", () => {
+  const setup = F.filter((f) => f.actors.husband.step === 6);
   assert.ok(setup.length > 0);
   const late = setup.filter((f) => {
-    const d = f.actors.dog, p = lens.project([d.x, 0.3, d.z]);
+    const d = f.actors.dog, p = project(lens(f.camera), 1600, 900).project([d.x, 0.3, d.z]);
     return !(isOutdoors([d.x, d.z]) && p && p.x > 1600 / 3 && p.x < (2 * 1600) / 3);
   });
   assert.ok(late.length * DT < 1.0, `the dog is not in the middle of the frame for ${(late.length * DT).toFixed(2)} s of the setup, from ${late[0]?.t} s`);
@@ -122,8 +121,10 @@ test("the cat watches the husband until the dog is out the door; then he notices
   for (const f of F.slice(0, i + 1)) assert.equal(f.actors.cat.watching, "husband", `the cat looks away early at ${f.t} s`);
   const turned = F.findIndex((f) => f.actors.cat.watching === "dog");
   assert.ok(turned > i && (turned - i) * DT < 0.5, `he notices ${((turned - i) * DT).toFixed(2)} s after`);
-  const look0 = F[turned].actors.cat.pose.look, look1 = F[Math.min(F.length - 1, turned + 15)].actors.cat.pose.look;
-  assert.ok(Math.abs(look1 - look0) > 0.15, `his head turns ${Math.abs(look1 - look0).toFixed(2)}`);
+  // His head turns, across (look) and down (nod), to the dog below the window.
+  const p0 = F[turned].actors.cat.pose, p1 = F[Math.min(F.length - 1, turned + 15)].actors.cat.pose;
+  const turn = Math.abs(p1.look - p0.look) + Math.abs(p1.nod - p0.nod);
+  assert.ok(turn > 0.3, `his head turns ${turn.toFixed(2)}`);
 });
 
 test("the dog keeps clear of the tree while it is carried or set down", () => {

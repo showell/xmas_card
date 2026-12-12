@@ -50,7 +50,7 @@ thing that has it.
 | `outside/` | the exterior (`exterior.mjs`) composed of the front fixtures, `yard`, `road`, `sidewalk`, `driveway` and `walkway` (up to the door), and `hedges`, `neighbours` and `firs` |
 | `actors/` | `husband`, `wife`, `dog`, `cat`: each one's body, what it knows how to do, and its standing orders |
 | `props/` | the `tree` (in the bed, held, falling, and the rules for carrying it), the `truck` (its body, its seat, its look) and `truck_turn` (how it is driven in: the way in and the steering, behind a two-name API) |
-| `crew/` | the `camera`: where it stands and when the operator rolls |
+| `crew/` | camera 1: the `tripod` (the camera's body: it pans and zooms, smoothly, within its head's limits) and its `operator` (cameraman #1: he watches the set like an actor, follows his call sheet's cues, and sets where the frame's edges go; and when he rolls) |
 | `scenes/` | each scene's call sheet (`arrival.mjs`: the directions and their cues, who leads, when to cut) and its continuity (`arrival_continuity.mjs`: where everything is at "action" and at "cut") |
 | `draw/` | one stored frame through one camera (`draw.mjs`), the figures in v1's art (`figures.mjs`), the painter's helpers (`painter.mjs`) |
 | `tests/` | the story's invariants on the world (`story.test.mjs`: the tree taller than the door and shorter than the ceiling, the husband big, the frame holding the action) and each scene's continuity and end state |
@@ -84,7 +84,7 @@ thing that has it.
 
 ## Running it
 
-    node --test v4/tests/story.test.mjs v4/tests/arrival.test.mjs
+    node --test v4/tests/story.test.mjs v4/tests/arrival.test.mjs v4/tests/camera.test.mjs
     node v4/tools/run.mjs 1                       # the scene as text, a line a second
     node v4/tools/frames.mjs <out> 0 47 1         # PNGs and contact sheets
 

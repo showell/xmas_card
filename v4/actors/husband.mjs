@@ -69,7 +69,7 @@ export const tasks = {
   "hauls it in and lifts it"(me, view) {
     const g = view.world.tree.grip, done = Object.keys(CARRY_HOLD).every((k) => g[k] === CARRY_HOLD[k]);
     return { walk: { speed: 0, heading: me.heading }, gait: CARRYING, pose: { ...UPRIGHT, ...CARRY_HANDS },
-      gripRates: { target: CARRY_HOLD, rates: HAUL_RATES }, done };
+      gripRates: { target: CARRY_HOLD, rates: HAUL_RATES }, done, keep: true, events: done ? [{ name: "the tree is up" }] : [] };
   },
   // Carrying it, slower and turning slower; it swings round with him.
   "carries it"(me, view, s, mem) {

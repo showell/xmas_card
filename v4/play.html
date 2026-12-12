@@ -36,13 +36,14 @@
 import { run } from "./world/sim.mjs";
 import * as scene from "./scenes/arrival.mjs";
 import { drawFrame } from "./draw/draw.mjs";
+import { lens as lensOf } from "./crew/tripod.mjs";
 import { project } from "../v3/crew/projection.mjs";
 
 const params = new URLSearchParams(location.search), still = params.has("still");
 if (still) document.body.classList.add("still");
 // The take: the frames from the moment the cameraman starts rolling.
-const take = run(scene), lens = project(scene.camera, 1600, 900);
-const first = take.frames.findIndex((f) => scene.rolling(f, lens));
+const take = run(scene);
+const first = take.frames.findIndex((f) => scene.rolling(f, project(lensOf(f.camera), 1600, 900)));
 if (first < 0) throw new Error("the camera never rolls");
 const frames = take.frames.slice(first), seconds = (frames.length - 1) * take.dt;
 
@@ -62,7 +63,7 @@ let playing = false, startedAt = 0, startedFrom = 0;
 function show(at) {
   m = Math.max(0, Math.min(seconds, at));
   const f = frames[Math.min(frames.length - 1, Math.round(m / take.dt))];
-  drawFrame(f, scene.camera, ctx, canvas.width, canvas.height);
+  drawFrame(f, lensOf(f.camera), ctx, canvas.width, canvas.height);
   scrub.value = String(m);
   clock.textContent = `${m.toFixed(2)} / ${seconds.toFixed(2)} s`;
   return scene.name;

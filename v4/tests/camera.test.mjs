@@ -1,0 +1,59 @@
+// Camera 1 on scene 1a: the operator's call sheet as invariants on every
+// frame from the moment he rolls (left and right are the viewer's).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { run } from "../world/sim.mjs";
+import { DT } from "../world/body.mjs";
+import { PLAN } from "../world/plan.mjs";
+import { lens, LIMITS, start } from "../crew/tripod.mjs";
+import { project } from "../../v3/crew/projection.mjs";
+import * as scene from "../scenes/arrival.mjs";
+
+const take = run(scene), ALL = take.frames;
+const W = 1600, H = 900, RAD = Math.PI / 180;
+const camOf = (f) => project(lens(f.camera), W, H);
+const first = ALL.findIndex((f) => scene.rolling(f, camOf(f)));
+const F = ALL.slice(first);
+const inFrame = (cam, p) => { const q = cam.project(p); return q !== null && q.x >= 0 && q.x <= W && q.y >= 0 && q.y <= H; };
+const stopped = ALL.findIndex((f) => f.actors.husband.step > 0);
+const dogOut = ALL.findIndex((f) => f.events.some((e) => e.name === "the dog is out the door"));
+
+test("every move is smooth: pan and zoom change no faster than the head allows, and ease in and out", () => {
+  for (let i = 1; i < ALL.length; i++) {
+    const a = ALL[i - 1].camera, b = ALL[i].camera, at = `${ALL[i].t} s`;
+    assert.ok(Math.abs(b.yaw - a.yaw) <= LIMITS.yawRate * RAD * DT + 1e-9, `the pan jumps at ${at}`);
+    assert.ok(Math.abs(b.fov - a.fov) <= LIMITS.fovRate * DT + 1e-9, `the zoom jumps at ${at}`);
+    assert.ok(Math.abs(b.yawRate - a.yawRate) <= LIMITS.yawAccel * RAD * DT + 1e-9, `the pan jerks at ${at}`);
+    assert.ok(Math.abs(b.fovRate - a.fovRate) <= LIMITS.fovAccel * DT + 1e-9, `the zoom jerks at ${at}`);
+  }
+});
+
+test("he holds the whole house in the wide until the truck stops", () => {
+  const wide = start();
+  assert.ok(stopped > 0);
+  for (const f of ALL.slice(0, stopped)) assert.deepEqual([f.camera.yaw, f.camera.fov], [wide.yaw, wide.fov], `the camera moves early at ${f.t} s`);
+  const cam = camOf(ALL[0]), h = PLAN.house;
+  for (const p of [[h.x0, 0, PLAN.F], [h.x1, 0, PLAN.F], [h.x0, PLAN.eaves, PLAN.F], [h.x1, PLAN.eaves, PLAN.F]]) assert.ok(inFrame(cam, p));
+});
+
+test("the husband is always in frame, head to foot", () => {
+  for (const f of F) {
+    const h = f.actors.husband, cam = camOf(f);
+    assert.ok(inFrame(cam, [h.x, 0, h.z]) && inFrame(cam, [h.x, 2.1, h.z]), `he is out of frame at ${f.t} s`);
+  }
+});
+
+test("the door is never out of frame", () => {
+  const d = PLAN.door;
+  for (const f of F) {
+    const cam = camOf(f);
+    for (const x of [d.a, d.b]) assert.ok(inFrame(cam, [x, 0, d.z]) && inFrame(cam, [x, d.height, d.z]), `the door leaves the frame at ${f.t} s`);
+  }
+});
+
+test("the cat is in frame until the dog is out the door, and out of it by the cut", () => {
+  assert.ok(dogOut > first);
+  const s = PLAN.spots.sill, cat = [s[0], PLAN.sill.y + 0.2, s[1]];
+  for (const f of ALL.slice(first, dogOut)) assert.ok(inFrame(camOf(f), cat), `the cat leaves the frame early at ${f.t} s`);
+  assert.ok(!inFrame(camOf(ALL[ALL.length - 1]), cat), "the cat is still in frame at the cut");
+});

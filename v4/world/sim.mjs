@@ -16,7 +16,9 @@
 // What actors perceive of each other's doings: sounds (heard by whoever is
 // on the same side of the front wall, or by anyone if loud) and events
 // (seen by everyone: the dog is out the door). Both are made in one frame
-// and perceived in the next.
+// and perceived in the next. A sound is heard only in the frame after it is
+// made; an event, once seen, stays seen (`saw`: every event this actor has
+// seen so far), since what it tells has happened.
 //
 // An actor's choices come from its directions (the call sheet: a list of
 // steps, each maybe waiting on a cue it must perceive) and, when it has no
@@ -28,6 +30,7 @@ import { isOutdoors } from "./places.mjs";
 import { stepDoor } from "../house/door_opening.mjs";
 import { stepTree, carryTree } from "../props/tree.mjs";
 import * as truck from "../props/truck.mjs";
+import * as tripod from "../crew/tripod.mjs";
 
 export const RANK = ["wife", "husband", "cat", "dog"];
 const MAX_SECONDS = 120;
@@ -43,7 +46,7 @@ function hears(listener, sound) {
 export function run(scene) {
   const world = scene.start();
   world.t = 0; world.sounds = []; world.events = [];
-  for (const a of Object.values(world.actors)) Object.assign(a, { step: 0, mem: {}, cuedAt: null });
+  for (const a of [...Object.values(world.actors), ...Object.values(world.crew)]) Object.assign(a, { step: 0, mem: {}, cuedAt: null });
   // Carried things start where their carrier has them.
   carry(world);
   const frames = [copy(world)];
@@ -58,11 +61,16 @@ export function run(scene) {
     const decided = {};
     for (const name of order) {
       const me = world.actors[name];
-      const view = { t: world.t, world, decided, heard: heard.filter((s) => hears(me, s)).map((s) => s.name), saw: seen.map((e) => e.name) };
+      const view = { t: world.t, world, decided, heard: heard.filter((s) => hears(me, s)).map((s) => s.name), saw: remember(me, seen) };
       decided[name] = choose(scene.cast[name], me, view);
     }
     // 5. Move.
     for (const name of order) apply(world, world.actors[name], decided[name], scene.cast[name]);
+    // The crew watch the set as it now is, and work the camera.
+    for (const [name, me] of Object.entries(world.crew)) {
+      const view = { t: world.t, world, decided, heard: heard.filter((s) => hears(me, s)).map((s) => s.name), saw: remember(me, seen) };
+      tripod.step(world.camera, choose(scene.crew[name], me, view).frame);
+    }
     // 6. Carried things follow.
     carry(world);
     world.t = Number((n * DT).toFixed(6));
@@ -71,6 +79,12 @@ export function run(scene) {
     if (world.t > MAX_SECONDS) throw new Error(`[sim] ${scene.name} still running at ${MAX_SECONDS} s: ${JSON.stringify(Object.fromEntries(Object.entries(world.actors).map(([k, a]) => [k, a.step])))}`);
   }
   return { frames, dt: DT, seconds: world.t, end: scene.endState(world) };
+}
+
+// What an actor has seen so far: the events he had seen, and this frame's.
+function remember(me, seen) {
+  me.saw = [...(me.saw ?? []), ...seen.map((e) => e.name).filter((n) => !(me.saw ?? []).includes(n))];
+  return me.saw;
 }
 
 // One actor's choice this frame: its current step, if its cue has come
