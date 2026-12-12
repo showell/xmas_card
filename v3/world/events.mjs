@@ -269,6 +269,20 @@ function withChoices(world, byName, choices) {
   return out;
 }
 
+// The fetch waits for the last rest (characters.md, the dog 5): it starts
+// no earlier than the moment the last tumble of its group comes to rest,
+// each rest point carrying its time (its tumble's end).
+function checkFetchAfterRest(world, times) {
+  for (const f of times.values()) {
+    if (f.event.law !== "fetch") continue;
+    const members = world.groups.get(f.event.args?.among) ?? [];
+    const rests = [...times.values()].filter((t) => t.event.law === "tumble" && movesOnChoiceAny(world, t.event, members)).map((t) => ({ name: t.name, seconds: t.endSeconds }));
+    const last = rests.sort((a, b) => a.seconds - b.seconds).pop();
+    if (last && f.startSeconds < last.seconds) fail(ROLE, `event "${f.name}": fetches from "${f.event.args.among}" at ${f.startSeconds.toFixed(3)} s, but "${last.name}" comes to rest only at ${last.seconds.toFixed(3)} s; he fetches once the last has come to rest`);
+  }
+}
+const movesOnChoiceAny = (world, e, members) => members.some((m) => movesOnChoice(world, e, m).length > 0);
+
 // A consequence is anchored on its cause or another event of its act.
 function checkConsequenceAnchors(byName, acts) {
   for (const e of byName.values()) {
@@ -538,6 +552,7 @@ function solveOnce(world, plan, writtenByName, acts, shyEnds) {
   const byName = withChoices(world, writtenByName, choices);
   const times = solveTimes(world, byName, resolvedArgs);
   checkConsequenceAnchors(byName, acts);
+  checkFetchAfterRest(world, times);
   const moves = timedMoves(world, plan, times, acts);
   const emissions = timedEmissions(times);
 
@@ -628,6 +643,10 @@ function solveOnce(world, plan, writtenByName, acts, shyEnds) {
       // Physics means only in consequences: a move physics carries on sits
       // in a consequence event of the causing character's act, never in the act.
       if (entry.means !== null && PHYSICS_MEANS.includes(entry.means.kind) && !("of" in m.event)) fail(ROLE, `${m.label}: ${m.key} is by ${entry.means.text}, physics, so it sits in a consequence event ("of") of ${m.event.actor}'s act, never in the act itself`);
+      // A consequence carries only physics: its prop moves are by physics
+      // means, and its actor's own machines move as his body's reactions
+      // (thrown back by the sproing). A hand, foot, paw or mouth is an act.
+      if (entry.means !== null && !PHYSICS_MEANS.includes(entry.means.kind) && "of" in m.event) fail(ROLE, `${m.label}: ${m.key} is by ${entry.means.text}, an act, but "${m.event.name}" is a consequence of "${m.event.of}", which carries only physics; make it an event of its own`);
       const unreached = plan === null ? null : reachFails(world, plan, machine, m, states);
       if (unreached) fail(ROLE, `${m.label}: ${m.key} ${unreached}`);
       for (const guard of entry.guards) {

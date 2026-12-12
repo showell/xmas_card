@@ -146,3 +146,10 @@ test("he lies down near the tree on no ornament, and the knocked ones end at his
   assertWorldError(() => deed((s) => { machineSpec(s, "ornament 1").widths["on the floor"] = 8; }), "director", `finds no spot near "the tree's foot" where dog lies on no ornament of "high ones"`);
   assertWorldError(() => deed((s) => { s.events.find((e) => e.name === LIE_DOWN).args.clearOf = "nobody"; }), "director", 'lies down clear of "nobody", which isn\'t a group');
 });
+test("the fetch waits for the last rest", () => {
+  // Planted: no shy, and he sets off once the first has rested, while the second still rolls.
+  const early = (s) => { s.plan.marks["the tree's foot"] = [1.5, 3.2]; s.events = s.events.filter((e) => e.name !== "the dog shies"); s.events.find((e) => e.name === FETCH).after = "ornament 1 tumbles"; };
+  assertWorldError(() => deed(early), "director", 'but "ornament 2 tumbles" comes to rest only at');
+  // The near miss: after the second's rest.
+  deed((s) => { early(s); s.events.find((e) => e.name === FETCH).after = "ornament 2 tumbles"; });
+});

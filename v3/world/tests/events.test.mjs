@@ -4,9 +4,11 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkFinalStates } from "../events.mjs";
+import { checkFinalStates, solveStory } from "../events.mjs";
+import { buildFloorPlan } from "../floorplan.mjs";
 import { doorwayStory } from "./doorway_story.mjs";
-import { assertWorldError, buildStory, eventsThrough, eventsWithout, moveSpec, replayInOrder } from "./helpers.mjs";
+import { twoRoomsStory } from "./two_rooms_story.mjs";
+import { assertWorldError, buildStory, eventsThrough, eventsWithout, inOrder, moveSpec, replayInOrder } from "./helpers.mjs";
 
 // Replays `events(story)` in the world of the test story after `change`.
 const replayWith = (change, events) => {
@@ -164,3 +166,28 @@ test("a story ends with every machine in its final state (G3)", () => {
   assert.equal(world.machines.get("robot place").final, null);
 });
 
+test("a consequence carries only physics", () => {
+  const solve = (change) => () => { const s = twoRoomsStory(); change(s); const w = buildStory(s); return solveStory(w, s.events, buildFloorPlan(w, s.plan)); };
+  // Planted: his hanging hand passed off as a consequence of picking up.
+  assertWorldError(solve((s) => { s.events.find((e) => e.name === "he hangs ornament 2").of = "he picks up ornament 2"; }), "director", 'is by hands 1, an act, but "he hangs ornament 2" is a consequence of "he picks up ornament 2", which carries only physics');
+  // The near miss: the same as an act of its own.
+  solve(() => {})();
+});
+
+test("a consequence cycle is refused", () => {
+  const s = doorwayStory();
+  const sproing = s.events.find((e) => e.name === "the sproing"), thrown = s.events.find((e) => e.name === "he is thrown back");
+  sproing.of = "he is thrown back"; thrown.of = "the sproing";
+  assertWorldError(() => replayInOrder(buildStory(s), s.events), "director", "is in a consequence cycle");
+  const near = doorwayStory();
+  replayInOrder(buildStory(near), near.events);
+});
+
+test("after a mark is refused: a mark is a moment, so write with", () => {
+  const s = doorwayStory();
+  const events = inOrder(s.events);
+  const grunt = { name: "a grunt", actor: "robot", after: "he is thrown back#impact", law: "pause", args: { pause: "a beat" } };
+  assertWorldError(() => solveStory(buildStory(s), [...events, grunt]), "director", 'is after a mark ("he is thrown back#impact"); a mark is a moment, so write with');
+  const { after, ...withMark } = grunt;
+  solveStory(buildStory(s), [...events, { ...withMark, with: after }]);
+});

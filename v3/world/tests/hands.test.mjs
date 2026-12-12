@@ -124,3 +124,21 @@ test("hands are finite from the start, and never go negative", () => {
   // The near miss: one in each hand.
   holding(1)();
 });
+test("a held prop's other machines are its holder's to move, with no extra hand", () => {
+  // He holds the turkey in both hands and carves it: the turkey's other
+  // machine, moved by the hands that hold it (contact.mjs).
+  const carve = (mover) => () => {
+    const s = twoRoomsStory();
+    s.inventory.props.push("turkey");
+    s.machines.push({ name: "turkey", owner: "turkey", movers: ["robot"], means: "hands 2", states: ["on the side", "in his arms"], initial: "in his arms", moves: ["in his arms -> on the side"], places: { "in his arms": { heldBy: "robot", hands: 2 }, "on the side": "the box" }, widths: { "in his arms": 0.4, "on the side": 0.4 } },
+      { name: "turkey carved", owner: "turkey", movers: [mover], means: "hands 2", states: ["whole", "carved"], initial: "whole", moves: ["whole -> carved"] });
+    s.events = s.events.filter((e) => !/ornament/.test(e.name)); named(s, "she calls him").after = "she shuts it again";
+    for (const n of [1, 2]) delete machineSpec(s, `ornament ${n}`).final;
+    machineSpec(s, "oven door").moves[1].means = "foot";   // his hands are full, so he kicks the oven open
+    s.events.push({ name: "carve", actor: mover, after: "she shuts it again", law: "pause", args: { pause: "a beat" }, moves: ["turkey carved: whole -> carved"] });
+    return solve(s);
+  };
+  carve("robot")();
+  // Planted: she carves it from the kitchen while he holds it in the living room: out of her reach.
+  assertWorldError(carve("wife"), "director", "turkey carved: whole -> carved is by hands 2, but wife stands at");
+});
