@@ -10,11 +10,13 @@ imports from v2.
 |---|---|
 | `errors.mjs` | `WorldError`, which names the role that owns each error |
 | `inventory.mjs` | `buildInventory`: actors, fixtures and props, furniture, and who may move what (G9, G10) |
-| `machines.mjs` | `buildWorld`: machines as data, movers per move, guards (`when`, `all`, `none`, `any`, `on`), final states, groups (G1 to G5, G12) |
-| `events.mjs` | `applyEvent`, `replay` and `checkFinalStates`: events in order, each checked against movers, guards and ties |
+| `machines.mjs` | `buildWorld`: machines as data, movers per move, guards (`when`, `all`, `none`, `any`, `on`, `forcedBy`), final states, groups (G1 to G5, G12) |
+| `laws.mjs` | the laws of motion in closed form, and the named pauses |
+| `geometry.mjs` | paths and points on the floor |
+| `events.mjs` | `solveStory` and `checkFinalStates`: timed events (anchors, laws, consequences), each move checked against movers, guards and ties |
 
-Still to come: event times and the laws of motion, doors and the floor
-plan, perception across rooms and the clock checks, and `world(t)`.
+Still to come: doors and the floor plan, perception across rooms and the
+clock checks, and `world(t)`.
 
 ## Tests
 

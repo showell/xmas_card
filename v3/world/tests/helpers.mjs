@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { WorldError } from "../errors.mjs";
 import { buildInventory } from "../inventory.mjs";
 import { buildWorld } from "../machines.mjs";
+import { solveStory } from "../events.mjs";
 
 export function buildStory(story) {
   return buildWorld({ inventory: buildInventory(story.inventory), machines: story.machines, groups: story.groups });
@@ -39,6 +40,23 @@ export function eventsWithout(story, name) {
   const left = story.events.filter((e) => e.name !== name);
   if (left.length === story.events.length) throw new Error(`test: no event "${name}"`);
   return left;
+}
+
+// The events one after another: names any unnamed one, gives one with no
+// law a beat's pause (so each takes time and its moves land at its end),
+// puts the first at 0 and each other after the one before it (leaving an
+// anchored one alone).
+export function inOrder(events) {
+  const named = events.map((e, i) => ({ name: `event ${i + 1}`, ...("law" in e ? {} : { law: "pause", args: { pause: "a beat" } }), ...e }));
+  return named.map((e, i) => {
+    if ("at" in e || "after" in e || "with" in e) return e;
+    return i === 0 ? { ...e, at: 0 } : { ...e, after: named[i - 1].name };
+  });
+}
+
+// The solved story of the events, one after another.
+export function replayInOrder(world, events) {
+  return solveStory(world, inOrder(events));
 }
 
 export function assertWorldError(fn, role, fragment) {

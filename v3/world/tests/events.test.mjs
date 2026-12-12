@@ -4,17 +4,16 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { applyEvent, checkFinalStates, replay } from "../events.mjs";
-import { initialStates } from "../machines.mjs";
+import { checkFinalStates } from "../events.mjs";
 import { doorwayStory } from "./doorway_story.mjs";
-import { assertWorldError, buildStory, eventsThrough, eventsWithout, moveSpec } from "./helpers.mjs";
+import { assertWorldError, buildStory, eventsThrough, eventsWithout, moveSpec, replayInOrder } from "./helpers.mjs";
 
 // Replays `events(story)` in the world of the test story after `change`.
 const replayWith = (change, events) => {
   const story = doorwayStory();
   change(story);
   const world = buildStory(story);
-  return () => replay(world, events(story));
+  return () => replayInOrder(world, events(story));
 };
 const unchanged = () => {};
 const allEvents = (s) => s.events;
@@ -22,10 +21,10 @@ const allEvents = (s) => s.events;
 test("the test story replays, and ends with every machine in its final state", () => {
   const story = doorwayStory();
   const world = buildStory(story);
-  const end = replay(world, story.events);
-  checkFinalStates(world, end);
-  assert.equal(end.get("tree"), "in the stand, propped");
-  assert.equal(end.get("robot place"), "in the living room");
+  const solved = replayInOrder(world, story.events);
+  checkFinalStates(world, solved);
+  assert.equal(solved.finalStates.get("tree"), "in the stand, propped");
+  assert.equal(solved.finalStates.get("robot place"), "in the living room");
 });
 
 test("an event's actor is a character (G8)", () => {
@@ -36,7 +35,7 @@ test("an event's actor is a character (G8)", () => {
 });
 
 test("an unknown event field is refused", () => {
-  assertWorldError(replayWith(unchanged, () => [{ actor: "wife", at: 2, moves: ["front door: shut -> open for the dog"] }]), "director", 'unknown field "at"');
+  assertWorldError(replayWith(unchanged, () => [{ actor: "wife", seconds: 2, moves: ["front door: shut -> open for the dog"] }]), "director", 'unknown field "seconds"');
 });
 
 test("an event moves only machines, each from the state it is in", () => {
@@ -50,7 +49,7 @@ test("an event makes only moves in the machine's table", () => {
 });
 
 test("an event moves a machine once", () => {
-  assertWorldError(replayWith(unchanged, () => [{ actor: "robot", moves: ["side table: beside the armchair -> in his arms", "side table: in his arms -> next to the tree"] }]), "director", "moves side table twice");
+  assertWorldError(replayWith(unchanged, () => [{ actor: "robot", moves: ["side table: beside the armchair -> in his arms", "side table: in his arms -> next to the tree"] }]), "director", "when another move of it happens too; a machine makes one move at a moment");
 });
 
 test("a prop's move is made only by its movers, move by move (G2)", () => {
@@ -102,7 +101,7 @@ test("guards read the world as it stood before the event", () => {
 test("an on guard: the move happens only in an event that makes its tied move (G5, one way)", () => {
   // The tree is carried in only on his crossing.
   const treeAlone = (s) => [...eventsThrough(s, "the dog runs in"), { name: "the tree goes in alone", actor: "robot", moves: ["tree: open on the lawn -> carried in"] }];
-  assertWorldError(replayWith(unchanged, treeAlone), "director", "tree: open on the lawn -> carried in happens only on robot place: outdoors -> in the hall, which this event doesn't make");
+  assertWorldError(replayWith(unchanged, treeAlone), "director", "tree: open on the lawn -> carried in happens only on robot place: outdoors -> in the hall, which its act doesn't make");
   replayWith(unchanged, (s) => eventsThrough(s, "he carries the tree in"))();
 });
 
@@ -111,7 +110,7 @@ test("an on guard is one way: the tied move may happen alone", () => {
   // tree stays out there.
   const crossesAlone = (s) => [...eventsThrough(s, "the dog runs in"), { name: "he crosses alone", actor: "robot", moves: ["robot place: outdoors -> in the hall"] }];
   const world = buildStory(doorwayStory());
-  const end = replay(world, crossesAlone(doorwayStory()));
+  const end = replayInOrder(world, crossesAlone(doorwayStory())).finalStates;
   assert.equal(end.get("tree"), "open on the lawn");
   assert.equal(end.get("robot place"), "in the hall");
 });
@@ -119,7 +118,7 @@ test("an on guard is one way: the tied move may happen alone", () => {
 test("a forcedBy guard: the move happens only with its forcing move (G5, physics)", () => {
   // The tree springs open only on the third snip.
   const springAlone = () => [{ name: "the tree springs alone", actor: "robot", moves: ["tree: on the lawn, bagged -> open on the lawn", "robot body: standing -> thrown back"] }];
-  assertWorldError(replayWith(unchanged, springAlone), "director", "tree: on the lawn, bagged -> open on the lawn is forced by rope: around the bag -> on the lawn, short, which this event doesn't make");
+  assertWorldError(replayWith(unchanged, springAlone), "director", "tree: on the lawn, bagged -> open on the lawn is forced by rope: around the bag -> on the lawn, short, which its act doesn't make");
   replayWith(unchanged, (s) => eventsThrough(s, "the third snip"))();
 });
 
@@ -145,18 +144,10 @@ test("a forcedBy guard binds only a machine standing where its forced move start
 test("a story ends with every machine in its final state (G3)", () => {
   const story = doorwayStory();
   const world = buildStory(story);
-  const short = replay(world, eventsThrough(story, "he lifts the side table"));
+  const short = replayInOrder(world, eventsThrough(story, "he lifts the side table"));
   assertWorldError(() => checkFinalStates(world, short), "director", 'side table ends "in his arms", not its final "next to the tree"');
-  checkFinalStates(world, replay(world, story.events));
+  checkFinalStates(world, replayInOrder(world, story.events));
   // A machine with no final state may end anywhere: the robot's place.
   assert.equal(world.machines.get("robot place").final, null);
 });
 
-test("applyEvent leaves the states it is given unchanged", () => {
-  const story = doorwayStory();
-  const world = buildStory(story);
-  const before = initialStates(world);
-  const after = applyEvent(world, before, story.events[0]);
-  assert.equal(before.get("front door"), "shut");
-  assert.equal(after.get("front door"), "open for the dog");
-});
