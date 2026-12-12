@@ -37,7 +37,8 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
   fetch and set-down (machines.md 1), so he can't pick the same one up again. Otherwise
   an actor makes exactly the moves the machines name it as mover for.
 - **Machines are data.** States, moves (`a -> b`, chains, `a <-> b`),
-  guards, final states (absorbing, checked at the end) and groups.
+  guards, final states (one, or a set `"a | b"`; absorbing, checked at the
+  end) and groups.
 - **Every prop move has movers and a means.** Means are `hands 1` or
   `hands 2`, `paw`, `foot`, `mouth`, or the physics means `static`, `gravity`
   and `spring`. Each mover has the body for it: the cat has a paw and no
@@ -45,12 +46,15 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
 - **A mouth holds one small prop.** A prop's place may be `{ heldBy, mouth:
   true }`; it is no wider there than the mouth's `holdsUpToMetres`. A move by
   mouth takes a prop into its mover's mouth or sets it down out of it, and
-  nothing else (no door), and a move into a mouth needs it empty.
-- **Hands are finite (G11, now required, not optional).** A held prop sits
+  nothing else (no door), and a move into a mouth needs it empty. A move out of a held place (a hand or
+  a mouth) is made by its holder, or by physics.
+- **Hands are finite (G11, now required, not optional), from the start.** A held prop sits
   in 1 or 2 of its holder's hands, and a move by hands needs that many free
   hands of its mover at its moment, not counting the props it moves. So
   with the tree in both arms he heels the door shut by foot, and the turkey
-  needs both hands.
+  needs both hands. What an actor holds at the start fits its hands, and
+  after every moment too. A held prop's other machines (the turkey carved
+  in his arms) are moved by its holder with no extra hand.
 - **A move into a held place is made by its holder.** Every mover of a
   move into `{ heldBy, hands }` is that holder, by `hands N` where N is the
   place's hands; the free-hands check then covers his hands at that
@@ -58,17 +62,30 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
 - **Times follow from anchors and laws.** Only the first event says
   `at: 0`; every other is `after` or `with` another event (or its mark),
   plus a named pause. `after` an instant event is refused: write `with`.
-- **Mood sets the tempo.** An actor's mood machine (`setsTempo`) scales its
-  walking and acting laws by one table of factors, read just before the
-  event's start. Consequences (physics) and pauses keep their own time.
+- **Mood sets the tempo.** An actor's mood machine (`setsTempo`) scales the
+  laws in `TEMPO_LAWS` (laws.mjs), exactly these: the gaits `walk`, `run`
+  and `carry`, and the `swing`, by one table of factors, read just before the
+  event's start. Nothing else is scaled: a `pause` (an event's beat, or a
+  `plus`) is the director's timing and keeps its length, and a consequence
+  keeps physics' own time whatever its law and length (gravity doesn't
+  hurry for a hasty robot).
 - **Physics is a consequence** in the causing character's act; ties (`on`,
-  `forcedBy`) are made within an act. A prop move by a physics means
+  `forcedBy`) are made within an act. A consequence carries only physics:
+  its prop moves are by `static`, `gravity` or `spring`, and its actor's own
+  machines move only as his body's reactions (thrown back); a move by hands,
+  foot, paw or mouth there is refused. A prop move by a physics means
   (`static`, `gravity`, `spring`) sits in a consequence event (`of`), never
   in the act itself: the third snip moves the rope, and the sproing and his
   being thrown back are its consequences, anchored `with` the snip.
 - **Walking.** A place move happens only on a path, at its crossing; no
-  wall is crossed; a door is crossed only while open, and swung from beside
-  it.
+  wall is crossed and no fixture entered; a door is crossed only while open
+  (as it stood just before the crossing, like a guard), and swung from
+  beside it.
+- **Moments.** Moves are simultaneous when the story anchors them
+  together: each move's moment is named by its anchor chain (`with`,
+  `after`, a mark), never found by comparing floats; two moments that land
+  on the same second by a coincidence of lengths are one moment too, every
+  guard reading the world before both.
 - **Agency is bounded by physics: carried size through openings.** A prop
   has a width in every state of one of its machines (`widths`). Every prop
   the walker holds at a crossing has a width then, and it fits the
@@ -92,7 +109,12 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
   `openStates`. A prop placed `{ inside: fixture }` is in it, and a move
   that takes it out or puts it in needs that door open just before the
   move. Nobody reaches through the shut oven door.
-- **Between rooms out of sight, only sound and smell cross (G13).** A
+- **Every actor has a place on a plan.** With a floor plan, every actor
+  has a place machine, so every character stands somewhere and the sight
+  rule below always applies.
+- **Between rooms out of sight, only sound and smell cross (G13).** Reading
+  across is the director's error: the guard is fine, the blocking puts its
+  reader out of sight. A
   `when` or a quantifier never reads a machine whose owner stands out of
   the acting character's sight. `heard: S` needs the sound to have reached
   the hearer's room, and the reacting event to start a reaction beat after
@@ -107,7 +129,8 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
   machine's mark; a prop's is its state's mark, its holder's place, its
   enclosure, or its door's opening or enclosure; a tumbling ornament is where its law puts it, and a
   resting one (`{ resting: true }`) where its tumble stopped, for
-  `world(t)` and for the guards' sight alike.
+  `world(t)` and for the guards' sight alike. `world(t)` shares nothing
+  mutable with the plan: its places and points are frozen copies.
 - **Ornaments never break, and physics carries them forward.** The cat's
   swat gives an ornament a start (from where it hangs, toward a mark, and down); its tumble, a
   consequence in his act, falls under gravity, bounces with a coefficient
@@ -123,7 +146,8 @@ each is proven in `tests/` by a planted error beside a near miss that passes.
   again from the shy's end until it stands still. A shy counts as a path
   for "one path at a time".
 - **The dog's good deed is queries, not authored.** A `fetch` event (`{
-  among, furthestFrom }`) walks him from where the shy left him to the
+  among, furthestFrom }`), which starts no earlier than the last of its
+  group comes to rest, walks him from where the shy left him to the
   group's member resting furthest from the mark (a tie goes to the first in
   the group), takes it in his mouth at `#take`, and walks back to the mark;
   its moves name the group and stand for the chosen one. A `set down` event

@@ -110,7 +110,7 @@ test("guards see a resting ornament's room, where its tumble stopped", () => {
   };
   // Planted: from the kitchen, out of sight of the living room where it rests.
   const fromKitchen = (s) => { look({ after: "ornament 2 tumbles" })(s); s.events = s.events.filter((e) => e.name !== "she steps into the hall"); };
-  assertWorldError(() => strike(fromKitchen), "actors", "reads ornament 1, but ornament 1 is in the living room, out of sight of wife in the kitchen");
+  assertWorldError(() => strike(fromKitchen), "director", "reads ornament 1, but ornament 1 is in the living room, out of sight of wife in the kitchen");
   // The near miss: from the hall, in sight of the living room.
   strike(look({ after: "she steps into the hall", plus: "a while" }));
 });

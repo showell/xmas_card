@@ -206,9 +206,10 @@ export const MARK_PATH_LAWS = ["walk", "run", "carry"];
 
 // Mood sets the tempo (characters.md, "Mood sets his tempo"): hasty is
 // quick, frustrated slow and heavy, resourceful slow and deliberate. Each
-// mood's factor multiplies the length of the actor's own acting and walking
-// laws (TEMPO_LAWS), read from the mood at the event's start. Physics (the
-// spring, a fall) and the director's named pauses keep their own time.
+// mood's factor multiplies the length of exactly the laws in TEMPO_LAWS (his
+// gaits and his swing), read from the mood at the event's start. Nothing
+// else is scaled: a consequence keeps physics' own time whatever its law
+// (the spring, a fall, a tumble), and the director's named pauses keep theirs.
 export const MOOD_TEMPO_FACTORS = { hasty: 0.75, frustrated: 1.5, resourceful: 1.25 };
 export const TEMPO_LAWS = ["walk", "run", "carry", "swing"];
 

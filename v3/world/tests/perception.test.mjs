@@ -75,10 +75,10 @@ test("smelled: the smell must reach the smeller's room", () => {
 test("a when or a quantifier never reads across rooms out of sight; only perception crosses", () => {
   // Her call reading the ornaments in the living room (machines.md Q18).
   const readsTree = (guard) => (s) => { moveSpec(s, "wife doing", "cooking -> calling him").guards.push(guard); };
-  assertWorldError(solveWith(readsTree({ when: "ornament 2: hung high" })), "actors", "reads ornament 2, but ornament 2 is in the living room, out of sight of wife in the kitchen; between rooms out of sight only sound and smell cross");
-  assertWorldError(solveWith(readsTree({ all: "high ones: hung high" })), "actors", "reads ornament 1, but ornament 1 is in the living room");
+  assertWorldError(solveWith(readsTree({ when: "ornament 2: hung high" })), "director", "reads ornament 2, but ornament 2 is in the living room, out of sight of wife in the kitchen; between rooms out of sight only sound and smell cross");
+  assertWorldError(solveWith(readsTree({ all: "high ones: hung high" })), "director", "reads ornament 1, but ornament 1 is in the living room");
   // His place, read from the kitchen while he stands in the living room.
-  assertWorldError(solveWith(readsTree({ when: "robot place: in the living room" })), "actors", "reads robot place, but robot is in the living room, out of sight of wife in the kitchen");
+  assertWorldError(solveWith(readsTree({ when: "robot place: in the living room" })), "director", "reads robot place, but robot is in the living room, out of sight of wife in the kitchen");
   // The near miss: with the rooms in sight of each other, the same read passes.
   solveWith((s) => { readsTree({ all: "high ones: hung high" })(s); s.plan.outOfSight = []; })();
   // A held prop is where its holder is: in his hand, in the living room.
@@ -87,7 +87,7 @@ test("a when or a quantifier never reads across rooms out of sight; only percept
     named(s, "she calls him").after = "he picks up ornament 2";
     s.events = s.events.filter((e) => e.name !== "he hangs ornament 2");
   };
-  assertWorldError(solveWith(heldRead), "actors", "reads ornament 2, but ornament 2 is in the living room, out of sight of wife in the kitchen");
+  assertWorldError(solveWith(heldRead), "director", "reads ornament 2, but ornament 2 is in the living room, out of sight of wife in the kitchen");
 });
 
 test("the floor plan's reach and sight name its rooms", () => {

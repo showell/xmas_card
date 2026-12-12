@@ -140,8 +140,10 @@ fetch (`at the dog's paws -> in the dog's mouth`) and the set-down (`in the
 dog's mouth -> at the tree's foot`), on the knocked ornaments' template
 (6.2, 6.3). Which ornament he fetches is not authored: it is a query, the
 knocked one resting furthest from the tree's foot once the last has come
-to rest (D5; 6.4). A cap on the inventory, "the dog moves at most one prop
-in the story", is checked over the solved story, so he fetches one. When he
+to rest (D5; 6.4). A cap on the inventory, "the dog makes at most two prop
+moves in the story" (`propMovesAtMost`, counting moves, not props), is
+checked over the solved story, so he fetches one and never picks it up
+again. When he
 gets his bone, that is her move of the bone, not his (4.14). When the
 knocked ornaments roll to his paws, that is the cat's move (6.3). He never
 fetches the rope or carries anything else (G10).
@@ -1075,8 +1077,8 @@ The guards the brief names, and where each one lives:
 | every fall has its cause | each robot body move into a fall is `on` the prop move that causes it (3.2) |
 | the tree crosses the door only with him | tree `bagged with a bow -> carried in` is `on` his crossing (4.2) |
 | the dog lies near the tree only once it is in the stand | dog place (3.10) |
-| the dog moves one prop, once, by mouth | his only means is his mouth, which holds one small prop; the ornaments' fetch and set-down are his only moves; the inventory's cap of one prop is checked over the story (section 1, 6.3) |
-| he fetches only after the last ornament rests | dog doing `shying -> fetching` needs `none ornaments: knocked off`; his shy ends at the last rest (3.11) |
+| the dog moves one prop, once, by mouth | his only means is his mouth, which holds one small prop; the ornaments' fetch and set-down are his only moves; the inventory's cap of two prop moves (counting moves, not props) is checked over the story (section 1, 6.3) |
+| he fetches only after the last ornament rests | the fetch starts no earlier than the last tumble's end (the engine refuses it otherwise); his shy ends at the last rest (3.11) |
 
 ## 6. The ornaments in depth
 
@@ -1194,8 +1196,8 @@ digraph ornament_pink {
 | in his hand -> hung low | low | robot | | R5 |
 | in his hand -> hung high | peeled, drifter | robot | `none low: in the box \| in his hand` (high branches last) | R5 |
 | hung high -> knocked off | peeled, drifter | cat | `when cat place: in the tree`; each knock emits the sound `a cling`, and the seventh `the last cling` (5.1) | C3 ("one cling each in the kitchen"), W4 |
-| knocked off -> at the dog's paws | peeled, drifter | cat (the roll his knock starts) | `when dog place: near the tree` | C3, D4 |
-| at the dog's paws -> in the dog's mouth | peeled, drifter (the one the fetch query picks, 6.4) | dog, by mouth | `none ornaments: knocked off`; the dog's cap of one prop | D5: "he finds the ornament that rolled furthest from the tree, fetches it in his mouth" |
+| knocked off -> at the dog's paws | peeled, drifter | cat, by gravity: the tumble his knock starts, a consequence in his act; `at the dog's paws` is `{ resting: true }`, entered only at the tumble's `#rest`, from where the ornament hung | none: no guard aims it; that it rests by the dog is the script supervisor's outcome check (`checkRestNear`) | C3, D4 |
+| at the dog's paws -> in the dog's mouth | peeled, drifter (the one the fetch query picks, 6.4) | dog, by mouth, within his mouth's reach | none: the fetch event starts no earlier than the last knocked ornament comes to rest (its tumble's end); the dog's cap of two prop moves | D5: "he finds the ornament that rolled furthest from the tree, fetches it in his mouth" |
 | in the dog's mouth -> at the tree's foot | the same one | dog, by mouth | | D5: "He gently sets the ornament down at the foot of the tree with his mouth, near the others" |
 | caught on his back -> in her hand | pink | wife | `when wife doing: hanging the pink one` and `when robot face: big smile` | W6: "As her husband smiles and pets the dog" |
 | in her hand -> hung by her | pink | wife | | W6, F |

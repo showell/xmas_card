@@ -25,7 +25,8 @@
 // consequences, and ties (`on`, `forcedBy`) are made within one act.
 //
 // Moves at the same moment are simultaneous: every guard but a tie reads
-// the world as it stood just before that moment. Every error here is the
+// the world as it stood just before that moment. A moment is named by its
+// anchor chain (momentOf), never found by comparing floats. Every error here is the
 // director's: the story's events are the director's blocking.
 //
 // Walking (with a floor plan). A path law's args are `{ to: [marks] }`: the
@@ -687,7 +688,8 @@ function solveOnce(world, plan, writtenByName, acts, shyEnds) {
           continue;
         }
         const unseen = outOfSight(guard, m, states);
-        if (unseen) fail(machine.role, `${m.label}: ${m.key}'s "${guard.form}" guard ${unseen}`);
+        // The guard is the machine's, but who stands where when it is read is the blocking: the director's.
+        if (unseen) fail(ROLE, `${m.label}: ${m.key}'s "${guard.form}" guard ${unseen}`);
         const wrong = guardFails(guard, states, world);
         if (wrong) fail(ROLE, `${m.label}: ${m.key} ${wrong}`);
       }
@@ -768,7 +770,14 @@ function solveOnce(world, plan, writtenByName, acts, shyEnds) {
     for (const c of changes.get(machine)) if (c.seconds <= seconds) state = c.to;
     return state;
   };
-  if (plan !== null) checkWalking(world, plan, times, stateAt);
+  // The state just before a moment, as guards read it: a move at that very
+  // moment hasn't happened yet.
+  const stateBefore = (machine, seconds) => {
+    let state = world.machines.get(machine).initial;
+    for (const c of changes.get(machine)) if (c.seconds < seconds - EPSILON_SECONDS) state = c.to;
+    return state;
+  };
+  if (plan !== null) checkWalking(world, plan, times, stateBefore);
   // A tumble stays in its room: no ornament rolls through a wall, and none
   // into a fixture (fixtures are solid).
   for (const t of times.values()) if (t.event.law === "tumble") {
@@ -804,22 +813,25 @@ function reachFails(world, plan, machine, m, states) {
 // Carried size through openings: every prop the walker holds at a crossing
 // has a width in its state then (machines.mjs, `widths`), and it fits the
 // opening's span. The opened tree is wider than the front door, so it jams.
-function checkCarriedFits(world, label, actor, crossing, stateAt) {
+function checkCarriedFits(world, label, actor, crossing, stateBefore) {
   const { opening, seconds } = crossing;
   const openingMetres = opening.b - opening.a;
-  for (const { prop } of propsHeldBy(world, (name) => stateAt(name, seconds), actor)) {
+  for (const { prop } of propsHeldBy(world, (name) => stateBefore(name, seconds), actor)) {
     const wm = world.widthMachineOf.get(prop);
     if (!wm) fail("set and props", `${label}: ${actor} carries ${prop} through the ${opening.name}, but ${prop} has no width; give one of its machines widths`);
-    const state = stateAt(wm.name, seconds), metres = wm.widths.get(state);
+    const state = stateBefore(wm.name, seconds), metres = wm.widths.get(state);
     if (metres > openingMetres) fail(ROLE, `${label}: ${actor} carries ${prop} through the ${opening.name} at ${seconds.toFixed(3)} s, but ${prop} is ${metres} m wide (${wm.name}: ${state}) and the ${opening.name} is ${openingMetres} m wide; it jams`);
   }
 }
 
 // The floor plan's rules on the solved story: one path (or shy) at a time per actor,
-// no wall crossed, carried props fit the openings they pass, doors open
-// where crossed, and doors swung from beside them. (A path's rooms match its actor's place by construction: every
+// no wall crossed, no fixture entered, carried props fit the openings they
+// pass, doors open where crossed, and doors swung from beside them. Each
+// reads the world as it stood just before its moment, like a guard
+// (`stateBefore`): a door swung shut at the very moment of a crossing is
+// already in his way. (A path's rooms match its actor's place by construction: every
 // crossing carries a place move, and every place move a crossing.)
-function checkWalking(world, plan, times, stateAt) {
+function checkWalking(world, plan, times, stateBefore) {
   const lastPathOf = new Map();
   for (const t of times.values()) {
     if (!PATH_LAWS.includes(t.event.law) && t.event.law !== "shy") continue;
@@ -835,9 +847,9 @@ function checkWalking(world, plan, times, stateAt) {
       const solids = plan.solidsEntered(law.path.points);
       if (solids.length > 0) fail(ROLE, `${label}: its path runs through the ${solids[0]}; fixtures are solid, so walk around it`);
       for (const c of timedCrossings(plan, t)) {
-        checkCarriedFits(world, label, event.actor, c, stateAt);
+        checkCarriedFits(world, label, event.actor, c, stateBefore);
         if (c.opening.door === null) continue;
-        const state = stateAt(c.opening.door.name, c.seconds);
+        const state = stateBefore(c.opening.door.name, c.seconds);
         if (!c.opening.door.openStates.has(state)) fail(ROLE, `${label}: crosses the ${c.opening.name} at ${c.seconds.toFixed(3)} s, while ${c.opening.door.name} is "${state}"`);
       }
     }
@@ -847,7 +859,7 @@ function checkWalking(world, plan, times, stateAt) {
       const hung = plan.doorPlace(world.machines.get(door));
       const beside = hung.opening ? { name: hung.opening.name, rooms: hung.opening.rooms } : { name: hung.enclosure.fixture, rooms: [hung.enclosure.room] };
       const placeMachine = world.placeMachineOf.get(event.actor);
-      const room = placeMachine ? plan.roomOfPlace(placeMachine, stateAt(placeMachine.name, startSeconds)) : null;
+      const room = placeMachine ? plan.roomOfPlace(placeMachine, stateBefore(placeMachine.name, startSeconds)) : null;
       if (!beside.rooms.includes(room)) fail(ROLE, `${label}: ${event.actor} swings ${door} from ${room ? `the ${room}` : "nowhere on the plan"}, not from beside the ${beside.name} (the ${beside.rooms.join(" or the ")})`);
     }
   }
