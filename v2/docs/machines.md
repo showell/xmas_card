@@ -1285,8 +1285,7 @@ characters.md doesn't fix.
 | Q11 | The assignment rules B, C and D in 6.4 (the first eight by roster order, the eighth drifts, the peeled ones go high). | Accept as proposed. |
 | Q14 | Where in the kitchen do the mitts start? Neither characters.md nor v1 says (4.9). | Set and props place them within her reach of the oven; no story fact depends on the exact spot. |
 | Q15 | Does his mood change after the frustrated sigh (R7)? characters.md names no mood for his realisation, acceptance or smile. | No mood move: the machine ends in frustrated, and the realisation, acceptance and smile are face events (3.4), as R-face has them. |
-| Q17 | The robot can no longer read the cat's place (5.1). What keeps the cat back on the armchair before the robot walks in (C3: "before he can be caught")? | Pacing within each room, under a supervisor check like G14: after the last cling the cat needs one jump back, while the robot still sets the turkey down, leaves the mitts and walks the whole way back. |
-| Q18 | The call's guard (3.8) reads the ornaments in the living room from the kitchen, which "Between the two rooms" forbids; but the ruling on finding 3 asks for eleven-up-before-the-call to follow from a guard. Which wins? | Keep the guard for now and report it as the one cross-room read: no sound or smell carries "the eleventh is up". If the room rule wins, the guard becomes a supervisor check like G14. |
+
 
 **Settled**, with their sources:
 
@@ -1299,6 +1298,8 @@ characters.md doesn't fix.
 | Q9 | Does the star come out of the box first? | Yes: R4 puts the star "on top of them" in the box and has him put "the star on top" (6.3). |
 | Q12 | When does her suspicion start? | Before the clings: W4, "she already suspects the cat"; roles.md, script supervisor 3 (3.9). |
 | Q13 | Are careless = hasty and careful = resourceful, as guards on the re-bags? | Not needed: the tree's straight chain orders the re-bags (4.2, 4.3). |
+| Q17 | What keeps the cat back on the armchair before the robot walks in? | Decided (the orchestrator, under the room rule): pacing within each room, under a supervisor check on the shared clock, like G14. |
+| Q18 | Does the call wait on eleven up (a cross-room read)? | Decided (the orchestrator, under the room rule): no. Nothing she can hear tells her the eleventh is up, so "only then does the call come" is pacing. The call's guard drops its ornament read, and a supervisor check holds the order on the shared clock, like G14. |
 | Q16 | Does the robot hear the clings? | Yes: R6 and W4, "He hears them too", and he knows only that something happened (3.6, 5.1). |
 
 ## 11. Dropped from today's machines
