@@ -93,3 +93,15 @@ says otherwise.
    through the same door. The editor slows the heel kick as he heels the
    door shut with his arms full, and the scene ends on the shut door with
    the house lights, held for a beat before we go inside.
+
+## The re-hang and the kitchen
+
+- **The first split opens as a box.** In the calm, patient re-hang, a
+  small box of the kitchen fades in at the lower left of the living-room
+  frame, showing her at the oven, carefully opening it. It holds as a box
+  for a few seconds, then grows into the left half as the living room
+  slides over into the right half. The viewer learns there is a second
+  place before the screen divides; the box sits on the left, where the
+  kitchen is; and her careful oven opening, the first thing we see in the
+  kitchen, is the first half of a pair: his hasty one later plays in the
+  same left pane.
