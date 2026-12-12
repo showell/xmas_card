@@ -256,7 +256,10 @@ timing, expression and gesture, from the character's model and mood.
    - A character turns before walking off.
    - Weight shows in a lift or a carry.
    - Physics breaks only for a deliberate joke.
-5. Stillness is a performance too. The cat's con is stillness.
+5. Acting natural is a performance too. Totally still is not natural:
+   the cat's con is to act natural, with small real-cat movements, and
+   his scheming shows only in his eyes, the tip of his tail and his
+   ears.
 6. Supporting characters watch the action and never pull focus, except
    during the cat's four-second strike.
 7. Hit the marks. If a mark can't be reached naturally, report it to
