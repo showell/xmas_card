@@ -10,7 +10,9 @@
 // Every object of the inventory is in it:
 //
 //   actor    { kind: "actors", states: { machine: state }, place: { room, point, heightMetres, position },
-//              facingRadians, event, gesture, face, hands: { total, free, holding: [props] }, wearing: [props] }
+//              facingRadians, gait, event, gesture, face, hands: { total, free, holding: [props] }, wearing: [props] }
+//            gait: { law, metresAlong, metresTotal } while the actor is on a path (walk,
+//            run, carry, fetch, lie down), null otherwise: the drawing phases the legs from it
 //   prop     { kind: "props", states, place: { room, point, heightMetres, position } | { inside, ... }
 //              | { opening, rooms, ... } | { enclosure, ... }, holder, wearer }
 //   fixture  { kind: "fixtures", place: { room, point } }   (a room: its centre, and itself)
@@ -72,13 +74,16 @@ export function actorPose(solved, actor, t, tables = solved.reactions) {
   const { world, plan } = solved;
   const pm = world.placeMachineOf.get(actor);
   const first = pm ? plan.marks.get(pm.places.get(pm.initial)) : null;
-  let point = first, height = first?.[2] ?? 0, facing = 0;
+  let point = first, height = first?.[2] ?? 0, facing = 0, gait = null;
   const mine = [...solved.events.values()].filter((ev) => ev.event.actor === actor && ev.startSeconds <= t).sort((p, q) => p.startSeconds - q.startSeconds);
   for (const ev of mine) {
     if (PATH_LAWS.includes(ev.event.law)) {
       const u = ev.law.lengthSeconds > 0 ? Math.min(1, (t - ev.startSeconds) / ev.law.lengthSeconds) : 1;
       const at = ev.law.at(u);
       point = at.point; height = at.heightMetres ?? 0; facing = at.facingRadians;
+      // On the path now: its law and how far along, so the drawing phases the legs.
+      const total = ev.law.path.lengthMetres;
+      gait = t < ev.endSeconds ? Object.freeze({ law: ev.event.law, metresAlong: Math.min(total, at.metres ?? total * u), metresTotal: total }) : null;
     } else if (ev.event.law === "shy" && tables?.has(ev.name)) {
       const at = sampleReaction(tables.get(ev.name), t);
       point = at.point; facing = at.facingRadians;
@@ -88,7 +93,7 @@ export function actorPose(solved, actor, t, tables = solved.reactions) {
       facing = Math.atan2(x - point[0], z - point[1]);
     }
   }
-  return { point: point && [point[0], point[1]], heightMetres: height, room: point ? plan.roomAt(point) : null, facingRadians: facing };
+  return { point: point && [point[0], point[1]], heightMetres: height, room: point ? plan.roomAt(point) : null, facingRadians: facing, gait };
 }
 
 // The event an actor is in at t: the latest started that holds t.
@@ -186,7 +191,7 @@ export function worldAt(solved, t) {
     const holding = propsHeldBy(world, stateOf, actor);
     const total = world.inventory.meansOf(actor).hands;
     objects.set(actor, Object.freeze({
-      kind: "actors", states: statesOf(actor), place: placed({ room: pose.room, point: pose.point, heightMetres: pose.heightMetres }), facingRadians: pose.facingRadians,
+      kind: "actors", states: statesOf(actor), place: placed({ room: pose.room, point: pose.point, heightMetres: pose.heightMetres }), facingRadians: pose.facingRadians, gait: pose.gait,
       event: ev?.name ?? null, gesture: ev?.event.gesture ?? null, face: ev?.event.face ?? null,
       hands: Object.freeze({ total, free: total - holding.reduce((n, h) => n + h.hands, 0), holding: Object.freeze(holding.map((h) => h.prop)) }),
       wearing: Object.freeze(propsWornBy(world, stateOf, actor)),

@@ -133,3 +133,18 @@ test("world(t) is pure: a snapshot shares nothing mutable with the plan or the n
   assert.ok(next.objects.has("robot"));
   assert.notEqual(next.objects.get("ornament 1").place.point, solved.plan.marks.get("the box"));
 });
+
+test("an actor on a path has a gait (its law, how far along), and none at rest", () => {
+  const story = walkingStory();
+  const world = buildStory(story);
+  const solved = solveStory(world, story.events, buildFloorPlan(world, story.plan));
+  const walk = solved.events.get("he walks in"), mid = (walk.startSeconds + walk.endSeconds) / 2;
+  const gait = worldAt(solved, mid).objects.get("robot").gait;
+  assert.equal(gait.law, "walk");
+  close(gait.metresTotal, walk.law.path.lengthMetres);
+  close(gait.metresAlong, walk.law.path.lengthMetres / 2);
+  assert.ok(Object.isFrozen(gait));
+  assert.equal(worldAt(solved, walk.startSeconds - 0.01).objects.get("robot").gait, null);
+  assert.equal(worldAt(solved, walk.endSeconds).objects.get("robot").gait, null);
+  assert.equal(worldAt(solved, 0).objects.get("wife").gait, null);
+});
