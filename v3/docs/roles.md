@@ -354,10 +354,11 @@ moves:
    it stops. The dog reacts, moving away from the nearest ornament frame
    by frame, so the ornaments ending at his paws is an outcome, not a
    target.
-9. **The books are a key prop.** They prop the tree from the side it
-   leans toward. They get more detail than other props: not intricate,
-   but more than a box. Show spines, covers and page edges, in a
-   slightly uneven stack.
+9. **The books are a key prop.** Two books from the shelf go under the
+   stand: a medium one under the west side when the tree leans west,
+   then, when that tips it east, a smaller one under the east side.
+   They get more detail than other props: not intricate, but more than
+   a box. Show spines, covers and page edges.
 10. Clues are planted, not pointed at. The pine needle on the cat's paw
    is small and true.
 

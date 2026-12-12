@@ -83,8 +83,12 @@ mild smile at a revelation, and his one big smile at the very end.
    off, and the tree opens there. The bag and rope stay on the floor, out
    of shot. A solved problem stays solved. The stand is already set up in
    the living-room corner; she set it up, which fits her planning (not
-   shown). The tree won't stand straight in it, so he props it with
-   books from the shelf, from the side it leans toward.
+   shown). The tree won't stand straight in it. It leans west, so he
+   puts a medium book from the shelf under the stand's west side; that
+   book is too big, and now it leans east, so he puts a smaller book
+   under the east side, and it stands straight. West and east are the
+   leans the camera sees most easily. This is not part of the parable,
+   not one of his mistakes: just the realism that Christmas trees lean.
 4. **His static charge.** The box of twelve ornaments, with the star on
    top of them, sits across the room, toward the camera's south wall: not
    extreme, but at least three paces from the tree, and he never moves it closer to
