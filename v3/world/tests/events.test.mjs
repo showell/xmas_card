@@ -198,3 +198,22 @@ test("after a mark is refused: a mark is a moment, so write with", () => {
   const { after, ...withMark } = grunt;
   solveStory(buildStory(s), [...events, { ...withMark, with: after }]);
 });
+test("simultaneity comes from anchors: moves anchored together are one moment, by name", () => {
+  const solve = (change) => () => { const s = twoRoomsStory(); change(s); const w = buildStory(s); return solveStory(w, s.events, buildFloorPlan(w, s.plan)); };
+  const solved = solve(() => {})();
+  // "he picks up ornament 1" is with her opening's start, plus a beat: its own moment, named for it.
+  const byEvent = (name) => solved.moves.find((m) => m.event.name === name);
+  assert.equal(byEvent("he picks up ornament 1").moment, "he picks up ornament 1:end");
+  // "he hangs ornament 1" ends where the next pick-up's anchor starts: after it, a moment of its own.
+  assert.equal(byEvent("he hangs ornament 1").moment, "he hangs ornament 1:end");
+  // Planted: she shuts the door at her opening's "#bang", its end: the same moment, by name, as the opening.
+  const shut = (plus) => (s) => {
+    const e = s.events.find((x) => x.name === "she shuts it again");
+    delete e.after; e.with = "she opens the oven carefully#bang"; e.moves = [{ move: "oven door: opened carefully -> shut again", at: "start" }];
+    if (plus) e.plus = "a beat";
+  };
+  assertWorldError(solve(shut(false)), "director", "when another move of it happens too; a machine makes one move at a moment");
+  // The near miss: a beat later, a moment of its own.
+  const apart = solve(shut(true))();
+  assert.notEqual(apart.moves.find((m) => m.event.name === "she shuts it again").moment, apart.moves.find((m) => m.event.name === "she opens the oven carefully").moment);
+});

@@ -437,6 +437,33 @@ function timedCrossings(plan, solvedEvent) {
   });
 }
 
+// Simultaneity is exact by construction, never by float equality: every
+// moment a move can fall at is named by the anchor chain it comes from, and
+// two moves are simultaneous only if their moments have the same name. An
+// event's start is its anchor's moment (with: E is E's start, with: E#m is
+// E's mark, after: E is E's end) unless a pause (`plus`) makes it a moment
+// of its own; an end is its own moment unless its law has no length (then
+// its start); a mark at a law's 0 or its length is its start or end. A
+// crossing is a moment of its own. So float noise can never split moves
+// the story anchors together. Two differently named moments that fall within
+// EPSILON_SECONDS of each other (a coincidence of lengths: two chains of
+// beats landing on one second) are one moment too, read conservatively:
+// every guard at it reads the world as it stood before both.
+function momentOf(times, name, at) {
+  const t = times.get(name), e = t.event;
+  if (at === "end") return t.law.lengthSeconds === 0 ? momentOf(times, name, "start") : `${name}:end`;
+  if (at !== "start") {
+    const offset = t.law.marks[at];
+    if (offset === 0) return momentOf(times, name, "start");
+    if (offset === t.law.lengthSeconds) return momentOf(times, name, "end");
+    return `${name}${at}`;
+  }
+  if ("at" in e || "plus" in e) return `${name}:start`;
+  if ("after" in e) return momentOf(times, e.after, "end");
+  const ref = parseAnchorRef(e.with);
+  return momentOf(times, ref.event, ref.mark ?? "start");
+}
+
 // Every move of every event, parsed and timed, in time order.
 function timedMoves(world, plan, times, acts) {
   const moves = [];
@@ -466,20 +493,23 @@ function timedMoves(world, plan, times, acts) {
           seconds = crossing.seconds;
         }
       }
+      const moment = when === null ? `${name}~crossing ${crossingsUsed}` : momentOf(times, name, when);
       if (when === null) { /* timed by its crossing */ }
       else if (when === "start") seconds = startSeconds;
       else if (when === "end") seconds = endSeconds;
       else if (typeof when === "string" && when in law.marks) seconds = startSeconds + law.marks[when];
       else fail(ROLE, `${label}: ${written.move} is at ${JSON.stringify(when)}; a move is at "start", "end" or a mark of its law (${Object.keys(law.marks).join(", ") || "none"})`);
       if (!world.machines.has(move.machine)) fail(ROLE, `${label}: ${written.move} names "${move.machine}", which isn't a machine`);
-      moves.push({ ...move, key: moveKey(move.machine, move.from, move.to), seconds, event, label, act: acts.get(name), order: order++ });
+      moves.push({ ...move, key: moveKey(move.machine, move.from, move.to), seconds, moment, event, label, act: acts.get(name), order: order++ });
     }
     if (crossingsUsed < crossings.length) {
       const c = crossings[crossingsUsed];
       fail(ROLE, `${label}: its path crosses the ${c.opening.name} from the ${c.from} into the ${c.into}, but ${event.actor}'s place doesn't move with it`);
     }
   }
-  return moves.sort((a, b) => a.seconds - b.seconds || a.order - b.order);
+  // A named moment's moves have one and the same seconds (each is computed
+  // from the same anchor), so they sort together.
+  return moves.sort((a, b) => a.seconds - b.seconds || (a.moment === b.moment ? 0 : a.moment < b.moment ? -1 : 1) || a.order - b.order);
 }
 
 // Every sound and smell the events emit, timed: { kind, name, seconds, event }.
@@ -625,7 +655,7 @@ function solveOnce(world, plan, writtenByName, acts, shyEnds) {
   const statesBefore = [];            // per move: the states just before its moment
   for (let i = 0; i < moves.length;) {
     let j = i;
-    while (j < moves.length && moves[j].seconds === moves[i].seconds) j++;
+    while (j < moves.length && (moves[j].moment === moves[i].moment || moves[j].seconds - moves[i].seconds <= EPSILON_SECONDS)) j++;
     const moment = moves.slice(i, j), movedNow = new Set();
     for (const m of moment) {
       const machine = world.machines.get(m.machine);
