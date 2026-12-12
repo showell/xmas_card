@@ -50,7 +50,7 @@ seven.
 | 6 Trusting the cat | the wreck, the glance at the cat, the lecture (mishap 7, to her hand) | story/scene7.js | scene 4, end, and 5 |
 | 7 The ending | the clue, the bolt, the bone, the smile, the pink one hung (her beats 5 and 6) | story/scene8.js | scene 5 and 6 |
 
-How the files follow the new numbers is open question 1.
+How the files follow the new numbers is decided under "Open questions".
 
 ## The pipeline in one picture
 
@@ -351,7 +351,7 @@ yet do. Where an item names a v2 event, it is today's.
 5. **The cat moves from the sill to the armchair almost as soon as the tree
    comes in.** Today he moves at the indoor sproing (3.9 to 3.9c). From then
    on he watches from the armchair, which stands a real distance from the
-   tree. Whether the move plays on screen is open question 3.
+   tree. Whether the move plays on screen is open question 2.
 6. **The dog lies near the tree** and watches.
 7. **No decorating in this scene.** Today he hangs four ornaments here
    (3.30); the decorating starts in scene 3, from the box across the room.
@@ -438,7 +438,7 @@ yet do. Where an item names a v2 event, it is today's.
 1. **He walks in on the knocked-off ornaments** and lets out a frustrated
    sigh. He stares around in disbelief, and the scene is allowed to
    breathe. The thought bubble of the dog knocking the tree is open
-   question 2.
+   question 1.
 2. **He glances at the innocent-looking cat**, then turns his frustration on
    the dog: a stern lecture, told in a wagging finger, pointing at the
    ornaments by the dog's paws, and a head shake. He isn't a fool and isn't
@@ -584,18 +584,16 @@ slice.
 
 ## Open questions (each with a lean)
 
-1. **How do the files follow the seven scenes?** Today's event files are
-   numbered by v2's eight scenes, and every event id (2.16, 6.14) is an
-   anchor used across the code. *Lean: the director's and the editor's
-   files take the new numbers (`staging/scene1.js` covers the events of
-   `story/scene1.js` and `story/scene2.js`); the event files and their ids
-   stay as they are until slice 8, which proposes any renaming.* This is a
-   file-placement question for the orchestrator, not the showrunner.
-2. **Does the thought bubble of the dog knocking the tree play in scene 6?**
+**Decided (the orchestrator, file placement):** the director's and the
+editor's files take the seven scenes' numbers (`staging/scene1.js` covers
+the events of `story/scene1.js` and `story/scene2.js`); the event files and
+their ids stay as they are until slice 8, which proposes any renaming.
+
+1. **Does the thought bubble of the dog knocking the tree play in scene 6?**
    characters.md says it "may". *Lean: yes, briefly; it shows the viewer
    why the dog is a plausible suspect to him, and the thought bubble is
    already the card's grammar at the first revelation.*
-3. **Does the cat's move from the sill to the armchair play on screen?**
+2. **Does the cat's move from the sill to the armchair play on screen?**
    characters.md says only that it comes almost as soon as the tree comes
    in. *Lean: yes, briefly, in a wide; he is one of the four who share the
    frame whenever they can, and seeing him settle far from the tree starts
