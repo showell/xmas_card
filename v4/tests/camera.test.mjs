@@ -100,4 +100,17 @@ test("we see the cat get up and turn his head to the dog before he goes out of f
   for (const f of ALL.slice(n, m + Math.round(0.5 / DT))) for (const p of corners) assert.ok(inFrame(camOf(f), p), `the cat leaves the frame mid-turn at ${f.t} s`);
   const cam = camOf(ALL[m]), tall = cam.project([c.x, c.y, c.z]).y - cam.project([c.x, c.y + 0.45, c.z]).y;
   assert.ok(tall > 30, `the cat is ${tall.toFixed(0)} px tall`);
+  // He stays on the sill until we have seen it all.
+  for (const f of ALL.slice(n, m + Math.round(0.5 / DT))) assert.deepEqual([f.actors.cat.x, f.actors.cat.z, f.actors.cat.y], [c.x, c.z, c.y], `he leaves the sill before we see him turn, at ${f.t} s`);
+});
+
+test("down on the floor, the cat is hidden by the wall below the window", () => {
+  const down = ALL.findIndex((f, i) => i > 0 && f.actors.cat.y === 0 && ALL[i - 1].actors.cat.flight);
+  assert.ok(down > 0, "he lands");
+  // The line from the lens to the top of his head meets the front wall below the sill.
+  for (const f of ALL.slice(down)) {
+    const c = f.actors.cat, eye = lens(f.camera).position, top = [c.x, 0.45, c.z];
+    const k = (PLAN.F - eye[2]) / (top[2] - eye[2]), y = eye[1] + k * (top[1] - eye[1]);
+    assert.ok(y < PLAN.sill.y, `the cat shows over the sill at ${f.t} s`);
+  }
 });

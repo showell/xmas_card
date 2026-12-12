@@ -16,16 +16,18 @@
 //            out you go at a run; three feet out, go to your owner (your
 //            training: by him, keeping clear of the truck and the tree).
 //   Cat:     stay on the sill, watching him; when the dog is three feet out
-//            the door, notice the dog.
+//            the door, notice the dog: get up, look, and jump down off the
+//            sill into the room (out of sight behind the wall).
 //
 //   Camera 1: open on the whole house. When the truck stops, keep him on
-//            the left edge and bring the right edge in toward the cat. When
+//            the left edge and bring the right edge in, unhurried, toward
+//            the cat. When
 //            the dog is out the door, bring the right edge in past the cat,
 //            to just right of the door. (operator.mjs: how he does it.)
 //
 // It ends with the truck parked, the tree on the ground, him hunched over
-// it, the dog beside him, the door shut, the cat on the sill and her back
-// in the kitchen.
+// it, the dog beside him, the door shut, the cat on the living room floor
+// and her back in the kitchen.
 
 import * as husband from "../actors/husband.mjs";
 import * as wife from "../actors/wife.mjs";
@@ -75,12 +77,13 @@ export const cast = {
   ] },
   cat: { ...cat, steps: [
     { do: "notices", subject: "dog", cue: saw("the dog is out the door"), react: 0.2 },
+    { do: "jumps down", to: "below the sill" },
   ] },
 };
 
 export const crew = {
   operator: { ...operator, steps: [
-    { do: "frames", right: "the cat", cue: heard("the truck stops"), until: saw("the dog is out the door") },
+    { do: "frames", right: "the cat", ease: 2.0, cue: heard("the truck stops"), until: saw("the dog is out the door") },
     { do: "frames", right: "the door" },
   ] },
 };
@@ -98,7 +101,7 @@ export function primary(world) {
 export function over(world) {
   const a = world.actors, done = (n) => a[n].step >= cast[n].steps.length;
   const still = Object.values(a).every((x) => Math.abs(x.speed) < 0.02);
-  const settled = done("husband") && done("wife") && done("dog") && world.door.angle === 0 && world.tree.resting && a.dog.posture === "sit" && still;
+  const settled = done("husband") && done("wife") && done("dog") && done("cat") && world.door.angle === 0 && world.tree.resting && a.dog.posture === "sit" && still;
   if (settled && world.cutAt === undefined) world.cutAt = world.t + 1.0;
   if (!settled) world.cutAt = undefined;
   return world.cutAt !== undefined && world.t >= world.cutAt;

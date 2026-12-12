@@ -26,7 +26,7 @@
 // step under way, its standing orders. Nothing here knows a story time:
 // the scene runs until its call sheet is done.
 
-import { DT, stepWalker, easeNumbers } from "./body.mjs";
+import { DT, stepWalker, stepFlight, easeNumbers } from "./body.mjs";
 import { isOutdoors } from "./places.mjs";
 import { stepDoor } from "../house/door_opening.mjs";
 import { stepTree, carryTree } from "../props/tree.mjs";
@@ -116,7 +116,10 @@ function choose(cast, me, view) {
 function apply(world, me, d, cast) {
   if (d.drive) truck.step(world.truck, d.drive);
   if (me.riding) { /* placed with the truck in step 6 */ }
+  else if (me.flight) stepFlight(me);
   else stepWalker(me, d.walk ?? { speed: 0, heading: me.heading }, d.gait ?? cast.gait);
+  // A leap starts now: the body leaves the ground in the next frame.
+  if (d.leap) { me.flight = { ...d.leap }; me.speed = 0; me.yaw = 0; }
   if (d.pose) easeNumbers(me.pose, d.pose, cast.poseRates);
   for (const k of ["look", "mood"]) if (d[k] !== undefined) me[k] = d[k];
   if (d.door) world.door.push = d.door;

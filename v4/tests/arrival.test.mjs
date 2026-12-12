@@ -20,8 +20,9 @@ import * as scene from "../scenes/arrival.mjs";
 
 const take = run(scene), F = take.frames;
 // Top speeds and turn rates, a little over each body's limits.
-const SPEED = { husband: 1.3, wife: 1.45, dog: 2.05, cat: 0.01 };
-const YAW = { husband: 2.45, wife: 2.45, dog: 4.05, cat: 3.05 };
+// The cat's: his leap off the sill, and his whirl before it.
+const SPEED = { husband: 1.3, wife: 1.45, dog: 2.05, cat: 1.5 };
+const YAW = { husband: 2.45, wife: 2.45, dog: 4.05, cat: 6.05 };
 
 test("every actor moves continuously, at most its top speed and turn rate", () => {
   for (let i = 1; i < F.length; i++) for (const n of Object.keys(SPEED)) {
@@ -192,7 +193,21 @@ test("the dog keeps clear of the tree while it is carried or set down", () => {
   }
 });
 
-test("it ends as the next scene starts: parked, set down, hunched, the dog by him, the door shut, the cat on the sill, her in the kitchen", () => {
+test("the cat jumps down off the sill: he falls, never faster than gravity allows, and lands on the floor inside", () => {
+  const off = F.findIndex((f) => f.actors.cat.flight), down = F.findIndex((f, i) => i > off && f.actors.cat.y === 0);
+  assert.ok(off > 0 && down > off, "he jumps down and lands");
+  for (let i = off; i <= down; i++) {
+    const a = F[i - 1].actors.cat, b = F[i].actors.cat;
+    assert.ok(b.y <= a.y + 1.2 * DT + 1e-9 && b.y >= 0, `the cat's height jumps at ${F[i].t} s`);
+  }
+  for (const f of F.slice(down)) {
+    const c = f.actors.cat;
+    assert.equal(roomAt([c.x, c.z]), "living room");
+    assert.ok(dist([c.x, c.z], PLAN.spots["below the sill"]) < 0.05 && c.y === 0, `he is off his landing spot at ${f.t} s`);
+  }
+});
+
+test("it ends as the next scene starts: parked, set down, hunched, the dog by him, the door shut, the cat on the living room floor, her in the kitchen", () => {
   const last = F[F.length - 1], a = last.actors;
   assert.equal(last.truck.speed, 0);
   assert.ok(dist([last.truck.x, last.truck.z], PLAN.park) < 0.2, "the truck is parked in the driveway");
@@ -203,7 +218,8 @@ test("it ends as the next scene starts: parked, set down, hunched, the dog by hi
   assert.equal(a.dog.posture, "sit");
   assert.equal(roomAt([a.dog.x, a.dog.z]), "lawn");
   assert.equal(last.door.angle, 0);
-  assert.deepEqual([a.cat.x, a.cat.z], PLAN.spots.sill);
+  assert.ok(a.cat.y === 0 && roomAt([a.cat.x, a.cat.z]) === "living room", "the cat is on the floor");
+  assert.equal(a.cat.step, scene.cast.cat.steps.length);
   assert.equal(roomAt([a.wife.x, a.wife.z]), "kitchen");
   assert.deepEqual(take.end.tree.y, LYING_Y);
 });

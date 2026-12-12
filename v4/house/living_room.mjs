@@ -12,6 +12,7 @@ export function place(box) {
   return {
     box, window, sill,
     arch: { name: "arch", x: box.x0, a: F + SIZE.arch[0], b: F + SIZE.arch[1] },
-    spots: { sill: [(sill.x0 + sill.x1) / 2, F + 0.25] },
+    // The cat's sill, and the floor just inside it, where he jumps down to.
+    spots: { sill: [(sill.x0 + sill.x1) / 2, F + 0.25], "below the sill": [(sill.x0 + sill.x1) / 2 + 0.3, F + 1.0] },
   };
 }

@@ -9,7 +9,9 @@
 //   frames, right: <mark>   the left edge on the husband, the right edge
 //                           easing toward the mark: "the cat" (just past
 //                           him on the sill) or "the door" (just past its
-//                           right jamb; the door never leaves the frame)
+//                           right jamb; the door never leaves the frame);
+//                           `ease`, if given, is how unhurried the right
+//                           edge is (its time constant, seconds)
 //
 // The tilt: as he zooms in, he tilts down to keep the actors' feet (the
 // husband's, and the dog's when he is outside) a fifth of the way up from
@@ -65,7 +67,7 @@ export const tasks = {
     me.left = bearing([p[0] - PADDING_PER_METRE * progress, p[1]]) - margin;
     const mark = bearing(MARKS[s.right]) + margin;
     me.right = me.right ?? cam.yaw + fov / 2;
-    me.right += (mark - me.right) * (DT / EASE);
+    me.right += (mark - me.right) * (DT / (s.ease ?? EASE));
     const fovDeg = (me.right - me.left) / RAD;
     const a = view.world.actors, feet = [[a.husband.x, a.husband.z]];
     if (isOutdoors([a.dog.x, a.dog.z])) feet.push([a.dog.x, a.dog.z]);

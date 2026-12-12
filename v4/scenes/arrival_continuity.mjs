@@ -45,6 +45,6 @@ export function end(world) {
     husband: { ...pick(a.husband), pose: a.husband.pose },
     wife: { ...pick(a.wife), room: "kitchen" },
     dog: { ...pick(a.dog), posture: a.dog.posture },
-    cat: { ...pick(a.cat), y: a.cat.y, watching: a.cat.watching },
+    cat: { ...pick(a.cat), y: a.cat.y, room: "living room" },
   };
 }

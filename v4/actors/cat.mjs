@@ -7,15 +7,24 @@
 // cues it ("the dog is out the door"), and "notices" turns his head to it
 // with a flick of the ears. He starts out watching the husband (his truck,
 // while he drives).
+//
+// He can jump down off the sill into the room: once he is up and has had
+// his look, he whirls round to face the room and leaps; he falls behind the
+// wall below the window, and on the floor he idles.
 
 import { SPOTS } from "../world/places.mjs";
-import { headingTo, wrap, dist, clamp } from "../world/body.mjs";
+import { headingTo, wrap, dist, clamp, leap } from "../world/body.mjs";
 
 export const name = "cat";
 // His body turns slowly on the sill; his head leads it, quickly.
 export const gait = { accel: 2, decel: 3, yawRate: 0.7, yawAccel: 2 };
+// To jump, he whirls round, as a cat does.
+export const WHIRL = { accel: 2, decel: 3, yawRate: 6, yawAccel: 40 };
 // His head turns quickly (nod: radians, chin down); his body slowly.
 export const poseRates = { eye: 5, flick: 2.5, twitch: 6, nod: 3, look: 3, rise: 2.5 };
+// How long he looks at what he noticed before he jumps down (seconds), and
+// how hard he springs up as he leaves the sill (m/s).
+const LOOK = 1.0, SPRING = 1.2;
 
 export function start(spot, heading) {
   const [x, z] = SPOTS[spot];
@@ -29,7 +38,23 @@ export const tasks = {
     me.watching = s.subject; me.noticedAt = view.t; me.alert = true;
     return { ...standing(me, view), done: true, keep: true };
   },
+  // He jumps down to `to`, a spot on the floor: when he is up and has
+  // looked a moment, he whirls to face it and leaps. Done when he lands.
+  "jumps down"(me, view, s) {
+    if (me.y === 0 && !me.flight) return { ...idle(me), done: true, keep: true };
+    if (me.flight) return idle(me);
+    const look = standing(me, view);
+    if (me.pose.rise < 0.98 || view.t - me.noticedAt < LOOK) return look;
+    const to = SPOTS[s.to], here = [me.x, me.z], heading = headingTo(here, to);
+    if (Math.abs(wrap(heading - me.heading)) > 0.1 || Math.abs(me.yaw) > 0.5) return { ...look, walk: { speed: 0, heading }, gait: WHIRL };
+    return { ...look, walk: { speed: 0, heading }, leap: leap(here, me.y, to, SPRING) };
+  },
 };
+
+// Idle: on the floor, out of sight, he sits.
+function idle(me) {
+  return { walk: { speed: 0, heading: me.heading }, pose: { eye: 1, flick: 0.5, twitch: 0, nod: 0, look: 0, rise: me.flight ? 1 : 0 } };
+}
 
 // Where his subject is, and how high to look: the husband (or his truck,
 // while he rides), or the dog.
@@ -40,6 +65,7 @@ function subject(world, who) {
 }
 
 export function standing(me, view) {
+  if (me.y === 0 || me.flight) return idle(me);
   const t = view.t, s = subject(view.world, me.watching), here = [me.x, me.z];
   const bearing = headingTo(here, s.at), off = wrap(bearing - me.heading);
   // The head leads: it points where the subject is, down at the dog just

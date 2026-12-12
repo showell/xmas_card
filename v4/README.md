@@ -28,9 +28,9 @@ Every frame (`world/sim.mjs`), in this order:
 
 A scene (`scenes/arrival.mjs`) is a call sheet. For each actor it lists the
 directions, each perhaps waiting on a cue the actor must perceive (the wife
-waits for the truck door's clunk). It also lists the standing orders (the
-dog goes to his owner and keeps clear of the tree; the cat stays on the
-sill). It sets no times. Each direction ends when it is true in the world,
+waits for the engine to cut). It also lists the standing orders (the dog
+goes to his owner and keeps clear of the tree; the cat watches from the
+sill until he jumps down, then idles on the floor). It sets no times. Each direction ends when it is true in the world,
 and the scene takes its natural length. Its last frame is saved as the next
 scene's starting state, for continuity.
 
