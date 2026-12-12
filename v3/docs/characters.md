@@ -23,7 +23,11 @@ turkey, the cat's tells) is table stakes for watching, never the story.
 
 - **The husband** obeys his wife, trusts the cat, and misunderstands the
   dog.
-- **The wife** competently fixes problems as she sees them.
+- **The wife** competently fixes problems as she sees them, the people
+  problem first: she stops the unfair lecture, reveals the truth with a
+  look, rewards the wronged dog and puts the pink ornament back. The
+  knocked ornaments are a mess, not an injustice; they wait until after
+  the final image, so nobody should tidy them into it.
 - **The cat** plans and schemes and waits for the owners to leave, but
   thinks the dog too dumb to worry about.
 - **The dog** follows his male owner around, mostly ignores the cat, and
