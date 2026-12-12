@@ -1,0 +1,254 @@
+// State machines as data, built against the closed inventory (machines.md
+// sections 2 and 9). A machine is written:
+//
+//   { name, owner, states: [...], initial, moves: [...], movers?: [...], final? }
+//
+// `owner` is the actor or prop the machine belongs to; a fixture has no
+// machine. A move is written as text, "a -> b" (a chain "a -> b -> c" is
+// one move per link) or "a <-> b" (both ways), or as an object
+//
+//   { move: "a -> b", movers?: [actors], guards?: [guard, ...] }
+//
+// Movers (G2). A prop's every move names the characters who may make it,
+// once: either `movers` on the machine (one mover list covers every move)
+// or `movers` on each move, never both. An actor's machines name no
+// movers: they move only by that actor's own events.
+//
+// Guards (G1, G4, G5, G12). A move's guards are a list, and all must hold.
+// Each guard is an object with one form:
+//
+//   { when: "M: a | b" }     machine M is in one of the states
+//   { all:  "G: a | b" }     every machine of group G is in one of the states
+//   { none: "G: a | b" }     no machine of group G is
+//   { any:  "G: a | b" }     at least one machine of group G is
+//   { on:   "M: a -> b" }    the same event makes that move of M too; and,
+//                            both ways, that move can't happen without this one
+//
+// `when`, `all`, `none` and `any` read the world as it stands before the
+// event; `on` reads the event's own moves (see events.mjs, applyEvent).
+//
+// Final states (G3). `final` names the state the machine must end the story
+// in. It must be absorbing (no move out), and the end check (checkFinalStates
+// in events.mjs) holds every machine to it.
+//
+// Groups (G1). `groups: { name: [machine names] }` declares the groups a
+// quantifier reads.
+//
+//   buildWorld({ inventory, machines, groups }) -> the built world
+
+import { fail, refuseUnknownFields } from "./errors.mjs";
+
+const MACHINE_FIELDS = ["name", "owner", "states", "initial", "moves", "movers", "final"];
+const MOVE_FIELDS = ["move", "movers", "guards"];
+const GUARD_FORMS = ["when", "all", "none", "any", "on"];
+
+// The role that owns a machine's declaration: an actor's machines are the
+// actors', a prop's are set and props'.
+function roleOfOwnerKind(kind) {
+  return kind === "actors" ? "actors" : "set and props";
+}
+
+// "M: a | b" -> { name: "M", states: ["a", "b"] }.
+export function parseStateSet(role, where, text) {
+  const i = typeof text === "string" ? text.indexOf(":") : -1;
+  const name = i < 0 ? "" : text.slice(0, i).trim();
+  const states = i < 0 ? [] : text.slice(i + 1).split("|").map((s) => s.trim());
+  if (!name || states.length === 0 || states.some((s) => !s)) fail(role, `${where}: a state set is written "name: a | b", got ${JSON.stringify(text)}`);
+  if (new Set(states).size !== states.length) fail(role, `${where}: ${JSON.stringify(text)} names a state twice`);
+  return { name, states };
+}
+
+// "M: a -> b" -> { machine: "M", from: "a", to: "b" }.
+export function parseMoveRef(role, where, text) {
+  const i = typeof text === "string" ? text.indexOf(":") : -1;
+  const machine = i < 0 ? "" : text.slice(0, i).trim();
+  const ends = i < 0 ? [] : text.slice(i + 1).split("->").map((s) => s.trim());
+  if (!machine || ends.length !== 2 || ends.some((s) => !s) || ends[0].endsWith("<")) fail(role, `${where}: a move is written "machine: a -> b", got ${JSON.stringify(text)}`);
+  return { machine, from: ends[0], to: ends[1] };
+}
+
+// The key a move is known by: "M: a -> b".
+export function moveKey(machine, from, to) {
+  return `${machine}: ${from} -> ${to}`;
+}
+
+// A move's text -> its links [from, to]: "a -> b -> c" or "a <-> b".
+function parseMoveText(role, where, text) {
+  if (typeof text !== "string") fail(role, `${where}: a move is text, got ${JSON.stringify(text)}`);
+  const bothWays = text.split("<->").map((s) => s.trim());
+  if (bothWays.length === 2) {
+    if (bothWays.some((s) => !s || s.includes("->"))) fail(role, `${where}: "a <-> b" joins two states, got "${text}"`);
+    return [[bothWays[0], bothWays[1]], [bothWays[1], bothWays[0]]];
+  }
+  if (bothWays.length > 2) fail(role, `${where}: "a <-> b" joins two states, got "${text}"`);
+  const chain = text.split("->").map((s) => s.trim());
+  if (chain.length < 2 || chain.some((s) => !s)) fail(role, `${where}: a move is "a -> b", "a -> b -> c" or "a <-> b", got "${text}"`);
+  const links = [];
+  for (let i = 1; i < chain.length; i++) links.push([chain[i - 1], chain[i]]);
+  return links;
+}
+
+function parseGuard(role, where, guard) {
+  if (guard === null || typeof guard !== "object" || Array.isArray(guard)) fail(role, `${where}: a guard is an object with one form (${GUARD_FORMS.join(", ")}), got ${JSON.stringify(guard)}`);
+  const forms = Object.keys(guard);
+  if (forms.length !== 1) fail(role, `${where}: a guard has exactly one form, got ${forms.length === 0 ? "none" : forms.join(" and ")}; several guards are several entries of the list`);
+  const form = forms[0];
+  if (!GUARD_FORMS.includes(form)) fail(role, `${where}: unknown guard form "${form}"; allowed: ${GUARD_FORMS.join(", ")}`);
+  if (form === "on") return { form, ...parseMoveRef(role, `${where}, its "on" guard`, guard.on) };
+  const { name, states } = parseStateSet(role, `${where}, its "${form}" guard`, guard[form]);
+  return form === "when" ? { form, machine: name, states } : { form, group: name, states };
+}
+
+function nameListOf(role, where, list) {
+  if (!Array.isArray(list) || list.length === 0) fail(role, `${where}: movers is a non-empty list of actors, got ${JSON.stringify(list)}`);
+  if (new Set(list).size !== list.length) fail(role, `${where}: movers names an actor twice`);
+  return list;
+}
+
+// One machine as written -> its record, with its move table:
+// from -> to -> { movers: [actors] | null (an actor's own), guards: [parsed] }.
+function buildMachine(inventory, spec) {
+  if (spec === null || typeof spec !== "object") fail("set and props", `a machine is an object, got ${JSON.stringify(spec)}`);
+  const name = spec.name;
+  if (typeof name !== "string" || !name.trim() || name !== name.trim() || /[:|]|->/.test(name)) fail("set and props", `a machine's name is trimmed, non-empty text with no ":", "|" or "->", got ${JSON.stringify(name)}`);
+  const ownerKind = inventory.kindOf(spec.owner);
+  if (ownerKind === undefined) fail("set and props", `machine ${name}: its owner ${JSON.stringify(spec.owner)} isn't in the inventory; nothing outside it may appear`);
+  if (ownerKind === "fixtures") fail("set and props", `machine ${name}: its owner "${spec.owner}" is a fixture, and a fixture never moves, so it has no machine`);
+  const role = roleOfOwnerKind(ownerKind);
+  const what = `machine ${name}`;
+  refuseUnknownFields(role, what, spec, MACHINE_FIELDS);
+
+  if (!Array.isArray(spec.states) || spec.states.length < 2) fail(role, `${what}: states is a list of at least two states`);
+  for (const s of spec.states) {
+    if (typeof s !== "string" || !s.trim() || s !== s.trim() || /[|]|->/.test(s)) fail(role, `${what}: a state is trimmed, non-empty text with no "|" or "->", got ${JSON.stringify(s)}`);
+  }
+  const states = new Set(spec.states);
+  if (states.size !== spec.states.length) fail(role, `${what}: a state is listed twice`);
+  if (!states.has(spec.initial)) fail(role, `${what}: initial ${JSON.stringify(spec.initial)} isn't one of its states`);
+
+  const isActorMachine = ownerKind === "actors";
+  if (isActorMachine && spec.movers !== undefined) fail("actors", `${what}: an actor's machine names no movers; it moves only by ${spec.owner}'s own events`);
+  const machineMovers = spec.movers === undefined ? null : nameListOf(role, what, spec.movers);
+
+  const table = new Map(spec.states.map((s) => [s, new Map()]));
+  if (!Array.isArray(spec.moves) || spec.moves.length === 0) fail(role, `${what}: moves is a non-empty list`);
+  for (const entry of spec.moves) {
+    const written = typeof entry === "string" ? { move: entry } : entry;
+    if (written === null || typeof written !== "object") fail(role, `${what}: a move is text or { move, movers?, guards? }, got ${JSON.stringify(entry)}`);
+    const where = `${what}, move "${written.move}"`;
+    refuseUnknownFields(role, where, written, MOVE_FIELDS);
+    if (written.movers !== undefined && isActorMachine) fail("actors", `${where}: an actor's machine names no movers; it moves only by ${spec.owner}'s own events`);
+    if (written.movers !== undefined && machineMovers) fail(role, `${where}: movers are named on the machine and on the move; name them in one place`);
+    const movers = isActorMachine ? null : written.movers !== undefined ? nameListOf(role, where, written.movers) : machineMovers;
+    if (!isActorMachine && !movers) fail(role, `${where}: a prop's move names its movers (on the move, or once on the machine); only a character moves a prop`);
+    if (written.guards !== undefined && !Array.isArray(written.guards)) fail(role, `${where}: guards is a list, all of which must hold`);
+    const guards = (written.guards ?? []).map((g) => parseGuard(role, where, g));
+    for (const [from, to] of parseMoveText(role, where, written.move)) {
+      for (const s of [from, to]) if (!states.has(s)) fail(role, `${where}: "${s}" isn't one of its states`);
+      if (from === to) fail(role, `${where}: a move leads to another state`);
+      if (table.get(from).has(to)) fail(role, `${where}: ${from} -> ${to} is written twice`);
+      table.get(from).set(to, { movers, guards });
+    }
+  }
+
+  // Movers are actors who may move props, and furniture only by the strong.
+  if (!isActorMachine) {
+    const isFurniture = inventory.furniture.has(spec.owner);
+    for (const [from, outs] of table) for (const [to, { movers }] of outs) {
+      const where = `${what}, move ${from} -> ${to}`;
+      for (const mover of movers) {
+        const kind = inventory.kindOf(mover);
+        if (kind !== "actors") fail("set and props", `${where}: mover "${mover}" is ${kind ? `one of the ${kind}` : "not in the inventory"}; only a character moves a prop`);
+        if (inventory.actorsWhoMoveNoProp.has(mover)) fail("set and props", `${where}: mover "${mover}" moves no prop`);
+        if (isFurniture && !inventory.actorsStrongEnoughForFurniture.has(mover)) fail("set and props", `${where}: "${spec.owner}" is furniture, and "${mover}" isn't strong enough to move furniture`);
+      }
+    }
+  }
+
+  let final = null;
+  if (spec.final !== undefined) {
+    if (!states.has(spec.final)) fail(role, `${what}: final ${JSON.stringify(spec.final)} isn't one of its states`);
+    const outs = [...table.get(spec.final).keys()];
+    if (outs.length > 0) fail(role, `${what}: final state "${spec.final}" has a move out (to ${outs.join(", ")}); a final state is absorbing`);
+    final = spec.final;
+  }
+
+  return Object.freeze({ name, owner: spec.owner, ownerKind, role, states, initial: spec.initial, final, table });
+}
+
+// The guards' names must name what exists: machines, groups, states, moves.
+function checkGuardReferences(machine, machines, groups) {
+  for (const [from, outs] of machine.table) for (const [to, { guards }] of outs) {
+    const where = `machine ${machine.name}, move ${from} -> ${to}`;
+    for (const guard of guards) {
+      if (guard.form === "when" || guard.form === "on") {
+        const read = machines.get(guard.machine);
+        if (!read) fail(machine.role, `${where}: its "${guard.form}" guard names "${guard.machine}", which isn't a machine`);
+        if (read === machine) fail(machine.role, `${where}: its "${guard.form}" guard reads its own machine`);
+        if (guard.form === "when") {
+          for (const s of guard.states) if (!read.states.has(s)) fail(machine.role, `${where}: its "when" guard names "${s}", which isn't a state of ${read.name}`);
+        } else if (!read.table.get(guard.from)?.has(guard.to)) {
+          fail(machine.role, `${where}: its "on" guard names ${moveKey(guard.machine, guard.from, guard.to)}, which isn't a move of ${read.name}`);
+        }
+      } else {
+        const members = groups.get(guard.group);
+        if (!members) fail(machine.role, `${where}: its "${guard.form}" guard names "${guard.group}", which isn't a group`);
+        for (const s of guard.states) {
+          if (!members.some((m) => machines.get(m).states.has(s))) fail(machine.role, `${where}: its "${guard.form}" guard names "${s}", which is a state of no machine in group "${guard.group}"`);
+        }
+      }
+    }
+  }
+}
+
+function buildGroups(spec, machines) {
+  const role = "script supervisor";
+  const groups = new Map();
+  if (spec === undefined) return groups;
+  if (spec === null || typeof spec !== "object" || Array.isArray(spec)) fail(role, "groups: an object from group name to a list of machine names");
+  for (const name of Object.keys(spec)) {
+    if (!name.trim() || name !== name.trim() || name.includes(":")) fail(role, `groups: a group's name is trimmed, non-empty text with no ":", got ${JSON.stringify(name)}`);
+    if (machines.has(name)) fail(role, `groups: "${name}" is the name of a machine too; one name, one meaning`);
+    const members = spec[name];
+    if (!Array.isArray(members) || members.length === 0) fail(role, `group "${name}": a non-empty list of machine names`);
+    if (new Set(members).size !== members.length) fail(role, `group "${name}": a machine is listed twice`);
+    for (const m of members) if (!machines.has(m)) fail(role, `group "${name}": "${m}" isn't a machine`);
+    groups.set(name, Object.freeze([...members]));
+  }
+  return groups;
+}
+
+export function buildWorld({ inventory, machines: machineSpecs, groups: groupSpec, ...rest }) {
+  refuseUnknownFields("set and props", "world", rest, []);
+  if (!Array.isArray(machineSpecs)) fail("set and props", "world: machines is a list");
+  const machines = new Map();
+  for (const spec of machineSpecs) {
+    const machine = buildMachine(inventory, spec);
+    if (machines.has(machine.name)) fail(machine.role, `machine ${machine.name} is declared twice`);
+    machines.set(machine.name, machine);
+  }
+  const owned = new Set([...machines.values()].map((m) => m.owner));
+  for (const prop of inventory.props) if (!owned.has(prop)) fail("set and props", `prop "${prop}" has no machine; an object that never moves is a fixture`);
+  for (const actor of inventory.actors) if (!owned.has(actor)) fail("actors", `actor "${actor}" has no machine`);
+
+  const groups = buildGroups(groupSpec, machines);
+  for (const machine of machines.values()) checkGuardReferences(machine, machines, groups);
+
+  // The `on` ties, indexed by the move they name: "M: a -> b" -> the moves
+  // whose guards say `on` it. applyEvent reads it to check ties both ways.
+  const movesTiedTo = new Map();
+  for (const machine of machines.values()) for (const [from, outs] of machine.table) for (const [to, { guards }] of outs) {
+    for (const guard of guards) if (guard.form === "on") {
+      const key = moveKey(guard.machine, guard.from, guard.to);
+      if (!movesTiedTo.has(key)) movesTiedTo.set(key, []);
+      movesTiedTo.get(key).push({ machine: machine.name, from, to });
+    }
+  }
+
+  return Object.freeze({ inventory, machines, groups, movesTiedTo });
+}
+
+// Every machine's initial state: machine name -> state.
+export function initialStates(world) {
+  return new Map([...world.machines.values()].map((m) => [m.name, m.initial]));
+}
