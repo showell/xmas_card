@@ -81,11 +81,11 @@ export function floorPlan() {
     marks: {
       // The street, the driveway and the truck.
       "on the street": [17, -1.8],                 // where the truck comes from, east (v1 truckPose)
-      "the turn in": [3.1, -1.8],
-      "the cab": [3.1, 13.6],                      // the driver's seat, parked; the truck's own place is its driver's seat
+      "the turn in": [3.1, 1.2],                   // he angles across the street, so the bed (2.8 m behind) clears the far kerb as he turns in
+      "the cab": [3.1, 13.6],                      // the driver's seat, parked
+      "the parked truck": [3.1, 13.6, 0.9],        // the truck's own place: its wheel, at his hands' height
       "the cab door": [1.9, 13.6],                 // west of the cab, the driver's side
       "behind the truck": [1.9, 9.9],
-      "the truck bed": [3.2, 10.8, 0.55],          // the bagged tree in the bed, at its tailgate end
       // The lawn.
       "by the tailgate": [3.8, 10.2],              // on the lawn, within reach of the bed
       "halfway": [8.0, 12.5],                      // where he sets the tree down, tired, halfway to the door
@@ -107,6 +107,7 @@ export function floorPlan() {
       "inside the front door": [12.9, 16.7],       // the dog before he goes out, and when he bolts in
       "just inside": [12.6, 16.6],                 // where he heels the door shut, arms full
       "the hall's middle": [12.6, 20.0],
+      "by the kitchen door": [12.4, 23.1],         // the hall side of the kitchen doorway
       "the cat in the hall": [12.6, 18.6],
       // The living room.
       "on the sill": [14.7, 16.25, 0.9],
@@ -124,11 +125,8 @@ export function floorPlan() {
       "under the stand's west side": [18.0, 24.2],
       "under the stand's east side": [18.8, 24.2],
       "across the room": [17.0, 19.5],                 // the ornament box, toward the south wall, 4.9 m from the tree
-      "in the ornament box": [17.0, 19.5, 0.2],
-      "on top of the ornaments": [17.0, 19.5, 0.3],
       "beside the armchair": [13.95, 23.15],
       "next to the tree": [19.4, 23.3],
-      "on the side table": [19.4, 23.3, 0.6],
       "the tree's foot": [17.9, 23.4],
       "the pine needle on the tree": [18.4, 23.9, 1.25],
       "the bone by the dog": [17.1, 22.9],

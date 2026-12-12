@@ -6,16 +6,16 @@
 // state is marked WORLD: a prop moves between two marks only in a hand or a
 // mouth, on a wearer, or along a physics law's path (audit.mjs (b)).
 //
-// RIDES: a prop that machines.md places on another moving prop (the tree in
-// the truck's bed, the bag and the rope around the tree, the ornaments and
-// the star in the box) has no place that moves with its carrier in v3/world
-// yet; each such place is a fixed mark here, marked RIDES, and is wrong
-// while its carrier moves. See the report: a world gap.
+// A prop that machines.md places on another prop (the tree in the truck's
+// bed, the bag and the rope around the tree, the ornaments and the star in
+// the box, the box on the side table) rides on it ({ on: carrier, at }), so
+// it moves with its carrier (v3/world/README.md).
 
 import { ORNAMENTS } from "./inventory.mjs";
 
 const held = (actor, hands) => ({ heldBy: actor, hands });
 const worn = (actor, at) => ({ wornBy: actor, at });
+const on = (carrier, at = [0, 0, 0]) => ({ on: carrier, at });
 
 // ---- the actors' machines (machines.md 3) ----
 
@@ -44,7 +44,7 @@ const actorMachines = [
     initial: "standing",
     moves: [
       { move: "standing -> thrown back", guards: [{ forcedBy: "tree: on the lawn, bagged -> open on the lawn" }] },
-      { move: "standing -> flung back", guards: [{ forcedBy: "tree: jammed in the doorway -> open at the door" }] },
+      { move: "standing -> flung back", guards: [{ forcedBy: "tree: charged into -> open at the door" }] },
       "thrown back -> lying", "flung back -> lying",
       "lying -> sitting, dazed -> standing",
       { move: "standing -> entwined, on his feet", guards: [{ forcedBy: "bag: loosely around the tree -> on him" }] },
@@ -193,20 +193,24 @@ const actorMachines = [
 
 const propMachines = [
   {
-    // 4.1. He drives it in: held in both hands at the wheel, it goes where he
-    // goes, and parks at the cab, its own place being its driver's seat.
+    // 4.1. He drives it in (the drive law): held in both hands at the wheel,
+    // it goes where he goes, and parks with its wheel where it was, nose
+    // north; its place is its wheel, so the tree in its bed rides 2.8 m
+    // behind and 0.35 m below.
     name: "truck", owner: "truck", movers: ["robot"], means: "hands 2",
     states: ["arriving", "parked"], initial: "arriving",
     moves: ["arriving -> parked"],
-    places: { "arriving": held("robot", 2), "parked": "the cab" },
+    places: { "arriving": held("robot", 2), "parked": "the parked truck" },
     widths: { "arriving": 1.8, "parked": 1.8 },
     final: "parked",
   },
   {
     // 4.2, with WORLD's held states where he moves it between marks, and
-    // characters.md's lean (west, then east, then straight).
+    // characters.md's lean (west, then east, then straight). The doorway's
+    // escalation (shots.md 4, v1): each shove springs back ("shoved"); the
+    // charge ("charged into") springs back and flings him.
     name: "tree", owner: "tree", movers: ["robot"],
-    states: ["in the truck", "carried off the truck", "on the lawn, bagged", "open on the lawn", "pushed at the door", "jammed in the doorway", "open at the door", "loosely re-bagged", "sprung open again", "bagged with a bow", "carried in", "set down in the living room", "open in the living room", "walked up to the stand", "in the stand, leaning west", "in the stand, leaning east", "in the stand, propped"],
+    states: ["in the truck", "carried off the truck", "on the lawn, bagged", "open on the lawn", "pushed at the door", "jammed in the doorway", "shoved", "charged into", "open at the door", "loosely re-bagged", "sprung open again", "bagged with a bow", "carried in", "set down in the living room", "open in the living room", "walked up to the stand", "in the stand, leaning west", "in the stand, leaning east", "in the stand, propped"],
     initial: "in the truck",
     moves: [
       { move: "in the truck -> carried off the truck", means: "hands 2", guards: [{ when: "robot place: outdoors" }] },
@@ -214,7 +218,10 @@ const propMachines = [
       { move: "on the lawn, bagged -> open on the lawn", means: "spring", guards: [{ forcedBy: "rope: around the bag -> on the lawn, short" }] },
       { move: "open on the lawn -> pushed at the door", means: "hands 2", guards: [{ when: "front door: open for the tree" }] },
       { move: "pushed at the door -> jammed in the doorway", means: "hands 2" },
-      { move: "jammed in the doorway -> open at the door", means: "spring" },
+      { move: "jammed in the doorway -> shoved", means: "hands 2" },
+      { move: "shoved -> jammed in the doorway", means: "spring" },
+      { move: "jammed in the doorway -> charged into", means: "hands 2" },
+      { move: "charged into -> open at the door", means: "spring" },
       { move: "open at the door -> loosely re-bagged", means: "hands 1", guards: [{ on: "bag: in his hands -> loosely around the tree" }] },
       { move: "loosely re-bagged -> sprung open again", means: "spring" },
       { move: "sprung open again -> bagged with a bow", means: "hands 1", guards: [{ on: "rope: in his hands -> tied in a bow" }] },
@@ -227,12 +234,14 @@ const propMachines = [
       { move: "in the stand, leaning east -> in the stand, propped", means: "hands 1", guards: [{ on: "smaller book: in his hands -> under the stand's east side" }] },
     ],
     places: {
-      "in the truck": "the truck bed",                    // RIDES the truck
+      "in the truck": on("truck", [0, -2.8, -0.35]),     // in the bed, at its tailgate end
       "carried off the truck": held("robot", 2),
       "on the lawn, bagged": "the tree on the lawn",
       "open on the lawn": "the tree on the lawn",
       "pushed at the door": held("robot", 2),             // WORLD: he drags it by the tip
       "jammed in the doorway": "the tree at the door",
+      "shoved": "the tree at the door",
+      "charged into": "the tree at the door",
       "open at the door": "the tree at the door",
       "loosely re-bagged": "the tree at the door",
       "sprung open again": "the tree at the door",
@@ -247,7 +256,7 @@ const propMachines = [
     },
     widths: {
       "in the truck": 0.6, "carried off the truck": 0.6, "on the lawn, bagged": 0.6, "open on the lawn": 1.6,
-      "pushed at the door": 1.6, "jammed in the doorway": 1.6, "open at the door": 1.6, "loosely re-bagged": 0.7,
+      "pushed at the door": 1.6, "jammed in the doorway": 1.6, "shoved": 1.6, "charged into": 1.6, "open at the door": 1.6, "loosely re-bagged": 0.7,
       "sprung open again": 1.6, "bagged with a bow": 0.6, "carried in": 0.6, "set down in the living room": 0.6,
       "open in the living room": 1.6, "walked up to the stand": 1.6, "in the stand, leaning west": 1.6,
       "in the stand, leaning east": 1.6, "in the stand, propped": 1.6,
@@ -256,7 +265,11 @@ const propMachines = [
   },
   {
     // 4.3. The bag pops off where the tree lies, so the sproing carries it
-    // no distance; after he wriggles free it lies by him, by the door.
+    // no distance; after he wriggles free it lies by him, by the door. The
+    // second sproing flings it onto him (a fling, in the careless re-bag's
+    // act, starting where his hands touched it): it lands after the tree has
+    // begun to spring, so it isn't tied to the tree's move at one moment.
+    // He works it off by hand (a foot can't reach his head).
     name: "bag", owner: "bag", movers: ["robot"],
     states: ["around the tree", "on the lawn", "in his hands", "loosely around the tree", "on him", "off him, on the lawn", "under the bow", "on the living-room floor"],
     initial: "around the tree",
@@ -264,27 +277,27 @@ const propMachines = [
       { move: "around the tree -> on the lawn", means: "spring", guards: [{ forcedBy: "tree: on the lawn, bagged -> open on the lawn" }] },
       { move: "on the lawn -> in his hands", means: "hands 1" },
       { move: "in his hands -> loosely around the tree", means: "hands 1", guards: [{ on: "tree: open at the door -> loosely re-bagged" }] },
-      { move: "loosely around the tree -> on him", means: "spring", guards: [{ forcedBy: "tree: loosely re-bagged -> sprung open again" }] },
-      { move: "on him -> off him, on the lawn", means: "foot" },
+      { move: "loosely around the tree -> on him", means: "spring" },
+      { move: "on him -> off him, on the lawn", means: "hands 1" },
       { move: "off him, on the lawn -> in his hands", means: "hands 1" },
       { move: "in his hands -> under the bow", means: "hands 1", guards: [{ on: "tree: sprung open again -> bagged with a bow" }] },
       { move: "under the bow -> on the living-room floor", means: "spring", guards: [{ forcedBy: "rope: tied in a bow -> on the living-room floor" }] },
     ],
     places: {
-      "around the tree": "the tree on the lawn",          // RIDES the tree (in the truck, carried)
+      "around the tree": on("tree"),
       "on the lawn": "the tree on the lawn",
       "in his hands": held("robot", 1),
       "loosely around the tree": "the tree at the door",
       "on him": worn("robot", "head"),
       "off him, on the lawn": "the bag off him",
-      "under the bow": "the tree at the door",            // RIDES the tree (carried in)
+      "under the bow": on("tree"),
       "on the living-room floor": "the living-room floor by the tree",
     },
     final: "on the living-room floor",
   },
   {
-    // 4.4. WORLD: he sets the rope down by the door while he re-bags
-    // carelessly (a question in the report).
+    // 4.4. He sets the rope down by the door while he re-bags carelessly
+    // (decided: the hands rule makes him; the bag and the tree take both).
     name: "rope", owner: "rope", movers: ["robot"],
     states: ["around the bag", "on the lawn, short", "in his hands", "by the door", "tied in a bow", "on the living-room floor"],
     initial: "around the bag",
@@ -297,22 +310,22 @@ const propMachines = [
       { move: "tied in a bow -> on the living-room floor", means: "hands 1", guards: [{ when: "robot place: in the living room" }] },
     ],
     places: {
-      "around the bag": "the tree on the lawn",           // RIDES the tree
+      "around the bag": on("bag"),
       "on the lawn, short": "the tree on the lawn",
       "in his hands": held("robot", 1),
       "by the door": "the rope by the door",
-      "tied in a bow": "the tree at the door",            // RIDES the tree (carried in)
+      "tied in a bow": on("tree"),
       "on the living-room floor": "the living-room floor by the tree",
     },
     final: "on the living-room floor",
   },
   {
-    // 4.5. His chest hatch: the world's worn spots have no chest, so "back"
-    // (1.1 m) stands for it (a question in the report).
+    // 4.5. His chest hatch, his tool stash.
     name: "scissors", owner: "scissors", movers: ["robot"], means: "hands 1",
     states: ["in the hatch", "in his hand", "on the lawn"], initial: "in the hatch",
     moves: ["in the hatch -> in his hand -> on the lawn"],
-    places: { "in the hatch": worn("robot", "back"), "in his hand": held("robot", 1), "on the lawn": "the scissors on the lawn" },
+    places: { "in the hatch": worn("robot", "chest"), "in his hand": held("robot", 1), "on the lawn": "the scissors on the lawn" },
+    widths: { "in the hatch": 0.2, "in his hand": 0.2, "on the lawn": 0.2 },
     final: "on the lawn",
   },
   {
@@ -329,14 +342,14 @@ const propMachines = [
     final: "shut behind him",
   },
   {
-    // 4.7. RIDES: the ornaments and the star ride in it.
+    // 4.7. The ornaments and the star ride in it; it rides on the side table's top.
     name: "ornament box", owner: "ornament box", movers: ["robot"], means: "hands 2",
     states: ["across the room", "in his arms", "on the side table"], initial: "across the room",
     moves: [
       { move: "across the room -> in his arms", guards: [{ when: "side table: next to the tree" }, { when: "static charge: spent" }] },
       "in his arms -> on the side table",
     ],
-    places: { "across the room": "across the room", "in his arms": held("robot", 2), "on the side table": "on the side table" },
+    places: { "across the room": "across the room", "in his arms": held("robot", 2), "on the side table": on("side table") },
     final: "on the side table",
   },
   {
@@ -348,7 +361,7 @@ const propMachines = [
       "in his arms -> next to the tree",
     ],
     places: { "beside the armchair": "beside the armchair", "in his arms": held("robot", 2), "next to the tree": "next to the tree" },
-    widths: { "beside the armchair": 0.5, "in his arms": 0.5, "next to the tree": 0.5 },
+    widths: { "beside the armchair": 0.5, "in his arms": 0.5, "next to the tree": 0.5 }, heightMetres: 0.6,
     final: "next to the tree",
   },
   {
@@ -431,7 +444,7 @@ const propMachines = [
       { move: "in his hand -> on the treetop", means: "hands 1" },
       { move: "on the treetop -> on his antenna", means: "static", guards: [{ forcedBy: "static charge: charged -> clinging" }] },
     ],
-    places: { "on top of the ornaments": "on top of the ornaments", "in his hand": held("robot", 1), "on the treetop": "the treetop", "on his antenna": worn("robot", "antenna") },
+    places: { "on top of the ornaments": on("ornament box", [0, 0, 0.3]), "in his hand": held("robot", 1), "on the treetop": "the treetop", "on his antenna": worn("robot", "antenna") },
     final: "on his antenna",
   },
   ...["medium", "smaller"].map((size) => ({
@@ -458,7 +471,7 @@ const PINK = "pink ornament";
 
 function ornament(name) {
   const c = colourOf(name);
-  const box = "in the ornament box";
+  const box = on("ornament box", [0, 0, 0.2]);
   const firstPickup = { move: "in the box -> in his hand", movers: ["robot"], means: "hands 1", guards: [{ when: "ornament box: across the room" }, { when: "star: on the treetop" }] };
   const firstHang = { move: "in his hand -> hung, first pass", movers: ["robot"], means: "hands 1", guards: [{ when: "static charge: building" }] };
   if (name === PINK) {
@@ -509,7 +522,7 @@ function ornament(name) {
     ],
     places: {
       "in the box": box, "in his hand": held("robot", 1), "hung, first pass": `${c} first hook`, ...(name === DRIFTER ? { "drifting": `${c} first hook` } : {}),
-      "on his body": worn("robot", "back"), "hung high": `${c} high hook`, "knocked off": `${c} high hook`,
+      "on his body": worn("robot", "chest"), "hung high": `${c} high hook`, "knocked off": `${c} high hook`,
       "at the dog's paws": { resting: true }, "in the dog's mouth": { heldBy: "dog", mouth: true }, "at the tree's foot": "the tree's foot",
     },
     widths: Object.fromEntries(states.map((s) => [s, 0.08])),
