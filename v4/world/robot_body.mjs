@@ -6,7 +6,8 @@
 //   SIZE               lengths, in his units (below)
 //   hipOf(pose) -> { f, u }        his hips in his own [forward, up], his units
 //   shoulderOf(pose) -> { f, u }   his shoulders, the same (each SIZE.shoulder
-//                                  to its side)
+//                                  to its side); his own sizes if the pose
+//                                  carries them (`physique`), else SIZE
 //   toUpper(pose, [f, u, s], m) -> [f, u, s]   a point of his own frame in his
 //                                  upper body's, turned by `twist` at the waist
 //                                  (world/spine.mjs bodyPoint, "front"); m metres
@@ -22,7 +23,7 @@ export const SIZE = { thigh: 27, shin: 27, torso: 46, width: 32, neck: 5, headW:
 // over his feet.
 export const hipOf = (pose) => ({ f: -(pose.lean ?? 0) * 20 * (1 - (pose.brace ?? 0)), u: pose.hip ?? 52 });
 export function shoulderOf(pose) {
-  const lean = pose.lean ?? 0, hip = hipOf(pose), d = SIZE.torso - 8;
+  const lean = pose.lean ?? 0, hip = hipOf(pose), d = (pose.physique ?? SIZE).torso - 8;
   return { f: hip.f + Math.sin(lean) * d, u: hip.u + Math.cos(lean) * d };
 }
 

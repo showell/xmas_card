@@ -56,6 +56,8 @@ export const REACH_LEAN = 0.9;
 export const TOLERANCE = 0.05;
 // He stands with his toes this far behind the bed's end, metres.
 const TOES_BACK = 0.35;
+// His left hand braces this far along the bed's left rail from its rear end, metres.
+const BRACE_IN = 0.7;
 
 const M = SCALE / 100, P = PHYSIQUE;
 const T = (P.torso - 8) * M, U = P.upper * M, F = P.fore * M, SH = P.shoulder * M, W = (P.width / 2) * M;
@@ -153,17 +155,18 @@ export function planPull() {
   // (λ from d sin λ + e cos λ = K, in his own forward/up/side).
   const rel = sub(elbow1, [xc, HIP, zc]), lean1 = leanFor(rel[2], elbow1[1], rel[0] - SH, "at the start of the pull");
   const body1 = bodyAt([xc, zc], 0, lean1);
-  // His left hand braced on the top of the bed's left wall, at its rear end (a hand on a pickup's rail,
-  // beside his shoulder: the bed is high).
-  const brace = [-TRUCK.bedHalfWidth - 0.06, TRUCK.bedWallTop + PALM + 0.02, END + 0.04];
+  // His left hand braced on the top of the bed's left wall, BRACE_IN along it from its rear end (a hand
+  // on a pickup's rail, out in front of his shoulder, the arm nearly straight, its elbow out and back at
+  // about the rail's height, so the forearm comes onto the rail from above, not through the wall).
+  const brace = [-TRUCK.bedHalfWidth - 0.06, TRUCK.bedWallTop + PALM + 0.02, END + BRACE_IN];
   const reach = {
     name: "1. reach", heading: 0, lean: lean1, feet: feet1, ...body1,
-    elbows: [bent(body1.shoulders[0], brace, [-0.6, 0, -1]), elbow1], hands: [brace, g1.p],
+    elbows: [bent(body1.shoulders[0], brace, [-0.5, 0.2, -1]), elbow1], hands: [brace, g1.p],
   };
   // Pose 2: his left hand hangs a little forward; his right forearm level along the axis, as in pose 1.
-  const hang = add(body2.shoulders[0], add([0, -0.85 * (U + F), 0], mul(body2.forward, 0.1)));
+  const hang = add(body2.shoulders[0], add([0, -0.93 * (U + F), 0], mul(body2.forward, 0.1)));
   const pulled = {
-    name: "2. pulled", heading: TURN, lean: lean2, feet: feet2, ...body2,
+    name: "2. pulled", heading: TURN, lean: lean2, feet: feet2, ...body2, hangs: [true, false],
     elbows: [bent(body2.shoulders[0], hang, mul(body2.forward, -1)), elbow2], hands: [hang, g2.p],
   };
 

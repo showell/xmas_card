@@ -82,8 +82,7 @@ export function dogHull(o, t) {
 // the bundle bulges past the straight taper between. A piece that would
 // bulge more than FIT is split in two, so the hull fits the bundle to
 // within FIT (half of CONTACT): a bundle resting on something touches it.
-export const FIT = CONTACT / 2;
-const TREE_PIECES = 8;
+const FIT = CONTACT / 2, TREE_PIECES = 8;
 export function treeHull(tree) {
   const out = [], a = pointAt(tree, 0), b = pointAt(tree, LENGTH), level = [b[2] - a[2], 0, a[0] - b[0]];
   const bulgeOf = (s0, s1) => { let m = 0; for (let k = 1; k < 16; k++) { const s = s0 + ((s1 - s0) * k) / 16; m = Math.max(m, radiusOf(s) - (radiusOf(s0) + ((radiusOf(s1) - radiusOf(s0)) * k) / 16)); } return m; };

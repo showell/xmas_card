@@ -1,9 +1,13 @@
 // A study, outside the story and outside the sim: from just out of the cab
-// door to the tree pulled, played straight from its plans. He walks down
-// the truck's side and round its rear corner on planned footprints
+// door to the tree off the truck, played straight from its plans. He walks
+// down the truck's side and round its rear corner on planned footprints
 // (actors/husband/footwork.mjs); as his last foot plants he is in the reach
-// (pose 1 of actors/husband/pull_plan.mjs), and he pulls (pose 2), the tree
-// with his hand, and holds. No physics: the frames are the plans' lerps, for
+// (pose 1 of actors/husband/pull_plan.mjs); he pulls the tree till its
+// centre of gravity is at the bed's end (pose 2); keeping his grip on the
+// netting he backs up with it held level till most of it is off the bed
+// (actors/husband/slide_off_plan.mjs, pose 3); he lets go (pose 4), and it
+// tips over the bed's rear edge and comes to lean against the back of the
+// truck. No sim: the frames are the plans' lerps and the tree's tipping, for
 // Steve's look (study.html?study=tree_pull).
 // The plans are worked with the truck at the origin facing north; the study
 // parks it where scene 1a does (tree_drag.mjs start), so the scene's own
@@ -11,8 +15,8 @@
 //
 //   frames() -> the frames, as the sim stores them (world/sim.mjs)
 
-import { planPull, PHYSIQUE, STANDING_HIP } from "../../actors/husband/pull_plan.mjs";
-import { planGather } from "../../actors/husband/gather_plan.mjs";
+import { planPull, PHYSIQUE, STANDING_HIP, bent } from "../../actors/husband/pull_plan.mjs";
+import { planSlideOff } from "../../actors/husband/slide_off_plan.mjs";
 import { planSteps } from "../../actors/husband/footwork.mjs";
 import { start as worldStart } from "./tree_drag.mjs";
 import { inFrame } from "../../props/tree_carry.mjs";
@@ -23,40 +27,53 @@ import { rig } from "../../draw/robot/rig.mjs";
 import { robotPose } from "../../draw/figures.mjs";
 
 export const name = "the tree pull (study)";
-export const cast = { husband: { steps: [{ do: "walks to the tailgate" }, { do: "steps into the reach" }, { do: "pulls" }, { do: "steps square, reaching in" }, { do: "gathers it" }, { do: "holds it" }] } };
-// After the walk, pose to pose: [from, to, seconds, step, tree from, tree to, stepping]. `stepping`: his
-// right foot moves in the first half, his left in the second, each lifted (the stutter step).
-const AFTER_WALK = (a, b, g, trees) => [
-  [a, a, 0.3, 1, trees.lying, trees.lying], [a, b, 1.0, 2, trees.lying, trees.pulled], [b, b, 0.2, 2, trees.pulled, trees.pulled],
-  [b, g[0], 0.7, 3, trees.pulled, trees.pulled, true], [g[0], g[1], 0.9, 4, trees.pulled, trees.held], [g[1], g[1], 1.2, 5, trees.held, trees.held],
-];
+const STEPS = ["walks to the tailgate", "steps into the reach", "pulls", "backs up with it", "lets go", "watches it settle"];
+export const cast = { husband: { steps: STEPS.map((d) => ({ do: d })) } };
+// After the walk, pose to pose, each { from, to, seconds, step (of STEPS), tree(u, since) (the tree, u
+// the eased share of the segment, since the seconds since he let go), stepping, leftOff, letsGo }.
+// `stepping`: one foot moves in the first half, the other in the second, each lifted.
 const STEP_LIFT = 0.07;
-// Going round the bundle to the cradle, his right hand and elbow go this far outside the cradle's elbow, metres.
-const ROUND_OUT = 0.3;
-// Along a path of points, u (0 to 1) shared out equally between its legs.
-const through = (pts, u) => { const n = pts.length - 1, i = Math.min(n - 1, Math.floor(u * n)); return lerp(pts[i], pts[i + 1], u * n - i); };
 // Walking, he leans this far forward, radians; his hips' height standing, his units.
 const WALK_LEAN = 0.05, HIP = STANDING_HIP;
 // Reaching in, his hands go up and over what is in their way, this much at the middle, metres.
 const ARC = 0.35;
-const add3 = (p, q) => p.map((v, i) => v + q[i]);
+const add3 = (p, q) => p.map((v, i) => v + q[i]), sub3 = (p, q) => p.map((v, i) => v - q[i]), mid3 = (p, q) => p.map((v, i) => (v + q[i]) / 2);
+// A hand no further from its shoulder than the arm reaches (a hair short of straight).
+function within(S, H) { const d = sub3(H, S), n = Math.hypot(...d), most = ARM * 0.999; return n <= most ? H : add3(S, d.map((v) => (v * most) / n)); }
 // His leg, hip to foot, metres: his hips come down when his feet are further from under them than it allows.
-const LEG = ((PHYSIQUE.thigh + PHYSIQUE.shin) * SCALE) / 100;
+const LEG = ((PHYSIQUE.thigh + PHYSIQUE.shin) * SCALE) / 100, ARM = ((PHYSIQUE.upper + PHYSIQUE.fore) * SCALE) / 100;
+// Seconds he watches it lie, once it has come to rest.
+const WATCH = 1.2;
 
 export function frames() {
   const plan = planPull(), [a, b] = plan.poses, M = SCALE / 100, steps = planSteps({ feet: a.feet, heading: a.heading });
+  const off = planSlideOff(plan), [dragged, released] = off.poses;
   const base = worldStart(), out = [], park = base.truck, c = Math.cos(park.heading), sn = Math.sin(park.heading);
   // A point of the plans' frame where the truck is parked ([x, y, z]; `flat` takes [x, z]).
   const parked = ([x, y, z]) => [park.x + x * c + z * sn, y, park.z - x * sn + z * c];
   const flat = ([x, z]) => parked([x, 0, z]);
+  // A tree of the plans' frame where the truck is parked.
+  const placed = (tr) => { const [x, y, z] = parked([tr.x, tr.y, tr.z]); return { ...tr, x, y, z, heading: tr.heading + park.heading, inBed: true, held: null, grip: null, vy: 0, resting: true }; };
+  const between = (s, e) => (u) => placed({ ...s, x: lerp(s.x, e.x, u), y: lerp(s.y, e.y, u), z: lerp(s.z, e.z, u), pitch: lerp(s.pitch ?? 0, e.pitch ?? 0, u) });
+  // Let go, it tips: its angle frame by frame (slide_off_plan.mjs), then still.
+  const falling = (u, since) => placed(off.tree.at(off.drop[Math.min(off.drop.length - 1, Math.floor(since / DT))]));
+  const dropSeconds = off.drop.length * DT;
+  const lying = plan.tree.start, pulled = plan.tree.end;
+  const segments = [
+    { from: a, to: a, seconds: 0.3, step: 1, tree: between(lying, lying) },
+    { from: a, to: b, seconds: 1.0, step: 2, tree: between(lying, pulled), leftOff: true },
+    { from: b, to: b, seconds: 0.2, step: 2, tree: between(pulled, pulled) },
+    { from: b, to: dragged, seconds: 0.9, step: 3, tree: between(pulled, off.tree.dragged), stepping: "front foot first" },
+    { from: dragged, to: released, seconds: 0.2, step: 4, tree: falling, letsGo: true },
+    { from: released, to: released, seconds: Math.max(0, dropSeconds - 0.2) + WATCH, step: 5, tree: falling },
+  ];
   // His hands go to the reach from the step before he turns in to the corner (his left, on the inside
-  // of the turn, up toward the bed's end it braces on before he reaches it); he leans in on his last step.
+  // of the turn, up toward the rail it braces on); he leans in on his last step.
   const F = steps.falls, lastFall = F[F.length - 1], intoReach = F[F.length - 2].t, handsFrom = F[F.length - 5].t;
-  const gather = planGather(plan), segments = AFTER_WALK(a, b, gather.poses, { lying: plan.tree.start, pulled: plan.tree.end, held: gather.tree.end });
-  const treeAt = (s, e, u) => { const [tx, ty, tz] = parked([lerp(s.x, e.x, u), lerp(s.y, e.y, u), lerp(s.z, e.z, u)]); return { ...s, x: tx, y: ty, z: tz, heading: s.heading + park.heading, pitch: lerp(s.pitch, e.pitch, u), inBed: true, held: null, grip: null, vy: 0, resting: true }; };
-  const end = steps.seconds + segments.reduce((n, sg) => n + sg[2], 0);
+  const end = steps.seconds + segments.reduce((n, sg) => n + sg.seconds, 0);
+  let letGo = null;
   for (let t = 0; t <= end + 1e-9; t += DT) {
-    let hipsXZ, heading, feetXZ, lift = [0, 0], walked = 0, lean, step, reach = 0, hipY = null, A = a, B = a, u = 0, stepping = false, tree = treeAt(plan.tree.start, plan.tree.start, 0);
+    let hipsXZ, heading, feetXZ, lift = [0, 0], walked = 0, lean, step, reach = 0, hipY = null, A = a, B = a, u = 0, tree = placed(lying), sg = null;
     if (t < steps.seconds) {
       const w = steps.at(t);
       hipsXZ = w.hips; heading = w.heading; feetXZ = w.feet; lift = w.lift; walked = w.walked;
@@ -65,18 +82,20 @@ export function frames() {
       step = t > intoReach ? 1 : 0;
     } else {
       // Which segment, and how far through it.
-      let t0 = steps.seconds, sg = segments[segments.length - 1];
-      for (const x of segments) { if (t <= t0 + x[2] + 1e-9) { sg = x; break; } t0 += x[2]; }
-      const k = Math.max(0, Math.min(1, (t - t0) / sg[2]));
-      [A, B] = sg; u = EASE(k); step = sg[3]; reach = 1;
+      let t0 = steps.seconds;
+      sg = segments[segments.length - 1];
+      for (const x of segments) { if (t <= t0 + x.seconds + 1e-9) { sg = x; break; } t0 += x.seconds; }
+      const k = Math.max(0, Math.min(1, (t - t0) / sg.seconds));
+      A = sg.from; B = sg.to; u = EASE(k); step = sg.step; reach = 1;
+      if (sg.letsGo && letGo === null) letGo = t0;
       const hips = lerp(A.hips, B.hips, u);
       hipsXZ = [hips[0], hips[2]]; hipY = hips[1]; heading = lerp(A.heading, B.heading, u); lean = lerp(A.lean, B.lean, u);
-      // From the gather on, he holds it.
-      tree = { ...treeAt(sg[4], sg[5], u), held: step >= 4 ? "husband" : null };
-      stepping = !!sg[6];
-      if (stepping) {
-        // The stutter step: his right foot, then his left, each lifted as it goes.
-        const kr = EASE(Math.min(1, k * 2)), kl = EASE(Math.max(0, k * 2 - 1));
+      tree = sg.tree(u, letGo === null ? 0 : t - letGo);
+      if (sg.stepping) {
+        // A step with each foot, each lifted as it goes: his right, then his left; backing up, his front
+        // (left) foot first, so his feet come together rather than spread and his hips don't sink.
+        const first = EASE(Math.min(1, k * 2)), second = EASE(Math.max(0, k * 2 - 1));
+        const [kl, kr] = sg.stepping === "front foot first" ? [first, second] : [second, first];
         feetXZ = [lerp(A.feet[0], B.feet[0], kl), lerp(A.feet[1], B.feet[1], kr)];
         lift = [STEP_LIFT * Math.sin(Math.PI * kl), STEP_LIFT * Math.sin(Math.PI * kr)];
       } else feetXZ = lerp(A.feet, B.feet, u);
@@ -91,20 +110,24 @@ export function frames() {
     const actor = { ...base.actors.husband, ...me, speed: t < intoReach ? 1.3 : 0, yaw: 0, odometer: walked, riding: false, gettingOut: false, step, physique: PHYSIQUE };
     if (reach > 0) {
       // His arms: from hanging (as the rig hangs them in this pose) to pose 1 as his last foot lands,
-      // then pose 1 to pose 2 with the pull.
+      // then pose to pose. Each frame his hand goes where the motion puts it (a hand that hangs in both
+      // poses hangs from his shoulder as it is now), and his elbow is solved from his shoulder as it is now,
+      // with the arm's two lengths, bent the way the poses either side bend it (pull_plan.mjs `bent`): so
+      // the arm is whole in every frame.
       const still = { ...actor, speed: 0, pose: { ...pose } }, hung = rig(still, robotPose("husband", still, SCALE), SCALE).arms;
       pose.hands = 1;
       for (const i of [0, 1]) {
-        let toHand = parked(lerp(A.hands[i], B.hands[i], u)), toElbow = parked(lerp(A.elbows[i], B.elbows[i], u));
-        if (stepping && i === 1) {
-          // His right arm from the bundle's top to the cradle: off the top, down its outside, and in under it.
-          const outX = B.elbows[1][0] + ROUND_OUT, mz = (A.hands[1][2] + B.hands[1][2]) / 2;
-          toHand = parked(through([A.hands[1], [outX, A.hands[1][1] + 0.1, mz], [outX, B.hands[1][1], B.hands[1][2]], B.hands[1]], u));
-          toElbow = parked(through([A.elbows[1], [outX, A.elbows[1][1] + 0.3, mz], [outX, B.elbows[1][1] + 0.1, B.elbows[1][2]], B.elbows[1]], u));
-        } else if (stepping) { toHand = add3(toHand, [0, ARC * Math.sin(Math.PI * u), 0]); toElbow = add3(toElbow, [0, ARC * Math.sin(Math.PI * u), 0]); }
-        // (On the way in, up and over: lifted ARC at the middle, over the wheel and the bed's end.)
-        const arc = [0, t < steps.seconds ? ARC * Math.sin(Math.PI * reach) : 0, 0];
-        const [hf, hu, hs] = his(add3(lerp(hung[i].hand, toHand, reach), arc)), [ef, eu, es] = his(add3(lerp(hung[i].elbow, toElbow, reach), arc));
+        const S = hung[i].shoulder, bendOf = (P) => sub3(parked(P.elbows[i]), mid3(parked(P.shoulders[i]), parked(P.hands[i])));
+        const hangs = A.hangs?.[i] && B.hangs?.[i];
+        const toHand = hangs ? add3(S, lerp(sub3(parked(A.hands[i]), parked(A.shoulders[i])), sub3(parked(B.hands[i]), parked(B.shoulders[i])), u)) : parked(lerp(A.hands[i], B.hands[i], u));
+        // (On the way in, up and over: lifted ARC at the middle, over the wheel and the bed's end; and his
+        // left hand off the rail as he pulls, up and back over the wall's end before it drops.)
+        const lifting = t < steps.seconds ? Math.sin(Math.PI * reach) : sg?.leftOff && i === 0 ? Math.sin(Math.PI * u) : 0;
+        const arc = [0, ARC * lifting, 0];
+        const hand = add3(lerp(hung[i].hand, toHand, reach), arc);
+        const way = lerp(sub3(hung[i].elbow, mid3(S, hung[i].hand)), lerp(bendOf(A), bendOf(B), u), reach);
+        const elbow = bent(S, within(S, hand), way);
+        const [hf, hu, hs] = his(within(S, hand)), [ef, eu, es] = his(elbow);
         Object.assign(pose, { [`h${i}x`]: hf, [`h${i}y`]: -hu, [`h${i}s`]: hs, [`h${i}w`]: 0, [`h${i}free`]: 0, [`h${i}ex`]: null, [`h${i}elbow`]: [ef, -eu, es] });
       }
     }
