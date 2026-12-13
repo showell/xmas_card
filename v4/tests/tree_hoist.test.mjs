@@ -63,9 +63,10 @@ for (const [label, scene] of [["the study", study], ["scene 1a", arrival]]) {
   const F = run(scene).frames;
   const holding = F.filter((f) => f.tree.held === "husband");
 
-  test(`${label}: while he holds the tree, each drawn hand is on the bundle`, () => {
+  test(`${label}: while he holds the tree, each drawn hand is on the bundle (but a hand bracing him on the truck)`, () => {
     for (const f of holding) for (const [i, arm] of drawn(f.actors.husband).arms.entries()) {
       if (f.actors.husband.pose[`h${i}free`] > 0) continue; // letting go, or free
+      if ((f.actors.husband.pose.brace ?? 0) > 0 && i === 0) continue; // his left hand, bracing him (he is right-handed)
       const st = stationNearest(f.tree, arm.hand);
       assert.ok(st >= 0.04 && st <= LENGTH - 0.04, `a hand is off the end of the tree at ${f.t} s`);
       assert.ok(Math.abs(outside(f.tree, arm.hand)) <= 0.03, `a hand is ${outside(f.tree, arm.hand).toFixed(3)} m off the bundle at ${f.t} s`);

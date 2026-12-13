@@ -393,8 +393,12 @@ export const tasks = {
       mem.station = mem.station ?? withinReach(me, PULL.reaching, tr);
       mem.to = mem.to ?? handsOn(bentTo(me, PULL.reaching), tr, mem.station, TIP_GRIP);
       mem.reach = mem.reach ?? { via: overTheBundle(me.pose, mem.to, radiusOf(mem.station)) };
-      const pose = { ...braced, ...reachesHands(mem.reach, me.pose, mem.to, L.hands), ...braceOn(me, me.pose, edge) };
-      if (!reached(mem.reach) || !bent(me.pose, braced)) return { ...still, pose };
+      // His other hand goes to the edge as he leans (eased, as any hand moves).
+      const to = braceOn(me, PULL.reaching, edge), keys = ["x", "y", "s"].map((k) => `h${STRONG > 0 ? 0 : 1}${k}`);
+      mem.bracing = mem.bracing ?? {};
+      const b = easedMove(mem.bracing, keys.map((k) => me.pose[k]), keys.map((k) => to[k]), L.hands.top, L.hands.accel);
+      const pose = { ...braced, ...reachesHands(mem.reach, me.pose, mem.to, L.hands), ...to, ...Object.fromEntries(keys.map((k, i) => [k, b[i]])) };
+      if (!reached(mem.reach) || !bent(me.pose, braced) || !arrived(mem.bracing)) return { ...still, pose };
       return { ...still, pose, grip: { by: name, at: gripWhereItIs(tr, me, mem.station, TIP_GRIP), onBed: true } };
     }
     // Pulling: his hand comes back along it toward him as he straightens.
@@ -417,7 +421,7 @@ export const tasks = {
     if (!tr.held) {
       // The last of his step back settles him on the spot as he leans in.
       const rest = slidBy(tr, slidesOn(tr)), spot = (mem.spot = mem.spot ?? liftSpot(rest, view.world.truck, me));
-      mem.bend = mem.bend ?? bendFor(spot, rest.heading, rest, CG_FROM_BASE);
+      mem.bend = mem.bend ?? bendFor(spot, rest.heading, rest, CG_FROM_BASE, LIFTING);
       const body = { ...mem.bend, droop: 0, ...HEAD_FORWARD };
       // And he squares up to it as he leans (it lies a few degrees off his
       // line), a pivot on his feet, so it will sit along his arm.
@@ -492,9 +496,9 @@ export const tasks = {
     return { events, walk: { speed: 0, heading: me.heading }, gait: L.carrying, pose: { ...bent, ...watching(me, view, why) }, grip: { by: name, at: { ...g, hold: [f, u, side], pitch, contacts } }, release: low, done: low, keep: true };
   },
   // Hunched over it, his hands to his knees, catching his breath, for
-  // `seconds`, his eyes on it (but for a glance). First he steps straight
-  // back from it, `back` metres: as little as his rehearsal of the whole
-  // hunch shows lets him hunch without touching it.
+  // `seconds`, his eyes on it (but for a glance). First his hands come
+  // straight up off it as he steps straight back from it, as little as lets
+  // him hunch without touching it; then his hands go to his knees.
   "hunches over it"(me, view, s, mem, L) {
     const hunched = { ...HUNCHED, ...HUNCHED_HANDS, hands: 1 };
     if (!mem.spot) {
@@ -503,10 +507,11 @@ export const tasks = {
       const [hx, hz] = dirOf(me.heading), at = (d) => [me.x - hx * d, me.z - hz * d], tree = treeHull(view.world.tree);
       mem.spot = at(backOff((d) => clearOf(bodyAt(me, hunched, at(d), me.heading), tree), 1.0));
     }
-    // His hands come up off it, over the bundle, to his knees as he steps
-    // back; then he straightens into a hunch.
-    mem.hands = mem.hands ?? { via: overTheBundle(me.pose, HUNCHED_HANDS, WIDEST) };
-    const hands = reachesHands(mem.hands, me.pose, HUNCHED_HANDS, L.hands);
+    // His hands come straight up off it, clear of it (its widest and a
+    // little), as he steps back; then to his knees; then he straightens into a hunch.
+    mem.up = mem.up ?? {}; mem.hands = mem.hands ?? {};
+    mem.lifted = mem.lifted ?? Object.fromEntries(HAND_KEYS.map((k) => [k, k.endsWith("y") ? me.pose[k] - ((WIDEST + OVER) * 100) / SCALE : me.pose[k]]));
+    const hands = arrived(mem.up) ? reachesHands(mem.hands, me.pose, HUNCHED_HANDS, L.hands) : movesHands(mem.up, me.pose, mem.lifted, L.hands);
     if (!mem.backed) {
       const walk = stepsTo(me, mem.spot, L);
       if (walk.speed !== 0 || Math.abs(me.speed) > 0.03 || !reached(mem.hands)) return { walk, pose: { hip: me.pose.hip, lean: me.pose.lean, droop: HUNCHED.droop, ...hands, ...watching(me, view) } };
@@ -530,11 +535,17 @@ function liftSpot(tree, truck, me) {
   while (clearance([me.x + hx * a, me.z + hz * a], legs) < 0) a -= 0.01;
   return [me.x + hx * a, me.z + hz * a];
 }
-// How he bends to put his strong hand on top of the bundle `station`
-// metres from its base, standing at `at` facing `heading` (husband/reach.mjs).
-function bendFor(at, heading, tree, station) {
-  const top = pointAt(tree, station);
-  const bend = leanToReach(BODY, inHisFrame(at, heading, [top[0], top[1] + radiusOf(station), top[2]]));
+// How he bends to put his strong hand on the bundle `station` metres from
+// its base, standing at `at` facing `heading` (world/robot_reach.mjs): on
+// its top, or where `contacts` (husband/hands.mjs) put his strong hand,
+// `up` over it and `out` on its far side from him.
+function bendFor(at, heading, tree, station, contacts = TIP_GRIP) {
+  const c = pointAt(tree, station), r = radiusOf(station), [, up, out] = contacts;
+  // Across the bundle, level, away from him.
+  let ax = [Math.cos(tree.heading), -Math.sin(tree.heading)];
+  if (ax[0] * (c[0] - at[0]) + ax[1] * (c[2] - at[1]) < 0) ax = [-ax[0], -ax[1]];
+  const n = Math.hypot(up, out) || 1, p = [c[0] + ax[0] * r * (out / n), c[1] + r * (up / n), c[2] + ax[1] * r * (out / n)];
+  const bend = leanToReach(BODY, inHisFrame(at, heading, p));
   if (!bend) throw new Error(`[husband] he can't reach the tree ${station.toFixed(2)} m from its base from where he stands`);
   return bend;
 }

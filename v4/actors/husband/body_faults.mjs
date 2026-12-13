@@ -1,22 +1,23 @@
 // What his body may not do, one home for the tests (tests/tree_hoist.test.mjs)
 // and his rehearsals (world/rehearse.mjs): ask a hand past his arm's reach;
 // hold the tree with an arm folded into his armpit; press an arm into the
-// bundle deeper than it gives (SQUASH). Metres.
+// bundle deeper than it gives (SQUASH, or HOOK under a hooked arm). Metres.
 //
 //   ARM                                   his arm's reach, shoulder to hand
 //   reachFault(h, tree) -> string | null  the first such fault this frame
 //   armInBundleFault(h, tree) -> string | null
 
-import { rig } from "../../draw/robot/rig.mjs";
+import { rig, FOREARM_REACH } from "../../draw/robot/rig.mjs";
 import { robotPose } from "../../draw/figures.mjs";
 import { SIZE as ROBOT } from "../../world/robot_body.mjs";
 import { SCALE } from "./size.mjs";
-import { SQUASH } from "./hands.mjs";
+import { SQUASH, HOOK } from "./hands.mjs";
 import { LENGTH, radiusOf, pointAt } from "../../props/tree.mjs";
 import { stationNearest } from "../../props/tree_carry.mjs";
 
 const M = SCALE / 100;
-export const ARM = (ROBOT.upper + ROBOT.fore - 0.5) * M;
+// His arm's reach, his forearm extended as far as it goes (draw/robot/rig.mjs FOREARM_REACH).
+export const ARM = (ROBOT.upper + ROBOT.fore * FOREARM_REACH - 0.5) * M;
 const drawn = (h) => rig(h, robotPose("husband", h, SCALE), SCALE);
 const sub = (a, b) => a.map((v, i) => v - b[i]);
 const len = (v) => Math.hypot(...v);
@@ -41,7 +42,8 @@ export function armInBundleFault(h, tree) {
     if (h.pose[`h${i}free`] > 0) continue;
     for (const [a, b] of [[arm.shoulder, arm.elbow], [arm.elbow, arm.hand]]) for (let k = 0.1; k < 0.85; k += 0.1) {
       const p = a.map((v, j) => v + (b[j] - v) * k), o = outside(tree, p);
-      if (o < -SQUASH - 1e-9) return `an arm is ${(-o).toFixed(3)} m inside the bundle`;
+      const give = (h.pose[`h${i}w`] ?? 0) > 0 ? HOOK : SQUASH;
+      if (o < -give - 1e-9) return `an arm is ${(-o).toFixed(3)} m inside the bundle`;
     }
   }
   return null;

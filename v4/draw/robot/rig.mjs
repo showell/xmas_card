@@ -19,6 +19,7 @@
 //           the way the elbow goes, [forward, up, side]) }, lengths in his units
 //
 //   rig(o, pose, k) -> { at, upper, headAt, head, torso, legs, arms, neck }
+//   FOREARM_REACH   how far a forearm extends, at most, times its length (a robot's liberty)
 //   at(f, u, s), upper(f, u, s), headAt(f, u, s) -> [x, y, z] metres: a point
 //     of his own frame with his hips, of his upper body, of his head (below);
 //   legs [{ side, hip, knee, foot, heel, toe }], arms [{ side, shoulder,
@@ -29,6 +30,9 @@
 import { reach, reach3 } from "./reach.mjs";
 import { SIZE, hipOf, shoulderOf } from "../../world/robot_body.mjs";
 import { bodyPoint } from "../../world/spine.mjs";
+
+// How far his forearm extends at most, times its length.
+export const FOREARM_REACH = 1.3;
 
 export function rig(o, pose, k) {
   const S = SIZE, m = k / 100;
@@ -73,7 +77,12 @@ export function rig(o, pose, k) {
     // Told the way round what it holds, unless it reaches across his middle.
     const round = hand?.elbow ?? null;
     const way = round ? round.map((v, j) => v + (hint[j] - v) * across) : hint;
-    const r = reach3([shoulder.f, shoulder.u, side * S.shoulder], [target.x, -target.y, s], S.upper, S.fore, way);
+    // A robot's forearm extends (Steve: "industrial robots often have
+    // extendible arms"): a hold past his arm draws it longer, up to
+    // FOREARM_REACH times its length.
+    const want = Math.hypot(target.x - shoulder.f, -target.y - shoulder.u, s - side * S.shoulder);
+    const fore = Math.min(S.fore * FOREARM_REACH, Math.max(S.fore, want - S.upper + 0.5));
+    const r = reach3([shoulder.f, shoulder.u, side * S.shoulder], [target.x, -target.y, s], S.upper, fore, way);
     return { side, shoulder: upper(shoulder.f, shoulder.u, side * S.shoulder), elbow: upper(...r.joint), hand: upper(...r.end) };
   });
   return { at, upper, headAt, head, torso, legs, arms, neck };
