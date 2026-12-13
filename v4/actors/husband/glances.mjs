@@ -4,7 +4,8 @@
 // (where is it, before he turns with 2.4 m of tree?), and the first time
 // it gets up (it moved; he notices); down the road as he sets off with
 // the tree (checking the street); and at the dog as he goes to set it
-// down (is it clear?), if he can see it without turning round.
+// down (is it clear?), if he can see it without turning round, and then
+// back down the road.
 // He never looks at the camera: the road he looks down is the street to
 // the east, away from where the camera stands.
 //

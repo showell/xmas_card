@@ -14,7 +14,8 @@
 //   past it, and the tree whole, no part of it behind him;
 // - he comes to the tree on his side of it, never round behind it;
 // - he never looks at the camera (his gaze within 20 degrees of it), and
-//   in scene 1a he looks at the dog at least twice.
+//   in scene 1a he looks at the dog at least twice, and down the road as
+//   he sets the tree down.
 // Metres, sim frames; tolerances a couple of centimetres, for the bundle
 // pressing in.
 import { test } from "node:test";
@@ -227,7 +228,7 @@ for (const [label, scene] of [["the study", study], ["scene 1a", arrival]]) {
   });
 }
 
-test("he never looks at the camera, and in scene 1a he looks at the dog at least twice", () => {
+test("he never looks at the camera; in scene 1a he looks at the dog at least twice, and down the road as he sets the tree down", () => {
   // Looking at it: his gaze (his face's heading, tipped down by his head's
   // tilt and half his lean) within 20 degrees of it, from his eyes.
   const AT = (20 * Math.PI) / 180, EYES = 1.55;
@@ -235,7 +236,8 @@ test("he never looks at the camera, and in scene 1a he looks at the dog at least
   const angle = (a, b) => Math.acos(Math.max(-1, Math.min(1, a.reduce((s, v, i) => s + v * b[i], 0) / (len(a) * len(b)))));
   for (const scene of [study, arrival]) {
     const F = run(scene).frames;
-    let glances = 0, onDog = false;
+    let glances = 0, onDog = false, downTheRoad = false;
+    const setting = scene.cast.husband.steps.findIndex((s) => s.do === "sets it down");
     for (const f of F) {
       const h = f.actors.husband;
       if (h.riding) continue;
@@ -246,8 +248,11 @@ test("he never looks at the camera, and in scene 1a he looks at the dog at least
       const now = !!d && angle(gaze(h), [d.x - h.x, 0.4 - EYES, d.z - h.z]) < AT / 2 && Math.abs(h.pose.headTurn ?? 0) > 0.1;
       if (now && !onDog) glances++;
       onDog = now;
+      // Down the road: his gaze within 10 degrees of the street 15 m east of him, his head turned to it, from when he starts setting it down.
+      if (h.step >= setting && angle(gaze(h), [15, 1.0 - EYES, -h.z]) < AT / 2 && Math.abs(h.pose.headTurn ?? 0) > 0.1) downTheRoad = true;
     }
     if (scene === arrival) assert.ok(glances >= 2, `he looks at the dog ${glances} times`);
+    if (scene === arrival) assert.ok(downTheRoad, "he never looks down the road as he sets the tree down");
   }
 });
 

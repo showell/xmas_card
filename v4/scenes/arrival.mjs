@@ -100,14 +100,17 @@ const DOOR_OPEN = openEnough();
 // coasts on to DOOR_OPEN; her pull, no harder than `most` (radians a
 // second squared).
 const FLICK = { release: (10 * Math.PI) / 180, most: 40 };
+// From the cab to where he sets the tree down, he goes this many times his
+// usual quickness, so the story moves (actors/husband.mjs quickness).
+const ZIPPY = 1.3;
 
 export const cast = {
   husband: { ...husband, steps: [
     { do: "drive" },
     { do: "opens the cab door" },
-    { do: "walk", from: "seat", to: "truck west corner", looking: "tree" },
-    ...husband.UNLOADS_THE_TREE,
-    { do: "carries it", to: SPOTS.halfway },
+    { do: "walk", from: "seat", to: "truck west corner", looking: "tree", quick: ZIPPY },
+    ...husband.UNLOADS_THE_TREE.map((d) => ({ ...d, quick: ZIPPY })),
+    { do: "carries it", to: SPOTS.halfway, quick: ZIPPY },
     { do: "sets it down" },
     { do: "hunches over it", seconds: 1.5 },
   ] },
