@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- A study (scenes/studies/) played as a movie, through a camera fixed at
+<!-- study.html: a study (scenes/studies/) played as a movie, through a camera fixed at
      the truck's tailgate: ?study=tree_drag (the default). The study is
      simulated once when the page loads (world/sim.mjs); playing only reads
      the stored frames. Seconds are the sim's, from its start.
@@ -33,13 +33,13 @@
   <span id="clock"></span>
 </div>
 <script type="module">
-import { run } from "../world/sim.mjs";
-import { drawFrame } from "../draw/draw.mjs";
-import { dirOf } from "../world/ground.mjs";
-import { SIZE as TRUCK } from "../props/truck_size.mjs";
+import { run } from "./world/sim.mjs";
+import { drawFrame } from "./draw/draw.mjs";
+import { dirOf } from "./world/ground.mjs";
+import { SIZE as TRUCK } from "./props/truck_size.mjs";
 
 const params = new URLSearchParams(location.search);
-const scene = await import(`../scenes/studies/${params.get("study") ?? "tree_drag"}.mjs`);
+const scene = await import(`./scenes/studies/${params.get("study") ?? "tree_drag"}.mjs`);
 const take = run(scene), frames = take.frames, seconds = (frames.length - 1) * take.dt;
 // The cameras aim at the bed's end, 0.9 m up; each from its side, 4.5 m off: [right, up, behind] of the truck.
 const t0 = frames[0].truck, [dx, dz] = dirOf(t0.heading);

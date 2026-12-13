@@ -3,7 +3,7 @@
 // nudges the tree's tip over and drags it along itself till just under half
 // its weight is off the bed (actors/husband/drag_plan.mjs), and straightens
 // up. Nobody else is on the lot, and no crew: it is watched through its own
-// cameras (tools/study_play.html). It runs in the sim like any scene
+// cameras (study.html?study=tree_drag). It runs in the sim like any scene
 // (world/sim.mjs).
 //
 // The truck stands parked where the plan parks it (world/plan.mjs `park`),
