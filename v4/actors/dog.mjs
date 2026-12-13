@@ -17,7 +17,7 @@ import { TROTTING } from "./dog/gaits.mjs";
 import { dartsOut } from "./dog/darts_out.mjs";
 import { liesDown } from "./dog/lies_down.mjs";
 import { liesWatching } from "./dog/lies_watching.mjs";
-import { atAttention } from "./dog/attention.mjs";
+import { atAttention, movesOnPaws } from "./dog/attention.mjs";
 import { keepsByOwner } from "./dog/keeps_by_owner.mjs";
 
 export const name = "dog";
@@ -32,6 +32,9 @@ export function start(spot, heading, posture, owner) {
   const [x, z] = SPOTS[spot];
   return { x, z, heading, speed: 0, yaw: 0, odometer: 0, at: spot, posture, pose: { wag: 0, down: posture === "lying" ? 1 : 0, rise: 0 }, bend: 0, settledFor: 0, owner };
 }
+
+// When bodies move: a paw step under way moves him (dog/paw_step.mjs).
+export const movesLimbs = movesOnPaws;
 
 export const tasks = {
   "goes out": dartsOut,

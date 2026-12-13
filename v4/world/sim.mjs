@@ -10,7 +10,9 @@
 //   4. Actors choose, in order: the scene's primary first, then the rest by
 //      rank (wife, husband, cat, dog). The dog always reacts.
 //   5. Actors move: positions from last frame's velocities, then the new
-//      accelerations (body.mjs). A hand on the door pushes it.
+//      accelerations (body.mjs); a body that moves by its limbs (a dog
+//      stepping round) moves by them (`movesLimbs`). A hand on the door
+//      pushes it.
 //   6. Carried objects move with their actor; a rider with his vehicle.
 //
 // What actors perceive of each other's doings: sounds (heard by whoever is
@@ -125,6 +127,8 @@ function apply(world, me, d, cast) {
   // A leap starts now: the body leaves the ground in the next frame.
   if (d.leap) { me.flight = { ...d.leap }; me.speed = 0; me.yaw = 0; }
   if (d.pose) easeNumbers(me.pose, d.pose, cast.poseRates);
+  // A body that moves by its limbs (a dog stepping round) moves now too.
+  if (cast.movesLimbs) cast.movesLimbs(me, world.t);
   for (const k of ["look", "mood", "posture"]) if (d[k] !== undefined) me[k] = d[k];
   if (d.door) world.door.push = d.door;
   if (d.grip) Object.assign(world.tree, { held: d.grip.by, inBed: false, grip: d.grip.at });

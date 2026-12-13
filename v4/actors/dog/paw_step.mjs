@@ -3,6 +3,11 @@
 // their height by leg) while his body turns, bends or moves to where those
 // paws can rest again. His body turns or moves only during a step; a paw
 // not stepping stays where it is.
+//
+// A step is planned when he chooses (startStep) and moves him when bodies
+// move (stepOn, from the sim's move phase: world/sim.mjs step 5), so he
+// changes his mind in a frame but not where he is. A step that changes his
+// pose (standing up) carries his pose along on the same clock.
 
 import { wrap, between } from "../../world/ground.mjs";
 import { clamp, smoothstep } from "../../world/numbers.mjs";
@@ -29,6 +34,7 @@ export function startStep(me, t, legs, after, seconds, extra = {}) {
     legs, t0: t, seconds, hips0: me.heading, hipsTurn: wrap(ghost.heading - me.heading), bend0: me.bend ?? 0, bend1: ghost.bend,
     from: Object.fromEntries(legs.map((l) => [l, me.paws[l]])), to: Object.fromEntries(legs.map((l) => [l, pawRest(ghost, l)])), ...extra,
   };
+  if (after.pose) me.pawStep.pose = { from: Object.fromEntries(Object.keys(after.pose).map((k) => [k, me.pose[k] ?? 0])), to: after.pose };
   me.bend = me.bend ?? 0;
 }
 
@@ -39,6 +45,7 @@ export function stepOn(me, t) {
   me.heading = wrap(s.hips0 + s.hipsTurn * e);
   me.bend = s.bend0 + (s.bend1 - s.bend0) * e;
   if (s.body) [me.x, me.z] = between(s.body.from, s.body.to, e);
+  if (s.pose) for (const p of Object.keys(s.pose.to)) me.pose[p] = s.pose.from[p] + (s.pose.to[p] - s.pose.from[p]) * e;
   me.pawLift = {};
   for (const leg of s.legs) { me.paws[leg] = between(s.from[leg], s.to[leg], e); me.pawLift[leg] = LIFT * Math.sin(Math.PI * k); }
   if (k < 1) return false;

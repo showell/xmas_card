@@ -20,8 +20,9 @@ Every frame (`world/sim.mjs`), in this order:
    husband, cat, dog).
 5. Actors move. A position moves by the last frame's velocity; this frame's
    acceleration changes the velocity, which shows only in the next frame
-   (`world/body.mjs`). A body can change its mind in a frame, but not where
-   it is.
+   (`world/body.mjs`); a body that moves by its limbs (the dog stepping
+   round) moves by them now, never while it chooses. A body can change its
+   mind in a frame, but not where it is.
 6. Carried objects move with their actor, and a rider with his vehicle.
 
 ## The call sheet

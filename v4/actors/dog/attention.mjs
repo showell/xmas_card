@@ -4,7 +4,8 @@
 // when his owner is not only coming round but getting far off, he knows
 // he'll have to trot before long, so the next time his hips would come
 // round he stands up instead (stands_up.mjs). Up, he turns on his feet
-// (stands_watching.mjs). A step under way always runs to its end.
+// (stands_watching.mjs). A step under way always runs to its end; it moves
+// him when bodies move (movesOnPaws).
 //
 // He turns toward where he predicts his owner is headed (look/predict.mjs),
 // so he rises once and steps no more than he needs.
@@ -19,6 +20,12 @@ import { shouldersOf } from "../../world/spine.mjs";
 import { ownerOf } from "./owner.mjs";
 import { gazesAtFocus } from "./watches.mjs";
 import { plantPaws, stepOn } from "./paw_step.mjs";
+
+// When bodies move (the sim's step 5): a step under way moves him on; when
+// standing up is done, he is up.
+export function movesOnPaws(me, t) {
+  if (me.pawStep && stepOn(me, t) && me.attention === "standing up") me.attention = "up";
+}
 import { spineGives, stepsRound } from "./twist.mjs";
 import { standsUp } from "./stands_up.mjs";
 import { standsWatching } from "./stands_watching.mjs";
@@ -46,8 +53,7 @@ export function atAttention(me, view) {
   if (!me.paws) plantPaws(me);
   if (me.attention === "lying" && Math.abs(offShoulders(me, toward)) > LAZY) me.attention = "propped";
   const goingFar = moving && dist(here, ahead) > FAR && dist(here, ahead) > dist(here, [owner.x, owner.z]);
-  if (me.pawStep) { if (stepOn(me, view.t) && me.attention === "standing up") me.attention = "up"; }
-  else if (me.attention === "propped" && me.pose.rise >= 1) {
+  if (!me.pawStep && me.attention === "propped" && me.pose.rise >= 1) {
     const dir = Math.sign(offShoulders(me, toward)) || 1, settled = !pastLazy(me, toward, moving);
     // The shoulders, while the spine has bend to give; else the hips, or
     // if he'll have to go after his owner, up onto all fours.
@@ -55,6 +61,7 @@ export function atAttention(me, view) {
     else if (!settled) stepsRound(me, view.t, dir);
   }
   const a = me.attention, standing = a === "standing up" || a === "up";
-  const pose = standing ? { wag: 0.5, down: 0, rise: 0 } : { wag: 0.3, down: 1, rise: a === "lying" ? 0 : 1 };
+  // Standing up, his pose goes with the step (paw_step.mjs).
+  const pose = a === "standing up" ? { wag: 0.5 } : standing ? { wag: 0.5, down: 0, rise: 0 } : { wag: 0.3, down: 1, rise: a === "lying" ? 0 : 1 };
   return { posture: standing ? "stand" : a === "lying" ? "lying" : "propped", look, pose };
 }
