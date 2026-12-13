@@ -23,7 +23,6 @@ import * as exterior from "../outside/exterior.mjs";
 import * as house from "../house/house.mjs";
 import * as truck from "../props/truck.mjs";
 import * as tree from "../props/tree.mjs";
-import * as parcels from "../props/parcels.mjs";
 import { figure } from "./figures.mjs";
 
 // Snowflakes over the whole pane, drifting down with the frame's time `t`
@@ -70,7 +69,6 @@ export function paintOrder(f, camera, W, H) {
   const inBed = !!f.tree?.inBed, holder = inBed ? null : f.tree?.held;
   const tk = truck.figure(cam, f.truck, (parts) => { if (inBed) tree.draw(parts, cam, f.tree, truck.middle(f.truck)); });
   if (f.tree && !inBed && !holder) tree.draw(prims, cam, f.tree);
-  parcels.draw(prims, cam, f.parcels);
   prims.push(tk.fig);
   for (const [n, o] of Object.entries(f.actors)) {
     if (n === "cat" || o.riding || !isOutdoors([o.x, o.z])) continue;

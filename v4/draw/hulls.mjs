@@ -35,6 +35,9 @@ const LIMB = 10, ANTENNA = 12 + 3;
 // what touches things, so each forearm stops HAND short of the hand (as
 // husband/body_faults.mjs measures an arm in the bundle).
 const HAND = 0.15;
+// The forearm's solid end: HAND of it short of the hand, and its rounded end
+// (segmentBox pads each end by the limb's thickness) short of that too.
+const shortOf = (elbow, hand, pad) => { const l = Math.hypot(...hand.map((v, i) => v - elbow[i])) || 1, k = Math.max(0, 1 - HAND - pad / l); return elbow.map((v, i) => v + (hand[i] - v) * k); };
 export function robotHull(o, pose, k, hands = true) {
   const R = robotRig(o, pose, k), T = R.torso, m = k / 100, pad = (LIMB / 2) * m;
   const torsoAt = (f, u, s) => R.upper(T.base.f + T.fore.f * f + T.up.f * u, T.base.u + T.fore.u * f + T.up.u * u, s);
@@ -48,7 +51,7 @@ export function robotHull(o, pose, k, hands = true) {
     named(boxAround(torso, frameOf(torsoAt), 0), "torso"),
     named(boxAround(head, frameOf(R.headAt), 0), "head"),
     ...R.legs.flatMap((L) => [named(segmentBox(L.hip, L.knee, pad), `${side(L.side)} thigh`), named(segmentBox(L.knee, L.foot, pad), `${side(L.side)} shin`), named(segmentBox(L.heel, L.toe, foot), `${side(L.side)} foot`)]),
-    ...R.arms.flatMap((A) => [named(segmentBox(A.shoulder, A.elbow, pad), `${side(A.side)} upper arm`), named(segmentBox(A.elbow, hands ? A.hand : A.elbow.map((v, i) => v + (A.hand[i] - v) * (1 - HAND)), pad), `${side(A.side)} forearm`)]),
+    ...R.arms.flatMap((A) => [named(segmentBox(A.shoulder, A.elbow, pad), `${side(A.side)} upper arm`), named(segmentBox(A.elbow, hands ? A.hand : shortOf(A.elbow, A.hand, pad), pad), `${side(A.side)} forearm`)]),
   ];
 }
 // A piece, with its name for the errors that name it.

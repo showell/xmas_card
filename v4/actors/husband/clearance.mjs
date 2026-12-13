@@ -12,9 +12,6 @@
 //     to `most`, at which fits(d) holds; throws if none does
 //   walkingHalfWidth(me) -> metres         how far to either side of his
 //     middle any part of him reaches as he walks, his arms swinging
-//   standingHalfWidth(me) -> metres        the same, standing, his arms at his sides
-//   walkingReachAhead(me, above) -> metres  how far ahead his legs reach as he
-//     walks, above `above` metres from the ground
 
 import { apart } from "../../world/boxes.mjs";
 import { robotHull } from "../../draw/hulls.mjs";
@@ -45,8 +42,3 @@ function strideCorners(me) {
   return out;
 }
 export const walkingHalfWidth = (me) => Math.max(...strideCorners(me).map(({ q }) => Math.abs(q[0])));
-// How far to either side of his middle he reaches standing, his arms at his sides.
-export const standingHalfWidth = (me) => Math.max(...bodyAt(me, { hands: 0 }, [0, 0], 0).flatMap((p) => p.pts.map((q) => Math.abs(q[0]))));
-// How far ahead of his middle his legs reach as he walks, above `above`
-// metres from the ground (a bumper's underside: his toes go under it).
-export const walkingReachAhead = (me, above) => Math.max(...strideCorners(me).filter(({ q, name }) => /thigh|shin/.test(name) && q[1] > above).map(({ q }) => q[2]));

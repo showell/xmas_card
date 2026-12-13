@@ -10,10 +10,6 @@
 //   carryRider(truck, rider)            puts the rider in his seat; writes the rider
 //   spots(park, heading?, beside?) -> { name: [x, z] }  where he stands around it, parked
 //   CLEAR                               how far outside its footprint a body stays
-//   onTheGround(truck) -> [{ box }]     its body and wheels on the ground, as drawn
-//   halfWidthAt(forward, span?) -> metres   how far it reaches to either side there (within span of it)
-//   wheelAt(forward, span?) -> boolean       a wheel there
-//   UNDERSIDE                            its body's underside's height (below it, only its wheels)
 //   EDGES                               the walks between those spots
 //   footprint(truck) -> { c, ax, hl, hw }  the rectangle it covers on the ground
 //   middle(truck) -> [x, y, z]          its middle
@@ -29,7 +25,7 @@ import { DT } from "../world/clock.mjs";
 import { dirOf, wrap } from "../world/ground.mjs";
 import { clamp, approach } from "../world/numbers.mjs";
 import { segmentHitsBox } from "../world/segments.mjs";
-import { truckArt, HALF_WIDTH, PARTS, WHEELS, WHEEL, WHEEL_AHEAD } from "./truck_art.mjs";
+import { truckArt, HALF_WIDTH } from "./truck_art.mjs";
 import { SIZE } from "./truck_size.mjs";
 
 export { SIZE };
@@ -78,29 +74,6 @@ export function spots(park, heading = 0, beside = 1.35) {
 export const CLEAR = 0.1;
 export const EDGES = [["seat", "cab door"], ["cab door", "truck west corner"], ["cab door", "truck west rear"], ["truck west rear", "truck rear"], ["truck rear", "tailgate"]];
 
-// Its shape on the ground, as it is drawn (truck_art.mjs): its body, bumper
-// to tailgate, as wide as its bed, and each wheel, out a tyre's width
-// beyond it; each { box } for world/ways.mjs (`clear` the walker's own).
-export function onTheGround(t) {
-  const [sx, sz] = [Math.sin(t.heading), Math.cos(t.heading)], mid = [t.x - sx * WHEEL_AHEAD, t.z - sz * WHEEL_AHEAD];
-  const at = (r, f) => [mid[0] + r * sz + f * sx, mid[1] - r * sx + f * sz];
-  const bodyHalf = Math.max(...PARTS.map(({ b }) => Math.max(-b.x0, b.x1)));
-  return [
-    { box: { c: [t.x - sx * 1.0, t.z - sz * 1.0], ax: [sx, sz], hl: (SIZE.wheelToBumper + SIZE.wheelToTailgate) / 2, hw: bodyHalf } },
-    ...WHEELS.map(([r, f]) => ({ box: { c: at(r, f), ax: [sx, sz], hl: WHEEL.r, hw: WHEEL.width / 2 } })),
-  ];
-}
-// How far it reaches to either side of its middle line, anywhere within
-// `span` metres of `forward` metres ahead of its middle (truck_art.mjs
-// frame): its bed, or a wheel there.
-export function halfWidthAt(forward, span = 0) {
-  const bodyHalf = Math.max(...PARTS.map(({ b }) => Math.max(-b.x0, b.x1)));
-  return wheelAt(forward, span) ? HALF_WIDTH : bodyHalf;
-}
-// Is a wheel within `span` metres of `forward` (truck_art.mjs frame)?
-export const wheelAt = (forward, span = 0) => WHEELS.some(([, f]) => Math.abs(forward - f) < WHEEL.r + span);
-// How high its body's underside is off the ground, metres: below it, only its wheels.
-export const UNDERSIDE = Math.min(...PARTS.map(({ b }) => b.y0));
 // Its footprint on the ground: a rectangle from its front bumper to its
 // tailgate, centred a metre behind the wheel, as wide as it is drawn
 // (truck_art.mjs HALF_WIDTH, its wheels' outer faces).

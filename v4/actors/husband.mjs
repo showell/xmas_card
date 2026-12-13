@@ -77,12 +77,12 @@ import { findWay, clearWay, clearance } from "../world/ways.mjs";
 import { middle, footprint, spots as truckSpots, CLEAR as TRUCK_CLEAR } from "../props/truck.mjs";
 import { HALF_WIDTH as TRUCK_HALF_WIDTH } from "../props/truck_art.mjs";
 import { truckHulls, treeHull } from "../draw/hulls.mjs";
-import { moved } from "../world/boxes.mjs";
+import { moved, CONTACT } from "../world/boxes.mjs";
 import { bodyAt, clearOf, backOff, walkingHalfWidth } from "./husband/clearance.mjs";
 import { reachFault, armInBundleFault } from "./husband/body_faults.mjs";
-import { bendToReach, inFrame as inHisFrame, armOf } from "../world/robot_reach.mjs";
+import { leanToReach, inFrame as inHisFrame, armOf } from "../world/robot_reach.mjs";
 import { steer } from "../props/truck_turn.mjs";
-import { LENGTH, TREE_HALF, CG_FROM_BASE, WIDEST, radiusOf, restOn } from "../props/tree.mjs";
+import { LENGTH, TREE_HALF, CG_FROM_BASE, WIDEST, radiusOf, restOn, pointAt } from "../props/tree.mjs";
 import { gripWhereItIs, cgInside, EDGE_MARGIN, offTruck, tailgateSpot, besideMiddle, CG_AHEAD, slidesOn, slidBy, SLIDE_DECEL } from "../props/tree_carry.mjs";
 import { DT } from "../world/clock.mjs";
 import { brakingSpeed } from "../pace/braking.mjs";
@@ -96,6 +96,9 @@ import { looks, eyesOn } from "./husband/glances.mjs";
 export const name = "husband";
 // His body, for his reach (world/robot_reach.mjs): his scale, right-handed.
 const BODY = { k: SCALE, strong: STRONG };
+// How far ahead of him a walking leg reaches, metres: half his stride (26
+// of his units, draw/figures.mjs) and half a leg's thickness (10, draw/hulls.mjs).
+const LEGS_AHEAD = ((26 / 2 + 10 / 2) * SCALE) / 100;
 // How he unloads the tree from the truck's bed, his routine as a call
 // sheet's directions, from wherever he stands behind the truck.
 export const UNLOADS_THE_TREE = [
@@ -302,11 +305,11 @@ export const tasks = {
   "steps up to the tailgate"(me, view, s, mem, L) {
     const t = view.world.truck, here = [me.x, me.z];
     if (!mem.points) {
-      // He walks up to it as a man judges it: his toes at the bumper
-      // (TRUCK_CLEAR), beside the tip's line by his half width, the
-      // bundle's radius there and clear, so the tip passes his strong hip;
-      // he bends as his reach needs (husband/reach.mjs).
-      mem.spot = tailgateSpot(t, -STRONG * besideTheTip(view.world.tree), TRUCK_CLEAR);
+      // He walks up to it as a man judges it: his striding legs just clear
+      // of the bumper (LEGS_AHEAD), beside the tip's line by his half width,
+      // the bundle's radius there and clear, so the tip passes his strong
+      // hip; he leans as his reach needs (world/robot_reach.mjs).
+      mem.spot = tailgateSpot(t, -STRONG * besideTheTip(view.world.tree), LEGS_AHEAD + CONTACT);
       // The spots round the truck as it stands (it parks a little askew),
       // and beside it as far out as his arms swing, and clear.
       const half = walkingHalfWidth(me), around = truckSpots([t.x, t.z], t.heading, TRUCK_HALF_WIDTH + half + TRUCK_CLEAR);
@@ -457,9 +460,12 @@ export const tasks = {
       // And he squares up to it as he leans (it lies a few degrees off his
       // line), a pivot on his feet, so it will sit along his arm.
       const stay = { walk: { speed: stepsTo(me, spot, L).speed, heading: rest.heading }, gait: L.carrying };
-      mem.reach = mem.reach ?? {};
       mem.to = mem.to ?? handsOn(bentTo({ ...me, x: spot[0], z: spot[1], heading: rest.heading }, mem.bend), rest, CG_FROM_BASE, LIFTING);
-      const hands = reachesHands(mem.reach, me.pose, mem.to, L.hands);
+      // His hands go over where it will stop, and wait there while it still
+      // slides; only then down onto it (a moving bundle never slides into them).
+      mem.reach = mem.reach ?? { via: overTheBundle(me.pose, mem.to, radiusOf(CG_FROM_BASE)) };
+      const waiting = tr.slide > 0 && !!mem.reach.first && arrived(mem.reach.first);
+      const hands = waiting ? {} : reachesHands(mem.reach, me.pose, mem.to, L.hands);
       const settled = tr.slide > 0 ? false : dist([me.x, me.z], spot) < EXACT && Math.abs(me.speed) < 0.03 && turnedTo(me, rest.heading, 0.01, 0.05);
       if (!reached(mem.reach) || !bent(me.pose, body) || !settled) return { ...stay, pose: { ...body, ...hands } };
       return { ...stay, pose: body, grip: { by: name, at: gripWhereItIs(tr, me, CG_FROM_BASE, LIFTING) } };
@@ -554,15 +560,19 @@ export const tasks = {
 // unsqueezed, so it is on his strong side.
 // He steps only straight back or forward to it, so it is the nearest
 // point to that on the line he faces along (`me`).
+// And back along it till his striding legs are clear of the truck (LEGS_AHEAD).
 function liftSpot(tree, truck, me) {
-  const p = besideMiddle(tree, truck, -(UNDER_ARM[2] + STRONG * SQUASH)), [hx, hz] = dirOf(me.heading), a = (p[0] - me.x) * hx + (p[1] - me.z) * hz;
+  const p = besideMiddle(tree, truck, -(UNDER_ARM[2] + STRONG * SQUASH)), [hx, hz] = dirOf(me.heading);
+  let a = (p[0] - me.x) * hx + (p[1] - me.z) * hz;
+  const legs = { box: footprint(truck), clear: LEGS_AHEAD + CONTACT };
+  while (clearance([me.x + hx * a, me.z + hz * a], legs) < 0) a -= 0.01;
   return [me.x + hx * a, me.z + hz * a];
 }
 // How he bends to put his strong hand on top of the bundle `station`
 // metres from its base, standing at `at` facing `heading` (husband/reach.mjs).
 function bendFor(at, heading, tree, station) {
   const top = pointAt(tree, station);
-  const bend = bendToReach(BODY, inHisFrame(at, heading, [top[0], top[1] + radiusOf(station), top[2]]));
+  const bend = leanToReach(BODY, inHisFrame(at, heading, [top[0], top[1] + radiusOf(station), top[2]]));
   if (!bend) throw new Error(`[husband] he can't reach the tree ${station.toFixed(2)} m from its base from where he stands`);
   return bend;
 }

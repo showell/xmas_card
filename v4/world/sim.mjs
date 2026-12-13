@@ -50,9 +50,6 @@ import { firstCollision, outOfTheCab } from "./solids.mjs";
 import { stepDoor } from "../house/door_opening.mjs";
 import { stepTree } from "../props/tree.mjs";
 import { carryTree, applyHold } from "../props/tree_carry.mjs";
-import { stepParcels, applyParcel, carryParcels } from "../props/parcels.mjs";
-import { rig } from "../draw/robot/rig.mjs";
-import { robotPose } from "../draw/figures.mjs";
 import * as truck from "../props/truck.mjs";
 import * as tripod from "../crew/tripod.mjs";
 
@@ -92,8 +89,7 @@ export function stepWorld(world, scene, n, only) {
   const heard = world.sounds, seen = world.events; world.sounds = []; world.events = [];
   // 1. Free objects.
   stepDoor(world);
-  if (world.tree) stepTree(world);
-  stepParcels(world);
+  stepTree(world);
   // 3 and 4. Perceive and choose, primary first, then by rank.
   const primary = only ?? scene.primary(world);
   const order = only ? [only] : [primary, ...RANK.filter((r) => r !== primary)].filter((r) => world.actors[r]);
@@ -176,8 +172,7 @@ function apply(world, me, d, cast) {
   if (cast.movesLimbs) cast.movesLimbs(me, world.t);
   for (const k of ["look", "posture"]) if (d[k] !== undefined) me[k] = d[k];
   if (d.door) world.door.push = d.door;
-  if (world.tree) applyHold(world, me, d);
-  applyParcel(world, cast.name, d);
+  applyHold(world, me, d);
   if (d.dismount) { me.riding = false; me.gettingOut = true; }
   for (const s of d.sounds ?? []) world.sounds.push(s);
   for (const e of d.events ?? []) world.events.push(e);
@@ -188,16 +183,7 @@ function apply(world, me, d, cast) {
 // tree agree every frame.
 function carry(world, scene) {
   for (const a of Object.values(world.actors)) if (a.riding) truck.carryRider(world.truck, a);
-  if (world.tree) {
-    carryTree(world);
-    const by = world.tree.held;
-    if (by && scene.cast[by].holdsTree) Object.assign(world.actors[by].pose, scene.cast[by].holdsTree(world.actors[by], world.tree));
-  }
-  // A parcel in a robot's strong hand hangs from it, where the rig has it.
-  carryParcels(world, (who) => strongHand(world.actors[who], scene.cast[who]));
-}
-// A robot's strong hand, as his rig draws it (draw/robot/rig.mjs), the right one unless the cast says left.
-function strongHand(me, cast) {
-  const k = cast.SCALE ?? 1, arms = rig(me, robotPose(cast.name, me, k), k).arms;
-  return arms[(cast.STRONG ?? 1) > 0 ? 1 : 0].hand;
+  carryTree(world);
+  const by = world.tree.held;
+  if (by && scene.cast[by].holdsTree) Object.assign(world.actors[by].pose, scene.cast[by].holdsTree(world.actors[by], world.tree));
 }
