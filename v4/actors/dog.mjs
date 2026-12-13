@@ -39,7 +39,7 @@ export const tasks = {
   // At attention: from now on, down, he turns to keep his owner in view
   // as a dog does, rising onto his front paws and stepping round.
   "stands attention"(me, view) {
-    me.attentive = true;
+    me.attention = "lying";
     return { ...atAttention(me, view), done: true, keep: true };
   },
   // His eyes leave his owner for the tree, and follow it down.
@@ -50,7 +50,7 @@ export const tasks = {
 };
 
 // Told to stay down: lying, watching; or at attention.
-const staysDown = (me, view) => (me.attentive ? atAttention(me, view) : liesWatching(me, view));
+const staysDown = (me, view) => (me.attention ? atAttention(me, view) : liesWatching(me, view));
 
 // His training. Outside: by his owner. Inside: on his bed, or sitting where he waits.
 export function standing(me, view) {

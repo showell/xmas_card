@@ -1,7 +1,7 @@
 // The dog standing up from his front paws (propped): his hips come round
 // to his shoulders, his hind end rises and comes forward so his front paws
 // rest where they are planted, and both hind paws step under him. A step
-// (paw_step.mjs); at its end he is on all fours (`me.stood`).
+// (paw_step.mjs); at its end he is on all fours.
 
 import { shouldersOf } from "../../world/spine.mjs";
 import { pawRest } from "./skeleton.mjs";
@@ -15,5 +15,5 @@ export function standsUp(me, t) {
   const at0 = ghostOf(me, { ...up, x: 0, z: 0 });
   const rest = ["front-left", "front-right"].map((l) => pawRest(at0, l)), planted = ["front-left", "front-right"].map((l) => me.paws[l]);
   const to = [(planted[0][0] + planted[1][0] - rest[0][0] - rest[1][0]) / 2, (planted[0][1] + planted[1][1] - rest[0][1] - rest[1][1]) / 2];
-  startStep(me, t, ["hind-left", "hind-right"], { ...up, x: to[0], z: to[1] }, SECONDS, { stands: true, body: { from: [me.x, me.z], to } });
+  startStep(me, t, ["hind-left", "hind-right"], { ...up, x: to[0], z: to[1] }, SECONDS, { body: { from: [me.x, me.z], to } });
 }

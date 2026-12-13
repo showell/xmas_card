@@ -198,12 +198,12 @@ test("the dog stands attention once the tree is off the truck: he rises onto his
 });
 
 test("as his owner gets further off, the dog gets up on all fours, from his front paws, before the tree goes down", () => {
-  const up = F.findIndex((f) => f.actors.dog.pawStep?.stands);
+  const up = F.findIndex((f) => f.actors.dog.attention === "standing up");
   assert.ok(up > 0, "he never stands up");
   const gap = (a) => dist([a.dog.x, a.dog.z], [a.husband.x, a.husband.z]);
   assert.equal(F[up - 1].actors.dog.posture, "propped", "he stands from his front paws");
   assert.ok(gap(F[up].actors) > gap(F[up - 10].actors), "his owner is moving away as he gets up");
-  const stood = F.findIndex((f) => f.actors.dog.stood), down = madeAt("the tree goes down");
+  const stood = F.findIndex((f) => ["up", "turning"].includes(f.actors.dog.attention)), down = madeAt("the tree goes down");
   assert.ok(stood > up && stood < down, "he is up before the tree goes down");
 });
 

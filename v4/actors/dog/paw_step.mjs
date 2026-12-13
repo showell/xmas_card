@@ -22,7 +22,7 @@ export const ghostOf = (me, after) => ({ ...me, ...after, pose: { ...me.pose, ..
 
 // A step, starting at time `t`: these legs, to where they rest once he is
 // `after` (his heading, bend, place and pose then), over `seconds`. `extra`
-// rides along (`body`: his place from and to; `stands`: he ends up on all fours).
+// rides along (`body`: his place from and to).
 export function startStep(me, t, legs, after, seconds, extra = {}) {
   const ghost = ghostOf(me, after);
   me.pawStep = {
@@ -33,7 +33,7 @@ export function startStep(me, t, legs, after, seconds, extra = {}) {
 }
 
 // One frame of the step under way, at time `t`: his body and the stepping
-// paws, eased in and out; the paws lift and set down.
+// paws, eased in and out; the paws lift and set down. True when it is done.
 export function stepOn(me, t) {
   const s = me.pawStep, k = clamp((t - s.t0) / s.seconds, 0, 1), e = smoothstep(k);
   me.heading = wrap(s.hips0 + s.hipsTurn * e);
@@ -41,5 +41,7 @@ export function stepOn(me, t) {
   if (s.body) [me.x, me.z] = between(s.body.from, s.body.to, e);
   me.pawLift = {};
   for (const leg of s.legs) { me.paws[leg] = between(s.from[leg], s.to[leg], e); me.pawLift[leg] = LIFT * Math.sin(Math.PI * k); }
-  if (k >= 1) { me.pawStep = null; me.pawLift = null; if (s.stands) me.stood = true; }
+  if (k < 1) return false;
+  me.pawStep = null; me.pawLift = null;
+  return true;
 }
