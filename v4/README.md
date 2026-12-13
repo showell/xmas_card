@@ -201,6 +201,15 @@ of the thing that has it.
   he turns. He carries it on one curve, into his mark. Held in the bed, it trails after his
   hands like a trailer. He sets it down facing east, so it comes down on
   his south side and his eyes go down to it, toward the camera's side.
+- **The truck is solid, and painted truly.** No body on foot comes within
+  a foot's breadth of its footprint (truck.mjs CLEAR); only getting out of
+  the cab is a body inside it, moving out. The sim stops on any step
+  further in, so a bad path fails loudly instead of drawing him through
+  it. The spots round it move with it (it parks a little askew). Against
+  the painter, a body is a column and the truck a box on the ground: the
+  truck covers a body exactly when the line on the ground from the camera
+  to it crosses the footprint; else the body, where they overlap, covers
+  the truck (tests/painting.test.mjs).
 - **Pace is the director's.** A direction may carry `quick` (so many times
   his usual quickness: speeds times it, accelerations times its square, so
   every move keeps its shape); scene 1a's ZIPPY runs him from the cab to

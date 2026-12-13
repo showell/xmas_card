@@ -9,6 +9,8 @@
 //   roomAt(p) -> a room's name
 //   isOutdoors(p) -> boolean
 //   walkBetween(from, to) -> [[x, z], ...]   spot names in; the walk's spots out, both ends included
+//   spotsBetween(from, to) -> [name, ...]    the same walk, by name (the spots
+//                                            round the truck move with it: truck.mjs spots)
 //   crossesWall(p, q, doorAngle) -> boolean   doorAngle in radians, 0 shut
 
 import { PLAN } from "./plan.mjs";
@@ -29,7 +31,9 @@ export const isOutdoors = (p) => OUTDOORS.has(roomAt(p));
 // The walk between two spots along the plan's walks (`PLAN.edges`): the
 // spots along it, by breadth-first search, so the fewest walks, not the
 // fewest metres. It throws for an unknown spot or no path.
-export function walkBetween(from, to) {
+export const walkBetween = (from, to) => spotsBetween(from, to).map((s) => SPOTS[s]);
+// The same walk, as the spots' names.
+export function spotsBetween(from, to) {
   if (!SPOTS[from] || !SPOTS[to]) throw new Error(`[places] no spot "${!SPOTS[from] ? from : to}"`);
   const prev = new Map([[from, null]]), queue = [from];
   while (queue.length) {
@@ -39,7 +43,7 @@ export function walkBetween(from, to) {
   }
   if (!prev.has(to)) throw new Error(`[places] no path from "${from}" to "${to}"`);
   const out = [];
-  for (let s = to; s !== null; s = prev.get(s)) out.unshift(SPOTS[s]);
+  for (let s = to; s !== null; s = prev.get(s)) out.unshift(s);
   return out;
 }
 

@@ -72,9 +72,9 @@
 import { followPath, pathLeft } from "../pace/follow_path.mjs";
 import { turnedTo } from "../pace/turning.mjs";
 import { easedMove, arrived } from "../pace/eased_move.mjs";
-import { walkBetween } from "../world/places.mjs";
-import { findWay, clearWay } from "../world/ways.mjs";
-import { middle } from "../props/truck.mjs";
+import { walkBetween, spotsBetween, SPOTS } from "../world/places.mjs";
+import { findWay, clearWay, clearance } from "../world/ways.mjs";
+import { middle, footprint, spots as truckSpots, CLEAR as TRUCK_CLEAR } from "../props/truck.mjs";
 import { steer } from "../props/truck_turn.mjs";
 import { LENGTH, TREE_HALF, CG_FROM_BASE, WIDEST, radiusOf, restOn } from "../props/tree.mjs";
 import { gripWhereItIs, cgInside, EDGE_MARGIN, offTruck, tailgateSpot, besideMiddle, CG_AHEAD, slidesOn, slidBy, SLIDE_DECEL } from "../props/tree_carry.mjs";
@@ -284,9 +284,11 @@ export const tasks = {
     const t = view.world.truck, spot = tailgateSpot(t, -STRONG * BY_THE_TIP);
     const here = [me.x, me.z];
     if (!mem.points) {
-      const walk = s.from ? walkBetween(s.from, s.via) : [here], v = walk[walk.length - 1];
+      // The spots round the truck as it stands (it parks a little askew).
+      const around = truckSpots([t.x, t.z], t.heading);
+      const walk = s.from ? spotsBetween(s.from, s.via).map((n) => around[n] ?? SPOTS[n]) : [here], v = walk[walk.length - 1];
       const inbound = walk.length > 1 ? headingTo(walk[walk.length - 2], v) : me.heading;
-      mem.curve = roundInto(v, inbound, spot, t.heading);
+      mem.curve = roundInto(v, inbound, spot, t.heading, ROUND_IN, t);
       mem.points = [...walk, ...mem.curve.slice(1)];
       mem.corner = walk.length - 1;
     }
@@ -354,14 +356,32 @@ export const tasks = {
     if (mem.last) return { walk, gait: L.carrying, pose: YANKING, release: true, done: true, keep: true };
     // How far it goes, all told, if he pulls at `v` this frame and lets go.
     const lands = (v) => { const sv = (v + Math.max(0, -me.speed)) * along; return (sv * DT + slidesOn({ slide: sv })) * toTruck; };
-    // He knows how hard to yank: hard enough that, over the pull his hands
-    // have, it would be going fast enough to slide the rest of the way, and
-    // half again in hand (he lets go on the mark, below; pulling frame by
-    // frame, his hands cover their travel sooner than this reckons, and a
-    // fifth more fell short).
+    // He knows how hard to yank: at least YANK, and as hard as it takes for
+    // the pull his hands have to land it, found by pulling it in his head
+    // frame by frame exactly as he will (so it lands, by construction).
     if (mem.hard === undefined) {
-      const travel = g.hold[0] - PULLED_IN, rest = Math.max(0, left / toTruck - travel * along), need = Math.sqrt(2 * SLIDE_DECEL * rest) / along;
-      mem.hard = Math.max(YANK, (1.5 * need * need) / (2 * travel));
+      // His hands alone (his step back only helps): does a pull this hard
+      // land it before they come in to PULLED_IN?
+      const goes = (v) => (v * along * DT + slidesOn({ slide: v * along })) * toTruck;
+      const landsIt = (hard) => {
+        let v = 0, f = g.hold[0], rest = left;
+        for (;;) {
+          v += hard * DT;
+          // His last pull is just the one that lands it (below), and even it
+          // keeps his hands PULLED_IN out.
+          if (goes(v) >= rest) {
+            let a = 0, b = v;
+            for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (goes(m) < rest) a = m; else b = m; }
+            return f - a * DT >= PULLED_IN;
+          }
+          if (f - v * DT < PULLED_IN) return false;
+          rest -= v * DT * along * toTruck; f -= v * DT;
+        }
+      };
+      let lo = YANK, hi = YANK;
+      while (!landsIt(hi)) { lo = hi; hi *= 2; if (hi > 1e4) throw new Error(`[husband] no yank lands the tree from a hold ${g.hold[0].toFixed(2)} m out`); }
+      for (let i = 0; i < 30 && hi - lo > 0.01; i++) { const m = (lo + hi) / 2; if (landsIt(m)) hi = m; else lo = m; }
+      mem.hard = hi;
     }
     let v = (mem.v ?? 0) + mem.hard * DT;
     if (lands(v) >= left) {
@@ -429,7 +449,7 @@ export const tasks = {
     const why = mem.points ? null : "road";
     if (!mem.points) {
       mem.points = [s.to];
-      if (s.facing !== undefined) mem.curve = roundInto([me.x, me.z], me.heading, s.to, s.facing, [INTO_THE_MARK, INTO_THE_MARK]);
+      if (s.facing !== undefined) mem.curve = roundInto([me.x, me.z], me.heading, s.to, s.facing, [INTO_THE_MARK, INTO_THE_MARK], view.world.truck);
     }
     minding(me, view, mem);
     const out = mem.curve ? onCurve(me, mem, L.carry, L.carrying, 0.35) : followPath(me, mem.points, mem, L.carry, L.carrying);
@@ -486,14 +506,23 @@ const bentTo = (me, body) => ({ ...me, pose: { ...me.pose, hip: body.hip, lean: 
 // heading), on in one smooth curve to `to`, arriving along `outbound`
 // (cubic, ROUND_IN metres on along the one and back along the other), as
 // points every tenth of it, `to` last.
-const ROUND_IN = [0.5, 1.0];
+const ROUND_IN = [0.5, 1.4];
 // The curve's tightest, about, metres.
 const ROUND_RADIUS = 0.3;
-function roundInto(from, inbound, to, outbound, [a, b] = ROUND_IN) {
-  const [ix, iz] = dirOf(inbound), [ox, oz] = dirOf(outbound);
-  const p = [from, [from[0] + ix * a, from[1] + iz * a], [to[0] - ox * b, to[1] - oz * b], to];
-  const at = (k) => [0, 1].map((j) => (1 - k) ** 3 * p[0][j] + 3 * (1 - k) ** 2 * k * p[1][j] + 3 * (1 - k) * k * k * p[2][j] + k ** 3 * p[3][j]);
-  return Array.from({ length: 41 }, (_, i) => at(i / 40));
+// It keeps clear of `truck` (truck.mjs CLEAR, and SHAVE more): if it would
+// cut a corner of it, he leaves along `inbound` for less, and turns sooner;
+// if no curve clears it, that's a mistake in the way he was sent, and it throws.
+const SHAVE = 0.04;
+function roundInto(from, inbound, to, outbound, [a, b], truck) {
+  const [ix, iz] = dirOf(inbound), [ox, oz] = dirOf(outbound), solid = { box: footprint(truck), clear: TRUCK_CLEAR + SHAVE };
+  for (let lead = a; lead > 0.05; lead *= 0.8) {
+    const p = [from, [from[0] + ix * lead, from[1] + iz * lead], [to[0] - ox * b, to[1] - oz * b], to];
+    const at = (k) => [0, 1].map((j) => (1 - k) ** 3 * p[0][j] + 3 * (1 - k) ** 2 * k * p[1][j] + 3 * (1 - k) * k * k * p[2][j] + k ** 3 * p[3][j]);
+    const curve = Array.from({ length: 41 }, (_, i) => at(i / 40));
+    // Its start may be inside the margin (he is where he is); from there it only draws away or stays clear.
+    if (curve.every((q, i) => i === 0 || clearance(q, solid) >= Math.min(0, clearance(curve[i - 1], solid)))) return curve;
+  }
+  throw new Error(`[husband] no curve from ${from.map((v) => v.toFixed(2))} to ${to.map((v) => v.toFixed(2))} keeps clear of the truck`);
 }
 // How far along the curve is left from the point of it he is at, metres.
 function curveLeft(mem) {
@@ -505,18 +534,20 @@ function curveLeft(mem) {
 // LOOK_AHEAD further on than the point he is at (or as far as he goes in
 // `lookTime`, seconds, if further: at a carrying pace, so he doesn't weave),
 // at `pace` at most, and brakes to stop on its end, within EXACT; a walk decision.
-const LOOK_AHEAD = 0.15, LAST_STEP = 0.15;
+const LOOK_AHEAD = 0.15, LAST_STEP = 0.15, STEER_IN = 0.3;
 function onCurve(me, mem, pace, gait, lookTime = 0) {
   const c = mem.curve, here = [me.x, me.z], end = c[c.length - 1];
   mem.ci = mem.ci ?? 0;
   for (let i = mem.ci; i < Math.min(c.length, mem.ci + 6); i++) if (dist(here, c[i]) < dist(here, c[mem.ci])) mem.ci = i;
   const d = dist(here, end);
-  // In the last of it (LAST_STEP) he turns no more: he steps on straight
-  // and stops square across the spot, within EXACT of it along his way.
+  // In the last of it (LAST_STEP) he never turns round to it: he steers
+  // onto it if it is nearly ahead (within STEER_IN), and otherwise steps on
+  // straight; he stops on it, or square across it along his way.
   if (d < LAST_STEP) {
-    const [hx, hz] = dirOf(me.heading), a = (end[0] - here[0]) * hx + (end[1] - here[1]) * hz;
-    if (a < EXACT) return { speed: 0, heading: me.heading, done: Math.abs(me.speed) < 0.03 };
-    return { speed: Math.min(pace, brakingSpeed(gait.decel, Math.max(0, a - EXACT / 2 - Math.abs(me.speed) * DT))), heading: me.heading, done: false };
+    const [hx, hz] = dirOf(me.heading), a = (end[0] - here[0]) * hx + (end[1] - here[1]) * hz, onto = headingTo(here, end);
+    if (a < EXACT || d < EXACT) return { speed: 0, heading: me.heading, done: Math.abs(me.speed) < 0.03 };
+    const heading = Math.abs(wrap(onto - me.heading)) < STEER_IN ? onto : me.heading;
+    return { speed: Math.min(pace, brakingSpeed(gait.decel, Math.max(0, a - EXACT / 2 - Math.abs(me.speed) * DT))), heading, done: false };
   }
   let aim = mem.ci, ahead = 0;
   const look = Math.max(LOOK_AHEAD, lookTime * Math.abs(me.speed));

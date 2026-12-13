@@ -42,8 +42,8 @@ export function robotPose(name, o, k) {
 }
 
 export function figure(cam, name, o, t, load) {
-  if (name === "dog") return dogFigure(cam, o, t);
-  if (name === "cat") return catFigure(cam, o, t);
+  if (name === "dog") return { ...dogFigure(cam, o, t), name };
+  if (name === "cat") return { ...catFigure(cam, o, t), name };
   const k = name === "husband" ? HUSBAND_SCALE : 1, pose = robotPose(name, o, k);
   canDraw(name, pose);
   const look = { k, ...(name === "wife" ? { ...WIFE, wife: true } : COLOURS) };

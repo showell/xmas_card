@@ -30,7 +30,9 @@
 // steps `{ do, cue, react, ... }`, each perhaps waiting on a cue it must
 // perceive) and, when it has no step under way, its standing orders.
 // Nothing here knows a story time: the scene runs until it says it is
-// over, and throws past MAX_SECONDS.
+// over, and throws past MAX_SECONDS, or if a body on foot moves further
+// into the truck (it is solid: truck.CLEAR; only getting out of the cab is
+// a body inside it).
 //
 //   run(scene) -> { frames, dt, seconds, end }
 //     scene: { name, start(), primary(world), cast, crew, over(world), endState(world) }
@@ -43,6 +45,7 @@ import { stepFlight } from "./flight.mjs";
 import { easeNumbers } from "./ease.mjs";
 import { stepWalker } from "./body.mjs";
 import { isOutdoors } from "./places.mjs";
+import { clearance } from "./ways.mjs";
 import { stepDoor } from "../house/door_opening.mjs";
 import { stepTree } from "../props/tree.mjs";
 import { carryTree, applyHold } from "../props/tree_carry.mjs";
@@ -140,7 +143,16 @@ function apply(world, me, d, cast) {
   if (me.riding) { /* placed with the truck in step 6 */ }
   // In the air a body flies on, but can still twist (a cat does).
   else if (me.flight) { stepFlight(me); stepWalker(me, { speed: 0, heading: d.walk?.heading ?? me.heading }, d.gait ?? cast.gait); }
-  else stepWalker(me, d.walk ?? { speed: 0, heading: me.heading }, d.gait ?? cast.gait);
+  else {
+    // The truck is solid: a body on the ground never comes within a foot's
+    // breadth of it (truck.CLEAR), except getting out of its cab, where it
+    // only moves out. One that moves further in is a bug in its choice,
+    // and the scene stops there.
+    const solid = { box: truck.footprint(world.truck), clear: truck.CLEAR }, was = clearance([me.x, me.z], solid);
+    stepWalker(me, d.walk ?? { speed: 0, heading: me.heading }, d.gait ?? cast.gait);
+    const now = clearance([me.x, me.z], solid);
+    if (now < 0 && now < was - 1e-9) throw new Error(`[sim] ${cast.name} walks into the truck at ${world.t} s (${me.x.toFixed(2)}, ${me.z.toFixed(2)})`);
+  }
   // A leap starts now: the body leaves the ground in the next frame.
   if (d.leap) { me.flight = { ...d.leap }; me.speed = 0; me.yaw = 0; }
   // A decision may bring its own limits (`gait`, `poseRates`), quicker or slower than his usual.

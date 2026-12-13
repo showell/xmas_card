@@ -8,11 +8,14 @@
 //   SIZE, LIMITS                        its sizes (metres) and its body's limits
 //   step(truck, controls, dt?)          moves it a frame; writes the truck
 //   carryRider(truck, rider)            puts the rider in his seat; writes the rider
-//   spots(park) -> { name: [x, z] }     where he stands around it, parked
+//   spots(park, heading?) -> { name: [x, z] }  where he stands around it, parked
+//   CLEAR                               how far outside its footprint a body stays
 //   EDGES                               the walks between those spots
 //   footprint(truck) -> { c, ax, hl, hw }  the rectangle it covers on the ground
 //   middle(truck) -> [x, y, z]          its middle
-//   figure(cam, truck, load) -> { fig, hides(o) }  drawn, with what lies in its bed
+//   figure(cam, truck, load) -> { fig, hides(o), overlaps(o) }  drawn, with what lies
+//                                       in its bed; whether it stands between the
+//                                       camera and a body, whether they overlap on the pane
 //
 // It moves as a bicycle: its yaw is its speed times its steering curvature,
 // which its turning circle limits. The driver chooses { speed, curvature }
@@ -49,17 +52,24 @@ export function carryRider(t, rider) {
   rider.heading = t.heading; rider.speed = 0; rider.yaw = 0;
 }
 
-// Where he stands around it, parked nose north with its wheel at `park`.
-export function spots(park) {
-  const x = park[0], rear = park[1] - SIZE.wheelToTailgate;
-  return {
-    seat: [x - SIZE.seatLeft, park[1] - SIZE.seatBack],
-    "cab door": [x - 1.35, park[1] - SIZE.seatBack],
-    "truck west rear": [x - 1.35, rear - 1.0],
-    "truck west corner": [x - 1.35, rear - 0.35],
-    "truck rear": [x, rear - 1.1],
-  };
+// Where he stands around it, parked with its wheel at `park` and its nose
+// `heading` (radians; 0 north): so many metres to its right (negative: its
+// left) and ahead of its wheel, turned with it.
+const AROUND = {
+  seat: [-SIZE.seatLeft, -SIZE.seatBack],
+  "cab door": [-1.35, -SIZE.seatBack],
+  "truck west rear": [-1.35, -SIZE.wheelToTailgate - 1.0],
+  "truck west corner": [-1.35, -SIZE.wheelToTailgate - 0.35],
+  "truck rear": [0, -SIZE.wheelToTailgate - 1.1],
+};
+export function spots(park, heading = 0) {
+  const [fx, fz] = dirOf(heading), [rx, rz] = [fz, -fx];
+  return Object.fromEntries(Object.entries(AROUND).map(([k, [r, f]]) => [k, [park[0] + rx * r + fx * f, park[1] + rz * r + fz * f]]));
 }
+// How far outside its footprint a body's middle stays, metres: a foot's
+// breadth (at the tailgate he stands 0.15 m back, his toes under the
+// bumper). The world holds every body to it (world/sim.mjs).
+export const CLEAR = 0.1;
 export const EDGES = [["seat", "cab door"], ["cab door", "truck west corner"], ["cab door", "truck west rear"], ["truck west rear", "truck rear"], ["truck rear", "tailgate"]];
 
 // Its footprint on the ground: a rectangle from its front bumper to its
@@ -73,16 +83,32 @@ export function footprint(t) {
 export const middle = (t) => [t.x - Math.sin(t.heading) * 1.0, 0.9, t.z - Math.cos(t.heading) * 1.0];
 
 // The truck as one figure: its parts, and `load` (what lies in its bed),
-// sorted among themselves. Returns the figure and a test for whether it
-// stands between the camera and a body at { x, z }.
+// sorted among themselves. Returns the figure and, for a body standing at
+// { x, z } (a column BODY_HALF wide, BODY_TALL high), whether the truck
+// stands between the camera and it (`hides`: the line on the ground from
+// the camera to its middle or either side crosses the footprint), and
+// whether they overlap on the pane (`overlaps`). A body the truck doesn't
+// hide but overlaps is in front of every part of it it overlaps: on the
+// ground, nothing of the truck lies between.
+const BODY_HALF = 0.25, BODY_TALL = 2.2, TRUCK_TALL = 2.0;
 export function figure(cam, t, load) {
-  const [sx, sz] = [Math.sin(t.heading), Math.cos(t.heading)], mid = middle(t), parts = [];
+  const mid = middle(t), parts = [], fp = footprint(t);
   truckArt(parts, cam, [t.x, t.z], t.heading);
   load(parts);
   parts.sort((p, q) => q.d - p.d);
-  const d = cam.depth(mid);
+  const d = cam.depth(mid), C = [cam.C[0], cam.C[2]];
+  const corners = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, b]) => [fp.c[0] + fp.ax[0] * fp.hl * a + fp.ax[1] * fp.hw * b, fp.c[1] + fp.ax[1] * fp.hl * a - fp.ax[0] * fp.hw * b]);
+  const mine = onPane(cam, corners.flatMap(([x, z]) => [[x, 0, z], [x, TRUCK_TALL, z]]));
+  const sides = (o) => { const dx = o.x - C[0], dz = o.z - C[1], n = Math.hypot(dx, dz) || 1, s = [dz / n * BODY_HALF, -dx / n * BODY_HALF]; return [[o.x, o.z], [o.x + s[0], o.z + s[1]], [o.x - s[0], o.z - s[1]]]; };
   return {
-    fig: { d, draw: (ctx) => { for (const p of parts) p.draw(ctx); } },
-    hides: (o) => segmentHitsBox([cam.C[0], cam.C[2]], [o.x, o.z], [mid[0], mid[2]], [sx, sz], 0.95, 2.25),
+    fig: { d, name: "truck", draw: (ctx) => { for (const p of parts) p.draw(ctx); } },
+    hides: (o) => sides(o).some((p) => segmentHitsBox(C, p, fp.c, fp.ax, fp.hw, fp.hl)),
+    overlaps: (o) => { const b = onPane(cam, sides(o).flatMap(([x, z]) => [[x, 0, z], [x, BODY_TALL, z]])); return !!b && !!mine && b.x0 < mine.x1 && mine.x0 < b.x1 && b.y0 < mine.y1 && mine.y0 < b.y1; },
   };
+}
+// The box on the pane round the points in front of the camera (null if none is).
+function onPane(cam, pts) {
+  const q = pts.map((p) => cam.project(p)).filter(Boolean);
+  if (!q.length) return null;
+  return { x0: Math.min(...q.map((v) => v.x)), x1: Math.max(...q.map((v) => v.x)), y0: Math.min(...q.map((v) => v.y)), y1: Math.max(...q.map((v) => v.y)) };
 }
