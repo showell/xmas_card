@@ -17,7 +17,7 @@ import { TOP_SPEED } from "../props/truck_turn.mjs";
 import { lens, POSITION } from "../crew/tripod.mjs";
 import { NECK, aimAt, gazeAt, awayFromCamera, AWAY } from "../actors/dog/neck.mjs";
 import { BEND_MAX } from "../actors/dog/twist.mjs";
-import { shouldersOf } from "../actors/dog/skeleton.mjs";
+import { shouldersOf } from "../world/spine.mjs";
 import { rig } from "../draw/dog/rig.mjs";
 import { eyesShown } from "../draw/dog/eyes.mjs";
 import { project } from "../../v3/crew/projection.mjs";

@@ -3,15 +3,16 @@
 // rest where they are planted, and both hind paws step under him. A step
 // (paw_step.mjs); at its end he is on all fours (`me.stood`).
 
-import { pawRest, shouldersOf } from "./skeleton.mjs";
-import { startStep } from "./paw_step.mjs";
+import { shouldersOf } from "../../world/spine.mjs";
+import { pawRest } from "./skeleton.mjs";
+import { startStep, ghostOf } from "./paw_step.mjs";
 
 // How long he takes to get up (seconds): unhurried.
 const SECONDS = 1.0;
 
 export function standsUp(me, t) {
   const sh = shouldersOf(me), up = { heading: sh, bend: 0, pose: { down: 0, rise: 0 } };
-  const at0 = { ...me, ...up, x: 0, z: 0, pose: { ...me.pose, ...up.pose } };
+  const at0 = ghostOf(me, { ...up, x: 0, z: 0 });
   const rest = ["front-left", "front-right"].map((l) => pawRest(at0, l)), planted = ["front-left", "front-right"].map((l) => me.paws[l]);
   const to = [(planted[0][0] + planted[1][0] - rest[0][0] - rest[1][0]) / 2, (planted[0][1] + planted[1][1] - rest[0][1] - rest[1][1]) / 2];
   startStep(me, t, ["hind-left", "hind-right"], { ...up, x: to[0], z: to[1] }, SECONDS, { stands: true, body: { from: [me.x, me.z], to } });

@@ -1,0 +1,56 @@
+// The dog at attention: down, watching his owner, and turning as a dog
+// does when he must, lazily. His neck follows first; past a lazy turn of it
+// he rises onto his front paws (propped) and steps round (twist.mjs); and
+// when his owner is not only coming round but getting far off, he knows
+// he'll have to trot before long, so the next time his hips would come
+// round he stands up instead (stands_up.mjs). Up, he turns on his feet
+// (stands_watching.mjs). A step under way always runs to its end.
+//
+// He turns toward where he predicts his owner is headed (look/predict.mjs),
+// so he rises once and steps no more than he needs.
+
+import { headingTo, wrap, dist } from "../../world/ground.mjs";
+import { whereHeaded } from "../../look/predict.mjs";
+import { shouldersOf } from "../../world/spine.mjs";
+import { ownerOf } from "./owner.mjs";
+import { gazesAtFocus } from "./watches.mjs";
+import { plantPaws, stepOn } from "./paw_step.mjs";
+import { spineGives, stepsRound } from "./twist.mjs";
+import { standsUp } from "./stands_up.mjs";
+import { standsWatching } from "./stands_watching.mjs";
+
+// How far ahead (seconds) he predicts where his owner is going.
+const LOOKAHEAD = 1.2;
+// Lazy: he rises once his owner is predicted past LAZY off his shoulders
+// (about 50 degrees); up, he turns while his owner is moving and past
+// SETTLED, and once he stops, only while he is past LAZY.
+const LAZY = 0.85, SETTLED = 0.55;
+// Far enough off that he'll have to trot after him (metres, predicted).
+const FAR = 3.5;
+
+// How far round `toward` (a heading) is from his shoulders.
+export const offShoulders = (me, toward) => wrap(toward - shouldersOf(me));
+// Is `toward` past a lazy turn of his neck (SETTLED while what he watches
+// moves, LAZY once it stops)?
+export const pastLazy = (me, toward, moving) => Math.abs(offShoulders(me, toward)) > (moving ? SETTLED : LAZY);
+
+export function atAttention(me, view) {
+  const look = gazesAtFocus(me, view);
+  const owner = ownerOf(me, view.world), here = [me.x, me.z], ahead = whereHeaded(owner, LOOKAHEAD), toward = headingTo(here, ahead);
+  const moving = Math.abs(owner.speed) > 0.05;
+  if (me.stood) return standsWatching(me, toward, pastLazy(me, toward, moving), look);
+  if (!me.paws) plantPaws(me);
+  if (!me.risen && Math.abs(offShoulders(me, toward)) > LAZY) me.risen = true;
+  const goingFar = moving && dist(here, ahead) > FAR && dist(here, ahead) > dist(here, [owner.x, owner.z]);
+  if (me.pawStep) stepOn(me, view.t);
+  else if (me.risen && me.pose.rise >= 1) {
+    const dir = Math.sign(offShoulders(me, toward)) || 1, settled = !pastLazy(me, toward, moving);
+    // The shoulders, while the spine has bend to give; else the hips, or
+    // if he'll have to go after his owner, up onto all fours.
+    if (goingFar && (settled || !spineGives(me, dir))) standsUp(me, view.t);
+    else if (!settled) stepsRound(me, view.t, dir);
+  }
+  const standing = me.pawStep?.stands || me.stood;
+  const pose = standing ? { wag: 0.5, down: 0, rise: 0 } : { wag: 0.3, down: 1, rise: me.risen ? 1 : 0 };
+  return { posture: standing ? "stand" : me.risen ? "propped" : "lying", look, pose };
+}

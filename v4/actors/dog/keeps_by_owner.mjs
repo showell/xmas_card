@@ -12,7 +12,7 @@ import { curving } from "../../pace/turning.mjs";
 import { TROTTING, TROT } from "./gaits.mjs";
 import { inHisWay } from "./in_his_way.mjs";
 import { picksSpotBeside } from "./beside_owner.mjs";
-import { ownerOf } from "./neck.mjs";
+import { ownerOf } from "./owner.mjs";
 
 export function keepsByOwner(me, view) {
   const world = view.world, here = [me.x, me.z];

@@ -17,11 +17,14 @@ export function plantPaws(me) {
   me.pawStep = null; me.pawLift = null;
 }
 
+// Him as he'll be once he is `after` (his heading, bend, place, pose).
+export const ghostOf = (me, after) => ({ ...me, ...after, pose: { ...me.pose, ...(after.pose ?? {}) } });
+
 // A step, starting at time `t`: these legs, to where they rest once he is
 // `after` (his heading, bend, place and pose then), over `seconds`. `extra`
 // rides along (`body`: his place from and to; `stands`: he ends up on all fours).
 export function startStep(me, t, legs, after, seconds, extra = {}) {
-  const ghost = { ...me, ...after, pose: { ...me.pose, ...(after.pose ?? {}) } };
+  const ghost = ghostOf(me, after);
   me.pawStep = {
     legs, t0: t, seconds, hips0: me.heading, hipsTurn: wrap(ghost.heading - me.heading), bend0: me.bend ?? 0, bend1: ghost.bend,
     from: Object.fromEntries(legs.map((l) => [l, me.paws[l]])), to: Object.fromEntries(legs.map((l) => [l, pawRest(ghost, l)])), ...extra,

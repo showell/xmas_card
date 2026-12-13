@@ -5,7 +5,7 @@
 export const TROTTING = { accel: 2.2, decel: 3, yawRate: 3.0, yawAccel: 8 };
 // Darting out of the door, off the mark like a shot.
 export const DARTING = { accel: 8, decel: 5, yawRate: 4.0, yawAccel: 30 };
-// Turning on the spot on his feet, unhurried, before he lies down.
+// Turning on the spot on his feet, unhurried (turns_on_feet.mjs).
 export const TURNING = { accel: 2.2, decel: 3, yawRate: 1.6, yawAccel: 6 };
 
 // His top speeds (m/s): the dart, and the trot.

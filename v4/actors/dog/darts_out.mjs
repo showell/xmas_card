@@ -18,7 +18,9 @@ import { brakingSpeed } from "../../pace/braking.mjs";
 import { cornerSpeed } from "../../pace/turning.mjs";
 import { HALF_WIDTH, HALF_LENGTH } from "./size.mjs";
 import { DARTING, RUN, TROT, CORNER, LEAD } from "./gaits.mjs";
-import { keepsInReach, gazeToward, gazeAt, gazesAtOwner, ownerFace, ownerOf } from "./neck.mjs";
+import { keepsInReach, gazeToward, gazeAt } from "./neck.mjs";
+import { ownerFace, ownerOf } from "./owner.mjs";
+import { gazesAtOwner } from "./watches.mjs";
 
 // Three feet, in metres; how far the dart carries him past the threshold
 // before he slows to a trot; the room he wants between the door and his way.

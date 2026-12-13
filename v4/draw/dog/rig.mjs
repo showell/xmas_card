@@ -12,7 +12,9 @@
 //   rig(o, t) -> { body, legs, tail, skull, muzzle, nose, eyes, ears, chest, face }
 
 import { wrap } from "../../world/ground.mjs";
-import { poseOf, bodyPoint, endOf, shouldersOf, LEGS } from "../../actors/dog/skeleton.mjs";
+import { shouldersOf } from "../../world/spine.mjs";
+import { poseOf } from "../../actors/dog/pose_blend.mjs";
+import { partPoint, LEGS } from "../../actors/dog/skeleton.mjs";
 import { HEAD } from "./parts.mjs";
 import { swing } from "./trot.mjs";
 
@@ -23,7 +25,7 @@ const headTurn = (o) => (o.gaze ? [wrap(o.gaze.heading - shouldersOf(o)), o.gaze
 
 export function rig(o, t) {
   const P = poseOf(o), sh = shouldersOf(o), fw = [Math.sin(sh), Math.cos(sh)];
-  const at = (part) => (f, u, s) => bodyPoint(o, f, u, s, endOf(part));
+  const at = (part) => (f, u, s) => partPoint(o, part, f, u, s);
   const body = ["hip", "mid", "chest", "withers"].map((k) => ({ c: at(k)(P[k][0], P[k][1], 0), r: P[k][2] }));
   const legs = [];
   for (const [leg, [which, side]] of Object.entries(LEGS)) {

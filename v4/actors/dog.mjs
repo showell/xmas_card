@@ -1,20 +1,23 @@
 // The dog: he always reacts. Out of doors his target is his owner, the
 // husband: he keeps by him (dog/keeps_by_owner.mjs), and once he is told
-// to lie down he stays down, watching him (dog/lies_watching.mjs); at
-// attention he turns as a dog does, rising and stepping round (dog/twist.mjs). Shut
-// in, he lies on his bed, or sits wherever he was told to wait.
+// to lie down (dog/lies_down.mjs) he stays down, watching him
+// (dog/lies_watching.mjs); at attention he turns as a dog does, rising,
+// stepping round and standing up (dog/attention.mjs). Shut in, he lies on
+// his bed, or sits wherever he was told to wait.
 //
-// His parts, each its own module under dog/: his size, his poses and
-// skeleton, his gaits, his neck and gaze (the invariant and its one cheat),
-// what he watches, the dart out of the door, lying and watching, his
-// twist (the planner), a paw step, standing up, turning on his feet,
-// standing and watching, what is in his way, and where beside his owner
-// he goes.
+// His parts, each its own module under dog/: his size; his poses, their
+// blending and his skeleton; his gaits; his owner; his neck and gaze (the
+// invariant and its one cheat) and what he watches; the dart out of the
+// door; lying down, lying watching, and attention; which paw steps next
+// (twist), a paw step, standing up, turning on his feet, standing
+// watching; what is in his way, and where beside his owner he goes.
 
 import { SPOTS, isOutdoors } from "../world/places.mjs";
 import { TROTTING } from "./dog/gaits.mjs";
 import { dartsOut } from "./dog/darts_out.mjs";
-import { liesDown, liesWatching } from "./dog/lies_watching.mjs";
+import { liesDown } from "./dog/lies_down.mjs";
+import { liesWatching } from "./dog/lies_watching.mjs";
+import { atAttention } from "./dog/attention.mjs";
 import { keepsByOwner } from "./dog/keeps_by_owner.mjs";
 
 export const name = "dog";
@@ -37,18 +40,21 @@ export const tasks = {
   // as a dog does, rising onto his front paws and stepping round.
   "stands attention"(me, view) {
     me.attentive = true;
-    return { ...liesWatching(me, view), done: true, keep: true };
+    return { ...atAttention(me, view), done: true, keep: true };
   },
   // His eyes leave his owner for the tree, and follow it down.
   "watches the tree down"(me, view) {
     me.focus = "tree";
-    return { ...liesWatching(me, view), done: true, keep: true };
+    return { ...staysDown(me, view), done: true, keep: true };
   },
 };
+
+// Told to stay down: lying, watching; or at attention.
+const staysDown = (me, view) => (me.attentive ? atAttention(me, view) : liesWatching(me, view));
 
 // His training. Outside: by his owner. Inside: on his bed, or sitting where he waits.
 export function standing(me, view) {
   if (!isOutdoors([me.x, me.z])) { const posture = me.at === "dog's bed" ? "lying" : "sit"; return { walk: { speed: 0, heading: me.heading }, posture, pose: { wag: posture === "sit" ? 0.4 : 0 } }; }
-  if (me.down) return liesWatching(me, view);
+  if (me.down) return staysDown(me, view);
   return keepsByOwner(me, view);
 }
