@@ -14,8 +14,9 @@
 //           headTurn, headTilt (radians), droop (0 to 1, the antenna),
 //           feet: [left, right] { dx (forward), lift },
 //           hands: [left, right] null (hanging, swung by `armSwing`, -1 to 1)
-//           or { x, y, s, w } (forward, up negative, side; w 0 to 1, the
-//           elbow wrapped out and over what the hand holds) }, lengths in his units
+//           or { x, y, s, w, elbow } (forward, up negative, side; w 0 to 1, the
+//           elbow wrapped out and over what the hand holds; elbow, if given,
+//           the way the elbow goes, [forward, up, side]) }, lengths in his units
 //
 //   rig(o, pose, k) -> { at, upper, headAt, head, torso, legs, arms, neck }
 //   at(f, u, s), upper(f, u, s), headAt(f, u, s) -> [x, y, z] metres: a point
@@ -65,11 +66,15 @@ export function rig(o, pose, k) {
     const swing = pose.armSwing ? pose.armSwing * (i === 0 ? 1 : -1) : 0;
     const target = hand ? { x: hand.x, y: hand.y } : { x: shoulder.f + swing * 14, y: -shoulder.u + 48 };
     const s = hand?.s ?? side * (S.shoulder + 4);
-    // The elbow goes out to his side and behind; wrapped (w), out and over what the hand
+    // The elbow goes out to his side and behind; wrapped (w), out and down round what the hand
     // holds; reaching across his middle, forward and down, clear of his chest.
     const w = hand?.w ?? 0, across = Math.max(0, Math.min(1, (-s * side) / S.shoulder));
-    const back = [-0.5 + 0.5 * w, -0.2 + 0.5 * w, side * (1 + 0 * w)], hint = back.map((v, j) => v + ([0.8, -0.2, side * 1.2][j] - v) * across);
-    const r = reach3([shoulder.f, shoulder.u, side * S.shoulder], [target.x, -target.y, s], S.upper, S.fore, hint);
+    const back = [-0.5 + 0.5 * w, -0.2 - 0.8 * w, side * (1 + 0.1 * w)], hint = back.map((v, j) => v + ([0.8, -0.2, side * 1.2][j] - v) * across);
+    // Told the way round what it holds (and lifted out level as it wraps
+    // over it), unless it reaches across his middle.
+    const round = hand?.elbow ? hand.elbow.map((v, j) => v + (j === 1 ? w * 0.8 : 0)) : null;
+    const way = round ? round.map((v, j) => v + (hint[j] - v) * across) : hint;
+    const r = reach3([shoulder.f, shoulder.u, side * S.shoulder], [target.x, -target.y, s], S.upper, S.fore, way);
     return { side, shoulder: upper(shoulder.f, shoulder.u, side * S.shoulder), elbow: upper(...r.joint), hand: upper(...r.end) };
   });
   return { at, upper, headAt, head, torso, legs, arms, neck };

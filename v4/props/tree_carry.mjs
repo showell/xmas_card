@@ -23,10 +23,12 @@
 //   gripWhereItIs(tree, me, station, contacts) -> grip  the grip that holds it just where it is
 //   bedSupport(truck) -> supportAt(x, z)      what it lies on in or behind the bed (tree.mjs)
 //   stationNearest(tree, [x, y, z]) -> metres the station of its axis nearest a point
-//   balanceSlid() -> metres                   how far it is slid when its centre of
-//                                             gravity is EDGE_MARGIN inside the bed's end
+//   cgInside(tree, truck) -> metres           how far inside the bed's end its centre of
+//                                             gravity lies, along the truck
+//   STOWED                                    its place in the bed as it rides: { back, side, turn }
 //   offTruck(tree, truck) -> boolean          every part of it clear of the truck
 //   tailgateSpot(truck, right) -> [x, z]      where he stands to take it from the bed
+//   besideMiddle(tree, truck, right) -> [x, z]  where he stands to lift it, beside its middle
 //   CG_AHEAD                                  drawn out, how far ahead of him there its centre of gravity is
 //   tailgate(park) -> [x, z]                  that spot behind a truck parked nose north at `park`
 //   applyHold(world, me, decision)            a carrier's grip or release; writes world.tree
@@ -35,8 +37,11 @@
 // The rules for carrying it:
 //   - Take hold of it where it is: the grip is wherever it lies from the
 //     hands, so nothing jumps.
-//   - Draw it out along the bed only so far that it still lies there
-//     safely: its centre of gravity EDGE_MARGIN inside the bed's end.
+//   - Work it round in the bed and draw it out at a slant only so far that
+//     it still lies there safely: its centre of gravity EDGE_MARGIN inside
+//     the bed's end. Held in the bed, it trails after the hands like a
+//     trailer: the hands take the grip's point where they go, and the rest
+//     follows along the line from there back to its butt.
 //   - Lift it at its centre of gravity, clear of the bed's floor, and back
 //     it straight out of the bed before turning with it.
 //   - Carry it at its centre of gravity, close against the body.
@@ -48,6 +53,7 @@
 
 import { dirOf, wrap } from "../world/ground.mjs";
 import { segmentHitsBox } from "../world/segments.mjs";
+import { clearance } from "../world/ways.mjs";
 import { TREE_HALF, CG_FROM_BASE, BED_BEHIND_WHEEL, WIDEST, pointAt, ends, restOn } from "./tree.mjs";
 import { SIZE as TRUCK, footprint } from "./truck.mjs";
 
@@ -85,13 +91,34 @@ export function stationNearest(tree, [x, , z]) {
   return TREE_HALF - ((x - tree.x) * dx + (z - tree.z) * dz);
 }
 
-export const balanceSlid = () => TRUCK.wheelToTailgate - EDGE_MARGIN + (TREE_HALF - CG_FROM_BASE) - BED_BEHIND_WHEEL;
+export function cgInside(tree, truck) {
+  const [dx, dz] = dirOf(truck.heading), cg = pointAt(tree, CG_FROM_BASE);
+  return TRUCK.wheelToTailgate - ((truck.x - cg[0]) * dx + (truck.z - cg[2]) * dz);
+}
+
+// In the bed: its middle `back` metres behind the truck's wheel and `side`
+// metres right of its middle line, its heading `turn` radians from the
+// truck's. Stowed, its butt against the bed's front wall.
+export const STOWED = { back: BED_BEHIND_WHEEL, side: 0, turn: 0 };
 
 // Clear of the truck: its axis, widened by its widest tier and a little,
 // misses the truck's footprint.
 export function offTruck(tree, truck) {
   const { base, tip } = ends(tree), fp = footprint(truck), R = WIDEST + 0.05;
   return !segmentHitsBox([base[0], base[2]], [tip[0], tip[2]], fp.c, fp.ax, fp.hw + R, fp.hl + R);
+}
+
+// Where he stands to lift it from the bed: beside its centre of gravity,
+// `right` metres to the right of its axis facing its butt (negative: to
+// its left), and back along it toward its tip till he is clear of the
+// truck (a body's 0.3 m), metres [x, z].
+export function besideMiddle(tree, truck, right) {
+  const cg = pointAt(tree, CG_FROM_BASE), [ux, uz] = dirOf(tree.heading), box = { box: footprint(truck), clear: 0.3 };
+  for (let back = 0; back < 1.5; back += 0.02) {
+    const p = [cg[0] + uz * right - ux * back, cg[2] - ux * right - uz * back];
+    if (clearance(p, box) >= 0) return p;
+  }
+  throw new Error("[tree] nowhere beside its middle clear of the truck");
 }
 
 export function tailgateSpot(truck, right) {
@@ -109,19 +136,25 @@ export function applyHold(world, me, d) {
 }
 
 // Step 6 of the frame: in the bed it lies on the floor as it settles
-// (tree.mjs restOn), riding the truck, slid back `slid` metres, or as far
-// as his hands slide it; held, it is placed by its grip from its carrier
-// as he now stands.
+// (tree.mjs restOn), riding the truck where it lies (`bed`), or trailing
+// after his hands; held, it is placed by its grip from its carrier as he
+// now stands.
 export function carryTree(world) {
   const tr = world.tree;
   if (tr.inBed) {
     const t = world.truck, [dx, dz] = dirOf(t.heading);
     if (tr.held) {
-      const h = inWorld(world.actors[tr.held], tr.grip.hold), behind = (t.x - h[0]) * dx + (t.z - h[2]) * dz;
-      tr.slid = behind + (TREE_HALF - tr.grip.station) - BED_BEHIND_WHEEL;
+      // The grip's point goes to his hands; the rest trails, along the line
+      // from his hands back to where its butt was.
+      const h = inWorld(world.actors[tr.held], tr.grip.hold), base = pointAt(tr, 0), n = Math.hypot(base[0] - h[0], base[2] - h[2]) || 1;
+      const ux = (base[0] - h[0]) / n, uz = (base[2] - h[2]) / n, k = TREE_HALF - tr.grip.station, mx = h[0] - ux * k, mz = h[2] - uz * k;
+      const rx = mx - t.x, rz = mz - t.z, turn = wrap(Math.atan2(ux, uz) - t.heading);
+      // Its butt can't go through the bed's front wall: it slides back along itself instead.
+      const butt = -(rx * dx + rz * dz) - TREE_HALF * Math.cos(turn), into = Math.max(0, TRUCK.wheelToBedFront + 0.02 - butt);
+      tr.bed = { back: -(rx * dx + rz * dz) + into, side: rx * dz - rz * dx + into * Math.tan(turn), turn };
     }
-    const back = BED_BEHIND_WHEEL + (tr.slid ?? 0);
-    tr.x = t.x - dx * back; tr.z = t.z - dz * back; tr.heading = t.heading;
+    const bed = tr.bed ?? STOWED;
+    tr.x = t.x - dx * bed.back + dz * bed.side; tr.z = t.z - dz * bed.back - dx * bed.side; tr.heading = t.heading + bed.turn;
     const rest = restOn(tr, bedSupport(t));
     tr.y = rest.y; tr.pitch = rest.pitch;
   } else if (tr.held) {

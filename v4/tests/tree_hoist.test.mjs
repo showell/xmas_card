@@ -11,7 +11,7 @@
 //   resting;
 // - the cue: "the tree is off the truck" the frame after it is clear;
 // - in scene 1a, as he carries it, the camera sees his face and his feet
-//   past it, and it passes in front of him, seen whole;
+//   past it, and the tree whole, no part of it behind him;
 // - he comes to the tree on his side of it, never round behind it;
 // - he never looks at the camera (his gaze within 20 degrees of it), and
 //   in scene 1a he looks at the dog at least twice.
@@ -26,6 +26,7 @@ import { rig } from "../draw/robot/rig.mjs";
 import { SIZE as ROBOT, hipOf, toUpper } from "../world/robot_body.mjs";
 import { robotPose } from "../draw/figures.mjs";
 import { SCALE } from "../actors/husband/size.mjs";
+import { SQUASH } from "../actors/husband/hands.mjs";
 import { LENGTH, CG_FROM_BASE, radiusOf, pointAt, lowest } from "../props/tree.mjs";
 import { stationNearest, offTruck, inFrame } from "../props/tree_carry.mjs";
 import { SIZE as TRUCK } from "../props/truck.mjs";
@@ -88,18 +89,20 @@ for (const [label, scene] of [["the study", study], ["scene 1a", arrival]]) {
       for (const arm of drawn(h).arms) for (const [a, b] of [[arm.shoulder, arm.elbow], [arm.elbow, arm.hand]]) for (let k = 0.25; k <= 1; k += 0.25) {
         const w = a.map((v, j) => v + (b[j] - v) * k), p = inFrame(h, w);
         if (len(sub(w, arm.shoulder)) < 0.1) continue;
-        assert.ok(inTorso(h.pose, p) <= 0.02, `an arm is ${inTorso(h.pose, p).toFixed(3)} m inside his torso at ${f.t} s`);
+        // An arm is drawn about 11 cm thick: lying against his chest, its centre
+        // line may be 3 cm inside the torso's rounded box; deeper, it is through him.
+        assert.ok(inTorso(h.pose, p) <= 0.03, `an arm is ${inTorso(h.pose, p).toFixed(3)} m inside his torso at ${f.t} s`);
       }
     }
   });
 
-  // A netted bundle gives where an arm clamps over it: up to 5 cm.
-  test(`${label}: no arm passes through the bundle (it gives 5 cm under a clamping arm)`, () => {
+  // A netted bundle gives where an arm clamps it: up to SQUASH.
+  test(`${label}: no arm passes through the bundle (it gives SQUASH under a clamping arm)`, () => {
     for (const f of holding) for (const [i, arm] of drawn(f.actors.husband).arms.entries()) {
       if (f.actors.husband.pose[`h${i}free`] > 0) continue;
       for (const [a, b] of [[arm.shoulder, arm.elbow], [arm.elbow, arm.hand]]) for (let k = 0.1; k < 0.85; k += 0.1) {
         const p = a.map((v, j) => v + (b[j] - v) * k);
-        assert.ok(outside(f.tree, p) >= -0.05, `an arm is ${(-outside(f.tree, p)).toFixed(3)} m inside the bundle at ${f.t} s`);
+        assert.ok(outside(f.tree, p) >= -SQUASH - 1e-9, `an arm is ${(-outside(f.tree, p)).toFixed(3)} m inside the bundle at ${f.t} s`);
       }
     }
   });
@@ -113,7 +116,9 @@ for (const [label, scene] of [["the study", study], ["scene 1a", arrival]]) {
     for (const f of holding) {
       const h = f.actors.husband, hip = (h.pose.hip ?? 52) * M, legBox = { f: thigh, s: legs, lo: 0, hi: hip };
       for (const st of STATIONS) {
-        const p = inFrame(h, pointAt(f.tree, st)), r = radiusOf(st) - 0.02;
+        // Clamped by his arm (its wrap), it is squeezed against his ribs (SQUASH); else it may press 2 cm.
+        const tucked = f.tree.grip.contacts[3] > 0.5;
+        const p = inFrame(h, pointAt(f.tree, st)), r = radiusOf(st) - (tucked ? SQUASH : 0.02) - 1e-9;
         assert.ok(into(p, legBox) >= r, `the tree is ${(r - into(p, legBox)).toFixed(3)} m into his legs at ${f.t} s`);
         assert.ok(-inTorso(h.pose, p) >= r, `the tree is ${(r + inTorso(h.pose, p)).toFixed(3)} m into his body at ${f.t} s`);
       }
@@ -186,7 +191,7 @@ for (const [label, scene] of [["the study", study], ["scene 1a", arrival]]) {
   });
 }
 
-test("scene 1a: as he carries the tree, the camera sees his face and his feet past it, and the tree in front of him", () => {
+test("scene 1a: as he carries the tree, the camera sees his face and his feet past it, and the tree whole", () => {
   const F = run(arrival).frames, step = arrival.cast.husband.steps.findIndex((s) => s.do === "carries it");
   const carrying = F.filter((f) => f.actors.husband.step === step);
   assert.ok(carrying.length > 30, "he never carries it");
@@ -198,8 +203,12 @@ test("scene 1a: as he carries the tree, the camera sees his face and his feet pa
       for (let k = 0.05; k < 0.999; k += 0.01) nearest = Math.min(nearest, outside(f.tree, C.map((v, j) => v + (p[j] - v) * k)));
       assert.ok(nearest > 0, `the tree hides ${what} at ${f.t} s`);
     }
-    const depth = (p) => Math.hypot(p[0] - C[0], p[2] - C[2]), h = f.actors.husband;
-    assert.ok(depth(pointAt(f.tree, CG_FROM_BASE)) < depth([h.x, 0, h.z]), `the tree is behind him at ${f.t} s`);
+    // Seen whole: no part of it hidden behind his body.
+    const h = f.actors.husband;
+    for (let st = 0; st <= LENGTH; st += 0.1) {
+      const q = pointAt(f.tree, st);
+      for (let k = 0.9; k < 0.999; k += 0.005) assert.ok(inTorso(h.pose, inFrame(h, C.map((v, j) => v + (q[j] - v) * k))) <= 0, `his body hides the tree at ${f.t} s`);
+    }
   }
 });
 

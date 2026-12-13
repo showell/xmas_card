@@ -11,15 +11,15 @@
 // down to touch; on the bed, its tip end lies on the floor, or, drawn out,
 // over the bed's end.
 //
-//   tree: { x, y, z, heading, pitch, inBed, slid, held, grip, vy, resting }
+//   tree: { x, y, z, heading, pitch, inBed, bed, held, grip, vy, resting }
 //     x, y, z   its middle, metres (y the axis's height off the ground)
 //     heading   radians, the way its base points
 //     pitch     radians its tip end is lower than its base (0 level)
 //     inBed     lying in the truck's bed, riding the truck
-//     slid      how far it has been drawn back along the bed from its
-//               place there, metres (0 stowed)
+//     bed       where it lies in the bed, from the truck (tree_carry.mjs
+//               STOWED, as it rides)
 //     held      the carrier's actor name, or null (held while in the bed:
-//               he slides it along the bed floor)
+//               he works it round and draws it out along the bed floor)
 //     grip      where it is in the carrier's hands (tree_carry.mjs)
 //     vy        its upward speed while it falls, m/s
 //     tipping   how fast its tip end is coming down, landed, radians a second

@@ -48,9 +48,11 @@ export function looks(me, view, why, shoulders = true) {
   // looks as far round as he turns.
   const most = shoulders ? MOST_TWIST : 0;
   if (Math.abs(round) > MOST_TURN + most + BEHIND) return {};
-  const twist = Math.sign(round) * Math.min(most, Math.max(0, Math.abs(round) - MOST_TURN));
+  // His shoulders turn only for what his head can't reach; else they stay as they are.
+  const extra = Math.sign(round) * Math.min(most, Math.max(0, Math.abs(round) - MOST_TURN)), shoulders_ = extra !== 0 ? { twist: extra } : {};
+  const turned = extra !== 0 ? extra : me.pose.twist ?? 0, head = round - turned;
   const tilt = Math.atan2(EYES - p[1], Math.hypot(dx, dz)) - (me.pose.lean ?? 0) / 2;
-  return { headTurn: Math.sign(round) * Math.min(MOST_TURN, Math.abs(round - twist)), twist, headTilt: Math.max(-MOST_TILT, Math.min(MOST_TILT, tilt)) };
+  return { headTurn: Math.sign(head) * Math.min(MOST_TURN, Math.abs(head)), ...shoulders_, headTilt: Math.max(-MOST_TILT, Math.min(MOST_TILT, tilt)) };
 }
 
 // Looking at something all along (the tree in the bed, as he walks round

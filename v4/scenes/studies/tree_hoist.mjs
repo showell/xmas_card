@@ -32,7 +32,7 @@ export function start() {
   const [x, z] = PLAN.park, at = SPOTS["truck west corner"];
   return {
     truck: { x, z, heading: ASKEW, speed: 0, curvature: 0 },
-    tree: { x: 0, y: 0.75, z: 0, heading: 0, inBed: true, slid: 0, held: null, grip: null, vy: 0, resting: false },
+    tree: { x: 0, y: 0.75, z: 0, heading: 0, inBed: true, bed: null, held: null, grip: null, vy: 0, resting: false },
     door: { angle: 0, omega: 0, push: 0 },
     camera: tripodStart(),
     crew: {},
