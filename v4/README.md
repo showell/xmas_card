@@ -209,7 +209,9 @@ of the thing that has it.
   the painter, a body is a column and the truck a box on the ground: the
   truck covers a body exactly when the line on the ground from the camera
   to it crosses the footprint; else the body, where they overlap, covers
-  the truck (tests/painting.test.mjs).
+  the truck (tests/painting.test.mjs). That is one pair done by hand; the
+  general design, hulls and a "who covers whom" graph for every object,
+  is docs/depth-order.md (being built).
 - **Pace is the director's.** A direction may carry `quick` (so many times
   his usual quickness: speeds times it, accelerations times its square, so
   every move keeps its shape); scene 1a's ZIPPY runs him from the cab to
