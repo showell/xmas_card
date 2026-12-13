@@ -11,6 +11,7 @@
 //
 //   Tree: { width, wrapped, halfWidth(f) }   its size (art units, 100 to the metre)
 //   treeFigures(prims, cam, base, tip, options)       base and tip [x, y, z] in metres
+//   radiusAt(f, spread?) -> metres                    the bundle's radius `f` of the way from base to tip
 //
 // Its drawn length is the distance from `base` to `tip`. `width` scales the cone's half width (art units); `wrapped` is
 // how far the tiers spread when netted, where fully sprung (`open`) is 1.
@@ -25,6 +26,10 @@ export const Tree = {
     return cone * (0.74 + 0.26 * ((f * 7) % 1));
   },
 };
+
+// The bundle's radius `f` of the way from base to tip, in metres, its tiers
+// spread by `spread` (Tree.wrapped when netted, 1 fully sprung).
+export const radiusAt = (f, spread = Tree.wrapped) => (Tree.halfWidth(Math.min(f, 0.999)) / 100) * 1.35 * spread;
 
 // The convex hull of screen points (monotone chain).
 function hull(pts) {
@@ -50,7 +55,7 @@ export function treeFigures(prims, cam, base, tip, { net = 0, loose = 0, open = 
     const nearDoor = door && c[0] > door.x0 - 1.5 && c[0] < door.x1 + 1.5;
     // Shoved into the doorway (`squeeze` 0..1), the tiers by the base fold
     // back and squash: narrower, and pressed flat against the wall.
-    const r = (Tree.halfWidth(Math.min(f, 0.999)) / 100) * 1.35 * spread * (nearDoor ? 1 - 0.3 * squeeze * Math.max(0, 1 - 1.5 * f) : 1);
+    const r = radiusAt(f, spread) * (nearDoor ? 1 - 0.3 * squeeze * Math.max(0, 1 - 1.5 * f) : 1);
     const fits = r <= 0.62;
     if (nearDoor && !fits) c[2] = Math.min(c[2], door.z - 0.06 - 0.4 * (r - 0.62));
     const inside = nearDoor && fits && c[2] >= door.z;

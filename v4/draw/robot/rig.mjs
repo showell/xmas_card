@@ -17,6 +17,8 @@
 //           or { x, y, s } (forward, up negative, side) }, lengths in his units
 //
 //   rig(o, pose, k) -> { at, upper, headAt, head, torso, legs, arms, neck }
+//   shoulderOf(pose) -> { f, u }   his shoulders in his own [forward, up], his units
+//     (each SIZE.shoulder to its side)
 //   at(f, u, s), upper(f, u, s), headAt(f, u, s) -> [x, y, z] metres: a point
 //     of his own frame with his hips, of his upper body, of his head (below);
 //   legs [{ side, hip, knee, foot, heel, toe }], arms [{ side, shoulder,
@@ -28,10 +30,16 @@ import { reach } from "./reach.mjs";
 import { SIZE } from "./build.mjs";
 import { bodyPoint } from "../../world/spine.mjs";
 
+// His body bends forward at the hip by `lean`; his hips go back to balance.
+const hipOf = (pose) => ({ f: -(pose.lean ?? 0) * 20, u: pose.hip ?? 52 });
+export function shoulderOf(pose) {
+  const lean = pose.lean ?? 0, hip = hipOf(pose), d = SIZE.torso - 8;
+  return { f: hip.f + Math.sin(lean) * d, u: hip.u + Math.cos(lean) * d };
+}
+
 export function rig(o, pose, k) {
   const S = SIZE, m = k / 100;
-  // His body bends forward at the hip by `lean`; his hips go back to balance.
-  const lean = pose.lean ?? 0, hip = { f: -lean * 20, u: pose.hip ?? 52 };
+  const lean = pose.lean ?? 0, hip = hipOf(pose);
   // A point of his own frame, in the world [x, y, z]: with his hips (`at`),
   // or with his upper body, turned on them at the waist (`upper`).
   const body = { x: o.x, z: o.z, heading: o.heading, bend: pose.twist ?? 0 };
@@ -39,7 +47,7 @@ export function rig(o, pose, k) {
   const upper = (f, u, s) => bodyPoint(body, f * m, u * m, s * m, "front", hip.f * m);
   const up = { f: Math.sin(lean), u: Math.cos(lean) }, fore = { f: Math.cos(lean), u: -Math.sin(lean) };
   const along = (base, d) => ({ f: base.f + up.f * d, u: base.u + up.u * d });
-  const shoulder = along(hip, S.torso - 8), neck = along(hip, S.torso + S.neck);
+  const shoulder = shoulderOf(pose), neck = along(hip, S.torso + S.neck);
   // The torso: a rounded box from just below the hip to its top.
   const torso = { base: along(hip, -4), height: S.torso + 4, up, fore };
   // The head: on the neck, tipped forward with half his lean and its own tilt.
