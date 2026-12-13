@@ -31,10 +31,10 @@ import { keepsInReach, gazeToward, gazeAt } from "./neck.mjs";
 import { ownerFace, ownerOf } from "./owner.mjs";
 import { gazesAtOwner } from "./watches.mjs";
 
-// Three feet, in metres; the dart's length past the door's line (metres:
-// he eases off from half a metre short of it, losing 2 m/s a metre, to a
-// trot); the room he wants between the door and his way (metres).
-const THREE_FEET = 0.914, DART = 1.5, ROOM = 0.2;
+// Three feet, in metres; how far past the door's line he eases off from,
+// losing 2 m/s a metre, to a trot (metres); the room he wants between the
+// door and his way (metres).
+const THREE_FEET = 0.914, EASE_FROM = 1.0, ROOM = 0.2;
 
 // His way out: from the doorway, on along the slant through `toward` to a
 // metre beyond it.
@@ -59,7 +59,7 @@ export function dartsOut(me, view, s, mem) {
   if (!mem.cleared && me.z < PLAN.F - HALF_LENGTH) { mem.cleared = true; events.push({ name: "the dog clears the threshold" }); }
   if (!mem.out && me.z < PLAN.F - THREE_FEET) { mem.out = true; events.push({ name: "the dog is out the door" }); }
   const past = PLAN.F - me.z;
-  let speed = past > DART - 0.5 ? Math.max(TROT, out.speed - (past - (DART - 0.5)) * 2) : Math.max(out.speed, 0.8);
+  let speed = past > EASE_FROM ? Math.max(TROT, out.speed - (past - EASE_FROM) * 2) : Math.max(out.speed, 0.8);
   // He brakes into each corner of his way, so he turns on it and not wide
   // into the jamb or the door; then bursts on out of it. (The sharper the
   // corner, the slower he takes it; he is at corner speed 0.35 m before

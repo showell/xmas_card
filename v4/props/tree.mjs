@@ -25,7 +25,6 @@
 //   handsOf(carrier) -> [x, z]                  where a carrier's hands are
 //   CARRY, HAUL_RATES, SET_DOWN                 the carrying rules' numbers (below)
 //   gripWhereItIs(tree, carrier) -> grip        the grip it has where it lies
-//   clearance(tree) -> metres                   how far others keep from its middle
 //   tailgate(park) -> [x, z]                    where he stands to take it from the bed
 //   stepTree(world), carryTree(world)           the frame's steps 1 and 6; write world.tree
 //   ends(tree) -> { base, tip }                 its two ends, [x, y, z]
@@ -60,8 +59,9 @@ export const handsOf = (carrier) => { const [dx, dz] = dirOf(carrier.heading); r
 //     (HAUL_RATES: how fast each grip number eases, m/s and radians a second).
 //   - Set it down: lower it to SET_DOWN.y (metres, at SET_DOWN.rate m/s)
 //     before letting go.
-//   - Anyone not carrying it keeps clear of it (clearance): past its ends,
-//     further while it is held or falling, less once it lies still.
+//   - Anyone not carrying it keeps clear of it, along its whole length,
+//     further while it is held or falling, less once it lies still (the
+//     dog: actors/dog/in_his_way.mjs).
 export const CARRY = { along: -HANDS_AHEAD, side: -0.45, y: 1.0, turn: 0 };
 export const HAUL_RATES = { along: 0.6, y: 0.35, side: 0.6, turn: 0.5 };
 export const SET_DOWN = { y: 0.32, rate: 0.45 };
@@ -71,9 +71,6 @@ export function gripWhereItIs(tree, carrier) {
   const along = (tree.x - hx) * dx + (tree.z - hz) * dz, side = (tree.x - hx) * dz - (tree.z - hz) * dx;
   return { along, side, y: tree.y, turn: wrap(tree.heading - carrier.heading) };
 }
-// How far from its middle others keep, metres: nothing in the bed; half
-// its length and 0.3 m lying still; half its length and 0.9 m otherwise.
-export const clearance = (tree) => (tree.inBed ? 0 : tree.resting ? TREE_HALF + 0.3 : TREE_HALF + 0.9);
 
 // Where he stands to take its tip from the bed of a truck parked nose north
 // with its wheel at `park` ([x, z]): his hands at its tip.
