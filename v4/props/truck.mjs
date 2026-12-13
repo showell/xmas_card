@@ -60,10 +60,11 @@ export function spots(park) {
     seat: [x - SIZE.seatLeft, park[1] - SIZE.seatBack],
     "cab door": [x - 1.35, park[1] - SIZE.seatBack],
     "truck west rear": [x - 1.35, rear - 1.0],
+    "truck west corner": [x - 1.35, rear - 0.35],
     "truck rear": [x, rear - 1.1],
   };
 }
-export const EDGES = [["seat", "cab door"], ["cab door", "truck west rear"], ["truck west rear", "truck rear"], ["truck rear", "tailgate"]];
+export const EDGES = [["seat", "cab door"], ["cab door", "truck west corner"], ["cab door", "truck west rear"], ["truck west rear", "truck rear"], ["truck rear", "tailgate"]];
 
 // Its footprint on the ground: a rectangle from its front bumper to its
 // tailgate, centred a metre behind the wheel.

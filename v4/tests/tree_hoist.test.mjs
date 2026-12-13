@@ -11,7 +11,10 @@
 //   resting;
 // - the cue: "the tree is off the truck" the frame after it is clear;
 // - in scene 1a, as he carries it, the camera sees his face and his feet
-//   past it, and it passes in front of him, seen whole.
+//   past it, and it passes in front of him, seen whole;
+// - he comes to the tree on his side of it, never round behind it;
+// - he never looks at the camera (his gaze within 20 degrees of it), and
+//   in scene 1a he looks at the dog at least twice.
 // Metres, sim frames; tolerances a couple of centimetres, for the bundle
 // pressing in.
 import { test } from "node:test";
@@ -197,5 +200,42 @@ test("scene 1a: as he carries the tree, the camera sees his face and his feet pa
     }
     const depth = (p) => Math.hypot(p[0] - C[0], p[2] - C[2]), h = f.actors.husband;
     assert.ok(depth(pointAt(f.tree, CG_FROM_BASE)) < depth([h.x, 0, h.z]), `the tree is behind him at ${f.t} s`);
+  }
+});
+
+for (const [label, scene] of [["the study", study], ["scene 1a", arrival]]) {
+  test(`${label}: he comes to the tree on his side of it, never round behind it`, () => {
+    const F = run(scene).frames, take = scene.cast.husband.steps.findIndex((s) => s.do === "takes hold of the tree");
+    for (const f of F) {
+      const h = f.actors.husband, t = f.truck;
+      if (h.riding || h.step > take) continue;
+      // His side of the truck's middle line, behind its bed: left (negative) for a right-handed man.
+      const rx = h.x - t.x, rz = h.z - t.z, side = rx * Math.cos(t.heading) - rz * Math.sin(t.heading);
+      assert.ok(side < 0, `he is round behind the tree at ${f.t} s`);
+    }
+  });
+}
+
+test("he never looks at the camera, and in scene 1a he looks at the dog at least twice", () => {
+  // Looking at it: his gaze (his face's heading, tipped down by his head's
+  // tilt and half his lean) within 20 degrees of it, from his eyes.
+  const AT = (20 * Math.PI) / 180, EYES = 1.55;
+  const gaze = (h) => { const yaw = h.heading + (h.pose.twist ?? 0) + (h.pose.headTurn ?? 0), down = (h.pose.headTilt ?? 0) + (h.pose.lean ?? 0) / 2; return [Math.sin(yaw) * Math.cos(down), -Math.sin(down), Math.cos(yaw) * Math.cos(down)]; };
+  const angle = (a, b) => Math.acos(Math.max(-1, Math.min(1, a.reduce((s, v, i) => s + v * b[i], 0) / (len(a) * len(b)))));
+  for (const scene of [study, arrival]) {
+    const F = run(scene).frames;
+    let glances = 0, onDog = false;
+    for (const f of F) {
+      const h = f.actors.husband;
+      if (h.riding) continue;
+      const face = h.heading + (h.pose.twist ?? 0) + (h.pose.headTurn ?? 0), C = lens(f.camera).position;
+      assert.ok(angle(gaze(h), [C[0] - h.x, C[1] - EYES, C[2] - h.z]) > AT, `he looks at the camera at ${f.t} s`);
+      const d = f.actors.dog;
+      // Looking at the dog: his gaze within 10 degrees of the dog's middle, his head turned to it.
+      const now = !!d && angle(gaze(h), [d.x - h.x, 0.4 - EYES, d.z - h.z]) < AT / 2 && Math.abs(h.pose.headTurn ?? 0) > 0.1;
+      if (now && !onDog) glances++;
+      onDog = now;
+    }
+    if (scene === arrival) assert.ok(glances >= 2, `he looks at the dog ${glances} times`);
   }
 });

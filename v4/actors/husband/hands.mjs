@@ -29,16 +29,16 @@
 //   holdsTree(me, tree) -> the same, at the tree's grip
 //   hanging(pose) -> pose numbers for his hands hanging at his sides
 //   STRONG            +1: his strong hand, and the side he carries it on, is his right
-//   PULLING, LIFTING, SETTING, AT_WAIST_HANDS   contacts: drawing it along
+//   PULLING, LIFTING, SETTING, UNDER_ARM_HANDS   contacts: drawing it along
 //                     the bed (both hands over the trunk); lifting it (both
 //                     hands under it, straddling its centre of gravity, his
 //                     strong arm round its far side); setting it down (a hand
-//                     either side of it, squeezing); carried at his waist (his
-//                     strong arm down its outside, the hand under it, his
-//                     other hand free)
-//   AT_WAIST          [forward, up, side] metres: the grip's hold that
-//                     carries it at his waist on his strong side, where it
-//                     hides only his torso: his face and his legs show
+//                     either side of it, squeezing); tucked under his arm (his
+//                     strong arm over it, clamping it to his ribs, the hand
+//                     under it; his other hand free)
+//   UNDER_ARM         [forward, up, side] metres: the grip's hold that
+//                     carries it tucked under his strong arm, where it hides
+//                     only his torso: his face and his legs show
 
 import { SIZE, shoulderOf, toUpper } from "../../world/robot_body.mjs";
 import { SCALE } from "./size.mjs";
@@ -54,7 +54,7 @@ export const STRONG = 1;
 export const PULLING = [0.24, 1, 0.3, 0, 0.0, 1, -0.3, 0];
 export const LIFTING = [0.12, -0.2, 1, 1, 0.0, -0.6, -1, 0];
 export const SETTING = [0.12, 0.2, 1, 0, -0.12, 0.7, -0.7, 0];
-export const AT_WAIST_HANDS = [0.05, -0.6, 0.8, 1, 0.0, 0.0, 0.0, -1];
+export const UNDER_ARM_HANDS = [0.05, -0.5, 0.85, 1, 0.0, 0.0, 0.0, -1];
 
 const unit = (v) => { const n = Math.hypot(...v) || 1; return v.map((x) => x / n); };
 const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
@@ -90,8 +90,7 @@ export function hanging(pose) {
   return { h0x: sh.f, h0y: -sh.u + 48, h0s: -s, h0w: 0, h0free: 0, h1x: sh.f, h1y: -sh.u + 48, h1s: s, h1w: 0, h1free: 0 };
 }
 
-// At his waist on his strong side: its centre of gravity beside his hip,
-// the bundle touching his side (his half width, and its radius where it is
-// widest beside him, his torso's depth toward its butt), its axis at his
-// waist, 0.76 m.
-export const AT_WAIST = [0.05, 0.76, STRONG * ((SIZE.width / 2) * M + radiusOf(CG_FROM_BASE - (SIZE.torsoDepth / 2) * M))];
+// Tucked under his strong arm: its centre of gravity beside his ribs, the
+// bundle touching his side (his half width, and its radius where it is
+// widest beside him, his torso's depth toward its butt), below his armpit.
+export const UNDER_ARM = [0.05, 0.93, STRONG * ((SIZE.width / 2) * M + radiusOf(CG_FROM_BASE - (SIZE.torsoDepth / 2) * M))];

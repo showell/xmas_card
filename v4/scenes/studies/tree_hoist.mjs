@@ -5,8 +5,9 @@
 // (world/sim.mjs), so what it gets right, the scene gets right.
 //
 // The truck stands parked where the plan parks it (world/plan.mjs `park`),
-// a little askew, as he parks it in scene 1a; he stands behind it, where
-// he comes round from his cab door (the spot "truck rear"), his hands empty.
+// a little askew, as he parks it in scene 1a; he stands at its rear corner
+// on his cab door's side, as he comes round (the spot "truck west corner"),
+// his hands empty.
 const ASKEW = 0.15;
 
 import * as husband from "../../actors/husband.mjs";
@@ -28,7 +29,7 @@ export const cast = {
 export const crew = {};
 
 export function start() {
-  const [x, z] = PLAN.park, at = SPOTS["truck rear"];
+  const [x, z] = PLAN.park, at = SPOTS["truck west corner"];
   return {
     truck: { x, z, heading: ASKEW, speed: 0, curvature: 0 },
     tree: { x: 0, y: 0.75, z: 0, heading: 0, inBed: true, slid: 0, held: null, grip: null, vy: 0, resting: false },

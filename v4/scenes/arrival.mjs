@@ -105,7 +105,7 @@ export const cast = {
   husband: { ...husband, steps: [
     { do: "drive" },
     { do: "opens the cab door" },
-    { do: "walk", from: "seat", to: "truck rear" },
+    { do: "walk", from: "seat", to: "truck west corner", looking: "tree" },
     ...husband.UNLOADS_THE_TREE,
     { do: "carries it", to: SPOTS.halfway },
     { do: "sets it down" },
