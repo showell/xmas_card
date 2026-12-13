@@ -141,7 +141,7 @@ of the thing that has it.
 | `pace/` | how fast to go: `braking` (the fastest that still stops in time), `follow_path` (along points, face first), `turning` (how a turn slows a body; when a turn is done), `eased_axis` (an axis that eases in and out) |
 | `look/` | aiming a head, eye or lens: `focus` (where the one looked at is), `predict` (where someone is headed), `aim` (yaw and tilt at a point), `turn_toward` (at a bounded rate), `away_cheat` (never straight away from the camera) |
 | `actors/` | the four actors and their parts: `dog/` (size, poses, skeleton, gaits, owner, neck and gaze, what he watches, the dart out, lying down, lying watching, attention, which paw steps next, a paw step, standing up, turning on his feet, standing watching, keeping by his owner, what is in his way, where beside him), `cat/` (shapes, skeleton, pose numbers, head aim, watching, at rest, the jump down), `wife/` (her door tasks, her eyes on the dog) |
-| `props/` | the `tree` (in the bed, held, falling, and the rules for carrying it) and its look (`tree_art`), the `truck`, its look (`truck_art`) and `truck_turn` (how it is driven in) |
+| `props/` | the `tree` (its sizes, falling, resting), `tree_carry` (riding in the bed, held, and the rules for carrying it) and its look (`tree_art`), the `truck`, its look (`truck_art`) and `truck_turn` (how it is driven in) |
 | `house/` | the house (`house.mjs`) composed of its rooms, `front_door`, `windows`, `roof` and `lights`; how the front door swings (`door_opening.mjs`) and coasts (`door_coast.mjs`) |
 | `outside/` | the exterior (`exterior.mjs`): `yard`, `road`, `sidewalk`, `driveway`, `walkway`, `hedges`, `neighbours`, `firs` |
 | `crew/` | camera 1: the `tripod` and its `operator` |

@@ -17,7 +17,7 @@
 import * as house from "../house/house.mjs";
 import * as exterior from "../outside/exterior.mjs";
 import * as truck from "../props/truck.mjs";
-import { tailgate } from "../props/tree.mjs";
+import { tailgate } from "../props/tree_carry.mjs";
 
 // Where the house stands on the lot, and where the truck parks: nose
 // north on the driveway, a metre short of the garage door.

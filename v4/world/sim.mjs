@@ -43,7 +43,8 @@ import { easeNumbers } from "./ease.mjs";
 import { stepWalker } from "./body.mjs";
 import { isOutdoors } from "./places.mjs";
 import { stepDoor } from "../house/door_opening.mjs";
-import { stepTree, carryTree } from "../props/tree.mjs";
+import { stepTree } from "../props/tree.mjs";
+import { carryTree } from "../props/tree_carry.mjs";
 import * as truck from "../props/truck.mjs";
 import * as tripod from "../crew/tripod.mjs";
 

@@ -3,7 +3,7 @@
 // how his body does it, frame by frame. He reads the world as it is (where
 // the tree is, where his hands are) and chooses, every frame. How he drives
 // in is the truck's (props/truck_turn.mjs); the tree's state and the rules
-// for carrying it are the tree's (props/tree.mjs).
+// for carrying it are the tree's (props/tree.mjs, props/tree_carry.mjs).
 //
 //   name                          "husband"
 //   HEIGHT                        his height, metres
@@ -31,18 +31,18 @@
 // The tree, today. He never moves the tree himself: a decision's `grip`
 // (take hold, at this grip), `gripRates` (ease the grip toward a target) and
 // `release` (let go) are applied by the sim to `world.tree`, and the tree
-// follows his hands in step 6 (props/tree.mjs carryTree). In order:
+// follows his hands in step 6 (props/tree_carry.mjs carryTree). In order:
 //   1. "takes hold of the tree": his hands go out (REACHING_HANDS); once
 //      there, he grips it where it lies (gripWhereItIs), so it doesn't jump
 //      and is out of the bed.
 //   2. "draws it out": he backs `metres` along his heading; the grip is
 //      unchanged, so the tree slides back with him.
 //   3. "hauls it in and lifts it": standing, the grip eases to the carrying
-//      hold (tree.mjs CARRY, at HAUL_RATES); done when it is exactly there.
+//      hold (tree_carry.mjs CARRY, at HAUL_RATES); done when it is exactly there.
 //   4. "carries it": he walks to `to` with the tree in that hold, slower and
 //      turning slower (CARRYING).
 //   5. "sets it down": the grip's height eases down to SET_DOWN.y, and there
-//      he lets go; the tree falls the last few centimetres (tree.mjs stepTree).
+//      he lets go; the tree falls the last few centimetres (props/tree.mjs stepTree).
 // His hands' pose numbers are set by each task on their own; nothing ties
 // them to the grip, so the drawn hands and the tree agree only because the
 // two sets of numbers were chosen to match.
@@ -53,7 +53,7 @@ import { walkBetween } from "../world/places.mjs";
 import { findWay, clearWay } from "../world/ways.mjs";
 import { middle } from "../props/truck.mjs";
 import { steer } from "../props/truck_turn.mjs";
-import { CARRY as CARRY_HOLD, HAUL_RATES, SET_DOWN, gripWhereItIs } from "../props/tree.mjs";
+import { CARRY, HAUL_RATES, SET_DOWN, gripWhereItIs } from "../props/tree_carry.mjs";
 
 export const name = "husband";
 // He is cast big: about 2.1 m (his drawing's scale is draw/figures.mjs ROBOT_SCALE).
@@ -64,7 +64,7 @@ export const gait = { accel: 1.6, decel: 2.2, yawRate: 2.4, yawAccel: 8 };
 // His gait while he has hold of the tree.
 const CARRYING = { accel: 1.3, decel: 1.8, yawRate: 1.4, yawAccel: 5 };
 // His top speeds, m/s: walking, carrying the tree, backing out with it.
-const WALK = 1.5, CARRY = 1.0, BACKING = 0.35;
+const WALK_SPEED = 1.5, CARRY_SPEED = 1.0, BACKING_SPEED = 0.35;
 // How fast each pose number may change, a second (units as above).
 export const poseRates = { hip: 25, lean: 0.7, h0x: 120, h0y: 120, h0s: 120, h1x: 120, h1y: 120, h1s: 120, droop: 1.5, hands: 99 };
 
@@ -131,7 +131,7 @@ export const tasks = {
   walk(me, view, s, mem) {
     mem.points = mem.points ?? (s.points ?? walkBetween(s.from, s.to));
     minding(me, view, mem);
-    const out = followPath(me, mem.points, mem, WALK, gait);
+    const out = followPath(me, mem.points, mem, WALK_SPEED, gait);
     return { walk: out, pose: { ...UPRIGHT, hands: 0 }, done: out.done };
   },
   // Hands out to the tree's near end, then he takes hold of it where it is.
@@ -145,14 +145,14 @@ export const tasks = {
   "draws it out"(me, view, s, mem) {
     mem.from = mem.from ?? me.odometer;
     const moved = me.odometer - mem.from, left = s.metres - moved;
-    return { walk: { speed: left > 0.02 ? -Math.min(BACKING, Math.sqrt(2 * 1.2 * left)) : 0, heading: me.heading }, gait: CARRYING,
+    return { walk: { speed: left > 0.02 ? -Math.min(BACKING_SPEED, Math.sqrt(2 * 1.2 * left)) : 0, heading: me.heading }, gait: CARRYING,
       pose: { ...UPRIGHT, lean: 0.2, ...REACHING_HANDS }, done: left <= 0.02 && Math.abs(me.speed) < 0.02 };
   },
   // Hand over hand, he hauls it in to the carrying hold and lifts it clear.
   "hauls it in and lifts it"(me, view) {
-    const g = view.world.tree.grip, done = Object.keys(CARRY_HOLD).every((k) => g[k] === CARRY_HOLD[k]);
+    const g = view.world.tree.grip, done = Object.keys(CARRY).every((k) => g[k] === CARRY[k]);
     return { walk: { speed: 0, heading: me.heading }, gait: CARRYING, pose: { ...UPRIGHT, ...CARRY_HANDS },
-      gripRates: { target: CARRY_HOLD, rates: HAUL_RATES }, done };
+      gripRates: { target: CARRY, rates: HAUL_RATES }, done };
   },
   // Carrying it to `to` ([x, z]), slower and turning slower; it swings round
   // with him, minding the dog. As he sets off, the tree is clear of the
@@ -161,7 +161,7 @@ export const tasks = {
     const events = mem.points ? [] : [{ name: "the tree is off the truck" }];
     mem.points = mem.points ?? [s.to];
     minding(me, view, mem);
-    const out = followPath(me, mem.points, mem, CARRY, CARRYING);
+    const out = followPath(me, mem.points, mem, CARRY_SPEED, CARRYING);
     return { walk: out, gait: CARRYING, pose: { ...UPRIGHT, ...CARRY_HANDS }, done: out.done, events };
   },
   // Tired, he bends and lowers it; near the ground (SET_DOWN.y) he lets
