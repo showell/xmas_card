@@ -9,6 +9,7 @@ import { lens, LIMITS, start } from "../crew/tripod.mjs";
 import { project } from "../../v3/crew/projection.mjs";
 import * as scene from "../scenes/arrival.mjs";
 import { isOutdoors } from "../world/places.mjs";
+import { ends } from "../props/tree.mjs";
 
 const take = run(scene), ALL = take.frames;
 const W = 1600, H = 900, RAD = Math.PI / 180;
@@ -58,10 +59,15 @@ test("once he frames the action, everyone outside is in frame head to foot, feet
 });
 
 test("his padding on the left grows with how far he has come toward the door: half of it", () => {
-  // Where he is in the frame against where the left edge would put him with
-  // no padding: the gap, in metres at his distance, grows by about half
-  // what he has walked east since the truck stopped.
-  const at = (f) => { const cam = camOf(f), h = f.actors.husband, p = cam.project([h.x, 0, h.z]); return { x: h.x, px: p.x, mPerPx: Math.hypot(h.x - cam.C[0], h.z - cam.C[2]) / cam.F }; };
+  // The gap between the leftmost thing he keeps in frame (the husband's
+  // left side, or either end of the tree he carries) and the frame's left
+  // edge, in metres at its distance, grows by about half what he has walked
+  // east since the truck stopped.
+  const at = (f) => {
+    const cam = camOf(f), h = f.actors.husband, { base, tip } = ends(f.tree);
+    const p = [[h.x - 0.5, 0, h.z], base, tip].map((q) => ({ q, s: cam.project(q) })).reduce((a, b) => (b.s.x < a.s.x ? b : a));
+    return { x: h.x, px: p.s.x, mPerPx: Math.hypot(p.q[0] - cam.C[0], p.q[2] - cam.C[2]) / cam.F };
+  };
   const carry = ALL.filter((f) => f.actors.husband.step === 7), a = at(carry[0]), b = at(carry[carry.length - 1]);
   const walked = b.x - a.x, gained = (b.px - a.px) * b.mPerPx;
   assert.ok(walked > 3, `he walks ${walked.toFixed(2)} m east`);
@@ -83,11 +89,16 @@ test("the door is in frame until it is shut; then he slowly leaves it out, trim 
   assert.ok(inFrame(cam, [d.a - 1.0, 1, d.z]), "he leaves out more than the door");
 });
 
-test("the cat is in frame until the dog is out the door, and out of it by the cut", () => {
+test("all of the cat is in frame until his jump is done, and the sill is out of frame by the cut", () => {
   assert.ok(dogOut > first);
-  const s = PLAN.spots.sill, cat = [s[0], PLAN.sill.y + 0.2, s[1]];
-  for (const f of ALL.slice(first, dogOut)) assert.ok(inFrame(camOf(f), cat), `the cat leaves the frame early at ${f.t} s`);
-  assert.ok(!inFrame(camOf(ALL[ALL.length - 1]), cat), "the cat is still in frame at the cut");
+  const lands = ALL.findIndex((f, i) => i > 0 && f.actors.cat.y === 0 && ALL[i - 1].actors.cat.flight);
+  assert.ok(lands > dogOut, "he lands");
+  for (const f of ALL.slice(first, lands + 1)) {
+    const c = f.actors.cat;
+    for (const p of [[c.x - 0.25, c.y, c.z], [c.x + 0.25, c.y, c.z], [c.x - 0.25, c.y + 0.45, c.z], [c.x + 0.25, c.y + 0.45, c.z]]) assert.ok(inFrame(camOf(f), p), `the camera clips the cat at ${f.t} s`);
+  }
+  const s = PLAN.spots.sill;
+  assert.ok(!inFrame(camOf(ALL[ALL.length - 1]), [s[0], PLAN.sill.y + 0.2, s[1]]), "the cat's sill is still in frame at the cut");
 });
 test("we see the cat get up and turn his head to the dog before he goes out of frame", () => {
   const n = ALL.findIndex((f) => f.actors.cat.watching === "dog");

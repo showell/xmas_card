@@ -58,7 +58,7 @@ function fromDriveway([x, z]) {
 }
 
 // Where the dog heads out for: two feet from the driveway, two metres in from the street.
-const OUT_TOWARD = [ROOMS.driveway.x1 + TWO_FEET, ROOMS.driveway.z0 + 2.0];
+const OUT_TOWARD = [ROOMS.driveway.x1 + TWO_FEET, ROOMS.driveway.z0 + 3.0];
 // How far she opens the front door: just enough to let the dog out and to
 // lean out herself (the panel clear of where she leans by her half width
 // and a little), and a hair more.

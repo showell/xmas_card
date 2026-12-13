@@ -41,9 +41,9 @@ test("he carries the tree at its centre of gravity: its middle level with him", 
   assert.equal(CARRY.turn, 0);
 });
 
-test("the parked truck is about 8 m from the doorstep, and the tree is set down halfway, on the lawn", () => {
+test("the parked truck is about 7 m from the doorstep, and the tree is set down halfway, on the lawn", () => {
   const walk = dist(PLAN.park, PLAN.spots.doorstep);
-  assert.ok(walk > 7 && walk < 9, `the truck is ${walk.toFixed(2)} m from the doorstep`);
+  assert.ok(walk > 6 && walk < 8, `the truck is ${walk.toFixed(2)} m from the doorstep`);
   assert.equal(roomAt(PLAN.spots.halfway), "lawn");
 });
 

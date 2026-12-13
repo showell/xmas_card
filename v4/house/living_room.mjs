@@ -3,7 +3,7 @@
 
 import * as windows from "./windows.mjs";
 
-export const SIZE = { width: 5.6, windowWidth: 1.6, windowFromWest: 0.9, sillDepth: 0.45, arch: [0.4, 3.0] };
+export const SIZE = { width: 4.1, windowWidth: 1.6, windowFromWest: 0.9, sillDepth: 0.45, arch: [0.4, 3.0] };
 
 export function place(box) {
   const F = box.z0;

@@ -27,7 +27,7 @@ export const gait = { accel: 2.2, decel: 3, yawRate: 3.0, yawAccel: 8 };
 // gradually; his head leads. If his owner gets near the end of his neck's
 // reach, he shuffles round quicker (SHUFFLE), so he never has to look away.
 const LYING = { accel: 2.2, decel: 3, yawRate: 0.3, yawAccel: 1.2 };
-const SHUFFLE = { accel: 2.2, decel: 3, yawRate: 0.34, yawAccel: 3 };
+const SHUFFLE = { accel: 2.2, decel: 3, yawRate: 1.0, yawAccel: 3 };
 // His neck: how far his head turns from his body (radians, across), how
 // far up or down, how quickly it turns, and where it pivots in his own
 // frame ([forward, up] metres), standing and lying. His gaze (`me.gaze`:
@@ -111,7 +111,13 @@ export const tasks = {
     if (!mem.cleared) gazeToward(me, { heading: out.heading, pitch: -0.1 });
     else if (!mem.out) { gazeToward(me, gazeAt(me, face)); look = face; }
     else look = onOwner(me, view);
-    return { walk: { ...out, speed: Math.min(speed, RUN) }, gait: DARTING, look, pose: { wag: 0.9 }, done: mem.out && s.until(view, me), keep: true, events };
+    // Out the door, his line bends so his owner stays within his neck's reach.
+    let heading = out.heading;
+    if (mem.out) {
+      const toOwner = headingTo([me.x, me.z], [owner.x, owner.z]), off = wrap(heading - toOwner);
+      if (Math.abs(off) > REACH_SAFE) heading = wrap(toOwner + Math.sign(off) * REACH_SAFE);
+    }
+    return { walk: { ...out, heading, speed: Math.min(speed, RUN) }, gait: DARTING, look, pose: { wag: 0.9 }, done: mem.out && s.until(view, me), keep: true, events };
   },
   // He stops where he is and lies down, and stays down: from now on he
   // watches his owner from there (his standing orders, `me.down`).

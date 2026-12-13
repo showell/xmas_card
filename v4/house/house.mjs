@@ -23,7 +23,7 @@ export const SIZE = {
   depth: 10,                 // front wall to back wall
   ceiling: 3.0,              // high ceilings
   roofRise: 3.2,             // eaves to ridge (the ridge runs east-west)
-  wingWidth: 5.0,            // the bedroom, the bathroom and the kitchen
+  wingWidth: 4.0,            // the bedroom, the bathroom and the kitchen
   innerDoor: { width: 0.8, height: 2.1 },
 };
 
