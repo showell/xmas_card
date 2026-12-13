@@ -15,10 +15,10 @@ function blinks(t) {
 }
 
 export function watches(me, view) {
-  const t = view.t, { nod, look } = headAim(me, view.world, t);
+  const t = view.t, { nod, turn } = headAim(me, view.world, t);
   // A sound that starts (not one going on, like an engine) flicks his ears.
   if (listens(me, view)) me.heardAt = t;
   const since = Math.min(t - (me.heardAt ?? -9), t - (me.noticedAt ?? -9));
   const twitch = since < 0.5 ? 1 : 0;
-  return { eye: blinks(t) ? 0.15 : 1, flick: 0.5 + 0.5 * Math.sin(t * 1.7), twitch, nod, look, rise: me.alert ? 1 : 0, leap: 0 };
+  return { eye: blinks(t) ? 0.15 : 1, flick: 0.5 + 0.5 * Math.sin(t * 1.7), twitch, nod, turn, rise: me.alert ? 1 : 0, leap: 0 };
 }

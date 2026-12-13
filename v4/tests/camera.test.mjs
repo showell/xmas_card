@@ -103,12 +103,13 @@ test("all of the cat is in frame until his jump is done, and the sill is out of 
 test("we see the cat get up and turn his head to the dog before he goes out of frame", () => {
   const n = ALL.findIndex((f) => f.actors.cat.watching === "dog");
   assert.ok(n > 0, "he notices the dog");
-  // The turn: his head dips to the dog; its peak within a second, at least
-  // 0.4 rad (his head then keeps tracking the dog as he runs off).
-  const nod0 = ALL[n - 1].actors.cat.pose.nod;
+  // The turn: his head turns and dips to the dog; its peak within a second,
+  // at least 0.3 rad (his head turns through the true angles to the dog
+  // just below the window; then it keeps tracking him as he runs off).
+  const p0 = ALL[n - 1].actors.cat.pose, moved = (p) => Math.abs(p.turn - p0.turn) + Math.abs(p.nod - p0.nod);
   let m = n;
-  for (let i = n; i < n + Math.round(1 / DT); i++) if (Math.abs(ALL[i].actors.cat.pose.nod - nod0) > Math.abs(ALL[m].actors.cat.pose.nod - nod0)) m = i;
-  assert.ok(Math.abs(ALL[m].actors.cat.pose.nod - nod0) >= 0.4, `his head turns ${Math.abs(ALL[m].actors.cat.pose.nod - nod0).toFixed(2)} rad`);
+  for (let i = n; i < n + Math.round(1 / DT); i++) if (moved(ALL[i].actors.cat.pose) > moved(ALL[m].actors.cat.pose)) m = i;
+  assert.ok(moved(ALL[m].actors.cat.pose) >= 0.3, `his head turns ${moved(ALL[m].actors.cat.pose).toFixed(2)} rad`);
   // And he is up on his feet.
   const up = ALL.findIndex((f, i) => i >= n && f.actors.cat.pose.rise >= 0.98);
   assert.ok(up > 0, "he gets up");

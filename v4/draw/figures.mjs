@@ -23,7 +23,7 @@ function robotPose(name, o, k) {
   const hands = held ? [{ x: p.h0x, y: p.h0y, s: p.h0s }, { x: p.h1x, y: p.h1y, s: p.h1s }]
     : name === "wife" && p.reach > 0.05 ? [null, { x: 10 + 26 * p.reach, y: -56 - 10 * p.reach, s: 22 }] : [null, null];
   return { hip: (p.hip ?? 52) + g.bob, lean: (p.lean ?? 0) + (moving ? 0.05 : 0), feet: g.feet, hands, mood: "calm",
-    droop: p.droop ?? 0, headTilt: p.headTilt ?? 0, armSwing: moving && !held ? Math.sin((along / (2 * STRIDE)) * 2 * Math.PI) : 0 };
+    droop: p.droop ?? 0, headTilt: p.headTilt ?? 0, twist: p.twist ?? 0, headTurn: p.headTurn ?? 0, armSwing: moving && !held ? Math.sin((along / (2 * STRIDE)) * 2 * Math.PI) : 0 };
 }
 
 export function figure(cam, name, o, t) {

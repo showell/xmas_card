@@ -1,0 +1,24 @@
+// The cat's rig in the world: a quadruped's (draw/quadruped/rig.mjs), in
+// his shape (actors/cat/skeleton.mjs), his head and its parts as parts.mjs
+// has them. His head turns (`pose.turn`, across) and nods (`pose.nod`,
+// chin down) toward what he watches; his ears stand, tipping with his
+// head; his tail curls as his shape has it, its tip twitching
+// (`pose.twitch`). He doesn't walk here: his legs never swing.
+//
+//   rig(o, t) -> { body, legs, tail, skull, muzzle, nose, eyes, ears, chest, face }
+
+import { shapeOf, partPoint } from "../../actors/cat/skeleton.mjs";
+import { quadrupedRig } from "../quadruped/rig.mjs";
+import { HEAD, ears } from "./parts.mjs";
+
+const CAT = {
+  shapeOf, partPoint, bodyParts: ["hip", "mid", "chest"],
+  head: { ...HEAD, ears },
+  earPitch: 1,
+  headTurn: (o) => [o.pose.turn ?? 0, -(o.pose.nod ?? 0)],
+  swing: () => [0, 0],
+  tailSide: (o, t, i, pt) => (pt[2] ?? 0) + (i === 3 ? (o.pose.twitch ?? 0) * 0.025 * Math.sin(t * 18) : 0),
+  patch: { part: "chest", at: [0.035, -0.02], r: 0.04 },
+};
+
+export const rig = (o, t) => quadrupedRig(o, t, CAT);

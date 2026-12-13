@@ -283,9 +283,9 @@ test("the cat watches the husband until the dog is out the door; then he notices
   for (const f of F.slice(0, i + 1)) assert.equal(f.actors.cat.watching, "husband", `the cat looks away early at ${f.t} s`);
   const turned = F.findIndex((f) => f.actors.cat.watching === "dog");
   assert.ok(turned > i && (turned - i) * DT < 0.5, `he notices ${((turned - i) * DT).toFixed(2)} s after`);
-  // His head turns, across (look) and down (nod), to the dog below the window.
+  // His head turns, across (turn) and down (nod), to the dog below the window.
   const p0 = F[turned].actors.cat.pose, p1 = F[Math.min(F.length - 1, turned + 15)].actors.cat.pose;
-  const turn = Math.abs(p1.look - p0.look) + Math.abs(p1.nod - p0.nod);
+  const turn = Math.abs(p1.turn - p0.turn) + Math.abs(p1.nod - p0.nod);
   assert.ok(turn > 0.3, `his head turns ${turn.toFixed(2)}`);
 });
 

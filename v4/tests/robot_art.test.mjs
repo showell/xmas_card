@@ -19,7 +19,7 @@ function colours() {
   const ctx = new Proxy({}, { get: () => () => {}, set: (_, k, v) => { if (k === "fillStyle" || k === "strokeStyle") used.add(v); return true; } });
   return { ctx, used };
 }
-const drawn = (name, heading, speed = 0) => { const c = colours(); figure(cam, name, { x: 0, z: 0, heading, speed, odometer: 0.3, pose: POSES[name] }, 0).draw(c.ctx); return c.used; };
+const drawn = (name, heading, speed = 0, more = {}) => { const c = colours(); figure(cam, name, { x: 0, z: 0, heading, speed, odometer: 0.3, pose: { ...POSES[name], ...more } }, 0).draw(c.ctx); return c.used; };
 
 test("both robots draw at every sixteenth of a turn, standing and walking", () => {
   for (const name of ["wife", "husband"]) for (const speed of [0, 1]) for (let i = 0; i < 16; i++) assert.doesNotThrow(() => drawn(name, (i / 16) * 2 * Math.PI, speed), `${name} at ${i}/16`);
@@ -32,6 +32,12 @@ test("her face and apron show only when she is turned to us; her back panel only
   assert.ok(toUs.has(glasses) && toUs.has(apron), "facing us, no face or apron");
   assert.ok(!away.has(glasses) && !away.has(apron), "facing away, her face or apron shows");
   assert.ok(away.has(back), "facing away, no back panel");
+});
+
+test("she twists at the waist and turns her head: facing us, twisted a right angle, her apron goes side on; her head turned away, her smile and glasses go", () => {
+  assert.ok(!drawn("wife", Math.PI, 0, { twist: Math.PI / 2 }).has("#fffaf0"), "twisted side on, her apron still faces us");
+  assert.ok(!drawn("wife", Math.PI, 0, { headTurn: Math.PI }).has("#2b2b2b"), "her head turned away, her face still shows");
+  assert.ok(drawn("wife", 0, 0, { twist: Math.PI, headTurn: 0 }).has("#fffaf0"), "back to us but twisted round, her apron doesn't show");
 });
 
 test("a pose the 3-D robots can't show truly is refused", () => {

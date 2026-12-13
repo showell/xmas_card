@@ -4,22 +4,30 @@
 //
 // His own frame: [forward, up, side] in his units (100 to the metre, times
 // `k`, his scale), side positive to his right, origin between his feet.
+// His body bends like any back (world/spine.mjs): his upper body (torso,
+// arms, head) turns on his hips by `twist`, at the waist; his head turns on
+// his shoulders by `headTurn` (radians, to his right positive) and tips
+// forward with half his lean and `headTilt`.
 //
-//   pose: { hip, lean, headTilt, droop, feet: [left, right] { dx, lift },
+//   pose: { hip, lean, twist, headTurn, headTilt, droop, feet: [left, right] { dx, lift },
 //           hands: [left, right] null (hanging, swung by `armSwing`) or
 //           { x, y, s } (forward, up negative, side, his units) }
 //
-//   rig(o, pose, k) -> { at, head, torso, legs, arms, neck }
+//   rig(o, pose, k) -> { at, upper, headAt, head, torso, legs, arms, neck }
 
 import { Motion } from "../../../v3/draw/art/motion.mjs";
 import { SIZE } from "./build.mjs";
+import { bodyPoint } from "../../world/spine.mjs";
 
 export function rig(o, pose, k) {
-  const S = SIZE, m = k / 100, h = o.heading, fw = [Math.sin(h), Math.cos(h)];
-  // A point of his own frame, in the world [x, y, z].
-  const at = (f, u, s) => [o.x + (fw[0] * f + fw[1] * s) * m, u * m, o.z + (fw[1] * f - fw[0] * s) * m];
+  const S = SIZE, m = k / 100;
   // His body bends forward at the hip by `lean`; his hips go back to balance.
   const lean = pose.lean ?? 0, hip = { f: -lean * 20, u: pose.hip ?? 52 };
+  // A point of his own frame, in the world [x, y, z]: with his hips (`at`),
+  // or with his upper body, turned on them at the waist (`upper`).
+  const body = { x: o.x, z: o.z, heading: o.heading, bend: pose.twist ?? 0 };
+  const at = (f, u, s) => bodyPoint(body, f * m, u * m, s * m, "hind", hip.f * m);
+  const upper = (f, u, s) => bodyPoint(body, f * m, u * m, s * m, "front", hip.f * m);
   const up = { f: Math.sin(lean), u: Math.cos(lean) }, fore = { f: Math.cos(lean), u: -Math.sin(lean) };
   const along = (base, d) => ({ f: base.f + up.f * d, u: base.u + up.u * d });
   const shoulder = along(hip, S.torso - 8), neck = along(hip, S.torso + S.neck);
@@ -28,6 +36,13 @@ export function rig(o, pose, k) {
   // The head: on the neck, tipped forward with half his lean and its own tilt.
   const tip = lean * 0.5 + (pose.headTilt ?? 0);
   const head = { neck, up: { f: Math.sin(tip), u: Math.cos(tip) }, fore: { f: Math.cos(tip), u: -Math.sin(tip) }, droop: pose.droop ?? 0 };
+  // A point of his head ([forward, up from the neck, side], his head's own
+  // frame), in the world: tipped, then turned on his neck.
+  const turn = pose.headTurn ?? 0, ct = Math.cos(turn), st = Math.sin(turn);
+  const headAt = (f, u, s) => {
+    const hf = head.fore.f * f + head.up.f * u, hu = head.fore.u * f + head.up.u * u;
+    return upper(neck.f + hf * ct - s * st, neck.u + hu, hf * st + s * ct);
+  };
   // The legs: hip to foot, the knee bent forward (v1's reach).
   const legs = [-1, 1].map((side, i) => {
     const f = (pose.feet ?? [{ dx: -5, lift: 0 }, { dx: 6, lift: 0 }])[i], foot = { x: f.dx, y: -f.lift };
@@ -42,7 +57,7 @@ export function rig(o, pose, k) {
     const target = hand ? { x: hand.x, y: hand.y } : { x: shoulder.f + swing * 14, y: -shoulder.u + 48 };
     const s = hand?.s ?? side * (S.shoulder + 4);
     const r = Motion.reach({ x: shoulder.f, y: -shoulder.u }, target, S.upper, S.fore, 1);
-    return { side, shoulder: at(shoulder.f, shoulder.u, side * S.shoulder), elbow: at(r.joint.x, -r.joint.y, (side * S.shoulder + s) / 2 + side * 3), hand: at(r.end.x, -r.end.y, s) };
+    return { side, shoulder: upper(shoulder.f, shoulder.u, side * S.shoulder), elbow: upper(r.joint.x, -r.joint.y, (side * S.shoulder + s) / 2 + side * 3), hand: upper(r.end.x, -r.end.y, s) };
   });
-  return { at, head, torso, legs, arms, neck };
+  return { at, upper, headAt, head, torso, legs, arms, neck };
 }

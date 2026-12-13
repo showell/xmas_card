@@ -22,8 +22,8 @@ export function robotFigure(cam, o, pose, look) {
   const px = (p, units) => (units * m * cam.F) / depth(p);
   // Points on the torso ([forward from its middle, up from its base, side])
   // and on the head ([forward, up from the neck, side]).
-  const torsoAt = (f, u, s) => R.at(T.base.f + T.fore.f * f + T.up.f * u, T.base.u + T.fore.u * f + T.up.u * u, s);
-  const headAt = (f, u, s) => R.at(H.neck.f + H.fore.f * f + H.up.f * u, H.neck.u + H.fore.u * f + H.up.u * u, s);
+  const torsoAt = (f, u, s) => R.upper(T.base.f + T.fore.f * f + T.up.f * u, T.base.u + T.fore.u * f + T.up.u * u, s);
+  const headAt = R.headAt;
   // Which way a face of the torso or head points, in the world, and is it turned to us?
   const normal = (fn, f, u, s) => { const v = sub(fn(f, u, s), fn(0, 0, 0)), n = Math.hypot(...v) || 1; return v.map((x) => x / n); };
   const shows = (fn, n, p, least = 0.05) => towardCamera(p, n, cam.C) > least;

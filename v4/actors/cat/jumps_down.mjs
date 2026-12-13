@@ -28,7 +28,7 @@ export function jumpsDown(me, view, s, mem) {
   if (!mem.gathering && (me.pose.rise < 0.98 || view.t - me.noticedAt < LOOK)) return look;
   // He gathers (his head and body turning in toward the room), and at the push, he's off.
   mem.gathering = true;
-  const pose = { ...look.pose, nod: 0, look: 0, leap: PUSH };
+  const pose = { ...look.pose, nod: 0, turn: 0, leap: PUSH };
   if (me.pose.leap < PUSH - 1e-9) return { ...inward, pose };
   return { ...inward, pose: { ...pose, leap: AIR }, leap: leap(here, me.y, to, SPRING) };
 }

@@ -12,7 +12,7 @@ import * as house from "../house/house.mjs";
 import * as truck from "../props/truck.mjs";
 import * as tree from "../props/tree.mjs";
 import { figure } from "./figures.mjs";
-import { catFigure } from "./cat.mjs";
+import { catFigure } from "./cat/figure.mjs";
 
 function snow(ctx, W, H, t) {
   ctx.fillStyle = "rgba(255,255,255,0.85)";
