@@ -33,8 +33,8 @@
 //   TIP_GRIP          contacts: his strong hand alone on top of it, his other free
 //   PULLING, LIFTING, SETTING, UNDER_ARM_HANDS   contacts: drawing it along
 //                     the bed (both hands over the trunk); lifting it (beside
-//                     it, his strong arm hooked over it, the hand under its
-//                     far side; his other hand on its near side; straddling
+//                     it, his strong arm hooked over it, the hand on its far
+//                     side, his other hand on its near side, squeezing it; straddling
 //                     its centre of gravity); setting it down (a hand
 //                     either side of it, squeezing); tucked under his arm (his
 //                     strong upper arm down its outside, clamping it to his
@@ -57,7 +57,7 @@ const LET_GO_ARC = 20;
 export const STRONG = 1;
 export const TIP_GRIP = [0, 1, 0, 0, 0, 0, 0, -1];
 export const PULLING = [0.24, 1, 0.3, 0, 0.0, 1, -0.3, 0];
-export const LIFTING = [0.08, -0.35, 0.9, 1, -0.12, 0.3, -1, 0];
+export const LIFTING = [0.08, 0.6, 0.8, 1, -0.12, 0.3, -1, 0];
 export const SETTING = [0.12, 0.2, 1, 0, -0.12, 0.7, -0.7, 0];
 export const UNDER_ARM_HANDS = [0.1, -0.5, 0.95, 1, 0.0, 0.0, 0.0, -1];
 

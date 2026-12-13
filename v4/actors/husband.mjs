@@ -75,12 +75,12 @@ import { easedMove, arrived } from "../pace/eased_move.mjs";
 import { walkBetween, spotsBetween, SPOTS } from "../world/places.mjs";
 import { findWay, clearWay, clearance } from "../world/ways.mjs";
 import { middle, footprint, spots as truckSpots, CLEAR as TRUCK_CLEAR } from "../props/truck.mjs";
-import { HALF_WIDTH as TRUCK_HALF_WIDTH } from "../props/truck_art.mjs";
+import { HALF_WIDTH as TRUCK_HALF_WIDTH, WHEEL_AHEAD } from "../props/truck_art.mjs";
 import { truckHulls, treeHull } from "../draw/hulls.mjs";
 import { moved, CONTACT } from "../world/boxes.mjs";
-import { bodyAt, clearOf, backOff, walkingHalfWidth } from "./husband/clearance.mjs";
+import { bodyAt, clearOf, backOff, walkingHalfWidth, walkingLegsAhead } from "./husband/clearance.mjs";
 import { reachFault, armInBundleFault } from "./husband/body_faults.mjs";
-import { leanToReach, inFrame as inHisFrame, armOf } from "../world/robot_reach.mjs";
+import { leanToReach, inFrame as inHisFrame, armOf, shoulderAt, handAt, COMFORT } from "../world/robot_reach.mjs";
 import { steer } from "../props/truck_turn.mjs";
 import { LENGTH, TREE_HALF, CG_FROM_BASE, WIDEST, radiusOf, restOn, pointAt } from "../props/tree.mjs";
 import { gripWhereItIs, cgInside, EDGE_MARGIN, offTruck, tailgateSpot, besideMiddle, CG_AHEAD, slidesOn, slidBy, SLIDE_DECEL } from "../props/tree_carry.mjs";
@@ -90,27 +90,31 @@ import { dist, dirOf, headingTo, wrap } from "../world/ground.mjs";
 import { SIZE as TRUCK } from "../props/truck.mjs";
 import { SIZE } from "../world/robot_body.mjs";
 import { SCALE } from "./husband/size.mjs";
-import { handsOn, hanging, STRONG, UNDER_ARM, TIP_GRIP, PULLING, LIFTING, SETTING, UNDER_ARM_HANDS, SQUASH } from "./husband/hands.mjs";
+import { holdsTree as handsHold, handsOn, hanging, STRONG, UNDER_ARM, TIP_GRIP, PULLING, LIFTING, SETTING, UNDER_ARM_HANDS, SQUASH } from "./husband/hands.mjs";
 import { looks, eyesOn } from "./husband/glances.mjs";
 
 export const name = "husband";
 // His body, for his reach (world/robot_reach.mjs): his scale, right-handed.
 const BODY = { k: SCALE, strong: STRONG };
-// How far ahead of him a walking leg reaches, metres: half his stride (26
-// of his units, draw/figures.mjs) and half a leg's thickness (10, draw/hulls.mjs).
-const LEGS_AHEAD = ((26 / 2 + 10 / 2) * SCALE) / 100;
+
 // How he unloads the tree from the truck's bed, his routine as a call
 // sheet's directions, from wherever he stands behind the truck.
 export const UNLOADS_THE_TREE = [
   { do: "steps up to the tailgate" },
   { do: "takes hold of the tree" },
   { do: "nudges its tip over" },
-  { do: "yanks it out" },
+  { do: "pulls it toward him" },
+  { do: "pulls it toward him" },
   { do: "lifts it out" },
   { do: "tucks it under his arm" },
 ];
 export { HEIGHT } from "./husband/size.mjs";
-export { holdsTree } from "./husband/hands.mjs";
+// His hands on the tree he holds (husband/hands.mjs), but for a hand bracing him: it stays where it is.
+export const holdsTree = (me, tree) => {
+  const h = handsHold(me, tree);
+  if ((me.pose.brace ?? 0) > 0) for (const k of Object.keys(h)) if (k.startsWith(STRONG > 0 ? "h0" : "h1")) delete h[k];
+  return h;
+};
 // On foot: m/s/s, and radians a second (and a second squared) for turning.
 export const gait = { accel: 1.6, decel: 2.2, yawRate: 2.4, yawAccel: 8 };
 // He is quick, and strong: brisk on foot, and not much slower with the tree.
@@ -119,7 +123,7 @@ const CARRYING = { accel: 1.3, decel: 1.8, yawRate: 1.4, yawAccel: 5 };
 // His top speeds, m/s: walking, carrying the tree, backing with it.
 const WALK_SPEED = 1.5, CARRY_SPEED = 1.0, BACKING_SPEED = 0.5;
 // How fast each pose number may change, a second (units as above).
-export const poseRates = { hip: 25, lean: 0.7, twist: 0.8, headTurn: 3, headTilt: 2, h0x: 999, h0y: 999, h0s: 999, h0w: 99, h1x: 999, h1y: 999, h1s: 999, h1w: 99, h0free: 99, h1free: 99, h0ex: 99, h0ey: 99, h0es: 99, h1ex: 99, h1ey: 99, h1es: 99, droop: 1.5, hands: 99 };
+export const poseRates = { hip: 25, lean: 0.7, twist: 0.8, headTurn: 3, headTilt: 2, h0x: 999, h0y: 999, h0s: 999, h0w: 99, h1x: 999, h1y: 999, h1s: 999, h1w: 99, h0free: 99, h1free: 99, h0ex: 99, h0ey: 99, h0es: 99, h1ex: 99, h1ey: 99, h1es: 99, droop: 1.5, hands: 99, brace: 3 };
 // His hands are moved by his tasks, together, along one line at a time
 // (movesHands): their pose numbers follow at once.
 
@@ -306,10 +310,10 @@ export const tasks = {
     const t = view.world.truck, here = [me.x, me.z];
     if (!mem.points) {
       // He walks up to it as a man judges it: his striding legs just clear
-      // of the bumper (LEGS_AHEAD), beside the tip's line by his half width,
+      // of the bumper (husband/clearance.mjs walkingLegsAhead), beside the tip's line by his half width,
       // the bundle's radius there and clear, so the tip passes his strong
       // hip; he leans as his reach needs (world/robot_reach.mjs).
-      mem.spot = tailgateSpot(t, -STRONG * besideTheTip(view.world.tree), LEGS_AHEAD + CONTACT);
+      mem.spot = tailgateSpot(t, -STRONG * besideTheTip(view.world.tree), walkingLegsAhead(me) + CONTACT);
       // The spots round the truck as it stands (it parks a little askew),
       // and beside it as far out as his arms swing, and clear.
       const half = walkingHalfWidth(me), around = truckSpots([t.x, t.z], t.heading, TRUCK_HALF_WIDTH + half + TRUCK_CLEAR);
@@ -374,74 +378,32 @@ export const tasks = {
     const hold = easedMove(mem.nudge, g.hold, [g.hold[0], g.hold[1], g.hold[2] + STRONG * NUDGE], L.handling.top, L.handling.accel), done = arrived(mem.nudge);
     return { walk: { speed: 0, heading: me.heading }, gait: L.carrying, pose: stillBent(me), grip: { by: name, at: { ...g, hold }, onBed: true }, release: done, done, keep: true };
   },
-  // He leans in and takes it in both hands further up (DEEP_HOLD from its
-  // tip); then in one move he leans back, steps straight back, and pulls
-  // his hands in to him, harder and harder (YANK): it slides out after
-  // them. He pulls his last pull just so hard that it slides on by itself,
-  // in its mesh, till its centre of gravity is just inside the bed's end,
-  // and lets go; it does.
-  "yanks it out"(me, view, s, mem, L) {
-    const t = view.world.truck, tr = view.world.tree, g = tr.grip, left = cgInside(tr, t) - EDGE_MARGIN;
+  // His feet where they are, he leans over the bed (PULL), braced with his
+  // other hand on its floor's back edge (so his hips stay over his feet),
+  // and reaches a comfortable arm into it, onto the tree's top: the point of
+  // it his strong shoulder is that far from (a little trig). He grips it and
+  // pulls it toward him as he straightens: it slides along the bed after
+  // his hand, which eases to a stop (so it slides no further), no further
+  // than leaves its centre of gravity EDGE_MARGIN inside the bed's end; he
+  // lets go. Twice: the second reach, the same, lands on a fatter part.
+  "pulls it toward him"(me, view, s, mem, L) {
+    const t = view.world.truck, tr = view.world.tree, still = { walk: { speed: 0, heading: me.heading }, gait: L.carrying };
+    const braced = { ...PULL.reaching, droop: 0, ...HEAD_FORWARD }, edge = backEdge(t);
     if (!tr.held) {
-      const stay = { walk: { speed: 0, heading: me.heading } }, station = LENGTH - DEEP_HOLD;
-      // He bends as his reach to it needs (husband/reach.mjs), and from the
-      // tip to further up, his hands go over the bundle, not through it.
-      mem.bend = mem.bend ?? bendFor([me.x, me.z], me.heading, tr, station);
-      const body = { ...mem.bend, droop: 0, ...HEAD_FORWARD };
-      mem.to = mem.to ?? handsOn(bentTo(me, mem.bend), tr, station, PULLING);
-      mem.reach = mem.reach ?? { via: overTheBundle(me.pose, mem.to, radiusOf(station)) };
-      const hands = reachesHands(mem.reach, me.pose, mem.to, L.hands);
-      if (!reached(mem.reach) || !bent(me.pose, body)) return { ...stay, pose: { ...body, ...hands } };
-      return { ...stay, pose: body, grip: { by: name, at: gripWhereItIs(tr, me, station, PULLING), onBed: true } };
+      mem.station = mem.station ?? withinReach(me, PULL.reaching, tr);
+      mem.to = mem.to ?? handsOn(bentTo(me, PULL.reaching), tr, mem.station, TIP_GRIP);
+      mem.reach = mem.reach ?? { via: overTheBundle(me.pose, mem.to, radiusOf(mem.station)) };
+      const pose = { ...braced, ...reachesHands(mem.reach, me.pose, mem.to, L.hands), ...braceOn(me, me.pose, edge) };
+      if (!reached(mem.reach) || !bent(me.pose, braced)) return { ...still, pose };
+      return { ...still, pose, grip: { by: name, at: gripWhereItIs(tr, me, mem.station, TIP_GRIP), onBed: true } };
     }
-    // It trails his hands: along itself it goes as fast as they come back
-    // along it (the cosine of it to his heading); along the truck, that
-    // times the cosine of it to the truck.
-    const along = Math.cos(me.heading - tr.heading), toTruck = Math.cos(tr.heading - t.heading);
-    // He steps straight back as he yanks, square to it (turning, he would swing it).
-    mem.heading = mem.heading ?? me.heading;
-    const walk = { speed: -L.backing, heading: mem.heading };
-    if (mem.last) return { walk, gait: L.carrying, pose: YANKING, release: true, done: true, keep: true };
-    // How far it goes, all told, if he pulls at `v` this frame and lets go.
-    const lands = (v) => { const sv = (v + Math.max(0, -me.speed)) * along; return (sv * DT + slidesOn({ slide: sv })) * toTruck; };
-    // He knows how hard to yank: at least YANK, and as hard as it takes for
-    // the pull his hands have to land it, found by pulling it in his head
-    // frame by frame exactly as he will (so it lands, by construction).
-    if (mem.hard === undefined) {
-      // His hands alone (his step back only helps): does a pull this hard
-      // land it before they come in to PULLED_IN?
-      const goes = (v) => (v * along * DT + slidesOn({ slide: v * along })) * toTruck;
-      const landsIt = (hard) => {
-        let v = 0, f = g.hold[0], rest = left;
-        for (;;) {
-          v += hard * DT;
-          // His last pull is just the one that lands it (below), and even it
-          // keeps his hands PULLED_IN out.
-          if (goes(v) >= rest) {
-            let a = 0, b = v;
-            for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (goes(m) < rest) a = m; else b = m; }
-            return f - a * DT >= PULLED_IN;
-          }
-          if (f - v * DT < PULLED_IN) return false;
-          rest -= v * DT * along * toTruck; f -= v * DT;
-        }
-      };
-      let lo = YANK, hi = YANK;
-      while (!landsIt(hi)) { lo = hi; hi *= 2; if (hi > 1e4) throw new Error(`[husband] no yank lands the tree from a hold ${g.hold[0].toFixed(2)} m out`); }
-      for (let i = 0; i < 30 && hi - lo > 0.01; i++) { const m = (lo + hi) / 2; if (landsIt(m)) hi = m; else lo = m; }
-      mem.hard = hi;
-    }
-    let v = (mem.v ?? 0) + mem.hard * DT;
-    if (lands(v) >= left) {
-      // Just so hard: the pull that lands it (he may ease off for it).
-      let lo = 0, hi = v;
-      for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (lands(m) < left) lo = m; else hi = m; }
-      v = lo; mem.last = true;
-    }
-    mem.v = v;
-    const f = g.hold[0] - v * DT;
-    if (f < PULLED_IN) throw new Error(`[husband] his yank leaves the tree ${left.toFixed(2)} m short`);
-    return { walk, gait: L.carrying, pose: YANKING, grip: { by: name, at: { ...g, hold: [f, g.hold[1], g.hold[2]] }, onBed: true } };
+    // Pulling: his hand comes back along it toward him as he straightens.
+    const g = tr.grip, along = Math.cos(me.heading - tr.heading), toTruck = Math.cos(tr.heading - t.heading);
+    mem.end = mem.end ?? Math.max(PULL.near, g.hold[0] - (cgInside(tr, t) - EDGE_MARGIN) / (along * toTruck));
+    mem.pull = mem.pull ?? {};
+    const hold = easedMove(mem.pull, g.hold, [mem.end, g.hold[1], g.hold[2]], L.handling.top, L.handling.accel), done = arrived(mem.pull);
+    const pose = { ...PULL.pulled, droop: 0, ...HEAD_FORWARD, ...braceOn(me, me.pose, edge) };
+    return { ...still, pose, grip: { by: name, at: { ...g, hold }, onBed: true }, release: done, done, keep: true };
   },
   // Where the yank leaves him, his feet stay: as it slides to a stop he
   // leans in once more and, as he leans, hooks his strong arm over it, the
@@ -560,11 +522,11 @@ export const tasks = {
 // unsqueezed, so it is on his strong side.
 // He steps only straight back or forward to it, so it is the nearest
 // point to that on the line he faces along (`me`).
-// And back along it till his striding legs are clear of the truck (LEGS_AHEAD).
+// And back along it till his striding legs are clear of the truck (walkingLegsAhead).
 function liftSpot(tree, truck, me) {
   const p = besideMiddle(tree, truck, -(UNDER_ARM[2] + STRONG * SQUASH)), [hx, hz] = dirOf(me.heading);
   let a = (p[0] - me.x) * hx + (p[1] - me.z) * hz;
-  const legs = { box: footprint(truck), clear: LEGS_AHEAD + CONTACT };
+  const legs = { box: footprint(truck), clear: walkingLegsAhead(me) + CONTACT };
   while (clearance([me.x + hx * a, me.z + hz * a], legs) < 0) a -= 0.01;
   return [me.x + hx * a, me.z + hz * a];
 }
@@ -583,6 +545,41 @@ function besideTheTip(tree) {
   let r = 0;
   for (let st = LENGTH - armOf(BODY); st <= LENGTH; st += 0.05) r = Math.max(r, radiusOf(st));
   return (SIZE.width / 2) * (SCALE / 100) + r + TRUCK_CLEAR;
+}
+// Pulling it toward him: reaching, braced, leaned well over (his legs
+// straight: bent, braced, his thighs go into the bumper); pulled, braced still, nearly straight; and how far in front
+// of him his hand comes back to, at most, metres (his arm not folded).
+const PULL = { reaching: { hip: 52, lean: 1.0, twist: 0, brace: 1 }, pulled: { hip: 52, lean: 0.35, twist: 0, brace: 1 }, near: 0.35 };
+// The station of the tree whose top his strong hand reaches comfortably,
+// bent `body` where he stands: of those within a comfortable arm of his
+// strong shoulder, the deepest into the bed. Throws if none is.
+function withinReach(me, body, tree) {
+  const sh = shoulderAt(BODY, body), comfy = COMFORT * armOf(BODY);
+  let best = null;
+  for (let st = LENGTH; st >= 0; st -= 0.02) {
+    const a = pointAt(tree, st), p = inHisFrame([me.x, me.z], me.heading, [a[0], a[1] + radiusOf(st), a[2]]);
+    if (Math.hypot(...p.map((v, i) => v - sh[i])) <= comfy) best = st;
+  }
+  if (best === null) throw new Error("[husband] no part of the tree is within his reach from where he stands");
+  return best;
+}
+// The bed floor's back edge, [a, b] world points (truck_art.mjs frame: the
+// bed's open end), a hand's width (HAND_WIDTH) in from its side walls.
+const HAND_WIDTH = 0.1;
+function backEdge(t) {
+  const s = Math.sin(t.heading), c = Math.cos(t.heading), mx = t.x - s * WHEEL_AHEAD, mz = t.z - c * WHEEL_AHEAD, B = TRUCK.bedHalfWidth - HAND_WIDTH;
+  const at = (r) => [mx + r * c - 2.2 * s, TRUCK.bedFloor, mz - r * s - 2.2 * c];
+  return [at(-B), at(B)];
+}
+// His other hand bracing him on `edge`, bent `pose`: the edge's nearest point
+// to his other shoulder, the hand resting on its palm (PALM above it): pose numbers.
+const PALM = 5;
+function braceOn(me, pose, edge) {
+  const other = STRONG > 0 ? 0 : 1, sh = shoulderAt(BODY, pose, -STRONG), [a, b] = edge.map((q) => inHisFrame([me.x, me.z], me.heading, q));
+  const d = b.map((v, i) => v - a[i]), k = Math.max(0, Math.min(1, d.reduce((s, v, i) => s + v * (sh[i] - a[i]), 0) / d.reduce((s, v) => s + v * v, 0)));
+  const p = a.map((v, i) => v + d[i] * k + (i === 1 ? (PALM * SCALE) / 100 : 0)), [f, u, s] = handAt(BODY, pose, p);
+  // A bracing arm's elbow points back, as in a push-up (robot/rig.mjs: [forward, up, side]).
+  return { [`h${other}x`]: f, [`h${other}y`]: -u, [`h${other}s`]: s, [`h${other}free`]: 0, [`h${other}w`]: 0, [`h${other}ex`]: -1, [`h${other}ey`]: 0, [`h${other}es`]: 0 };
 }
 // Still bent as he is: his hips, lean and turn.
 const stillBent = (me) => ({ hip: me.pose.hip, lean: me.pose.lean, twist: me.pose.twist ?? 0, droop: 0, ...HEAD_FORWARD });

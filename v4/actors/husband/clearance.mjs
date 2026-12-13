@@ -12,6 +12,7 @@
 //     to `most`, at which fits(d) holds; throws if none does
 //   walkingHalfWidth(me) -> metres         how far to either side of his
 //     middle any part of him reaches as he walks, his arms swinging
+//   walkingLegsAhead(me) -> metres         how far ahead of his middle his legs reach as he walks
 
 import { apart } from "../../world/boxes.mjs";
 import { robotHull } from "../../draw/hulls.mjs";
@@ -42,3 +43,5 @@ function strideCorners(me) {
   return out;
 }
 export const walkingHalfWidth = (me) => Math.max(...strideCorners(me).map(({ q }) => Math.abs(q[0])));
+// How far ahead of his middle his legs reach as he walks (thighs, shins, feet).
+export const walkingLegsAhead = (me) => Math.max(...strideCorners(me).filter(({ name }) => /thigh|shin|foot/.test(name)).map(({ q }) => q[2]));

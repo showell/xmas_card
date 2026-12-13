@@ -17,8 +17,10 @@
 // from his middle (shoulder, hipSpread); the foot's length and height.
 export const SIZE = { thigh: 27, shin: 27, torso: 46, width: 32, neck: 5, headW: 30, headH: 26, upper: 26, fore: 26, torsoDepth: 20, headDepth: 24, shoulder: 18, hipSpread: 8, footLength: 14, footHeight: 7, eye: 6 };
 
-// His body bends forward at the hip by `lean`; his hips go back to balance.
-export const hipOf = (pose) => ({ f: -(pose.lean ?? 0) * 20, u: pose.hip ?? 52 });
+// His body bends forward at the hip by `lean`; his hips go back to balance,
+// unless he braces himself with his other hand (`brace` 1): then they stay
+// over his feet.
+export const hipOf = (pose) => ({ f: -(pose.lean ?? 0) * 20 * (1 - (pose.brace ?? 0)), u: pose.hip ?? 52 });
 export function shoulderOf(pose) {
   const lean = pose.lean ?? 0, hip = hipOf(pose), d = SIZE.torso - 8;
   return { f: hip.f + Math.sin(lean) * d, u: hip.u + Math.cos(lean) * d };

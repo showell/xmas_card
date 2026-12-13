@@ -23,11 +23,12 @@
 //                                         (radians) to reach point p ([forward, up,
 //                                         side] metres, his own frame) with his strong
 //                                         hand, standing at `hip` (his units)
+//   shoulderAt(body, bend, side?) -> [f, u, s]   a shoulder in his own frame, bent
 //   inFrame(at, heading, p) -> [f, u, s]  world point p from someone at `at` facing `heading`
 //   handAt(body, bend, p) -> [f, u, s]    a point of his own frame as his upper body's
 //                                         numbers, his units: his pose's hand numbers
 
-import { SIZE, hipOf, toUpper } from "./robot_body.mjs";
+import { SIZE, hipOf, shoulderOf, toUpper } from "./robot_body.mjs";
 
 export const COMFORT = 0.85;
 // The most he leans, radians: nearly level (an engineered spine).
@@ -49,6 +50,12 @@ export function leanToReach(body, p, hip = 52) {
     lean = Math.max(0, phi + Math.asin(Math.max(-1, Math.min(1, K / rho))));
   }
   return lean > MOST_LEAN ? null : { hip, lean, twist: 0 };
+}
+
+// A shoulder (his strong one, or `side`) in his own frame, metres, bent `bend` ({ hip, lean, twist, brace }).
+export function shoulderAt(body, bend, side = body.strong) {
+  const m = body.k / 100, sh = shoulderOf(bend);
+  return toUpper(bend, [sh.f * m, sh.u * m, side * SIZE.shoulder * m], m);
 }
 
 export function inFrame(at, heading, p) {
