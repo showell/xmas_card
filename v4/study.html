@@ -37,10 +37,12 @@ import { run } from "./world/sim.mjs";
 import { drawFrame } from "./draw/draw.mjs";
 import { dirOf } from "./world/ground.mjs";
 import { SIZE as TRUCK } from "./props/truck_size.mjs";
+import { DT } from "./world/clock.mjs";
 
 const params = new URLSearchParams(location.search);
 const scene = await import(`./scenes/studies/${params.get("study") ?? "tree_drag"}.mjs`);
-const take = run(scene), frames = take.frames, seconds = (frames.length - 1) * take.dt;
+// A study played from its plan gives its frames itself; any other runs in the sim.
+const take = scene.frames ? { frames: scene.frames(), dt: DT } : run(scene), frames = take.frames, seconds = (frames.length - 1) * take.dt;
 // The cameras aim at the bed's end, 0.9 m up; each from its side, 4.5 m off: [right, up, behind] of the truck.
 const t0 = frames[0].truck, [dx, dz] = dirOf(t0.heading);
 const aim = [t0.x - dx * TRUCK.wheelToTailgate, 0.9, t0.z - dz * TRUCK.wheelToTailgate];

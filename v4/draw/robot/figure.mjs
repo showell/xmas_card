@@ -23,7 +23,7 @@ import { rig } from "./rig.mjs";
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 
 export function robotFigure(cam, o, pose, look, load) {
-  const S = SIZE, k = look.k, m = k / 100, R = rig(o, pose, k), T = R.torso, H = R.head;
+  const S = pose.physique ?? SIZE, k = look.k, m = k / 100, R = rig(o, pose, k), T = R.torso, H = R.head;
   const scr = (p) => cam.project(p), depth = (p) => cam.view(p)[2];
   // A length in his units, seen at world point p, in pixels.
   const px = (p, units) => (units * m * cam.F) / depth(p);

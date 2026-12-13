@@ -36,7 +36,7 @@ import { bodyPoint } from "../../world/spine.mjs";
 export const FOREARM_REACH = 1.3;
 
 export function rig(o, pose, k) {
-  const S = SIZE, m = k / 100;
+  const S = pose.physique ?? SIZE, m = k / 100;
   const lean = pose.lean ?? 0, hip = hipOf(pose);
   // A point of his own frame, in the world [x, y, z]: with his hips (`at`),
   // or with his upper body, turned on them at the waist (`upper`).

@@ -37,7 +37,7 @@ export function robotPose(name, o, k) {
   const held = name === "husband" && p.hands === 1;
   const hands = held ? [0, 1].map((i) => (p[`h${i}free`] >= 1 ? null : { x: p[`h${i}x`], y: p[`h${i}y`], s: p[`h${i}s`], w: p[`h${i}w`] ?? 0, elbow: p[`h${i}ex`] == null ? null : [p[`h${i}ex`], p[`h${i}ey`], p[`h${i}es`]], elbowAt: p[`h${i}elbow`] ?? null }))
     : name === "wife" && p.reach > 0.05 ? [null, { x: 10 + 26 * p.reach, y: -56 - 10 * p.reach, s: 22 }] : [null, null];
-  return { hip: (p.hip ?? 52) + g.bob, lean: (p.lean ?? 0) + (moving ? 0.05 : 0), feet: g.feet, hands, mood: "calm",
+  return { physique: o.physique, hip: (p.hip ?? 52) + g.bob, lean: (p.lean ?? 0) + (moving ? 0.05 : 0), feet: !moving && p.feet ? p.feet : g.feet, hands, mood: "calm",
     droop: p.droop ?? 0, headTilt: p.headTilt ?? 0, twist: p.twist ?? 0, brace: p.brace ?? 0, headTurn: p.headTurn ?? 0, armSwing: moving && (!held || p.h0free >= 1 || p.h1free >= 1) ? Math.sin((along / (2 * STRIDE)) * 2 * Math.PI) * Math.min(1, Math.abs(o.speed)) : 0 };
 }
 
