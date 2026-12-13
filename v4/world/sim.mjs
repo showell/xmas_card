@@ -45,7 +45,7 @@ import { stepWalker } from "./body.mjs";
 import { isOutdoors } from "./places.mjs";
 import { stepDoor } from "../house/door_opening.mjs";
 import { stepTree } from "../props/tree.mjs";
-import { carryTree } from "../props/tree_carry.mjs";
+import { carryTree, applyHold } from "../props/tree_carry.mjs";
 import * as truck from "../props/truck.mjs";
 import * as tripod from "../crew/tripod.mjs";
 
@@ -148,8 +148,7 @@ function apply(world, me, d, cast) {
   if (cast.movesLimbs) cast.movesLimbs(me, world.t);
   for (const k of ["look", "posture"]) if (d[k] !== undefined) me[k] = d[k];
   if (d.door) world.door.push = d.door;
-  if (d.grip) Object.assign(world.tree, { held: d.grip.by, inBed: d.grip.onBed ? world.tree.inBed : false, grip: d.grip.at });
-  if (d.release) { world.tree.held = null; world.tree.vy = 0; }
+  applyHold(world, me, d);
   if (d.dismount) me.riding = false;
   for (const s of d.sounds ?? []) world.sounds.push(s);
   for (const e of d.events ?? []) world.events.push(e);

@@ -16,8 +16,7 @@
 //   TUCKED                                 [forward, up, side] metres: the grip's hold
 //                                          that carries it tucked under his left arm
 
-import { SIZE } from "../../draw/robot/build.mjs";
-import { shoulderOf } from "../../draw/robot/rig.mjs";
+import { SIZE, shoulderOf } from "../../world/robot_body.mjs";
 import { SCALE } from "./size.mjs";
 import { LENGTH, CG_FROM_BASE, radiusOf, pointAt } from "../../props/tree.mjs";
 import { inFrame } from "../../props/tree_carry.mjs";

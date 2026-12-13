@@ -1,0 +1,21 @@
+// A robot's body (both robots share it): v1's robot given depth, its sizes
+// in its own units (100 to the metre, times the robot's scale), and where
+// its hips and shoulders are as it bends. The actors read it to place
+// their hands; the drawing (draw/robot/) reads it to build the rig.
+//
+//   SIZE               lengths, in his units (below)
+//   hipOf(pose) -> { f, u }        his hips in his own [forward, up], his units
+//   shoulderOf(pose) -> { f, u }   his shoulders, the same (each SIZE.shoulder
+//                                  to its side)
+
+// v1's lengths, and the depths v1 never needed: the torso's and the head's
+// front to back (torsoDepth, headDepth); the shoulders' and hips' spread
+// from his middle (shoulder, hipSpread); the foot's length and height.
+export const SIZE = { thigh: 27, shin: 27, torso: 46, width: 32, neck: 5, headW: 30, headH: 26, upper: 26, fore: 26, torsoDepth: 20, headDepth: 24, shoulder: 18, hipSpread: 8, footLength: 14, footHeight: 7, eye: 6 };
+
+// His body bends forward at the hip by `lean`; his hips go back to balance.
+export const hipOf = (pose) => ({ f: -(pose.lean ?? 0) * 20, u: pose.hip ?? 52 });
+export function shoulderOf(pose) {
+  const lean = pose.lean ?? 0, hip = hipOf(pose), d = SIZE.torso - 8;
+  return { f: hip.f + Math.sin(lean) * d, u: hip.u + Math.cos(lean) * d };
+}

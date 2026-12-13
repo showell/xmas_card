@@ -17,8 +17,6 @@
 //           or { x, y, s } (forward, up negative, side) }, lengths in his units
 //
 //   rig(o, pose, k) -> { at, upper, headAt, head, torso, legs, arms, neck }
-//   shoulderOf(pose) -> { f, u }   his shoulders in his own [forward, up], his units
-//     (each SIZE.shoulder to its side)
 //   at(f, u, s), upper(f, u, s), headAt(f, u, s) -> [x, y, z] metres: a point
 //     of his own frame with his hips, of his upper body, of his head (below);
 //   legs [{ side, hip, knee, foot, heel, toe }], arms [{ side, shoulder,
@@ -27,15 +25,8 @@
 //     in his own [forward, up] (f, u), his units.
 
 import { reach, reach3 } from "./reach.mjs";
-import { SIZE } from "./build.mjs";
+import { SIZE, hipOf, shoulderOf } from "../../world/robot_body.mjs";
 import { bodyPoint } from "../../world/spine.mjs";
-
-// His body bends forward at the hip by `lean`; his hips go back to balance.
-const hipOf = (pose) => ({ f: -(pose.lean ?? 0) * 20, u: pose.hip ?? 52 });
-export function shoulderOf(pose) {
-  const lean = pose.lean ?? 0, hip = hipOf(pose), d = SIZE.torso - 8;
-  return { f: hip.f + Math.sin(lean) * d, u: hip.u + Math.cos(lean) * d };
-}
 
 export function rig(o, pose, k) {
   const S = SIZE, m = k / 100;

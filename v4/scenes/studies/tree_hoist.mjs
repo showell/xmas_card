@@ -19,13 +19,7 @@ export const camera = WIDE;
 
 export const cast = {
   husband: { ...husband, steps: [
-    { do: "steps up to the tailgate" },
-    { do: "takes hold of the tree" },
-    { do: "draws it out" },
-    { do: "walks his hands in" },
-    { do: "lifts it" },
-    { do: "backs it out" },
-    { do: "tucks it under his arm" },
+    ...husband.UNLOADS_THE_TREE,
     { do: "carries it", to: SPOTS.halfway },
     { do: "sets it down" },
     { do: "hunches over it", seconds: 1.5 },

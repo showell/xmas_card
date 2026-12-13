@@ -10,10 +10,11 @@
 //     from it; his hands are placed on it (actors/husband/hands.mjs), so the
 //     two agree by construction.
 //
-// The sim applies a carrier's decision: `grip` ({ by, at, onBed }) sets
-// `held` and the grip, and, unless `onBed`, lifts it out of the bed;
-// `release` clears `held` (still in the bed, it lies there; else it falls).
-// This module places the tree, in step 6.
+// A carrier's decision holds or lets go of it (applyHold, in the sim's step
+// 5): `grip` ({ by, at, onBed }) sets `held` and the grip, and, unless
+// `onBed`, lifts it out of the bed; `release` clears `held` (still in the
+// bed, it lies there; else it falls). He lets go only standing still: the
+// tree keeps no momentum of his. This module places the tree, in step 6.
 //
 //   inWorld(me, [f, u, s]) -> [x, y, z]       a point of his own frame in the world
 //   inFrame(me, [x, y, z]) -> [f, u, s]       a world point in his own frame
@@ -25,6 +26,7 @@
 //   tailgateSpot(truck, right) -> [x, z]      where he stands to take it from the bed
 //   tailgate(park) -> [x, z]                  that spot behind a truck parked nose north at `park`
 //   SET_DOWN                                  setting it down: { y, rate }
+//   applyHold(world, me, decision)            a carrier's grip or release; writes world.tree
 //   carryTree(world)                          the frame's step 6; writes world.tree
 //
 // The rules for carrying it:
@@ -82,6 +84,14 @@ export function tailgateSpot(truck, right) {
   return [truck.x - dx * back + dz * right, truck.z - dz * back - dx * right];
 }
 export const tailgate = (park) => tailgateSpot({ x: park[0], z: park[1], heading: 0 }, 0);
+
+export function applyHold(world, me, d) {
+  if (d.grip) Object.assign(world.tree, { held: d.grip.by, inBed: d.grip.onBed ? world.tree.inBed : false, grip: d.grip.at });
+  if (d.release) {
+    if (Math.abs(me.speed) > 0.05) throw new Error(`[tree] let go at ${me.speed.toFixed(2)} m/s: the tree would keep his momentum`);
+    world.tree.held = null; world.tree.vy = 0;
+  }
+}
 
 // Step 6 of the frame: in the bed it lies level on the floor, riding the
 // truck, slid back `slid` metres, or as far as his hands slide it; held, it

@@ -11,7 +11,7 @@ import assert from "node:assert/strict";
 import { run } from "../world/sim.mjs";
 import { DT } from "../world/clock.mjs";
 import { rig } from "../draw/robot/rig.mjs";
-import { SIZE as ROBOT } from "../draw/robot/build.mjs";
+import { SIZE as ROBOT } from "../world/robot_body.mjs";
 import { robotPose } from "../draw/figures.mjs";
 import { SCALE } from "../actors/husband/size.mjs";
 import { SPREAD } from "../actors/husband/hands.mjs";

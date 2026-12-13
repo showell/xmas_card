@@ -11,6 +11,7 @@
 //   start([x, z, heading]) -> me  in the driver's seat (`riding`)
 //   tasks                         drive, "opens the cab door", "turns to", walk,
 //                                 and the tree's (below)
+//   UNLOADS_THE_TREE              his routine for the tree's first seven (directions)
 //   holdsTree(me, tree)           his cast's hook: his hands on the tree he
 //                                 holds, written by the sim each frame
 //                                 (husband/hands.mjs)
@@ -62,6 +63,17 @@ import { SET_DOWN, gripWhereItIs, stationNearest, balanceSlid, offTruck, tailgat
 import { handsOn, hanging, TUCKED, SPREAD } from "./husband/hands.mjs";
 
 export const name = "husband";
+// How he unloads the tree from the truck's bed, his routine as a call
+// sheet's directions, from wherever he stands behind the truck.
+export const UNLOADS_THE_TREE = [
+  { do: "steps up to the tailgate" },
+  { do: "takes hold of the tree" },
+  { do: "draws it out" },
+  { do: "walks his hands in" },
+  { do: "lifts it" },
+  { do: "backs it out" },
+  { do: "tucks it under his arm" },
+];
 export { HEIGHT } from "./husband/size.mjs";
 export { holdsTree } from "./husband/hands.mjs";
 // On foot: m/s/s, and radians a second (and a second squared) for turning.
