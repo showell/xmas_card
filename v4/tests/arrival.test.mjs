@@ -277,11 +277,8 @@ test("nobody walks through anybody: the wife, the dog and the husband keep apart
   }
 });
 
-// The frame where the event `name` is made, or -1.
-const eventAt = (name) => F.findIndex((f) => f.events.some((e) => e.name === name));
-
 test("the dog is out the door once, three feet past the threshold", () => {
-  const i = eventAt("the dog is out the door");
+  const i = madeAt("the dog is out the door");
   assert.ok(i > 0, "the dog never goes out");
   // He perceives where he is at the start of a frame, so the event comes
   // the frame after he crosses.
@@ -290,7 +287,7 @@ test("the dog is out the door once, three feet past the threshold", () => {
 });
 
 test("the cat watches the husband until the dog is out the door; then he notices the dog, his head turning", () => {
-  const i = eventAt("the dog is out the door");
+  const i = madeAt("the dog is out the door");
   for (const f of F.slice(0, i + 1)) assert.equal(f.actors.cat.watching, "husband", `the cat looks away early at ${f.t} s`);
   const turned = F.findIndex((f) => f.actors.cat.watching === "dog");
   assert.ok(turned > i && (turned - i) * DT < 0.5, `he notices ${((turned - i) * DT).toFixed(2)} s after`);

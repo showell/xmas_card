@@ -22,7 +22,6 @@ import * as house from "../house/house.mjs";
 import * as truck from "../props/truck.mjs";
 import * as tree from "../props/tree.mjs";
 import { figure } from "./figures.mjs";
-import { catFigure } from "./cat/figure.mjs";
 
 // Snowflakes over the whole pane, drifting down with the frame's time `t`
 // (seconds); drawn on the screen, not placed in the world.
@@ -50,7 +49,7 @@ export function drawFrame(f, camera, ctx, W, H) {
   ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
   const prims = [];
   exterior.draw(prims, cam, PLAN.exterior);
-  house.draw(prims, cam, PLAN, { doorAngle: f.door.angle, inside: insideDoorway(cam, f), cat: (c) => catFigure(cam, f.actors.cat, t).draw(c) });
+  house.draw(prims, cam, PLAN, { doorAngle: f.door.angle, inside: insideDoorway(cam, f), cat: (c) => figure(cam, "cat", f.actors.cat, t).draw(c) });
   // The truck as one figure, with the tree inside it while it lies in the
   // bed. An actor the truck hides from the camera (tk.hides) is pushed
   // further than the truck, so it is painted first and the truck covers it.

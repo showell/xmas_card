@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- One actor close up, frame by frame, as the scene has him or her: the
-     actor's figure (draw/figures.mjs; the cat's, draw/cat/) at the sim
+     actor's figure (draw/figures.mjs) at the sim
      seconds in the query (?actor=dog&from=25.4&to=27.6&step=0.1), each
      cell the stored frame nearest that second, in a grid filling a 1600 by
      900 canvas. Each cell has its own camera, a few metres from the actor
@@ -15,7 +15,6 @@
 import { run } from "../world/sim.mjs";
 import * as scene from "../scenes/arrival.mjs";
 import { figure } from "../draw/figures.mjs";
-import { catFigure } from "../draw/cat/figure.mjs";
 import { project } from "../crew/projection.mjs";
 const q = new URLSearchParams(location.search), who = q.get("actor") ?? "dog";
 const from = Number(q.get("from") ?? 25.4), to = Number(q.get("to") ?? 27.6), step = Number(q.get("step") ?? 0.1);
@@ -32,7 +31,7 @@ picks.forEach((f, i) => {
   ctx.save(); ctx.translate((i % across) * W, Math.floor(i / across) * H);
   ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
   ctx.strokeStyle = "#cbd3da"; ctx.strokeRect(0, 0, W, H);
-  (who === "cat" ? catFigure(cam, d, f.t) : figure(cam, who, d, f.t)).draw(ctx);
+  figure(cam, who, d, f.t).draw(ctx);
   for (const [leg, p] of Object.entries(d.paws ?? {})) {
     const s = cam.project([p[0], 0, p[1]]); if (!s) continue;
     const up = (d.pawLift?.[leg] ?? 0) > 0;

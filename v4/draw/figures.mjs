@@ -1,7 +1,7 @@
-// The figure of one walking actor, by name: the dog from his rig
-// (dog/figure.mjs), the husband and the wife from the robot's
-// (robot/figure.mjs), each seen truly from every angle. The cat is not
-// drawn here: the house draws him on his sill (cat/figure.mjs). A figure
+// The figure of one actor, by name: the dog and the cat from their rigs
+// (dog/figure.mjs, cat/figure.mjs), the husband and the wife from the
+// robot's (robot/figure.mjs), each seen truly from every angle. The house
+// asks for the cat's, since he is seen through his window. A figure
 // reads only its actor's numbers: position, heading, speed, odometer and
 // pose; the dog also his posture, gaze and what he looks at. This module
 // turns a robot's actor numbers into a pose for his rig; a pose the robot
@@ -14,6 +14,7 @@
 
 import { walkFeet } from "./robot/walk.mjs";
 import { dogFigure } from "./dog/figure.mjs";
+import { catFigure } from "./cat/figure.mjs";
 import { robotFigure } from "./robot/figure.mjs";
 import { COLOURS, WIFE, canDraw } from "./robot/build.mjs";
 
@@ -41,6 +42,7 @@ function robotPose(name, o, k) {
 
 export function figure(cam, name, o, t) {
   if (name === "dog") return dogFigure(cam, o, t);
+  if (name === "cat") return catFigure(cam, o, t);
   const k = name === "husband" ? ROBOT_SCALE : 1, pose = robotPose(name, o, k);
   canDraw(name, pose);
   const look = { k, ...(name === "wife" ? { ...WIFE, wife: true } : COLOURS) };
