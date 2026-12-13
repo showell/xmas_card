@@ -1,9 +1,10 @@
-// The dog's rig (draw/dog3d.mjs) seen from the camera: every angle shows
+// The dog's rig (draw/dog/rig.mjs) seen from the camera: every angle shows
 // what it should. Facing away, the back of his head, one eye peeking; side on,
 // one eye; three quarters toward us, both; lying, his head above his back.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { rig, eyesSeen, eyesShown } from "../draw/dog3d.mjs";
+import { rig } from "../draw/dog/rig.mjs";
+import { eyesSeen, eyesShown } from "../draw/dog/eyes.mjs";
 import { lens, start, POSITION } from "../crew/tripod.mjs";
 import { project } from "../../v3/crew/projection.mjs";
 

@@ -11,7 +11,8 @@ import * as exterior from "../outside/exterior.mjs";
 import * as house from "../house/house.mjs";
 import * as truck from "../props/truck.mjs";
 import * as tree from "../props/tree.mjs";
-import { figure, catFigure } from "./figures.mjs";
+import { figure } from "./figures.mjs";
+import { catFigure } from "./cat.mjs";
 
 function snow(ctx, W, H, t) {
   ctx.fillStyle = "rgba(255,255,255,0.85)";

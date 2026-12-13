@@ -1,0 +1,33 @@
+// The cat jumps down off the sill into the room, as a cat does: once he
+// is up and has had his look (LOOK seconds), he gathers and springs,
+// twisting in toward the room as he pushes off and in the air (a cat
+// turns in the air; he never spins round on the sill). He falls behind the
+// wall below the window, lands, and on the floor he idles.
+//
+// The task: he jumps down to `to`, a spot on the floor. Done when he lands.
+
+import { SPOTS } from "../../world/places.mjs";
+import { headingTo, leap } from "../../world/body.mjs";
+import { PUSH, AIR } from "./poses.mjs";
+import { idle, atRest } from "./at_rest.mjs";
+
+// Leaping, he twists his body round: from the push, and on in the air.
+const TWIST = { accel: 2, decel: 3, yawRate: 3, yawAccel: 15 };
+// How long he looks at what he noticed before he jumps down (seconds): a
+// glance, he's quick; how hard he springs up as he leaves the sill (m/s).
+const LOOK = 0.35, SPRING = 1.2;
+
+export function jumpsDown(me, view, s, mem) {
+  if (me.y === 0 && !me.flight) return { ...idle(me), done: true, keep: true };
+  const to = SPOTS[s.to], here = [me.x, me.z];
+  mem.heading = mem.heading ?? headingTo(here, to);
+  const inward = { walk: { speed: 0, heading: mem.heading }, gait: TWIST };
+  if (me.flight) return { ...idle(me), ...inward };
+  const look = atRest(me, view);
+  if (!mem.gathering && (me.pose.rise < 0.98 || view.t - me.noticedAt < LOOK)) return look;
+  // He gathers (his head and body turning in toward the room), and at the push, he's off.
+  mem.gathering = true;
+  const pose = { ...look.pose, nod: 0, look: 0, leap: PUSH };
+  if (me.pose.leap < PUSH - 1e-9) return { ...inward, pose };
+  return { ...inward, pose: { ...pose, leap: AIR }, leap: leap(here, me.y, to, SPRING) };
+}

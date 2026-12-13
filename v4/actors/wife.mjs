@@ -15,6 +15,7 @@
 import { wrap, dist, dirOf, clamp } from "../world/body.mjs";
 import { followPath } from "../pace/follow_path.mjs";
 import { brakingSpeed } from "../pace/braking.mjs";
+import { steepness } from "../look/aim.mjs";
 import { path, SPOTS } from "../world/places.mjs";
 import { doorEdge, guide } from "../house/door_opening.mjs";
 
@@ -38,7 +39,7 @@ export function start(spot, heading, { holdingKnob = false } = {}) {
 // Where she looks: at the dog, with her head; her body square to the doorway.
 function watchDog(me, world) {
   const d = world.actors.dog, here = [me.x, me.z];
-  const tilt = clamp(Math.atan2(EYES - 0.3, Math.max(0.5, dist(here, [d.x, d.z]))), 0, 0.7);
+  const tilt = clamp(steepness(EYES - 0.3, dist(here, [d.x, d.z])), 0, 0.7);
   return { heading: me.doorHeading, headTilt: tilt };
 }
 

@@ -1,34 +1,19 @@
-// The figures: v1's flat drawings stood up square to the camera, 100
-// drawing units to the metre, turned by how side-on the camera sees them.
-// Each reads only its actor's numbers: position, heading, speed, odometer, pose.
+// The figures: the robots in v1's flat drawings stood up square to the
+// camera (stand_up.mjs), turned by how side-on the camera sees them; the
+// dog from his rig (dog/figure.mjs). The cat is drawn by cat.mjs. Each
+// reads only its actor's numbers: position, heading, speed, odometer, pose.
 
 import { Motion } from "../../v3/draw/art/motion.mjs";
-import { Pets } from "../../v3/draw/art/pets.mjs";
 import { Robot } from "../../v3/draw/art/robot.mjs";
-import { dogFigure } from "./dog3d.mjs";
+import { dogFigure } from "./dog/figure.mjs";
+import { standUp } from "./stand_up.mjs";
 
 const WIFE = { paint: "#a9d8c8", trim: "#4a7a6a", dark: "#86b5a5", wife: true };
 const STRIDE = 26;
 // The husband is cast big: v1's figure at 1.3, about 2.1 m.
 export const ROBOT_SCALE = 1.3;
 
-function stand(ctx, cam, foot, k = 1) {
-  const p = cam.project(foot), up = cam.project([foot[0], foot[1] + 1, foot[2]]);
-  if (!p || !up) return false;
-  const s = (k * Math.hypot(up.x - p.x, up.y - p.y)) / 100;
-  ctx.translate(p.x, p.y); ctx.scale(s, s); ctx.rotate(Math.atan2(up.x - p.x, p.y - up.y));
-  return true;
-}
-
-// The cat: lying, or up with his back arched (`rise`); leaping, the art's
-// keyed leap at its phase (`leap`), blended in from the arch as he gathers.
-export function catFigure(cam, o, t) {
-  const side = Math.sin(o.heading) * cam.r[0] + Math.cos(o.heading) * cam.r[2], p = o.pose, leap = p.leap ?? 0;
-  const body = leap > 0 ? { pose: "leap", u: leap, to: "arch", k: Math.max(0, 1 - leap / 0.12) } : { pose: "lie", to: "arch", k: p.rise ?? 0 };
-  return { d: cam.depth([o.x, o.y, o.z]), draw: (ctx) => { ctx.save(); if (stand(ctx, cam, [o.x, o.y, o.z])) Pets.cat(ctx, 0, 0, t, { ...body, eye: p.eye, flick: p.flick, twitch: p.twitch, nod: p.nod, look: p.look * (side >= 0 ? 1 : -1), facing: side >= 0 ? 1 : -1 }); ctx.restore(); } };
-}
-
-// A figure: the dog from his rig (dog3d.mjs, every angle); the robots
+// A figure: the dog from his rig (dog/figure.mjs, every angle); the robots
 // from v1's flat art.
 export function figure(cam, name, o, t) {
   if (name === "dog") return dogFigure(cam, o, t);
@@ -38,7 +23,7 @@ export function figure(cam, name, o, t) {
   const facing = side >= 0 ? 1 : -1, along = (o.odometer * 100) / k, moving = Math.abs(o.speed) > 0.05;
   return { d: cam.depth([o.x, 0.7, o.z]), name, draw: (ctx) => {
     ctx.save();
-    if (!stand(ctx, cam, foot, k)) { ctx.restore(); return; }
+    if (!standUp(ctx, cam, foot, k)) { ctx.restore(); return; }
     {
       const g = moving ? Motion.walkFeet(along, STRIDE, 7, 1) : { feet: [{ dx: -5, lift: 0 }, { dx: 6, lift: 0 }], bob: 0 };
       const p = o.pose, held = name === "husband" && p.hands === 1;

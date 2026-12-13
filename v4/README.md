@@ -45,14 +45,16 @@ thing that has it.
 
 | Folder | What it holds |
 |---|---|
-| `world/` | the lot (`plan.mjs`: places the house and the exterior together, the truck's parking and the story's spots), the lot as the actors use it (`places.mjs`: rooms, walks, walls), the frame loop (`sim.mjs`) and how bodies move (`body.mjs`) |
+| `world/` | the lot (`plan.mjs`: places the house and the exterior together, the truck's parking and the story's spots), the lot as the actors use it (`places.mjs`: rooms, walks, walls), the frame loop (`sim.mjs`), how bodies move (`body.mjs`), ways round obstacles (`ways.mjs`) and segments on the ground (`segments.mjs`) |
+| `pace/` | how fast to go: `braking` (the fastest that still stops, or slows for a corner, in time) and `follow_path` (along points, face first) |
+| `look/` | aiming a head, eye or lens, for every looker (the camera, the dog's head, her eyes, the cat's): `aim` (yaw and tilt at a point), `turn_toward` (at a bounded rate), `away_cheat` (never straight away from the camera) and `eased_axis` (an axis that eases in and out: the tripod's pan, tilt and zoom) |
 | `house/` | the house (`house.mjs`) composed of `garage`, `bedroom`, `bathroom`, `kitchen`, `hall` (the main corridor), `front_door` and `living_room`, with its `windows`, `roof` and `lights`; how the front door swings (`door_opening.mjs`) |
 | `outside/` | the exterior (`exterior.mjs`) composed of the front fixtures, `yard`, `road`, `sidewalk`, `driveway` and `walkway` (up to the door), and `hedges`, `neighbours` and `firs` |
-| `actors/` | `husband`, `wife`, `dog`, `cat`: each one's body, what it knows how to do, and its standing orders |
+| `actors/` | `husband`, `wife`, `dog`, `cat`: each one's body, what it knows how to do, and its standing orders; the dog's and the cat's parts in `dog/` (size, gaits, neck and gaze, the dart out, lying watching, keeping by his owner, what is in his way, where beside him) and `cat/` (his pose numbers, watching, at rest, the jump down) |
 | `props/` | the `tree` (in the bed, held, falling, and the rules for carrying it), the `truck` (its body, its seat, its look) and `truck_turn` (how it is driven in: the way in and the steering, behind a two-name API) |
 | `crew/` | camera 1: the `tripod` (the camera's body: it pans and zooms, smoothly, within its head's limits) and its `operator` (cameraman #1: he watches the set like an actor, follows his call sheet's cues, and sets where the frame's edges go; and when he rolls) |
 | `scenes/` | each scene's call sheet (`arrival.mjs`: the directions and their cues, who leads, when to cut) and its continuity (`arrival_continuity.mjs`: where everything is at "action" and at "cut") |
-| `draw/` | one stored frame through one camera (`draw.mjs`), the figures in v1's art (`figures.mjs`), the dog from a rig in the world, every angle but straight at the camera (`dog3d.mjs`; `tools/dog_sheet.mjs` draws his turnaround), the painter's helpers (`painter.mjs`) |
+| `draw/` | one stored frame through one camera (`draw.mjs`), the robots in v1's art (`figures.mjs`), the cat in v1's art (`cat.mjs`), the dog from a rig in the world, every angle but straight at the camera (`dog/`: `poses`, `trot`, `rig`, `eyes`, `figure`; `tools/dog_sheet.mjs` draws his turnaround), and the helpers (`painter.mjs`, `shapes.mjs`, `facing.mjs`, `stand_up.mjs`) |
 | `tests/` | the story's invariants on the world (`story.test.mjs`: the tree taller than the door and shorter than the ceiling, the husband big, the frame holding the action) and each scene's continuity and end state |
 
 ## Rules learned on the opening scene
@@ -95,9 +97,9 @@ thing that has it.
   own (the drawing only shows it), his body turns to keep his owner within
   his neck's reach, the sim throws if it ever couldn't, and a test checks
   every frame. He never faces the camera; he is drawn from a rig in the
-  world (`draw/dog3d.mjs`), so every other angle shows truly, the back of
+  world (`draw/dog/`), so every other angle shows truly, the back of
   his head included. One eye always shows: one cheat keeps his gaze off
-  straight-away-from-camera (`AWAY`), and when neither eye faces us the
+  straight-away-from-camera (`AWAY`, `look/away_cheat.mjs`), and when neither eye faces us the
   near one peeks over his crown.
 - **Snappy, not hurried.** Reactions come the frame after their cue; she
   opens the door only as far as the dog and her lean need (worked out from
@@ -116,6 +118,7 @@ thing that has it.
     node v4/tools/run.mjs 1                       # the scene as text, a line a second
     node v4/tools/frames.mjs <out> 0 47 1         # PNGs and contact sheets
     node v4/tools/dog_sheet.mjs <out.png>         # the dog's turnaround, close up
+    node v4/tools/record.mjs <out file>           # every frame hashed: a refactor writes the same file
 
 To open `play.html`, serve the lane's root over http, because v4 imports
 v3's art.

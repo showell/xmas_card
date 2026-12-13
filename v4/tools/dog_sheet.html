@@ -1,11 +1,11 @@
 <!doctype html>
-<!-- The dog's turnaround, for looking at the art: his rig (draw/dog3d.mjs)
+<!-- The dog's turnaround, for looking at the art: his rig (draw/dog/)
      at every heading from south-west round to north-east (the camera is to
      the south, a little above, as in the scene), in each posture, close up. -->
 <html><body style="margin:0;background:#eef2f5">
 <canvas id="c" width="1600" height="900"></canvas>
 <script type="module">
-import { dogFigure } from "../draw/dog3d.mjs";
+import { dogFigure } from "../draw/dog/figure.mjs";
 import { project } from "../../v3/crew/projection.mjs";
 const ctx = document.getElementById("c").getContext("2d");
 const HEADINGS = [-0.75, -0.625, -0.5, -0.375, -0.25, -0.125, 0, 0.125, 0.25].map((k) => k * Math.PI);
