@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- The robots' turnaround, for looking at their art: the wife and the
+     husband (draw/robot/) at every sixteenth of a turn, the camera to the
+     south, a little above, as in the scene; standing, then walking. -->
+<html><body style="margin:0;background:#eef2f5">
+<canvas id="c" width="1600" height="900"></canvas>
+<script type="module">
+import { figure } from "../draw/figures.mjs";
+import { project } from "../../v3/crew/projection.mjs";
+const ctx = document.getElementById("c").getContext("2d");
+const N = 8, cellW = 1600 / N, cellH = 900 / 4;
+const ROWS = [["wife", 0], ["wife", 1.0], ["husband", 0], ["husband", 1.0]];
+ROWS.forEach(([name, speed], r) => {
+  for (let i = 0; i < N; i++) {
+    const h = (i / N) * 2 * Math.PI - Math.PI, k = name === "husband" ? 1.3 : 1;
+    const cam = project({ position: [0, 1.6 * k, -4.2 * k], aim: [0, 0.9 * k, 0], fovDegrees: 30 }, cellW, cellH);
+    const pose = name === "wife" ? { reach: 0, headTilt: 0.2, lean: 0 } : { hip: 52, lean: 0, hands: 0, h0x: 0, h0y: -40, h0s: -22, h1x: 0, h1y: -40, h1s: 22, droop: 0 };
+    const o = { x: 0, z: 0, heading: h, speed, odometer: 0.3, pose };
+    ctx.save(); ctx.translate(i * cellW, r * cellH);
+    ctx.beginPath(); ctx.rect(0, 0, cellW, cellH); ctx.clip();
+    ctx.strokeStyle = "#cbd3da"; ctx.strokeRect(0, 0, cellW, cellH);
+    figure(cam, name, o, 0).draw(ctx);
+    ctx.fillStyle = "#333"; ctx.font = "13px sans-serif"; ctx.fillText(`${name} ${speed ? "walking" : "standing"} ${((h * 180) / Math.PI).toFixed(0)}°`, 6, 16);
+    ctx.restore();
+  }
+});
+window.ready = true;
+</script>
+</body></html>

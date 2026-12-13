@@ -20,15 +20,15 @@ export const gait = { accel: 1.6, decel: 2.2, yawRate: 2.4, yawAccel: 8 };
 // He is quick, and strong: brisk on foot, and not much slower with the tree.
 const CARRYING = { accel: 1.3, decel: 1.8, yawRate: 1.4, yawAccel: 5 };
 const WALK = 1.5, CARRY = 1.0, BACKING = 0.35;
-export const poseRates = { hip: 25, lean: 0.7, h0x: 120, h0y: 120, h1x: 120, h1y: 120, droop: 1.5, hands: 99 };
+export const poseRates = { hip: 25, lean: 0.7, h0x: 120, h0y: 120, h0s: 120, h1x: 120, h1y: 120, h1s: 120, droop: 1.5, hands: 99 };
 
 const UPRIGHT = { hip: 52, lean: 0, droop: 0 };
-const REACHING_HANDS = { hands: 1, h0x: 32, h0y: -42, h1x: 28, h1y: -38 };
+const REACHING_HANDS = { hands: 1, h0x: 32, h0y: -42, h0s: -9, h1x: 28, h1y: -38, h1s: 9 };
 // Carrying, the tree is clamped under his left arm at its middle (its
 // centre of gravity), along his side, on the side away from the camera.
-const CARRY_HANDS = { hands: 1, h0x: 10, h0y: -64, h1x: 4, h1y: -60 };
-const LOWERING = { hip: 40, lean: 0.35, hands: 1, h0x: 32, h0y: -26, h1x: 28, h1y: -22 };
-const HUNCHED = { hip: 42, lean: 0.45, hands: 1, h0x: 14, h0y: -24, h1x: 18, h1y: -22, droop: 0.5 };
+const CARRY_HANDS = { hands: 1, h0x: 10, h0y: -64, h0s: -32, h1x: 4, h1y: -60, h1s: -20 };
+const LOWERING = { hip: 40, lean: 0.35, hands: 1, h0x: 32, h0y: -26, h0s: -9, h1x: 28, h1y: -22, h1s: 9 };
+const HUNCHED = { hip: 42, lean: 0.45, hands: 1, h0x: 14, h0y: -24, h0s: -10, h1x: 18, h1y: -22, h1s: 10, droop: 0.5 };
 
 // His standing order: never step on the dog lying down (a dog on his feet
 // keeps out of his way himself). He may pass close: his way goes round the
@@ -49,7 +49,7 @@ function minding(me, view, mem) {
 }
 
 export function start(at) {
-  return { x: at[0], z: at[1], heading: at[2], speed: 0, yaw: 0, odometer: 0, riding: true, pose: { ...UPRIGHT, hands: 0, h0x: 0, h0y: -40, h1x: 0, h1y: -40 }, mood: "calm" };
+  return { x: at[0], z: at[1], heading: at[2], speed: 0, yaw: 0, odometer: 0, riding: true, pose: { ...UPRIGHT, hands: 0, h0x: 0, h0y: -40, h0s: -22, h1x: 0, h1y: -40, h1s: 22 }, mood: "calm" };
 }
 
 export const tasks = {

@@ -55,7 +55,7 @@ thing that has it.
 | `props/` | the `tree` (in the bed, held, falling, and the rules for carrying it), the `truck` (its body, its seat, its look) and `truck_turn` (how it is driven in: the way in and the steering, behind a two-name API) |
 | `crew/` | camera 1: the `tripod` (the camera's body: it pans and zooms, smoothly, within its head's limits) and its `operator` (cameraman #1: he watches the set like an actor, follows his call sheet's cues, and sets where the frame's edges go; and when he rolls) |
 | `scenes/` | each scene's call sheet (`arrival.mjs`: the directions and their cues, who leads, when to cut) and its continuity (`arrival_continuity.mjs`: where everything is at "action" and at "cut") |
-| `draw/` | one stored frame through one camera (`draw.mjs`), the robots in v1's art (`figures.mjs`), the cat in v1's art (`cat.mjs`), the dog from a rig in the world, every angle but straight at the camera (`dog/`: `parts`, `trot`, `rig`, `eyes`, `figure`, on his skeleton in `actors/dog/skeleton.mjs`; `tools/dog_sheet.mjs` draws his turnaround), and the helpers (`painter.mjs`, `shapes.mjs`, `faces_camera.mjs`, `stand_up.mjs`) |
+| `draw/` | one stored frame through one camera (`draw.mjs`), each actor's figure (`figures.mjs`): the robots from 3-D rigs in the world, v1's robot given depth, every angle true (`robot/`: `build` (sizes, colours, and what it can draw), `rig`, `figure`; `tools/robot_sheet.mjs` draws their turnaround), the cat in v1's art, side on only (`cat.mjs`), the dog from a rig in the world, every angle but straight at the camera (`dog/`: `parts`, `trot`, `rig`, `eyes`, `figure`, on his skeleton in `actors/dog/skeleton.mjs`; `tools/dog_sheet.mjs` draws his turnaround), and the helpers (`painter.mjs`, `shapes.mjs`, `faces_camera.mjs`, `stand_up.mjs`) |
 | `tests/` | the story's invariants on the world (`story.test.mjs`: the tree taller than the door and shorter than the ceiling, the husband big, the frame holding the action) and each scene's continuity and end state |
 
 ## Rules learned on the opening scene
@@ -127,17 +127,24 @@ thing that has it.
   air; the tests hold all of it.
 - **Actors predict.** The dog reads where his owner is headed and turns
   for that, so he rises once and steps no more than he needs.
+- **The art never shows a thing wrong; it refuses.** Every figure is drawn
+  truly from whatever angle the camera sees it (the robots and the dog from
+  rigs in the world), or, where its art can show only some angles (the
+  cat, side on), the drawing throws rather than show a wrong one; and a
+  pose the art can't draw yet (a robot lying down, steaming, cross) is
+  refused, loud, never approximated.
 - **Look at consecutive frames wherever something moves.** A contact sheet
   of one frame a second hides a snap between two frames; the continuity
   tests catch the snaps the eye misses.
 
 ## Running it
 
-    node --test v4/tests/story.test.mjs v4/tests/arrival.test.mjs v4/tests/camera.test.mjs v4/tests/dog_art.test.mjs
+    node --test v4/tests/story.test.mjs v4/tests/arrival.test.mjs v4/tests/camera.test.mjs v4/tests/dog_art.test.mjs v4/tests/robot_art.test.mjs
     node v4/tools/run.mjs 1                       # the scene as text, a line a second
     node v4/tools/frames.mjs <out> 0 47 1         # PNGs and contact sheets
     node v4/tools/dog_sheet.mjs <out.png>         # the dog's turnaround, close up
     node v4/tools/dog_closeup.mjs <out.png> 24.4 27.6 0.1   # the dog in the scene, close up, paw by paw (sim seconds)
+    node v4/tools/robot_sheet.mjs <out.png>       # the robots' turnaround
     node v4/tools/record.mjs <out file>           # every frame hashed: a refactor writes the same file
 
 To open `play.html`, serve the lane's root over http, because v4 imports

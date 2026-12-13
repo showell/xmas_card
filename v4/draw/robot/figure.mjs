@@ -1,0 +1,133 @@
+// A robot, drawn from every angle: his rig (rig.mjs) projected through the
+// camera and painted far to near, flat and outlined in v1's colours. His
+// torso and head are rounded boxes; on whichever faces are turned to us,
+// his features: his eyes (they stand a little proud of his face, so side
+// on the near one still shows), his mouth, his chest panel and light (her
+// apron and its heart; her glasses and smile), the back panel and the
+// back of the head; his antenna. His far limbs are the darker paint.
+//
+//   robotFigure(cam, o, pose, look) -> { d, draw(ctx) }
+//   look: { k (his scale), paint, trim, dark, wife }
+
+import { blob, limb } from "../shapes.mjs";
+import { towardCamera } from "../faces_camera.mjs";
+import { SIZE } from "./build.mjs";
+import { rig } from "./rig.mjs";
+
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+
+export function robotFigure(cam, o, pose, look) {
+  const S = SIZE, k = look.k, m = k / 100, R = rig(o, pose, k), T = R.torso, H = R.head;
+  const scr = (p) => cam.project(p), depth = (p) => cam.view(p)[2];
+  const px = (p, units) => (units * m * cam.F) / depth(p);
+  // Points on the torso ([forward from its middle, up from its base, side])
+  // and on the head ([forward, up from the neck, side]).
+  const torsoAt = (f, u, s) => R.at(T.base.f + T.fore.f * f + T.up.f * u, T.base.u + T.fore.u * f + T.up.u * u, s);
+  const headAt = (f, u, s) => R.at(H.neck.f + H.fore.f * f + H.up.f * u, H.neck.u + H.fore.u * f + H.up.u * u, s);
+  // Which way a face of the torso or head points, in the world, and is it turned to us?
+  const normal = (fn, f, u, s) => { const v = sub(fn(f, u, s), fn(0, 0, 0)), n = Math.hypot(...v) || 1; return v.map((x) => x / n); };
+  const shows = (fn, n, p, least = 0.05) => towardCamera(p, n, cam.C) > least;
+  const ring = (fn, f, u, s, r, n = 16) => Array.from({ length: n }, (_, i) => fn(f, u + r * Math.cos((2 * Math.PI * i) / n), s + r * Math.sin((2 * Math.PI * i) / n)));
+  const middle = R.at(0, 60, 0);
+  const lw = Math.max(0.6, px(middle, 1.2));
+  const poly = (ctx, pts, fill, line) => {
+    const q = pts.map(scr); if (q.some((x) => !x)) return;
+    ctx.beginPath(); q.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (line) { ctx.strokeStyle = line; ctx.lineWidth = lw; ctx.stroke(); }
+  };
+  const dot = (p, r, fill) => { const q = scr(p); if (!q) return; ctx_.fillStyle = fill; ctx_.beginPath(); ctx_.arc(q.x, q.y, px(p, r), 0, 7); ctx_.fill(); };
+  let ctx_ = null;
+  // A rounded box: the convex outline round spheres at its eight corners.
+  const roundedBox = (ctx, fn, halfF, height, halfS, r) => {
+    const circles = [];
+    for (const f of [-halfF + r, halfF - r]) for (const u of [r, height - r]) for (const s of [-halfS + r, halfS - r]) {
+      const p = fn(f, u, s), q = scr(p); if (q) circles.push({ x: q.x, y: q.y, r: px(p, r) });
+    }
+    blob(ctx, circles, look.paint, look.trim, lw);
+  };
+  const parts = [];
+  const torsoMid = torsoAt(0, T.height / 2, 0);
+  // Limbs: far side darker.
+  const far = (side) => towardCamera(torsoMid, normal(torsoAt, 0, 0, side), cam.C) < 0;
+  for (const L of R.legs) {
+    const pts = [L.hip, L.knee, L.foot].map(scr); if (pts.some((q) => !q)) continue;
+    parts.push({ d: depth(L.knee), draw: (ctx) => {
+      limb(ctx, pts, [L.hip, L.knee, L.foot].map((p) => px(p, 10)), far(L.side) ? look.dark : look.paint, look.trim, lw);
+      const hs = [L.heel, L.toe].map(scr); if (hs.every(Boolean)) limb(ctx, hs, [L.heel, L.toe].map((p) => px(p, S.footHeight)), look.trim, look.trim, 0);
+    } });
+  }
+  for (const A of R.arms) {
+    const pts = [A.shoulder, A.elbow, A.hand].map(scr); if (pts.some((q) => !q)) continue;
+    parts.push({ d: depth(A.elbow), draw: (ctx) => {
+      limb(ctx, pts, [A.shoulder, A.elbow, A.hand].map((p) => px(p, 8)), far(A.side) ? look.dark : look.paint, look.trim, lw);
+      ctx_ = ctx; dot(A.hand, 5, look.trim);
+    } });
+  }
+  // The torso, its belt, and what is on its front or back.
+  const halfD = S.torsoDepth / 2, halfW = S.width / 2, top = T.height;
+  parts.push({ d: depth(torsoMid), draw: (ctx) => {
+    ctx_ = ctx;
+    roundedBox(ctx, torsoAt, halfD, top, halfW, 6);
+    const front = normal(torsoAt, 1, 0, 0), back = normal(torsoAt, -1, 0, 0);
+    if (shows(torsoAt, front, torsoAt(halfD, top / 2, 0))) {
+      const f = halfD + 0.5;
+      poly(ctx, [torsoAt(f, 0, -halfW + 3), torsoAt(f, 0, halfW - 3), torsoAt(f, 6, halfW - 3), torsoAt(f, 6, -halfW + 3)], look.trim);
+      if (look.wife) {
+        poly(ctx, [torsoAt(f, 7, -11), torsoAt(f, 7, 11), torsoAt(f, top - 14, 11), torsoAt(f, top - 14, -11)], "#fffaf0");
+        dot(torsoAt(f + 0.3, top - 24, -2.6), 3, "#d63a2f"); dot(torsoAt(f + 0.3, top - 24, 2.6), 3, "#d63a2f");
+        poly(ctx, [torsoAt(f + 0.3, top - 25, -5.4), torsoAt(f + 0.3, top - 25, 5.4), torsoAt(f + 0.3, top - 31, 0)], "#d63a2f");
+      } else {
+        poly(ctx, [torsoAt(f, top - 24, -8), torsoAt(f, top - 24, 8), torsoAt(f, top - 10, 8), torsoAt(f, top - 10, -8)], "#d9e4ee");
+      }
+      dot(torsoAt(f + 0.4, look.wife ? top - 34 : 18, look.wife ? 0 : 0), 2.5, "#5fc96a");
+    }
+    if (shows(torsoAt, back, torsoAt(-halfD, top / 2, 0))) {
+      const f = -halfD - 0.5;
+      poly(ctx, [torsoAt(f, top - 30, -9), torsoAt(f, top - 30, 9), torsoAt(f, top - 8, 9), torsoAt(f, top - 8, -9)], look.dark);
+      for (let v = 0; v < 4; v++) poly(ctx, [torsoAt(f - 0.2, top - 26 + v * 5, -6), torsoAt(f - 0.2, top - 26 + v * 5, 6)], null, look.trim);
+      poly(ctx, [torsoAt(f, 0, -halfW + 3), torsoAt(f, 0, halfW - 3), torsoAt(f, 6, halfW - 3), torsoAt(f, 6, -halfW + 3)], look.trim);
+    }
+  } });
+  // The head: neck, rounded box (hers rounder), antenna, and its faces' features.
+  const hD = S.headDepth / 2, hW = S.headW / 2, hH = S.headH, headMid = headAt(0, S.neck + hH / 2, 0);
+  parts.push({ d: depth(headMid), draw: (ctx) => {
+    ctx_ = ctx;
+    const n0 = headAt(0, 0, 0), n1 = headAt(0, S.neck + 2, 0), nq = [n0, n1].map(scr);
+    if (nq.every(Boolean)) limb(ctx, nq, [px(n0, 8), px(n1, 8)], look.trim, look.trim, 0);
+    const box = (f, u, s) => headAt(f, S.neck + u, s);
+    roundedBox(ctx, box, hD, hH, hW, look.wife ? 11 : 5);
+    // The antenna: it droops when he's glum.
+    const d = H.droop, a = [box(-2, hH, 0), box(-4 - 12 * d, hH + 12 - 12 * d, 0)], aq = a.map(scr);
+    if (aq.every(Boolean)) { ctx.strokeStyle = look.trim; ctx.lineWidth = px(a[0], 1.6); ctx.beginPath(); ctx.moveTo(aq[0].x, aq[0].y); ctx.lineTo(aq[1].x, aq[1].y); ctx.stroke(); dot(a[1], 3, "#f2c230"); }
+    const front = normal(box, 1, 0, 0), back = normal(box, -1, 0, 0), faceOn = towardCamera(box(hD, hH / 2, 0), front, cam.C);
+    // The eyes, proud of the face: each shows while its side of the head is
+    // turned to us at all, or the face is.
+    for (const s of [-7, 7]) {
+      const c = box(hD + 2, 15, s), sideN = normal(box, 0, 0, Math.sign(s));
+      if (!(faceOn > 0.15 || (faceOn > -0.25 && towardCamera(c, sideN, cam.C) > 0))) continue;
+      dot(c, S.eye, "#fff");
+      const q = scr(c), r = px(c, S.eye); if (q) { ctx.strokeStyle = look.trim; ctx.lineWidth = lw; ctx.beginPath(); ctx.arc(q.x, q.y, r, 0, 7); ctx.stroke(); }
+      dot(box(hD + 2 + S.eye * 0.6, 15, s), 3, "#1c2430");
+      if (look.wife) poly(ctx, ring(box, hD + 2.5, 15, s, 8), null, "#2b2b2b");
+    }
+    if (faceOn > 0.1) {
+      if (look.wife) {
+        poly(ctx, [box(hD + 2.5, 15, -1), box(hD + 2.5, 15, 1)], null, "#2b2b2b");
+        const smile = Array.from({ length: 9 }, (_, i) => { const t = 0.2 + ((Math.PI - 0.4) * i) / 8; return box(hD + 0.5, 9 - 4 * Math.sin(t), 4 * Math.cos(t)); });
+        const q = smile.map(scr); if (q.every(Boolean)) { ctx.strokeStyle = "#2b2b2b"; ctx.lineWidth = lw * 1.2; ctx.beginPath(); q.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.stroke(); }
+      } else {
+        poly(ctx, [box(hD + 0.5, 6, -6), box(hD + 0.5, 6, 6)], null, look.trim);
+      }
+    }
+    if (shows(box, back, box(-hD, hH / 2, 0))) {
+      poly(ctx, [box(-hD - 0.5, 3, 0), box(-hD - 0.5, hH - 3, 0)], null, look.trim);
+      for (const [u, s] of [[4, -11], [4, 11], [hH - 4, -11], [hH - 4, 11]]) dot(box(-hD - 0.5, u, s), 1.5, look.trim);
+    }
+  } });
+  return { d: cam.depth([o.x, 0.7, o.z]), draw: (ctx) => {
+    if (!scr(middle)) return;
+    parts.sort((a, b) => b.d - a.d);
+    for (const p of parts) p.draw(ctx);
+  } };
+}
