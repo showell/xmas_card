@@ -5,7 +5,9 @@
 // changes at a bounded rate up to a bounded top speed, so every move eases
 // in and out and nothing jumps.
 //
-//   camera: { yaw, tilt, fov, yawRate, tiltRate, fovRate } (yaw: radians, 0 north, +pi/2 east)
+//   camera: { yaw, tilt, fov, yawRate, tiltRate, fovRate, position } (yaw: radians,
+//   0 north, +pi/2 east; position [x, y, z], where it stands, for whoever
+//   needs to know where the camera is)
 
 import { DT } from "../world/clock.mjs";
 import { easedRate } from "../pace/eased_axis.mjs";
@@ -24,7 +26,7 @@ const RAD = Math.PI / 180;
 
 export function start() {
   const wide = aim(POSITION, WIDE_AIM);
-  return { yaw: wide.heading, tilt: wide.pitch, fov: WIDE_FOV, yawRate: 0, tiltRate: 0, fovRate: 0 };
+  return { yaw: wide.heading, tilt: wide.pitch, fov: WIDE_FOV, yawRate: 0, tiltRate: 0, fovRate: 0, position: [...POSITION] };
 }
 
 // The camera as the lens sees it: { position, aim, fovDegrees }.

@@ -30,7 +30,7 @@ export function start() {
     actors: {
       husband: husband.start([0, 0, -Math.PI / 2]),
       wife: wife.start("at the door", headingTo(SPOTS["at the door"], SPOTS["on the threshold"]), { holdingKnob: true }),
-      dog: dog.start("dog waits", headingTo(SPOTS["dog waits"], [PLAN.door.mid, PLAN.F]), "sit"),
+      dog: dog.start("dog waits", headingTo(SPOTS["dog waits"], [PLAN.door.mid, PLAN.F]), "sit", "husband"),
       cat: cat.start("sill", -Math.PI / 2),
     },
   };

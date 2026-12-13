@@ -18,9 +18,10 @@ export const gait = TROTTING;
 // `down`: 0 standing, 1 lying; he lies down (and gets up) in a little under a second.
 export const poseRates = { wag: 3, down: 1.5 };
 
-export function start(spot, heading, posture = "lying") {
+// `owner`: the one he keeps by and watches, by name.
+export function start(spot, heading, posture, owner) {
   const [x, z] = SPOTS[spot];
-  return { x, z, heading, speed: 0, yaw: 0, odometer: 0, at: spot, posture, pose: { wag: 0, down: posture === "lying" ? 1 : 0 }, settledFor: 0 };
+  return { x, z, heading, speed: 0, yaw: 0, odometer: 0, at: spot, posture, pose: { wag: 0, down: posture === "lying" ? 1 : 0 }, settledFor: 0, owner };
 }
 
 export const tasks = {
