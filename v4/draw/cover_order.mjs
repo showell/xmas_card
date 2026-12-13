@@ -8,15 +8,21 @@
 // (a piece of each covers a piece of the other), or if the order runs in
 // a circle: each is a fault in the world or its pieces, never patched here.
 //
-//   covers(eye, a, b) -> "a" | "b" | null | "overlap"   for two boxes: which
+//   covers(eye, a, b, give?) -> "a" | "b" | null | "overlap"   for two boxes (touching within
+//     `give`, world/boxes.mjs apart): which
 //     can cover the other seen from `eye` ([x, y, z]); null if neither can
 //     (the eye lies between them)
 //   onPane(cam, b) -> { x0, x1, y0, y1 } or null   the box's extent on the
 //     pane (crew/projection.mjs), null if any corner is behind the lens
-//   coverOrder(cam, objects) -> objects, in the order to paint them.
+//   coverOrder(cam, objects, fixed = []) -> objects, in the order to paint them.
+//     `fixed`: pairs [under, over] (names) whose order is known without
+//     geometry (a body and what it holds pressed to it, draw/group.mjs);
+//     those two aren't compared.
 //     Objects with the same `owner` (the parts of one body) meet at its
 //     joints: two that touch there, or whose pieces cover each other both
-//     ways across a joint, take no order between them (either is right).
+//     ways across a joint, take no order between them (either is right). An
+//     object's `give` (metres) is how far it yields where it is pressed (a
+//     netted bundle held): two may touch that deep, no deeper.
 //   sortCovers(names, edges, far) -> names   edges [under, over]; far(name), a
 //     distance that breaks ties (furthest first); throws on a circle
 
@@ -24,8 +30,8 @@ import { apart, corners } from "../world/boxes.mjs";
 
 const dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
 
-export function covers(eye, a, b) {
-  const s = apart(a, b);
+export function covers(eye, a, b, give) {
+  const s = apart(a, b, give);
   if (!s) return "overlap";
   const e = dot(eye, s.axis);
   // Some plane in the gap has the eye on a's side exactly when e < bMin,
@@ -65,14 +71,16 @@ function convexHull(pts) {
   return [...lo.slice(0, -1), ...hi.slice(0, -1)];
 }
 
-export function coverOrder(cam, objects) {
+export function coverOrder(cam, objects, fixed = []) {
+  const known = new Set(fixed.flatMap(([u, o]) => [`${u}|${o}`, `${o}|${u}`]));
   const eye = cam.C, panes = objects.map((o) => o.pieces.map((b) => onPane(cam, b))), edges = [];
   for (let i = 0; i < objects.length; i++) for (let j = i + 1; j < objects.length; j++) {
     const A = objects[i], B = objects[j], found = { a: null, b: null };
+    if (known.has(`${A.name}|${B.name}`)) continue;
     const joined = !!A.owner && A.owner === B.owner;
     let touch = false;
     A.pieces.forEach((pa, ia) => B.pieces.forEach((pb, ib) => {
-      const r = covers(eye, pa, pb);
+      const r = covers(eye, pa, pb, Math.max(A.give ?? 0, B.give ?? 0) || undefined);
       if (r === "overlap" && joined) { touch = true; return; }
       if (r === "overlap") throw new Error(`[cover] ${A.name} and ${B.name} overlap in space (${A.name}'s piece ${ia}, ${B.name}'s piece ${ib})`);
       if (r && meet(panes[i][ia], panes[j][ib])) found[r] = found[r] ?? [ia, ib];
@@ -85,7 +93,7 @@ export function coverOrder(cam, objects) {
   const byName = new Map(objects.map((o) => [o.name, o]));
   if (byName.size !== objects.length) throw new Error("[cover] two objects share a name");
   const far = (n) => Math.max(...byName.get(n).pieces.map((b) => Math.hypot(b.c[0] - eye[0], b.c[1] - eye[1], b.c[2] - eye[2])));
-  return sortCovers(objects.map((o) => o.name), edges, far).map((n) => byName.get(n));
+  return sortCovers(objects.map((o) => o.name), [...edges, ...fixed], far).map((n) => byName.get(n));
 }
 
 export function sortCovers(names, edges, far) {

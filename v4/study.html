@@ -70,7 +70,13 @@ let m = 0, playing = false, startedAt = 0, startedFrom = 0;
 function show(at) {
   m = Math.max(0, Math.min(seconds, at));
   const f = frames[Math.min(frames.length - 1, Math.round(m / take.dt))];
-  drawFrame(f, views[view], ctx, canvas.width, canvas.height, { group: !!scene.frames });
+  // A frame the group's cover order refuses is drawn the plain way, with the refusal in red on it.
+  try { drawFrame(f, views[view], ctx, canvas.width, canvas.height, { group: !!scene.frames }); }
+  catch (e) {
+    drawFrame(f, views[view], ctx, canvas.width, canvas.height);
+    ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fillRect(0, 0, canvas.width, 34 * (window.devicePixelRatio || 1));
+    ctx.fillStyle = "#ff6060"; ctx.font = `${14 * (window.devicePixelRatio || 1)}px sans-serif`; ctx.fillText(e.message, 10, 22 * (window.devicePixelRatio || 1));
+  }
   const s = scene.cast.husband.steps[f.actors.husband.step];
   scrub.value = String(m);
   clock.textContent = `${m.toFixed(2)} / ${seconds.toFixed(2)} s  ${s ? s.do : "done"}`;

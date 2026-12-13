@@ -96,6 +96,10 @@ function bodyAt(hips, heading, lean, hip = HIP) {
   return { hips: H, shoulders: [add(neck, mul(r, -SH)), add(neck, mul(r, SH))], head, forward: f, right: r };
 }
 
+// His body's numbers and the trig above, for the plans that follow the pull (husband/gather_plan.mjs).
+export const BODY_MATH = { M, T, U, F, SH, W, HIP, LEG, FOOT, ON_TOP };
+export { bodyAt, bent, leanFor, forwardOf, rightOf };
+
 export function planPull() {
   const truck = { x: 0, z: 0, heading: 0, size: TRUCK };
   const END = -TRUCK.wheelToTailgate, support = bedSupport(truck);
