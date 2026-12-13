@@ -142,7 +142,7 @@ of the thing that has it.
 | `pace/` | how fast to go: `braking` (the fastest that still stops in time), `follow_path` (along points, face first), `turning` (how a turn slows a body; when a turn is done), `eased_axis` (an axis that eases in and out), `eased_move` (a point along a straight line, easing in and out) |
 | `look/` | aiming a head, eye or lens: `focus` (where the one looked at is), `predict` (where someone is headed), `aim` (yaw and tilt at a point), `turn_toward` (at a bounded rate), `away_cheat` (never straight away from the camera) |
 | `actors/` | the four actors and their parts: `dog/` (size, poses, skeleton, gaits, owner, neck and gaze, what he watches, the dart out, lying down, lying watching, attention, which paw steps next, a paw step, standing up, turning on his feet, standing watching, keeping by his owner, what is in his way, where beside him), `cat/` (shapes, skeleton, pose numbers, head aim, watching, at rest, the jump down), `wife/` (her door tasks, her eyes on the dog), `husband/` (his size, his hands on what he holds, his glances) |
-| `props/` | the `tree` (its sizes, falling, resting), `tree_carry` (where it lies in the bed and trails after hands, held, and the rules for carrying it) and its look (`tree_art`), the `truck`, its look (`truck_art`) and `truck_turn` (how it is driven in) |
+| `props/` | the `tree` (its sizes, falling, resting), `tree_carry` (where it lies in the bed and trails after hands, held, and the rules for carrying it) and its look (`tree_art`), the `truck`, its sizes (`truck_size`, for its body and its look alike), its look (`truck_art`) and `truck_turn` (how it is driven in) |
 | `house/` | the house (`house.mjs`) composed of its rooms, `front_door`, `windows`, `roof` and `lights`; how the front door swings (`door_opening.mjs`) and coasts (`door_coast.mjs`) |
 | `outside/` | the exterior (`exterior.mjs`): `yard`, `road`, `sidewalk`, `driveway`, `walkway`, `hedges`, `neighbours`, `firs` |
 | `crew/` | camera 1: the `tripod` and its `operator` |
@@ -187,12 +187,22 @@ of the thing that has it.
   right arm (his arm outside it, the forearm under it, the netting
   squeezed against his ribs), where it hides only his torso. The tree is
   seen whole, and his face (for his reactions) and his legs (for his
-  motion) always show. He unloads it as a practised man does: he goes
-  straight to its tip, nudges the tip over so it swings round on its butt,
-  draws it out at a slant only until its centre of gravity nears the
-  bed's end, steps round beside its middle, hooks his arm over it while
-  the bed still bears it, lifts it clear and backs it straight out before
-  he turns. Held in the bed, it trails after his hands like a trailer.
+  motion) always show. He unloads it as a big, strong, graceful man does
+  (his trouble comes later, with the mesh): he grabs its tip with his
+  strong hand and nudges it over so it swings round on its butt; takes it
+  in both hands further up and yanks, stepping back, so it slides on in
+  its mesh till its centre of gravity is just inside the bed's end (real
+  friction; he lets go just so fast); steps beside its middle, hooks his
+  arm over it, and in one fluid move lifts it clear as he backs it
+  straight out, before he turns. Held in the bed, it trails after his
+  hands like a trailer. He sets it down facing east, so it comes down on
+  his south side and his eyes go down to it, toward the camera's side.
+- **Pace is the director's.** A direction may carry `quick` (so many times
+  his usual quickness: speeds times it, accelerations times its square, so
+  every move keeps its shape); scene 1a's ZIPPY runs him from the cab to
+  the drop, and the hoist's own BRISK on top. The yank's strength is the
+  tree's physics, not his pace. The director calls cut only once the
+  camera has framed its last mark too.
 - **An arm goes round what it holds, never through it.** Each elbow goes
   out the way its hand holds the thing; an arm reaching across his middle
   comes forward instead. A hand lets go before what it held can pin it

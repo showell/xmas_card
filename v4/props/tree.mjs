@@ -19,8 +19,10 @@
 //     bed       where it lies in the bed, from the truck (tree_carry.mjs
 //               STOWED, as it rides)
 //     held      the carrier's actor name, or null (held while in the bed:
-//               he works it round and draws it out along the bed floor)
+//               he works it round and yanks it out along the bed floor)
 //     grip      where it is in the carrier's hands (tree_carry.mjs)
+//     slide     how fast it slides out along itself on the bed, m/s
+//               (tree_carry.mjs)
 //     vy        its upward speed while it falls, m/s
 //     tipping   how fast its tip end is coming down, landed, radians a second
 //     resting   it lies on the ground
@@ -119,10 +121,10 @@ export const ends = (tr) => ({ base: pointAt(tr, 0), tip: pointAt(tr, LENGTH) })
 
 // Drawn bagged into `prims`; `bedMiddle`, while it lies in the truck's
 // bed, is the truck's middle (truck.mjs middle): within 2.4 m of it the
-// bundle's outline sits no lower than the bed's floor, 0.57 m up;
+// bundle's outline sits no lower than 2 cm above the bed's floor;
 // elsewhere, no lower than 0.02 m.
 export function draw(prims, cam, tr, bedMiddle) {
   const { base, tip } = ends(tr);
-  const floorAt = bedMiddle ? (qx, qz) => (Math.hypot(qx - bedMiddle[0], qz - bedMiddle[2]) < 2.4 ? 0.57 : 0.02) : () => 0.02;
+  const floorAt = bedMiddle ? (qx, qz) => (Math.hypot(qx - bedMiddle[0], qz - bedMiddle[2]) < 2.4 ? TRUCK.bedFloor + 0.02 : 0.02) : () => 0.02;
   treeFigures(prims, cam, base, tip, { net: 1, open: Tree.wrapped, floorAt });
 }

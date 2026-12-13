@@ -6,7 +6,8 @@
 // the camera (radians, 0 north, +pi/2 east), so left is the smaller.
 //
 //   name                       "operator"
-//   start() -> me              his state at "action"
+//   start() -> me              his state at "action"; `me.onMark`: the
+//                              frame's right edge has come to its mark
 //   tasks.frames(me, view, s) -> { frame: { yaw, tilt (radians),
 //                              fov (degrees) }, done }   s the direction
 //                              { right (a mark, below), ease?, until?(view) }
@@ -36,7 +37,8 @@
 
 import { DT } from "../world/clock.mjs";
 import { PLAN } from "../world/plan.mjs";
-import { POSITION, ASPECT, bearing, below, halfHeight } from "./tripod.mjs";
+import { POSITION, ASPECT, bearing, below, halfHeight, lens } from "./tripod.mjs";
+import { project } from "./projection.mjs";
 import { HEIGHT } from "../actors/husband.mjs";
 import { isOutdoors } from "../world/places.mjs";
 import { ends } from "../props/tree.mjs";
@@ -46,6 +48,8 @@ const RAD = Math.PI / 180;
 // Room left at each edge, as a share of the frame; how quickly the right
 // edge closes on its mark (seconds, a time constant); his body's half width.
 const MARGIN = 0.06, EASE = 1.5, HUSBAND_HALF_WIDTH = 0.5;
+// His viewfinder, pixels (the frame's shape, ASPECT).
+const VIEW = { W: 1600, H: 900 };
 // The feet, as a share of the half height below the middle: a fifth of the
 // way up from the bottom is 0.6 of the way down from the middle. When he
 // needs the room, as low as 0.85 (under a tenth of the way up).
@@ -55,8 +59,9 @@ const FEET = 0.6, LOWEST_FEET = 0.85;
 const MARKS = {
   "the cat": { at: [PLAN.spots.sill[0] + 0.4, PLAN.spots.sill[1]], keep: true },
   "the door": { at: [PLAN.door.b + 0.3, PLAN.F], keep: true },
-  "short of the door": { at: [PLAN.door.a - 0.15, PLAN.F], keep: false },
+  "short of the door": { at: [PLAN.door.a - 0.15, PLAN.F], keep: false, leaves: [PLAN.door.a - 0.1, PLAN.F] },
 };
+// (A mark that leaves something out names it, `leaves`: its outermost trim.)
 
 export function start() {
   return { x: POSITION[0], z: POSITION[2], step: 0, mem: {}, cuedAt: null };
@@ -83,6 +88,11 @@ export const tasks = {
     const m = MARKS[s.right], mark = bearing(m.at) + (m.keep ? margin : 0);
     me.right = me.right ?? cam.yaw + fov / 2;
     me.right += (mark - me.right) * (DT / (s.ease ?? EASE));
+    // On its mark, as he sees it through the viewfinder (the head lags what
+    // he asks of it): what he leaves out, out past the right edge; what he
+    // keeps, in.
+    const judged = m.keep ? m.at : m.leaves, seen = project(lens(cam), VIEW.W, VIEW.H).project([judged[0], 1, judged[1]]), past = seen === null || seen.x > VIEW.W;
+    me.onMark = m.keep ? !past : past;
     const a = view.world.actors, feet = [[a.husband.x, a.husband.z]];
     if (isOutdoors([a.dog.x, a.dog.z])) feet.push([a.dog.x, a.dog.z]);
     const lowest = Math.max(...feet.map((p) => below(p)));

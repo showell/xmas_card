@@ -179,7 +179,8 @@ function fromDriveway([x, z]) {
 test("three feet out, the dog heads for his owner, never runs into the truck, and within two feet of the driveway turns on his feet to face him and lies down for good", () => {
   const out = madeAt("the dog is out the door");
   const toward = firstAfter(out + 15, (f) => f.actors.dog.speed > 0.3);
-  const d0 = F[out].actors, d1 = F[toward + 15].actors, gap = (a) => dist([a.dog.x, a.dog.z], [a.husband.x, a.husband.z]);
+  // Toward where his owner was: the dog's own heading, whatever his owner does meanwhile.
+  const d0 = F[out].actors, d1 = F[toward + 15].actors, owner = [d0.husband.x, d0.husband.z], gap = (a) => dist([a.dog.x, a.dog.z], owner);
   assert.ok(gap(d1) < gap(d0), "he heads for his owner");
   for (const f of F.slice(out)) assert.ok(clearance([f.actors.dog.x, f.actors.dog.z], { box: footprint(f.truck), clear: 0.1 }) > 0, `the dog runs into the truck at ${f.t} s`);
   // The cue: two feet from the driveway. He stops within a stride, turns on

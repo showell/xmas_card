@@ -30,6 +30,7 @@
 //   holdsTree(me, tree) -> the same, at the tree's grip
 //   hanging(pose) -> pose numbers for his hands hanging at his sides
 //   STRONG            +1: his strong hand, and the side he carries it on, is his right
+//   TIP_GRIP          contacts: his strong hand alone on top of it, his other free
 //   PULLING, LIFTING, SETTING, UNDER_ARM_HANDS   contacts: drawing it along
 //                     the bed (both hands over the trunk); lifting it (beside
 //                     it, his strong arm hooked over it, the hand under its
@@ -54,6 +55,7 @@ const M = SCALE / 100;
 const LET_GO_ARC = 20;
 
 export const STRONG = 1;
+export const TIP_GRIP = [0, 1, 0, 0, 0, 0, 0, -1];
 export const PULLING = [0.24, 1, 0.3, 0, 0.0, 1, -0.3, 0];
 export const LIFTING = [0.08, -0.35, 0.9, 1, -0.12, 0.3, -1, 0];
 export const SETTING = [0.12, 0.2, 1, 0, -0.12, 0.7, -0.7, 0];

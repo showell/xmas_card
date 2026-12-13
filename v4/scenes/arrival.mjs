@@ -100,9 +100,10 @@ const DOOR_OPEN = openEnough();
 // coasts on to DOOR_OPEN; her pull, no harder than `most` (radians a
 // second squared).
 const FLICK = { release: (10 * Math.PI) / 180, most: 40 };
-// From the cab to where he sets the tree down, he goes this many times his
-// usual quickness, so the story moves (actors/husband.mjs quickness).
-const ZIPPY = 1.3;
+// From the cab till the tree is down, he goes this many times his usual
+// quickness, so the story moves (actors/husband.mjs quickness): 30% up,
+// twice over.
+const ZIPPY = 1.3 * 1.3;
 
 export const cast = {
   husband: { ...husband, steps: [
@@ -110,8 +111,10 @@ export const cast = {
     { do: "opens the cab door" },
     { do: "walk", from: "seat", to: "truck west corner", looking: "tree", quick: ZIPPY },
     ...husband.UNLOADS_THE_TREE.map((d) => ({ ...d, quick: ZIPPY })),
-    { do: "carries it", to: SPOTS.halfway, quick: ZIPPY },
-    { do: "sets it down" },
+    // He sets it down facing east: under his right arm, it comes down on his
+    // south side, and as he lowers it his eyes go down to it there.
+    { do: "carries it", to: SPOTS.halfway, facing: Math.PI / 2, quick: ZIPPY },
+    { do: "sets it down", quick: ZIPPY },
     { do: "hunches over it", seconds: 1.5 },
   ] },
   wife: { ...wife, steps: [
@@ -161,12 +164,14 @@ export function primary(world) {
   return world.actors.wife.step > 0 && world.actors.wife.step < cast.wife.steps.length ? "wife" : "husband";
 }
 
-// Done when every direction is done and everyone has come to rest: then
-// the director lets it run a second more and calls cut.
+// Done when every direction is done, everyone has come to rest and the
+// camera has framed its last mark: then the director lets it run a second
+// more and calls cut.
 export function over(world) {
   const a = world.actors, done = (n) => a[n].step >= cast[n].steps.length;
   const still = Object.values(a).every((x) => Math.abs(x.speed) < 0.02);
-  const settled = done("husband") && done("wife") && done("dog") && done("cat") && world.door.angle === 0 && world.tree.resting && still;
+  const framed = world.crew.operator.step === crew.operator.steps.length - 1 && world.crew.operator.onMark;
+  const settled = done("husband") && done("wife") && done("dog") && done("cat") && world.door.angle === 0 && world.tree.resting && still && framed;
   if (settled && world.cutAt === undefined) world.cutAt = world.t + 1.0;
   if (!settled) world.cutAt = undefined;
   return world.cutAt !== undefined && world.t >= world.cutAt;

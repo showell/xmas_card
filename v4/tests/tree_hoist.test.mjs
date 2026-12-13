@@ -30,7 +30,7 @@ import { SCALE } from "../actors/husband/size.mjs";
 import { SQUASH } from "../actors/husband/hands.mjs";
 import { quickness } from "../actors/husband.mjs";
 import { LENGTH, CG_FROM_BASE, radiusOf, pointAt, lowest } from "../props/tree.mjs";
-import { stationNearest, offTruck, inFrame } from "../props/tree_carry.mjs";
+import { stationNearest, offTruck, inFrame, SLIDE_DECEL } from "../props/tree_carry.mjs";
 import { SIZE as TRUCK } from "../props/truck.mjs";
 import * as study from "../scenes/studies/tree_hoist.mjs";
 import * as arrival from "../scenes/arrival.mjs";
@@ -145,12 +145,14 @@ for (const [label, scene] of [["the study", study], ["scene 1a", arrival]]) {
   test(`${label}: the tree moves continuously`, () => {
     for (let i = 1; i < F.length; i++) {
       const a = F[i - 1].tree, b = F[i].tree;
-      if (a.inBed && b.inBed && !b.held) continue; // riding the truck (arrival.test holds that)
+      if (a.inBed && b.inBed && !b.held && !(a.slide > 0)) continue; // riding the truck (arrival.test holds that)
+      // In his hands it goes as quick as he does (actors/husband.mjs quickness).
+      const quick = Math.max(...[F[i - 1], F[i]].map((f) => quickness(scene.cast.husband.steps[f.actors.husband.step])));
       for (const st of [0, CG_FROM_BASE, LENGTH]) {
         const d = len(sub(pointAt(b, st), pointAt(a, st)));
-        assert.ok(d <= 2.6 * DT, `the tree jumps ${d.toFixed(3)} m at ${F[i].t} s`);
+        assert.ok(d <= 2.6 * quick * DT, `the tree jumps ${d.toFixed(3)} m at ${F[i].t} s`);
       }
-      assert.ok(Math.abs(wrap(b.heading - a.heading)) <= 2.45 * DT, `the tree turns too fast at ${F[i].t} s`);
+      assert.ok(Math.abs(wrap(b.heading - a.heading)) <= 2.45 * quick * DT, `the tree turns too fast at ${F[i].t} s`);
     }
   });
 
@@ -172,17 +174,21 @@ for (const [label, scene] of [["the study", study], ["scene 1a", arrival]]) {
     }
   });
 
-  test(`${label}: on foot, his hands move smoothly against his body; holding the tree or standing, no faster than 1.5 m/s (BRISK times that taking it off the truck)`, () => {
+  test(`${label}: on foot, his hands move smoothly against his body; holding the tree or standing, no faster than 1.5 m/s (his quickness times that; yanking it, as fast as its slide needs)`, () => {
     for (let i = 1; i < F.length; i++) {
       const p = F[i - 1].actors.husband, q = F[i].actors.husband;
       if (p.riding || q.riding) continue;
       const a = drawn(p).arms, b = drawn(q).arms, still = Math.abs(p.speed) < 0.05 && Math.abs(q.speed) < 0.05;
       const held = F[i].tree.held === "husband" && F[i - 1].tree.held === "husband";
       const quick = Math.max(...[p, q].map((h) => quickness(scene.cast.husband.steps[h.step])));
+      // Yanking it, his hands go as fast as its slide needs: no slide in the
+      // bed is longer than half its length.
+      const yanking = scene.cast.husband.steps[p.step]?.do === "yanks it out", YANKED = Math.sqrt(2 * SLIDE_DECEL * (LENGTH / 2));
       for (const k of [0, 1]) {
         const d = len(sub(inFrame(q, b[k].hand), inFrame(p, a[k].hand)));
         const free = q.pose[`h${k}free`] >= 1 && !still;
-        assert.ok(d <= ((held && !free) || still ? 1.5 : 2.6) * quick * DT, `a hand moves ${(d / DT).toFixed(2)} m/s at ${F[i].t} s`);
+        const most = yanking ? YANKED : ((held && !free) || still ? 1.5 : 2.6) * quick;
+        assert.ok(d <= most * DT, `a hand moves ${(d / DT).toFixed(2)} m/s at ${F[i].t} s`);
       }
     }
   });

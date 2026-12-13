@@ -23,13 +23,9 @@ import { dirOf, wrap } from "../world/ground.mjs";
 import { clamp, approach } from "../world/numbers.mjs";
 import { segmentHitsBox } from "../world/segments.mjs";
 import { truckArt } from "./truck_art.mjs";
+import { SIZE } from "./truck_size.mjs";
 
-// Its wheel is 1.2 m behind its front bumper; the bed runs from its front
-// wall 1.12 m behind the wheel back to its open end, 3.2 m behind; the
-// bed's floor is 0.55 m up, between side walls 0.78 m either side of its
-// middle line, 0.95 m high (truck_art.mjs draws them there); the driver sits 0.45 m
-// left of the middle line, 0.2 m back.
-export const SIZE = { wheelToBumper: 1.2, wheelToTailgate: 3.2, wheelToBedFront: 1.12, bedFloor: 0.55, bedHalfWidth: 0.78, bedWallTop: 0.95, seatLeft: 0.45, seatBack: 0.2 };
+export { SIZE };
 // Its brakes stop it hard (5 m/s/s; an emergency stop is about 8).
 // accel and decel m/s/s; its tightest turn's radius, metres; how fast its
 // curvature may change, 1/metres a second.
