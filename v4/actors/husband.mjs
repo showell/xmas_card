@@ -79,7 +79,10 @@ import { HALF_WIDTH as TRUCK_HALF_WIDTH, WHEEL_AHEAD } from "../props/truck_art.
 import { truckHulls, treeHull } from "../draw/hulls.mjs";
 import { moved, CONTACT } from "../world/boxes.mjs";
 import { bodyAt, clearOf, backOff, walkingHalfWidth, walkingLegsAhead } from "./husband/clearance.mjs";
-import { reachFault, armInBundleFault } from "./husband/body_faults.mjs";
+import { planHoist } from "./husband/hoist_plan.mjs";
+import { play } from "../world/milestones.mjs";
+import { rig } from "../draw/robot/rig.mjs";
+import { robotPose } from "../draw/figures.mjs";
 import { leanToReach, inFrame as inHisFrame, armOf, shoulderAt, handAt, COMFORT } from "../world/robot_reach.mjs";
 import { steer } from "../props/truck_turn.mjs";
 import { LENGTH, TREE_HALF, CG_FROM_BASE, WIDEST, radiusOf, restOn, pointAt } from "../props/tree.mjs";
@@ -101,10 +104,7 @@ const BODY = { k: SCALE, strong: STRONG };
 // sheet's directions, from wherever he stands behind the truck.
 export const UNLOADS_THE_TREE = [
   { do: "steps up to the tailgate" },
-  { do: "takes hold of the tree" },
-  { do: "nudges its tip over" },
-  { do: "pulls it toward him" },
-  { do: "pulls it toward him" },
+  { do: "unloads it as planned" },
   { do: "lifts it out" },
   { do: "tucks it under his arm" },
 ];
@@ -313,7 +313,7 @@ export const tasks = {
       // of the bumper (husband/clearance.mjs walkingLegsAhead), nearly in
       // line with the tree (besideTheTip); he leans as his reach needs
       // (world/robot_reach.mjs).
-      mem.spot = tailgateSpot(t, besideTheTip(view.world.tree, t), walkingLegsAhead(me) + CONTACT);
+      mem.spot = planHoist(t, view.world.tree, me).stand;
       // The spots round the truck as it stands (it parks a little askew),
       // and beside it as far out as his arms swing, and clear.
       const half = walkingHalfWidth(me), around = truckSpots([t.x, t.z], t.heading, TRUCK_HALF_WIDTH + half + TRUCK_CLEAR);
@@ -354,60 +354,71 @@ export const tasks = {
     if (!mem.there) return { walk: out, pose: { ...body, ...eyesOn(me, view, "tree") } };
     return { walk: { speed: 0, heading: t.heading }, pose: { ...body, ...eyesOn(me, view, "tree") }, done: turnedTo(me, t.heading, 0.01, 0.05) };
   },
-  // He bends in over the tailgate and, as he bends, reaches and grabs the
-  // tree by its tip with his strong hand, where it lies; it stays in the bed.
-  "takes hold of the tree"(me, view, s, mem, L) {
-    const tr = view.world.tree, station = LENGTH - TIP_HOLD, stay = { walk: { speed: 0, heading: me.heading } };
-    mem.bend = mem.bend ?? bendFor([me.x, me.z], me.heading, tr, station);
-    mem.to = mem.to ?? handsOn(bentTo(me, mem.bend), tr, station, TIP_GRIP);
-    // (Reaching for it as he stepped in, his hand is there or on its way:
-    // if not there, it goes on over the bundle.)
-    const there = HAND_KEYS.every((k) => Math.abs((me.pose[k] ?? 0) - (mem.to[k] ?? 0)) < 3);
-    mem.reach = mem.reach ?? (there ? {} : { via: overTheBundle(me.pose, mem.to, radiusOf(station)) });
-    const hands = reachesHands(mem.reach, me.pose, mem.to, L.hands);
-    const body = { ...mem.bend, droop: 0, ...HEAD_FORWARD };
-    if (!reached(mem.reach) || !bent(me.pose, body)) return { ...stay, pose: { ...body, ...hands } };
-    return { ...stay, pose: body, grip: { by: name, at: gripWhereItIs(tr, me, station, TIP_GRIP), onBed: true }, done: true, keep: true };
-  },
-  // Still bent to it, he pushes its tip over toward his strong side, so it
-  // swings round on its butt in the bed (it will come out at a slant), and
-  // lets go of it.
-  "nudges its tip over"(me, view, s, mem, L) {
-    const g = view.world.tree.grip;
-    mem.nudge = mem.nudge ?? {};
-    const hold = easedMove(mem.nudge, g.hold, [g.hold[0], g.hold[1], g.hold[2] + STRONG * NUDGE], L.handling.top, L.handling.accel), done = arrived(mem.nudge);
-    return { walk: { speed: 0, heading: me.heading }, gait: L.carrying, pose: stillBent(me), grip: { by: name, at: { ...g, hold }, onBed: true }, release: done, done, keep: true };
-  },
-  // His feet where they are, he leans over the bed (PULL), braced with his
-  // other hand on its floor's back edge (so his hips stay over his feet),
-  // and reaches a comfortable arm into it, onto the tree's top: the point of
-  // it his strong shoulder is that far from (a little trig). He grips it and
-  // pulls it toward him as he straightens: it slides along the bed after
-  // his hand, which eases to a stop (so it slides no further), no further
-  // than leaves its centre of gravity EDGE_MARGIN inside the bed's end; he
-  // lets go. Twice: the second reach, the same, lands on a fatter part.
-  "pulls it toward him"(me, view, s, mem, L) {
-    const t = view.world.truck, tr = view.world.tree, still = { walk: { speed: 0, heading: me.heading }, gait: L.carrying };
-    const braced = { ...PULL.reaching, droop: 0, ...HEAD_FORWARD }, edge = backEdge(t);
-    if (!tr.held) {
-      mem.station = mem.station ?? withinReach(me, PULL.reaching, tr);
-      mem.to = mem.to ?? handsOn(bentTo(me, PULL.reaching), tr, mem.station, TIP_GRIP);
-      mem.reach = mem.reach ?? { via: overTheBundle(me.pose, mem.to, radiusOf(mem.station)) };
-      // His other hand goes to the edge as he leans (eased, as any hand moves).
-      const to = braceOn(me, PULL.reaching, edge), keys = ["x", "y", "s"].map((k) => `h${STRONG > 0 ? 0 : 1}${k}`);
-      mem.bracing = mem.bracing ?? {};
-      const b = easedMove(mem.bracing, keys.map((k) => me.pose[k]), keys.map((k) => to[k]), L.hands.top, L.hands.accel);
-      const pose = { ...braced, ...reachesHands(mem.reach, me.pose, mem.to, L.hands), ...to, ...Object.fromEntries(keys.map((k, i) => [k, b[i]])) };
-      if (!reached(mem.reach) || !bent(me.pose, braced) || !arrived(mem.bracing)) return { ...still, pose };
-      return { ...still, pose, grip: { by: name, at: gripWhereItIs(tr, me, mem.station, TIP_GRIP), onBed: true } };
+  // The plan (husband/hoist_plan.mjs), played through its milestones
+  // (world/milestones.mjs), his feet where they are: his strong hand onto the
+  // tip's top, and hold; the tip NUDGE to his strong side, and let go; then
+  // each pull: braced (his other hand on the bed floor's back edge), his
+  // hand over the bundle, onto its top at the planned station, and hold; his
+  // hand back by the planned stroke as he straightens, and let go. Each
+  // milestone's target is made as it begins, from where the tree is then.
+  "unloads it as planned"(me, view, s, mem, L) {
+    const w = view.world, t = w.truck, edge = backEdge(t), tipStation = LENGTH - TIP_HOLD;
+    mem.plan = mem.plan ?? planHoist(t, w.tree, me);
+    const top = (tree, st) => { const p = pointAt(tree, st); return [p[0], p[1] + radiusOf(st), p[2]]; };
+    const hand = (me2, i) => rig(me2, robotPose(name, me2, SCALE), SCALE).arms[i].hand;
+    const strong = STRONG > 0 ? 1 : 0, other = 1 - strong;
+    const bodyOf = (p) => ({ hip: p.hip ?? 52, lean: p.lean ?? 0, twist: p.twist ?? 0, brace: p.brace ?? 0 });
+    // Where his other hand braces him, bent `body`: the edge's point nearest his other shoulder, on its palm.
+    const braceAt = (body) => {
+      const sh = shoulderAt(BODY, body, -STRONG), c = Math.cos(me.heading), sn = Math.sin(me.heading);
+      const S = [me.x + sh[0] * sn + sh[2] * c, sh[1], me.z + sh[0] * c - sh[2] * sn], [a, b] = edge, d = b.map((v, i) => v - a[i]);
+      const k = Math.max(0, Math.min(1, d.reduce((acc, v, i) => acc + v * (S[i] - a[i]), 0) / d.reduce((acc, v) => acc + v * v, 0)));
+      return a.map((v, i) => v + d[i] * k + (i === 1 ? (PALM * SCALE) / 100 : 0));
+    };
+    if (!mem.milestones) {
+      const ms = [
+        { name: "his hand to the tip", make: (ww, m) => ({ body: bodyOf(bendFor([m.x, m.z], m.heading, ww.tree, tipStation)), right: { at: top(ww.tree, tipStation) }, left: { hangs: true } }),
+          then: (ww, m) => ({ grip: { by: name, at: gripWhereItIs(ww.tree, m, tipStation, TIP_GRIP), onBed: true } }) },
+        { name: "nudges its tip over", make: (ww, m) => { const g = ww.tree.grip; return { body: bodyOf(m.pose), right: { hold: [g.hold[0], g.hold[1], g.hold[2] + STRONG * mem.plan.nudge] }, left: { hangs: true } }; },
+          then: () => ({ release: true }) },
+      ];
+      for (const p of mem.plan.pulls) {
+        const reaching = { ...PULL.reaching };
+        ms.push(
+          { name: "his hand over the bundle", make: (ww, m) => { const to = top(ww.tree, p.station), from = hand(m, strong); return { body: reaching, right: { at: [(from[0] + to[0]) / 2, Math.max(from[1], to[1]) + radiusOf(p.station) + OVER, (from[2] + to[2]) / 2] }, left: { at: braceAt(reaching) } }; } },
+          { name: "onto its top", make: (ww) => ({ body: reaching, right: { at: top(ww.tree, p.station) }, left: { at: braceAt(reaching) } }),
+            then: (ww, m) => ({ grip: { by: name, at: gripWhereItIs(ww.tree, m, p.station, TIP_GRIP), onBed: true } }) },
+          { name: "pulls it", make: (ww) => {
+            // The planned stroke, along him (he faces along the truck), but never past its centre of gravity's margin.
+            const g = ww.tree.grip, along = Math.cos(me.heading - ww.tree.heading), toTruck = Math.cos(ww.tree.heading - t.heading);
+            const most = (cgInside(ww.tree, t) - EDGE_MARGIN) / (along * toTruck), stroke = Math.max(0, Math.min(p.stroke, most));
+            return { body: { ...PULL.pulled }, right: { hold: [g.hold[0] - stroke, g.hold[1], g.hold[2]] }, left: { at: braceAt(reaching) } };
+          }, then: () => ({ release: true }) },
+        );
+      }
+      mem.milestones = ms;
     }
-    // Pulling: his hand comes back along it toward him as he straightens.
-    const g = tr.grip, along = Math.cos(me.heading - tr.heading), toTruck = Math.cos(tr.heading - t.heading);
-    mem.end = mem.end ?? Math.max(PULL.near, g.hold[0] - (cgInside(tr, t) - EDGE_MARGIN) / (along * toTruck));
-    mem.pull = mem.pull ?? {};
-    const hold = easedMove(mem.pull, g.hold, [mem.end, g.hold[1], g.hold[2]], L.handling.top, L.handling.accel), done = arrived(mem.pull);
-    const pose = { ...PULL.pulled, droop: 0, ...HEAD_FORWARD, ...braceOn(me, me.pose, edge) };
-    return { ...still, pose, grip: { by: name, at: { ...g, hold }, onBed: true }, release: done, done, keep: true };
+    // Where his pivots are now: his body, his hands in the world, his grip.
+    const from = (m, ww) => ({ body: bodyOf(m.pose), right: { at: hand(m, strong), hold: ww.tree.held === name ? ww.tree.grip.hold : undefined }, left: { at: hand(m, other) } });
+    // How long a milestone takes: its slowest pivot at his limits.
+    const secs = (a, b) => {
+      const M = SCALE / 100, d = (p, q) => (p && q ? Math.hypot(...p.map((v, i) => v - q[i])) : 0);
+      return Math.max(0.15, Math.abs(a.body.lean - b.body.lean) / L.poseRates.lean, Math.abs(a.body.hip - b.body.hip) / L.poseRates.hip,
+        d(a.right.at, b.right.at) / (L.hands.top * M), d(a.right.hold, b.right.hold) / L.handling.top, b.left.at ? d(a.left.at, b.left.at) / (L.hands.top * M) : 0);
+    };
+    mem.play = mem.play ?? {};
+    const f = play(mem.play, mem.milestones, w, me, view.t, from, secs);
+    const still = { walk: { speed: 0, heading: me.heading }, gait: L.carrying };
+    if (f.done) return { ...still, pose: stillBent(me), done: true };
+    const { body, right, left } = f.at, pose = { ...body, droop: 0, ...HEAD_FORWARD, hands: 1 }, out = { ...still, pose };
+    const numbers = (i, p, elbow) => { const [ff, u, ss] = handAt(BODY, body, inHisFrame([me.x, me.z], me.heading, p)); return { [`h${i}x`]: ff, [`h${i}y`]: -u, [`h${i}s`]: ss, [`h${i}free`]: 0, [`h${i}w`]: 0, [`h${i}ex`]: elbow[0], [`h${i}ey`]: elbow[1], [`h${i}es`]: elbow[2] }; };
+    // His strong hand: in the world, elbow up (reaching onto the bundle's top), or holding the tree.
+    if (right.hold && w.tree.held === name) out.grip = { by: name, at: { ...w.tree.grip, hold: right.hold }, onBed: true };
+    else Object.assign(pose, numbers(strong, right.at, [0, 1, STRONG * 0.5]));
+    // His other hand: bracing (its elbow back, as in a push-up) or hanging.
+    if (left.at && !left.hangs) Object.assign(pose, numbers(other, left.at, [-1, 0, 0]));
+    else { const h = hanging(pose); for (const k of ["x", "y", "s", "w"]) pose[`h${other}${k}`] = h[`h${other}${k}`]; pose[`h${other}free`] = 0; pose[`h${other}ex`] = null; }
+    return f.last && f.milestone.then ? { ...out, ...f.milestone.then(w, me) } : out;
   },
   // Where the yank leaves him, his feet stay: as it slides to a stop he
   // leans in once more and, as he leans, hooks his strong arm over it, the
