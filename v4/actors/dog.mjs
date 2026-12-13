@@ -4,10 +4,12 @@
 // attention he turns as a dog does, rising and stepping round (dog/twist.mjs). Shut
 // in, he lies on his bed, or sits wherever he was told to wait.
 //
-// His parts, each its own module under dog/: his size, his skeleton, his
-// gaits, his neck and gaze (the invariant and its one cheat), the dart out
-// of the door, lying and watching, his twist, what is in his way, and where
-// beside his owner he goes.
+// His parts, each its own module under dog/: his size, his poses and
+// skeleton, his gaits, his neck and gaze (the invariant and its one cheat),
+// what he watches, the dart out of the door, lying and watching, his
+// twist (the planner), a paw step, standing up, turning on his feet,
+// standing and watching, what is in his way, and where beside his owner
+// he goes.
 
 import { SPOTS, isOutdoors } from "../world/places.mjs";
 import { TROTTING } from "./dog/gaits.mjs";

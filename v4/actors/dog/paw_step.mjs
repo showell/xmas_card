@@ -1,0 +1,42 @@
+// A dog's paw step: his paws planted where they rest (`me.paws`, [x, z] by
+// leg), and a step (`me.pawStep`): some paws in the air (`me.pawLift`,
+// their height by leg) while his body turns, bends or moves to where those
+// paws can rest again. His body turns or moves only during a step; a paw
+// not stepping stays where it is.
+
+import { wrap, between } from "../../world/ground.mjs";
+import { clamp, smoothstep } from "../../world/numbers.mjs";
+import { LEGS, pawRest } from "./skeleton.mjs";
+
+// How high a paw lifts as it steps (metres).
+const LIFT = 0.04;
+
+// His paws, planted where they rest now.
+export function plantPaws(me) {
+  me.paws = Object.fromEntries(Object.keys(LEGS).map((leg) => [leg, pawRest(me, leg)]));
+  me.pawStep = null; me.pawLift = null;
+}
+
+// A step, starting at time `t`: these legs, to where they rest once he is
+// `after` (his heading, bend, place and pose then), over `seconds`. `extra`
+// rides along (`body`: his place from and to; `stands`: he ends up on all fours).
+export function startStep(me, t, legs, after, seconds, extra = {}) {
+  const ghost = { ...me, ...after, pose: { ...me.pose, ...(after.pose ?? {}) } };
+  me.pawStep = {
+    legs, t0: t, seconds, hips0: me.heading, hipsTurn: wrap(ghost.heading - me.heading), bend0: me.bend ?? 0, bend1: ghost.bend,
+    from: Object.fromEntries(legs.map((l) => [l, me.paws[l]])), to: Object.fromEntries(legs.map((l) => [l, pawRest(ghost, l)])), ...extra,
+  };
+  me.bend = me.bend ?? 0;
+}
+
+// One frame of the step under way, at time `t`: his body and the stepping
+// paws, eased in and out; the paws lift and set down.
+export function stepOn(me, t) {
+  const s = me.pawStep, k = clamp((t - s.t0) / s.seconds, 0, 1), e = smoothstep(k);
+  me.heading = wrap(s.hips0 + s.hipsTurn * e);
+  me.bend = s.bend0 + (s.bend1 - s.bend0) * e;
+  if (s.body) [me.x, me.z] = between(s.body.from, s.body.to, e);
+  me.pawLift = {};
+  for (const leg of s.legs) { me.paws[leg] = between(s.from[leg], s.to[leg], e); me.pawLift[leg] = LIFT * Math.sin(Math.PI * k); }
+  if (k >= 1) { me.pawStep = null; me.pawLift = null; if (s.stands) me.stood = true; }
+}
