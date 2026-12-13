@@ -210,7 +210,10 @@ const HAND_KEYS = ["h0x", "h0y", "h0s", "h0w", "h1x", "h1y", "h1s", "h1w"];
 // along one line, easing in and out; `mem` holds the move.
 function movesHands(mem, pose, target, rate = FREE_HANDS) {
   const v = easedMove(mem, HAND_KEYS.map((k) => pose[k]), HAND_KEYS.map((k) => target[k]), rate.top, rate.accel);
-  return { hands: 1, h0free: 0, h1free: 0, h0ex: null, h1ex: null, ...Object.fromEntries(HAND_KEYS.map((k, i) => [k, v[i]])) };
+  // Reaching for a hold, each elbow already goes the way it will hold
+  // (husband/hands.mjs: round the bundle, out the way the hand holds it).
+  const elbows = Object.fromEntries([0, 1].flatMap((i) => (target[`h${i}ex`] == null ? [[`h${i}ex`, null]] : ["ex", "ey", "es"].map((e) => [`h${i}${e}`, target[`h${i}${e}`]]))));
+  return { hands: 1, h0free: 0, h1free: 0, ...elbows, ...Object.fromEntries(HAND_KEYS.map((k, i) => [k, v[i]])) };
 }
 // The same, reaching: out in front of him first (halfway across, as far
 // forward as the further end), then in to `target`, so a hand crossing his middle passes in
@@ -329,7 +332,16 @@ export const tasks = {
     }
     if (out.done) mem.there = true;
     const near = (mem.rounding && curveLeft(mem) < BEND_IN) || mem.there;
-    const body = near ? { ...REACHING, ...empty(me.pose) } : { ...UPRIGHT, ...empty(me.pose) };
+    // Bending in as his feet land, he reaches for the tip already: his
+    // strong hand over the bundle and down onto its top where he will hold
+    // it (the hold worked out for him as he will stand, bent in).
+    let body = { ...UPRIGHT, ...empty(me.pose) };
+    if (near) {
+      const tr = view.world.tree, station = LENGTH - TIP_HOLD;
+      mem.tip = mem.tip ?? handsOn({ ...me, x: mem.spot[0], z: mem.spot[1], heading: t.heading, pose: { ...me.pose, ...REACHING } }, tr, station, TIP_GRIP);
+      mem.reach = mem.reach ?? { via: overTheBundle(me.pose, mem.tip, radiusOf(station)) };
+      body = { ...REACHING, ...reachesHands(mem.reach, me.pose, mem.tip, L.hands) };
+    }
     if (!mem.there) return { walk: out, pose: { ...body, ...eyesOn(me, view, "tree") } };
     return { walk: { speed: 0, heading: t.heading }, pose: { ...body, ...eyesOn(me, view, "tree") }, done: turnedTo(me, t.heading, 0.01, 0.05) };
   },
@@ -337,8 +349,11 @@ export const tasks = {
   // tree by its tip with his strong hand, where it lies; it stays in the bed.
   "takes hold of the tree"(me, view, s, mem, L) {
     const tr = view.world.tree, station = LENGTH - TIP_HOLD, stay = { walk: { speed: 0, heading: me.heading } };
-    mem.reach = mem.reach ?? {};
     mem.to = mem.to ?? handsOn(bentTo(me, REACHING), tr, station, TIP_GRIP);
+    // (Reaching for it as he stepped in, his hand is there or on its way:
+    // if not there, it goes on over the bundle.)
+    const there = HAND_KEYS.every((k) => Math.abs((me.pose[k] ?? 0) - (mem.to[k] ?? 0)) < 3);
+    mem.reach = mem.reach ?? (there ? {} : { via: overTheBundle(me.pose, mem.to, radiusOf(station)) });
     const hands = reachesHands(mem.reach, me.pose, mem.to, L.hands);
     if (!reached(mem.reach) || !bent(me.pose, REACHING)) return { ...stay, pose: { ...REACHING, ...hands } };
     return { ...stay, pose: REACHING, grip: { by: name, at: gripWhereItIs(tr, me, station, TIP_GRIP), onBed: true }, done: true, keep: true };
