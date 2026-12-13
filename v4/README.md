@@ -96,7 +96,13 @@ thing that has it.
   his neck's reach, the sim throws if it ever couldn't, and a test checks
   every frame. He never faces the camera; he is drawn from a rig in the
   world (`draw/dog3d.mjs`), so every other angle shows truly, the back of
-  his head included.
+  his head included. One eye always shows: one cheat keeps his gaze off
+  straight-away-from-camera (`AWAY`), and when neither eye faces us the
+  near one peeks over his crown.
+- **Snappy, not hurried.** Reactions come the frame after their cue; she
+  opens the door only as far as the dog and her lean need (worked out from
+  the geometry, not set); the dog darts. Cues test the real geometry (the
+  door's panel against his actual way out), never a stand-in angle.
 - **Bodies do only what the animal can.** A cat twists in the air as he
   leaps; he never spins round on the sill. A lying dog shuffles round
   slowly.
