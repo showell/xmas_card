@@ -53,18 +53,19 @@ exports:
 | `tasks` | what it knows how to do: `name(me, view, step, mem) -> decision` |
 | `standing(me, view)` | its standing orders, when no direction is under way |
 | `movesLimbs(me, t)` | optional: moves a body that moves by its limbs, in step 5 |
+| `holdsTree(me, tree)` | optional: its hands' pose numbers on the tree it holds, written in step 6 |
 
 **A view** is what the actor perceives this frame: `{ t, world, decided,
 heard, heardSoFar, saw }`. **A decision** is plain data the sim applies in
 step 5: `walk` `{ speed, heading }`, `gait`, `pose` (targets for its pose
-numbers), `posture`, `look`, `door` (a push on the door), `grip`,
-`gripRates`, `release`, `drive`, `leap`, `dismount`, `sounds`, `events`,
+numbers), `posture`, `look`, `door` (a push on the door), `grip` (take or
+move a hold on the tree: props/tree_carry.mjs), `release`, `drive`, `leap`, `dismount`, `sounds`, `events`,
 and `done` (the direction is finished) with `keep` (this frame's decision
 still stands). Tasks may also note what the actor knows (`me.at`,
 `me.down`, `me.attention`) and remember within a direction (`mem`).
 
 An actor's parts are its own small modules in a folder of its name
-(`actors/dog/`, `actors/cat/`, `actors/wife/`), each one solving one
+(`actors/dog/`, `actors/cat/`, `actors/wife/`, `actors/husband/`), each one solving one
 problem or modelling one thing.
 
 ## The call sheet
@@ -138,16 +139,16 @@ of the thing that has it.
 | Folder | What it holds |
 |---|---|
 | `world/` | the lot (`plan.mjs`: the house and the exterior placed together, the truck's parking and the story's spots), the lot as actors use it (`places.mjs`: rooms, walks, walls), the frame loop (`sim.mjs`) and its `clock`; bodies: a walker (`body.mjs`), a body in the air (`flight.mjs`), a body that bends (`spine.mjs`), a quadruped's skeleton (`quadruped.mjs`), pose numbers easing (`ease.mjs`), blending shapes (`blend.mjs`); a seeded random (`random.mjs`); hearing a sound start (`hearing.mjs`); geometry: points and headings (`ground.mjs`), `numbers`, segments (`segments.mjs`) and ways round obstacles (`ways.mjs`) |
-| `pace/` | how fast to go: `braking` (the fastest that still stops in time), `follow_path` (along points, face first), `turning` (how a turn slows a body; when a turn is done), `eased_axis` (an axis that eases in and out) |
+| `pace/` | how fast to go: `braking` (the fastest that still stops in time), `follow_path` (along points, face first), `turning` (how a turn slows a body; when a turn is done), `eased_axis` (an axis that eases in and out), `eased_move` (a point along a straight line, easing in and out) |
 | `look/` | aiming a head, eye or lens: `focus` (where the one looked at is), `predict` (where someone is headed), `aim` (yaw and tilt at a point), `turn_toward` (at a bounded rate), `away_cheat` (never straight away from the camera) |
-| `actors/` | the four actors and their parts: `dog/` (size, poses, skeleton, gaits, owner, neck and gaze, what he watches, the dart out, lying down, lying watching, attention, which paw steps next, a paw step, standing up, turning on his feet, standing watching, keeping by his owner, what is in his way, where beside him), `cat/` (shapes, skeleton, pose numbers, head aim, watching, at rest, the jump down), `wife/` (her door tasks, her eyes on the dog) |
+| `actors/` | the four actors and their parts: `dog/` (size, poses, skeleton, gaits, owner, neck and gaze, what he watches, the dart out, lying down, lying watching, attention, which paw steps next, a paw step, standing up, turning on his feet, standing watching, keeping by his owner, what is in his way, where beside him), `cat/` (shapes, skeleton, pose numbers, head aim, watching, at rest, the jump down), `wife/` (her door tasks, her eyes on the dog), `husband/` (his size, his hands on what he holds) |
 | `props/` | the `tree` (its sizes, falling, resting), `tree_carry` (riding in the bed, held, and the rules for carrying it) and its look (`tree_art`), the `truck`, its look (`truck_art`) and `truck_turn` (how it is driven in) |
 | `house/` | the house (`house.mjs`) composed of its rooms, `front_door`, `windows`, `roof` and `lights`; how the front door swings (`door_opening.mjs`) and coasts (`door_coast.mjs`) |
 | `outside/` | the exterior (`exterior.mjs`): `yard`, `road`, `sidewalk`, `driveway`, `walkway`, `hedges`, `neighbours`, `firs` |
 | `crew/` | camera 1: the `tripod` and its `operator` |
-| `scenes/` | each scene's call sheet and its continuity |
+| `scenes/` | each scene's call sheet and its continuity; `studies/`, one piece of action worked out away from the story (`tree_hoist`) |
 | `draw/` | a frame through a camera (`draw.mjs`); the actors' figures (`figures.mjs`, all four; the house asks for the cat's, seen through his window): `robot/` (`build`: sizes, colours and what it can draw; `rig`, its limbs reaching by `reach`; `figure`), `quadruped/` (`rig`, `figure`, and `eyes`: which face the camera), `dog/` and `cat/` (their parts, rig and figure, the dog's trot and eyes); helpers (`polygons`, `wall_tiles`, `colour`, `shapes`, `faces_camera`) |
-| `tests/` | invariants: the story's sizes (`story`), the scene's continuity, cues and physics (`arrival`), the camera (`camera`), each model's art (`dog_art`, `robot_art`, `cat_art`) |
+| `tests/` | invariants: the story's sizes (`story`), the scene's continuity, cues and physics (`arrival`), the camera (`camera`), each model's art (`dog_art`, `robot_art`, `cat_art`), the tree hoist in the study and the scene (`tree_hoist`) |
 | `tools/` | looking and checking (below); `shoot` and `chromium` take the browser tools' pictures, `server` serves v4 to them |
 
 ## Rules learned on the opening scene
@@ -178,8 +179,16 @@ of the thing that has it.
   his spine bending; at its limit the outside hind paw steps; as his owner
   gets far off he stands up on all fours. A planted paw never slides; his
   body turns only while a paw is in the air.
-- **Carried things are held at their centre of gravity.** He carries the
-  tree at its middle, under his left arm, away from the camera.
+- **Carried things are held at their centre of gravity.** A tree's sits
+  toward its butt. He carries it there, tucked against his ribs under his
+  left arm, away from the camera. He unloads it as a practised man does:
+  he draws it out along the bed only until its centre of gravity nears the
+  end, walks his hands in to it, lifts it clear and backs it straight out
+  before he turns.
+- **Hands are where the thing held is, by construction.** The grip says
+  where on the tree his hands are; the tree is placed from the grip, and
+  his hands from the tree, every frame. Nobody keeps two sets of numbers
+  in step.
 - **A door is pulled by its knob, and coasts.** Whoever opens it stands
   clear of its swing. Let go, it coasts against its hinge's friction to a
   definite rest, and only slows; someone who knows the door flicks it just
@@ -246,6 +255,7 @@ From the repo's root:
     node v4/tools/closeup.mjs dog <out.png> 24.4 27.6 0.1   # one actor close up, frame by frame (sim seconds)
     node v4/tools/dog_sheet.mjs <out.png>         # the dog's turnaround
     node v4/tools/robot_sheet.mjs <out.png>       # the robots' turnaround
+    node v4/tools/study.mjs tree_hoist <out.png> 0 13 0.5   # a study from three sides (sim seconds)
     node v4/tools/record.mjs <out file>           # every frame hashed, for refactors
 
 To open `play.html`, serve the v4 folder over http (ES modules don't load
