@@ -8,12 +8,14 @@
 // paints the ground patches first (d = Infinity, in the order pushed), then
 // everything else far to near, then the falling snow on top.
 //
-//   drawFrame(f, camera, ctx, W, H)   f a stored frame; camera a lens
+//   drawFrame(f, camera, ctx, W, H, opts?)   f a stored frame; camera a lens
 //                                     { position, aim, fovDegrees }
 //                                     (crew/tripod.mjs lens, projected by
 //                                     crew/projection.mjs); ctx a 2-D canvas
 //                                     context W by H pixels
-//   paintOrder(f, camera, W, H) -> [{ d, draw(ctx), name? }]  what drawFrame
+//   opts.group: the husband, truck and tree drawn as one group in the cover
+//   order (draw/group.mjs; a frame with only those outdoors)
+//   paintOrder(f, camera, W, H, opts?) -> [{ d, draw(ctx), name? }]  what drawFrame
 //                                     paints between the sky and the snow, in order
 
 import { project } from "../crew/projection.mjs";
@@ -24,6 +26,7 @@ import * as house from "../house/house.mjs";
 import * as truck from "../props/truck.mjs";
 import * as tree from "../props/tree.mjs";
 import { figure } from "./figures.mjs";
+import { groupFigure } from "./group.mjs";
 
 // Snowflakes over the whole pane, drifting down with the frame's time `t`
 // (seconds); drawn on the screen, not placed in the world.
@@ -44,22 +47,28 @@ function insideDoorway(cam, f) {
     .map(([n, o]) => figure(cam, n, o, f.t));
 }
 
-export function drawFrame(f, camera, ctx, W, H) {
+export function drawFrame(f, camera, ctx, W, H, opts = {}) {
   const sky = ctx.createLinearGradient(0, 0, 0, H);
   sky.addColorStop(0, "#8fa9c4"); sky.addColorStop(1, "#dfe7ef");
   ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-  for (const p of paintOrder(f, camera, W, H)) p.draw(ctx);
+  for (const p of paintOrder(f, camera, W, H, opts)) p.draw(ctx);
   snow(ctx, W, H, f.t);
 }
 
 // Everything in the frame but the sky and the snow, in the order it is
 // painted: the ground patches, then far to near. The truck and the actors
 // outdoors carry their `name`.
-export function paintOrder(f, camera, W, H) {
+export function paintOrder(f, camera, W, H, opts = {}) {
   const cam = project(camera, W, H), t = f.t;
   const prims = [];
   exterior.draw(prims, cam, PLAN.exterior);
   house.draw(prims, cam, PLAN, { doorAngle: f.door.angle, inside: insideDoorway(cam, f), throughWindow: (c) => { if (f.actors.cat) figure(cam, "cat", f.actors.cat, t).draw(c); } });
+  // `group`: the husband, his truck and the tree as one group in the cover order (draw/group.mjs).
+  if (opts.group) {
+    prims.push(groupFigure(cam, f));
+    const grounds = prims.filter((p) => p.d === Infinity), rest = prims.filter((p) => p.d !== Infinity).sort((p, q) => q.d - p.d);
+    return [...grounds, ...rest];
+  }
   // The truck as one figure, with the tree inside it while it lies in the
   // bed. An actor the truck hides from the camera (tk.hides) is pushed
   // further than the truck, so it is painted first and the truck covers it;

@@ -18,7 +18,7 @@ import { box, boxAround, frustum, CONTACT } from "../world/boxes.mjs";
 import { rig as robotRig } from "./robot/rig.mjs";
 import { rig as dogRig } from "./dog/rig.mjs";
 import { robotPose } from "./figures.mjs";
-import { SIZE as BODY } from "../world/robot_body.mjs";
+import { SIZE as BASE_BODY } from "../world/robot_body.mjs";
 import { SCALE as HUSBAND_SCALE } from "../actors/husband/size.mjs";
 import { PARTS, WHEELS, WHEEL, WHEEL_AHEAD } from "../props/truck_art.mjs";
 import { LENGTH, radiusOf, pointAt } from "../props/tree.mjs";
@@ -39,7 +39,7 @@ const HAND = 0.15;
 // (segmentBox pads each end by the limb's thickness) short of that too.
 const shortOf = (elbow, hand, pad) => { const l = Math.hypot(...hand.map((v, i) => v - elbow[i])) || 1, k = Math.max(0, 1 - HAND - pad / l); return elbow.map((v, i) => v + (hand[i] - v) * k); };
 export function robotHull(o, pose, k, hands = true) {
-  const R = robotRig(o, pose, k), T = R.torso, m = k / 100, pad = (LIMB / 2) * m;
+  const R = robotRig(o, pose, k), T = R.torso, m = k / 100, pad = (LIMB / 2) * m, BODY = pose.physique ?? BASE_BODY;
   const torsoAt = (f, u, s) => R.upper(T.base.f + T.fore.f * f + T.up.f * u, T.base.u + T.fore.u * f + T.up.u * u, s);
   // The frame a point function turns its own [forward, up, side] into, in the world.
   const frameOf = (fn) => [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map((e) => { const p = fn(...e), q = fn(0, 0, 0), v = p.map((x, i) => x - q[i]), n = Math.hypot(...v); return v.map((x) => x / n); });

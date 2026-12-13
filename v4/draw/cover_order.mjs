@@ -13,7 +13,10 @@
 //     (the eye lies between them)
 //   onPane(cam, b) -> { x0, x1, y0, y1 } or null   the box's extent on the
 //     pane (crew/projection.mjs), null if any corner is behind the lens
-//   coverOrder(cam, objects) -> objects, in the order to paint them
+//   coverOrder(cam, objects) -> objects, in the order to paint them.
+//     Objects with the same `owner` (the parts of one body) meet at its
+//     joints: two that touch there, or whose pieces cover each other both
+//     ways across a joint, take no order between them (either is right).
 //   sortCovers(names, edges, far) -> names   edges [under, over]; far(name), a
 //     distance that breaks ties (furthest first); throws on a circle
 
@@ -66,11 +69,15 @@ export function coverOrder(cam, objects) {
   const eye = cam.C, panes = objects.map((o) => o.pieces.map((b) => onPane(cam, b))), edges = [];
   for (let i = 0; i < objects.length; i++) for (let j = i + 1; j < objects.length; j++) {
     const A = objects[i], B = objects[j], found = { a: null, b: null };
+    const joined = !!A.owner && A.owner === B.owner;
+    let touch = false;
     A.pieces.forEach((pa, ia) => B.pieces.forEach((pb, ib) => {
       const r = covers(eye, pa, pb);
+      if (r === "overlap" && joined) { touch = true; return; }
       if (r === "overlap") throw new Error(`[cover] ${A.name} and ${B.name} overlap in space (${A.name}'s piece ${ia}, ${B.name}'s piece ${ib})`);
       if (r && meet(panes[i][ia], panes[j][ib])) found[r] = found[r] ?? [ia, ib];
     }));
+    if (joined && (touch || (found.a && found.b))) continue;
     if (found.a && found.b) throw new Error(`[cover] ${A.name} and ${B.name} can't be ordered whole: ${A.name}'s piece ${found.a[0]} covers ${B.name}'s piece ${found.a[1]}, and ${B.name}'s piece ${found.b[1]} covers ${A.name}'s piece ${found.b[0]}`);
     if (found.a) edges.push([B.name, A.name]);
     if (found.b) edges.push([A.name, B.name]);

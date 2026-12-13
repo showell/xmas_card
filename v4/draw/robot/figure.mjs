@@ -20,7 +20,7 @@ import { towardCamera } from "../faces_camera.mjs";
 import { SIZE } from "../../world/robot_body.mjs";
 import { rig } from "./rig.mjs";
 
-const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], mid = (a, b) => a.map((v, i) => (v + b[i]) / 2);
 
 export function robotFigure(cam, o, pose, look, load) {
   const S = pose.physique ?? SIZE, k = look.k, m = k / 100, R = rig(o, pose, k), T = R.torso, H = R.head;
@@ -63,21 +63,24 @@ export function robotFigure(cam, o, pose, look, load) {
   const far = (side) => towardCamera(torsoMid, normal(torsoAt, 0, 0, side), cam.C) < 0;
   for (const L of R.legs) {
     const pts = [L.hip, L.knee, L.foot].map(scr); if (pts.some((q) => !q)) continue;
-    parts.push({ d: depth(L.knee), draw: (ctx) => {
+    parts.push({ name: `${L.side < 0 ? "left" : "right"} leg`, d: depth(L.knee), draw: (ctx) => {
       limb(ctx, pts, [L.hip, L.knee, L.foot].map((p) => px(p, 10)), far(L.side) ? look.dark : look.paint, look.trim, lw);
       const hs = [L.heel, L.toe].map(scr); if (hs.every(Boolean)) limb(ctx, hs, [L.heel, L.toe].map((p) => px(p, S.footHeight)), look.trim, look.trim, 0);
     } });
   }
   for (const A of R.arms) {
     const pts = [A.shoulder, A.elbow, A.hand].map(scr); if (pts.some((q) => !q)) continue;
-    parts.push({ d: depth(A.elbow), draw: (ctx) => {
-      limb(ctx, pts, [A.shoulder, A.elbow, A.hand].map((p) => px(p, 8)), far(A.side) ? look.dark : look.paint, look.trim, lw);
+    // The upper arm and the forearm apart: each can be in front of or behind what the other isn't.
+    const side = A.side < 0 ? "left" : "right", colour = far(A.side) ? look.dark : look.paint;
+    parts.push({ name: `${side} upper arm`, d: depth(mid(A.shoulder, A.elbow)), draw: (ctx) => limb(ctx, pts.slice(0, 2), [A.shoulder, A.elbow].map((p) => px(p, 8)), colour, look.trim, lw) });
+    parts.push({ name: `${side} forearm`, d: depth(mid(A.elbow, A.hand)), draw: (ctx) => {
+      limb(ctx, pts.slice(1), [A.elbow, A.hand].map((p) => px(p, 8)), colour, look.trim, lw);
       dot(ctx, A.hand, 5, look.trim);
     } });
   }
   // The torso, its belt, and what is on its front or back.
   const halfD = S.torsoDepth / 2, halfW = S.width / 2, top = T.height;
-  parts.push({ d: depth(torsoMid), draw: (ctx) => {
+  parts.push({ name: "torso", d: depth(torsoMid), draw: (ctx) => {
     roundedBox(ctx, torsoAt, halfD, top, halfW, 6);
     const front = normal(torsoAt, 1, 0, 0), back = normal(torsoAt, -1, 0, 0);
     if (shows(torsoAt, front, torsoAt(halfD, top / 2, 0))) {
@@ -101,7 +104,7 @@ export function robotFigure(cam, o, pose, look, load) {
   } });
   // The head: neck, rounded box (hers rounder), antenna, and its faces' features.
   const hD = S.headDepth / 2, hW = S.headW / 2, hH = S.headH, headMid = headAt(0, S.neck + hH / 2, 0);
-  parts.push({ d: depth(headMid), draw: (ctx) => {
+  parts.push({ name: "head", d: depth(headMid), draw: (ctx) => {
     const n0 = headAt(0, 0, 0), n1 = headAt(0, S.neck + 2, 0), nq = [n0, n1].map(scr);
     if (nq.every(Boolean)) limb(ctx, nq, [px(n0, 8), px(n1, 8)], look.trim, look.trim, 0);
     const box = (f, u, s) => headAt(f, S.neck + u, s);
@@ -135,7 +138,7 @@ export function robotFigure(cam, o, pose, look, load) {
     }
   } });
   if (load) load(parts);
-  return { d: cam.depth([o.x, 0.7, o.z]), draw: (ctx) => {
+  return { parts, d: cam.depth([o.x, 0.7, o.z]), draw: (ctx) => {
     if (!scr(middle)) return;
     parts.sort((a, b) => b.d - a.d);
     for (const p of parts) p.draw(ctx);

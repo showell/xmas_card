@@ -45,6 +45,9 @@ const TOES_BACK = 0.2;
 const M = SCALE / 100, P = PHYSIQUE;
 const T = (P.torso - 8) * M, U = P.upper * M, F = P.fore * M, SH = P.shoulder * M, W = (P.width / 2) * M;
 const HIP = 50 * M, FOOT = (P.hipSpread + 1) * M, PALM = 5 * M;
+// His hand rests on what it holds: its middle half his limb's thickness (robot/figure.mjs draws
+// limbs 10 units thick) above the surface, his forearm level from it.
+const ON_TOP = 5 * M;
 
 const add = (a, b) => a.map((v, i) => v + b[i]), sub = (a, b) => a.map((v, i) => v - b[i]), mul = (a, k) => a.map((v) => v * k);
 const dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0), len = (a) => Math.hypot(...a), unit = (a) => mul(a, 1 / len(a));
@@ -73,7 +76,8 @@ export function planPull() {
   const END = -TRUCK.wheelToTailgate, support = bedSupport(truck);
   // The tree as it lies: its butt against the bed's front wall on the middle line, its tip TIP_EAST east.
   const heading = -Math.asin(TIP_EAST / LENGTH), dir = [Math.sin(heading), Math.cos(heading)];
-  const baseZ = -(TRUCK.wheelToBedFront + 0.02);
+  // (Turned, its butt's edge swings toward the wall by its radius times the turn's sine: set back by that too.)
+  const baseZ = -(TRUCK.wheelToBedFront + 0.02 + radiusOf(0) * Math.abs(Math.sin(heading)));
   const lying = (c) => { const t = { x: c[0], y: 0, z: c[1], heading, pitch: 0 }; return { ...t, ...restOn(t, support) }; };
   const start = lying([-dir[0] * TREE_HALF, baseZ - dir[1] * TREE_HALF]);
   // Drawn along itself (toward its tip, -dir) till its centre of gravity is EDGE_MARGIN inside the bed's end.
@@ -85,8 +89,8 @@ export function planPull() {
   // bundle where it passes him, and TOLERANCE. His hand ends HAND_BY_HIP ahead of his hips after the
   // step back, so it starts `drawn` further in; how far he leans to reach it falls out (below).
   const axisX = (tr, z) => { const b = pointAt(tr, 0); return b[0] + (z - b[2]) * (dir[0] / dir[1]); };
-  const topAt = (tr, z) => { const b = pointAt(tr, 0), st = (b[2] - z) / dir[1]; const p = pointAt(tr, st); return { st, p: [p[0], p[1] + radiusOf(st), p[2]] }; };
-  const topOf = (tr, st) => { const p = pointAt(tr, st); return [p[0], p[1] + radiusOf(st), p[2]]; };
+  const topAt = (tr, z) => { const b = pointAt(tr, 0), st = (b[2] - z) / dir[1]; const p = pointAt(tr, st); return { st, p: [p[0], p[1] + radiusOf(st) + ON_TOP, p[2]] }; };
+  const topOf = (tr, st) => { const p = pointAt(tr, st); return [p[0], p[1] + radiusOf(st) + ON_TOP, p[2]]; };
   const zc = END - TOES_BACK - (P.footLength / 2) * M;
   let rPass = 0;
   for (let st = 0; st <= LENGTH; st += 0.02) { const p = pointAt(end, st); if (p[2] <= zc + 0.3 && p[2] >= zc - STEP - 0.3) rPass = Math.max(rPass, radiusOf(st)); }
@@ -113,7 +117,7 @@ export function planPull() {
   const hang = add(body2.shoulders[0], add([0, -0.85 * (U + F), 0], mul(body2.forward, 0.1)));
   const pulled = {
     name: "2. pulled", heading: TURN, lean: PULLED_LEAN, feet: feet2, ...body2,
-    elbows: [bent(body2.shoulders[0], hang, mul(body2.forward, -1)), bent(body2.shoulders[1], g2.p, add(mul(body2.forward, -1), [0, 0.3, 0]))], hands: [hang, g2.p],
+    elbows: [bent(body2.shoulders[0], hang, mul(body2.forward, -1)), bent(body2.shoulders[1], g2.p, add(mul(body2.forward, -1), [0, 1, 0]))], hands: [hang, g2.p],
   };
 
   // The tree's gap to his right hip and right knee, at each of 21 steps of the stroke, both lerped.
