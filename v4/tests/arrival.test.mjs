@@ -119,7 +119,7 @@ test("the dog darts: he goes the frame he has room, and is out over the threshol
 });
 
 test("she flicks the door ten degrees and lets it go; as the dog darts she steps out behind him, leans out, steps back in without turning, and pulls it shut by its outer knob, gently", () => {
-  const stop = soundAt("the truck stops"), w0 = F[stop].actors.wife;
+  const stop = soundAt("the truck stops");
   // She lets go at about ten degrees.
   const free = firstAfter(stop, (f) => !f.actors.wife.holdingKnob && f.door.angle > 0);
   const at = (F[free].door.angle * 180) / Math.PI;
@@ -137,12 +137,14 @@ test("she flicks the door ten degrees and lets it go; as the dog darts she steps
   const w = F[closing].actors.wife, a = F[closing - 1].door.angle, [hx, hz] = PLAN.door.hinge;
   assert.ok(w.z > PLAN.F && (w.x - hx) * Math.sin(a) - (w.z - hz) * Math.cos(a) > 0, "she shuts it from its inner side");
   for (const f of F.slice(closing, shut)) assert.ok(Math.abs(f.door.omega) <= 1.6, `she shuts it hard at ${f.t} s`);
-  // Facing out the whole time: she never turns round.
-  for (const f of F.slice(stop, shut + 1)) assert.ok(Math.abs(wrap(f.actors.wife.heading - w0.heading)) < 0.1, `she turns at ${f.t} s`);
+  // Facing out the whole time: she never turns round, and out on the step
+  // she faces directly out (south) as she leans out to look.
+  for (const f of F.slice(stop, shut + 1)) assert.ok(Math.abs(wrap(f.actors.wife.heading - Math.PI)) < 0.35, `she turns round at ${f.t} s`);
+  assert.ok(F.some((f) => f.actors.wife.pose.lean > 0.25 && f.actors.wife.z < PLAN.F && Math.abs(wrap(f.actors.wife.heading - Math.PI)) < 0.03), "she never faces directly out as she leans out");
 });
 
 test("at the door she watches the dog, frame by frame, her head tilted down to him", () => {
-  const atDoor = ["flicks the door open", "steps", "leans out"], stop = soundAt("the truck stops");
+  const atDoor = ["flicks the door open", "steps", "squares up", "leans out"], stop = soundAt("the truck stops");
   const watching = F.slice(stop).filter((f) => atDoor.includes(scene.cast.wife.steps[f.actors.wife.step]?.do));
   assert.ok(watching.length > 60);
   const off = watching.filter((f) => {

@@ -4,7 +4,8 @@
 // right hand flicks the door open, just ten degrees, and lets it go; she
 // knows how it swings, so it coasts to rest just as far open as she wants
 // (house/door_coast.mjs). The dog darts out; she steps out behind him,
-// left foot then right, leans out for a quick look round, steps back in,
+// left foot then right, squares up to face straight out, leans out for a
+// quick look round, turns back onto her line and steps back in,
 // and pulls the door shut by its outer knob, facing it as it comes to her.
 // All the while she watches the dog (watches_dog.mjs).
 
@@ -13,6 +14,7 @@ import { clamp } from "../../world/numbers.mjs";
 import { DT } from "../../world/clock.mjs";
 import { SPOTS } from "../../world/places.mjs";
 import { brakingSpeed } from "../../pace/braking.mjs";
+import { turnedTo } from "../../pace/turning.mjs";
 import { guide, HINGE } from "../../house/door_opening.mjs";
 import { speedToCoast } from "../../house/door_coast.mjs";
 import { watchesDog } from "./watches_dog.mjs";
@@ -51,11 +53,18 @@ export const doorTasks = (gait) => ({
     if (done) me.at = s.to;
     return { walk: { speed, heading: me.doorHeading }, pose: { reach: s.reach ?? 0, lean: 0, headTilt: look.headTilt }, done };
   },
-  // She leans out and looks round, watching the dog, for `seconds`.
+  // She squares up on the spot to face `heading` (radians; her line out
+  // through the doorway if none), a small turn, watching the dog.
+  "squares up"(me, view, s) {
+    const heading = s.heading ?? me.doorHeading, look = watchesDog(me, view.world);
+    return { walk: { speed: 0, heading }, pose: { reach: 0, lean: 0, headTilt: look.headTilt }, done: turnedTo(me, heading, 0.05, 0.2) };
+  },
+  // She leans out, facing `heading` (as she faces, if none), and looks
+  // round, watching the dog, for `seconds`.
   "leans out"(me, view, s, mem) {
     mem.since = mem.since ?? view.t;
     const look = watchesDog(me, view.world);
-    return { walk: { speed: 0, heading: look.heading }, pose: { reach: 0, lean: LEAN, headTilt: look.headTilt }, done: view.t - mem.since >= s.seconds };
+    return { walk: { speed: 0, heading: s.heading ?? me.heading }, pose: { reach: 0, lean: LEAN, headTilt: look.headTilt }, done: view.t - mem.since >= s.seconds };
   },
   // She takes the knob, swings it shut at her pace, and lets go once it latches.
   "shuts the door"(me, view) {

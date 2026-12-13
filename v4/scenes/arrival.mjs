@@ -100,10 +100,13 @@ export const cast = {
   wife: { ...wife, steps: [
     { do: "flicks the door open", angle: DOOR_OPEN, ...FLICK, cue: heard("the truck stops") },
     // The dog darts out ahead of her; she steps out behind him, left foot
-    // then right, leans out for a quick look round, and steps back in,
-    // facing out all the while; then, since it's cold, shuts it.
+    // then right, squares up to face straight out, leans out for a quick
+    // look round, and steps back in, facing out all the while; then,
+    // since it's cold, shuts it.
     { do: "steps", to: "out on the step", cue: saw("the dog darts") },
-    { do: "leans out", seconds: 0.8 },
+    { do: "squares up", heading: Math.PI },
+    { do: "leans out", heading: Math.PI, seconds: 0.8 },
+    { do: "squares up" },
     { do: "steps", to: "at the door", reach: 1 },
     { do: "shuts the door" },
     { do: "walk", to: "by the oven" },
