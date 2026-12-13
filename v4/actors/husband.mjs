@@ -510,13 +510,15 @@ const ROUND_IN = [0.5, 1.4];
 // The curve's tightest, about, metres.
 const ROUND_RADIUS = 0.3;
 // It keeps clear of `truck` (truck.mjs CLEAR, and SHAVE more): if it would
-// cut a corner of it, he leaves along `inbound` for less, and turns sooner;
-// if no curve clears it, that's a mistake in the way he was sent, and it throws.
+// cut a corner of it, he leaves along `inbound` for less and turns sooner,
+// or comes in along `outbound` for less; if no curve clears it, that's a
+// mistake in the way he was sent, and it throws.
 const SHAVE = 0.04;
 function roundInto(from, inbound, to, outbound, [a, b], truck) {
   const [ix, iz] = dirOf(inbound), [ox, oz] = dirOf(outbound), solid = { box: footprint(truck), clear: TRUCK_CLEAR + SHAVE };
-  for (let lead = a; lead > 0.05; lead *= 0.8) {
-    const p = [from, [from[0] + ix * lead, from[1] + iz * lead], [to[0] - ox * b, to[1] - oz * b], to];
+  // The longest run-in first, and for each the longest lead-out.
+  for (let into = b; into > 0.2; into *= 0.8) for (let lead = a; lead > 0.05; lead *= 0.8) {
+    const p = [from, [from[0] + ix * lead, from[1] + iz * lead], [to[0] - ox * into, to[1] - oz * into], to];
     const at = (k) => [0, 1].map((j) => (1 - k) ** 3 * p[0][j] + 3 * (1 - k) ** 2 * k * p[1][j] + 3 * (1 - k) * k * k * p[2][j] + k ** 3 * p[3][j]);
     const curve = Array.from({ length: 41 }, (_, i) => at(i / 40));
     // Its start may be inside the margin (he is where he is); from there it only draws away or stays clear.

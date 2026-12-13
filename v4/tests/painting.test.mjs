@@ -25,7 +25,7 @@ const W = 1600, H = 900, BODY_HALF = 0.25;
 // nothing of it between him and the camera. He is painted over it.
 test("a body beside the truck's near side, further than its middle, is painted over it", () => {
   const F = run(arrival).frames, f = structuredClone(F[F.length - 1]), t = f.truck;
-  const [fx, fz] = [Math.sin(t.heading), Math.cos(t.heading)], right = 1.3, ahead = 0.5;
+  const [fx, fz] = [Math.sin(t.heading), Math.cos(t.heading)], right = 1.5, ahead = 0.5;
   Object.assign(f.actors.husband, { x: t.x + fz * right + fx * ahead, z: t.z - fx * right + fz * ahead, heading: Math.PI, speed: 0 });
   const camera = lens(f.camera), cam = project(camera, W, H), h = f.actors.husband, tk = truckFigure(cam, t, () => {});
   assert.ok(cam.depth([h.x, 1, h.z]) > tk.fig.d && tk.overlaps(h) && !tk.hides(h), "the case is set up: further than the truck's middle, overlapping it, not hidden");

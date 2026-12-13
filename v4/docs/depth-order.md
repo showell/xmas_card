@@ -131,8 +131,10 @@ Plus a few frames built for hard cases: a man beside the truck's near side (test
 
 ## Decisions
 
-- **A held tree against a third object.** If, say, the dog's head is in front of the held tree's tip but behind his legs, no order of whole objects is right. That stops the frame with an error naming them; nobody should have to spot it in the pictures. In scene 1a the held tree is always above the dog, so it doesn't arise. A separate piece for the held tree is built only when a scene needs it.
-- **Pixels.** Moving to this order may change pixels in scene 1a; it need not be pixel-identical. The changed frames are listed and looked at, as evidence the new order is right. The work's aim is the paradigm: correct by construction, failing fast.
+- **A held tree against a third object.** If, say, the dog's head is in front of the held tree's tip but behind his legs, no order of whole objects is right. That stops the frame with an error naming them. Steve: "Realistically the tree is always going to be 'above' the dog in our initial scene, so they should not overlap. Definitely fail fast rather than have me have to identify it." A separate piece for the held tree is built only when a scene needs it.
+- **Pixels.** Steve: "It doesn't have to be the exact same pixels. We need to focus our attention on making algorithms correct by construction and failing fast. This is why we will work really hard on refactoring the first scene. We need good paradigms going forward." The changed frames are still listed and looked at, as evidence the new order is right.
+- **The truck's parts are solids that only touch,** each its own object in the order (its wheels stand a tyre's width outside its body; the bed's front wall between its sides). Its footprint in the sim is as wide as it is drawn.
+- **A body is one object of several pieces** (a robot: legs, torso, head, each arm), drawn in its own order; the pieces only make its hull hug it.
 
 ## The plan
 

@@ -6,6 +6,7 @@
 // 1.3 m). Pushes its parts into `prims` for the painter (draw/polygons.mjs).
 //
 //   truckArt(prims, cam, wheel, heading)   wheel [x, z] in metres; heading radians
+//   PARTS, WHEELS, WHEEL, WHEEL_AHEAD       its boxes and wheels, its own frame (draw/hulls.mjs reads them)
 
 import { face } from "../draw/polygons.mjs";
 import { shade } from "../draw/colour.mjs";
@@ -14,16 +15,24 @@ import { SIZE } from "./truck_size.mjs";
 // The bed is drawn where the sim has it (truck.mjs SIZE): its floor, its
 // sides and its front wall up to the walls' top.
 const FLOOR = SIZE.bedFloor, WALLS = SIZE.bedWallTop;
-const PARTS = [
+export const PARTS = [
   { b: { x0: -0.85, x1: 0.85, z0: -2.2, z1: 2.2, y0: 0.25, y1: 0.45 }, color: "#333" },
   { b: { x0: -0.9, x1: 0.9, z0: 1.4, z1: 2.2, y0: 0.45, y1: 1.15 }, color: "#c0392b", top: "#d04a3c" },
   { b: { x0: -0.9, x1: 0.9, z0: 0, z1: 1.4, y0: 0.45, y1: 1.9 }, color: "#c0392b", top: "#d04a3c", window: true },
   { b: { x0: -0.9, x1: 0.9, z0: -2.2, z1: 0, y0: 0.45, y1: FLOOR }, color: "#7d241a", top: "#7d241a" },
   { b: { x0: -0.9, x1: -0.78, z0: -2.2, z1: 0, y0: FLOOR, y1: WALLS }, color: "#c0392b", top: "#d04a3c" },
   { b: { x0: 0.78, x1: 0.9, z0: -2.2, z1: 0, y0: FLOOR, y1: WALLS }, color: "#c0392b", top: "#d04a3c" },
-  { b: { x0: -0.9, x1: 0.9, z0: -0.12, z1: 0, y0: FLOOR, y1: WALLS }, color: "#a83024", top: "#d04a3c" },
+  { b: { x0: -0.78, x1: 0.78, z0: -0.12, z1: 0, y0: FLOOR, y1: WALLS }, color: "#a83024", top: "#d04a3c" },
 ];
-const WHEELS = [[-0.95, -1.65], [0.95, -1.65], [-0.95, 1.3], [0.95, 1.3]];
+// The parts are solids that only touch (draw/hulls.mjs orders them as
+// such): the bed's front wall stands between its sides, and the wheels
+// stand outside the body, a tyre's width out.
+// A wheel's radius and its tyre's width (it is drawn as a disc at its centre), metres.
+export const WHEEL = { r: 0.4, width: 0.2 };
+const OUT = 0.9 + WHEEL.width / 2;
+export const WHEELS = [[-OUT, -1.65], [OUT, -1.65], [-OUT, 1.3], [OUT, 1.3]];
+// How far either side of its middle line it reaches, metres: its wheels' outer faces.
+export const HALF_WIDTH = OUT + WHEEL.width / 2;
 export const WHEEL_AHEAD = 1.0;
 
 // A box's faces, as one figure; `P` maps a point of the box's own frame to

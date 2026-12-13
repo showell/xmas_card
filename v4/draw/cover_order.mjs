@@ -1,0 +1,86 @@
+// The painter's order by construction (docs/depth-order.md): who covers
+// whom, from geometry, for a frame's objects. Each object is { name,
+// pieces }, its pieces boxes in the world (world/boxes.mjs). For every
+// two objects whose pieces overlap on the pane, a plane between the
+// pieces says which covers the other: the one on the camera's side. The
+// order paints each object after everything it covers. It throws, naming
+// them, if two objects overlap in space, if two can't be ordered whole
+// (a piece of each covers a piece of the other), or if the order runs in
+// a circle: each is a fault in the world or its pieces, never patched here.
+//
+//   covers(eye, a, b) -> "a" | "b" | null | "overlap"   for two boxes: which
+//     can cover the other seen from `eye` ([x, y, z]); null if neither can
+//     (the eye lies between them)
+//   onPane(cam, b) -> { x0, x1, y0, y1 } or null   the box's extent on the
+//     pane (crew/projection.mjs), null if any corner is behind the lens
+//   coverOrder(cam, objects) -> objects, in the order to paint them
+//   sortCovers(names, edges, far) -> names   edges [under, over]; far(name), a
+//     distance that breaks ties (furthest first); throws on a circle
+
+import { apart, corners } from "../world/boxes.mjs";
+
+const dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
+
+export function covers(eye, a, b) {
+  const s = apart(a, b);
+  if (!s) return "overlap";
+  const e = dot(eye, s.axis);
+  // Some plane in the gap has the eye on a's side exactly when e < bMin,
+  // and on b's when e > aMax; when both, the eye is in the gap, and no
+  // line from it meets both.
+  const aSide = e < s.bMin, bSide = e > s.aMax;
+  return aSide && bSide ? null : aSide ? "a" : "b";
+}
+
+export function onPane(cam, b) {
+  const q = corners(b).map((p) => cam.project(p));
+  if (q.some((v) => !v)) return null;
+  return { x0: Math.min(...q.map((v) => v.x)), x1: Math.max(...q.map((v) => v.x)), y0: Math.min(...q.map((v) => v.y)), y1: Math.max(...q.map((v) => v.y)) };
+}
+// Do two extents meet? An unknown extent (behind the lens) meets everything.
+const meet = (p, q) => !p || !q || (p.x0 < q.x1 && q.x0 < p.x1 && p.y0 < q.y1 && q.y0 < p.y1);
+
+export function coverOrder(cam, objects) {
+  const eye = cam.C, panes = objects.map((o) => o.pieces.map((b) => onPane(cam, b))), edges = [];
+  for (let i = 0; i < objects.length; i++) for (let j = i + 1; j < objects.length; j++) {
+    const A = objects[i], B = objects[j], found = { a: null, b: null };
+    A.pieces.forEach((pa, ia) => B.pieces.forEach((pb, ib) => {
+      const r = covers(eye, pa, pb);
+      if (r === "overlap") throw new Error(`[cover] ${A.name} and ${B.name} overlap in space (${A.name}'s piece ${ia}, ${B.name}'s piece ${ib})`);
+      if (r && meet(panes[i][ia], panes[j][ib])) found[r] = found[r] ?? [ia, ib];
+    }));
+    if (found.a && found.b) throw new Error(`[cover] ${A.name} and ${B.name} can't be ordered whole: ${A.name}'s piece ${found.a[0]} covers ${B.name}'s piece ${found.a[1]}, and ${B.name}'s piece ${found.b[1]} covers ${A.name}'s piece ${found.b[0]}`);
+    if (found.a) edges.push([B.name, A.name]);
+    if (found.b) edges.push([A.name, B.name]);
+  }
+  const byName = new Map(objects.map((o) => [o.name, o]));
+  if (byName.size !== objects.length) throw new Error("[cover] two objects share a name");
+  const far = (n) => Math.max(...byName.get(n).pieces.map((b) => Math.hypot(b.c[0] - eye[0], b.c[1] - eye[1], b.c[2] - eye[2])));
+  return sortCovers(objects.map((o) => o.name), edges, far).map((n) => byName.get(n));
+}
+
+export function sortCovers(names, edges, far) {
+  const after = new Map(names.map((n) => [n, []])), waiting = new Map(names.map((n) => [n, 0]));
+  for (const [under, over] of edges) { after.get(under).push(over); waiting.set(over, waiting.get(over) + 1); }
+  const ready = names.filter((n) => waiting.get(n) === 0), out = [];
+  while (ready.length) {
+    ready.sort((p, q) => far(q) - far(p) || (p < q ? -1 : 1));
+    const n = ready.shift();
+    out.push(n);
+    for (const m of after.get(n)) { waiting.set(m, waiting.get(m) - 1); if (waiting.get(m) === 0) ready.push(m); }
+  }
+  if (out.length < names.length) throw new Error(`[cover] the order runs in a circle: ${circle(names.filter((n) => !out.includes(n)), after).join(" is covered by ")}`);
+  return out;
+}
+
+// A circle among the names left unpainted: walk on from any of them till
+// one comes round again.
+function circle(left, after) {
+  const path = [left[0]];
+  for (;;) {
+    const next = after.get(path[path.length - 1]).find((m) => left.includes(m));
+    const k = path.indexOf(next);
+    if (k >= 0) return [...path.slice(k), next];
+    path.push(next);
+  }
+}

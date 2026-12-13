@@ -25,7 +25,7 @@ import { DT } from "../world/clock.mjs";
 import { dirOf, wrap } from "../world/ground.mjs";
 import { clamp, approach } from "../world/numbers.mjs";
 import { segmentHitsBox } from "../world/segments.mjs";
-import { truckArt } from "./truck_art.mjs";
+import { truckArt, HALF_WIDTH } from "./truck_art.mjs";
 import { SIZE } from "./truck_size.mjs";
 
 export { SIZE };
@@ -73,10 +73,11 @@ export const CLEAR = 0.1;
 export const EDGES = [["seat", "cab door"], ["cab door", "truck west corner"], ["cab door", "truck west rear"], ["truck west rear", "truck rear"], ["truck rear", "tailgate"]];
 
 // Its footprint on the ground: a rectangle from its front bumper to its
-// tailgate, centred a metre behind the wheel.
+// tailgate, centred a metre behind the wheel, as wide as it is drawn
+// (truck_art.mjs HALF_WIDTH, its wheels' outer faces).
 export function footprint(t) {
   const ax = [Math.sin(t.heading), Math.cos(t.heading)];
-  return { c: [t.x - ax[0] * 1.0, t.z - ax[1] * 1.0], ax, hl: (SIZE.wheelToBumper + SIZE.wheelToTailgate) / 2, hw: 0.95 };
+  return { c: [t.x - ax[0] * 1.0, t.z - ax[1] * 1.0], ax, hl: (SIZE.wheelToBumper + SIZE.wheelToTailgate) / 2, hw: HALF_WIDTH };
 }
 
 // The truck's middle, a metre behind its wheel, at bed height.
