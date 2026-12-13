@@ -9,7 +9,9 @@
 //   centre of gravity with a hand under it, an arm over it or a hand either
 //   side squeezing it, or falling or
 //   resting;
-// - the cue: "the tree is off the truck" the frame after it is clear.
+// - the cue: "the tree is off the truck" the frame after it is clear;
+// - in scene 1a, as he carries it, the camera sees his face and his feet
+//   past it, and it passes in front of him, seen whole.
 // Metres, sim frames; tolerances a couple of centimetres, for the bundle
 // pressing in.
 import { test } from "node:test";
@@ -26,6 +28,7 @@ import { stationNearest, offTruck, inFrame } from "../props/tree_carry.mjs";
 import { SIZE as TRUCK } from "../props/truck.mjs";
 import * as study from "../scenes/studies/tree_hoist.mjs";
 import * as arrival from "../scenes/arrival.mjs";
+import { lens } from "../crew/tripod.mjs";
 
 const M = SCALE / 100, ARM = (ROBOT.upper + ROBOT.fore - 0.5) * M;
 const drawn = (h) => rig(h, robotPose("husband", h, SCALE), SCALE);
@@ -53,7 +56,8 @@ for (const [label, scene] of [["the study", study], ["scene 1a", arrival]]) {
   const holding = F.filter((f) => f.tree.held === "husband");
 
   test(`${label}: while he holds the tree, each drawn hand is on the bundle`, () => {
-    for (const f of holding) for (const arm of drawn(f.actors.husband).arms) {
+    for (const f of holding) for (const [i, arm] of drawn(f.actors.husband).arms.entries()) {
+      if (f.actors.husband.pose[`h${i}free`] > 0) continue; // letting go, or free
       const st = stationNearest(f.tree, arm.hand);
       assert.ok(st >= 0.04 && st <= LENGTH - 0.04, `a hand is off the end of the tree at ${f.t} s`);
       assert.ok(Math.abs(outside(f.tree, arm.hand)) <= 0.03, `a hand is ${outside(f.tree, arm.hand).toFixed(3)} m off the bundle at ${f.t} s`);
@@ -65,6 +69,7 @@ for (const [label, scene] of [["the study", study], ["scene 1a", arrival]]) {
       const h = f.actors.husband, R = drawn(h);
       if (h.pose.hands !== 1) continue;
       for (const [i, arm] of R.arms.entries()) {
+        if (h.pose[`h${i}free`] >= 1) continue;
         const want = R.upper(h.pose[`h${i}x`], -h.pose[`h${i}y`], h.pose[`h${i}s`]), d = len(sub(want, arm.shoulder));
         assert.ok(d <= ARM + 1e-6, `a hand is asked for ${d.toFixed(3)} m from its shoulder at ${f.t} s`);
         if (f.tree.held === "husband") assert.ok(d >= 0.35 * ARM, `an arm is folded to ${d.toFixed(3)} m at ${f.t} s`);
@@ -87,7 +92,8 @@ for (const [label, scene] of [["the study", study], ["scene 1a", arrival]]) {
 
   // A netted bundle gives where an arm clamps over it: up to 5 cm.
   test(`${label}: no arm passes through the bundle (it gives 5 cm under a clamping arm)`, () => {
-    for (const f of holding) for (const arm of drawn(f.actors.husband).arms) {
+    for (const f of holding) for (const [i, arm] of drawn(f.actors.husband).arms.entries()) {
+      if (f.actors.husband.pose[`h${i}free`] > 0) continue;
       for (const [a, b] of [[arm.shoulder, arm.elbow], [arm.elbow, arm.hand]]) for (let k = 0.1; k < 0.85; k += 0.1) {
         const p = a.map((v, j) => v + (b[j] - v) * k);
         assert.ok(outside(f.tree, p) >= -0.05, `an arm is ${(-outside(f.tree, p)).toFixed(3)} m inside the bundle at ${f.t} s`);
@@ -164,7 +170,8 @@ for (const [label, scene] of [["the study", study], ["scene 1a", arrival]]) {
       const held = F[i].tree.held === "husband" && F[i - 1].tree.held === "husband";
       for (const k of [0, 1]) {
         const d = len(sub(inFrame(q, b[k].hand), inFrame(p, a[k].hand)));
-        assert.ok(d <= (held || still ? 1.5 : 2.6) * DT, `a hand moves ${(d / DT).toFixed(2)} m/s at ${F[i].t} s`);
+        const free = q.pose[`h${k}free`] >= 1 && !still;
+        assert.ok(d <= ((held && !free) || still ? 1.5 : 2.6) * DT, `a hand moves ${(d / DT).toFixed(2)} m/s at ${F[i].t} s`);
       }
     }
   });
@@ -175,3 +182,20 @@ for (const [label, scene] of [["the study", study], ["scene 1a", arrival]]) {
     assert.ok(offTruck(F[i - 1].tree, F[i - 1].truck) && !offTruck(F[i - 2].tree, F[i - 2].truck));
   });
 }
+
+test("scene 1a: as he carries the tree, the camera sees his face and his feet past it, and the tree in front of him", () => {
+  const F = run(arrival).frames, step = arrival.cast.husband.steps.findIndex((s) => s.do === "carries it");
+  const carrying = F.filter((f) => f.actors.husband.step === step);
+  assert.ok(carrying.length > 30, "he never carries it");
+  for (const f of carrying) {
+    const C = lens(f.camera).position, R = drawn(f.actors.husband);
+    const face = R.headAt(ROBOT.headDepth / 2 * 0 + 0, ROBOT.neck + ROBOT.headH / 2, 0);
+    for (const [what, p] of [["his face", face], ["his left foot", R.legs[0].foot], ["his right foot", R.legs[1].foot]]) {
+      let nearest = Infinity;
+      for (let k = 0.05; k < 0.999; k += 0.01) nearest = Math.min(nearest, outside(f.tree, C.map((v, j) => v + (p[j] - v) * k)));
+      assert.ok(nearest > 0, `the tree hides ${what} at ${f.t} s`);
+    }
+    const depth = (p) => Math.hypot(p[0] - C[0], p[2] - C[2]), h = f.actors.husband;
+    assert.ok(depth(pointAt(f.tree, CG_FROM_BASE)) < depth([h.x, 0, h.z]), `the tree is behind him at ${f.t} s`);
+  }
+});

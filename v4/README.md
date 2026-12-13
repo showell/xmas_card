@@ -180,8 +180,10 @@ of the thing that has it.
   gets far off he stands up on all fours. A planted paw never slides; his
   body turns only while a paw is in the air.
 - **Carried things are held at their centre of gravity.** A tree's sits
-  toward its butt. He carries it there, tucked against his ribs under his
-  left arm, away from the camera. He unloads it as a practised man does:
+  toward its butt. He is right-handed: he takes it on his right and
+  carries it there at his waist, where it hides only his torso. The tree
+  is seen whole, and his face (for his reactions) and his legs (for his
+  motion) always show. He unloads it as a practised man does:
   he draws it out along the bed only until its centre of gravity nears the
   end, walks his hands in to it, lifts it clear and backs it straight out
   before he turns.
