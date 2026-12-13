@@ -146,9 +146,9 @@ of the thing that has it.
 | `outside/` | the exterior (`exterior.mjs`): `yard`, `road`, `sidewalk`, `driveway`, `walkway`, `hedges`, `neighbours`, `firs` |
 | `crew/` | camera 1: the `tripod` and its `operator` |
 | `scenes/` | each scene's call sheet and its continuity |
-| `draw/` | a frame through a camera (`draw.mjs`); the actors' figures (`figures.mjs`; the cat, seen through his window, is drawn by the house): `robot/` (`build`: sizes, colours and what it can draw; `rig`, its limbs reaching by `reach`; `figure`), `quadruped/` (`rig`, `figure`), `dog/` and `cat/` (their parts, rig and figure, the dog's trot and eyes); helpers (`polygons`, `wall_tiles`, `colour`, `shapes`, `faces_camera`) |
+| `draw/` | a frame through a camera (`draw.mjs`); the actors' figures (`figures.mjs`, all four; the house asks for the cat's, seen through his window): `robot/` (`build`: sizes, colours and what it can draw; `rig`, its limbs reaching by `reach`; `figure`), `quadruped/` (`rig`, `figure`, and `eyes`: which face the camera), `dog/` and `cat/` (their parts, rig and figure, the dog's trot and eyes); helpers (`polygons`, `wall_tiles`, `colour`, `shapes`, `faces_camera`) |
 | `tests/` | invariants: the story's sizes (`story`), the scene's continuity, cues and physics (`arrival`), the camera (`camera`), each model's art (`dog_art`, `robot_art`, `cat_art`) |
-| `tools/` | looking and checking (below) |
+| `tools/` | looking and checking (below); `shoot` and `chromium` take the browser tools' pictures, `server` serves v4 to them |
 
 ## Rules learned on the opening scene
 
