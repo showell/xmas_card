@@ -340,16 +340,13 @@ export const tasks = {
     }
     if (out.done) mem.there = true;
     const near = (mem.rounding && curveLeft(mem) < BEND_IN) || mem.there;
-    // Bending in as his feet land, he reaches for the tip already: his
-    // strong hand over the bundle and down onto its top where he will hold
-    // it (the hold worked out for him as he will stand, bent in).
+    // Bending in as his feet land, as far as his reach for the tip will
+    // need (his hands still swinging: the reach itself is the plan's first
+    // milestone, from where his hand is).
     let body = { ...UPRIGHT, ...empty(me.pose) };
     if (near) {
-      const tr = view.world.tree, station = LENGTH - TIP_HOLD;
-      mem.bend = mem.bend ?? bendFor(mem.spot, t.heading, tr, station);
-      mem.tip = mem.tip ?? handsOn({ ...me, x: mem.spot[0], z: mem.spot[1], heading: t.heading, pose: { ...me.pose, ...mem.bend } }, tr, station, TIP_GRIP);
-      mem.reach = mem.reach ?? { via: overTheBundle(me.pose, mem.tip, radiusOf(station)) };
-      body = { ...mem.bend, droop: 0, ...HEAD_FORWARD, ...reachesHands(mem.reach, me.pose, mem.tip, L.hands) };
+      mem.bend = mem.bend ?? bendFor(mem.spot, t.heading, view.world.tree, LENGTH - TIP_HOLD);
+      body = { ...mem.bend, droop: 0, ...HEAD_FORWARD, ...empty(me.pose) };
     }
     if (!mem.there) return { walk: out, pose: { ...body, ...eyesOn(me, view, "tree") } };
     return { walk: { speed: 0, heading: t.heading }, pose: { ...body, ...eyesOn(me, view, "tree") }, done: turnedTo(me, t.heading, 0.01, 0.05) };
@@ -400,10 +397,11 @@ export const tasks = {
     }
     // Where his pivots are now: his body, his hands in the world, his grip.
     const from = (m, ww) => ({ body: bodyOf(m.pose), right: { at: hand(m, strong), hold: ww.tree.held === name ? ww.tree.grip.hold : undefined }, left: { at: hand(m, other) } });
-    // How long a milestone takes: its slowest pivot at his limits.
+    // How long a milestone takes: its slowest pivot at his limits, at the
+    // ease's peak (EASE goes 1.5 times its average speed at its middle).
     const secs = (a, b) => {
       const M = SCALE / 100, d = (p, q) => (p && q ? Math.hypot(...p.map((v, i) => v - q[i])) : 0);
-      return Math.max(0.15, Math.abs(a.body.lean - b.body.lean) / L.poseRates.lean, Math.abs(a.body.hip - b.body.hip) / L.poseRates.hip,
+      return 1.5 * Math.max(0.1, Math.abs(a.body.lean - b.body.lean) / L.poseRates.lean, Math.abs(a.body.hip - b.body.hip) / L.poseRates.hip,
         d(a.right.at, b.right.at) / (L.hands.top * M), d(a.right.hold, b.right.hold) / L.handling.top, b.left.at ? d(a.left.at, b.left.at) / (L.hands.top * M) : 0);
     };
     mem.play = mem.play ?? {};
@@ -432,7 +430,8 @@ export const tasks = {
     if (!tr.held) {
       // The last of his step back settles him on the spot as he leans in.
       const rest = slidBy(tr, slidesOn(tr)), spot = (mem.spot = mem.spot ?? liftSpot(rest, view.world.truck, me));
-      mem.bend = mem.bend ?? bendFor(spot, rest.heading, rest, CG_FROM_BASE, LIFTING);
+      // His shoulders turned toward it, on his strong side, so his other arm needn't cross his chest.
+      mem.bend = mem.bend ?? { ...bendFor(spot, rest.heading, rest, CG_FROM_BASE, LIFTING), twist: STRONG * LIFT_TWIST };
       const body = { ...mem.bend, droop: 0, ...HEAD_FORWARD };
       // And he squares up to it as he leans (it lies a few degrees off his
       // line), a pivot on his feet, so it will sit along his arm.
@@ -465,7 +464,8 @@ export const tasks = {
     // traps a hand against him.
     // His arm is hooked over it already (he lifted it so): his other hand lets go.
     const contacts = easedMove(mem.hands, g.contacts, UNDER_ARM_HANDS, L.regrip.top, L.regrip.accel), regripped = arrived(mem.hands);
-    const out = arrived(mem.out) ? g.hold : easedMove(mem.out, g.hold, [Math.min(g.hold[0], 0.25), g.hold[1], UNDER_ARM[2] + STRONG * SQUASH], L.handling.top, L.handling.accel);
+    // (It moves only once his other hand has let go.)
+    const out = !regripped || arrived(mem.out) ? g.hold : easedMove(mem.out, g.hold, [Math.min(g.hold[0], 0.25), g.hold[1], UNDER_ARM[2] + STRONG * SQUASH], L.handling.top, L.handling.accel);
     const hold = arrived(mem.out) && regripped ? easedMove(mem.back, g.hold, UNDER_ARM, L.handling.top, L.handling.accel) : out;
     // His shoulders stay turned to it till his other hand has let go.
     return { walk: { speed: 0, heading: me.heading }, gait: L.carrying, pose: { ...(regripped ? UPRIGHT : REGRIPPING), ...looks(me, view, why) }, grip: { by: name, at: { ...g, hold, contacts } }, done: arrived(mem.back) && arrived(mem.hands) };
@@ -525,7 +525,8 @@ export const tasks = {
     const hands = arrived(mem.up) ? reachesHands(mem.hands, me.pose, HUNCHED_HANDS, L.hands) : movesHands(mem.up, me.pose, mem.lifted, L.hands);
     if (!mem.backed) {
       const walk = stepsTo(me, mem.spot, L);
-      if (walk.speed !== 0 || Math.abs(me.speed) > 0.03 || !reached(mem.hands)) return { walk, pose: { hip: me.pose.hip, lean: me.pose.lean, droop: HUNCHED.droop, ...hands, ...watching(me, view) } };
+      // He straightens into his hunch as his hands come up off it (crouched, they'd fold).
+      if (walk.speed !== 0 || Math.abs(me.speed) > 0.03 || !reached(mem.hands)) return { walk, pose: { hip: HUNCHED.hip, lean: HUNCHED.lean, droop: HUNCHED.droop, ...hands, ...watching(me, view) } };
       mem.backed = true;
     }
     mem.since = mem.since ?? view.t;
@@ -607,6 +608,8 @@ function braceOn(me, pose, edge) {
   // A bracing arm's elbow points back, as in a push-up (robot/rig.mjs: [forward, up, side]).
   return { [`h${other}x`]: f, [`h${other}y`]: -u, [`h${other}s`]: s, [`h${other}free`]: 0, [`h${other}w`]: 0, [`h${other}ex`]: -1, [`h${other}ey`]: 0, [`h${other}es`]: 0 };
 }
+// Lifting it, his shoulders turned toward it on his strong side, radians.
+const LIFT_TWIST = 0.3;
 // Still bent as he is: his hips, lean and turn.
 const stillBent = (me) => ({ hip: me.pose.hip, lean: me.pose.lean, twist: me.pose.twist ?? 0, droop: 0, ...HEAD_FORWARD });
 // Stepping forward or back to `spot`, along the way he faces, without
@@ -643,6 +646,8 @@ function roundInto(from, inbound, to, outbound, [a, b], fits) {
 }
 // How far along a curve is left from its point i to its end, metres.
 const arcLeft = (curve, i) => { let s = 0; for (let k = i; k < curve.length - 1; k++) s += dist(curve[k], curve[k + 1]); return s; };
+// Following a curve he strays a little off it, so it keeps this much clear, metres.
+const CARRY_MARGIN = 0.1;
 // Do `pieces` (his, and what he holds, as he stands now) stay clear of
 // `solids` all along `curve`, carried rigidly with him, turned to face along it?
 function carriedClear(me, pieces, curve, outbound, solids) {
@@ -650,7 +655,7 @@ function carriedClear(me, pieces, curve, outbound, solids) {
     if (i === 0) return true;
     const h = i < curve.length - 1 ? headingTo(q, curve[i + 1]) : outbound, d = h - me.heading, c = Math.cos(d), s = Math.sin(d);
     const move = ([x, y, z]) => { const dx = x - me.x, dz = z - me.z; return [q[0] + dx * c + dz * s, y, q[1] - dx * s + dz * c]; };
-    return clearOf(pieces.map((p) => moved(p, move)), solids);
+    return clearOf(pieces.map((p) => moved(p, move)), solids, CARRY_MARGIN);
   });
 }
 // How far along the curve is left from the point of it he is at, metres.

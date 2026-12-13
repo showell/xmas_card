@@ -211,7 +211,7 @@ test("scene 1a: as he carries the tree, the camera sees his face and his feet pa
 
 for (const [label, scene] of [["the study", study], ["scene 1a", arrival]]) {
   test(`${label}: he comes to the tree on his side of it, never round behind it`, () => {
-    const F = run(scene).frames, take = scene.cast.husband.steps.findIndex((s) => s.do === "takes hold of the tree");
+    const F = run(scene).frames, take = scene.cast.husband.steps.findIndex((s) => s.do === "unloads it as planned");
     for (const f of F) {
       const h = f.actors.husband, t = f.truck;
       if (h.riding || h.step > take) continue;

@@ -7,7 +7,8 @@
 //   bodyAt(me, pose, at, heading, parts?) -> [solid]   his pieces, posed `pose`
 //     (pose numbers over his own), standing at `at` ([x, z]) facing
 //     `heading`; `parts` keeps only the pieces whose names match it
-//   clearOf(pieces, solids) -> boolean     no piece passes into any solid
+//   clearOf(pieces, solids, margin?) -> boolean   no piece passes into any solid (or
+//     comes within `margin` metres of one)
 //   backOff(fits, most, step) -> metres     the least distance, in `step`s up
 //     to `most`, at which fits(d) holds; throws if none does
 //   walkingHalfWidth(me) -> metres         how far to either side of his
@@ -24,7 +25,7 @@ export function bodyAt(me, pose, at, heading, parts = /./) {
   return robotHull(o, robotPose("husband", o, SCALE), SCALE).filter((p) => parts.test(p.name));
 }
 
-export const clearOf = (pieces, solids) => pieces.every((p) => solids.every((s) => apart(p, s)));
+export const clearOf = (pieces, solids, margin = 0) => pieces.every((p) => solids.every((s) => apart(p, s, margin ? -margin : undefined)));
 
 export function backOff(fits, most, step = 0.01) {
   for (let d = 0; d <= most + 1e-9; d += step) if (fits(d)) return d;
