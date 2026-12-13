@@ -15,7 +15,7 @@ import { WHEEL_AHEAD } from "../../props/truck_art.mjs";
 import { walkingReachAhead, standingHalfWidth } from "../../actors/husband/clearance.mjs";
 import { CONTACT } from "../../world/boxes.mjs";
 import { PLAN } from "../../world/plan.mjs";
-import { onTheGround, halfWidthAt, wheelAt, UNDERSIDE } from "../../props/truck.mjs";
+import { onTheGround, halfWidthAt, wheelAt, UNDERSIDE, SIZE } from "../../props/truck.mjs";
 import { WIDE, start as tripodStart } from "../../crew/tripod.mjs";
 
 const ASKEW = 0.15;
@@ -44,10 +44,13 @@ function spotsFor(world, p) {
   // Along each side, opposite it and a step or two either way (where the
   // truck may be narrower: no wheel); behind it, in line and a step aside.
   const half = standingHalfWidth(me), spots = [];
-  for (const d of [-0.3, 0, 0.3]) spots.push({ at: at(right + d, -2.2 - atTheTruck(me, UNDERSIDE)), heading: t.heading });
+  // What he may brace on: behind it, the bed floor's back edge; beside it, that side's top rim.
+  const at3 = (r, y, f) => [mx + r * c + f * s, y, mz - r * s + f * c], B = SIZE.bedHalfWidth;
+  const backEdge = [at3(-B, SIZE.bedFloor, -2.2), at3(B, SIZE.bedFloor, -2.2)], rim = (side) => [at3(side * 0.9, SIZE.bedWallTop, -2.2), at3(side * 0.9, SIZE.bedWallTop, 0)];
+  for (const d of [-0.3, 0, 0.3]) spots.push({ at: at(right + d, -2.2 - atTheTruck(me, UNDERSIDE)), heading: t.heading, brace: backEdge });
   for (const d of [-0.5, -0.25, 0, 0.25, 0.5]) {
     const wheel = wheelAt(forward + d, half), side = halfWidthAt(forward + d, half) + atTheTruck(me, wheel ? 0 : UNDERSIDE);
-    spots.push({ at: at(-side, forward + d), heading: t.heading + Math.PI / 2 }, { at: at(side, forward + d), heading: t.heading - Math.PI / 2 });
+    spots.push({ at: at(-side, forward + d), heading: t.heading + Math.PI / 2, brace: rim(-1), over: [rim(-1)] }, { at: at(side, forward + d), heading: t.heading - Math.PI / 2, brace: rim(1), over: [rim(1)] });
   }
   return spots;
 }

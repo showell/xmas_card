@@ -24,7 +24,7 @@ import { CONTACT } from "../../world/boxes.mjs";
 // Standing straight; how fast his strong hand moves (his units a second, and a second squared).
 // How fast he steps back, m/s.
 const BACKING = 0.6;
-const STRAIGHT = { hip: 52, lean: 0, twist: 0, droop: 0, headTurn: 0, headTilt: -0.3 };
+const STRAIGHT = { hip: 52, lean: 0, twist: 0, brace: 0, droop: 0, headTurn: 0, headTilt: -0.3 };
 const HAND = { top: 90, accel: 300 };
 // His hand comes down onto a thing from ABOVE it, metres; he holds it out
 // to his strong side at OUT ([forward, up, side] metres, his own frame).
@@ -47,6 +47,14 @@ export function picksUpAndDrops({ body, pace, gait, spotsFor, solidsFor }) {
   };
   const elbowUp = { [`h${strong}ex`]: ELBOW_UP[0], [`h${strong}ey`]: ELBOW_UP[1], [`h${strong}es`]: body.strong * ELBOW_UP[2] };
   const otherHangs = (pose) => { const h = hanging(pose); return Object.fromEntries(["x", "y", "s", "w", "free"].map((k) => [`h${other}${k}`, h[`h${other}${k}`]])); };
+  // Braced, his other hand goes to the edge he braces on (bend.braceAt, his frame), as he bends.
+  const otherKeys = ["x", "y", "s"].map((k) => `h${other}${k}`);
+  const otherBraces = (mem, pose, bend) => {
+    if (!bend.brace) return otherHangs(pose);
+    const [f, u, s] = handAt(body, bend, bend.braceAt), to = [f, -u, s];
+    const v = easedMove(mem, otherKeys.map((k) => pose[k]), to, HAND.top, HAND.accel);
+    return { [`h${other}free`]: 0, [`h${other}w`]: 0, [`h${other}ex`]: null, ...Object.fromEntries(otherKeys.map((k, i) => [k, v[i]])) };
+  };
 
   return function task(me, view, s, mem) {
     const w = view.world, parcel = w.parcels[s.thing], top = [parcel.x, parcel.y + parcel.size / 2, parcel.z];
@@ -84,7 +92,7 @@ export function picksUpAndDrops({ body, pace, gait, spotsFor, solidsFor }) {
       mem.to = mem.to ?? hand(sp.bend, p);
       mem.via = mem.via ?? hand(sp.bend, [p[0], p[1] + ABOVE, p[2]]);
       mem.reach = mem.reach ?? {};
-      const h = moveHand(mem.reach, me.pose, mem.via, mem.to), pose = { ...sp.bend, droop: 0, headTurn: 0, headTilt: 0.3, hands: 1, [`h${strong}free`]: 0, [`h${strong}w`]: 0, ...elbowUp, ...h.numbers, ...otherHangs(me.pose) };
+      const h = moveHand(mem.reach, me.pose, mem.via, mem.to), pose = { hip: sp.bend.hip, lean: sp.bend.lean, twist: sp.bend.twist, brace: sp.bend.brace, droop: 0, headTurn: 0, headTilt: 0.3, hands: 1, [`h${strong}free`]: 0, [`h${strong}w`]: 0, ...elbowUp, ...h.numbers, ...otherBraces((mem.braceHand = mem.braceHand ?? {}), me.pose, sp.bend) };
       const bentAll = ["hip", "lean", "twist"].every((k) => Math.abs((me.pose[k] ?? 0) - sp.bend[k]) < 1e-6);
       if (!h.done || !bentAll) return { ...still, pose };
       mem.phase = "lift";
