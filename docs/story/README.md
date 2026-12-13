@@ -1,0 +1,26 @@
+# The story
+
+The Christmas card's story, kept as the earlier versions of the card told
+it. Their code is gone; the story stands, and v4 (../../v4/) films it
+scene by scene.
+
+**The truth**, agreed with the director; where these disagree with
+anything older, they win:
+
+- [characters.md](characters.md): the cast and their beats, scene by scene.
+- [roles.md](roles.md): the roles on the set (director, editor, crew,
+  actors, set and props, sound, script supervisor, showrunner) and their
+  principles.
+- [machines.md](machines.md): every prop and actor as a state machine,
+  what moves each, and the guards between them.
+- [shots.md](shots.md): the director's shot list.
+
+**The earlier tellings**, for where the truth is silent:
+
+- [story-plan.md](story-plan.md): v2's plan, the whole card scene by
+  scene, with its shots and holds.
+- [beats-v1.md](beats-v1.md): v1's beat sheet, the whole card timed beat
+  by beat with its shots.
+
+These docs mention code of the earlier versions (`script.js`, `v2/engine/`,
+`story/`); that code is gone, and the mentions are history.

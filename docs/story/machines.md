@@ -6,7 +6,7 @@ ornaments' journeys and counts, follow from them and can't come out
 wrong. It is a design only: the code in `story/machines.js` still holds
 an older story, and a later lane rewrites it from this doc.
 
-**v3 note.** The v3 rewrite builds its own engine ([architecture.md](architecture.md)). Where this doc names `v2/engine/...`, that is v2's mechanism, the source to crib from, and the gaps in section 9 are what v3's engine must cover from the start.
+**Note.** The code this doc names (`v2/engine/...`, `story/machines.js`) is gone; the machines it describes, each prop's states and what moves it, are the story's, and they stand.
 
 **Sources.** [characters.md](characters.md) is the story and has
 authority over everything here. [roles.md](roles.md) gives the roles; its

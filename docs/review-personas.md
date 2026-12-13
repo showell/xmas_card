@@ -1,5 +1,9 @@
 # Reviewing a cut: the personas
 
+**Note.** Written for v1's card; its tools (`tools/...`, `script.js`) are
+gone. The personas, what each judges and the questions each must answer,
+stand for any cut, v4's included.
+
 Every round of the card ends with a cold review. A reviewer who has not
 seen the work in progress watches the new cut and says whether it can go
 out. The review is done by several **personas**, each watching for one

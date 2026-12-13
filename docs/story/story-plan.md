@@ -1,13 +1,13 @@
 # The card, v2: the story plan
 
-**Superseded where they differ:** [characters.md](../../v3/docs/characters.md) (the agreed cast and their beats) and [roles.md](../../v3/docs/roles.md) (the roles on the set and their principles). They were agreed after this plan was written. Where this plan disagrees with them, they win. The known differences: the trip over the dog is cut; the cat's window sill and chair; the pine-needle clue (not glitter); the dog as a stunned witness with the ornaments at his paws; the wife stays in the kitchen; the first sproing knocks the camera; the crew is free and invisible (section 4's operators are retired).
+**Superseded where they differ:** [characters.md](characters.md) (the agreed cast and their beats) and [roles.md](roles.md) (the roles on the set and their principles). They were agreed after this plan was written. Where this plan disagrees with them, they win. The known differences: the trip over the dog is cut; the cat's window sill and chair; the pine-needle clue (not glitter); the dog as a stunned witness with the ornaments at his paws; the wife stays in the kitchen; the first sproing knocks the camera; the crew is free and invisible (section 4's operators are retired).
 
 This is the script of the v2 card, written the way the code will hold it:
 every character and prop is a state machine, and every change of state is
 a named event with an actor. Each event says what kind it is: a
 character's **choice** (with the trait it comes from), a **reply** to
 another character, or a **consequence** of an earlier event. The engine
-that runs it is in [engine-design.md](engine-design.md).
+that ran it (v2's engine design) is gone with v2's code.
 
 The old card (the files at the repo's root) is the reference for the
 storyline and the art. v2 keeps the general storyline, not the old card's
