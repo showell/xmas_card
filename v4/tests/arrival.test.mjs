@@ -64,13 +64,15 @@ test("the swinging door never passes through anyone", () => {
   }
 });
 
-test("the door never swings free: while it moves, her hand is on its knob, within reach", () => {
-  for (const f of F) {
-    if (Math.abs(f.door.omega) < 0.01) continue;
-    const w = f.actors.wife;
-    assert.ok(w.pose.reach > 0.9, `the door swings with no hand on it at ${f.t} s`);
-    assert.ok(reachesKnob(w, f.door.angle), `the knob is out of her reach at ${f.t} s`);
+test("the door moves only by her hand, or coasting from it: let go, it only slows, and comes to rest where she meant", () => {
+  for (let i = 1; i < F.length; i++) {
+    const f = F[i], was = F[i - 1], w = was.actors.wife, d = f.door.omega, d0 = was.door.omega;
+    if (Math.abs(d) < 1e-9) continue;
+    if (w.holdingKnob) { assert.ok(reachesKnob(w, was.door.angle), `the knob is out of her reach at ${f.t} s`); continue; }
+    assert.ok(Math.abs(d) <= Math.abs(d0) + 1e-9 && Math.sign(d) === Math.sign(d0), `the door speeds up with no hand on it at ${f.t} s`);
   }
+  const aimed = scene.cast.wife.steps[0].angle, rests = Math.max(...F.map((f) => f.door.angle));
+  assert.ok(Math.abs(rests - aimed) < (5 * Math.PI) / 180, `it rests at ${(rests * 180 / Math.PI).toFixed(1)} degrees, not the ${(aimed * 180 / Math.PI).toFixed(1)} she meant`);
 });
 
 test("she is introduced: she steps into the doorway, in full view, while the dog is out", () => {
@@ -116,25 +118,32 @@ test("the dog darts: he goes the frame he has room, and is out over the threshol
   assert.ok(secs(goes, clears) < 1.1, `he clears the threshold ${secs(goes, clears).toFixed(2)} s after he goes`);
 });
 
-test("she leans out as soon as the dog clears the threshold, watches him a second, and shuts the door gently", () => {
-  const clears = madeAt("the dog clears the threshold");
-  assert.ok(clears > 0);
-  const leans = firstAfter(clears, (f) => f.actors.wife.speed > 0.05);
-  assert.ok(secs(clears, leans) < 0.3, `she leans out ${secs(clears, leans).toFixed(2)} s after he clears the threshold`);
-  // A real second leaning out, then she steps back, and the door starts
-  // shutting as soon as she is back by it.
-  const out = firstAfter(leans, (f) => Math.abs(f.actors.wife.speed) < 0.02);
-  const back = firstAfter(out, (f) => f.actors.wife.speed < -0.05);
-  assert.ok(secs(out, back) >= 1.0 && secs(out, back) < 1.5, `she starts back ${secs(out, back).toFixed(2)} s after she leans out`);
-  const there = firstAfter(back, (f) => Math.abs(f.actors.wife.speed) < 0.02);
-  const closing = firstAfter(there, (f) => f.door.omega < -0.05);
-  assert.ok(secs(there, closing) < 0.5, `the door starts shutting ${secs(there, closing).toFixed(2)} s after she is back`);
-  const shut = firstAfter(closing, (f) => f.door.angle === 0);
+test("she flicks the door ten degrees and lets it go; as the dog darts she steps out behind him, leans out, steps back in without turning, and pulls it shut by its outer knob, gently", () => {
+  const stop = soundAt("the truck stops"), w0 = F[stop].actors.wife;
+  // She lets go at about ten degrees.
+  const free = firstAfter(stop, (f) => !f.actors.wife.holdingKnob && f.door.angle > 0);
+  const at = (F[free].door.angle * 180) / Math.PI;
+  assert.ok(at > 5 && at < 20, `she lets go at ${at.toFixed(1)} degrees`);
+  // As he darts, she steps out after him, across the threshold.
+  const darts = madeAt("the dog darts"), steps = firstAfter(darts, (f) => f.actors.wife.speed > 0.05);
+  assert.ok(darts > 0 && secs(darts, steps) < 0.3, `she steps out ${secs(darts, steps).toFixed(2)} s after he darts`);
+  const out = firstAfter(steps, (f) => f.actors.wife.z < PLAN.F);
+  assert.ok(out > 0, "she never crosses the threshold");
+  // She leans out to look.
+  assert.ok(F.some((f) => f.actors.wife.z < PLAN.F && f.actors.wife.pose.lean > 0.25), "she never leans out");
+  // Back in, by her spot, she shuts it: from the door's outer side, gently.
+  const closing = firstAfter(out, (f) => f.door.omega < -0.05), shut = firstAfter(closing, (f) => f.door.angle === 0);
+  assert.ok(closing > 0 && shut > closing, "she never shuts it");
+  const w = F[closing].actors.wife, a = F[closing - 1].door.angle, [hx, hz] = PLAN.door.hinge;
+  assert.ok(w.z > PLAN.F && (w.x - hx) * Math.sin(a) - (w.z - hz) * Math.cos(a) > 0, "she shuts it from its inner side");
   for (const f of F.slice(closing, shut)) assert.ok(Math.abs(f.door.omega) <= 1.6, `she shuts it hard at ${f.t} s`);
+  // Facing out the whole time: she never turns round.
+  for (const f of F.slice(stop, shut + 1)) assert.ok(Math.abs(wrap(f.actors.wife.heading - w0.heading)) < 0.1, `she turns at ${f.t} s`);
 });
 
 test("at the door she watches the dog, frame by frame, her head tilted down to him", () => {
-  const watching = F.filter((f) => f.actors.wife.step >= 0 && f.actors.wife.step <= 4 && (f.actors.wife.holdingKnob || f.actors.wife.at === "on the threshold"));
+  const atDoor = ["flicks the door open", "steps", "leans out"], stop = soundAt("the truck stops");
+  const watching = F.slice(stop).filter((f) => atDoor.includes(scene.cast.wife.steps[f.actors.wife.step]?.do));
   assert.ok(watching.length > 60);
   const off = watching.filter((f) => {
     const w = f.actors.wife, d = f.actors.dog, want = Math.min(0.7, Math.atan2(1.25, Math.max(0.5, dist([w.x, w.z], [d.x, d.z]))));

@@ -3,7 +3,7 @@
 
 import * as windows from "./windows.mjs";
 
-export const SIZE = { width: 4.1, windowWidth: 1.6, windowFromWest: 0.9, sillDepth: 0.45, arch: [0.4, 3.0] };
+export const SIZE = { width: 4.1, windowWidth: 1.6, windowFromWest: 0.9, sillDepth: 0.45, arch: [0.0, 3.0] };
 
 export function place(box) {
   const F = box.z0;
@@ -15,12 +15,13 @@ export function place(box) {
     box, window, sill,
     arch: { name: "arch", x: box.x0, a: F + SIZE.arch[0], b: F + SIZE.arch[1] },
     // The cat's sill, and the floor just inside it, where he jumps down to;
-    // where the dog waits to be let out, just through the arch, out of sight
-    // of the street behind the front wall; and the arch's front end, his way
-    // into the hall.
+    // where the dog waits to be let out, his whole side along the front
+    // wall, most of him in the living room, his snout through the arch at
+    // the front doorway's edge (he faces it), out of sight of the street;
+    // and the arch's front end, his way into the hall.
     spots: {
       sill: [(sill.x0 + sill.x1) / 2, F + 0.25], "below the sill": [(sill.x0 + sill.x1) / 2 - 0.25, F + 1.0],
-      "dog waits": [box.x0 + 0.6, F + 0.55], "arch, front end": [box.x0, F + 0.55],
+      "dog waits": [box.x0 + 0.05, F + 0.18], "arch, front end": [box.x0, F + 0.55],
     },
   };
 }

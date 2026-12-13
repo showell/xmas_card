@@ -79,8 +79,18 @@ thing that has it.
   sorted at their eaves.
 - **Carried things are held at their centre of gravity.** He carries the
   tree at its middle, under his arm, on the side away from the camera.
-- **A door is pulled by its knob.** Whoever opens it stands clear of its
-  swing, and a test checks that the swing never passes through anyone.
+- **A door is pulled by its knob, and coasts.** Whoever opens it stands
+  clear of its swing, and a test checks that the swing never passes through
+  anyone. Let go, it coasts on its momentum against its hinge's friction to
+  a definite rest; someone who knows the door (she has let the dog out a
+  thousand times) flicks it just hard enough to coast to the angle she
+  wants (`house/door_coast.mjs`). Let go, it only slows.
+- **Practised moves are the efficient ones.** She flicks the door ten
+  degrees and lets it swing; the dog, waiting with his side to the front
+  wall and his snout at the jamb, darts the instant there is room; she
+  steps out behind him (he is faster than she needs to be), leans out to
+  look, steps back in without turning, and pulls the door shut by its outer
+  knob. Nobody is in anybody's way.
 - **One event leads to the next.** Every cue is an explicit sound or event
   (the engine cutting, the dog clearing the threshold, the dog three feet
   out), and each reaction is tested to follow its cue within a reaction

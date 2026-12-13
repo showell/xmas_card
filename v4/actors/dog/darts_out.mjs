@@ -1,12 +1,14 @@
-// The dog darts out of the front door: from the living room through the
-// arch, past her legs, and out on the slant, straight for `toward` (never
+// The dog darts out of the front door: from where he waits in the arch,
+// his snout at the doorway (between her and the front wall), through the
+// doorway the instant it is open enough,
+// and out on the slant, straight for `toward` (never
 // toward the camera: he is the watcher). Off the mark like a shot, braking
 // into each corner of his way, slowing to a trot a metre and a half past
 // the door; on he trots along the same line until `until` (view, me).
 //
-// The events he makes, for whoever is watching: "the dog clears the
-// threshold" (all of him past the door's line), and "the dog is out the
-// door" (three feet out).
+// The events he makes, for whoever is watching: "the dog darts" (he is
+// off), "the dog clears the threshold" (all of him past the door's line),
+// and "the dog is out the door" (three feet out).
 
 import { headingTo, dist, wrap } from "../../world/ground.mjs";
 import { SPOTS } from "../../world/places.mjs";
@@ -26,16 +28,16 @@ import { gazesAtOwner } from "./watches.mjs";
 // before he slows to a trot; the room he wants between the door and his way.
 const THREE_FEET = 0.914, DART = 1.5, ROOM = 0.2;
 
-// His way out: through the arch, past her, and on along the slant toward
+// His way out: through the doorway, and on along the slant toward
 // `toward`, a metre beyond it.
 export function wayOut(toward) {
-  const from = SPOTS["past her"], len = dist(from, toward), on = (len + 1) / len;
-  return [SPOTS["arch, front end"], from, [from[0] + (toward[0] - from[0]) * on, from[1] + (toward[1] - from[1]) * on]];
+  const from = SPOTS["in the doorway"], len = dist(from, toward), on = (len + 1) / len;
+  return [from, [from[0] + (toward[0] - from[0]) * on, from[1] + (toward[1] - from[1]) * on]];
 }
 // Is the door open enough for him? Its panel, hinge to free edge, is clear
-// of his way out by his half width and a little room.
+// of his way out, from where he waits, by his half width and a little room.
 export function roomToGo(door, toward) {
-  const panel = [PLAN.door.hinge, doorEdge(door.angle)], way = wayOut(toward);
+  const panel = [PLAN.door.hinge, doorEdge(door.angle)], way = [SPOTS["dog waits"], ...wayOut(toward)];
   for (let i = 0; i + 1 < way.length; i++) if (segmentsApart(panel, [way[i], way[i + 1]]) < HALF_WIDTH + ROOM) return false;
   return true;
 }
@@ -44,7 +46,8 @@ export function dartsOut(me, view, s, mem) {
   mem.points = mem.points ?? wayOut(s.toward);
   // Like a runner, he leans into each turn a little before its corner.
   const out = followPath(me, mem.points, mem, RUN, DARTING, LEAD);
-  const events = [];
+  const events = mem.off ? [] : [{ name: "the dog darts" }];
+  mem.off = true;
   if (!mem.cleared && me.z < PLAN.F - HALF_LENGTH) { mem.cleared = true; events.push({ name: "the dog clears the threshold" }); }
   if (!mem.out && me.z < PLAN.F - THREE_FEET) { mem.out = true; events.push({ name: "the dog is out the door" }); }
   const past = PLAN.F - me.z;

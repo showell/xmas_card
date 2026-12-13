@@ -48,7 +48,8 @@ import * as operator from "../crew/operator.mjs";
 import * as continuity from "./arrival_continuity.mjs";
 import { SPOTS, ROOMS } from "../world/places.mjs";
 import { headingTo } from "../world/ground.mjs";
-import { FRONT_DOOR, fromPanel } from "../house/door_opening.mjs";
+import { FRONT_DOOR, doorEdge } from "../house/door_opening.mjs";
+import { segmentsApart } from "../world/segments.mjs";
 import { roomToGo } from "../actors/dog/darts_out.mjs";
 export { WIDE as camera } from "../crew/tripod.mjs";
 export { rolling } from "../crew/operator.mjs";
@@ -65,19 +66,23 @@ function fromDriveway([x, z]) {
 
 // Where the dog heads out for: two feet from the driveway, two metres in from the street.
 const OUT_TOWARD = [ROOMS.driveway.x1 + TWO_FEET, ROOMS.driveway.z0 + 3.0];
-// How far she opens the front door: just enough to let the dog out and to
-// lean out herself (the panel clear of where she leans by her half width
-// and a little), and a hair more.
-const LEANS_CLEAR = 0.35;
+// How far she sends the front door open: just far enough, and a hair more,
+// that the dog has room, that its panel is clear of her way out onto the
+// step by her half width and a little, and that, back at her spot, she
+// stands on its outer side, to pull it shut by its outer knob.
+const CLEAR_OF_HER = 0.35;
 function openEnough() {
+  const at = SPOTS["at the door"], out = SPOTS["out on the step"], [hx, hz] = FRONT_DOOR.hinge;
   for (let a = 0; a <= FRONT_DOOR.stopRadians; a += 0.01) {
-    if (roomToGo({ angle: a }, OUT_TOWARD) && fromPanel(SPOTS["on the threshold"], a) >= LEANS_CLEAR) return a + 0.05;
+    const panel = [FRONT_DOOR.hinge, doorEdge(a)], outerSide = (at[0] - hx) * Math.sin(a) - (at[1] - hz) * Math.cos(a) > 0;
+    if (roomToGo({ angle: a }, OUT_TOWARD) && segmentsApart(panel, [at, out]) >= CLEAR_OF_HER && outerSide) return a + 0.05;
   }
   throw new Error("[arrival] the door can't open far enough for the dog and her");
 }
 const DOOR_OPEN = openEnough();
-// She opens it briskly, to let him out (her hand's spring, door_opening.mjs guide).
-const BRISK = { stiffness: 40, damping: 11, most: 40 };
+// She flicks it: pulls it about ten degrees open and lets it go, and it
+// coasts on to DOOR_OPEN; her pull, no harder than MOST.
+const FLICK = { release: (10 * Math.PI) / 180, most: 40 };
 
 export const cast = {
   husband: { ...husband, steps: [
@@ -93,13 +98,12 @@ export const cast = {
     { do: "hunches over it", seconds: 1.5 },
   ] },
   wife: { ...wife, steps: [
-    { do: "opens the door", angle: DOOR_OPEN, gains: BRISK, cue: heard("the truck stops") },
-    // Once the dog clears the threshold she lets go (the door, at rest,
-    // stays open) and leans out onto it, in full view, to see he doesn't
-    // run off; a second later she steps back and, since it's cold, shuts it.
-    { do: "holds the door open", angle: DOOR_OPEN, until: saw("the dog clears the threshold"), react: 0.15 },
-    { do: "steps", to: "on the threshold" },
-    { do: "watches", seconds: 1.0 },
+    { do: "flicks the door open", angle: DOOR_OPEN, ...FLICK, cue: heard("the truck stops") },
+    // The dog darts out ahead of her; she steps out behind him, left foot
+    // then right, leans out for a quick look round, and steps back in,
+    // facing out all the while; then, since it's cold, shuts it.
+    { do: "steps", to: "out on the step", cue: saw("the dog darts") },
+    { do: "leans out", seconds: 0.8 },
     { do: "steps", to: "at the door", reach: 1 },
     { do: "shuts the door" },
     { do: "walk", to: "by the oven" },

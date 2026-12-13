@@ -16,9 +16,11 @@ import * as tripod from "../crew/tripod.mjs";
 import * as operator from "../crew/operator.mjs";
 
 // Before "action": the truck coming along the north lane with him at the
-// wheel and the tree in its bed; the door shut, her inside holding its
-// knob, the dog sitting in the living room just through the arch, out of
-// sight, facing the door; the cat lying on the sill, facing west;
+// wheel and the tree in its bed; the door shut, her inside beside it,
+// facing out, her right hand on its knob, the dog sitting in the arch from
+// the living room, his snout at the doorway's edge, between her and the
+// front wall, both out of sight; the cat lying on
+// the sill, facing west;
 // the camera on the establishing wide.
 export function start() {
   return {
@@ -29,8 +31,8 @@ export function start() {
     crew: { operator: operator.start() },
     actors: {
       husband: husband.start([0, 0, -Math.PI / 2]),
-      wife: wife.start("at the door", headingTo(SPOTS["at the door"], SPOTS["on the threshold"]), { holdingKnob: true }),
-      dog: dog.start("dog waits", headingTo(SPOTS["dog waits"], [PLAN.door.mid, PLAN.F]), "sit", "husband"),
+      wife: wife.start("at the door", headingTo(SPOTS["at the door"], SPOTS["out on the step"]), { holdingKnob: true }),
+      dog: dog.start("dog waits", headingTo(SPOTS["dog waits"], SPOTS["in the doorway"]), "sit", "husband"),
       cat: cat.start("sill", -Math.PI / 2),
     },
   };

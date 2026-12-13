@@ -17,12 +17,12 @@ export const gait = { accel: 1.4, decel: 2.0, yawRate: 2.4, yawAccel: 8 };
 const WALK = 1.1;
 // How far her hand reaches from where she stands.
 export const ARM_REACH = 0.95;
-export const poseRates = { reach: 3, headTilt: 2.5 };
+export const poseRates = { reach: 3, headTilt: 2.5, lean: 1.2 };
 
 // `holdingKnob`: she starts with her hand on the front door's knob, facing the doorway.
 export function start(spot, heading, { holdingKnob = false } = {}) {
   const [x, z] = SPOTS[spot];
-  return { x, z, heading, doorHeading: heading, speed: 0, yaw: 0, odometer: 0, at: spot, pose: { reach: holdingKnob ? 1 : 0, headTilt: 0 }, holdingKnob };
+  return { x, z, heading, doorHeading: heading, speed: 0, yaw: 0, odometer: 0, at: spot, pose: { reach: holdingKnob ? 1 : 0, headTilt: 0, lean: 0 }, holdingKnob };
 }
 
 export const tasks = {

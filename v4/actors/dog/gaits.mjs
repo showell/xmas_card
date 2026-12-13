@@ -10,6 +10,7 @@ export const TURNING = { accel: 2.2, decel: 3, yawRate: 1.6, yawAccel: 6 };
 
 // His top speeds (m/s): the dart, and the trot.
 export const RUN = 4.0, TROT = 0.96;
-// Darting, he takes a corner turned a radian at CORNER m/s (sharper, slower),
+// Darting, he takes a corner turned a radian at CORNER m/s (sharper, slower;
+// he is quick and supple),
 // and leans into it LEAD seconds before he reaches it, like a runner.
-export const CORNER = 1.2, LEAD = 0.15;
+export const CORNER = 2.0, LEAD = 0.15;

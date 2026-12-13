@@ -1,38 +1,47 @@
-// What she does at the front door. She stands beside it on the knob's
-// side, where her hand reaches the knob through its whole swing and the
-// door never reaches her. Her hand guides the door (house/door_opening.mjs);
-// she lets go only once it is at rest, so it never swings free. Once she
-// has the knob she keeps her hand on it (`holdingKnob`), even while she
-// waits for a cue. All the while she watches the dog (watches_dog.mjs).
+// What she does at the front door. She has let the dog out a thousand
+// times, so every move is the efficient one. She stands beside it on the
+// knob's side, facing out, the whole time: she never turns round. Her
+// right hand flicks the door open, just ten degrees, and lets it go; she
+// knows how it swings, so it coasts to rest just as far open as she wants
+// (house/door_coast.mjs). The dog darts out; she steps out behind him,
+// left foot then right, leans out for a quick look round, steps back in,
+// and pulls the door shut by its outer knob, facing it as it comes to her.
+// All the while she watches the dog (watches_dog.mjs).
 
 import { wrap, dirOf } from "../../world/ground.mjs";
+import { clamp } from "../../world/numbers.mjs";
+import { DT } from "../../world/clock.mjs";
 import { SPOTS } from "../../world/places.mjs";
 import { brakingSpeed } from "../../pace/braking.mjs";
-import { guide } from "../../house/door_opening.mjs";
+import { guide, HINGE } from "../../house/door_opening.mjs";
+import { speedToCoast } from "../../house/door_coast.mjs";
 import { watchesDog } from "./watches_dog.mjs";
 
-// Her step's top speed; how she stops, as her gait has it.
+// Her step's top speed.
 const STEP = 0.9;
 // Shutting, gently: aimed a little past shut, so the door reaches the frame moving and latches.
 const SHUT = { target: -0.15, gains: { stiffness: 5, damping: 3.5, most: 4 } };
+// How far forward she leans to look out.
+const LEAN = 0.3;
 
 // `gait` is hers (wife.mjs).
 export const doorTasks = (gait) => ({
-  // Her hand on the knob, she pulls the door open to `angle` (as briskly
-  // as `gains` say), watching the dog.
-  "opens the door"(me, view, s) {
-    const d = view.world.door, look = watchesDog(me, view.world), done = Math.abs(d.angle - s.angle) < 0.05 && Math.abs(d.omega) < 0.1;
-    return { walk: { speed: 0, heading: look.heading }, pose: { reach: 1, headTilt: look.headTilt }, door: me.pose.reach >= 0.95 ? guide(d, s.angle, s.gains) : 0, done };
+  // Her hand on the knob, she pulls the door open to `release` (radians,
+  // about ten degrees), at just the speed that will coast it on to rest at
+  // `angle`, and lets it go. Her pull is no harder than `most`.
+  "flicks the door open"(me, view, s) {
+    const d = view.world.door, look = watchesDog(me, view.world);
+    if (d.angle >= s.release) {
+      me.holdingKnob = false;
+      return { walk: { speed: 0, heading: look.heading }, pose: { reach: 0, lean: 0, headTilt: look.headTilt }, door: 0, done: true, keep: true };
+    }
+    const want = speedToCoast(d.angle, s.angle);
+    const push = me.pose.reach >= 0.95 ? clamp((want - d.omega) / DT + HINGE, 0, s.most) : 0;
+    return { walk: { speed: 0, heading: look.heading }, pose: { reach: 1, lean: 0, headTilt: look.headTilt }, door: push };
   },
-  // She holds it at `angle`, watching the dog, until `until` has been true for `react` seconds.
-  "holds the door open"(me, view, s, mem) {
-    if (s.until(view)) mem.sawAt = mem.sawAt ?? view.t;
-    const look = watchesDog(me, view.world), done = mem.sawAt !== undefined && view.t - mem.sawAt >= (s.react ?? 0);
-    return { walk: { speed: 0, heading: look.heading }, pose: { reach: 1, headTilt: look.headTilt }, door: guide(view.world.door, s.angle), done, keep: true };
-  },
-  // A step or two straight ahead or straight back along facing the doorway,
-  // to where `to` lies along it, her eyes on the dog; `reach`, her hand out
-  // as she goes. She lets go of the knob to step (the door, at rest, stays).
+  // A step or two straight ahead or straight back, facing out (never
+  // turning), to where `to` lies along her line; `reach`, her hand out as
+  // she goes. She lets go of the knob to step (the door, at rest, stays).
   "steps"(me, view, s) {
     me.holdingKnob = false;
     const [dx, dz] = dirOf(me.doorHeading), to = SPOTS[s.to], look = watchesDog(me, view.world);
@@ -40,18 +49,18 @@ export const doorTasks = (gait) => ({
     const speed = Math.abs(left) > 0.02 ? Math.sign(left) * Math.min(STEP, brakingSpeed(gait.decel, Math.abs(left))) : 0;
     const done = Math.abs(left) <= 0.02 && Math.abs(me.speed) < 0.02 && Math.abs(wrap(me.heading - me.doorHeading)) < 0.08;
     if (done) me.at = s.to;
-    return { walk: { speed, heading: me.doorHeading }, pose: { reach: s.reach ?? 0, headTilt: look.headTilt }, done };
+    return { walk: { speed, heading: me.doorHeading }, pose: { reach: s.reach ?? 0, lean: 0, headTilt: look.headTilt }, done };
   },
-  // She leans out and watches the dog, for `seconds`.
-  "watches"(me, view, s, mem) {
+  // She leans out and looks round, watching the dog, for `seconds`.
+  "leans out"(me, view, s, mem) {
     mem.since = mem.since ?? view.t;
     const look = watchesDog(me, view.world);
-    return { walk: { speed: 0, heading: look.heading }, pose: { reach: 0, headTilt: look.headTilt }, done: view.t - mem.since >= s.seconds };
+    return { walk: { speed: 0, heading: look.heading }, pose: { reach: 0, lean: LEAN, headTilt: look.headTilt }, done: view.t - mem.since >= s.seconds };
   },
   // She takes the knob, swings it shut at her pace, and lets go once it latches.
   "shuts the door"(me, view) {
     const d = view.world.door, shut = d.angle === 0 && d.omega === 0, onKnob = me.pose.reach >= 0.95;
     me.holdingKnob = !shut;
-    return { walk: { speed: 0, heading: me.doorHeading }, pose: { reach: shut ? 0 : 1, headTilt: 0 }, door: !shut && onKnob ? guide(d, SHUT.target, SHUT.gains) : 0, done: shut };
+    return { walk: { speed: 0, heading: me.doorHeading }, pose: { reach: shut ? 0 : 1, lean: 0, headTilt: 0 }, door: !shut && onKnob ? guide(d, SHUT.target, SHUT.gains) : 0, done: shut };
   },
 });

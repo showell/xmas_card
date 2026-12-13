@@ -17,17 +17,15 @@ export function place(hall, hallWidth, F) {
   const spots = {
     doorstep: [door.mid, F - 0.7],
     "inside the doorway": [door.mid - 0.15, F + 0.3],
-    // Where she opens it, holds it and shuts it: on the knob's side, beside
-    // the jamb, her hand on the knob through its whole swing, out of its way.
+    // Where she opens it and shuts it: on the knob's side, beside the jamb,
+    // out of its swing, facing out; her right hand reaches the knob.
     "at the door": [door.b - 0.05, F + 0.88],
-    // The dog's way out, from the living room: in front of her (between her
-    // and the doorway), then out on the slant.
-    "past her": [door.mid + 0.25, F + 0.2],
+    // His way through the doorway, clear of its east jamb.
+    "in the doorway": [door.b - 0.35, F],
+    // Where she steps out to look: two steps from her spot, through the
+    // doorway, out on the front step.
+    "out on the step": [door.b - 0.32, F - 0.2],
   };
-  // Where she leans out to look, in full view: half a step (0.5 m) from
-  // her spot toward the middle of the doorway.
-  const at = spots["at the door"], mid = [door.mid, F], len = Math.hypot(mid[0] - at[0], mid[1] - at[1]);
-  spots["on the threshold"] = [at[0] + ((mid[0] - at[0]) * 0.5) / len, at[1] + ((mid[1] - at[1]) * 0.5) / len];
   return { door, opening: { name: "front doorway", z: F, a: door.a, b: door.b }, spots };
 }
 

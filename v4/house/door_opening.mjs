@@ -1,6 +1,9 @@
 // How the front door swings: an angle (0 shut, up to its stop) and an
-// angular velocity. A hand's push changes the velocity; friction slows it;
-// the stop holds it; shutting it on the frame latches it, with a thunk.
+// angular velocity. A hand's push changes the velocity; two frictions slow
+// it: the air's drag, more the faster it swings, and the hinge's, a steady
+// drag that brings a coasting door to rest at a definite angle (and holds
+// it there against a push too weak to beat it). The stop holds it;
+// shutting it on the frame latches it, with a thunk.
 //
 //   door: { angle, omega, push }
 
@@ -9,7 +12,16 @@ import { PLAN } from "../world/plan.mjs";
 import { fromSegment } from "../world/segments.mjs";
 
 export const FRONT_DOOR = { hinge: PLAN.door.hinge, width: PLAN.door.width, height: PLAN.door.height, stopRadians: PLAN.door.stopRadians };
-const FRICTION = 1.2;
+// The air's drag (per second) and the hinge's friction (radians a second, each second).
+const DRAG = 0.6;
+export const HINGE = 1.5;
+
+// The swing's change in one frame from momentum, drag, a push and the
+// hinge: its new angular velocity. (No stop, no latch: those are stepDoor's.)
+export function swingOn(omega, push) {
+  const w = omega * Math.exp(-DRAG * DT) + push * DT, f = HINGE * DT;
+  return Math.abs(w) <= f ? 0 : w - Math.sign(w) * f;
+}
 
 // Step 1 of the frame: the door moves on its momentum.
 export function stepDoor(world) {
@@ -20,8 +32,7 @@ export function stepDoor(world) {
     if (door.omega < 0) world.sounds.push({ name: "the front door shuts", at: [(PLAN.door.a + PLAN.door.b) / 2, PLAN.F + 0.1], loud: false });
     door.angle = 0; door.omega = Math.max(0, door.omega);
   }
-  door.omega *= Math.exp(-FRICTION * DT);
-  door.omega += (door.push ?? 0) * DT;
+  door.omega = swingOn(door.omega, door.push ?? 0);
   // Shut against its frame, a push to shut it further does nothing.
   if (door.angle === 0 && door.omega < 0) door.omega = 0;
   door.push = 0;
@@ -29,10 +40,11 @@ export function stepDoor(world) {
 
 // A hand on the knob guiding the door toward an angle: the push it gives
 // this frame, a spring toward `target` damped by the door's own swing, no
-// harder than `most`. Aimed a little past shut, it latches the door.
+// harder than `most`, and what it takes to beat the hinge (the hand feels
+// it). Aimed a little past shut, it latches the door.
 export function guide(door, target, { stiffness = 8, damping = 4, most = 6 } = {}) {
-  const push = stiffness * (target - door.angle) - damping * door.omega;
-  return Math.max(-most, Math.min(most, push));
+  const push = Math.max(-most, Math.min(most, stiffness * (target - door.angle) - damping * door.omega));
+  return push === 0 ? 0 : push + Math.sign(push) * HINGE;
 }
 
 // How far a point [x, z] is from the door's panel, hinge to free edge, at an angle.

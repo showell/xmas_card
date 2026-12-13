@@ -21,7 +21,7 @@ export const ASPECT = 9 / 16;
 // The establishing wide, aimed at the middle of the lot: the whole house.
 const WIDE_AIM = [lotMid, 1.9, PLAN.F - 2], WIDE_FOV = 48;
 // The head's limits: degrees a second, and degrees a second each second.
-export const LIMITS = { yawRate: 5, yawAccel: 4, tiltRate: 3, tiltAccel: 2.5, fovRate: 8, fovAccel: 6 };
+export const LIMITS = { yawRate: 5, yawAccel: 4, tiltRate: 3, tiltAccel: 2.5, fovRate: 11, fovAccel: 9 };
 const RAD = Math.PI / 180;
 
 export function start() {
