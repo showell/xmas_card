@@ -27,6 +27,7 @@ import { SIZE as ROBOT, hipOf, toUpper } from "../world/robot_body.mjs";
 import { robotPose } from "../draw/figures.mjs";
 import { SCALE } from "../actors/husband/size.mjs";
 import { SQUASH } from "../actors/husband/hands.mjs";
+import { quickness } from "../actors/husband.mjs";
 import { LENGTH, CG_FROM_BASE, radiusOf, pointAt, lowest } from "../props/tree.mjs";
 import { stationNearest, offTruck, inFrame } from "../props/tree_carry.mjs";
 import { SIZE as TRUCK } from "../props/truck.mjs";
@@ -170,16 +171,17 @@ for (const [label, scene] of [["the study", study], ["scene 1a", arrival]]) {
     }
   });
 
-  test(`${label}: on foot, his hands move smoothly against his body; holding the tree or standing, no faster than 1.5 m/s`, () => {
+  test(`${label}: on foot, his hands move smoothly against his body; holding the tree or standing, no faster than 1.5 m/s (BRISK times that taking it off the truck)`, () => {
     for (let i = 1; i < F.length; i++) {
       const p = F[i - 1].actors.husband, q = F[i].actors.husband;
       if (p.riding || q.riding) continue;
       const a = drawn(p).arms, b = drawn(q).arms, still = Math.abs(p.speed) < 0.05 && Math.abs(q.speed) < 0.05;
       const held = F[i].tree.held === "husband" && F[i - 1].tree.held === "husband";
+      const quick = Math.max(...[p, q].map((h) => quickness(scene.cast.husband.steps[h.step])));
       for (const k of [0, 1]) {
         const d = len(sub(inFrame(q, b[k].hand), inFrame(p, a[k].hand)));
         const free = q.pose[`h${k}free`] >= 1 && !still;
-        assert.ok(d <= ((held && !free) || still ? 1.5 : 2.6) * DT, `a hand moves ${(d / DT).toFixed(2)} m/s at ${F[i].t} s`);
+        assert.ok(d <= ((held && !free) || still ? 1.5 : 2.6) * quick * DT, `a hand moves ${(d / DT).toFixed(2)} m/s at ${F[i].t} s`);
       }
     }
   });

@@ -34,19 +34,24 @@ import { eyesShown } from "../draw/dog/eyes.mjs";
 import { project } from "../crew/projection.mjs";
 import { lowest, ends } from "../props/tree.mjs";
 import * as scene from "../scenes/arrival.mjs";
+import { quickness } from "../actors/husband.mjs";
 
 const take = run(scene), F = take.frames;
 // Top speeds and turn rates, a little over each body's limits.
 // The cat's: his leap off the sill, and his twist as he leaps.
 const SPEED = { husband: 1.55, wife: 1.45, dog: 4.05, cat: 1.5 };
 const YAW = { husband: 2.45, wife: 2.45, dog: 4.05, cat: 3.05 };
+// Taking the tree off the truck, the husband is quicker than his usual
+// (actors/husband.mjs BRISK, the director's liberty).
+const quick = (n, a, b) => (n === "husband" ? Math.max(...[a, b].map((h) => quickness(scene.cast.husband.steps[h.step]))) : 1);
 
 test("every actor moves continuously, at most its top speed and turn rate", () => {
   for (let i = 1; i < F.length; i++) for (const n of Object.keys(SPEED)) {
     const a = F[i - 1].actors[n], b = F[i].actors[n];
     if (a.riding || b.riding) continue;
-    assert.ok(dist([a.x, a.z], [b.x, b.z]) <= SPEED[n] * DT + 1e-9, `${n} jumps at ${F[i].t} s`);
-    assert.ok(Math.abs(wrap(b.heading - a.heading)) <= YAW[n] * DT + 1e-9, `${n} turns too fast at ${F[i].t} s`);
+    const k = quick(n, a, b);
+    assert.ok(dist([a.x, a.z], [b.x, b.z]) <= SPEED[n] * k * DT + 1e-9, `${n} jumps at ${F[i].t} s`);
+    assert.ok(Math.abs(wrap(b.heading - a.heading)) <= YAW[n] * k * DT + 1e-9, `${n} turns too fast at ${F[i].t} s`);
   }
 });
 

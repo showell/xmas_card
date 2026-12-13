@@ -143,7 +143,8 @@ function apply(world, me, d, cast) {
   else stepWalker(me, d.walk ?? { speed: 0, heading: me.heading }, d.gait ?? cast.gait);
   // A leap starts now: the body leaves the ground in the next frame.
   if (d.leap) { me.flight = { ...d.leap }; me.speed = 0; me.yaw = 0; }
-  if (d.pose) easeNumbers(me.pose, d.pose, cast.poseRates);
+  // A decision may bring its own limits (`gait`, `poseRates`), quicker or slower than his usual.
+  if (d.pose) easeNumbers(me.pose, d.pose, d.poseRates ?? cast.poseRates);
   // A body that moves by its limbs (a dog stepping round) moves now too.
   if (cast.movesLimbs) cast.movesLimbs(me, world.t);
   for (const k of ["look", "posture"]) if (d[k] !== undefined) me[k] = d[k];

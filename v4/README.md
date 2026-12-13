@@ -58,7 +58,7 @@ exports:
 **A view** is what the actor perceives this frame: `{ t, world, decided,
 heard, heardSoFar, saw }`. **A decision** is plain data the sim applies in
 step 5: `walk` `{ speed, heading }`, `gait`, `pose` (targets for its pose
-numbers), `posture`, `look`, `door` (a push on the door), `grip` (take or
+numbers), `poseRates` (for this frame, in place of the actor's own), `posture`, `look`, `door` (a push on the door), `grip` (take or
 move a hold on the tree: props/tree_carry.mjs), `release`, `drive`, `leap`, `dismount`, `sounds`, `events`,
 and `done` (the direction is finished) with `keep` (this frame's decision
 still stands). Tasks may also note what the actor knows (`me.at`,
