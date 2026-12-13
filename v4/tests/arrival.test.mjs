@@ -173,12 +173,13 @@ test("down, the dog never turns on the ground: his body turns only as his paws s
   for (let i = down + 1; i < F.length; i++) {
     const f = F[i], d = f.actors.dog, was = F[i - 1].actors.dog;
     const stepping = d.pawStep ?? was.pawStep;
-    const turned = Math.abs(wrap(d.heading - was.heading)) > 1e-9 || Math.abs((d.bend ?? 0) - (was.bend ?? 0)) > 1e-9;
-    assert.ok(!turned || stepping, `he turns with no paw stepping at ${f.t} s`);
+    // On his feet, he turns by treading (`move`); down, only as a paw steps.
+    const turned = Math.abs(wrap(d.heading - was.heading)) > 1e-9 || Math.abs((d.bend ?? 0) - (was.bend ?? 0)) > 1e-9 || dist([d.x, d.z], [was.x, was.z]) > 1e-9;
+    assert.ok(!turned || stepping || d.posture === "move", `he turns with no paw stepping at ${f.t} s`);
     assert.ok(Math.abs(d.bend ?? 0) <= BEND_MAX + 1e-9, `his spine bends ${(d.bend ?? 0).toFixed(2)} at ${f.t} s`);
     if (!d.paws || !was.paws) continue;
     for (const leg of Object.keys(d.paws)) {
-      if (d.pawStep?.leg === leg || was.pawStep?.leg === leg) continue;
+      if (d.pawStep?.legs.includes(leg) || was.pawStep?.legs.includes(leg)) continue;
       assert.ok(dist(d.paws[leg], was.paws[leg]) < 1e-9, `his ${leg} paw slides at ${f.t} s`);
     }
   }
@@ -190,10 +191,20 @@ test("the dog stands attention once the tree is off the truck: he rises onto his
   for (const f of F.slice(0, off + 1)) assert.ok((f.actors.dog.pose.rise ?? 0) === 0, `he rises before the tree is off the truck, at ${f.t} s`);
   const up = F.findIndex((f) => f.actors.dog.pose.rise === 1);
   assert.ok(up > off, "he never rises");
-  const legs = new Set(F.slice(up).map((f) => f.actors.dog.pawStep?.leg).filter(Boolean));
+  const legs = new Set(F.slice(up).flatMap((f) => f.actors.dog.pawStep?.legs ?? []));
   assert.ok(legs.has("front-right") && legs.has("front-left") && legs.has("hind-left"), `he steps only ${[...legs].join(", ")}`);
   const turned = wrap(shouldersOf(F[F.length - 1].actors.dog) - shouldersOf(F[up].actors.dog));
   assert.ok(turned > 0.5, `he turns his shoulders ${turned.toFixed(2)} rad`);
+});
+
+test("as his owner gets further off, the dog gets up on all fours, from his front paws, before the tree goes down", () => {
+  const up = F.findIndex((f) => f.actors.dog.pawStep?.stands);
+  assert.ok(up > 0, "he never stands up");
+  const gap = (a) => dist([a.dog.x, a.dog.z], [a.husband.x, a.husband.z]);
+  assert.equal(F[up - 1].actors.dog.posture, "propped", "he stands from his front paws");
+  assert.ok(gap(F[up].actors) > gap(F[up - 10].actors), "his owner is moving away as he gets up");
+  const stood = F.findIndex((f) => f.actors.dog.stood), down = madeAt("the tree goes down");
+  assert.ok(stood > up && stood < down, "he is up before the tree goes down");
 });
 
 test("THE INVARIANT: from three feet out the door to the end, the dog looks at his owner (and, as it goes down, the tree), every frame, within his neck's reach, and we see an eye", () => {
@@ -311,7 +322,7 @@ test("the cat never spins round on the sill: he lies facing along it, and twists
   assert.ok(Math.abs(wrap(c.heading - Math.atan2(c.x - from[0], c.z - from[1]))) < 0.2, "he lands facing the way he leapt");
 });
 
-test("it ends as the next scene starts: parked, set down, hunched, the dog down by the driveway, up on his front paws, his eyes on the tree, the door shut, the cat on the living room floor, her in the kitchen", () => {
+test("it ends as the next scene starts: parked, set down, hunched, the dog by the driveway, up on all fours, his eyes on the tree, the door shut, the cat on the living room floor, her in the kitchen", () => {
   const last = F[F.length - 1], a = last.actors;
   assert.equal(last.truck.speed, 0);
   assert.ok(dist([last.truck.x, last.truck.z], PLAN.park) < 0.2, "the truck is parked in the driveway");
@@ -319,11 +330,14 @@ test("it ends as the next scene starts: parked, set down, hunched, the dog down 
   assert.equal(roomAt([last.tree.x, last.tree.z]), "lawn");
   assert.ok(a.husband.pose.hip < 45 && a.husband.pose.lean > 0.35, "he is hunched over it");
   assert.ok(dist([a.husband.x, a.husband.z], [last.tree.x, last.tree.z]) < 1.0, "over it");
-  assert.equal(a.dog.posture, "propped");
+  assert.equal(a.dog.posture, "stand");
   assert.equal(a.dog.focus, "tree");
   assert.equal(roomAt([a.dog.x, a.dog.z]), "lawn");
-  assert.ok(fromDriveway([a.dog.x, a.dog.z]) <= 0.61, "the dog lies by the driveway");
-  const fromStreet = a.dog.z - PLAN.rooms.driveway.z0;
+  // Where he lay down: by the driveway, in from the street (standing up, he comes forward a little).
+  const lay = F.find((f) => f.actors.dog.down && f.actors.dog.posture === "lying").actors.dog;
+  assert.ok(fromDriveway([lay.x, lay.z]) <= 0.61, "the dog lies by the driveway");
+  assert.ok(dist([a.dog.x, a.dog.z], [lay.x, lay.z]) < 0.3, "the dog walks off from where he lay");
+  const fromStreet = lay.z - PLAN.rooms.driveway.z0;
   assert.ok(fromStreet > 1.2 && fromStreet < 3, `the dog lies ${fromStreet.toFixed(2)} m in from the street`);
   assert.equal(last.door.angle, 0);
   assert.ok(a.cat.y === 0 && roomAt([a.cat.x, a.cat.z]) === "living room", "the cat is on the floor");

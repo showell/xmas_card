@@ -6,7 +6,8 @@
 //
 // A planted paw (`o.paws`, [x, z] by leg) stays where it is on the ground:
 // the leg reaches from his body down to it, each joint taking its share of
-// the difference; a paw stepping (`o.pawLift`) is lifted off the ground.
+// the difference; a paw stepping (`o.pawLift`, its height by leg) is
+// lifted off the ground.
 //
 //   rig(o, t) -> { body, legs, tail, skull, muzzle, nose, eyes, ears, chest, face }
 
@@ -32,7 +33,7 @@ export function rig(o, t) {
     const planted = o.paws?.[leg];
     if (planted) {
       const end = chain[n - 1], dx = planted[0] - end[0], dz = planted[1] - end[2];
-      const up = o.pawLift?.leg === leg ? o.pawLift.y : 0;
+      const up = o.pawLift?.[leg] ?? 0;
       chain = chain.map((p, i) => { const k = i / (n - 1); return [p[0] + dx * k, p[1] + up * k * k, p[2] + dz * k]; });
     }
     legs.push({ side, leg, pts: chain });

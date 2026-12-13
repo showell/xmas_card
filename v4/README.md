@@ -110,7 +110,8 @@ thing that has it.
   he lies down, and lying, never turns on the ground: his neck turns first;
   past a lazy turn of it he rises onto his front paws and shuffles them,
   his spine bending; when it can bend no more, the hind paw on the outside
-  of the turn steps and his hips come round (`actors/dog/twist.mjs`). A
+  of the turn steps and his hips come round (`actors/dog/twist.mjs`); and
+  as his owner gets further off, he gets up on all fours, ready to trot. A
   planted paw never slides, and his body turns only while a paw is in the
   air; the tests hold all of it.
 - **Actors predict.** The dog reads where his owner is headed and turns

@@ -21,7 +21,8 @@
 //            owner and lie down, and stay down: watch him from there. The
 //            moment the tree is off the truck, stand attention: as he walks,
 //            follow him with your head, and when you must, rise onto your
-//            front paws and step round. When he sets it down, your eyes
+//            front paws and step round; as he gets further off, get up on
+//            all fours, ready to go after him. When he sets it down, your eyes
 //            follow the tree to the ground. You're the watcher: never face
 //            the camera.
 //   Cat:     lie on the sill, watching him; when the dog is three feet out
@@ -36,8 +37,7 @@
 //            door out. (operator.mjs: how he does it.)
 //
 // It ends with the truck parked, the tree on the ground, him hunched over
-// it, the dog down near the driveway, up on his front paws, his eyes on the
-// tree, the door shut, the cat on the living room floor
+// it, the dog by the driveway, up on all fours, his eyes on the tree, the door shut, the cat on the living room floor
 // and her back in the kitchen.
 
 import * as husband from "../actors/husband.mjs";
