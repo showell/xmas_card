@@ -129,6 +129,37 @@ Every frame of every scene and study:
 
 Plus a few frames built for hard cases: a man beside the truck's near side (tests/painting.test.mjs today), and the cat just inside his window as the door opens.
 
+## Composition: groups, then every part (Steve, after the first run)
+
+The first run over scene 1a (hulls from the drawn points) found moments no
+order of whole objects can paint: hunching over the tree, his arm is in
+front of it and it is in front of his torso; stepping out of the cab, the
+chassis covers his thigh and his forearm covers the chassis. Steve: "If you
+do composition wisely, you should be able to compose scenes as something
+like background, husband_truck_tree, dog, and wife. Then all the
+husband_truck_tree ordering can be drawn like a single shape to a certain
+degree. I lean to every part drawn as well. Certain things are really the
+same problem. For example, the two sides of the truck bed rising from the
+bed are analogous to the hedge rows rising from the ground."
+
+So, two levels:
+
+1. **Groups.** A scene is composed of a few groups, each the things that
+   work close together: the background, the husband with the truck and the
+   tree, the dog, the wife. Groups are ordered against each other whole,
+   by the plane between their hulls. Two groups that would interleave is a
+   fault in the composition (they belong in one group), and stops the frame.
+2. **Every part, within a group.** Each part the painter draws separately
+   (his legs, arms, torso and head; each part of the truck; the tree's
+   segments) is a node in the group's graph, ordered by the plane between
+   parts. Two parts of one body that meet at a joint have no plane between
+   them; one stated rule at the joint orders them.
+
+**One problem, one shape.** A slab standing on a support is the same
+problem wherever it stands: the bed's sides on the bed floor, the hedges
+on the ground, the house's walls, a lying dog on the lawn. Each is a part
+kind with one rule against its support, written once.
+
 ## Decisions
 
 - **A held tree against a third object.** If, say, the dog's head is in front of the held tree's tip but behind his legs, no order of whole objects is right. That stops the frame with an error naming them. Steve: "Realistically the tree is always going to be 'above' the dog in our initial scene, so they should not overlap. Definitely fail fast rather than have me have to identify it." A separate piece for the held tree is built only when a scene needs it.
