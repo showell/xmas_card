@@ -310,10 +310,10 @@ export const tasks = {
     const t = view.world.truck, here = [me.x, me.z];
     if (!mem.points) {
       // He walks up to it as a man judges it: his striding legs just clear
-      // of the bumper (husband/clearance.mjs walkingLegsAhead), beside the tip's line by his half width,
-      // the bundle's radius there and clear, so the tip passes his strong
-      // hip; he leans as his reach needs (world/robot_reach.mjs).
-      mem.spot = tailgateSpot(t, -STRONG * besideTheTip(view.world.tree), walkingLegsAhead(me) + CONTACT);
+      // of the bumper (husband/clearance.mjs walkingLegsAhead), nearly in
+      // line with the tree (besideTheTip); he leans as his reach needs
+      // (world/robot_reach.mjs).
+      mem.spot = tailgateSpot(t, besideTheTip(view.world.tree, t), walkingLegsAhead(me) + CONTACT);
       // The spots round the truck as it stands (it parks a little askew),
       // and beside it as far out as his arms swing, and clear.
       const half = walkingHalfWidth(me), around = truckSpots([t.x, t.z], t.heading, TRUCK_HALF_WIDTH + half + TRUCK_CLEAR);
@@ -549,13 +549,17 @@ function bendFor(at, heading, tree, station, contacts = TIP_GRIP) {
   if (!bend) throw new Error(`[husband] he can't reach the tree ${station.toFixed(2)} m from its base from where he stands`);
   return bend;
 }
-// How far beside the tip's line he stands at the tailgate: his half width,
-// the bundle's widest within his reach of its tip, and clear (truck.mjs
-// CLEAR), so the tip passes his strong hip as he bends in over it.
-function besideTheTip(tree) {
+// Where he stands at the tailgate, metres right of the truck's middle line:
+// as near the tree's line as lets what he pulls past him pass his strong
+// hip: aside by his half width and the bundle's widest within PASSES of its
+// tip (the most of it his two pulls bring out past him), and contact;
+// measured from the tree's own line there.
+const PASSES = 1.2;
+function besideTheTip(tree, t) {
+  const tip = pointAt(tree, LENGTH), right = (tip[0] - t.x) * Math.cos(t.heading) - (tip[2] - t.z) * Math.sin(t.heading);
   let r = 0;
-  for (let st = LENGTH - armOf(BODY); st <= LENGTH; st += 0.05) r = Math.max(r, radiusOf(st));
-  return (SIZE.width / 2) * (SCALE / 100) + r + TRUCK_CLEAR;
+  for (let st = LENGTH - PASSES; st <= LENGTH; st += 0.05) r = Math.max(r, radiusOf(st));
+  return right - STRONG * ((SIZE.width / 2) * (SCALE / 100) + r + CONTACT);
 }
 // Pulling it toward him: reaching, braced, leaned well over (his legs
 // straight: bent, braced, his thighs go into the bumper); pulled, braced still, nearly straight; and how far in front
