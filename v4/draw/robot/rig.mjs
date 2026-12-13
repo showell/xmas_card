@@ -14,7 +14,8 @@
 //           headTurn, headTilt (radians), droop (0 to 1, the antenna),
 //           feet: [left, right] { dx (forward), lift },
 //           hands: [left, right] null (hanging, swung by `armSwing`, -1 to 1)
-//           or { x, y, s } (forward, up negative, side) }, lengths in his units
+//           or { x, y, s, w } (forward, up negative, side; w 0 to 1, the
+//           elbow wrapped out and over what the hand holds) }, lengths in his units
 //
 //   rig(o, pose, k) -> { at, upper, headAt, head, torso, legs, arms, neck }
 //   at(f, u, s), upper(f, u, s), headAt(f, u, s) -> [x, y, z] metres: a point
@@ -65,7 +66,8 @@ export function rig(o, pose, k) {
     const swing = pose.armSwing ? pose.armSwing * (i === 0 ? 1 : -1) : 0;
     const target = hand ? { x: hand.x, y: hand.y } : { x: shoulder.f + swing * 14, y: -shoulder.u + 48 };
     const s = hand?.s ?? side * (S.shoulder + 4);
-    const r = reach3([shoulder.f, shoulder.u, side * S.shoulder], [target.x, -target.y, s], S.upper, S.fore, [-1, -0.2, side * 0.5]);
+    const w = hand?.w ?? 0, hint = [-1 + w, -0.2 + 0.5 * w, side * (0.5 + 0.5 * w)];
+    const r = reach3([shoulder.f, shoulder.u, side * S.shoulder], [target.x, -target.y, s], S.upper, S.fore, hint);
     return { side, shoulder: upper(shoulder.f, shoulder.u, side * S.shoulder), elbow: upper(...r.joint), hand: upper(...r.end) };
   });
   return { at, upper, headAt, head, torso, legs, arms, neck };

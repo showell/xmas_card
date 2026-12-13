@@ -9,9 +9,10 @@
 // `bands`: the rope's twine round the bundle; `bow`: tied in a bow.
 // `floorAt(x, z)`: the floor's height under a point (the truck's bed).
 //
-//   Tree: { width, wrapped, halfWidth(f) }   its size (art units, 100 to the metre)
+//   Tree: { width, wrapped, cone(f), halfWidth(f) }   its size (art units, 100 to the metre)
 //   treeFigures(prims, cam, base, tip, options)       base and tip [x, y, z] in metres
 //   radiusAt(f, spread?) -> metres                    the bundle's radius `f` of the way from base to tip
+//   envelopeAt(f, spread?) -> metres                  its smooth outer envelope there (its tiers' rims)
 //
 // Its drawn length is the distance from `base` to `tip`. `width` scales the cone's half width (art units); `wrapped` is
 // how far the tiers spread when netted, where fully sprung (`open`) is 1.
@@ -20,16 +21,20 @@ import { fillPoly, centre } from "../draw/polygons.mjs";
 
 export const Tree = {
   width: 75, wrapped: 0.26,
-  // Its half width `f` of the way from base to tip: a cone, tiered.
+  // Its outline `f` of the way from base to tip: a cone, the tiers' rims.
+  cone: (f) => Tree.width * Math.pow(1 - f, 0.95) * (f < 0.08 ? 0.7 + 3.75 * f : 1),
+  // Its half width there: the cone, tiered.
   halfWidth(f) {
-    const cone = Tree.width * Math.pow(1 - f, 0.95) * (f < 0.08 ? 0.7 + 3.75 * f : 1);
-    return cone * (0.74 + 0.26 * ((f * 7) % 1));
+    return Tree.cone(f) * (0.74 + 0.26 * ((f * 7) % 1));
   },
 };
 
 // The bundle's radius `f` of the way from base to tip, in metres, its tiers
 // spread by `spread` (Tree.wrapped when netted, 1 fully sprung).
 export const radiusAt = (f, spread = Tree.wrapped) => (Tree.halfWidth(Math.min(f, 0.999)) / 100) * 1.35 * spread;
+// Its outer envelope there, the tiers' rims, smooth along it: what it
+// lies on and what hands hold, in metres.
+export const envelopeAt = (f, spread = Tree.wrapped) => (Tree.cone(Math.min(f, 0.999)) / 100) * 1.35 * spread;
 
 // The convex hull of screen points (monotone chain).
 function hull(pts) {

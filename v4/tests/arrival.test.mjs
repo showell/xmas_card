@@ -32,7 +32,7 @@ import { shouldersOf } from "../world/spine.mjs";
 import { rig } from "../draw/dog/rig.mjs";
 import { eyesShown } from "../draw/dog/eyes.mjs";
 import { project } from "../crew/projection.mjs";
-import { LYING_Y, ends } from "../props/tree.mjs";
+import { lowest, ends } from "../props/tree.mjs";
 import * as scene from "../scenes/arrival.mjs";
 
 const take = run(scene), F = take.frames;
@@ -62,7 +62,7 @@ test("the tree and the door move continuously; the tree never sinks into the gro
     const a = F[i - 1].tree, b = F[i].tree;
     assert.ok(Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) <= TOP_SPEED * 1.04 * DT, `the tree jumps at ${F[i].t} s`);
     assert.ok(Math.abs(wrap(b.heading - a.heading)) <= 2.45 * DT, `the tree turns too fast at ${F[i].t} s`);
-    assert.ok(b.y >= LYING_Y - 1e-9, `the tree is in the ground at ${F[i].t} s`);
+    assert.ok(b.inBed || lowest(b, () => 0) >= -1e-9, `the tree is in the ground at ${F[i].t} s`);
     const d0 = F[i - 1].door.angle, d1 = F[i].door.angle;
     assert.ok(d1 >= 0 && d1 <= FRONT_DOOR.stopRadians + 1e-9 && Math.abs(d1 - d0) <= 3 * DT, `the door jumps at ${F[i].t} s`);
   }
@@ -345,7 +345,7 @@ test("it ends as the next scene starts: parked, set down, hunched, the dog by th
   const last = F[F.length - 1], a = last.actors;
   assert.equal(last.truck.speed, 0);
   assert.ok(dist([last.truck.x, last.truck.z], PLAN.park) < 0.2, "the truck is parked in the driveway");
-  assert.ok(last.tree.resting && !last.tree.held && last.tree.y === LYING_Y, "the tree lies on the ground");
+  assert.ok(last.tree.resting && !last.tree.held && Math.abs(lowest(last.tree, () => 0)) < 1e-9, "the tree lies on the ground");
   assert.equal(roomAt([last.tree.x, last.tree.z]), "lawn");
   assert.ok(a.husband.pose.hip < 45 && a.husband.pose.lean > 0.35, "he is hunched over it");
   assert.ok(dist([a.husband.x, a.husband.z], [last.tree.x, last.tree.z]) < 1.0, "over it");
@@ -362,5 +362,5 @@ test("it ends as the next scene starts: parked, set down, hunched, the dog by th
   assert.ok(a.cat.y === 0 && roomAt([a.cat.x, a.cat.z]) === "living room", "the cat is on the floor");
   assert.equal(a.cat.step, scene.cast.cat.steps.length);
   assert.equal(roomAt([a.wife.x, a.wife.z]), "kitchen");
-  assert.deepEqual(take.end.tree.y, LYING_Y);
+  assert.deepEqual(take.end.tree.y, last.tree.y);
 });
