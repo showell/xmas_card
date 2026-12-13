@@ -8,7 +8,7 @@
 
 import { rig } from "./rig.mjs";
 import { eyesShown } from "./eyes.mjs";
-import { LEG, TAIL } from "./poses.mjs";
+import { LEG, TAIL } from "./parts.mjs";
 import { facesCamera } from "../faces_camera.mjs";
 import { blob, limb } from "../shapes.mjs";
 

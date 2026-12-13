@@ -125,7 +125,7 @@ function apply(world, me, d, cast) {
   // A leap starts now: the body leaves the ground in the next frame.
   if (d.leap) { me.flight = { ...d.leap }; me.speed = 0; me.yaw = 0; }
   if (d.pose) easeNumbers(me.pose, d.pose, cast.poseRates);
-  for (const k of ["look", "mood"]) if (d[k] !== undefined) me[k] = d[k];
+  for (const k of ["look", "mood", "posture"]) if (d[k] !== undefined) me[k] = d[k];
   if (d.door) world.door.push = d.door;
   if (d.grip) Object.assign(world.tree, { held: d.grip.by, inBed: false, grip: d.grip.at });
   if (d.gripRates) easeNumbers(world.tree.grip, d.gripRates.target, d.gripRates.rates);

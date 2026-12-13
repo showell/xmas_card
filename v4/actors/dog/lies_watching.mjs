@@ -11,10 +11,9 @@ export function liesWatching(me, view) {
   const owner = view.world.actors.husband, here = [me.x, me.z];
   const toOwner = headingTo(here, [owner.x, owner.z]);
   const look = gazesAtOwner(me, view);
-  if (Math.abs(me.speed) > 0.02) { me.posture = "stand"; return { walk: { speed: 0, heading: me.heading }, look, pose: { wag: 0.4, down: 0 } }; }
-  me.posture = "lying";
+  if (Math.abs(me.speed) > 0.02) return { walk: { speed: 0, heading: me.heading }, posture: "stand", look, pose: { wag: 0.4, down: 0 } };
   const gait = Math.abs(wrap(toOwner - me.heading)) > REACH_SAFE ? SHUFFLE : LYING_GAIT;
-  return { walk: { speed: 0, heading: toOwner }, gait, look, pose: { wag: 0.3, down: 1 } };
+  return { walk: { speed: 0, heading: toOwner }, posture: "lying", gait, look, pose: { wag: 0.3, down: 1 } };
 }
 
 // The task: he stops where he is and lies down, and stays down: from now on
@@ -22,5 +21,5 @@ export function liesWatching(me, view) {
 export function liesDown(me, view) {
   me.down = true;
   const out = liesWatching(me, view);
-  return { ...out, done: me.posture === "lying" };
+  return { ...out, done: out.posture === "lying" };
 }

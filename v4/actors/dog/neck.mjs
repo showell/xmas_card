@@ -12,11 +12,12 @@ import { bearing } from "../../crew/tripod.mjs";
 import { aim } from "../../look/aim.mjs";
 import { turnToward } from "../../look/turn_toward.mjs";
 import { outsideCone, crossesAway } from "../../look/away_cheat.mjs";
+import { neckPivotOf } from "./skeleton.mjs";
 
 // How far his head turns from his body (radians, across), how far up or
-// down, how quickly it turns, and where it pivots in his own frame
-// ([forward, up] metres), standing and lying.
-export const NECK = { turn: 2.0, pitch: [-0.6, 1.0], rate: 6, pivot: { stand: [0.27, 0.52], lying: [0.22, 0.27] } };
+// down, and how quickly it turns. Where it pivots is his skeleton's
+// (skeleton.mjs).
+export const NECK = { turn: 2.0, pitch: [-0.6, 1.0], rate: 6 };
 // How far round his owner may get before his body turns to keep him in reach.
 export const REACH_SAFE = NECK.turn - 0.2;
 // Where he looks when he watches his owner: his face (metres up).
@@ -27,8 +28,7 @@ export const AWAY = 0.2 * (Math.PI / 2);
 
 // Where his neck pivots, in the world, as he stands or lies (`pose.down`).
 export function neckPivot(me) {
-  const k = me.pose.down ?? 0, [sf, su] = NECK.pivot.stand, [lf, lu] = NECK.pivot.lying;
-  const f = sf + (lf - sf) * k, u = su + (lu - su) * k;
+  const [f, u] = neckPivotOf(me);
   return [me.x + Math.sin(me.heading) * f, u, me.z + Math.cos(me.heading) * f];
 }
 // The way from his neck to a point: { heading, pitch }.

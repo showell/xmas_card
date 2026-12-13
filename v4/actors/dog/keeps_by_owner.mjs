@@ -22,8 +22,7 @@ export function keepsByOwner(me, view) {
   if (!me.settled && d < 0.2 && Math.abs(me.speed) < 0.3) { me.settled = true; me.settledFor = 0; me.way = null; }
   if (me.settled) {
     me.settledFor += 1;
-    me.posture = me.settledFor > 18 ? "sit" : "stand";
-    return { walk: { speed: 0, heading: toOwner }, pose: { wag: 0.6 } };
+    return { walk: { speed: 0, heading: toOwner }, posture: me.settledFor > 18 ? "sit" : "stand", pose: { wag: 0.6 } };
   }
   // On his way: a fresh way when he has none, when his owner's moved off
   // from where it led, or when something has come into it.
@@ -39,6 +38,5 @@ export function keepsByOwner(me, view) {
   const pts = me.way.points, rest = pathLeft(here, pts, Math.min(me.way.leg ?? 0, pts.length - 1));
   const turn = Math.abs(wrap(out.heading - me.heading));
   const speed = out.done ? 0 : Math.min(TROT, brakingSpeed(TROTTING.decel, Math.max(0, rest - 0.05))) * curving(turn, 0.35);
-  me.posture = "move";
-  return { walk: { speed, heading: out.done ? toOwner : out.heading }, pose: { wag: 0.9 } };
+  return { walk: { speed, heading: out.done ? toOwner : out.heading }, posture: "move", pose: { wag: 0.9 } };
 }

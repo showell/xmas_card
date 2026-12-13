@@ -1,11 +1,13 @@
 // The dog's rig in the world: every part's points, where the dog `o` is
-// (position, heading, posture, odometer, gaze), in his pose (poses.mjs),
+// (position, heading, posture, odometer, gaze), in his pose
+// (actors/dog/skeleton.mjs), his head and its parts as parts.mjs has them,
 // his legs swinging if he trots (trot.mjs), his head turned as he looks.
 //
 //   rig(o, t) -> { body, legs, tail, skull, muzzle, nose, eyes, ears, chest, face }
 
 import { wrap } from "../../world/ground.mjs";
-import { poseOf, HEAD } from "./poses.mjs";
+import { poseOf } from "../../actors/dog/skeleton.mjs";
+import { HEAD } from "./parts.mjs";
 import { swing } from "./trot.mjs";
 
 // How his head is turned from his body, [across, up]: his gaze (his own,

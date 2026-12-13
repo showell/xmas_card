@@ -30,7 +30,7 @@ export const tasks = {
 
 // His training. Outside: by his owner. Inside: on his bed, or sitting where he waits.
 export function standing(me, view) {
-  if (!isOutdoors([me.x, me.z])) { me.posture = me.at === "dog's bed" ? "lying" : "sit"; return { walk: { speed: 0, heading: me.heading }, pose: { wag: me.posture === "sit" ? 0.4 : 0 } }; }
+  if (!isOutdoors([me.x, me.z])) { const posture = me.at === "dog's bed" ? "lying" : "sit"; return { walk: { speed: 0, heading: me.heading }, posture, pose: { wag: posture === "sit" ? 0.4 : 0 } }; }
   if (me.down) return liesWatching(me, view);
   return keepsByOwner(me, view);
 }

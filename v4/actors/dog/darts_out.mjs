@@ -42,7 +42,6 @@ export function dartsOut(me, view, s, mem) {
   mem.points = mem.points ?? wayOut(s.toward);
   // Like a runner, he leans into each turn a little before its corner.
   const out = followPath(me, mem.points, mem, RUN, DARTING, LEAD);
-  me.posture = "move";
   const events = [];
   if (!mem.cleared && me.z < PLAN.F - HALF_LENGTH) { mem.cleared = true; events.push({ name: "the dog clears the threshold" }); }
   if (!mem.out && me.z < PLAN.F - THREE_FEET) { mem.out = true; events.push({ name: "the dog is out the door" }); }
@@ -71,5 +70,5 @@ export function dartsOut(me, view, s, mem) {
     const toOwner = headingTo([me.x, me.z], [owner.x, owner.z]), off = wrap(heading - toOwner);
     if (Math.abs(off) > REACH_SAFE) heading = wrap(toOwner + Math.sign(off) * REACH_SAFE);
   }
-  return { walk: { ...out, heading, speed: Math.min(speed, RUN) }, gait: DARTING, look, pose: { wag: 0.9 }, done: mem.out && s.until(view, me), keep: true, events };
+  return { walk: { ...out, heading, speed: Math.min(speed, RUN) }, posture: "move", gait: DARTING, look, pose: { wag: 0.9 }, done: mem.out && s.until(view, me), keep: true, events };
 }
