@@ -146,7 +146,7 @@ of the thing that has it.
 | `outside/` | the exterior (`exterior.mjs`): `yard`, `road`, `sidewalk`, `driveway`, `walkway`, `hedges`, `neighbours`, `firs` |
 | `crew/` | camera 1: the `tripod` and its `operator` |
 | `scenes/` | each scene's call sheet and its continuity |
-| `draw/` | a frame through a camera (`draw.mjs`); the actors' figures (`figures.mjs`; the cat, seen through his window, is drawn by the house): `robot/` (`build`: sizes, colours and what it can draw; `rig`; `figure`), `quadruped/` (`rig`, `figure`), `dog/` and `cat/` (their parts, rig and figure, the dog's trot and eyes); helpers (`painter`, `shapes`, `faces_camera`, `stand_up`) |
+| `draw/` | a frame through a camera (`draw.mjs`); the actors' figures (`figures.mjs`; the cat, seen through his window, is drawn by the house): `robot/` (`build`: sizes, colours and what it can draw; `rig`; `figure`), `quadruped/` (`rig`, `figure`), `dog/` and `cat/` (their parts, rig and figure, the dog's trot and eyes); helpers (`painter`, `shapes`, `faces_camera`) |
 | `tests/` | invariants: the story's sizes (`story`), the scene's continuity, cues and physics (`arrival`), the camera (`camera`), each model's art (`dog_art`, `robot_art`, `cat_art`) |
 | `tools/` | looking and checking (below) |
 
@@ -250,5 +250,7 @@ From the repo's root:
 
 To open `play.html`, serve the v4 folder over http (ES modules don't load
 from `file://`); the card needs nothing outside the v4 folder. The browser
-tools (frames, closeup, the sheets) drive headless Chromium through
-roc-apps' `tools/chromium.mjs`, a sibling checkout.
+tools (frames, closeup, the sheets) take their pictures through
+`tools/shoot.mjs`, which drives headless Chromium with `tools/chromium.mjs`
+(a copy of roc-apps' driver, kept on purpose). Chromium itself is
+Playwright's build, found where `PLAYWRIGHT_BROWSERS_PATH` says.
