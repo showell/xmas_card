@@ -70,9 +70,8 @@ export function rig(o, pose, k) {
     // holds; reaching across his middle, forward and down, clear of his chest.
     const w = hand?.w ?? 0, across = Math.max(0, Math.min(1, (-s * side) / S.shoulder));
     const back = [-0.5 + 0.5 * w, -0.2 - 0.8 * w, side * (1 + 0.1 * w)], hint = back.map((v, j) => v + ([0.8, -0.2, side * 1.2][j] - v) * across);
-    // Told the way round what it holds (and lifted out level as it wraps
-    // over it), unless it reaches across his middle.
-    const round = hand?.elbow ? hand.elbow.map((v, j) => v + (j === 1 ? w * 0.8 : 0)) : null;
+    // Told the way round what it holds, unless it reaches across his middle.
+    const round = hand?.elbow ?? null;
     const way = round ? round.map((v, j) => v + (hint[j] - v) * across) : hint;
     const r = reach3([shoulder.f, shoulder.u, side * S.shoulder], [target.x, -target.y, s], S.upper, S.fore, way);
     return { side, shoulder: upper(shoulder.f, shoulder.u, side * S.shoulder), elbow: upper(...r.joint), hand: upper(...r.end) };

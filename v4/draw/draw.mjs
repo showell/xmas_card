@@ -53,13 +53,14 @@ export function drawFrame(f, camera, ctx, W, H) {
   // The truck as one figure, with the tree inside it while it lies in the
   // bed. An actor the truck hides from the camera (tk.hides) is pushed
   // further than the truck, so it is painted first and the truck covers it.
-  const inBed = f.tree.inBed;
+  // Out of the bed, held, it is painted among its carrier's parts.
+  const inBed = f.tree.inBed, holder = inBed ? null : f.tree.held;
   const tk = truck.figure(cam, f.truck, (parts) => { if (inBed) tree.draw(parts, cam, f.tree, truck.middle(f.truck)); });
-  if (!inBed) tree.draw(prims, cam, f.tree);
+  if (!inBed && !holder) tree.draw(prims, cam, f.tree);
   prims.push(tk.fig);
   for (const [n, o] of Object.entries(f.actors)) {
     if (n === "cat" || o.riding || !isOutdoors([o.x, o.z])) continue;
-    const fig = figure(cam, n, o, t);
+    const fig = figure(cam, n, o, t, n === holder ? (parts) => tree.draw(parts, cam, f.tree) : undefined);
     if (tk.hides(o)) fig.d = Math.max(fig.d, tk.fig.d + 0.5);
     prims.push(fig);
   }

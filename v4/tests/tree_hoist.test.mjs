@@ -248,3 +248,19 @@ test("he never looks at the camera, and in scene 1a he looks at the dog at least
     if (scene === arrival) assert.ok(glances >= 2, `he looks at the dog ${glances} times`);
   }
 });
+
+for (const [label, scene] of [["the study", study], ["scene 1a", arrival]]) {
+  test(`${label}: as he carries it, the tree is tucked under his arm: his elbow outside it and below his shoulder, his upper arm over its outer side`, () => {
+    const F = run(scene).frames, step = scene.cast.husband.steps.findIndex((s) => s.do === "carries it");
+    const carrying = F.filter((f) => f.actors.husband.step === step);
+    assert.ok(carrying.length > 30, "he never carries it");
+    for (const f of carrying) {
+      const h = f.actors.husband, arm = drawn(h).arms[1], st = f.tree.grip.station;
+      const axis = inFrame(h, pointAt(f.tree, st)), r = radiusOf(st), shoulder = inFrame(h, arm.shoulder), elbow = inFrame(h, arm.elbow);
+      assert.ok(elbow[2] >= axis[2] + r - SQUASH, `his elbow is inside the tree's outer side at ${f.t} s`);
+      assert.ok(elbow[1] < shoulder[1] - 0.05, `his elbow is not below his shoulder at ${f.t} s`);
+      const mid = arm.shoulder.map((v, j) => (v + arm.elbow[j]) / 2), m = inFrame(h, mid);
+      assert.ok(m[1] > axis[1] && m[2] > axis[2], `his upper arm is not over the tree's outer side at ${f.t} s`);
+    }
+  });
+}

@@ -6,11 +6,14 @@
 // apron and its heart; her glasses and smile), the back panel and the
 // back of the head; his antenna. His far limbs are the darker paint.
 //
-//   robotFigure(cam, o, pose, look) -> { d, draw(ctx) }
+//   robotFigure(cam, o, pose, look, load?) -> { d, draw(ctx) }
 //   cam a projected camera (crew/projection.mjs); o his actor's numbers
 //   { x, z, heading }; pose as rig.mjs takes it; look: { k (his scale),
 //   paint, trim, dark (colours), wife (true for her features) }; d his depth
-//   in metres from the camera, taken 0.7 m above his place.
+//   in metres from the camera, taken 0.7 m above his place. `load(parts)`,
+//   if given, pushes what he holds (the tree) among his own parts, so his
+//   limbs and it are painted far to near together: an arm round it is
+//   drawn over it.
 
 import { blob, limb } from "../shapes.mjs";
 import { towardCamera } from "../faces_camera.mjs";
@@ -19,7 +22,7 @@ import { rig } from "./rig.mjs";
 
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 
-export function robotFigure(cam, o, pose, look) {
+export function robotFigure(cam, o, pose, look, load) {
   const S = SIZE, k = look.k, m = k / 100, R = rig(o, pose, k), T = R.torso, H = R.head;
   const scr = (p) => cam.project(p), depth = (p) => cam.view(p)[2];
   // A length in his units, seen at world point p, in pixels.
@@ -131,6 +134,7 @@ export function robotFigure(cam, o, pose, look) {
       for (const [u, s] of [[4, -11], [4, 11], [hH - 4, -11], [hH - 4, 11]]) dot(ctx, box(-hD - 0.5, u, s), 1.5, look.trim);
     }
   } });
+  if (load) load(parts);
   return { d: cam.depth([o.x, 0.7, o.z]), draw: (ctx) => {
     if (!scr(middle)) return;
     parts.sort((a, b) => b.d - a.d);

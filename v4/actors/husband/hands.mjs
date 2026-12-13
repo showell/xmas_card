@@ -57,7 +57,7 @@ export const STRONG = 1;
 export const PULLING = [0.24, 1, 0.3, 0, 0.0, 1, -0.3, 0];
 export const LIFTING = [0.08, -0.35, 0.9, 1, -0.12, 0.3, -1, 0];
 export const SETTING = [0.12, 0.2, 1, 0, -0.12, 0.7, -0.7, 0];
-export const UNDER_ARM_HANDS = [0.1, -0.6, 0.85, 1, 0.0, 0.0, 0.0, -1];
+export const UNDER_ARM_HANDS = [0.1, -0.5, 0.95, 1, 0.0, 0.0, 0.0, -1];
 
 const unit = (v) => { const n = Math.hypot(...v) || 1; return v.map((x) => x / n); };
 const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
@@ -102,9 +102,9 @@ export function hanging(pose) {
 // ribs, it squeezes in this far, metres.
 export const SQUASH = 0.06;
 // Tucked under his strong arm: its centre of gravity beside his ribs, its
-// top just under his armpit (ARMPIT below his shoulder), the bundle
-// squeezed against his side (his half width, and its radius where it is
+// top ARMPIT below his shoulder, so his upper arm angles down its outside,
+// the bundle squeezed against his side (his half width, and its radius where it is
 // widest beside him, his torso's depth toward its butt, less SQUASH); his
 // upper arm down its outside, his forearm under it.
-const ARMPIT = 0.1, CLAMPED = radiusOf(CG_FROM_BASE - (SIZE.torsoDepth / 2) * M) - SQUASH;
-export const UNDER_ARM = [0.05, shoulderOf({}).u * M - ARMPIT - CLAMPED, STRONG * ((SIZE.width / 2) * M + CLAMPED)];
+const ARMPIT = 0.15, CLAMPED = radiusOf(CG_FROM_BASE - (SIZE.torsoDepth / 2) * M) - SQUASH;
+export const UNDER_ARM = [0.05, shoulderOf({}).u * M - ARMPIT - radiusOf(CG_FROM_BASE), STRONG * ((SIZE.width / 2) * M + CLAMPED)];

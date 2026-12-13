@@ -7,9 +7,11 @@
 // turns a robot's actor numbers into a pose for his rig; a pose the robot
 // can't show truly is refused (robot/build.mjs canDraw), never drawn wrong.
 //
-//   figure(cam, name, o, t) -> { d, draw(ctx), name }   cam a projected
+//   figure(cam, name, o, t, load?) -> { d, draw(ctx), name }   cam a projected
 //                              camera (crew/projection.mjs); o the actor's
-//                              stored numbers; t the frame's time (seconds)
+//                              stored numbers; t the frame's time (seconds);
+//                              load(parts), for a robot, what he holds,
+//                              painted among his parts (robot/figure.mjs)
 //   robotPose(name, o, k) -> a pose for his rig (robot/rig.mjs), k his scale
 
 import { walkFeet } from "./robot/walk.mjs";
@@ -39,11 +41,11 @@ export function robotPose(name, o, k) {
     droop: p.droop ?? 0, headTilt: p.headTilt ?? 0, twist: p.twist ?? 0, headTurn: p.headTurn ?? 0, armSwing: moving && (!held || p.h0free >= 1 || p.h1free >= 1) ? Math.sin((along / (2 * STRIDE)) * 2 * Math.PI) * Math.min(1, Math.abs(o.speed)) : 0 };
 }
 
-export function figure(cam, name, o, t) {
+export function figure(cam, name, o, t, load) {
   if (name === "dog") return dogFigure(cam, o, t);
   if (name === "cat") return catFigure(cam, o, t);
   const k = name === "husband" ? HUSBAND_SCALE : 1, pose = robotPose(name, o, k);
   canDraw(name, pose);
   const look = { k, ...(name === "wife" ? { ...WIFE, wife: true } : COLOURS) };
-  return { ...robotFigure(cam, o, pose, look), name };
+  return { ...robotFigure(cam, o, pose, look, load), name };
 }
