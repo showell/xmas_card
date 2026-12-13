@@ -1,8 +1,8 @@
 # v3: the card, rewritten
 
 v3 is superseded by v4 ([../v4/README.md](../v4/README.md)), which
-simulates each scene instead. v3's story docs remain the story's truth,
-and v4 imports its art (`draw/art/`) and projection (`crew/projection.mjs`).
+simulates each scene instead and stands alone. v3's story docs remain the
+story's truth.
 
 v3 is a complete rewrite of the card. A frame is a pure function of the
 movie time, built in five layers: the world, the layout, the cameras, the

@@ -1,5 +1,5 @@
 // The dog, drawn from every angle: a quadruped (draw/quadruped/figure.mjs)
-// from his rig (rig.mjs), in v1's dog colours (v3/draw/art/pets.mjs). One
+// from his rig (rig.mjs), in v1's dog colours. One
 // model gives every view: side on, three quarters, and from behind (the
 // back of his head and his ears, one eye peeking over its crown: one eye
 // always shows, eyes.mjs).

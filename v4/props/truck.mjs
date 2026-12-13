@@ -10,7 +10,7 @@
 import { DT } from "../world/clock.mjs";
 import { dirOf, wrap } from "../world/ground.mjs";
 import { clamp, approach } from "../world/numbers.mjs";
-import { truck as truckArt } from "../../v3/draw/art/props.mjs";
+import { truckArt } from "./truck_art.mjs";
 
 // Its wheel is 1.2 m behind its front bumper; the bed runs 3.2 m back from
 // the wheel; the driver sits 0.45 m left of the middle line, 0.2 m back.

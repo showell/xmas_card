@@ -1,11 +1,11 @@
 // The snowy firs in a row behind the houses.
 
-import { Motion } from "../../v3/draw/art/motion.mjs";
+import { random } from "../world/random.mjs";
 
 // Sixteen firs, starting west of the house and ten metres behind it.
 export function place(house) {
   const out = [];
-  for (let i = 0; i < 16; i++) out.push([house.x0 - 24 + i * 4.6 + 2 * Motion.random(71, i), house.z1 + 10 + 3 * Motion.random(72, i)]);
+  for (let i = 0; i < 16; i++) out.push([house.x0 - 24 + i * 4.6 + 2 * random(71, i), house.z1 + 10 + 3 * random(72, i)]);
   return out;
 }
 

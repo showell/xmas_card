@@ -13,7 +13,7 @@
 
 import { DT } from "../world/clock.mjs";
 import { dirOf, wrap } from "../world/ground.mjs";
-import { Tree, treeFigures } from "../../v3/draw/art/props.mjs";
+import { Tree, treeFigures } from "./tree_art.mjs";
 
 export const LENGTH = 2.4;
 export const TREE_HALF = LENGTH / 2;

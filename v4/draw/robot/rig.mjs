@@ -1,6 +1,6 @@
 // A robot's rig in the world: where every part of him is, from his place,
 // heading and pose numbers, worked out as v1's art works out its joints
-// (v3/draw/art/robot.mjs joints), in three dimensions.
+// (v1's joints), in three dimensions.
 //
 // His own frame: [forward, up, side] in his units (100 to the metre, times
 // `k`, his scale), side positive to his right, origin between his feet.
@@ -15,7 +15,7 @@
 //
 //   rig(o, pose, k) -> { at, upper, headAt, head, torso, legs, arms, neck }
 
-import { Motion } from "../../../v3/draw/art/motion.mjs";
+import { reach } from "../../world/reach.mjs";
 import { SIZE } from "./build.mjs";
 import { bodyPoint } from "../../world/spine.mjs";
 
@@ -46,7 +46,7 @@ export function rig(o, pose, k) {
   // The legs: hip to foot, the knee bent forward (v1's reach).
   const legs = [-1, 1].map((side, i) => {
     const f = (pose.feet ?? [{ dx: -5, lift: 0 }, { dx: 6, lift: 0 }])[i], foot = { x: f.dx, y: -f.lift };
-    const r = Motion.reach({ x: hip.f, y: -hip.u }, foot, S.thigh, S.shin, -1);
+    const r = reach({ x: hip.f, y: -hip.u }, foot, S.thigh, S.shin, -1);
     return { side, hip: at(hip.f, hip.u, side * S.hipSpread), knee: at(r.joint.x, -r.joint.y, side * S.hipSpread * 1.1), foot: at(foot.x, -foot.y, side * (S.hipSpread + 1)), heel: at(foot.x - S.footLength / 2, -foot.y, side * (S.hipSpread + 1)), toe: at(foot.x + S.footLength / 2, -foot.y, side * (S.hipSpread + 1)) };
   });
   // The arms: shoulder to hand, the elbow bent back (v1's reach); a hand
@@ -56,7 +56,7 @@ export function rig(o, pose, k) {
     const swing = pose.armSwing ? pose.armSwing * (i === 0 ? 1 : -1) : 0;
     const target = hand ? { x: hand.x, y: hand.y } : { x: shoulder.f + swing * 14, y: -shoulder.u + 48 };
     const s = hand?.s ?? side * (S.shoulder + 4);
-    const r = Motion.reach({ x: shoulder.f, y: -shoulder.u }, target, S.upper, S.fore, 1);
+    const r = reach({ x: shoulder.f, y: -shoulder.u }, target, S.upper, S.fore, 1);
     return { side, shoulder: upper(shoulder.f, shoulder.u, side * S.shoulder), elbow: upper(r.joint.x, -r.joint.y, (side * S.shoulder + s) / 2 + side * 3), hand: upper(r.end.x, -r.end.y, s) };
   });
   return { at, upper, headAt, head, torso, legs, arms, neck };

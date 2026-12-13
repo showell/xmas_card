@@ -4,7 +4,7 @@
 // the dog also his posture, gaze and what he looks at. A pose the drawing
 // can't show truly is refused (robot/build.mjs canDraw), never drawn wrong.
 
-import { Motion } from "../../v3/draw/art/motion.mjs";
+import { walkFeet } from "./robot/walk.mjs";
 import { dogFigure } from "./dog/figure.mjs";
 import { robotFigure } from "./robot/figure.mjs";
 import { COLOURS, WIFE, canDraw } from "./robot/build.mjs";
@@ -18,7 +18,7 @@ export const ROBOT_SCALE = 1.3;
 // his pose puts them or hanging, swinging with his stride.
 function robotPose(name, o, k) {
   const p = o.pose, along = (o.odometer * 100) / k, moving = Math.abs(o.speed) > 0.05;
-  const g = moving ? Motion.walkFeet(along, STRIDE, 7, 1) : { feet: [{ dx: -5, lift: 0 }, { dx: 6, lift: 0 }], bob: 0 };
+  const g = moving ? walkFeet(along, STRIDE, 7, 1) : { feet: [{ dx: -5, lift: 0 }, { dx: 6, lift: 0 }], bob: 0 };
   const held = name === "husband" && p.hands === 1;
   const hands = held ? [{ x: p.h0x, y: p.h0y, s: p.h0s }, { x: p.h1x, y: p.h1y, s: p.h1s }]
     : name === "wife" && p.reach > 0.05 ? [null, { x: 10 + 26 * p.reach, y: -56 - 10 * p.reach, s: 22 }] : [null, null];

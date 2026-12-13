@@ -12,8 +12,7 @@ JavaScript. A robot buys a Christmas tree, and nothing goes quite to plan.
   with [v4/README.md](v4/README.md).
 - **v3** (`v3/`): the rewrite before it, a frame as a pure function of
   time. Its story docs ([v3/docs/](v3/docs/): characters, roles, machines,
-  shots) remain the story's truth, and v4 still imports its art and
-  projection.
+  shots) remain the story's truth. v4 imports none of its code.
 - **v2** (`v2/`): the card the root `index.html` plays (below).
 - **v1**: the old card (`old.html` and the root's scripts).
 

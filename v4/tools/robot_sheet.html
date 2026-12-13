@@ -6,7 +6,7 @@
 <canvas id="c" width="1600" height="900"></canvas>
 <script type="module">
 import { figure } from "../draw/figures.mjs";
-import { project } from "../../v3/crew/projection.mjs";
+import { project } from "../crew/projection.mjs";
 const ctx = document.getElementById("c").getContext("2d");
 const N = 8, cellW = 1600 / N, cellH = 900 / 4;
 const ROWS = [["wife", 0], ["wife", 1.0], ["husband", 0], ["husband", 1.0]];

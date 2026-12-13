@@ -4,7 +4,7 @@
 // props/truck.mjs, props/tree.mjs); the figures are v1's art
 // (figures.mjs). This sorts it all far to near and paints it.
 
-import { project } from "../../v3/crew/projection.mjs";
+import { project } from "../crew/projection.mjs";
 import { PLAN } from "../world/plan.mjs";
 import { isOutdoors } from "../world/places.mjs";
 import * as exterior from "../outside/exterior.mjs";

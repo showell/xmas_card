@@ -6,7 +6,7 @@ import { run } from "../world/sim.mjs";
 import { DT } from "../world/clock.mjs";
 import { PLAN } from "../world/plan.mjs";
 import { lens, LIMITS, start } from "../crew/tripod.mjs";
-import { project } from "../../v3/crew/projection.mjs";
+import { project } from "../crew/projection.mjs";
 import * as scene from "../scenes/arrival.mjs";
 import { isOutdoors } from "../world/places.mjs";
 import { ends } from "../props/tree.mjs";

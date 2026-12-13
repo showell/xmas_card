@@ -1,5 +1,5 @@
 // The cat, drawn from every angle: a quadruped (draw/quadruped/figure.mjs)
-// from his rig (rig.mjs), in v1's cat colours (v3/draw/art/pets.mjs): dark
+// from his rig (rig.mjs), in v1's cat colours: dark
 // grey short fur, a paler front, a pink nose, yellow-green almond eyes with
 // slit pupils, that blink (`pose.eye`: 1 open, toward 0 shut).
 //

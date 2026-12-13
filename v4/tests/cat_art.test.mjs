@@ -5,7 +5,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { catFigure } from "../draw/cat/figure.mjs";
-import { project } from "../../v3/crew/projection.mjs";
+import { project } from "../crew/projection.mjs";
 
 const cam = project({ position: [0, 1.4, -1.6], aim: [0, 0.15, 0], fovDegrees: 30 }, 400, 300);
 const SHAPES = { lying: { rise: 0 }, arched: { rise: 1 }, gathered: { leap: 0.4 }, flying: { leap: 0.85 }, landed: { leap: 1 } };

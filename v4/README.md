@@ -103,6 +103,9 @@ limbs. They are built from shared parts:
   gait);
 - **the robots** (`draw/robot/`): v1's robot given depth.
 
+v4 stands alone: the little it kept from the earlier versions (v1's
+robot, its walk, the tree and the truck) lives in v4's own modules.
+
 **The art never shows a thing wrong; it refuses.** A pose it can't draw
 truly yet (a robot lying down, steaming, cross) throws, loud, rather than
 being approximated.
@@ -241,5 +244,5 @@ From the repo's root:
     node v4/tools/robot_sheet.mjs <out.png>       # the robots' turnaround
     node v4/tools/record.mjs <out file>           # every frame hashed, for refactors
 
-To open `play.html`, serve the repo's root over http (v4 imports v3's art
-and projection).
+To open `play.html`, serve the v4 folder over http (ES modules don't load
+from `file://`); v4 needs nothing outside it.

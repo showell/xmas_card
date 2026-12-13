@@ -20,7 +20,7 @@ import { BEND_MAX } from "../actors/dog/twist.mjs";
 import { shouldersOf } from "../world/spine.mjs";
 import { rig } from "../draw/dog/rig.mjs";
 import { eyesShown } from "../draw/dog/eyes.mjs";
-import { project } from "../../v3/crew/projection.mjs";
+import { project } from "../crew/projection.mjs";
 import { LYING_Y, ends } from "../props/tree.mjs";
 import * as scene from "../scenes/arrival.mjs";
 

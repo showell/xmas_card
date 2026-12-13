@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { rig } from "../draw/dog/rig.mjs";
 import { eyesSeen, eyesShown } from "../draw/dog/eyes.mjs";
 import { lens, start, POSITION } from "../crew/tripod.mjs";
-import { project } from "../../v3/crew/projection.mjs";
+import { project } from "../crew/projection.mjs";
 
 const cam = project(lens(start()), 1600, 900);
 const at = [POSITION[0], POSITION[2] + 25];

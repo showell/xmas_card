@@ -1,6 +1,5 @@
-// frames.mjs renders the v4 card's frames headless: v3's frames tool,
-// pointed at v4 (which draws with v3's art, so both folders are served on a
-// loopback port). It opens v4/play.html?still in headless Chromium, saves
+// frames.mjs renders the v4 card's frames headless, v4 served on a
+// loopback port. It opens v4/play.html?still in headless Chromium, saves
 // one PNG per frame and contact sheets of them, and fails on any uncaught
 // exception or console error in the page.
 //
@@ -10,7 +9,7 @@
 // (default 0.5). Writes <out>/<second>.png (960 by 540) and, 16 frames to
 // a sheet, 4 across, <out>/sheet-<first>-<last>.png.
 import { withBrowser, tab, load, shot, evaluate, sleep } from "/home/steve/showell_repos/roc-apps/tools/chromium.mjs";
-import { serveFolders } from "../../v3/tools/server.mjs";
+import { serveFolders } from "./server.mjs";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -26,7 +25,7 @@ if (!outArg || !Number.isFinite(from) || !Number.isFinite(to) || !(step > 0) || 
 const OUT = resolve(outArg);
 mkdirSync(OUT, { recursive: true });
 
-const server = await serveFolders({ "/v3/": join(ROOT, "v3"), "/v4/": join(ROOT, "v4"), "/out/": OUT });
+const server = await serveFolders({ "/v4/": join(ROOT, "v4"), "/out/": OUT });
 const base = server.base;
 
 const name = (m) => m.toFixed(2).padStart(6, "0");

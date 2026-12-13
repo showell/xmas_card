@@ -13,7 +13,7 @@ import * as scene from "../scenes/arrival.mjs";
 import { drawFrame } from "../draw/draw.mjs";
 import { lens } from "../crew/tripod.mjs";
 import { dogFigure } from "../draw/dog/figure.mjs";
-import { project } from "../../v3/crew/projection.mjs";
+import { project } from "../crew/projection.mjs";
 
 const out = process.argv[2];
 if (!out) { console.error("usage: node v4/tools/record.mjs <out file>"); process.exit(2); }

@@ -4,14 +4,14 @@
 //
 //   node v4/tools/closeup.mjs <dog|cat|wife|husband> <out.png> <from> <to> <step>
 import { withBrowser, tab, load, shot, evaluate, sleep } from "/home/steve/showell_repos/roc-apps/tools/chromium.mjs";
-import { serveFolders } from "../../v3/tools/server.mjs";
+import { serveFolders } from "./server.mjs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const [actor, out, from, to, step] = process.argv.slice(2);
 if (!["dog", "cat", "wife", "husband"].includes(actor) || !out || !(Number(step) > 0)) { console.error("usage: node v4/tools/closeup.mjs <dog|cat|wife|husband> <out.png> <from> <to> <step>"); process.exit(2); }
-const server = await serveFolders({ "/v3/": join(ROOT, "v3"), "/v4/": join(ROOT, "v4") });
+const server = await serveFolders({ "/v4/": join(ROOT, "v4") });
 let errors = [];
 try {
   await withBrowser(async (link) => {

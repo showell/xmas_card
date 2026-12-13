@@ -6,7 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { figure } from "../draw/figures.mjs";
 import { canDraw } from "../draw/robot/build.mjs";
-import { project } from "../../v3/crew/projection.mjs";
+import { project } from "../crew/projection.mjs";
 
 const cam = project({ position: [0, 1.6, -4.2], aim: [0, 0.9, 0], fovDegrees: 30 }, 400, 300);
 const POSES = {

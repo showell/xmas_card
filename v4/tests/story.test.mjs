@@ -12,7 +12,7 @@ import * as truck from "../props/truck.mjs";
 import { LENGTH, CARRY, HANDS_AHEAD } from "../props/tree.mjs";
 import { HEIGHT as HUSBAND_HEIGHT } from "../actors/husband.mjs";
 import { WIDE as camera } from "../crew/tripod.mjs";
-import { project } from "../../v3/crew/projection.mjs";
+import { project } from "../crew/projection.mjs";
 
 const door = PLAN.door, ceiling = house.SIZE.ceiling;
 
