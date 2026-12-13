@@ -9,6 +9,8 @@
 
 import { DT } from "../world/clock.mjs";
 import { easedRate } from "../pace/eased_axis.mjs";
+import { aim, pointAlong } from "../look/aim.mjs";
+import { headingTo } from "../world/ground.mjs";
 import { PLAN } from "../world/plan.mjs";
 
 const lotMid = PLAN.exterior.lotMid;
@@ -16,24 +18,23 @@ export const POSITION = [lotMid - 1.5, 5.6, -15.8];
 export const ASPECT = 9 / 16;
 // The establishing wide, aimed at the middle of the lot: the whole house.
 const WIDE_AIM = [lotMid, 1.9, PLAN.F - 2], WIDE_FOV = 48;
-const d = [WIDE_AIM[0] - POSITION[0], WIDE_AIM[1] - POSITION[1], WIDE_AIM[2] - POSITION[2]];
 // The head's limits: degrees a second, and degrees a second each second.
 export const LIMITS = { yawRate: 5, yawAccel: 4, tiltRate: 3, tiltAccel: 2.5, fovRate: 8, fovAccel: 6 };
 const RAD = Math.PI / 180;
 
 export function start() {
-  return { yaw: Math.atan2(d[0], d[2]), tilt: Math.atan2(d[1], Math.hypot(d[0], d[2])), fov: WIDE_FOV, yawRate: 0, tiltRate: 0, fovRate: 0 };
+  const wide = aim(POSITION, WIDE_AIM);
+  return { yaw: wide.heading, tilt: wide.pitch, fov: WIDE_FOV, yawRate: 0, tiltRate: 0, fovRate: 0 };
 }
 
 // The camera as the lens sees it: { position, aim, fovDegrees }.
 export function lens(cam) {
-  const c = Math.cos(cam.tilt);
-  return { position: POSITION, aim: [POSITION[0] + Math.sin(cam.yaw) * c, POSITION[1] + Math.sin(cam.tilt), POSITION[2] + Math.cos(cam.yaw) * c], fovDegrees: cam.fov };
+  return { position: POSITION, aim: pointAlong(POSITION, { heading: cam.yaw, pitch: cam.tilt }), fovDegrees: cam.fov };
 }
 
 // The bearing (radians) of a point on the ground from the camera, and how
 // far below the horizon it is seen (a point `y` up from the ground there).
-export const bearing = ([x, z]) => Math.atan2(x - POSITION[0], z - POSITION[2]);
+export const bearing = ([x, z]) => headingTo([POSITION[0], POSITION[2]], [x, z]);
 export const below = ([x, z], y = 0) => Math.atan2(POSITION[1] - y, Math.hypot(x - POSITION[0], z - POSITION[2]));
 // Half the frame's height, as an angle, at a field of view (degrees across).
 export const halfHeight = (fov) => Math.atan(Math.tan((fov * RAD) / 2) * ASPECT);

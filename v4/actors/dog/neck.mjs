@@ -12,6 +12,7 @@ import { bearing } from "../../crew/tripod.mjs";
 import { aim } from "../../look/aim.mjs";
 import { turnToward } from "../../look/turn_toward.mjs";
 import { outsideCone, crossesAway } from "../../look/away_cheat.mjs";
+import { focusPoint } from "../../look/focus.mjs";
 import { neckPivotOf } from "./skeleton.mjs";
 
 // How far his head turns from his body (radians, across), how far up or
@@ -38,7 +39,7 @@ export const awayFromCamera = (me) => { const n = neckPivot(me); return bearing(
 // Where he looks to see a point: straight at it, or the cheat's edge.
 export const gazeAt = (me, p) => outsideCone(aimAt(me, p), awayFromCamera(me), AWAY);
 // His owner's face, where he looks.
-export const ownerFace = (view) => { const o = view.world.actors.husband; return [o.x, OWNER_FACE, o.z]; };
+export const ownerFace = (view) => focusPoint(view.world, "husband", OWNER_FACE);
 
 // He turns his gaze toward `to` ({ heading, pitch }), as quickly as his neck
 // turns; except that across the middle of the cheat he snaps, at once.
