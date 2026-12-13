@@ -63,8 +63,11 @@ export function robotFigure(cam, o, pose, look, load) {
   const far = (side) => towardCamera(torsoMid, normal(torsoAt, 0, 0, side), cam.C) < 0;
   for (const L of R.legs) {
     const pts = [L.hip, L.knee, L.foot].map(scr); if (pts.some((q) => !q)) continue;
-    parts.push({ name: `${L.side < 0 ? "left" : "right"} leg`, d: depth(L.knee), draw: (ctx) => {
-      limb(ctx, pts, [L.hip, L.knee, L.foot].map((p) => px(p, 10)), far(L.side) ? look.dark : look.paint, look.trim, lw);
+    // The thigh and the shin (with its foot) apart, as the arm's two bones are.
+    const side = L.side < 0 ? "left" : "right", colour = far(L.side) ? look.dark : look.paint;
+    parts.push({ name: `${side} thigh`, d: depth(mid(L.hip, L.knee)), draw: (ctx) => limb(ctx, pts.slice(0, 2), [L.hip, L.knee].map((p) => px(p, 10)), colour, look.trim, lw) });
+    parts.push({ name: `${side} shin`, d: depth(mid(L.knee, L.foot)), draw: (ctx) => {
+      limb(ctx, pts.slice(1), [L.knee, L.foot].map((p) => px(p, 10)), colour, look.trim, lw);
       const hs = [L.heel, L.toe].map(scr); if (hs.every(Boolean)) limb(ctx, hs, [L.heel, L.toe].map((p) => px(p, S.footHeight)), look.trim, look.trim, 0);
     } });
   }

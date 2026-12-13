@@ -105,6 +105,9 @@ export function sortCovers(names, edges, far) {
 // A circle among the names left unpainted: walk on from any of them till
 // one comes round again.
 function circle(left, after) {
+  // (Only those on a circle or behind one are left; drop, again and again, any with nothing after it
+  // among them: what remains is on circles.)
+  for (let changed = true; changed; ) { changed = false; for (const n of [...left]) if (!after.get(n).some((m) => left.includes(m))) { left = left.filter((x) => x !== n); changed = true; } }
   const path = [left[0]];
   for (;;) {
     const next = after.get(path[path.length - 1]).find((m) => left.includes(m));

@@ -60,16 +60,18 @@ export function rig(o, pose, k) {
   };
   // The legs: hip to foot, the knee bent forward (v1's reach).
   const legs = [-1, 1].map((side, i) => {
-    const f = (pose.feet ?? [{ dx: -5, lift: 0 }, { dx: 6, lift: 0 }])[i], foot = { x: f.dx, y: -f.lift };
+    // A foot `ds` further to his right than its place under his hip (a planted foot as he turns).
+    const f = (pose.feet ?? [{ dx: -5, lift: 0 }, { dx: 6, lift: 0 }])[i], foot = { x: f.dx, y: -f.lift }, fs = side * (S.hipSpread + 1) + (f.ds ?? 0);
     const r = reach({ x: hip.f, y: -hip.u }, foot, S.thigh, S.shin, -1);
-    return { side, hip: at(hip.f, hip.u, side * S.hipSpread), knee: at(r.joint.x, -r.joint.y, side * S.hipSpread * 1.1), foot: at(foot.x, -foot.y, side * (S.hipSpread + 1)), heel: at(foot.x - S.footLength / 2, -foot.y, side * (S.hipSpread + 1)), toe: at(foot.x + S.footLength / 2, -foot.y, side * (S.hipSpread + 1)) };
+    return { side, hip: at(hip.f, hip.u, side * S.hipSpread), knee: at(r.joint.x, -r.joint.y, side * S.hipSpread * 1.1 + (f.ds ?? 0) / 2), foot: at(foot.x, -foot.y, fs), heel: at(foot.x - S.footLength / 2, -foot.y, fs), toe: at(foot.x + S.footLength / 2, -foot.y, fs) };
   });
   // The arms: shoulder to hand, in three dimensions; a hand hangs, swinging
   // with the stride, or goes where his pose puts it.
   const arms = [-1, 1].map((side, i) => {
     const hand = (pose.hands ?? [])[i];
     const swing = pose.armSwing ? pose.armSwing * (i === 0 ? 1 : -1) : 0;
-    const target = hand ? { x: hand.x, y: hand.y } : { x: shoulder.f + swing * 14, y: -shoulder.u + 48 };
+    // Hanging: nearly straight down, its hand 4 units short of the arm's length below the shoulder.
+    const target = hand ? { x: hand.x, y: hand.y } : { x: shoulder.f + swing * 14, y: -shoulder.u + S.upper + S.fore - 4 };
     const s = hand?.s ?? side * (S.shoulder + 4);
     // The elbow goes out to his side and behind; wrapped (w), out and down round what the hand
     // holds; reaching across his middle, forward and down, clear of his chest.

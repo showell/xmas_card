@@ -20,7 +20,7 @@ import { rig as dogRig } from "./dog/rig.mjs";
 import { robotPose } from "./figures.mjs";
 import { SIZE as BASE_BODY } from "../world/robot_body.mjs";
 import { SCALE as HUSBAND_SCALE } from "../actors/husband/size.mjs";
-import { PARTS, WHEELS, WHEEL, WHEEL_AHEAD } from "../props/truck_art.mjs";
+import { PARTS, WHEELS, WHEEL, WHEEL_AHEAD, WHEEL_NAMES } from "../props/truck_art.mjs";
 import { LENGTH, radiusOf, pointAt } from "../props/tree.mjs";
 import { isOutdoors } from "../world/places.mjs";
 
@@ -105,7 +105,7 @@ export function truckHulls(t) {
 }
 
 // The truck's parts, by name, in truck_art.mjs's order (PARTS, then WHEELS).
-const TRUCK_PARTS = ["chassis", "bonnet", "cab", "bed floor", "bed's left side", "bed's right side", "bed's front", "left rear wheel", "right rear wheel", "left front wheel", "right front wheel"];
+export const TRUCK_PARTS = [...PARTS.map((p) => p.name), ...WHEEL_NAMES];
 
 export function objectsOutdoors(f, hands = true) {
   const tree = f.tree, out = truckHulls(f.truck).map((b, i) => ({ name: `truck's ${TRUCK_PARTS[i]}`, pieces: [named(b, `truck's ${TRUCK_PARTS[i]}`)] }));

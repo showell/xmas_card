@@ -1,6 +1,6 @@
 // The husband, his truck and the tree drawn as one group (docs/depth-order.md:
 // background, husband_truck_tree, dog, wife). Every truck part, the tree, and
-// each of his drawn parts (each leg, each upper arm and forearm, his torso, his head) is an
+// each of his drawn parts (each thigh and shin, upper arm and forearm, his torso, his head) is an
 // object with its hull (draw/hulls.mjs), and the group paints them in the
 // cover order (draw/cover_order.mjs): whatever covers another from the
 // camera is painted after it, by geometry, and an order that can't be found
@@ -13,15 +13,13 @@
 import { truckArt } from "../props/truck_art.mjs";
 import { draw as drawTree } from "../props/tree.mjs";
 import { middle } from "../props/truck.mjs";
-import { truckHulls, treeHull, robotHull } from "./hulls.mjs";
+import { truckHulls, treeHull, robotHull, TRUCK_PARTS } from "./hulls.mjs";
 import { coverOrder } from "./cover_order.mjs";
 import { figure, robotPose } from "./figures.mjs";
 import { SCALE } from "../actors/husband/size.mjs";
 
-// The truck's parts by name, in truck_art.mjs's order (its PARTS, then its WHEELS), as truckHulls gives them.
-const TRUCK_PARTS = ["chassis", "bonnet", "cab", "bed floor", "bed's left side", "bed's right side", "bed's front", "left rear wheel", "right rear wheel", "left front wheel", "right front wheel"];
 // Which hull pieces each of his drawn parts is (hulls.mjs robotHull names them).
-const HIS_PIECES = { "left leg": /^left (thigh|shin|foot)$/, "right leg": /^right (thigh|shin|foot)$/, "left upper arm": /^left upper arm$/, "left forearm": /^left forearm$/, "right upper arm": /^right upper arm$/, "right forearm": /^right forearm$/, torso: /^torso$/, head: /^head$/ };
+const HIS_PIECES = { "left thigh": /^left thigh$/, "left shin": /^left (shin|foot)$/, "right thigh": /^right thigh$/, "right shin": /^right (shin|foot)$/, "left upper arm": /^left upper arm$/, "left forearm": /^left forearm$/, "right upper arm": /^right upper arm$/, "right forearm": /^right forearm$/, torso: /^torso$/, head: /^head$/ };
 
 export function groupFigure(cam, f) {
   const objects = [];

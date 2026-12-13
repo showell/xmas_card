@@ -6,7 +6,9 @@
 // 1.3 m). Pushes its parts into `prims` for the painter (draw/polygons.mjs).
 //
 //   truckArt(prims, cam, wheel, heading)   wheel [x, z] in metres; heading radians
-//   PARTS, WHEELS, WHEEL, WHEEL_AHEAD       its boxes and wheels, its own frame (draw/hulls.mjs reads them)
+//   PARTS, WHEELS, WHEEL, WHEEL_AHEAD       its boxes (each with its name) and wheels, its own frame
+//                                           (draw/hulls.mjs reads them)
+//   WHEEL_NAMES                             the wheels' names, in WHEELS's order
 
 import { face } from "../draw/polygons.mjs";
 import { shade } from "../draw/colour.mjs";
@@ -15,22 +17,32 @@ import { SIZE } from "./truck_size.mjs";
 // The bed is drawn where the sim has it (truck.mjs SIZE): its floor, its
 // sides and its front wall up to the walls' top.
 const FLOOR = SIZE.bedFloor, WALLS = SIZE.bedWallTop;
+// The bed's floor is a slab this thick, metres; under its rear overhang, behind the rear axle (where
+// the chassis ends), it is open, as a pickup's frame rails leave it.
+const SLAB = 0.1;
+// The rear axle, and the rear wheels' back edge, along the truck from its middle, metres (WHEEL's radius 0.4).
+const REAR_AXLE = -1.65, REAR_WHEEL_BACK = REAR_AXLE - 0.4;
+// The bed's floor slab is two boxes, beside the rear wheels and behind them (its overhang), so each
+// orders on its own against what is below or beside it (draw/cover_order.mjs).
 export const PARTS = [
-  { b: { x0: -0.85, x1: 0.85, z0: -2.2, z1: 2.2, y0: 0.25, y1: 0.45 }, color: "#333" },
-  { b: { x0: -0.9, x1: 0.9, z0: 1.4, z1: 2.2, y0: 0.45, y1: 1.15 }, color: "#c0392b", top: "#d04a3c" },
-  { b: { x0: -0.9, x1: 0.9, z0: 0, z1: 1.4, y0: 0.45, y1: 1.9 }, color: "#c0392b", top: "#d04a3c", window: true },
-  { b: { x0: -0.9, x1: 0.9, z0: -2.2, z1: 0, y0: 0.45, y1: FLOOR }, color: "#7d241a", top: "#7d241a" },
-  { b: { x0: -0.9, x1: -0.78, z0: -2.2, z1: 0, y0: FLOOR, y1: WALLS }, color: "#c0392b", top: "#d04a3c" },
-  { b: { x0: 0.78, x1: 0.9, z0: -2.2, z1: 0, y0: FLOOR, y1: WALLS }, color: "#c0392b", top: "#d04a3c" },
-  { b: { x0: -0.78, x1: 0.78, z0: -0.12, z1: 0, y0: FLOOR, y1: WALLS }, color: "#a83024", top: "#d04a3c" },
+  { name: "chassis", b: { x0: -0.85, x1: 0.85, z0: -1.65, z1: 2.2, y0: 0.25, y1: 0.45 }, color: "#333" },
+  { name: "bonnet", b: { x0: -0.9, x1: 0.9, z0: 1.4, z1: 2.2, y0: 0.45, y1: 1.15 }, color: "#c0392b", top: "#d04a3c" },
+  { name: "cab", b: { x0: -0.9, x1: 0.9, z0: 0, z1: 1.4, y0: 0.45, y1: 1.9 }, color: "#c0392b", top: "#d04a3c", window: true },
+  { name: "bed floor", b: { x0: -0.9, x1: 0.9, z0: REAR_WHEEL_BACK, z1: 0, y0: FLOOR - SLAB, y1: FLOOR }, color: "#7d241a", top: "#7d241a" },
+  { name: "bed floor's overhang", b: { x0: -0.9, x1: 0.9, z0: -2.2, z1: REAR_WHEEL_BACK, y0: FLOOR - SLAB, y1: FLOOR }, color: "#7d241a", top: "#7d241a" },
+  { name: "bed's left side", b: { x0: -0.9, x1: -0.78, z0: -2.2, z1: 0, y0: FLOOR, y1: WALLS }, color: "#c0392b", top: "#d04a3c" },
+  { name: "bed's right side", b: { x0: 0.78, x1: 0.9, z0: -2.2, z1: 0, y0: FLOOR, y1: WALLS }, color: "#c0392b", top: "#d04a3c" },
+  { name: "bed's front", b: { x0: -0.78, x1: 0.78, z0: -0.12, z1: 0, y0: FLOOR, y1: WALLS }, color: "#a83024", top: "#d04a3c" },
 ];
+// The wheels by name, in WHEELS's order.
+export const WHEEL_NAMES = ["left rear wheel", "right rear wheel", "left front wheel", "right front wheel"];
 // The parts are solids that only touch (draw/hulls.mjs orders them as
 // such): the bed's front wall stands between its sides, and the wheels
 // stand outside the body, a tyre's width out.
 // A wheel's radius and its tyre's width (it is drawn as a disc at its centre), metres.
 export const WHEEL = { r: 0.4, width: 0.2 };
 const OUT = 0.9 + WHEEL.width / 2;
-export const WHEELS = [[-OUT, -1.65], [OUT, -1.65], [-OUT, 1.3], [OUT, 1.3]];
+export const WHEELS = [[-OUT, REAR_AXLE], [OUT, REAR_AXLE], [-OUT, 1.3], [OUT, 1.3]];
 // How far either side of its middle line it reaches, metres: its wheels' outer faces.
 export const HALF_WIDTH = OUT + WHEEL.width / 2;
 export const WHEEL_AHEAD = 1.0;
