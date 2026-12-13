@@ -7,7 +7,7 @@
 //   SOUTH_EDGE, NORTH_EDGE    its edges (z)
 //   draw(prims, cam)
 
-import { groundPatch } from "../draw/painter.mjs";
+import { groundPatch } from "../draw/polygons.mjs";
 
 export const SIZE = { width: 8 };
 export const NORTH_LANE = SIZE.width / 4;      // the north lane's middle

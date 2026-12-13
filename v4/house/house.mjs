@@ -22,7 +22,7 @@ import * as livingRoom from "./living_room.mjs";
 import * as windows from "./windows.mjs";
 import * as roof from "./roof.mjs";
 import * as lights from "./lights.mjs";
-import { wallTiles } from "../draw/painter.mjs";
+import { wallTiles } from "../draw/wall_tiles.mjs";
 import { WALL } from "./palette.mjs";
 
 export const SIZE = {
@@ -83,8 +83,9 @@ export function place(x0, F) {
 // The house from outside: its front wall with holes for the door and the
 // windows, the roof, the windows, the garage, the doorway and the lights.
 // `doorAngle` is the front door's swing in radians (0 shut); `inside` is the
-// painter's items for the figures just inside the doorway; `throughWindow(ctx)` draws
-// whoever is seen through the living room's window, below its shade.
+// painter's items for the figures just inside the doorway;
+// `throughWindow(ctx)` draws whoever is seen through the living room's
+// window, below its shade.
 export function draw(prims, cam, h, { doorAngle, inside, throughWindow }) {
   const d = h.door;
   const holes = [{ x0: d.a, x1: d.b, y0: 0, y1: d.height }, ...h.windows];

@@ -7,7 +7,8 @@
 //   place(westHedge, eastHedge, acrossX) -> [{ x0, x1, z0, z1, h, wall, facing }, ...]
 //   draw(prims, cam, houses)
 
-import { face, shade } from "../draw/painter.mjs";
+import { face } from "../draw/polygons.mjs";
+import { shade } from "../draw/colour.mjs";
 
 // Beside his hedges (west, east), and across the street, the middle one
 // centred on x = `acrossX`. `h` is a house's wall height, `facing` the side

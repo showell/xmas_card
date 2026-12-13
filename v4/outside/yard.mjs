@@ -4,7 +4,7 @@
 //
 //   draw(prims, cam)
 
-import { groundPatch } from "../draw/painter.mjs";
+import { groundPatch } from "../draw/polygons.mjs";
 
 export function draw(prims, cam) {
   groundPatch(prims, cam, [[-80, -60], [100, -60], [100, 80], [-80, 80]], "#f3f6f9");

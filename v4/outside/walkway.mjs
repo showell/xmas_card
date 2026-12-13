@@ -4,7 +4,7 @@
 //   place(door, kerb) -> { x0, x1, z0, z1 }
 //   draw(prims, cam, walkway)
 
-import { groundPatch } from "../draw/painter.mjs";
+import { groundPatch } from "../draw/polygons.mjs";
 
 export function place(door, kerb) {
   return { x0: door.a, x1: door.b, z0: kerb, z1: door.z };

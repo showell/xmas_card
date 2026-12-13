@@ -6,7 +6,8 @@
 //   place(x0, F) -> { box, door, walls }   door: { a, b, height }, its span along x
 //   draw(prims, cam, garage)           its front from outside
 
-import { poly, centre, wallTiles } from "../draw/painter.mjs";
+import { poly, centre } from "../draw/polygons.mjs";
+import { wallTiles } from "../draw/wall_tiles.mjs";
 import { WALL, TRIM } from "./palette.mjs";
 import * as roof from "./roof.mjs";
 

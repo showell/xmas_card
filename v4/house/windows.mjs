@@ -12,7 +12,7 @@
 //   shadeBottom(window) -> y           the height of the shade's bottom edge
 //   draw(prims, cam, window, z, { room, inside }?)   the window in the wall z
 
-import { poly, centre, face, clipTo } from "../draw/painter.mjs";
+import { poly, centre, face, clipTo } from "../draw/polygons.mjs";
 import { TRIM } from "./palette.mjs";
 
 export const SIZE = { sill: 0.9, height: 1.4 };

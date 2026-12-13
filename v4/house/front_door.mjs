@@ -8,7 +8,7 @@
 //      door: { a, b, mid, z, width, height, hinge, stopRadians }, a..b its span along x
 //   draw(prims, cam, door, angle, inside)  the doorway, its door at `angle` radians
 
-import { poly, centre, clipTo } from "../draw/painter.mjs";
+import { poly, centre, clipTo } from "../draw/polygons.mjs";
 import { TRIM } from "./palette.mjs";
 
 export const SIZE = { width: 1.0, height: 2.2, swingDegrees: 95 };

@@ -92,7 +92,7 @@ says where the frame's edges go.
 Drawing reads plain numbers from a stored frame (places, headings, pose
 numbers) and nothing else: no story, no timing. `draw/draw.mjs` draws one
 frame through one camera; everything in it pushes primitives with their
-depths (`draw/painter.mjs` builds them), and `draw.mjs` paints them far to
+depths (`draw/polygons.mjs` builds them), and `draw.mjs` paints them far to
 near.
 
 **All four actors are 3-D models**, rigs in the world projected through
@@ -137,7 +137,7 @@ of the thing that has it.
 
 | Folder | What it holds |
 |---|---|
-| `world/` | the lot (`plan.mjs`: the house and the exterior placed together, the truck's parking and the story's spots), the lot as actors use it (`places.mjs`: rooms, walks, walls), the frame loop (`sim.mjs`) and its `clock`; bodies: a walker (`body.mjs`), a body in the air (`flight.mjs`), a body that bends (`spine.mjs`), a quadruped's skeleton (`quadruped.mjs`), pose numbers easing (`ease.mjs`), blending shapes (`blend.mjs`), a two-bone limb reaching (`reach.mjs`, in the robots' art units); a seeded random (`random.mjs`); hearing a sound start (`hearing.mjs`); geometry: points and headings (`ground.mjs`), `numbers`, segments (`segments.mjs`) and ways round obstacles (`ways.mjs`) |
+| `world/` | the lot (`plan.mjs`: the house and the exterior placed together, the truck's parking and the story's spots), the lot as actors use it (`places.mjs`: rooms, walks, walls), the frame loop (`sim.mjs`) and its `clock`; bodies: a walker (`body.mjs`), a body in the air (`flight.mjs`), a body that bends (`spine.mjs`), a quadruped's skeleton (`quadruped.mjs`), pose numbers easing (`ease.mjs`), blending shapes (`blend.mjs`); a seeded random (`random.mjs`); hearing a sound start (`hearing.mjs`); geometry: points and headings (`ground.mjs`), `numbers`, segments (`segments.mjs`) and ways round obstacles (`ways.mjs`) |
 | `pace/` | how fast to go: `braking` (the fastest that still stops in time), `follow_path` (along points, face first), `turning` (how a turn slows a body; when a turn is done), `eased_axis` (an axis that eases in and out) |
 | `look/` | aiming a head, eye or lens: `focus` (where the one looked at is), `predict` (where someone is headed), `aim` (yaw and tilt at a point), `turn_toward` (at a bounded rate), `away_cheat` (never straight away from the camera) |
 | `actors/` | the four actors and their parts: `dog/` (size, poses, skeleton, gaits, owner, neck and gaze, what he watches, the dart out, lying down, lying watching, attention, which paw steps next, a paw step, standing up, turning on his feet, standing watching, keeping by his owner, what is in his way, where beside him), `cat/` (shapes, skeleton, pose numbers, head aim, watching, at rest, the jump down), `wife/` (her door tasks, her eyes on the dog) |
@@ -146,7 +146,7 @@ of the thing that has it.
 | `outside/` | the exterior (`exterior.mjs`): `yard`, `road`, `sidewalk`, `driveway`, `walkway`, `hedges`, `neighbours`, `firs` |
 | `crew/` | camera 1: the `tripod` and its `operator` |
 | `scenes/` | each scene's call sheet and its continuity |
-| `draw/` | a frame through a camera (`draw.mjs`); the actors' figures (`figures.mjs`; the cat, seen through his window, is drawn by the house): `robot/` (`build`: sizes, colours and what it can draw; `rig`; `figure`), `quadruped/` (`rig`, `figure`), `dog/` and `cat/` (their parts, rig and figure, the dog's trot and eyes); helpers (`painter`, `shapes`, `faces_camera`) |
+| `draw/` | a frame through a camera (`draw.mjs`); the actors' figures (`figures.mjs`; the cat, seen through his window, is drawn by the house): `robot/` (`build`: sizes, colours and what it can draw; `rig`, its limbs reaching by `reach`; `figure`), `quadruped/` (`rig`, `figure`), `dog/` and `cat/` (their parts, rig and figure, the dog's trot and eyes); helpers (`polygons`, `wall_tiles`, `colour`, `shapes`, `faces_camera`) |
 | `tests/` | invariants: the story's sizes (`story`), the scene's continuity, cues and physics (`arrival`), the camera (`camera`), each model's art (`dog_art`, `robot_art`, `cat_art`) |
 | `tools/` | looking and checking (below) |
 

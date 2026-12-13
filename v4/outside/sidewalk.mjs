@@ -5,7 +5,7 @@
 //   KERB              where his lot begins (z): the north sidewalk's north edge
 //   draw(prims, cam)
 
-import { groundPatch } from "../draw/painter.mjs";
+import { groundPatch } from "../draw/polygons.mjs";
 import { NORTH_EDGE, SOUTH_EDGE } from "./road.mjs";
 
 export const SIZE = { width: 1.6 };

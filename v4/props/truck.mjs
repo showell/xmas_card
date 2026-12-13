@@ -21,6 +21,7 @@
 import { DT } from "../world/clock.mjs";
 import { dirOf, wrap } from "../world/ground.mjs";
 import { clamp, approach } from "../world/numbers.mjs";
+import { segmentHitsBox } from "../world/segments.mjs";
 import { truckArt } from "./truck_art.mjs";
 
 // Its wheel is 1.2 m behind its front bumper; the bed runs 3.2 m back from
@@ -84,21 +85,4 @@ export function figure(cam, t, load) {
     fig: { d, draw: (ctx) => { for (const p of parts) p.draw(ctx); } },
     hides: (o) => segmentHitsBox([cam.C[0], cam.C[2]], [o.x, o.z], [mid[0], mid[2]], [sx, sz], 0.95, 2.25),
   };
-}
-
-// Does the ground-plane segment p..q cross a rectangle centred at c, with
-// its long axis along `ax` (half length hl) and half width hw?
-function segmentHitsBox(p, q, c, ax, hw, hl) {
-  const local = (v) => { const dx = v[0] - c[0], dz = v[1] - c[1]; return [dx * ax[1] - dz * ax[0], dx * ax[0] + dz * ax[1]]; };
-  const a = local(p), b = local(q);
-  let t0 = 0, t1 = 1;
-  for (const [i, h] of [[0, hw], [1, hl]]) {
-    const d = b[i] - a[i];
-    if (Math.abs(d) < 1e-9) { if (Math.abs(a[i]) > h) return false; continue; }
-    let u = (-h - a[i]) / d, v = (h - a[i]) / d;
-    if (u > v) [u, v] = [v, u];
-    t0 = Math.max(t0, u); t1 = Math.min(t1, v);
-    if (t0 > t1) return false;
-  }
-  return true;
 }

@@ -1,6 +1,6 @@
 // The tree in the round: a cone of tiers from its base to its tip,
 // each tier the outline of its two rims as the camera sees them, painted as
-// primitives for the painter (draw/painter.mjs). Netted (`net` 1), the
+// primitives for the painter (draw/polygons.mjs). Netted (`net` 1), the
 // tiers are pulled in tight and the netting's diamonds drawn over them
 // (`loose` lets them bulge, a careless re-bag); unnetted, `open` is how far
 // they have sprung, with needles at their rims. At a doorway (`door`:
@@ -16,7 +16,7 @@
 // not read. `width` scales the cone's half width (art units); `wrapped` is
 // how far the tiers spread when netted, where fully sprung (`open`) is 1.
 
-import { fillPoly, centre } from "../draw/painter.mjs";
+import { fillPoly, centre } from "../draw/polygons.mjs";
 
 export const Tree = {
   length: 195, width: 75, wrapped: 0.26,

@@ -7,7 +7,8 @@
 //   place(west, east, kerb, F) -> [westHedge, eastHedge]   each { x0, x1, z0, z1, height }
 //   draw(prims, cam, hedges)
 
-import { face, shade } from "../draw/painter.mjs";
+import { face } from "../draw/polygons.mjs";
+import { shade } from "../draw/colour.mjs";
 
 export const SIZE = { width: 0.9, height: 1.3, pastFront: 8 };
 

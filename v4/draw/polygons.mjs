@@ -1,4 +1,4 @@
-// The painter's helpers, shared by everything drawn in the world: world
+// World polygons for the painter, shared by everything drawn in the world:
 // polygons ([x, y, z] in metres) projected through a camera and clipped at
 // its near plane, faces culled when they face away, and each pushed as a
 // primitive { d, draw(ctx) }, d its depth in metres from the camera, so the
@@ -17,10 +17,8 @@
 //                           never culled), sorted at its centre's depth
 //                           less `bias` metres
 //   groundPatch(prims, cam, corners, color)   a patch on the ground (below)
-//   shade(hex, k = 0.85) -> "rgb(...)"  a "#rrggbb" colour darkened by k
 //   clipTo(ctx, cam, pts) -> boolean    clips the context to a world
 //                                       polygon; false if it is behind
-//   wallTiles(prims, cam, wall)         a wall in tiles (below)
 
 // A world polygon on the screen, clipped at the camera's near plane.
 export function screenPoly(cam, pts) {
@@ -50,27 +48,8 @@ export function face(prims, cam, pts, normal, fill, stroke, bias = 0) {
 export function groundPatch(prims, cam, corners, color) {
   prims.push({ d: Infinity, draw: poly(cam, corners.map(([x, z]) => [x, 0, z]), color) });
 }
-export function shade(hex, k = 0.85) {
-  const n = parseInt(hex.slice(1), 16);
-  return `rgb(${((n >> 16) & 255) * k | 0},${((n >> 8) & 255) * k | 0},${(n & 255) * k | 0})`;
-}
 export function clipTo(ctx, cam, pts) {
   const sp = screenPoly(cam, pts); if (!sp) return false;
   ctx.beginPath(); sp.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.closePath(); ctx.clip();
   return true;
-}
-// A wall in the plane z = `z`, from x0 to x1 and y0 to y1, in one-metre
-// tiles (so the painter sorts each tile against what stands near it), with
-// rectangular holes { x0, x1, y0, y1 } left out.
-export function wallTiles(prims, cam, { z, x0, x1, y0 = 0, y1, normal, fill, holes = [] }) {
-  const xs = new Set([x0, x1]), ys = new Set([y0, y1]);
-  for (let x = Math.ceil(x0); x < x1; x++) xs.add(x);
-  for (let y = Math.ceil(y0); y < y1; y++) ys.add(y);
-  for (const h of holes) { xs.add(h.x0); xs.add(h.x1); ys.add(h.y0); ys.add(h.y1); }
-  const X = [...xs].filter((x) => x >= x0 && x <= x1).sort((a, b) => a - b), Y = [...ys].filter((y) => y >= y0 && y <= y1).sort((a, b) => a - b);
-  for (let i = 0; i + 1 < X.length; i++) for (let j = 0; j + 1 < Y.length; j++) {
-    const xa = X[i], xb = X[i + 1], ya = Y[j], yb = Y[j + 1], mx = (xa + xb) / 2, my = (ya + yb) / 2;
-    if (holes.some((h) => mx > h.x0 && mx < h.x1 && my > h.y0 && my < h.y1)) continue;
-    face(prims, cam, [[xa, ya, z], [xb, ya, z], [xb, yb, z], [xa, yb, z]], normal, fill, fill);
-  }
 }

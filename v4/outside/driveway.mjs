@@ -4,7 +4,7 @@
 //   place(garageBox, kerb) -> { x0, x1, z0, z1 }
 //   draw(prims, cam, driveway)
 
-import { groundPatch } from "../draw/painter.mjs";
+import { groundPatch } from "../draw/polygons.mjs";
 
 export function place(garage, kerb) {
   return { x0: garage.x0, x1: garage.x1, z0: kerb, z1: garage.z0 };

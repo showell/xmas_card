@@ -1,6 +1,6 @@
 // A robot's rig in the world: where every part of him is, from his place
 // and heading (`o`: { x, z, heading }) and his pose, his knees and elbows
-// worked out as v1's art works out its joints (world/reach.mjs), in three
+// worked out as v1's art works out its joints (reach.mjs), in three
 // dimensions.
 //
 // His own frame: [forward, up, side] in his units (100 to the metre, times
@@ -24,7 +24,7 @@
 //   torso { base, height, up, fore }, head { neck, up, fore, droop }, neck:
 //     in his own [forward, up] (f, u), his units.
 
-import { reach } from "../../world/reach.mjs";
+import { reach } from "./reach.mjs";
 import { SIZE } from "./build.mjs";
 import { bodyPoint } from "../../world/spine.mjs";
 

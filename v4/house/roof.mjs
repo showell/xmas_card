@@ -8,7 +8,8 @@
 //
 //   draw(prims, cam, { x0, x1, z0, z1, eaves, rise, over?, overW?, overE?, wall })
 
-import { poly, face, faces, shade } from "../draw/painter.mjs";
+import { poly, face, faces } from "../draw/polygons.mjs";
+import { shade } from "../draw/colour.mjs";
 import { ROOF, ROOF_EDGE } from "./palette.mjs";
 
 export function draw(prims, cam, { x0, x1, z0, z1, eaves, rise, over = 0.3, overW = over, overE = over, wall }) {

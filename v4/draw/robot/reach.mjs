@@ -8,7 +8,7 @@
 //
 //   reach(a, b, l1, l2, bend) -> { joint, end }   points { x, y }
 
-import { clamp } from "./numbers.mjs";
+import { clamp } from "../../world/numbers.mjs";
 
 export function reach(a, b, l1, l2, bend) {
   let dx = b.x - a.x, dy = b.y - a.y;

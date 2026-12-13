@@ -3,11 +3,12 @@
 // frame [x right, y up, z forward], metres from its middle, nose toward +z.
 // The world places it by its wheel (truck.mjs), WHEEL_AHEAD metres ahead of
 // its middle (the drawn front wheels are a little further forward, at
-// 1.3 m). Pushes its parts into `prims` for the painter (draw/painter.mjs).
+// 1.3 m). Pushes its parts into `prims` for the painter (draw/polygons.mjs).
 //
 //   truckArt(prims, cam, wheel, heading)   wheel [x, z] in metres; heading radians
 
-import { face, shade } from "../draw/painter.mjs";
+import { face } from "../draw/polygons.mjs";
+import { shade } from "../draw/colour.mjs";
 
 const PARTS = [
   { b: { x0: -0.85, x1: 0.85, z0: -2.2, z1: 2.2, y0: 0.25, y1: 0.45 }, color: "#333" },
