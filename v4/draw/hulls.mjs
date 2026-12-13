@@ -8,7 +8,8 @@
 //   dogHull(o, t) -> box             the dog round his rig (dog/rig.mjs)
 //   treeHull(tree) -> [box]          the bundle, base to tip, in boxes following its taper
 //   segmentBox(p, q, r) -> box       a limb's segment p to q, r thick
-//   truckHulls(truck) -> [box]       its boxes and wheels as truck_art.mjs draws them
+//   truckHulls(truck) -> [box]       its boxes and wheels as truck_art.mjs draws them (for its sizes)
+//   truckPartNames(truck) -> [name]  the same, by name
 //   objectsOutdoors(f, hands = true) -> [{ name, pieces }]   a frame's objects outdoors
 //     (with `hands` false, as solid: robotHull): each
 //     of the truck's parts, the actors on foot (with the tree he holds), and
@@ -20,7 +21,8 @@ import { rig as dogRig } from "./dog/rig.mjs";
 import { robotPose } from "./figures.mjs";
 import { SIZE as BASE_BODY } from "../world/robot_body.mjs";
 import { SCALE as HUSBAND_SCALE } from "../actors/husband/size.mjs";
-import { PARTS, WHEELS, WHEEL, WHEEL_AHEAD, WHEEL_NAMES } from "../props/truck_art.mjs";
+import { partsOf, WHEELS, WHEEL, WHEEL_AHEAD, WHEEL_NAMES } from "../props/truck_art.mjs";
+import { sizeOf } from "../props/truck_size.mjs";
 import { LENGTH, radiusOf, pointAt } from "../props/tree.mjs";
 import { isOutdoors } from "../world/places.mjs";
 
@@ -99,16 +101,16 @@ export function truckHulls(t) {
   const P = (lx, y, lz) => [mx + lx * c + lz * s, y, mz - lx * s + lz * c], u = [[c, 0, -s], [0, 1, 0], [s, 0, c]];
   const at = (x0, x1, y0, y1, z0, z1) => box(P((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), u, [(x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2]);
   return [
-    ...PARTS.map(({ b }) => at(b.x0, b.x1, b.y0, b.y1, b.z0, b.z1)),
+    ...partsOf(sizeOf(t)).map(({ b }) => at(b.x0, b.x1, b.y0, b.y1, b.z0, b.z1)),
     ...WHEELS.map(([lx, lz]) => at(lx - WHEEL.width / 2, lx + WHEEL.width / 2, 0, 2 * WHEEL.r, lz - WHEEL.r, lz + WHEEL.r)),
   ];
 }
 
-// The truck's parts, by name, in truck_art.mjs's order (PARTS, then WHEELS).
-export const TRUCK_PARTS = [...PARTS.map((p) => p.name), ...WHEEL_NAMES];
+// A truck's parts, by name, in truck_art.mjs's order (its parts for its sizes, then its WHEELS).
+export const truckPartNames = (t) => [...partsOf(sizeOf(t)).map((p) => p.name), ...WHEEL_NAMES];
 
 export function objectsOutdoors(f, hands = true) {
-  const tree = f.tree, out = truckHulls(f.truck).map((b, i) => ({ name: `truck's ${TRUCK_PARTS[i]}`, pieces: [named(b, `truck's ${TRUCK_PARTS[i]}`)] }));
+  const tree = f.tree, names = truckPartNames(f.truck), out = truckHulls(f.truck).map((b, i) => ({ name: `truck's ${names[i]}`, pieces: [named(b, `truck's ${names[i]}`)] }));
   for (const [n, o] of Object.entries(f.actors)) {
     if (o.riding || !isOutdoors([o.x, o.z])) continue;
     const held = tree && tree.held === n && !tree.inBed ? treeHull(tree) : [];

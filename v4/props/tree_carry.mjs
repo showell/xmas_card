@@ -63,6 +63,7 @@ import { segmentHitsBox } from "../world/segments.mjs";
 import { clearance } from "../world/ways.mjs";
 import { TREE_HALF, CG_FROM_BASE, BED_BEHIND_WHEEL, WIDEST, pointAt, ends, restOn } from "./tree.mjs";
 import { SIZE as TRUCK, footprint } from "./truck.mjs";
+import { sizeOf } from "./truck_size.mjs";
 
 // Drawn out, its centre of gravity stays this far inside the bed's end, metres.
 export const EDGE_MARGIN = 0.15;
@@ -86,10 +87,11 @@ export const gripWhereItIs = (tree, me, station, contacts) => ({ station, hold: 
 // What the tree lies on, in or behind the truck's bed: the bed's floor
 // over the bed, the ground elsewhere.
 export function bedSupport(truck) {
+  const S = sizeOf(truck);
   const [dx, dz] = dirOf(truck.heading);
   return (x, z) => {
     const rx = x - truck.x, rz = z - truck.z, behind = -(rx * dx + rz * dz), side = rx * dz - rz * dx;
-    return behind >= TRUCK.wheelToBedFront && behind <= TRUCK.wheelToTailgate && Math.abs(side) <= TRUCK.bedHalfWidth ? TRUCK.bedFloor : 0;
+    return behind >= S.wheelToBedFront && behind <= S.wheelToTailgate && Math.abs(side) <= S.bedHalfWidth ? S.bedFloor : 0;
   };
 }
 

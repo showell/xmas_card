@@ -33,7 +33,8 @@
 import { SIZE } from "../../world/robot_body.mjs";
 import { LENGTH, TREE_HALF, CG_FROM_BASE, radiusOf, pointAt, restOn } from "../../props/tree.mjs";
 import { bedSupport, cgInside, EDGE_MARGIN } from "../../props/tree_carry.mjs";
-import { SIZE as TRUCK } from "../../props/truck_size.mjs";
+// The study's lifted truck (props/truck_size.mjs LIFTED).
+import { LIFTED as TRUCK } from "../../props/truck_size.mjs";
 import { SCALE } from "./size.mjs";
 
 // His body for lifting, his units (100 to the metre, times SCALE), in human proportions (Steve:
@@ -96,7 +97,7 @@ function bodyAt(hips, heading, lean, hip = HIP) {
 }
 
 export function planPull() {
-  const truck = { x: 0, z: 0, heading: 0 };
+  const truck = { x: 0, z: 0, heading: 0, size: TRUCK };
   const END = -TRUCK.wheelToTailgate, support = bedSupport(truck);
   // The tree as it lies: its butt against the bed's front wall on the middle line, its tip TIP_EAST east.
   const heading = -Math.asin(TIP_EAST / LENGTH), dir = [Math.sin(heading), Math.cos(heading)];

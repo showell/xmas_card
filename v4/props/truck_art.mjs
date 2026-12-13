@@ -5,8 +5,9 @@
 // its middle (the drawn front wheels are a little further forward, at
 // 1.3 m). Pushes its parts into `prims` for the painter (draw/polygons.mjs).
 //
-//   truckArt(prims, cam, wheel, heading)   wheel [x, z] in metres; heading radians
-//   PARTS, WHEELS, WHEEL, WHEEL_AHEAD       its boxes (each with its name) and wheels, its own frame
+//   truckArt(prims, cam, wheel, heading, size = SIZE)   wheel [x, z] in metres; heading radians
+//   partsOf(size) -> [{ name, b, color, top?, window? }]   its boxes for its sizes (truck_size.mjs)
+//   PARTS, WHEELS, WHEEL, WHEEL_AHEAD       SIZE's boxes, and its wheels, its own frame
 //                                           (draw/hulls.mjs reads them)
 //   WHEEL_NAMES                             the wheels' names, in WHEELS's order
 
@@ -14,26 +15,31 @@ import { face } from "../draw/polygons.mjs";
 import { shade } from "../draw/colour.mjs";
 import { SIZE } from "./truck_size.mjs";
 
-// The bed is drawn where the sim has it (truck.mjs SIZE): its floor, its
-// sides and its front wall up to the walls' top.
-const FLOOR = SIZE.bedFloor, WALLS = SIZE.bedWallTop;
-// The bed's floor is a slab this thick, metres; under its rear overhang, behind the rear axle (where
-// the chassis ends), it is open, as a pickup's frame rails leave it.
-const SLAB = 0.1;
 // The rear axle, and the rear wheels' back edge, along the truck from its middle, metres (WHEEL's radius 0.4).
 const REAR_AXLE = -1.65, REAR_WHEEL_BACK = REAR_AXLE - 0.4;
-// The bed's floor slab is two boxes, beside the rear wheels and behind them (its overhang), so each
-// orders on its own against what is below or beside it (draw/cover_order.mjs).
-export const PARTS = [
-  { name: "chassis", b: { x0: -0.85, x1: 0.85, z0: -1.65, z1: 2.2, y0: 0.25, y1: 0.45 }, color: "#333" },
-  { name: "bonnet", b: { x0: -0.9, x1: 0.9, z0: 1.4, z1: 2.2, y0: 0.45, y1: 1.15 }, color: "#c0392b", top: "#d04a3c" },
-  { name: "cab", b: { x0: -0.9, x1: 0.9, z0: 0, z1: 1.4, y0: 0.45, y1: 1.9 }, color: "#c0392b", top: "#d04a3c", window: true },
-  { name: "bed floor", b: { x0: -0.9, x1: 0.9, z0: REAR_WHEEL_BACK, z1: 0, y0: FLOOR - SLAB, y1: FLOOR }, color: "#7d241a", top: "#7d241a" },
-  { name: "bed floor's overhang", b: { x0: -0.9, x1: 0.9, z0: -2.2, z1: REAR_WHEEL_BACK, y0: FLOOR - SLAB, y1: FLOOR }, color: "#7d241a", top: "#7d241a" },
-  { name: "bed's left side", b: { x0: -0.9, x1: -0.78, z0: -2.2, z1: 0, y0: FLOOR, y1: WALLS }, color: "#c0392b", top: "#d04a3c" },
-  { name: "bed's right side", b: { x0: 0.78, x1: 0.9, z0: -2.2, z1: 0, y0: FLOOR, y1: WALLS }, color: "#c0392b", top: "#d04a3c" },
-  { name: "bed's front", b: { x0: -0.78, x1: 0.78, z0: -0.12, z1: 0, y0: FLOOR, y1: WALLS }, color: "#a83024", top: "#d04a3c" },
-];
+// An open-rear bed's floor is a slab this thick, metres.
+const SLAB = 0.1;
+// The truck's boxes for its sizes (truck_size.mjs): the bed where the sim has it, its floor, its sides
+// and its front wall up to the walls' top. With `openRear` the chassis ends at the rear axle and the
+// floor is a slab, open under its overhang as a pickup's frame rails leave it, in two boxes (beside the
+// rear wheels, and behind them) so each orders on its own against what is below or beside it
+// (draw/cover_order.mjs); else the floor is solid down to the chassis.
+export function partsOf(size) {
+  const FLOOR = size.bedFloor, WALLS = size.bedWallTop, bed = { color: "#7d241a", top: "#7d241a" };
+  const floor = size.openRear
+    ? [{ name: "bed floor", b: { x0: -0.9, x1: 0.9, z0: REAR_WHEEL_BACK, z1: 0, y0: FLOOR - SLAB, y1: FLOOR }, ...bed }, { name: "bed floor's overhang", b: { x0: -0.9, x1: 0.9, z0: -2.2, z1: REAR_WHEEL_BACK, y0: FLOOR - SLAB, y1: FLOOR }, ...bed }]
+    : [{ name: "bed floor", b: { x0: -0.9, x1: 0.9, z0: -2.2, z1: 0, y0: 0.45, y1: FLOOR }, ...bed }];
+  return [
+    { name: "chassis", b: { x0: -0.85, x1: 0.85, z0: size.openRear ? REAR_AXLE : -2.2, z1: 2.2, y0: 0.25, y1: 0.45 }, color: "#333" },
+    { name: "bonnet", b: { x0: -0.9, x1: 0.9, z0: 1.4, z1: 2.2, y0: 0.45, y1: 1.15 }, color: "#c0392b", top: "#d04a3c" },
+    { name: "cab", b: { x0: -0.9, x1: 0.9, z0: 0, z1: 1.4, y0: 0.45, y1: 1.9 }, color: "#c0392b", top: "#d04a3c", window: true },
+    ...floor,
+    { name: "bed's left side", b: { x0: -0.9, x1: -0.78, z0: -2.2, z1: 0, y0: FLOOR, y1: WALLS }, color: "#c0392b", top: "#d04a3c" },
+    { name: "bed's right side", b: { x0: 0.78, x1: 0.9, z0: -2.2, z1: 0, y0: FLOOR, y1: WALLS }, color: "#c0392b", top: "#d04a3c" },
+    { name: "bed's front", b: { x0: -0.78, x1: 0.78, z0: -0.12, z1: 0, y0: FLOOR, y1: WALLS }, color: "#a83024", top: "#d04a3c" },
+  ];
+}
+export const PARTS = partsOf(SIZE);
 // The wheels by name, in WHEELS's order.
 export const WHEEL_NAMES = ["left rear wheel", "right rear wheel", "left front wheel", "right front wheel"];
 // The parts are solids that only touch (draw/hulls.mjs orders them as
@@ -68,11 +74,11 @@ function boxFigure(cam, b, color, top, P, extra = {}) {
   return { d: cam.depth(mid), draw: (ctx) => { for (const f of fs) f.draw(ctx); } };
 }
 
-export function truckArt(prims, cam, wheel, heading) {
+export function truckArt(prims, cam, wheel, heading, size = SIZE) {
   const c = Math.cos(heading), s = Math.sin(heading);
   const mx = wheel[0] - s * WHEEL_AHEAD, mz = wheel[1] - c * WHEEL_AHEAD;
   const P = (lx, y, lz) => [mx + lx * c + lz * s, y, mz - lx * s + lz * c];
-  for (const p of PARTS) prims.push(boxFigure(cam, p.b, p.color, p.top, P, { window: p.window }));
+  for (const p of partsOf(size)) prims.push(boxFigure(cam, p.b, p.color, p.top, P, { window: p.window }));
   for (const [lx, lz] of WHEELS) {
     const ctr = P(lx, 0.4, lz), out = P(lx + (lx < 0 ? -0.3 : 0.3), 0.4, lz);
     prims.push({ d: cam.depth(out), draw: (ctx) => {

@@ -13,7 +13,8 @@
 import { truckArt } from "../props/truck_art.mjs";
 import { draw as drawTree } from "../props/tree.mjs";
 import { middle } from "../props/truck.mjs";
-import { truckHulls, treeHull, robotHull, TRUCK_PARTS } from "./hulls.mjs";
+import { truckHulls, treeHull, robotHull, truckPartNames } from "./hulls.mjs";
+import { sizeOf } from "../props/truck_size.mjs";
 import { coverOrder } from "./cover_order.mjs";
 import { figure, robotPose } from "./figures.mjs";
 import { SCALE } from "../actors/husband/size.mjs";
@@ -25,9 +26,9 @@ export function groupFigure(cam, f) {
   const objects = [];
   // The truck: each part drawn as truck_art draws it, with its own box.
   const art = [];
-  truckArt(art, cam, [f.truck.x, f.truck.z], f.truck.heading);
-  const boxes = truckHulls(f.truck);
-  art.forEach((p, i) => objects.push({ name: `truck's ${TRUCK_PARTS[i]}`, pieces: [boxes[i]], draw: p.draw }));
+  truckArt(art, cam, [f.truck.x, f.truck.z], f.truck.heading, sizeOf(f.truck));
+  const boxes = truckHulls(f.truck), names = truckPartNames(f.truck);
+  art.forEach((p, i) => objects.push({ name: `truck's ${names[i]}`, pieces: [boxes[i]], draw: p.draw }));
   // The tree, its bundle's pieces, drawn as it draws itself.
   const tree = [];
   drawTree(tree, cam, f.tree, f.tree.inBed ? middle(f.truck) : undefined);

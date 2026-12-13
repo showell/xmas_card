@@ -80,7 +80,7 @@ export function frames() {
         Object.assign(pose, { [`h${i}x`]: hf, [`h${i}y`]: -hu, [`h${i}s`]: hs, [`h${i}w`]: 0, [`h${i}free`]: 0, [`h${i}ex`]: null, [`h${i}elbow`]: [ef, -eu, es] });
       }
     }
-    out.push({ ...base, t, sounds: [], events: [], truck: { ...park, speed: 0, curvature: 0 }, tree: treeAt(u), actors: { husband: { ...actor, pose } } });
+    out.push({ ...base, t, sounds: [], events: [], truck: { ...park, speed: 0, curvature: 0, size: plan.truck.size }, tree: treeAt(u), actors: { husband: { ...actor, pose } } });
   }
   return out;
 }
