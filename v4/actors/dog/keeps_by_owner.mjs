@@ -12,10 +12,11 @@ import { curving } from "../../pace/turning.mjs";
 import { TROTTING, TROT } from "./gaits.mjs";
 import { inHisWay } from "./in_his_way.mjs";
 import { picksSpotBeside } from "./beside_owner.mjs";
+import { ownerOf } from "./neck.mjs";
 
 export function keepsByOwner(me, view) {
   const world = view.world, here = [me.x, me.z];
-  const owner = world.actors.husband, obs = inHisWay(world), goal = picksSpotBeside(me, world, obs);
+  const owner = ownerOf(me, world), obs = inHisWay(world, owner), goal = picksSpotBeside(me, owner, obs);
   const toOwner = headingTo(here, [owner.x, owner.z]), d = dist(here, goal);
   // Arrived, he sits and watches his owner.
   if (me.settled && (d > 0.8 || !isClear(here, obs))) me.settled = false;

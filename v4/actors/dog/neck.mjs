@@ -7,8 +7,7 @@
 // rather than show him looking away.
 
 import { DT } from "../../world/clock.mjs";
-import { wrap } from "../../world/ground.mjs";
-import { bearing } from "../../crew/tripod.mjs";
+import { wrap, headingTo } from "../../world/ground.mjs";
 import { aim } from "../../look/aim.mjs";
 import { turnToward } from "../../look/turn_toward.mjs";
 import { outsideCone, crossesAway } from "../../look/away_cheat.mjs";
@@ -34,23 +33,31 @@ export function neckPivot(me) {
 }
 // The way from his neck to a point: { heading, pitch }.
 export const aimAt = (me, p) => aim(neckPivot(me), p);
-// Straight away from the camera, from his neck.
-export const awayFromCamera = (me) => { const n = neckPivot(me); return bearing([n[0], n[2]]); };
+// Straight away from the camera (`camera.position`), from his neck.
+export const awayFromCamera = (me, camera) => { const n = neckPivot(me), c = camera.position; return headingTo([c[0], c[2]], [n[0], n[2]]); };
 // Where he looks to see a point: straight at it, or the cheat's edge.
-export const gazeAt = (me, p) => outsideCone(aimAt(me, p), awayFromCamera(me), AWAY);
-// His owner's face, where he looks.
-export const ownerFace = (view) => focusPoint(view.world, "husband", OWNER_FACE);
+export const gazeAt = (me, p, camera) => outsideCone(aimAt(me, p), awayFromCamera(me, camera), AWAY);
+// His owner (`me.owner`), and his owner's face, where he looks.
+export const ownerOf = (me, world) => world.actors[me.owner];
+export const ownerFace = (me, view) => focusPoint(view.world, me.owner, OWNER_FACE);
 
 // He turns his gaze toward `to` ({ heading, pitch }), as quickly as his neck
 // turns; except that across the middle of the cheat he snaps, at once.
-export function gazeToward(me, to) {
+export function gazeToward(me, to, camera) {
   const g = me.gaze ?? { heading: me.heading, pitch: 0 }, next = turnToward(g, to, NECK.rate * DT);
-  me.gaze = crossesAway(g.heading, to.heading, awayFromCamera(me)) ? { heading: to.heading, pitch: next.pitch } : next;
+  me.gaze = crossesAway(g.heading, to.heading, awayFromCamera(me, camera)) ? { heading: to.heading, pitch: next.pitch } : next;
 }
+// A heading for his body that keeps his owner (at heading `toOwner`)
+// within his neck's reach: `heading` itself, or as near it as keeps him.
+export function keepsInReach(heading, toOwner) {
+  const off = wrap(heading - toOwner);
+  return Math.abs(off) > REACH_SAFE ? wrap(toOwner + Math.sign(off) * REACH_SAFE) : heading;
+}
+
 // His gaze on his owner's face; and the invariant, asserted. Returns the face.
 export function gazesAtOwner(me, view) {
-  const face = ownerFace(view);
-  gazeToward(me, gazeAt(me, face));
+  const face = ownerFace(me, view), camera = view.world.camera;
+  gazeToward(me, gazeAt(me, face, camera), camera);
   const turn = Math.abs(wrap(me.gaze.heading - me.heading));
   if (turn > NECK.turn || me.gaze.pitch < NECK.pitch[0] || me.gaze.pitch > NECK.pitch[1]) {
     throw new Error(`[dog] at ${view.t.toFixed(2)} s he would look away from his owner: his head turned ${turn.toFixed(2)} rad, pitched ${me.gaze.pitch.toFixed(2)}`);

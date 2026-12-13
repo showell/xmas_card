@@ -12,7 +12,7 @@ import { whereIs } from "../../look/focus.mjs";
 // How high on each he looks (metres): the husband's head (his truck's cab
 // while he drives), the dog.
 function heightOn(world, who) {
-  if (who === "husband" && world.actors.husband.riding) return 1.2;
+  if (world.actors[who].riding) return 1.2;
   return who === "dog" ? 0.4 : 1.4;
 }
 

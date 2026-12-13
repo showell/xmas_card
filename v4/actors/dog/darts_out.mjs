@@ -18,7 +18,7 @@ import { brakingSpeed } from "../../pace/braking.mjs";
 import { cornerSpeed } from "../../pace/turning.mjs";
 import { HALF_WIDTH, HALF_LENGTH } from "./size.mjs";
 import { DARTING, RUN, TROT, CORNER, LEAD } from "./gaits.mjs";
-import { REACH_SAFE, gazeToward, gazeAt, gazesAtOwner, ownerFace } from "./neck.mjs";
+import { keepsInReach, gazeToward, gazeAt, gazesAtOwner, ownerFace, ownerOf } from "./neck.mjs";
 
 // Three feet, in metres; how far the dart carries him past the threshold
 // before he slows to a trot; the room he wants between the door and his way.
@@ -59,16 +59,12 @@ export function dartsOut(me, view, s, mem) {
   // Inside, he looks where he runs; past the threshold, at his owner.
   // (Between the threshold and three feet out his head turns to his
   // owner; from three feet out the invariant holds.)
-  const owner = view.world.actors.husband, face = ownerFace(view);
+  const owner = ownerOf(me, view.world), face = ownerFace(me, view), camera = view.world.camera;
   let look = null;
-  if (!mem.cleared) gazeToward(me, { heading: out.heading, pitch: -0.1 });
-  else if (!mem.out) { gazeToward(me, gazeAt(me, face)); look = face; }
+  if (!mem.cleared) gazeToward(me, { heading: out.heading, pitch: -0.1 }, camera);
+  else if (!mem.out) { gazeToward(me, gazeAt(me, face, camera), camera); look = face; }
   else look = gazesAtOwner(me, view);
   // Out the door, his line bends so his owner stays within his neck's reach.
-  let heading = out.heading;
-  if (mem.out) {
-    const toOwner = headingTo([me.x, me.z], [owner.x, owner.z]), off = wrap(heading - toOwner);
-    if (Math.abs(off) > REACH_SAFE) heading = wrap(toOwner + Math.sign(off) * REACH_SAFE);
-  }
+  const heading = mem.out ? keepsInReach(out.heading, headingTo([me.x, me.z], [owner.x, owner.z])) : out.heading;
   return { walk: { ...out, heading, speed: Math.min(speed, RUN) }, posture: "move", gait: DARTING, look, pose: { wag: 0.9 }, done: mem.out && s.until(view, me), keep: true, events };
 }

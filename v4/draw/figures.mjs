@@ -1,7 +1,8 @@
 // The figures: the robots in v1's flat drawings stood up square to the
 // camera (stand_up.mjs), turned by how side-on the camera sees them; the
 // dog from his rig (dog/figure.mjs). The cat is drawn by cat.mjs. Each
-// reads only its actor's numbers: position, heading, speed, odometer, pose.
+// reads only its actor's numbers: position, heading, speed, odometer and
+// pose; the dog also his posture, gaze and what he looks at.
 
 import { Motion } from "../../v3/draw/art/motion.mjs";
 import { Robot } from "../../v3/draw/art/robot.mjs";

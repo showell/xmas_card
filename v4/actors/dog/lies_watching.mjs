@@ -5,10 +5,10 @@
 
 import { headingTo, wrap } from "../../world/ground.mjs";
 import { LYING_GAIT, SHUFFLE } from "./gaits.mjs";
-import { REACH_SAFE, gazesAtOwner } from "./neck.mjs";
+import { REACH_SAFE, gazesAtOwner, ownerOf } from "./neck.mjs";
 
 export function liesWatching(me, view) {
-  const owner = view.world.actors.husband, here = [me.x, me.z];
+  const owner = ownerOf(me, view.world), here = [me.x, me.z];
   const toOwner = headingTo(here, [owner.x, owner.z]);
   const look = gazesAtOwner(me, view);
   if (Math.abs(me.speed) > 0.02) return { walk: { speed: 0, heading: me.heading }, posture: "stand", look, pose: { wag: 0.4, down: 0 } };

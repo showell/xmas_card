@@ -185,10 +185,10 @@ test("THE INVARIANT: from three feet out the door to the end, the dog looks at h
   for (let i = out; i < F.length; i++) {
     const f = F[i], d = f.actors.dog;
     // He chose from where he and his owner were at the start of the frame.
-    const was = F[i - 1].actors, face = [was.husband.x, 1.75, was.husband.z], want = gazeAt(was.dog, face), aim = aimAt(was.dog, face);
+    const was = F[i - 1].actors, face = [was.husband.x, 1.75, was.husband.z], want = gazeAt(was.dog, face, F[i - 1].camera), aim = aimAt(was.dog, face);
     assert.ok(Math.abs(wrap(d.gaze.heading - want.heading)) < 0.1 && Math.abs(d.gaze.pitch - want.pitch) < 0.1, `the dog looks away from his owner at ${f.t} s`);
     // The one cheat: never straight away from the camera, and never more than that off his owner.
-    assert.ok(Math.abs(wrap(d.gaze.heading - awayFromCamera(d))) >= AWAY - 0.02, `he looks straight away from the camera at ${f.t} s`);
+    assert.ok(Math.abs(wrap(d.gaze.heading - awayFromCamera(d, f.camera))) >= AWAY - 0.02, `he looks straight away from the camera at ${f.t} s`);
     assert.ok(Math.abs(wrap(d.gaze.heading - aim.heading)) <= AWAY + 0.1, `the cheat takes his gaze off his owner at ${f.t} s`);
     assert.ok(Math.abs(wrap(d.gaze.heading - d.heading)) <= NECK.turn && d.gaze.pitch >= NECK.pitch[0] && d.gaze.pitch <= NECK.pitch[1], `his head turns past his neck's reach at ${f.t} s`);
     assert.ok(eyesShown(project(lens(f.camera), 1600, 900), rig(d, f.t)).length >= 1, `no eye shows at ${f.t} s`);

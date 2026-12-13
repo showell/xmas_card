@@ -9,9 +9,9 @@ import { footprint } from "../../props/truck.mjs";
 
 const AHEAD = 1.0;
 
-export function inHisWay(world) {
+export function inHisWay(world, owner) {
   const out = [{ box: footprint(world.truck), clear: 0.35 }];
-  const h = world.actors.husband, tr = world.tree;
+  const h = owner, tr = world.tree;
   // Now, and a moment from now: his owner moved on along his heading, and
   // turned on by his turn rate, carrying the tree round with him.
   const moves = Math.abs(h.speed) > 0.05 || Math.abs(h.yaw) > 0.05;
