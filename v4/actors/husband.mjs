@@ -93,17 +93,22 @@ export const tasks = {
     return { walk: { speed: 0, heading: me.heading }, gait: CARRYING, pose: { ...UPRIGHT, ...CARRY_HANDS },
       gripRates: { target: CARRY_HOLD, rates: HAUL_RATES }, done };
   },
-  // Carrying it, slower and turning slower; it swings round with him.
+  // Carrying it, slower and turning slower; it swings round with him. As
+  // he sets off, the tree is clear of the truck, for all to see.
   "carries it"(me, view, s, mem) {
+    const events = mem.points ? [] : [{ name: "the tree is off the truck" }];
     mem.points = mem.points ?? [s.to];
     minding(me, view, mem);
     const out = followPath(me, mem.points, mem, CARRY, CARRYING);
-    return { walk: out, gait: CARRYING, pose: { ...UPRIGHT, ...CARRY_HANDS }, done: out.done };
+    return { walk: out, gait: CARRYING, pose: { ...UPRIGHT, ...CARRY_HANDS }, done: out.done, events };
   },
-  // Tired, he bends and lowers it; near the ground he lets go.
-  "sets it down"(me, view) {
+  // Tired, he bends and lowers it; near the ground he lets go. As he
+  // starts, it can be seen going down.
+  "sets it down"(me, view, s, mem) {
     const g = view.world.tree.grip, low = g.y <= SET_DOWN.y + 1e-3;
-    return { walk: { speed: 0, heading: me.heading }, gait: CARRYING, pose: LOWERING,
+    const events = mem.started ? [] : [{ name: "the tree goes down" }];
+    mem.started = true;
+    return { events, walk: { speed: 0, heading: me.heading }, gait: CARRYING, pose: LOWERING,
       gripRates: { target: { y: SET_DOWN.y }, rates: { y: SET_DOWN.rate } }, release: low, done: low, keep: true };
   },
   // Hunched over it, catching his breath.

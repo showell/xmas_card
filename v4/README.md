@@ -50,7 +50,7 @@ thing that has it.
 | `look/` | aiming a head, eye or lens: `focus` (where the one looked at is), `aim` (yaw and tilt at a point, and back), `turn_toward` (at a bounded rate), `away_cheat` (never straight away from the camera). The camera aims through `aim`; the dog's neck uses all four; her head and the cat's through small adapters (`actors/wife/watches_dog.mjs`, `actors/cat/head_aim.mjs`) |
 | `house/` | the house (`house.mjs`) composed of `garage`, `bedroom`, `bathroom`, `kitchen`, `hall` (the main corridor), `front_door` and `living_room`, with its `windows`, `roof` and `lights`; how the front door swings (`door_opening.mjs`) |
 | `outside/` | the exterior (`exterior.mjs`) composed of the front fixtures, `yard`, `road`, `sidewalk`, `driveway` and `walkway` (up to the door), and `hedges`, `neighbours` and `firs` |
-| `actors/` | `husband`, `wife`, `dog`, `cat`: each one's body, what it knows how to do, and its standing orders; their parts in `dog/` (size, skeleton, gaits, neck and gaze, the dart out, lying watching, keeping by his owner, what is in his way, where beside him), `cat/` (his pose numbers, head aim, watching, at rest, the jump down) and `wife/` (her door tasks, her eyes on the dog) |
+| `actors/` | `husband`, `wife`, `dog`, `cat`: each one's body, what it knows how to do, and its standing orders; their parts in `dog/` (size, skeleton, gaits, neck and gaze, the dart out, lying watching, his twist, keeping by his owner, what is in his way, where beside him), `cat/` (his pose numbers, head aim, watching, at rest, the jump down) and `wife/` (her door tasks, her eyes on the dog) |
 | `props/` | the `tree` (in the bed, held, falling, and the rules for carrying it), the `truck` (its body, its seat, its look) and `truck_turn` (how it is driven in: the way in and the steering, behind a two-name API) |
 | `crew/` | camera 1: the `tripod` (the camera's body: it pans and zooms, smoothly, within its head's limits) and its `operator` (cameraman #1: he watches the set like an actor, follows his call sheet's cues, and sets where the frame's edges go; and when he rolls) |
 | `scenes/` | each scene's call sheet (`arrival.mjs`: the directions and their cues, who leads, when to cut) and its continuity (`arrival_continuity.mjs`: where everything is at "action" and at "cut") |
@@ -106,8 +106,15 @@ thing that has it.
   the geometry, not set); the dog darts. Cues test the real geometry (the
   door's panel against his actual way out), never a stand-in angle.
 - **Bodies do only what the animal can.** A cat twists in the air as he
-  leaps; he never spins round on the sill. A lying dog shuffles round
-  slowly.
+  leaps; he never spins round on the sill. A dog turns on his feet before
+  he lies down, and lying, never turns on the ground: his neck turns first;
+  past a lazy turn of it he rises onto his front paws and shuffles them,
+  his spine bending; when it can bend no more, the hind paw on the outside
+  of the turn steps and his hips come round (`actors/dog/twist.mjs`). A
+  planted paw never slides, and his body turns only while a paw is in the
+  air; the tests hold all of it.
+- **Actors predict.** The dog reads where his owner is headed and turns
+  for that, so he rises once and steps no more than he needs.
 - **Look at consecutive frames wherever something moves.** A contact sheet
   of one frame a second hides a snap between two frames; the continuity
   tests catch the snaps the eye misses.
@@ -118,6 +125,7 @@ thing that has it.
     node v4/tools/run.mjs 1                       # the scene as text, a line a second
     node v4/tools/frames.mjs <out> 0 47 1         # PNGs and contact sheets
     node v4/tools/dog_sheet.mjs <out.png>         # the dog's turnaround, close up
+    node v4/tools/dog_closeup.mjs <out.png> 24.4 27.6 0.1   # the dog in the scene, close up, paw by paw (sim seconds)
     node v4/tools/record.mjs <out file>           # every frame hashed: a refactor writes the same file
 
 To open `play.html`, serve the lane's root over http, because v4 imports

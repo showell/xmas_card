@@ -1,0 +1,39 @@
+<!doctype html>
+<!-- The dog close up, frame by frame, as the scene has him: his rig
+     (draw/dog/) at the sim seconds in the query (?from=25.4&to=27.6&step=0.1),
+     each cell its own camera, 3 m from him on the line to the scene's
+     camera and 1.4 m up, so we see him from the side the audience does.
+     A dot marks each planted paw; a ring, a paw in the air. -->
+<html><body style="margin:0;background:#eef2f5">
+<canvas id="c" width="1600" height="900"></canvas>
+<script type="module">
+import { run } from "../world/sim.mjs";
+import * as scene from "../scenes/arrival.mjs";
+import { dogFigure } from "../draw/dog/figure.mjs";
+import { project } from "../../v3/crew/projection.mjs";
+const q = new URLSearchParams(location.search);
+const from = Number(q.get("from") ?? 25.4), to = Number(q.get("to") ?? 27.6), step = Number(q.get("step") ?? 0.1);
+const F = run(scene).frames, picks = [];
+for (let t = from; t <= to + 1e-9; t += step) picks.push(F.reduce((a, f) => (Math.abs(f.t - t) < Math.abs(a.t - t) ? f : a)));
+const across = Math.ceil(Math.sqrt(picks.length * 16 / 9)), down = Math.ceil(picks.length / across);
+const W = 1600 / across, H = 900 / down, ctx = document.getElementById("c").getContext("2d");
+picks.forEach((f, i) => {
+  const d = f.actors.dog, c = f.camera.position, dx = c[0] - d.x, dz = c[2] - d.z, n = Math.hypot(dx, dz);
+  const cam = project({ position: [d.x + (dx / n) * 3, 1.4, d.z + (dz / n) * 3], aim: [d.x, 0.3, d.z], fovDegrees: 30 }, W, H);
+  ctx.save(); ctx.translate((i % across) * W, Math.floor(i / across) * H);
+  ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+  ctx.strokeStyle = "#cbd3da"; ctx.strokeRect(0, 0, W, H);
+  dogFigure(cam, d, f.t).draw(ctx);
+  for (const [leg, p] of Object.entries(d.paws ?? {})) {
+    const s = cam.project([p[0], 0, p[1]]); if (!s) continue;
+    const up = d.pawLift?.leg === leg;
+    ctx.beginPath(); ctx.arc(s.x, s.y, up ? 5 : 3, 0, 7);
+    if (up) { ctx.strokeStyle = "#c00"; ctx.lineWidth = 2; ctx.stroke(); } else { ctx.fillStyle = "#06c"; ctx.fill(); }
+  }
+  ctx.fillStyle = "#333"; ctx.font = "13px sans-serif";
+  ctx.fillText(`${f.t.toFixed(2)} s ${d.posture}${d.pawStep ? " " + d.pawStep.leg : ""}`, 6, 16);
+  ctx.restore();
+});
+window.ready = true;
+</script>
+</body></html>

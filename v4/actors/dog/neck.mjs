@@ -12,10 +12,10 @@ import { aim } from "../../look/aim.mjs";
 import { turnToward } from "../../look/turn_toward.mjs";
 import { outsideCone, crossesAway } from "../../look/away_cheat.mjs";
 import { focusPoint } from "../../look/focus.mjs";
-import { neckPivotOf } from "./skeleton.mjs";
+import { neckPivotAt, shouldersOf } from "./skeleton.mjs";
 
-// How far his head turns from his body (radians, across), how far up or
-// down, and how quickly it turns. Where it pivots is his skeleton's
+// How far his head turns from his shoulders (radians, across), how far up
+// or down, and how quickly it turns. Where it pivots is his skeleton's
 // (skeleton.mjs).
 export const NECK = { turn: 2.0, pitch: [-0.6, 1.0], rate: 6 };
 // How far round his owner may get before his body turns to keep him in reach.
@@ -26,11 +26,8 @@ const OWNER_FACE = 1.75;
 // straight away from the camera (look/away_cheat.mjs).
 export const AWAY = 0.2 * (Math.PI / 2);
 
-// Where his neck pivots, in the world, as he stands or lies (`pose.down`).
-export function neckPivot(me) {
-  const [f, u] = neckPivotOf(me);
-  return [me.x + Math.sin(me.heading) * f, u, me.z + Math.cos(me.heading) * f];
-}
+// Where his neck pivots, in the world, in the pose he is in.
+export const neckPivot = neckPivotAt;
 // The way from his neck to a point: { heading, pitch }.
 export const aimAt = (me, p) => aim(neckPivot(me), p);
 // Straight away from the camera (`camera.position`), from his neck.
@@ -54,13 +51,16 @@ export function keepsInReach(heading, toOwner) {
   return Math.abs(off) > REACH_SAFE ? wrap(toOwner + Math.sign(off) * REACH_SAFE) : heading;
 }
 
-// His gaze on his owner's face; and the invariant, asserted. Returns the face.
-export function gazesAtOwner(me, view) {
-  const face = ownerFace(me, view), camera = view.world.camera;
-  gazeToward(me, gazeAt(me, face, camera), camera);
-  const turn = Math.abs(wrap(me.gaze.heading - me.heading));
+// His gaze on a point (`what` names it, for the error), within his neck's
+// reach of his shoulders; and the invariant, asserted. Returns the point.
+export function gazesOn(me, view, point, what) {
+  const camera = view.world.camera;
+  gazeToward(me, gazeAt(me, point, camera), camera);
+  const turn = Math.abs(wrap(me.gaze.heading - shouldersOf(me)));
   if (turn > NECK.turn || me.gaze.pitch < NECK.pitch[0] || me.gaze.pitch > NECK.pitch[1]) {
-    throw new Error(`[dog] at ${view.t.toFixed(2)} s he would look away from his owner: his head turned ${turn.toFixed(2)} rad, pitched ${me.gaze.pitch.toFixed(2)}`);
+    throw new Error(`[dog] at ${view.t.toFixed(2)} s he would look away from ${what}: his head turned ${turn.toFixed(2)} rad, pitched ${me.gaze.pitch.toFixed(2)}`);
   }
-  return face;
+  return point;
 }
+// His gaze on his owner's face.
+export const gazesAtOwner = (me, view) => gazesOn(me, view, ownerFace(me, view), "his owner");

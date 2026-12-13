@@ -17,9 +17,13 @@
 //   Dog:     you're sitting in the living room, facing the door. The moment
 //            it's open enough, you dart out, past her legs and out on
 //            the slant, south-west; keep that line at a trot. Within a
-//            couple of feet of the driveway, lie down, and stay down: watch
-//            your owner from there, turning to keep him in sight. You're the
-//            watcher: never face the camera.
+//            couple of feet of the driveway, turn on your feet to face your
+//            owner and lie down, and stay down: watch him from there. The
+//            moment the tree is off the truck, stand attention: as he walks,
+//            follow him with your head, and when you must, rise onto your
+//            front paws and step round. When he sets it down, your eyes
+//            follow the tree to the ground. You're the watcher: never face
+//            the camera.
 //   Cat:     lie on the sill, watching him; when the dog is three feet out
 //            the door, notice the dog: get up, look, and leap down off the
 //            sill into the room (out of sight behind the wall).
@@ -32,7 +36,8 @@
 //            door out. (operator.mjs: how he does it.)
 //
 // It ends with the truck parked, the tree on the ground, him hunched over
-// it, the dog lying near the driveway watching him, the door shut, the cat on the living room floor
+// it, the dog down near the driveway, up on his front paws, his eyes on the
+// tree, the door shut, the cat on the living room floor
 // and her back in the kitchen.
 
 import * as husband from "../actors/husband.mjs";
@@ -106,6 +111,8 @@ export const cast = {
     // on that line until he is near the driveway.
     { do: "goes out", toward: OUT_TOWARD, cue: (v) => roomToGo(v.world.door, OUT_TOWARD), until: (v, me) => fromDriveway([me.x, me.z]) <= TWO_FEET },
     { do: "lies down" },
+    { do: "stands attention", cue: saw("the tree is off the truck") },
+    { do: "watches the tree down", cue: saw("the tree goes down") },
   ] },
   cat: { ...cat, steps: [
     { do: "notices", subject: "dog", cue: saw("the dog is out the door") },
@@ -134,7 +141,7 @@ export function primary(world) {
 export function over(world) {
   const a = world.actors, done = (n) => a[n].step >= cast[n].steps.length;
   const still = Object.values(a).every((x) => Math.abs(x.speed) < 0.02);
-  const settled = done("husband") && done("wife") && done("dog") && done("cat") && world.door.angle === 0 && world.tree.resting && a.dog.posture === "lying" && still;
+  const settled = done("husband") && done("wife") && done("dog") && done("cat") && world.door.angle === 0 && world.tree.resting && still;
   if (settled && world.cutAt === undefined) world.cutAt = world.t + 1.0;
   if (!settled) world.cutAt = undefined;
   return world.cutAt !== undefined && world.t >= world.cutAt;
