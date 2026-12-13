@@ -144,7 +144,7 @@ function apply(world, me, d, cast) {
   if (d.pose) easeNumbers(me.pose, d.pose, cast.poseRates);
   // A body that moves by its limbs (a dog stepping round) moves now too.
   if (cast.movesLimbs) cast.movesLimbs(me, world.t);
-  for (const k of ["look", "mood", "posture"]) if (d[k] !== undefined) me[k] = d[k];
+  for (const k of ["look", "posture"]) if (d[k] !== undefined) me[k] = d[k];
   if (d.door) world.door.push = d.door;
   if (d.grip) Object.assign(world.tree, { held: d.grip.by, inBed: false, grip: d.grip.at });
   if (d.gripRates) easeNumbers(world.tree.grip, d.gripRates.target, d.gripRates.rates);

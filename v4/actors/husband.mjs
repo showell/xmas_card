@@ -15,8 +15,8 @@
 //                                 "carries it", "sets it down", "hunches over it"
 //   standing(me, view)            catching his breath
 //
-// His state, `me`: { x, z, heading, speed, yaw, odometer, riding, pose,
-// mood }. His tasks write nothing on `me` themselves; the sim moves him, and
+// His state, `me`: { x, z, heading, speed, yaw, odometer, riding, pose }.
+// His tasks write nothing on `me` themselves; the sim moves him, and
 // clears `riding` when a decision says `dismount`. His pose numbers, which
 // draw/figures.mjs gives his robot rig (draw/robot/rig.mjs):
 //
@@ -105,7 +105,7 @@ function minding(me, view, mem) {
 // `at`: [x, z, heading]. He starts in the cab, his hands hanging; the sim
 // keeps him in his seat while he rides (props/truck.mjs carryRider).
 export function start(at) {
-  return { x: at[0], z: at[1], heading: at[2], speed: 0, yaw: 0, odometer: 0, riding: true, pose: { ...UPRIGHT, hands: 0, h0x: 0, h0y: -40, h0s: -22, h1x: 0, h1y: -40, h1s: 22 }, mood: "calm" };
+  return { x: at[0], z: at[1], heading: at[2], speed: 0, yaw: 0, odometer: 0, riding: true, pose: { ...UPRIGHT, hands: 0, h0x: 0, h0y: -40, h0s: -22, h1x: 0, h1y: -40, h1s: 22 } };
 }
 
 export const tasks = {
