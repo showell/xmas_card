@@ -75,7 +75,8 @@ test("his padding on the left grows with how far he has come toward the door: ha
     const p = [[h.x - 0.5, 0, h.z], base, tip].map((q) => ({ q, s: cam.project(q) })).reduce((a, b) => (b.s.x < a.s.x ? b : a));
     return { x: h.x, px: p.s.x, mPerPx: Math.hypot(p.q[0] - cam.C[0], p.q[2] - cam.C[2]) / cam.F };
   };
-  const carry = ALL.filter((f) => f.actors.husband.step === 7), a = at(carry[0]), b = at(carry[carry.length - 1]);
+  const step = scene.cast.husband.steps.findIndex((s) => s.do === "carries it");
+  const carry = ALL.filter((f) => f.actors.husband.step === step), a = at(carry[0]), b = at(carry[carry.length - 1]);
   const walked = b.x - a.x, gained = (b.px - a.px) * b.mPerPx;
   assert.ok(walked > 3, `he walks ${walked.toFixed(2)} m east`);
   assert.ok(gained > 0.3 * walked && gained < 0.7 * walked, `his padding grows ${gained.toFixed(2)} m for ${walked.toFixed(2)} m walked`);

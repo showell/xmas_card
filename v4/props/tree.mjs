@@ -5,11 +5,14 @@
 // under gravity; on the ground, it rests. Riding and held, it is placed by
 // tree_carry.mjs, which also holds the rules for carrying it.
 //
-//   tree: { x, y, z, heading, inBed, held, grip, vy, resting }
+//   tree: { x, y, z, heading, inBed, slid, held, grip, vy, resting }
 //     x, y, z   its middle, metres (y the trunk's height off the ground)
 //     heading   radians, the way its base points
-//     inBed     riding in the truck's bed
-//     held      the carrier's actor name, or null
+//     inBed     lying in the truck's bed, level on its floor, riding the truck
+//     slid      how far it has been drawn back along the bed from its
+//               place there, metres (0 stowed)
+//     held      the carrier's actor name, or null (held while in the bed:
+//               he slides it along the bed floor)
 //     grip      where it is in the carrier's hands (tree_carry.mjs)
 //     vy        its upward speed while it falls, m/s
 //     resting   it lies on the ground
@@ -19,22 +22,41 @@
 // decision.
 //
 //   LENGTH, TREE_HALF, LYING_Y                  sizes, metres
+//   CG_FROM_BASE                                its centre of gravity, metres from its base
+//   WIDEST                                      its widest tier's radius, metres
 //   BED_BEHIND_WHEEL, BED_Y                     its place in the truck's bed, metres
+//   radiusOf(station) -> metres                 the bundle's radius `station` metres from its base
+//   pointAt(tree, station) -> [x, y, z]         the point of its axis `station` metres from its base
 //   stepTree(world)                             the frame's step 1; writes world.tree
 //   ends(tree) -> { base, tip }                 its two ends, [x, y, z]
 //   draw(prims, cam, tree, bedMiddle)           drawn, bagged (tree_art.mjs)
 
 import { DT } from "../world/clock.mjs";
 import { dirOf } from "../world/ground.mjs";
-import { Tree, treeFigures } from "./tree_art.mjs";
+import { Tree, treeFigures, radiusAt } from "./tree_art.mjs";
+import { SIZE as TRUCK } from "./truck.mjs";
 
 export const LENGTH = 2.4;
 export const TREE_HALF = LENGTH / 2;
+// A tree is a cone on a trunk: its weight sits toward the butt, at four
+// tenths of its length from the base.
+export const CG_FROM_BASE = 0.4 * LENGTH;
 // Its trunk's height when it lies bagged on the ground.
 export const LYING_Y = 0.2;
-// In the bed: its middle this far behind the truck's wheel, at this height;
-// its base against the cab, its tip a little past the tailgate.
-export const BED_BEHIND_WHEEL = 2.25, BED_Y = 0.75;
+// The bundle's radius `station` metres from its base (tree_art.mjs, netted).
+export const radiusOf = (station) => radiusAt(Math.max(0, Math.min(1, station / LENGTH)));
+// Its widest tier's radius, metres (it lies on that tier).
+export const WIDEST = Math.max(...Array.from({ length: 241 }, (_, i) => radiusOf((i / 240) * LENGTH)));
+// In the bed: its base against the bed's front wall, its middle this far
+// behind the truck's wheel; level on the bed's floor, on its widest tier;
+// its tip a little past the tailgate.
+export const BED_BEHIND_WHEEL = TRUCK.wheelToBedFront + 0.02 + TREE_HALF, BED_Y = TRUCK.bedFloor + WIDEST;
+
+// The point of its axis `station` metres from its base, [x, y, z].
+export function pointAt(tr, station) {
+  const [dx, dz] = dirOf(tr.heading), k = TREE_HALF - station;
+  return [tr.x + dx * k, tr.y, tr.z + dz * k];
+}
 
 // Step 1 of the frame: falling, if let go. When it reaches LYING_Y it
 // rests, and makes a soft sound, "the tree thumps down".

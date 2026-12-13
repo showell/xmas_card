@@ -26,7 +26,7 @@
 //   torso { base, height, up, fore }, head { neck, up, fore, droop }, neck:
 //     in his own [forward, up] (f, u), his units.
 
-import { reach } from "./reach.mjs";
+import { reach, reach3 } from "./reach.mjs";
 import { SIZE } from "./build.mjs";
 import { bodyPoint } from "../../world/spine.mjs";
 
@@ -66,15 +66,16 @@ export function rig(o, pose, k) {
     const r = reach({ x: hip.f, y: -hip.u }, foot, S.thigh, S.shin, -1);
     return { side, hip: at(hip.f, hip.u, side * S.hipSpread), knee: at(r.joint.x, -r.joint.y, side * S.hipSpread * 1.1), foot: at(foot.x, -foot.y, side * (S.hipSpread + 1)), heel: at(foot.x - S.footLength / 2, -foot.y, side * (S.hipSpread + 1)), toe: at(foot.x + S.footLength / 2, -foot.y, side * (S.hipSpread + 1)) };
   });
-  // The arms: shoulder to hand, the elbow bent back (v1's reach); a hand
-  // hangs, swinging with the stride, or goes where his pose puts it.
+  // The arms: shoulder to hand, in three dimensions, the elbow out behind
+  // and to his side; a hand hangs, swinging with the stride, or goes where
+  // his pose puts it.
   const arms = [-1, 1].map((side, i) => {
     const hand = (pose.hands ?? [])[i];
     const swing = pose.armSwing ? pose.armSwing * (i === 0 ? 1 : -1) : 0;
     const target = hand ? { x: hand.x, y: hand.y } : { x: shoulder.f + swing * 14, y: -shoulder.u + 48 };
     const s = hand?.s ?? side * (S.shoulder + 4);
-    const r = reach({ x: shoulder.f, y: -shoulder.u }, target, S.upper, S.fore, 1);
-    return { side, shoulder: upper(shoulder.f, shoulder.u, side * S.shoulder), elbow: upper(r.joint.x, -r.joint.y, (side * S.shoulder + s) / 2 + side * 3), hand: upper(r.end.x, -r.end.y, s) };
+    const r = reach3([shoulder.f, shoulder.u, side * S.shoulder], [target.x, -target.y, s], S.upper, S.fore, [-1, -0.2, side * 0.5]);
+    return { side, shoulder: upper(shoulder.f, shoulder.u, side * S.shoulder), elbow: upper(...r.joint), hand: upper(...r.end) };
   });
   return { at, upper, headAt, head, torso, legs, arms, neck };
 }

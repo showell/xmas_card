@@ -15,7 +15,8 @@
 //      accelerations (body.mjs); a body that moves by its limbs (a dog
 //      stepping round) moves by them (`movesLimbs`). A hand on the door
 //      pushes it. Then the crew perceive the set and work the camera.
-//   6. Carried objects move with their actor; a rider with his vehicle.
+//   6. Carried objects move with their actor; a rider with his vehicle; a
+//      carrier's hands go where the tree he holds now is.
 //
 // What actors perceive of each other's doings: sounds (heard by whoever is
 // on the same side of the front wall, or by anyone if loud) and events
@@ -64,7 +65,7 @@ export function run(scene) {
   world.t = 0; world.sounds = []; world.events = [];
   for (const a of [...Object.values(world.actors), ...Object.values(world.crew)]) Object.assign(a, { step: 0, mem: {}, cuedAt: null });
   // Carried things start where their carrier has them.
-  carry(world);
+  carry(world, scene);
   const frames = [copy(world)];
   for (let n = 1; ; n++) {
     const heard = world.sounds, seen = world.events; world.sounds = []; world.events = [];
@@ -88,7 +89,7 @@ export function run(scene) {
       tripod.step(world.camera, choose(scene.crew[name], me, view).frame);
     }
     // 6. Carried things follow.
-    carry(world);
+    carry(world, scene);
     world.t = Number((n * DT).toFixed(6));
     frames.push(copy(world));
     if (scene.over(world)) break;
@@ -147,15 +148,19 @@ function apply(world, me, d, cast) {
   if (cast.movesLimbs) cast.movesLimbs(me, world.t);
   for (const k of ["look", "posture"]) if (d[k] !== undefined) me[k] = d[k];
   if (d.door) world.door.push = d.door;
-  if (d.grip) Object.assign(world.tree, { held: d.grip.by, inBed: false, grip: d.grip.at });
-  if (d.gripRates) easeNumbers(world.tree.grip, d.gripRates.target, d.gripRates.rates);
+  if (d.grip) Object.assign(world.tree, { held: d.grip.by, inBed: d.grip.onBed ? world.tree.inBed : false, grip: d.grip.at });
   if (d.release) { world.tree.held = null; world.tree.vy = 0; }
   if (d.dismount) me.riding = false;
   for (const s of d.sounds ?? []) world.sounds.push(s);
   for (const e of d.events ?? []) world.events.push(e);
 }
 
-function carry(world) {
+// Step 6: riders with their vehicle, the tree with its carrier, and then
+// the carrier's hands on the tree (his cast's `holdsTree`), so hands and
+// tree agree every frame.
+function carry(world, scene) {
   for (const a of Object.values(world.actors)) if (a.riding) truck.carryRider(world.truck, a);
   carryTree(world);
+  const by = world.tree.held;
+  if (by && scene.cast[by].holdsTree) Object.assign(world.actors[by].pose, scene.cast[by].holdsTree(world.actors[by], world.tree));
 }

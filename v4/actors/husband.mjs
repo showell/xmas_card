@@ -6,13 +6,14 @@
 // for carrying it are the tree's (props/tree.mjs, props/tree_carry.mjs).
 //
 //   name                          "husband"
-//   HEIGHT                        his height, metres
+//   HEIGHT                        his height, metres (husband/size.mjs)
 //   gait, poseRates               his body's limits (see v4/README.md, Actors)
 //   start([x, z, heading]) -> me  in the driver's seat (`riding`)
 //   tasks                         drive, "opens the cab door", "turns to", walk,
-//                                 and the tree's: "takes hold of the tree",
-//                                 "draws it out", "hauls it in and lifts it",
-//                                 "carries it", "sets it down", "hunches over it"
+//                                 and the tree's (below)
+//   holdsTree(me, tree)           his cast's hook: his hands on the tree he
+//                                 holds, written by the sim each frame
+//                                 (husband/hands.mjs)
 //   standing(me, view)            catching his breath
 //
 // His state, `me`: { x, z, heading, speed, yaw, odometer, riding, pose }.
@@ -28,56 +29,75 @@
 //              to his right), art units in his own frame
 //   h1x h1y h1s  his right hand, the same
 //
-// The tree, today. He never moves the tree himself: a decision's `grip`
-// (take hold, at this grip), `gripRates` (ease the grip toward a target) and
-// `release` (let go) are applied by the sim to `world.tree`, and the tree
-// follows his hands in step 6 (props/tree_carry.mjs carryTree). In order:
-//   1. "takes hold of the tree": his hands go out (REACHING_HANDS); once
-//      there, he grips it where it lies (gripWhereItIs), so it doesn't jump
-//      and is out of the bed.
-//   2. "draws it out": he backs `metres` along his heading; the grip is
-//      unchanged, so the tree slides back with him.
-//   3. "hauls it in and lifts it": standing, the grip eases to the carrying
-//      hold (tree_carry.mjs CARRY, at HAUL_RATES); done when it is exactly there.
-//   4. "carries it": he walks to `to` with the tree in that hold, slower and
-//      turning slower (CARRYING).
-//   5. "sets it down": the grip's height eases down to SET_DOWN.y, and there
-//      he lets go; the tree falls the last few centimetres (props/tree.mjs stepTree).
-// His hands' pose numbers are set by each task on their own; nothing ties
-// them to the grip, so the drawn hands and the tree agree only because the
-// two sets of numbers were chosen to match.
+// The tree. He has taken trees off this truck before, and every move is the
+// efficient one. He never moves the tree himself: a decision's `grip` and
+// `release` are applied by the sim, the tree is placed from his grip
+// (props/tree_carry.mjs carryTree), and then his hands on it. In order:
+//   1. "steps up to the tailgate": to just behind the bed's end, a little
+//      right of the tree, so it will be on his left; he faces along it.
+//   2. "takes hold of the tree": he reaches for it near its tip, and grips
+//      it where it lies.
+//   3. "draws it out": he backs, sliding it along the bed's floor, until its
+//      centre of gravity is just inside the bed's end; there he lets go,
+//      and it lies safe on the bed.
+//   4. "walks his hands in": he steps back up to the tailgate, his hands
+//      sliding along it to its centre of gravity.
+//   5. "lifts it": he grips it there and lifts it clear of the bed's floor.
+//   6. "backs it out": straight back, till it is clear of the truck (the
+//      event "the tree is off the truck").
+//   7. "tucks it under his arm": back along his side, against his ribs.
+//   8. "carries it": to `to`, slower and turning slower (CARRYING).
+//   9. "sets it down": bent, he lowers it to SET_DOWN.y and lets go; it
+//      falls the last few centimetres (props/tree.mjs stepTree).
 
 import { followPath } from "../pace/follow_path.mjs";
 import { turnedTo } from "../pace/turning.mjs";
+import { easedMove, arrived } from "../pace/eased_move.mjs";
 import { walkBetween } from "../world/places.mjs";
 import { findWay, clearWay } from "../world/ways.mjs";
 import { middle } from "../props/truck.mjs";
 import { steer } from "../props/truck_turn.mjs";
-import { CARRY, HAUL_RATES, SET_DOWN, gripWhereItIs } from "../props/tree_carry.mjs";
+import { LENGTH, CG_FROM_BASE } from "../props/tree.mjs";
+import { SET_DOWN, gripWhereItIs, stationNearest, balanceSlid, offTruck, tailgateSpot, inWorld } from "../props/tree_carry.mjs";
+import { handsOn, hanging, TUCKED, SPREAD } from "./husband/hands.mjs";
 
 export const name = "husband";
 export { HEIGHT } from "./husband/size.mjs";
+export { holdsTree } from "./husband/hands.mjs";
 // On foot: m/s/s, and radians a second (and a second squared) for turning.
 export const gait = { accel: 1.6, decel: 2.2, yawRate: 2.4, yawAccel: 8 };
 // He is quick, and strong: brisk on foot, and not much slower with the tree.
 // His gait while he has hold of the tree.
 const CARRYING = { accel: 1.3, decel: 1.8, yawRate: 1.4, yawAccel: 5 };
-// His top speeds, m/s: walking, carrying the tree, backing out with it.
-const WALK_SPEED = 1.5, CARRY_SPEED = 1.0, BACKING_SPEED = 0.35;
+// His top speeds, m/s: walking, carrying the tree, backing with it.
+const WALK_SPEED = 1.5, CARRY_SPEED = 1.0, BACKING_SPEED = 0.5;
 // How fast each pose number may change, a second (units as above).
 export const poseRates = { hip: 25, lean: 0.7, h0x: 120, h0y: 120, h0s: 120, h1x: 120, h1y: 120, h1s: 120, droop: 1.5, hands: 99 };
 
 // Standing straight.
 const UPRIGHT = { hip: 52, lean: 0, droop: 0 };
-// Both hands out ahead and low, to take hold of the tree's end.
-const REACHING_HANDS = { hands: 1, h0x: 32, h0y: -42, h0s: -9, h1x: 28, h1y: -38, h1s: 9 };
-// Carrying, the tree is clamped under his left arm at its middle (its
-// centre of gravity), along his side, on the side away from the camera.
-const CARRY_HANDS = { hands: 1, h0x: 10, h0y: -64, h0s: -32, h1x: 4, h1y: -60, h1s: -20 };
-// Bent forward, hands low, lowering the tree.
-const LOWERING = { hip: 40, lean: 0.35, hands: 1, h0x: 32, h0y: -26, h0s: -9, h1x: 28, h1y: -22, h1s: 9 };
+// Leaning in over the tailgate, to reach into the bed.
+const REACHING = { hip: 50, lean: 0.25, droop: 0 };
+// He takes the tree this far in from its tip, where there is trunk to hold, metres.
+const TIP_HOLD = 0.2;
+// He lifts it till its axis is this high, its butt clear of the bed's floor, metres.
+const LIFT_Y = 0.95;
+// How fast he moves the tree in his hands, m/s, and how fast that may change, m/s/s.
+const HANDLING = { top: 0.6, accel: 1.5 };
+// He sets it down a little ahead of where he carries it, in front of his
+// knees, metres.
+const SET_AHEAD = 0.25;
+// Bent forward, his knees bent, the tree lowered all the way (he bends
+// as he lowers it).
+const LOWERED = { hip: 36, lean: 0.6, droop: 0 };
 // Hunched over, hands low, antenna half drooped: tired.
 const HUNCHED = { hip: 42, lean: 0.45, hands: 1, h0x: 14, h0y: -24, h0s: -10, h1x: 18, h1y: -22, h1s: 10, droop: 0.5 };
+// His hands empty: hanging, from where his shoulders are.
+const empty = (pose) => ({ hands: 0, ...hanging(pose) });
+// Have his hands come to `target` (pose numbers)?
+const handsAt = (pose, target) => pose.hands === 1 && ["h0x", "h0y", "h0s", "h1x", "h1y", "h1s"].every((k) => Math.abs(pose[k] - target[k]) < 1e-9);
+// The grip, its hold moved to `hold`.
+const holding = (tree, hold) => ({ by: name, at: { ...tree.grip, hold } });
 
 // His standing order: never step on the dog lying down (a dog on his feet
 // keeps out of his way himself). He may pass close: his way goes round the
@@ -104,7 +124,7 @@ function minding(me, view, mem) {
 // `at`: [x, z, heading]. He starts in the cab, his hands hanging; the sim
 // keeps him in his seat while he rides (props/truck.mjs carryRider).
 export function start(at) {
-  return { x: at[0], z: at[1], heading: at[2], speed: 0, yaw: 0, odometer: 0, riding: true, pose: { ...UPRIGHT, hands: 0, h0x: 0, h0y: -40, h0s: -22, h1x: 0, h1y: -40, h1s: 22 } };
+  return { x: at[0], z: at[1], heading: at[2], speed: 0, yaw: 0, odometer: 0, riding: true, pose: { ...UPRIGHT, hands: 0, ...hanging(UPRIGHT) } };
 }
 
 export const tasks = {
@@ -123,7 +143,7 @@ export const tasks = {
   },
   // He turns on the spot to face `heading` (radians).
   "turns to"(me, view, s) {
-    return { walk: { speed: 0, heading: s.heading }, pose: { ...UPRIGHT, hands: 0 }, done: turnedTo(me, s.heading, 0.05, 0.1) };
+    return { walk: { speed: 0, heading: s.heading }, pose: { ...UPRIGHT, ...empty(me.pose) }, done: turnedTo(me, s.heading, 0.05, 0.1) };
   },
   // He walks `from` one spot `to` another along the lot's walks
   // (world/places.mjs walkBetween), or along `points` if given, minding the dog.
@@ -131,47 +151,86 @@ export const tasks = {
     mem.points = mem.points ?? (s.points ?? walkBetween(s.from, s.to));
     minding(me, view, mem);
     const out = followPath(me, mem.points, mem, WALK_SPEED, gait);
-    return { walk: out, pose: { ...UPRIGHT, hands: 0 }, done: out.done };
+    return { walk: out, pose: { ...UPRIGHT, ...empty(me.pose) }, done: out.done };
   },
-  // Hands out to the tree's near end, then he takes hold of it where it is.
-  "takes hold of the tree"(me, view, s, mem) {
-    const p = me.pose, reached = Math.abs(p.h0y - REACHING_HANDS.h0y) < 1 && Math.abs(p.h0x - REACHING_HANDS.h0x) < 1 && p.hands === 1;
-    if (!reached) return { walk: { speed: 0, heading: me.heading }, pose: { ...UPRIGHT, lean: 0.25, ...REACHING_HANDS } };
-    return { walk: { speed: 0, heading: me.heading }, grip: { by: name, at: gripWhereItIs(view.world.tree, me) }, done: true, keep: true };
+  // Up to just behind the bed's end, the tree's axis on his left at the
+  // distance he will carry it from (TUCKED), then he faces along the truck.
+  "steps up to the tailgate"(me, view, s, mem) {
+    const t = view.world.truck;
+    if (!mem.there) {
+      mem.points = mem.points ?? [tailgateSpot(t, -TUCKED[2])];
+      const out = followPath(me, mem.points, mem, WALK_SPEED, gait);
+      if (!out.done) return { walk: out, pose: { ...UPRIGHT, ...empty(me.pose) } };
+      mem.there = true;
+    }
+    return { walk: { speed: 0, heading: t.heading }, pose: { ...UPRIGHT, ...empty(me.pose) }, done: turnedTo(me, t.heading, 0.01, 0.05) };
   },
-  // He steps back `metres`, drawing it out of the bed after him, braking
-  // to a stop as he gets there.
-  "draws it out"(me, view, s, mem) {
-    mem.from = mem.from ?? me.odometer;
-    const moved = me.odometer - mem.from, left = s.metres - moved;
-    return { walk: { speed: left > 0.02 ? -Math.min(BACKING_SPEED, Math.sqrt(2 * 1.2 * left)) : 0, heading: me.heading }, gait: CARRYING,
-      pose: { ...UPRIGHT, lean: 0.2, ...REACHING_HANDS }, done: left <= 0.02 && Math.abs(me.speed) < 0.02 };
+  // Leaning in, his hands go to the tree near its tip; there, he grips it
+  // where it lies, and it stays in the bed.
+  "takes hold of the tree"(me, view) {
+    const tr = view.world.tree, station = LENGTH - TIP_HOLD, reach = handsOn(me, tr, station);
+    if (!handsAt(me.pose, reach) || Math.abs(me.pose.lean - REACHING.lean) > 1e-9) return { walk: { speed: 0, heading: me.heading }, pose: { ...REACHING, ...reach } };
+    return { walk: { speed: 0, heading: me.heading }, grip: { by: name, at: gripWhereItIs(tr, me, station), onBed: true }, done: true, keep: true };
   },
-  // Hand over hand, he hauls it in to the carrying hold and lifts it clear.
-  "hauls it in and lifts it"(me, view) {
-    const g = view.world.tree.grip, done = Object.keys(CARRY).every((k) => g[k] === CARRY[k]);
-    return { walk: { speed: 0, heading: me.heading }, gait: CARRYING, pose: { ...UPRIGHT, ...CARRY_HANDS },
-      gripRates: { target: CARRY, rates: HAUL_RATES }, done };
+  // He backs, sliding it along the bed's floor, braking to a stop as its
+  // centre of gravity comes just inside the bed's end; there he lets go.
+  "draws it out"(me, view) {
+    const left = balanceSlid() - view.world.tree.slid;
+    const speed = left > 0.003 ? -Math.min(BACKING_SPEED, Math.sqrt(2 * 1.2 * left)) : 0;
+    const done = left <= 0.003 && Math.abs(me.speed) < 0.02;
+    return { walk: { speed, heading: me.heading }, gait: CARRYING, pose: REACHING, release: done, done, keep: true };
+  },
+  // Back up to the tailgate; his hands slide along the tree, where it lies,
+  // in to its centre of gravity.
+  "walks his hands in"(me, view, s, mem) {
+    const tr = view.world.tree, t = view.world.truck;
+    mem.points = mem.points ?? [tailgateSpot(t, -TUCKED[2])];
+    const out = followPath(me, mem.points, mem, BACKING_SPEED, CARRYING);
+    const ahead = inWorld(me, [TUCKED[0] + 0.4, 0, 0]), station = Math.max(CG_FROM_BASE, Math.min(LENGTH - TIP_HOLD, stationNearest(tr, ahead)));
+    return { walk: { ...out, heading: t.heading }, gait: CARRYING, pose: { ...REACHING, ...handsOn(me, tr, station) }, done: out.done };
+  },
+  // He grips it at his hands, by its centre of gravity, and lifts it
+  // straight up, clear of the bed's floor.
+  "lifts it"(me, view, s, mem) {
+    const tr = view.world.tree;
+    if (!tr.held) {
+      const station = Math.max(CG_FROM_BASE, Math.min(LENGTH - TIP_HOLD, stationNearest(tr, inWorld(me, [TUCKED[0] + 0.4, 0, 0]))));
+      return { walk: { speed: 0, heading: me.heading }, gait: CARRYING, pose: REACHING, grip: { by: name, at: gripWhereItIs(tr, me, station) } };
+    }
+    const g = tr.grip.hold, hold = easedMove(mem, g, [g[0], LIFT_Y, g[2]], HANDLING.top, HANDLING.accel);
+    return { walk: { speed: 0, heading: me.heading }, gait: CARRYING, pose: UPRIGHT, grip: holding(tr, hold), done: arrived(mem) };
+  },
+  // Straight back with it till it is clear of the truck; then it is off
+  // the truck, for all to see.
+  "backs it out"(me, view) {
+    const off = offTruck(view.world.tree, view.world.truck);
+    return { walk: { speed: off ? 0 : -BACKING_SPEED, heading: me.heading }, gait: CARRYING, pose: UPRIGHT,
+      done: off, keep: true, events: off ? [{ name: "the tree is off the truck" }] : [] };
+  },
+  // He draws it back along his side till its centre of gravity is beside
+  // him, tucked under his left arm.
+  "tucks it under his arm"(me, view, s, mem) {
+    const tr = view.world.tree, hold = easedMove(mem, tr.grip.hold, TUCKED, HANDLING.top, HANDLING.accel);
+    return { walk: { speed: 0, heading: me.heading }, gait: CARRYING, pose: UPRIGHT, grip: holding(tr, hold), done: arrived(mem) };
   },
   // Carrying it to `to` ([x, z]), slower and turning slower; it swings round
-  // with him, minding the dog. As he sets off, the tree is clear of the
-  // truck, for all to see (the event "the tree is off the truck").
+  // with him, minding the dog.
   "carries it"(me, view, s, mem) {
-    const events = mem.points ? [] : [{ name: "the tree is off the truck" }];
     mem.points = mem.points ?? [s.to];
     minding(me, view, mem);
     const out = followPath(me, mem.points, mem, CARRY_SPEED, CARRYING);
-    return { walk: out, gait: CARRYING, pose: { ...UPRIGHT, ...CARRY_HANDS }, done: out.done, events };
+    return { walk: out, gait: CARRYING, pose: UPRIGHT, done: out.done };
   },
-  // Tired, he bends and lowers it; near the ground (SET_DOWN.y) he lets
+  // Tired, he bends and lowers it, a little ahead of him (SET_AHEAD); near
+  // the ground (SET_DOWN.y) he lets
   // go. As he starts, it can be seen going down (the event "the tree goes
   // down").
   "sets it down"(me, view, s, mem) {
-    const g = view.world.tree.grip, low = g.y <= SET_DOWN.y + 1e-3;
-    const events = mem.started ? [] : [{ name: "the tree goes down" }];
+    const tr = view.world.tree, g = tr.grip.hold, events = mem.started ? [] : [{ name: "the tree goes down" }];
     mem.started = true;
-    return { events, walk: { speed: 0, heading: me.heading }, gait: CARRYING, pose: LOWERING,
-      gripRates: { target: { y: SET_DOWN.y }, rates: { y: SET_DOWN.rate } }, release: low, done: low, keep: true };
+    const hold = easedMove(mem, g, [g[0] + SET_AHEAD, SET_DOWN.y, g[2]], SET_DOWN.rate, HANDLING.accel), low = arrived(mem);
+    const k = (mem.line.from[1] - hold[1]) / (mem.line.from[1] - SET_DOWN.y), bent = { hip: UPRIGHT.hip + (LOWERED.hip - UPRIGHT.hip) * k, lean: LOWERED.lean * k, droop: 0 };
+    return { events, walk: { speed: 0, heading: me.heading }, gait: CARRYING, pose: bent, grip: holding(tr, hold), release: low, done: low, keep: true };
   },
   // Hunched over it, catching his breath, for `seconds`.
   "hunches over it"(me, view, s, mem) {

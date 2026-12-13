@@ -4,8 +4,10 @@
 // its own cameras (tools/study.html). It runs in the sim like any scene
 // (world/sim.mjs), so what it gets right, the scene gets right.
 //
-// The truck stands parked where the plan parks it (world/plan.mjs `park`,
-// nose north), and he stands at the tailgate facing it, his hands empty.
+// The truck stands parked where the plan parks it (world/plan.mjs `park`),
+// a little askew, as he parks it in scene 1a; he stands behind it, where
+// he comes round from his cab door (the spot "truck rear"), his hands empty.
+const ASKEW = 0.15;
 
 import * as husband from "../../actors/husband.mjs";
 import { SPOTS } from "../../world/places.mjs";
@@ -17,9 +19,13 @@ export const camera = WIDE;
 
 export const cast = {
   husband: { ...husband, steps: [
+    { do: "steps up to the tailgate" },
     { do: "takes hold of the tree" },
-    { do: "draws it out", metres: 0.9 },
-    { do: "hauls it in and lifts it" },
+    { do: "draws it out" },
+    { do: "walks his hands in" },
+    { do: "lifts it" },
+    { do: "backs it out" },
+    { do: "tucks it under his arm" },
     { do: "carries it", to: SPOTS.halfway },
     { do: "sets it down" },
     { do: "hunches over it", seconds: 1.5 },
@@ -28,10 +34,10 @@ export const cast = {
 export const crew = {};
 
 export function start() {
-  const [x, z] = PLAN.park, at = SPOTS.tailgate;
+  const [x, z] = PLAN.park, at = SPOTS["truck rear"];
   return {
-    truck: { x, z, heading: 0, speed: 0, curvature: 0 },
-    tree: { x: 0, y: 0.75, z: 0, heading: 0, inBed: true, held: null, grip: { along: 0, y: 0.75 }, vy: 0, resting: false },
+    truck: { x, z, heading: ASKEW, speed: 0, curvature: 0 },
+    tree: { x: 0, y: 0.75, z: 0, heading: 0, inBed: true, slid: 0, held: null, grip: null, vy: 0, resting: false },
     door: { angle: 0, omega: 0, push: 0 },
     camera: tripodStart(),
     crew: {},

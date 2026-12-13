@@ -2,8 +2,8 @@
 // is chosen to satisfy these; change a size and these say whether the story
 // still holds. They check the plan, not any picture: the shades and the
 // cat's sill; the tree taller than the front door and shorter than the
-// ceiling; the husband big but through the door; the tree carried at its
-// middle; the truck parked about 7 m from the doorstep, wholly on the
+// ceiling; the husband big but through the door; the tree's centre of
+// gravity toward its butt; the truck parked about 7 m from the doorstep, wholly on the
 // driveway, the tree set down halfway on the lawn; one storey; every room
 // reached from the hall; a walk from the oven to the door; the hedges; and
 // the establishing wide holding the house, the driveway and the action.
@@ -16,8 +16,7 @@ import { dist } from "../world/ground.mjs";
 import * as house from "../house/house.mjs";
 import { shadeBottom } from "../house/windows.mjs";
 import * as truck from "../props/truck.mjs";
-import { LENGTH } from "../props/tree.mjs";
-import { CARRY, HANDS_AHEAD } from "../props/tree_carry.mjs";
+import { LENGTH, TREE_HALF, CG_FROM_BASE } from "../props/tree.mjs";
 import { HEIGHT as HUSBAND_HEIGHT } from "../actors/husband.mjs";
 import { WIDE as camera } from "../crew/tripod.mjs";
 import { project } from "../crew/projection.mjs";
@@ -44,9 +43,8 @@ test("the husband is big, and still fits through the front door", () => {
   assert.ok(HUSBAND_HEIGHT < door.height, `he is ${HUSBAND_HEIGHT} m, the door ${door.height} m`);
 });
 
-test("he carries the tree at its centre of gravity: its middle level with him", () => {
-  assert.equal(CARRY.along, -HANDS_AHEAD);
-  assert.equal(CARRY.turn, 0);
+test("the tree's centre of gravity is toward its butt (tests/tree_hoist.test.mjs: he carries it there)", () => {
+  assert.ok(CG_FROM_BASE > 0.25 * LENGTH && CG_FROM_BASE < TREE_HALF, `${CG_FROM_BASE} m from its base`);
 });
 
 test("the parked truck is about 7 m from the doorstep, and the tree is set down halfway, on the lawn", () => {
