@@ -35,10 +35,32 @@ export function covers(eye, a, b) {
 export function onPane(cam, b) {
   const q = corners(b).map((p) => cam.project(p));
   if (q.some((v) => !v)) return null;
-  return { x0: Math.min(...q.map((v) => v.x)), x1: Math.max(...q.map((v) => v.x)), y0: Math.min(...q.map((v) => v.y)), y1: Math.max(...q.map((v) => v.y)) };
+  return { x0: Math.min(...q.map((v) => v.x)), x1: Math.max(...q.map((v) => v.x)), y0: Math.min(...q.map((v) => v.y)), y1: Math.max(...q.map((v) => v.y)), outline: convexHull(q) };
 }
-// Do two extents meet? An unknown extent (behind the lens) meets everything.
-const meet = (p, q) => !p || !q || (p.x0 < q.x1 && q.x0 < p.x1 && p.y0 < q.y1 && q.y0 < p.y1);
+// Do two outlines on the pane meet? Their extents first; then, being
+// convex, they are apart only if an edge of one has the other wholly
+// outside it. An unknown one (behind the lens) meets everything.
+function meet(p, q) {
+  if (!p || !q) return true;
+  if (!(p.x0 < q.x1 && q.x0 < p.x1 && p.y0 < q.y1 && q.y0 < p.y1)) return false;
+  return !(separates(p.outline, q.outline) || separates(q.outline, p.outline));
+}
+function separates(a, b) {
+  for (let i = 0; i < a.length; i++) {
+    const p = a[i], q = a[(i + 1) % a.length], nx = q.y - p.y, ny = p.x - q.x;
+    // The outline runs counter-clockwise on the pane (y down), so outside an edge is where this is positive.
+    if (b.every((v) => (v.x - p.x) * nx + (v.y - p.y) * ny >= 0)) return true;
+  }
+  return false;
+}
+// The convex hull of points on the pane, in order round it.
+function convexHull(pts) {
+  const s = [...pts].sort((a, b) => a.x - b.x || a.y - b.y), cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const lo = [], hi = [];
+  for (const p of s) { while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (const p of s.reverse()) { while (hi.length >= 2 && cross(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop(); hi.push(p); }
+  return [...lo.slice(0, -1), ...hi.slice(0, -1)];
+}
 
 export function coverOrder(cam, objects) {
   const eye = cam.C, panes = objects.map((o) => o.pieces.map((b) => onPane(cam, b))), edges = [];

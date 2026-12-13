@@ -6,7 +6,8 @@
 //   robotHull(o, pose, k) -> [box]   a robot round his rig (robot/rig.mjs): his
 //                                    legs, torso, head (and antenna), each arm; limbs their thickness more
 //   dogHull(o, t) -> box             the dog round his rig (dog/rig.mjs)
-//   treeHull(tree) -> box            the bundle, base to tip, its widest tier wide
+//   treeHull(tree) -> [box]          the bundle, base to tip, in boxes following its taper
+//   segmentBox(p, q, r) -> box       a limb's segment p to q, r thick
 //   truckHulls(truck) -> [box]       its boxes and wheels as truck_art.mjs draws them
 //   objectsOutdoors(f) -> [{ name, pieces }]   a frame's objects outdoors: each
 //     of the truck's parts, the actors on foot (with the tree he holds), and
@@ -19,7 +20,7 @@ import { robotPose } from "./figures.mjs";
 import { SIZE as BODY } from "../world/robot_body.mjs";
 import { SCALE as HUSBAND_SCALE } from "../actors/husband/size.mjs";
 import { PARTS, WHEELS, WHEEL, WHEEL_AHEAD } from "../props/truck_art.mjs";
-import { LENGTH, WIDEST, pointAt } from "../props/tree.mjs";
+import { LENGTH, radiusOf, pointAt } from "../props/tree.mjs";
 import { isOutdoors } from "../world/places.mjs";
 
 // An upright frame facing `heading`: forward, up, right.
@@ -37,12 +38,23 @@ export function robotHull(o, pose, k) {
   const torso = [], head = [];
   for (const f of [-1, 1]) for (const u of [0, T.height]) for (const s of [-1, 1]) torso.push(torsoAt((f * BODY.torsoDepth) / 2, u, (s * BODY.width) / 2));
   for (const f of [-1, 1]) for (const u of [0, BODY.neck + BODY.headH + ANTENNA]) for (const s of [-1, 1]) head.push(R.headAt((f * BODY.headDepth) / 2, u, (s * BODY.headW) / 2));
+  const foot = (BODY.footHeight / 2) * m;
   return [
-    boxAround(R.legs.flatMap((L) => [L.hip, L.knee, L.foot, L.heel, L.toe]), facing(o.heading), pad),
     boxAround(torso, frameOf(torsoAt), 0),
     boxAround(head, frameOf(R.headAt), 0),
-    ...R.arms.map((A) => boxAround([A.shoulder, A.elbow, A.hand], facing(o.heading), pad)),
+    ...R.legs.flatMap((L) => [segmentBox(L.hip, L.knee, pad), segmentBox(L.knee, L.foot, pad), segmentBox(L.heel, L.toe, foot)]),
+    ...R.arms.flatMap((A) => [segmentBox(A.shoulder, A.elbow, pad), segmentBox(A.elbow, A.hand, pad)]),
   ];
+}
+
+// A limb's segment from p to q, `r` thick all round (its ends rounded off by `r` too).
+export function segmentBox(p, q, r) {
+  const d = q.map((v, i) => v - p[i]), l = Math.hypot(...d) || 1e-9, u0 = d.map((v) => v / l);
+  // Across it: level if it can be, else east.
+  let u1 = [u0[2], 0, -u0[0]], n = Math.hypot(...u1);
+  u1 = n > 1e-6 ? u1.map((v) => v / n) : [1, 0, 0];
+  const u2 = [u0[1] * u1[2] - u0[2] * u1[1], u0[2] * u1[0] - u0[0] * u1[2], u0[0] * u1[1] - u0[1] * u1[0]];
+  return box(p.map((v, i) => (v + q[i]) / 2), [u0, u1, u2], [l / 2 + r, r, r]);
 }
 
 export function dogHull(o, t) {
@@ -53,12 +65,19 @@ export function dogHull(o, t) {
   return boxAround(pts, facing(o.heading), 0.03);
 }
 
+// The bundle in TREE_PIECES boxes along it, each as wide as the bundle is at
+// its widest there, so the hull follows its taper.
+const TREE_PIECES = 8;
 export function treeHull(tree) {
-  const a = pointAt(tree, 0), b = pointAt(tree, LENGTH), d = b.map((v, i) => v - a[i]), l = Math.hypot(...d), u0 = d.map((v) => v / l);
-  // Across it, level, and the third way.
-  const s = Math.hypot(u0[0], u0[2]) || 1, u1 = [u0[2] / s, 0, -u0[0] / s];
-  const u2 = [u0[1] * u1[2] - u0[2] * u1[1], u0[2] * u1[0] - u0[0] * u1[2], u0[0] * u1[1] - u0[1] * u1[0]];
-  return box(a.map((v, i) => (v + b[i]) / 2), [u0, u1, u2], [l / 2, WIDEST, WIDEST]);
+  const out = [], step = LENGTH / TREE_PIECES;
+  for (let i = 0; i < TREE_PIECES; i++) {
+    const s0 = i * step, s1 = s0 + step;
+    let r = 0;
+    for (let k = 0; k <= 8; k++) r = Math.max(r, radiusOf(s0 + (step * k) / 8));
+    const b = segmentBox(pointAt(tree, s0), pointAt(tree, s1), r);
+    out.push({ ...b, h: [step / 2, r, r] });
+  }
+  return out;
 }
 
 export function truckHulls(t) {
@@ -79,10 +98,10 @@ export function objectsOutdoors(f) {
   const tree = f.tree, out = truckHulls(f.truck).map((b, i) => ({ name: `truck's ${TRUCK_PARTS[i]}`, pieces: [b] }));
   for (const [n, o] of Object.entries(f.actors)) {
     if (o.riding || !isOutdoors([o.x, o.z])) continue;
-    const held = tree.held === n && !tree.inBed ? [treeHull(tree)] : [];
+    const held = tree.held === n && !tree.inBed ? treeHull(tree) : [];
     if (n === "dog") out.push({ name: n, pieces: [dogHull(o, f.t)] });
     else if (n === "husband" || n === "wife") { const k = n === "husband" ? HUSBAND_SCALE : 1; out.push({ name: n, pieces: [...robotHull(o, robotPose(n, o, k), k), ...held] }); }
   }
-  if (!tree.held || tree.inBed) out.push({ name: "tree", pieces: [treeHull(tree)] });
+  if (!tree.held || tree.inBed) out.push({ name: "tree", pieces: treeHull(tree) });
   return out;
 }
