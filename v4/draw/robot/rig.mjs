@@ -16,7 +16,8 @@
 //           hands: [left, right] null (hanging, swung by `armSwing`, -1 to 1)
 //           or { x, y, s, w, elbow } (forward, up negative, side; w 0 to 1, the
 //           elbow wrapped out and over what the hand holds; elbow, if given,
-//           the way the elbow goes, [forward, up, side]) }, lengths in his units
+//           the way the elbow goes, [forward, up, side]; elbowAt, if given,
+//           where the elbow is, [forward, up negative, side]) }, lengths in his units
 //
 //   rig(o, pose, k) -> { at, upper, headAt, head, torso, legs, arms, neck }
 //   FOREARM_REACH   how far a forearm extends, at most, times its length (a robot's liberty)
@@ -80,6 +81,9 @@ export function rig(o, pose, k) {
     // A robot's forearm extends (Steve: "industrial robots often have
     // extendible arms"): a hold past his arm draws it longer, up to
     // FOREARM_REACH times its length.
+    // Told where the elbow is (`elbowAt`, [forward, up negative, side]), it is there: the
+    // arm is drawn through it as given (a planned pose, husband/drag_plan.mjs).
+    if (hand?.elbowAt) { const [ex, ey, es] = hand.elbowAt; return { side, shoulder: upper(shoulder.f, shoulder.u, side * S.shoulder), elbow: upper(ex, -ey, es), hand: upper(target.x, -target.y, s) }; }
     const want = Math.hypot(target.x - shoulder.f, -target.y - shoulder.u, s - side * S.shoulder);
     const fore = Math.min(S.fore * FOREARM_REACH, Math.max(S.fore, want - S.upper + 0.5));
     const r = reach3([shoulder.f, shoulder.u, side * S.shoulder], [target.x, -target.y, s], S.upper, fore, way);

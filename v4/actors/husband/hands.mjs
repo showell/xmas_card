@@ -82,7 +82,7 @@ export function handsOn(me, tree, station, contacts) {
     // holds it, from the trunk's axis (in his upper body's frame).
     const o0 = toUpper(me.pose, [0, 0, 0], M), o1 = toUpper(me.pose, d, M), e = o1.map((v, j) => v - o0[j]);
     // (Letting go, it no longer holds anything to go round.)
-    out[`h${i}ex`] = wrap < 0 ? null : e[0]; out[`h${i}ey`] = e[1]; out[`h${i}es`] = e[2];
+    out[`h${i}ex`] = wrap < 0 ? null : e[0]; out[`h${i}ey`] = e[1]; out[`h${i}es`] = e[2]; out[`h${i}elbow`] = null;
     // Letting go (wrap below 0): on the way from the bundle to hanging, out
     // in front of him (LET_GO_ARC at its height), never through him.
     const k = Math.max(0, Math.min(1, -wrap)), hang = hanging(me.pose), free = [hang[`h${i}x`], -hang[`h${i}y`], hang[`h${i}s`]];
@@ -98,7 +98,7 @@ export const holdsTree = (me, tree) => handsOn(me, tree, tree.grip.station, tree
 // hand, unswung), as pose numbers, so a reach starts from where they are.
 export function hanging(pose) {
   const sh = shoulderOf(pose), s = SIZE.shoulder + 4;
-  return { h0x: sh.f, h0y: -sh.u + 48, h0s: -s, h0w: 0, h0free: 0, h0ex: null, h1x: sh.f, h1y: -sh.u + 48, h1s: s, h1w: 0, h1free: 0, h1ex: null };
+  return { h0x: sh.f, h0y: -sh.u + 48, h0s: -s, h0w: 0, h0free: 0, h0ex: null, h0elbow: null, h1x: sh.f, h1y: -sh.u + 48, h1s: s, h1w: 0, h1free: 0, h1ex: null, h1elbow: null };
 }
 
 // A netted bundle gives where it is clamped: under his arm, against his

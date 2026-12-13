@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<!-- A study (scenes/studies/) played as a movie, through a camera fixed at
+     the truck's tailgate: ?study=tree_drag (the default). The study is
+     simulated once when the page loads (world/sim.mjs); playing only reads
+     the stored frames. Seconds are the sim's, from its start.
+
+     Keys: space plays and pauses; left and right step a frame (1/30 s),
+     with shift a second; home goes to the start; 1, 2, 3 pick the camera
+     (behind and to the east; the east side; above, to the west). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xmas card v4: a study</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #ddd; font: 14px sans-serif; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #picture { display: block; background: #000; }
+  #bar { display: flex; gap: 10px; align-items: center; width: min(100vw, calc((100vh - 40px) * 16 / 9)); padding: 8px 0; box-sizing: border-box; }
+  #bar button { font: bold 14px sans-serif; padding: 4px 10px; }
+  #scrub { flex: 1; }
+  #clock { font: 13px monospace; white-space: nowrap; }
+</style>
+</head>
+<body>
+<canvas id="picture"></canvas>
+<div id="bar">
+  <button id="play">Play</button>
+  <button data-view="0">Behind</button>
+  <button data-view="1">Side</button>
+  <button data-view="2">Above</button>
+  <input id="scrub" type="range" min="0" step="0.001" value="0">
+  <span id="clock"></span>
+</div>
+<script type="module">
+import { run } from "../world/sim.mjs";
+import { drawFrame } from "../draw/draw.mjs";
+import { dirOf } from "../world/ground.mjs";
+import { SIZE as TRUCK } from "../props/truck_size.mjs";
+
+const params = new URLSearchParams(location.search);
+const scene = await import(`../scenes/studies/${params.get("study") ?? "tree_drag"}.mjs`);
+const take = run(scene), frames = take.frames, seconds = (frames.length - 1) * take.dt;
+// The cameras aim at the bed's end, 0.9 m up; each from its side, 4.5 m off: [right, up, behind] of the truck.
+const t0 = frames[0].truck, [dx, dz] = dirOf(t0.heading);
+const aim = [t0.x - dx * TRUCK.wheelToTailgate, 0.9, t0.z - dz * TRUCK.wheelToTailgate];
+const views = [[0.7, 0.45, 1], [1, 0.3, 0.15], [-0.6, 1.1, 0.7]].map(([r, u, b]) => {
+  const n = Math.hypot(r, u, b), k = 4.5 / n, world = [dz * r - dx * b, u, -dx * r - dz * b];
+  return { position: [aim[0] + world[0] * k, aim[1] + world[1] * k, aim[2] + world[2] * k], aim, fovDegrees: 40 };
+});
+let view = 0;
+
+const canvas = document.getElementById("picture"), ctx = canvas.getContext("2d");
+const playButton = document.getElementById("play"), scrub = document.getElementById("scrub"), clock = document.getElementById("clock");
+scrub.max = String(seconds);
+function fit() {
+  const w = Math.max(160, Math.min(window.innerWidth, ((window.innerHeight - 40) * 16) / 9)), h = (w * 9) / 16, dpr = window.devicePixelRatio || 1;
+  canvas.style.width = `${w}px`; canvas.style.height = `${h}px`;
+  canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+}
+let m = 0, playing = false, startedAt = 0, startedFrom = 0;
+function show(at) {
+  m = Math.max(0, Math.min(seconds, at));
+  const f = frames[Math.min(frames.length - 1, Math.round(m / take.dt))];
+  drawFrame(f, views[view], ctx, canvas.width, canvas.height);
+  const s = scene.cast.husband.steps[f.actors.husband.step];
+  scrub.value = String(m);
+  clock.textContent = `${m.toFixed(2)} / ${seconds.toFixed(2)} s  ${s ? s.do : "done"}`;
+}
+function tick(now) {
+  if (!playing) return;
+  const at = startedFrom + (now - startedAt) / 1000;
+  if (at >= seconds) { show(seconds); pause(); return; }
+  show(at);
+  requestAnimationFrame(tick);
+}
+function play() { if (m >= seconds) m = 0; playing = true; startedAt = performance.now(); startedFrom = m; playButton.textContent = "Pause"; requestAnimationFrame(tick); }
+function pause() { playing = false; playButton.textContent = "Play"; }
+const toggle = () => (playing ? pause() : play());
+playButton.addEventListener("click", toggle);
+for (const b of document.querySelectorAll("[data-view]")) b.addEventListener("click", () => { view = Number(b.dataset.view); show(m); });
+scrub.addEventListener("input", () => { pause(); show(Number(scrub.value)); });
+window.addEventListener("resize", () => { fit(); show(m); });
+window.addEventListener("keydown", (e) => {
+  if (e.key === " ") { e.preventDefault(); toggle(); }
+  else if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); pause(); show(m + (e.key === "ArrowRight" ? 1 : -1) * (e.shiftKey ? 1 : 1 / 30)); }
+  else if (e.key === "Home") { pause(); show(0); }
+  else if ("123".includes(e.key)) { view = Number(e.key) - 1; show(m); }
+});
+fit();
+show(0);
+window.ready = true;
+</script>
+</body>
+</html>
