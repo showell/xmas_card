@@ -10,18 +10,16 @@
 //   figure(cam, name, o, t) -> { d, draw(ctx), name }   cam a projected
 //                              camera (crew/projection.mjs); o the actor's
 //                              stored numbers; t the frame's time (seconds)
-//   ROBOT_SCALE                the husband's size against v1's robot (1.3)
 
 import { walkFeet } from "./robot/walk.mjs";
 import { dogFigure } from "./dog/figure.mjs";
 import { catFigure } from "./cat/figure.mjs";
 import { robotFigure } from "./robot/figure.mjs";
 import { COLOURS, WIFE, canDraw } from "./robot/build.mjs";
+import { SCALE as HUSBAND_SCALE } from "../actors/husband/size.mjs";
 
 // A robot's stride, in his units (100 to the metre, times his scale).
 const STRIDE = 26;
-// The husband is cast big: v1's figure at 1.3, about 2.1 m.
-export const ROBOT_SCALE = 1.3;
 
 // A robot's pose for his rig (robot/rig.mjs), from his actor's numbers and
 // his scale `k`: his feet walking while his speed is over 0.05 m/s
@@ -43,7 +41,7 @@ function robotPose(name, o, k) {
 export function figure(cam, name, o, t) {
   if (name === "dog") return dogFigure(cam, o, t);
   if (name === "cat") return catFigure(cam, o, t);
-  const k = name === "husband" ? ROBOT_SCALE : 1, pose = robotPose(name, o, k);
+  const k = name === "husband" ? HUSBAND_SCALE : 1, pose = robotPose(name, o, k);
   canDraw(name, pose);
   const look = { k, ...(name === "wife" ? { ...WIFE, wife: true } : COLOURS) };
   return { ...robotFigure(cam, o, pose, look), name };

@@ -56,8 +56,7 @@ import { steer } from "../props/truck_turn.mjs";
 import { CARRY, HAUL_RATES, SET_DOWN, gripWhereItIs } from "../props/tree_carry.mjs";
 
 export const name = "husband";
-// He is cast big: about 2.1 m (his drawing's scale is draw/figures.mjs ROBOT_SCALE).
-export const HEIGHT = 2.1;
+export { HEIGHT } from "./husband/size.mjs";
 // On foot: m/s/s, and radians a second (and a second squared) for turning.
 export const gait = { accel: 1.6, decel: 2.2, yawRate: 2.4, yawAccel: 8 };
 // He is quick, and strong: brisk on foot, and not much slower with the tree.
@@ -92,7 +91,7 @@ const HUNCHED = { hip: 42, lean: 0.45, hands: 1, h0x: 14, h0y: -24, h0s: -10, h1
 const DOG = { r: 0.4, clear: 0.4, carrying: 0.8, fence: 4 };
 function minding(me, view, mem) {
   const d = view.world.actors.dog;
-  if (!d.down) return;
+  if (!d?.down) return;
   const clear = view.world.tree.held === name ? DOG.carrying : DOG.clear;
   const t = middle(view.world.truck), away = [d.x - t[0], d.z - t[2]], len = Math.hypot(away[0], away[1]) || 1;
   const fence = { a: [d.x, d.z], b: [d.x + (away[0] / len) * DOG.fence, d.z + (away[1] / len) * DOG.fence] };
