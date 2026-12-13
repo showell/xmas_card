@@ -2,12 +2,18 @@
 // tip a little east of centre; he stands behind the bed's end, a little
 // left of the tree's axis, so the tree comes out past his right hip.
 //
-//   1. Reach: feet square to the truck, leaning down, his left hand braced
-//      on the bed's end, his right hand on the bundle's top as far in as
-//      the pull needs, his forearm level along the tree's axis.
-//   2. Pulled: his right foot a stride straight back and his stance turned
-//      to his right (more side-on to the truck), his right hand drawn back
-//      along the axis to beside his right hip, his left hand off the brace.
+//   1. Reach: feet square to the truck, leaning down REACH_LEAN, his left
+//      hand braced on the bed's end, his right hand on the bundle's top as
+//      far in as that lean reaches.
+//   2. Pulled: his right foot a long stride (STEP) straight back and his
+//      stance turned to his right (more side-on to the truck), his right
+//      hand drawn back along the axis by the pull's length, his left hand
+//      off the brace; his lean whatever his arm then needs.
+//
+// In both his right forearm lies level along the tree's axis (Steve: "the
+// forearm pulls along the same axis as the pulled object"), the elbow a
+// forearm behind the hand, and his upper arm reaches it exactly, so the
+// elbow can only bend the way an elbow does.
 //
 // One pull, straight along the tree's axis, draws it till its centre of
 // gravity is EDGE_MARGIN inside the bed's end. The bed carries the tree's
@@ -36,9 +42,11 @@ export const PHYSIQUE = { ...SIZE, upper: 35, fore: 35, headW: 21, headH: 18, he
 export const TIP_EAST = 0.25;
 // His right foot steps this far back; his stance turns this far to his right as he pulls, radians;
 // he leans this far at the end of the pull.
-export const STEP = 0.7, TURN = 0.5, PULLED_LEAN = 0.2;
-// The tree clears his body by TOLERANCE; his hand ends HAND_BY_HIP ahead of his hips, metres.
-export const TOLERANCE = 0.05, HAND_BY_HIP = 0.35;
+export const STEP = 0.9, TURN = 0.5;
+// He leans this far to reach in (Steve: "leaning down"), radians.
+export const REACH_LEAN = 0.6;
+// The tree clears his body by TOLERANCE, metres.
+export const TOLERANCE = 0.05;
 // He stands with his toes this far behind the bed's end, metres.
 const TOES_BACK = 0.2;
 
@@ -53,6 +61,16 @@ const add = (a, b) => a.map((v, i) => v + b[i]), sub = (a, b) => a.map((v, i) =>
 const dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0), len = (a) => Math.hypot(...a), unit = (a) => mul(a, 1 / len(a));
 // Facing heading a (0 north): forward and right, as [x, y, z].
 const forwardOf = (a) => [Math.sin(a), 0, Math.cos(a)], rightOf = (a) => [Math.cos(a), 0, -Math.sin(a)];
+
+// The least lean that puts his right shoulder an upper arm U from his elbow, the elbow `d` ahead of
+// his hips, `y` up from the ground, `q` to the side of his right shoulder (his own frame): with
+// e = y less his hips' height, d sin λ + e cos λ = K = (T² + d² + e² + q² − U²) / 2T, so
+// λ = atan2(d, e) − acos(K / ρ), ρ = √(d² + e²). Throws if none does.
+function leanFor(d, y, q, when) {
+  const e = y - HIP, K = (T * T + d * d + e * e + q * q - U * U) / (2 * T), rho = Math.hypot(d, e);
+  if (Math.abs(K / rho) > 1) throw new Error(`[pull plan] his upper arm can't reach his elbow ${when}`);
+  return Math.max(0, Math.atan2(d, e) - Math.acos(K / rho));
+}
 
 // An arm from shoulder S to hand H, bent at the elbow toward `hint`, its two bones U and F.
 function bent(S, H, hint) {
@@ -86,8 +104,8 @@ export function planPull() {
   const back3 = [-dir[0], 0, -dir[1]];
 
   // Where he stands: his toes TOES_BACK behind the bed's end, left of the axis by his half width, the
-  // bundle where it passes him, and TOLERANCE. His hand ends HAND_BY_HIP ahead of his hips after the
-  // step back, so it starts `drawn` further in; how far he leans to reach it falls out (below).
+  // bundle where it passes him, and TOLERANCE. Where his hand ends falls out of his pulled pose, and it
+  // starts `drawn` further in; how far he leans to reach it falls out too (below).
   const axisX = (tr, z) => { const b = pointAt(tr, 0); return b[0] + (z - b[2]) * (dir[0] / dir[1]); };
   const topAt = (tr, z) => { const b = pointAt(tr, 0), st = (b[2] - z) / dir[1]; const p = pointAt(tr, st); return { st, p: [p[0], p[1] + radiusOf(st) + ON_TOP, p[2]] }; };
   const topOf = (tr, st) => { const p = pointAt(tr, st); return [p[0], p[1] + radiusOf(st) + ON_TOP, p[2]]; };
@@ -95,17 +113,32 @@ export function planPull() {
   let rPass = 0;
   for (let st = 0; st <= LENGTH; st += 0.02) { const p = pointAt(end, st); if (p[2] <= zc + 0.3 && p[2] >= zc - STEP - 0.3) rPass = Math.max(rPass, radiusOf(st)); }
   const xc = axisX(end, zc) - (W + rPass + TOLERANCE);
-  const g2 = topAt(end, zc - STEP / 2 + HAND_BY_HIP), g1 = { st: g2.st, p: topOf(start, g2.st) };
-  const elbow1 = add(g1.p, mul(back3, F));
   const feet1 = [[xc - FOOT, zc], [xc + FOOT, zc]], feet2 = [feet1[0], [feet1[1][0], zc - STEP]];
   const hips2 = [(feet2[0][0] + feet2[1][0]) / 2, (feet2[0][1] + feet2[1][1]) / 2];
-  const body2 = bodyAt(hips2, TURN, PULLED_LEAN);
+  // The pull ends where his right elbow, on the tree's axis at his hand's height (the forearm level
+  // along it, Steve: "the forearm pulls along the same axis as the pulled object"), is an upper arm
+  // back from his pulled shoulder: the line's far root of that sphere. His hand is a forearm ahead of
+  // it; the hand's height is the bundle's top under it (a few rounds, each from the last).
+  // Pose 1 leans REACH_LEAN and his hand takes hold as far in as that lean reaches: his right elbow on
+  // the tree's axis at his hand's height, an upper arm from his shoulder (the line's near root of that
+  // sphere), his hand a forearm further in; the hand's height the bundle's top under it (a few rounds).
+  const S1 = bodyAt([xc, zc], 0, REACH_LEAN).shoulders[1], a0 = pointAt(start, 0);
+  let g1 = topAt(start, zc + 0.8);
+  for (let i = 0; i < 6; i++) {
+    const o = [a0[0] - S1[0], g1.p[1] - S1[1], a0[2] - S1[2]], b = o[0] * back3[0] + o[2] * back3[2], disc = b * b - (dot(o, o) - U * U);
+    if (disc < 0) throw new Error("[pull plan] the tree's axis passes out of his upper arm's reach as he leans in");
+    const t = -b - Math.sqrt(disc), E = [a0[0] + t * back3[0], g1.p[1], a0[2] + t * back3[2]];
+    g1 = topAt(start, E[2] - F * back3[2]);
+  }
+  // The same point of the tree, pulled: his hand `drawn` back along the axis, the forearm still level.
+  const g2 = { st: g1.st, p: topOf(end, g1.st) }, elbow1 = add(g1.p, mul(back3, F)), elbow2 = add(g2.p, mul(back3, F));
+  // Pose 2's lean: the least that puts his right shoulder an upper arm from that elbow, in his turned frame.
+  const rel2 = sub(elbow2, [hips2[0], HIP, hips2[1]]), f2 = forwardOf(TURN), r2 = rightOf(TURN);
+  const lean2 = leanFor(dot(rel2, f2), elbow2[1], dot(rel2, r2) - SH, "at the end of the pull");
+  const body2 = bodyAt(hips2, TURN, lean2);
   // Pose 1's lean, exactly: the least that puts his right shoulder an upper arm from that elbow
   // (λ from d sin λ + e cos λ = K, in his own forward/up/side).
-  const rel = sub(elbow1, [xc, HIP, zc]), d = rel[2], e = rel[1], q = rel[0] - SH;
-  const K = (T * T + d * d + e * e + q * q - U * U) / (2 * T), rho = Math.hypot(d, e);
-  if (Math.abs(K / rho) > 1) throw new Error("[pull plan] his upper arm can't reach his elbow at the start of the pull");
-  const lean1 = Math.max(0, Math.atan2(d, e) - Math.acos(K / rho));
+  const rel = sub(elbow1, [xc, HIP, zc]), lean1 = leanFor(rel[2], elbow1[1], rel[0] - SH, "at the start of the pull");
   const body1 = bodyAt([xc, zc], 0, lean1);
   // His left hand braced on the bed's end under his left shoulder.
   const brace = [body1.shoulders[0][0], TRUCK.bedFloor + PALM, END];
@@ -113,11 +146,11 @@ export function planPull() {
     name: "1. reach", heading: 0, lean: lean1, feet: feet1, ...body1,
     elbows: [bent(body1.shoulders[0], brace, [-0.6, 0, -1]), elbow1], hands: [brace, g1.p],
   };
-  // Pose 2: his left hand hangs a little forward; his right arm bent, the elbow back and out.
+  // Pose 2: his left hand hangs a little forward; his right forearm level along the axis, as in pose 1.
   const hang = add(body2.shoulders[0], add([0, -0.85 * (U + F), 0], mul(body2.forward, 0.1)));
   const pulled = {
-    name: "2. pulled", heading: TURN, lean: PULLED_LEAN, feet: feet2, ...body2,
-    elbows: [bent(body2.shoulders[0], hang, mul(body2.forward, -1)), bent(body2.shoulders[1], g2.p, add(mul(body2.forward, -1), [0, 1, 0]))], hands: [hang, g2.p],
+    name: "2. pulled", heading: TURN, lean: lean2, feet: feet2, ...body2,
+    elbows: [bent(body2.shoulders[0], hang, mul(body2.forward, -1)), elbow2], hands: [hang, g2.p],
   };
 
   // The tree's gap to his right hip and right knee, at each of 21 steps of the stroke, both lerped.
