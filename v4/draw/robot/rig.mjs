@@ -58,15 +58,17 @@ export function rig(o, pose, k) {
     const r = reach({ x: hip.f, y: -hip.u }, foot, S.thigh, S.shin, -1);
     return { side, hip: at(hip.f, hip.u, side * S.hipSpread), knee: at(r.joint.x, -r.joint.y, side * S.hipSpread * 1.1), foot: at(foot.x, -foot.y, side * (S.hipSpread + 1)), heel: at(foot.x - S.footLength / 2, -foot.y, side * (S.hipSpread + 1)), toe: at(foot.x + S.footLength / 2, -foot.y, side * (S.hipSpread + 1)) };
   });
-  // The arms: shoulder to hand, in three dimensions, the elbow out behind
-  // and to his side; a hand hangs, swinging with the stride, or goes where
-  // his pose puts it.
+  // The arms: shoulder to hand, in three dimensions; a hand hangs, swinging
+  // with the stride, or goes where his pose puts it.
   const arms = [-1, 1].map((side, i) => {
     const hand = (pose.hands ?? [])[i];
     const swing = pose.armSwing ? pose.armSwing * (i === 0 ? 1 : -1) : 0;
     const target = hand ? { x: hand.x, y: hand.y } : { x: shoulder.f + swing * 14, y: -shoulder.u + 48 };
     const s = hand?.s ?? side * (S.shoulder + 4);
-    const w = hand?.w ?? 0, hint = [-1 + w, -0.2 + 0.5 * w, side * (0.5 + 0.5 * w)];
+    // The elbow goes out to his side and behind; wrapped (w), out and over what the hand
+    // holds; reaching across his middle, forward and down, clear of his chest.
+    const w = hand?.w ?? 0, across = Math.max(0, Math.min(1, (-s * side) / S.shoulder));
+    const back = [-0.5 + 0.5 * w, -0.2 + 0.5 * w, side * (1 + 0 * w)], hint = back.map((v, j) => v + ([0.8, -0.2, side * 1.2][j] - v) * across);
     const r = reach3([shoulder.f, shoulder.u, side * S.shoulder], [target.x, -target.y, s], S.upper, S.fore, hint);
     return { side, shoulder: upper(shoulder.f, shoulder.u, side * S.shoulder), elbow: upper(...r.joint), hand: upper(...r.end) };
   });

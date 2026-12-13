@@ -12,6 +12,9 @@
 // clamping it against the ribs does. Contacts are numbers so a task can
 // ease from one way of holding to the next (pace/eased_move.mjs).
 //
+// His hands' numbers are in his upper body's frame: twisted at the waist,
+// it turns with them (world/robot_body.mjs toUpper).
+//
 // While he holds the tree, the sim writes these into his pose every frame,
 // after the tree is placed (holdsTree, his cast's hook): his hands are where
 // the tree is, by construction. Reaching for it, his tasks ease his pose
@@ -21,7 +24,7 @@
 //   holdsTree(me, tree) -> the same, at the tree's grip
 //   hanging(pose) -> pose numbers for his hands hanging at his sides
 //   PULLING, LIFTING, SETTING, TUCKED_HANDS   contacts: drawing it along the
-//                     bed (one hand over the trunk, one on its near side);
+//                     bed (both hands over the trunk);
 //                     lifting it (both hands under it, straddling its centre
 //                     of gravity, his left arm round its far side); setting
 //                     it down (a hand either side of it, squeezing);
@@ -30,7 +33,7 @@
 //   TUCKED            [forward, up, side] metres: the grip's hold that
 //                     carries it tucked under his left arm
 
-import { SIZE, shoulderOf } from "../../world/robot_body.mjs";
+import { SIZE, shoulderOf, toUpper } from "../../world/robot_body.mjs";
 import { SCALE } from "./size.mjs";
 import { LENGTH, CG_FROM_BASE, radiusOf, pointAt } from "../../props/tree.mjs";
 import { inFrame } from "../../props/tree_carry.mjs";
@@ -38,10 +41,10 @@ import { inFrame } from "../../props/tree_carry.mjs";
 // Metres to one of his art units.
 const M = SCALE / 100;
 
-export const PULLING = [0.12, 1, 0.3, 0, -0.12, 0.5, -1, 0];
-export const LIFTING = [0.2, -0.3, 1, 1, -0.2, -0.6, -1, 0];
-export const SETTING = [0.2, 0.2, 1, 0, -0.2, 0.2, -1, 0];
-export const TUCKED_HANDS = [0.05, -0.15, 1, 1, 0.3, 1, -0.6, 0];
+export const PULLING = [0.24, 1, 0.3, 0, 0.0, 1, -0.3, 0];
+export const LIFTING = [0.12, -0.2, 1, 1, 0.0, -0.6, -1, 0];
+export const SETTING = [0.12, 0.2, 1, 0, -0.12, 0.7, -0.7, 0];
+export const TUCKED_HANDS = [0.05, -0.5, 0.85, 1, 0.3, 1, -0.6, 0];
 
 const unit = (v) => { const n = Math.hypot(...v) || 1; return v.map((x) => x / n); };
 const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
@@ -57,7 +60,7 @@ export function handsOn(me, tree, station, contacts) {
     // Square to the trunk: up, and out (away from his middle line).
     const u = unit(square([0, 1, 0], ax)), o = unit(square(square([0, 0, Math.sign(a[2]) || -1], ax), u));
     const d = unit(u.map((v, j) => v * up + o[j] * away)), r = radiusOf(st);
-    const p = a.map((v, j) => v + d[j] * r);
+    const p = toUpper(me.pose, a.map((v, j) => v + d[j] * r), M);
     out[`h${i}x`] = p[0] / M; out[`h${i}y`] = -p[1] / M; out[`h${i}s`] = p[2] / M; out[`h${i}w`] = wrap;
   }
   return out;
@@ -73,6 +76,6 @@ export function hanging(pose) {
 }
 
 // Tucked under his left arm: its centre of gravity beside his ribs, the
-// bundle touching his side (his half width and its radius there), below
-// his armpit.
-export const TUCKED = [0.05, 0.9, -((SIZE.width / 2) * M + radiusOf(CG_FROM_BASE))];
+// bundle touching his side (his half width, and its radius where it is
+// widest beside him, his torso's depth toward its butt), below his armpit.
+export const TUCKED = [0.05, 0.93, -((SIZE.width / 2) * M + radiusOf(CG_FROM_BASE - (SIZE.torsoDepth / 2) * M))];

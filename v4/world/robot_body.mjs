@@ -7,6 +7,10 @@
 //   hipOf(pose) -> { f, u }        his hips in his own [forward, up], his units
 //   shoulderOf(pose) -> { f, u }   his shoulders, the same (each SIZE.shoulder
 //                                  to its side)
+//   toUpper(pose, [f, u, s], m) -> [f, u, s]   a point of his own frame in his
+//                                  upper body's, turned by `twist` at the waist
+//                                  (world/spine.mjs bodyPoint, "front"); m metres
+//                                  to a unit, the points in metres
 
 // v1's lengths, and the depths v1 never needed: the torso's and the head's
 // front to back (torsoDepth, headDepth); the shoulders' and hips' spread
@@ -18,4 +22,12 @@ export const hipOf = (pose) => ({ f: -(pose.lean ?? 0) * 20, u: pose.hip ?? 52 }
 export function shoulderOf(pose) {
   const lean = pose.lean ?? 0, hip = hipOf(pose), d = SIZE.torso - 8;
   return { f: hip.f + Math.sin(lean) * d, u: hip.u + Math.cos(lean) * d };
+}
+
+// His upper body turns on his hips by `twist` (radians, to his right
+// positive) about the point of his back above his hips; a point of his own
+// frame, seen from his upper body.
+export function toUpper(pose, [f, u, s], m) {
+  const b = pose.twist ?? 0, pivot = hipOf(pose).f * m, df = f - pivot;
+  return [pivot + df * Math.cos(b) + s * Math.sin(b), u, -df * Math.sin(b) + s * Math.cos(b)];
 }

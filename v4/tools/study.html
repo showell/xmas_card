@@ -4,8 +4,9 @@
      (?study=tree_hoist&from=0&to=8&step=0.5), each column a second (the
      stored frame nearest it), each row a camera: from behind (the side
      the scene's camera sees), from the east side, and from above and
-     behind to the west. The cameras aim at `aim` ([x, y, z], default the
-     tailgate's spot, 0.9 m up), from `back` metres away (default 6). Fills
+     behind to the west. The cameras aim at `aim` ([x, y, z]; by default
+     at the husband, 0.9 m up, wherever he is), from `back` metres away
+     (default 6). Fills
      a 1600 by 900 canvas; each cell is labelled with its second and the
      husband's step. Sets window.ready when drawn; tools/study.mjs shoots it. -->
 <html><body style="margin:0;background:#000">
@@ -13,12 +14,11 @@
 <script type="module">
 import { run } from "../world/sim.mjs";
 import { drawFrame } from "../draw/draw.mjs";
-import { SPOTS } from "../world/places.mjs";
 const q = new URLSearchParams(location.search);
 const scene = await import(`../scenes/studies/${q.get("study") ?? "tree_hoist"}.mjs`);
 const F = run(scene).frames, last = F[F.length - 1].t;
 const from = Number(q.get("from") ?? 0), to = Math.min(Number(q.get("to") ?? last), last), step = Number(q.get("step") ?? 0.5);
-const t0 = SPOTS.tailgate, aim = q.get("aim") ? q.get("aim").split(",").map(Number) : [t0[0], 0.9, t0[1] + 1.0], back = Number(q.get("back") ?? 6);
+const fixed = q.get("aim") ? q.get("aim").split(",").map(Number) : null, back = Number(q.get("back") ?? 6);
 const views = [
   { name: "behind", from: [0, 0.35, -1] },
   { name: "east side", from: [1, 0.3, 0] },
@@ -28,15 +28,16 @@ const picks = [];
 for (let t = from; t <= to + 1e-9; t += step) picks.push(F.reduce((a, f) => (Math.abs(f.t - t) < Math.abs(a.t - t) ? f : a)));
 const W = 1600 / picks.length, H = 900 / views.length, ctx = document.getElementById("c").getContext("2d");
 views.forEach((v, row) => {
-  const n = Math.hypot(...v.from), position = [aim[0] + (v.from[0] / n) * back, aim[1] + (v.from[1] / n) * back, aim[2] + (v.from[2] / n) * back];
+  const n = Math.hypot(...v.from);
   picks.forEach((f, col) => {
+    const h = f.actors.husband, aim = fixed ?? [h.x, 0.9, h.z], position = [aim[0] + (v.from[0] / n) * back, aim[1] + (v.from[1] / n) * back, aim[2] + (v.from[2] / n) * back];
     ctx.save(); ctx.translate(col * W, row * H);
     ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
     drawFrame(f, { position, aim, fovDegrees: 34 }, ctx, W, H);
     ctx.strokeStyle = "#000"; ctx.strokeRect(0, 0, W, H);
     ctx.fillStyle = "#ff0"; ctx.fillRect(0, 0, 150, 16);
     ctx.fillStyle = "#000"; ctx.font = "11px sans-serif";
-    const h = f.actors.husband, s = scene.cast.husband.steps[h.step];
+    const s = scene.cast.husband.steps[h.step];
     ctx.fillText(`${f.t.toFixed(2)} ${s ? s.do : "done"}`, 3, 12);
     ctx.restore();
   });

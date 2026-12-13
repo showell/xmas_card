@@ -18,7 +18,7 @@ import { run } from "../world/sim.mjs";
 import { DT } from "../world/clock.mjs";
 import { wrap } from "../world/ground.mjs";
 import { rig } from "../draw/robot/rig.mjs";
-import { SIZE as ROBOT } from "../world/robot_body.mjs";
+import { SIZE as ROBOT, hipOf, toUpper } from "../world/robot_body.mjs";
 import { robotPose } from "../draw/figures.mjs";
 import { SCALE } from "../actors/husband/size.mjs";
 import { LENGTH, CG_FROM_BASE, radiusOf, pointAt, lowest } from "../props/tree.mjs";
@@ -34,6 +34,17 @@ const sub = (a, b) => a.map((v, j) => v - b[j]);
 const len = (v) => Math.hypot(...v);
 // Stations every 5 cm along the bundle.
 const STATIONS = Array.from({ length: Math.round(LENGTH / 0.05) + 1 }, (_, i) => i * 0.05);
+// How far a point of his own frame (metres) is inside his torso, as he
+// leans, negative outside: the rounded box his figure draws
+// (draw/robot/figure.mjs: from his hips up his spine, his depth and his
+// width, its corners rounded by 6 of his units), turned with his upper body.
+function inTorso(pose, p) {
+  const [f, u, s] = toUpper(pose, p, M), lean = pose.lean ?? 0, hip = hipOf(pose), up = [Math.sin(lean), Math.cos(lean)], fore = [Math.cos(lean), -Math.sin(lean)];
+  const df = f - hip.f * M, du = u - hip.u * M, along = df * up[0] + du * up[1], ahead = df * fore[0] + du * fore[1];
+  const R = 6 * M, half = [(ROBOT.torso / 2) * M, (ROBOT.torsoDepth / 2) * M, (ROBOT.width / 2) * M];
+  const q = [Math.abs(along - half[0]), Math.abs(ahead), Math.abs(s)].map((v, i) => v - (half[i] - R));
+  return R - (Math.hypot(...q.map((v) => Math.max(v, 0))) + Math.min(Math.max(...q), 0));
+}
 // How far a point is outside the bundle (negative inside).
 const outside = (tree, p) => { const st = Math.max(0, Math.min(LENGTH, stationNearest(tree, p))); return len(sub(p, pointAt(tree, st))) - radiusOf(st); };
 
@@ -61,6 +72,19 @@ for (const [label, scene] of [["the study", study], ["scene 1a", arrival]]) {
     }
   });
 
+  test(`${label}: his arms never pass through his own body`, () => {
+    for (const f of F) {
+      const h = f.actors.husband;
+      if (h.riding) continue;
+      // Beyond its socket: more than 10 cm from the shoulder, where the arm joins the body.
+      for (const arm of drawn(h).arms) for (const [a, b] of [[arm.shoulder, arm.elbow], [arm.elbow, arm.hand]]) for (let k = 0.25; k <= 1; k += 0.25) {
+        const w = a.map((v, j) => v + (b[j] - v) * k), p = inFrame(h, w);
+        if (len(sub(w, arm.shoulder)) < 0.1) continue;
+        assert.ok(inTorso(h.pose, p) <= 0.02, `an arm is ${inTorso(h.pose, p).toFixed(3)} m inside his torso at ${f.t} s`);
+      }
+    }
+  });
+
   // A netted bundle gives where an arm clamps over it: up to 5 cm.
   test(`${label}: no arm passes through the bundle (it gives 5 cm under a clamping arm)`, () => {
     for (const f of holding) for (const arm of drawn(f.actors.husband).arms) {
@@ -72,18 +96,17 @@ for (const [label, scene] of [["the study", study], ["scene 1a", arrival]]) {
   });
 
   test(`${label}: the bundle never passes through his body or his legs`, () => {
-    // In his own frame: his torso (half its depth forward and back, half its
-    // width each side, hips to shoulders) and his legs (from the ground to
-    // his hips, between his hips' outsides, a thigh's thickness forward and
-    // back).
-    const halfDepth = (ROBOT.torsoDepth / 2) * M, halfWidth = (ROBOT.width / 2) * M, legs = (ROBOT.hipSpread + 5) * M, thigh = 0.1;
+    // In his own frame: his torso as he leans (inTorso) and his legs (from
+    // the ground to his hips, between his hips' outsides, a thigh's
+    // thickness forward and back).
+    const legs = (ROBOT.hipSpread + 5) * M, thigh = 0.1;
     const into = (p, box) => Math.hypot(Math.max(0, Math.abs(p[0]) - box.f), Math.max(0, p[1] - box.hi, box.lo - p[1]), Math.max(0, Math.abs(p[2]) - box.s));
     for (const f of holding) {
-      const h = f.actors.husband, hip = (h.pose.hip ?? 52) * M;
-      const boxes = [{ f: halfDepth, s: halfWidth, lo: hip, hi: hip + ROBOT.torso * M }, { f: thigh, s: legs, lo: 0, hi: hip }];
+      const h = f.actors.husband, hip = (h.pose.hip ?? 52) * M, legBox = { f: thigh, s: legs, lo: 0, hi: hip };
       for (const st of STATIONS) {
-        const p = inFrame(h, pointAt(f.tree, st));
-        for (const box of boxes) assert.ok(into(p, box) >= radiusOf(st) - 0.02, `the tree is ${(radiusOf(st) - into(p, box)).toFixed(3)} m into him at ${f.t} s`);
+        const p = inFrame(h, pointAt(f.tree, st)), r = radiusOf(st) - 0.02;
+        assert.ok(into(p, legBox) >= r, `the tree is ${(r - into(p, legBox)).toFixed(3)} m into his legs at ${f.t} s`);
+        assert.ok(-inTorso(h.pose, p) >= r, `the tree is ${(r + inTorso(h.pose, p)).toFixed(3)} m into his body at ${f.t} s`);
       }
     }
   });
@@ -98,7 +121,7 @@ for (const [label, scene] of [["the study", study], ["scene 1a", arrival]]) {
         if (Math.abs(side) > 0.9 + r || behind > TRUCK.wheelToTailgate + r || behind < -TRUCK.wheelToBumper) continue;
         assert.ok(behind >= TRUCK.wheelToBedFront - 1e-6, `the tree is in the cab at ${f.t} s`);
         assert.ok(p[1] - r * c >= TRUCK.bedFloor - 0.01, `the tree is ${(TRUCK.bedFloor - p[1] + r * c).toFixed(3)} m into the bed's floor at ${f.t} s`);
-        if (behind <= TRUCK.wheelToTailgate) assert.ok(Math.abs(side) + r <= TRUCK.bedHalfWidth + 0.02 || p[1] - r >= 0.95, `the tree is in the bed's side at ${f.t} s`);
+        if (behind <= TRUCK.wheelToTailgate) assert.ok(Math.abs(side) + r <= TRUCK.bedHalfWidth + 0.02 || p[1] - r >= TRUCK.bedWallTop, `the tree is in the bed's side at ${f.t} s`);
       }
     }
   });
@@ -124,20 +147,24 @@ for (const [label, scene] of [["the study", study], ["scene 1a", arrival]]) {
       } else if (tr.held && !tr.inBed) {
         const c = tr.grip.contacts, [a0, b0] = [c.slice(0, 4), c.slice(4, 8)];
         assert.ok(Math.abs(tr.grip.station - CG_FROM_BASE) <= 0.12, `he holds the tree ${(tr.grip.station - CG_FROM_BASE).toFixed(2)} m from its centre of gravity at ${f.t} s`);
-        const squeezed = a0[2] * b0[2] <= -0.5;
-        assert.ok(squeezed || [a0, b0].some(([, up, , w]) => up < 0 || w > 0.5), `nothing holds the tree up at ${f.t} s`);
+        // Held up: a hand under it within 15 cm of its centre of gravity, or
+        // a hand either side squeezing it, the centre of gravity between them.
+        const st = [a0, b0].map(([along]) => tr.grip.station - along), between = (st[0] - CG_FROM_BASE) * (st[1] - CG_FROM_BASE) <= 0;
+        const under = [a0, b0].some(([along, up]) => up < 0 && Math.abs(tr.grip.station - along - CG_FROM_BASE) <= 0.15);
+        assert.ok(under || (a0[2] * b0[2] <= -0.4 && between), `nothing holds the tree up at ${f.t} s`);
       }
     }
   });
 
-  test(`${label}: on foot, his hands move smoothly against his body; holding the tree, no faster than 1.5 m/s`, () => {
+  test(`${label}: on foot, his hands move smoothly against his body; holding the tree or standing, no faster than 1.5 m/s`, () => {
     for (let i = 1; i < F.length; i++) {
       const p = F[i - 1].actors.husband, q = F[i].actors.husband;
       if (p.riding || q.riding) continue;
-      const a = drawn(p).arms, b = drawn(q).arms, held = F[i].tree.held === "husband" && F[i - 1].tree.held === "husband";
+      const a = drawn(p).arms, b = drawn(q).arms, still = Math.abs(p.speed) < 0.05 && Math.abs(q.speed) < 0.05;
+      const held = F[i].tree.held === "husband" && F[i - 1].tree.held === "husband";
       for (const k of [0, 1]) {
         const d = len(sub(inFrame(q, b[k].hand), inFrame(p, a[k].hand)));
-        assert.ok(d <= (held ? 1.5 : 2.6) * DT, `a hand moves ${(d / DT).toFixed(2)} m/s at ${F[i].t} s`);
+        assert.ok(d <= (held || still ? 1.5 : 2.6) * DT, `a hand moves ${(d / DT).toFixed(2)} m/s at ${F[i].t} s`);
       }
     }
   });

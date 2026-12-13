@@ -27,8 +27,8 @@
 //                                             gravity is EDGE_MARGIN inside the bed's end
 //   offTruck(tree, truck) -> boolean          every part of it clear of the truck
 //   tailgateSpot(truck, right) -> [x, z]      where he stands to take it from the bed
+//   CG_AHEAD                                  drawn out, how far ahead of him there its centre of gravity is
 //   tailgate(park) -> [x, z]                  that spot behind a truck parked nose north at `park`
-//   SET_DOWN                                  setting it down: { y, rate }
 //   applyHold(world, me, decision)            a carrier's grip or release; writes world.tree
 //   carryTree(world)                          the frame's step 6; writes world.tree
 //
@@ -40,8 +40,8 @@
 //   - Lift it at its centre of gravity, clear of the bed's floor, and back
 //     it straight out of the bed before turning with it.
 //   - Carry it at its centre of gravity, close against the body.
-//   - Set it down: lower it to SET_DOWN.y (metres, at SET_DOWN.rate m/s)
-//     before letting go.
+//   - Set it down: lower it, tipped as it will lie, till it touches the
+//     ground, before letting go.
 //   - Anyone not carrying it keeps clear of it, along its whole length,
 //     further while it is held or falling, less once it lies still (the
 //     dog: actors/dog/in_his_way.mjs).
@@ -54,9 +54,10 @@ import { SIZE as TRUCK, footprint } from "./truck.mjs";
 // Drawn out, its centre of gravity stays this far inside the bed's end, metres.
 export const EDGE_MARGIN = 0.15;
 // At the tailgate he stands this far behind the bed's end, his toes at
-// the bumper, metres.
+// the bumper, metres; drawn out, its centre of gravity is then CG_AHEAD
+// metres ahead of him.
 const STAND_BACK = 0.15;
-export const SET_DOWN = { y: 0.32, rate: 0.45 };
+export const CG_AHEAD = STAND_BACK + EDGE_MARGIN;
 
 export function inWorld(me, [f, u, s]) {
   const [dx, dz] = dirOf(me.heading);
