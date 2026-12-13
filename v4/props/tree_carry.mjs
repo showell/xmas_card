@@ -1,5 +1,5 @@
-// The tree carried: lying in the truck's bed (riding it, or slid along its
-// floor), or held in a carrier's hands; and the rules for carrying it,
+// The tree carried: lying in the truck's bed (riding it, or worked round
+// and drawn out along its floor), or held in a carrier's hands; and the rules for carrying it,
 // which whoever carries it follows. The tree itself (its sizes, its state,
 // falling and resting, how it looks) is tree.mjs's.
 //

@@ -138,11 +138,11 @@ of the thing that has it.
 
 | Folder | What it holds |
 |---|---|
-| `world/` | the lot (`plan.mjs`: the house and the exterior placed together, the truck's parking and the story's spots), the lot as actors use it (`places.mjs`: rooms, walks, walls), the frame loop (`sim.mjs`) and its `clock`; bodies: a walker (`body.mjs`), a body in the air (`flight.mjs`), a body that bends (`spine.mjs`), a quadruped's skeleton (`quadruped.mjs`), pose numbers easing (`ease.mjs`), blending shapes (`blend.mjs`); a seeded random (`random.mjs`); hearing a sound start (`hearing.mjs`); geometry: points and headings (`ground.mjs`), `numbers`, segments (`segments.mjs`) and ways round obstacles (`ways.mjs`) |
+| `world/` | the lot (`plan.mjs`: the house and the exterior placed together, the truck's parking and the story's spots), the lot as actors use it (`places.mjs`: rooms, walks, walls), the frame loop (`sim.mjs`) and its `clock`; bodies: a walker (`body.mjs`), a body in the air (`flight.mjs`), a body that bends (`spine.mjs`), a quadruped's skeleton (`quadruped.mjs`), pose numbers easing (`ease.mjs`), blending shapes (`blend.mjs`), a robot's body (`robot_body.mjs`: sizes, hips and shoulders, its upper body's frame); a seeded random (`random.mjs`); hearing a sound start (`hearing.mjs`); geometry: points and headings (`ground.mjs`), `numbers`, segments (`segments.mjs`) and ways round obstacles (`ways.mjs`) |
 | `pace/` | how fast to go: `braking` (the fastest that still stops in time), `follow_path` (along points, face first), `turning` (how a turn slows a body; when a turn is done), `eased_axis` (an axis that eases in and out), `eased_move` (a point along a straight line, easing in and out) |
 | `look/` | aiming a head, eye or lens: `focus` (where the one looked at is), `predict` (where someone is headed), `aim` (yaw and tilt at a point), `turn_toward` (at a bounded rate), `away_cheat` (never straight away from the camera) |
-| `actors/` | the four actors and their parts: `dog/` (size, poses, skeleton, gaits, owner, neck and gaze, what he watches, the dart out, lying down, lying watching, attention, which paw steps next, a paw step, standing up, turning on his feet, standing watching, keeping by his owner, what is in his way, where beside him), `cat/` (shapes, skeleton, pose numbers, head aim, watching, at rest, the jump down), `wife/` (her door tasks, her eyes on the dog), `husband/` (his size, his hands on what he holds) |
-| `props/` | the `tree` (its sizes, falling, resting), `tree_carry` (riding in the bed, held, and the rules for carrying it) and its look (`tree_art`), the `truck`, its look (`truck_art`) and `truck_turn` (how it is driven in) |
+| `actors/` | the four actors and their parts: `dog/` (size, poses, skeleton, gaits, owner, neck and gaze, what he watches, the dart out, lying down, lying watching, attention, which paw steps next, a paw step, standing up, turning on his feet, standing watching, keeping by his owner, what is in his way, where beside him), `cat/` (shapes, skeleton, pose numbers, head aim, watching, at rest, the jump down), `wife/` (her door tasks, her eyes on the dog), `husband/` (his size, his hands on what he holds, his glances) |
+| `props/` | the `tree` (its sizes, falling, resting), `tree_carry` (where it lies in the bed and trails after hands, held, and the rules for carrying it) and its look (`tree_art`), the `truck`, its look (`truck_art`) and `truck_turn` (how it is driven in) |
 | `house/` | the house (`house.mjs`) composed of its rooms, `front_door`, `windows`, `roof` and `lights`; how the front door swings (`door_opening.mjs`) and coasts (`door_coast.mjs`) |
 | `outside/` | the exterior (`exterior.mjs`): `yard`, `road`, `sidewalk`, `driveway`, `walkway`, `hedges`, `neighbours`, `firs` |
 | `crew/` | camera 1: the `tripod` and its `operator` |
@@ -169,6 +169,9 @@ of the thing that has it.
 - **Long things are drawn in strips.** The painter sorts each primitive by
   one depth, so walls are drawn in one-metre tiles, hedges in sections,
   roof slopes in strips sorted at their eaves.
+- **What an actor holds is painted among his parts.** A figure is sorted
+  as one piece; the tree he holds is painted with his limbs (as the truck
+  paints its load), or an arm round it could never show over it.
 
 **The physics**
 
@@ -180,13 +183,20 @@ of the thing that has it.
   gets far off he stands up on all fours. A planted paw never slides; his
   body turns only while a paw is in the air.
 - **Carried things are held at their centre of gravity.** A tree's sits
-  toward its butt. He is right-handed: he takes it on his right and
-  carries it there at his waist, where it hides only his torso. The tree
-  is seen whole, and his face (for his reactions) and his legs (for his
-  motion) always show. He unloads it as a practised man does:
-  he draws it out along the bed only until its centre of gravity nears the
-  end, walks his hands in to it, lifts it clear and backs it straight out
-  before he turns.
+  toward its butt. He is right-handed: he carries it tucked under his
+  right arm (his arm outside it, the forearm under it, the netting
+  squeezed against his ribs), where it hides only his torso. The tree is
+  seen whole, and his face (for his reactions) and his legs (for his
+  motion) always show. He unloads it as a practised man does: he goes
+  straight to its tip, nudges the tip over so it swings round on its butt,
+  draws it out at a slant only until its centre of gravity nears the
+  bed's end, steps round beside its middle, hooks his arm over it while
+  the bed still bears it, lifts it clear and backs it straight out before
+  he turns. Held in the bed, it trails after his hands like a trailer.
+- **An arm goes round what it holds, never through it.** Each elbow goes
+  out the way its hand holds the thing; an arm reaching across his middle
+  comes forward instead. A hand lets go before what it held can pin it
+  against him.
 - **Hands are where the thing held is, by construction.** The grip says
   where on the tree his hands are; the tree is placed from the grip, and
   his hands from the tree, every frame. Nobody keeps two sets of numbers
@@ -202,6 +212,10 @@ of the thing that has it.
   and each reaction is tested to follow its cue. Know which sync points
   matter (the cat must be seen getting up before the camera clips him) and
   which are coincidental.
+- **The actors never see the camera.** Their eyes go to what they would
+  look at (the dog at his owner, and the tree as it goes down; the husband
+  at the tree, the dog and down the road), and a test holds that no gaze
+  comes within 20 degrees of the camera.
 - **Snappy, not hurried.** Reactions come the frame after their cue; the
   bodies still move at the speeds their bodies allow. Cues test the real
   geometry, never a stand-in.

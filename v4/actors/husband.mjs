@@ -35,29 +35,31 @@
 // efficient one. He never moves the tree himself: a decision's `grip` and
 // `release` are applied by the sim, the tree is placed from his grip
 // (props/tree_carry.mjs carryTree), and then his hands on it. In order:
-//   1. "steps up to the tailgate": to just behind the bed's end, a little
-//      to the side of the tree, so it will be on his right (he is right-
-//      handed); he faces along it.
-//   2. "takes hold of the tree": he reaches for it near its tip, and grips
-//      it where it lies.
-//   3. "draws it out": he backs, sliding it along the bed's floor, until its
-//      centre of gravity is just inside the bed's end; there he lets go,
-//      and it lies safe on the bed.
-//   4. "nudges its tip over": toward his strong side, so it swings round on
+//   1. "steps up to the tailgate": down the truck's side, eyes on the tree,
+//      to just behind the bed's end by its tip, so it is on his right (he
+//      is right-handed); he faces along it.
+//   2. "takes hold of the tree": he bends in, turned toward it, and grips
+//      it near its tip where it lies.
+//   3. "nudges its tip over": toward his strong side, so it swings round on
 //      its butt in the bed.
-//   5. "draws it out" (see 3) at a slant, and "steps to its middle":
-//      letting it lie, he straightens and steps round beside its middle,
-//      clear of the truck, facing along it to its butt.
-//   5. "lifts it": he bends in again, his hands under it either side of
-//      its centre of gravity, grips it there and lifts it clear of the
-//      bed's floor, level.
-//   6. "backs it out": straight back, till it is clear of the truck (the
+//   4. "draws it out": he backs off at a slant, the tree trailing after his
+//      hands across the bed's end, until its centre of gravity is just
+//      inside it; there he lets go, and it lies safe on the bed.
+//   5. "steps to its middle": he straightens and steps round beside its
+//      middle, right up against it, clear of the truck, facing its butt.
+//   6. "lifts it": he bends again and hooks his strong arm over it, the hand
+//      under its far side, his other hand on its near side (the bed still
+//      bearing it); then he lifts it clear of the bed's floor, level.
+//   7. "backs it out": straight back, till it is clear of the truck (the
 //      event "the tree is off the truck").
-//   7. "tucks it under his arm": back along his right side, under his
-//      right arm, where it hides only his torso.
-//   8. "carries it": to `to`, slower and turning slower (CARRYING).
-//   9. "sets it down": bending, he lowers it, tipped as it will lie, till
+//   8. "tucks it under his arm": out to his side, his other hand letting go,
+//      then back under his strong arm (his arm outside it, the forearm
+//      under it), where it hides only his torso.
+//   9. "carries it": to `to`, slower and turning slower (CARRYING).
+//  10. "sets it down": bending, he lowers it, tipped as it will lie, till
 //      it touches the ground, and lets go.
+// Along the way he glances at the dog and down the road
+// (husband/glances.mjs), never at the camera.
 
 import { followPath } from "../pace/follow_path.mjs";
 import { turnedTo } from "../pace/turning.mjs";
