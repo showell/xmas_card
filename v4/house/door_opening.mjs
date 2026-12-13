@@ -4,7 +4,7 @@
 //
 //   door: { angle, omega, push }
 
-import { DT } from "../world/body.mjs";
+import { DT } from "../world/clock.mjs";
 import { PLAN } from "../world/plan.mjs";
 import { fromSegment } from "../world/segments.mjs";
 

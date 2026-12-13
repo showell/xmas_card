@@ -24,7 +24,7 @@
 // house he walks toward the middle of the frame, and the truck slides out
 // of it.
 
-import { DT } from "../world/body.mjs";
+import { DT } from "../world/clock.mjs";
 import { PLAN } from "../world/plan.mjs";
 import { POSITION, ASPECT, bearing, below, halfHeight } from "./tripod.mjs";
 import { HEIGHT } from "../actors/husband.mjs";

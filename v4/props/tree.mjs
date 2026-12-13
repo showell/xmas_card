@@ -11,7 +11,8 @@
 //
 // And the rules for carrying it, which whoever carries it follows.
 
-import { DT, dirOf, wrap } from "../world/body.mjs";
+import { DT } from "../world/clock.mjs";
+import { dirOf, wrap } from "../world/ground.mjs";
 import { Tree, treeFigures } from "../../v3/draw/art/props.mjs";
 
 export const LENGTH = 2.4;

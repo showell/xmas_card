@@ -4,7 +4,7 @@
 // sits and watches; when his owner moves off, or something comes into his
 // room (the tree swinging round), he gets up and keeps by him.
 
-import { headingTo, dist, wrap } from "../../world/body.mjs";
+import { headingTo, dist, wrap } from "../../world/ground.mjs";
 import { findWay, clearWay, isClear } from "../../world/ways.mjs";
 import { followPath, pathLeft } from "../../pace/follow_path.mjs";
 import { brakingSpeed } from "../../pace/braking.mjs";

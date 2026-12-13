@@ -7,7 +7,8 @@
 // The task: he jumps down to `to`, a spot on the floor. Done when he lands.
 
 import { SPOTS } from "../../world/places.mjs";
-import { headingTo, leap } from "../../world/body.mjs";
+import { headingTo } from "../../world/ground.mjs";
+import { leap } from "../../world/flight.mjs";
 import { PUSH, AIR } from "./poses.mjs";
 import { idle, atRest } from "./at_rest.mjs";
 

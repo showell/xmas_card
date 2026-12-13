@@ -6,7 +6,8 @@
 // neck's reach (REACH_SAFE), and if it ever could not, the scene stops
 // rather than show him looking away.
 
-import { DT, wrap } from "../../world/body.mjs";
+import { DT } from "../../world/clock.mjs";
+import { wrap } from "../../world/ground.mjs";
 import { bearing } from "../../crew/tripod.mjs";
 import { aim } from "../../look/aim.mjs";
 import { turnToward } from "../../look/turn_toward.mjs";

@@ -3,7 +3,7 @@
 // for the last point so it stops on it. `pace` is its top speed, `gait`
 // its limits (world/body.mjs). Returns { speed, heading, done } and
 // advances `mem.leg`.
-import { dist, headingTo, wrap } from "../world/body.mjs";
+import { dist, headingTo, wrap } from "../world/ground.mjs";
 import { brakingSpeed } from "./braking.mjs";
 
 export function followPath(w, points, mem, pace, gait) {

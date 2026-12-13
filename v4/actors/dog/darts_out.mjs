@@ -8,7 +8,7 @@
 // threshold" (all of him past the door's line), and "the dog is out the
 // door" (three feet out).
 
-import { headingTo, dist, wrap } from "../../world/body.mjs";
+import { headingTo, dist, wrap } from "../../world/ground.mjs";
 import { SPOTS } from "../../world/places.mjs";
 import { PLAN } from "../../world/plan.mjs";
 import { segmentsApart } from "../../world/segments.mjs";

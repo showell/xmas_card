@@ -3,7 +3,7 @@
 // if his owner nears the end of his neck's reach). He never gets up, and
 // never walks a step. If he is still moving when told, he stops first.
 
-import { headingTo, wrap } from "../../world/body.mjs";
+import { headingTo, wrap } from "../../world/ground.mjs";
 import { LYING, SHUFFLE } from "./gaits.mjs";
 import { REACH_SAFE, onOwner } from "./neck.mjs";
 

@@ -8,7 +8,7 @@
 //   { circle: { c: [x, z], r }, clear }                    a body
 // each to be kept `clear` metres from.
 
-import { dist } from "./body.mjs";
+import { dist } from "./ground.mjs";
 import { fromSegment } from "./segments.mjs";
 
 // How far a point is outside an obstacle's keep-clear zone (negative inside).

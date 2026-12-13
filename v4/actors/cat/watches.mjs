@@ -4,7 +4,8 @@
 // or when he notices something; his tail tip twitches. Up and alert once
 // he has noticed something (`me.alert`).
 
-import { headingTo, wrap, dist, clamp } from "../../world/body.mjs";
+import { headingTo, wrap, dist } from "../../world/ground.mjs";
+import { clamp } from "../../world/numbers.mjs";
 import { steepness } from "../../look/aim.mjs";
 
 // Where his subject is, and how high to look: the husband (or his truck,

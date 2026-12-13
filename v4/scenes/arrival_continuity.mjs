@@ -10,7 +10,7 @@ import { NORTH_LANE } from "../outside/road.mjs";
 import { TOP_SPEED } from "../props/truck_turn.mjs";
 import { SPOTS } from "../world/places.mjs";
 import { PLAN } from "../world/plan.mjs";
-import { headingTo } from "../world/body.mjs";
+import { headingTo } from "../world/ground.mjs";
 import { ends } from "../props/tree.mjs";
 import * as tripod from "../crew/tripod.mjs";
 import * as operator from "../crew/operator.mjs";

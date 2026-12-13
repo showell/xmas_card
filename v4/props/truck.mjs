@@ -7,7 +7,9 @@
 // which its turning circle limits. The driver chooses { speed, curvature }
 // (how he steers in: truck_turn.mjs).
 
-import { DT, dirOf, wrap, clamp, approach } from "../world/body.mjs";
+import { DT } from "../world/clock.mjs";
+import { dirOf, wrap } from "../world/ground.mjs";
+import { clamp, approach } from "../world/numbers.mjs";
 import { truck as truckArt } from "../../v3/draw/art/props.mjs";
 
 // Its wheel is 1.2 m behind its front bumper; the bed runs 3.2 m back from

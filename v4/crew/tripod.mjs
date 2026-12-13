@@ -7,8 +7,8 @@
 //
 //   camera: { yaw, tilt, fov, yawRate, tiltRate, fovRate } (yaw: radians, 0 north, +pi/2 east)
 
-import { DT } from "../world/body.mjs";
-import { easedRate } from "../look/eased_axis.mjs";
+import { DT } from "../world/clock.mjs";
+import { easedRate } from "../pace/eased_axis.mjs";
 import { PLAN } from "../world/plan.mjs";
 
 const lotMid = PLAN.exterior.lotMid;
@@ -40,7 +40,7 @@ export const halfHeight = (fov) => Math.atan(Math.tan((fov * RAD) / 2) * ASPECT)
 
 // One frame: the camera moves by its rates, then the rates turn toward
 // what would reach the targets { yaw, tilt, fov } smoothly, within the
-// limits: three eased axes (look/eased_axis.mjs).
+// limits: three eased axes (pace/eased_axis.mjs).
 export function step(cam, want) {
   cam.yaw += cam.yawRate * DT;
   cam.tilt += cam.tiltRate * DT;

@@ -4,7 +4,7 @@
 //
 //   rig(o, t) -> { body, legs, tail, skull, muzzle, nose, eyes, ears, chest, face }
 
-import { wrap } from "../../world/body.mjs";
+import { wrap } from "../../world/ground.mjs";
 import { poseOf, HEAD } from "./poses.mjs";
 import { swing } from "./trot.mjs";
 

@@ -10,7 +10,7 @@
 //   steer(truck, mem) -> { speed, curvature, parked }
 // `mem` is the driver's memory for this drive (start it as {}).
 
-import { headingTo, wrap, dist } from "../world/body.mjs";
+import { headingTo, wrap, dist } from "../world/ground.mjs";
 import { NORTH_LANE } from "../outside/road.mjs";
 import { PLAN } from "../world/plan.mjs";
 

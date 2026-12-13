@@ -1,24 +1,19 @@
-// How a body moves from one frame to the next. Every frame: the position
+// How a walker moves from one frame to the next. Every frame: the position
 // moves by the previous frame's velocity; then the body's new acceleration
 // (chosen this frame, at once) changes the velocity, which only shows in
 // the next frame's position. Turning works the same way: the yaw rate is
 // the velocity, and it changes at a bounded rate. So nothing jumps: a body
 // can change its mind in a frame, but not where it is.
 //
-// Headings are radians with the direction [sin h, cos h]: 0 is north, +pi/2 east.
+// A body in the air is flight.mjs's; its pose numbers ease by ease.mjs.
 
-export const DT = 1 / 30;
+import { DT } from "./clock.mjs";
+import { dirOf, wrap } from "./ground.mjs";
+import { clamp, approach } from "./numbers.mjs";
 
-export const dirOf = (h) => [Math.sin(h), Math.cos(h)];
-export const headingTo = (from, to) => Math.atan2(to[0] - from[0], to[1] - from[1]);
-export const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
-export const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
-export const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-export const approach = (v, target, step) => (v < target ? Math.min(target, v + step) : Math.max(target, v - step));
-
-// A walker: { x, z, heading, speed, yaw, odometer }. `controls` is
-// { speed, heading } (what the actor wants), `gait` the body's limits:
-// { accel, decel, yawRate, yawAccel }.
+// A walker: { x, z, heading, speed, yaw (its turn rate), odometer }.
+// `controls` is { speed, heading } (what the actor wants), `gait` the
+// body's limits: { accel, decel, yawRate, yawAccel }.
 export function stepWalker(w, controls, gait, dt = DT) {
   // The position, from last frame's velocity.
   const [dx, dz] = dirOf(w.heading);
@@ -33,30 +28,4 @@ export function stepWalker(w, controls, gait, dt = DT) {
   // The yaw rate that would close the error in about a quarter second, capped.
   const wantYaw = clamp(err / 0.25, -gait.yawRate, gait.yawRate);
   w.yaw = approach(w.yaw, wantYaw, gait.yawAccel * dt);
-}
-
-// A leap: a body launched from `from` at height y0 with an upward speed vy
-// lands on the floor (y = 0) at `to`. Returns its launch velocity
-// { vx, vy, vz }; in the air it flies on that and gravity (stepFlight).
-export const G = 9.8;
-export function leap(from, y0, to, vy) {
-  const time = (vy + Math.sqrt(vy * vy + 2 * G * y0)) / G;
-  return { vx: (to[0] - from[0]) / time, vy, vz: (to[1] - from[1]) / time };
-}
-// A body in the air, `w.flight` its velocity: the position from last
-// frame's velocity, then gravity. On the floor it stops, and lands.
-export function stepFlight(w, dt = DT) {
-  const f = w.flight;
-  w.x += f.vx * dt; w.z += f.vz * dt; w.y += f.vy * dt;
-  f.vy -= G * dt;
-  if (w.y <= 0) { w.y = 0; w.flight = null; }
-}
-
-// Pose numbers ease toward their targets at a bounded rate per second, so
-// a pose can't jump either. `rates` maps a key to its rate.
-export function easeNumbers(cur, target, rates, dt = DT) {
-  for (const k of Object.keys(target)) {
-    if (typeof target[k] !== "number") { cur[k] = target[k]; continue; }
-    cur[k] = cur[k] === undefined ? target[k] : approach(cur[k], target[k], (rates[k] ?? 1) * dt);
-  }
 }

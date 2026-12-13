@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PLAN } from "../world/plan.mjs";
 import { roomAt, path } from "../world/places.mjs";
-import { dist } from "../world/body.mjs";
+import { dist } from "../world/ground.mjs";
 import * as house from "../house/house.mjs";
 import { shadeBottom } from "../house/windows.mjs";
 import * as truck from "../props/truck.mjs";

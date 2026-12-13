@@ -26,7 +26,10 @@
 // step under way, its standing orders. Nothing here knows a story time:
 // the scene runs until its call sheet is done.
 
-import { DT, stepWalker, stepFlight, easeNumbers } from "./body.mjs";
+import { DT } from "./clock.mjs";
+import { stepFlight } from "./flight.mjs";
+import { easeNumbers } from "./ease.mjs";
+import { stepWalker } from "./body.mjs";
 import { isOutdoors } from "./places.mjs";
 import { stepDoor } from "../house/door_opening.mjs";
 import { stepTree, carryTree } from "../props/tree.mjs";

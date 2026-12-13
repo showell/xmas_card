@@ -42,7 +42,7 @@ import * as cat from "../actors/cat.mjs";
 import * as operator from "../crew/operator.mjs";
 import * as continuity from "./arrival_continuity.mjs";
 import { SPOTS, ROOMS } from "../world/places.mjs";
-import { headingTo } from "../world/body.mjs";
+import { headingTo } from "../world/ground.mjs";
 import { FRONT_DOOR, fromPanel } from "../house/door_opening.mjs";
 import { roomToGo } from "../actors/dog/darts_out.mjs";
 export { WIDE as camera } from "../crew/tripod.mjs";

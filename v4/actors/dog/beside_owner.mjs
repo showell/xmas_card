@@ -1,7 +1,7 @@
 // Where the dog goes to be by his owner: a spot beside him, clear of what
 // is in his way (in_his_way.mjs), on the lawn or the driveway.
 
-import { dist } from "../../world/body.mjs";
+import { dist } from "../../world/ground.mjs";
 import { roomAt } from "../../world/places.mjs";
 import { room } from "../../world/ways.mjs";
 

@@ -4,7 +4,7 @@
 // cone's edge, on the side the thing he looks at is on; and as it passes
 // the middle he snaps across to the other edge, at once, rather than turn
 // through the middle.
-import { wrap } from "../world/body.mjs";
+import { wrap } from "../world/ground.mjs";
 
 // The aim he takes for an aim { heading, pitch }: itself, or the cone's edge.
 export function outsideCone(aim, away, cone) {

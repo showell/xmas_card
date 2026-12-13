@@ -12,7 +12,8 @@
 // doorway (`doorHeading`) and her head tilts down to him, more the nearer
 // he is.
 
-import { wrap, dist, dirOf, clamp } from "../world/body.mjs";
+import { wrap, dist, dirOf } from "../world/ground.mjs";
+import { clamp } from "../world/numbers.mjs";
 import { followPath } from "../pace/follow_path.mjs";
 import { brakingSpeed } from "../pace/braking.mjs";
 import { steepness } from "../look/aim.mjs";

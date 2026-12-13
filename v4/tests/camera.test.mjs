@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { run } from "../world/sim.mjs";
-import { DT } from "../world/body.mjs";
+import { DT } from "../world/clock.mjs";
 import { PLAN } from "../world/plan.mjs";
 import { lens, LIMITS, start } from "../crew/tripod.mjs";
 import { project } from "../../v3/crew/projection.mjs";

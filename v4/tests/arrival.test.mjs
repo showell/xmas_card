@@ -4,7 +4,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { run } from "../world/sim.mjs";
-import { wrap, dist, DT } from "../world/body.mjs";
+import { DT } from "../world/clock.mjs";
+import { wrap, dist } from "../world/ground.mjs";
 import { crossesWall, roomAt, isOutdoors } from "../world/places.mjs";
 import { PLAN } from "../world/plan.mjs";
 import { FRONT_DOOR, fromPanel } from "../house/door_opening.mjs";
