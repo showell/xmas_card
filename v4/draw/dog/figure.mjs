@@ -9,7 +9,7 @@
 import { rig } from "./rig.mjs";
 import { eyesShown } from "./eyes.mjs";
 import { LEG, TAIL } from "./poses.mjs";
-import { facing } from "../facing.mjs";
+import { facesCamera } from "../faces_camera.mjs";
 import { blob, limb } from "../shapes.mjs";
 
 const C = { fur: "#c79a5b", far: "#a47940", line: "#7a5428", chest: "#e2c28c", ear: "#7d5528", nose: "#1c1c1c", eye: "#2a1a0c" };
@@ -45,13 +45,13 @@ export function dogFigure(cam, o, t) {
     // The body and neck, with his pale chest when it's turned to us.
     parts.push({ d: mid, draw: () => {
       blob(ctx, R.body.map(circle).filter(Boolean), C.fur, C.line, lw);
-      if (facing(R.chest.c, R.chest.out, cam.C)) { const c = circle(R.chest); if (c) { ctx.fillStyle = C.chest; ctx.beginPath(); ctx.ellipse(c.x, c.y, c.r * 0.8, c.r, 0, 0, 7); ctx.fill(); } }
+      if (facesCamera(R.chest.c, R.chest.out, cam.C)) { const c = circle(R.chest); if (c) { ctx.fillStyle = C.chest; ctx.beginPath(); ctx.ellipse(c.x, c.y, c.r * 0.8, c.r, 0, 0, 7); ctx.fill(); } }
     } });
     // The head: skull and muzzle as one; the nose and eyes on it where they
     // face us (from behind, the back of his head, and no nose).
     parts.push({ d: depth(R.skull.c), draw: () => {
       blob(ctx, [R.skull, ...R.muzzle].map(circle).filter(Boolean), C.fur, C.line, lw);
-      if (facing(R.nose.c, R.face, cam.C, -0.3)) {
+      if (facesCamera(R.nose.c, R.face, cam.C, -0.3)) {
         const n = circle(R.nose); if (n) { ctx.fillStyle = C.nose; ctx.beginPath(); ctx.ellipse(n.x, n.y, n.r * 1.2, n.r, 0, 0, 7); ctx.fill(); }
       }
       for (const { e } of shown.filter((s) => !s.peek)) { const c = circle(e); if (c) eye(c); }

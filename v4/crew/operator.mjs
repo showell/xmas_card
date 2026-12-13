@@ -35,7 +35,7 @@ export const name = "operator";
 const RAD = Math.PI / 180;
 // Room left at each edge, as a share of the frame; how quickly the right
 // edge closes on its mark (seconds, a time constant); his body's half width.
-const MARGIN = 0.06, EASE = 1.5, HALF_WIDTH = 0.5;
+const MARGIN = 0.06, EASE = 1.5, HUSBAND_HALF_WIDTH = 0.5;
 // The feet, as a share of the half height below the middle: a fifth of the
 // way up from the bottom is 0.6 of the way down from the middle. When he
 // needs the room, as low as 0.85 (under a tenth of the way up).
@@ -56,7 +56,7 @@ export function start() {
 // lies furthest left in the frame.
 function leftmost(world) {
   const h = world.actors.husband, tr = world.tree;
-  const pts = [[h.x - HALF_WIDTH, h.z]];
+  const pts = [[h.x - HUSBAND_HALF_WIDTH, h.z]];
   if (!tr.inBed) { const { base, tip } = ends(tr); pts.push([base[0], base[2]], [tip[0], tip[2]]); }
   return pts.reduce((a, p) => (bearing(p) < bearing(a) ? p : a));
 }

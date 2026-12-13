@@ -4,16 +4,16 @@
 // never walks a step. If he is still moving when told, he stops first.
 
 import { headingTo, wrap } from "../../world/ground.mjs";
-import { LYING, SHUFFLE } from "./gaits.mjs";
-import { REACH_SAFE, onOwner } from "./neck.mjs";
+import { LYING_GAIT, SHUFFLE } from "./gaits.mjs";
+import { REACH_SAFE, gazesAtOwner } from "./neck.mjs";
 
 export function liesWatching(me, view) {
   const owner = view.world.actors.husband, here = [me.x, me.z];
   const toOwner = headingTo(here, [owner.x, owner.z]);
-  const look = onOwner(me, view);
+  const look = gazesAtOwner(me, view);
   if (Math.abs(me.speed) > 0.02) { me.posture = "stand"; return { walk: { speed: 0, heading: me.heading }, look, pose: { wag: 0.4, down: 0 } }; }
   me.posture = "lying";
-  const gait = Math.abs(wrap(toOwner - me.heading)) > REACH_SAFE ? SHUFFLE : LYING;
+  const gait = Math.abs(wrap(toOwner - me.heading)) > REACH_SAFE ? SHUFFLE : LYING_GAIT;
   return { walk: { speed: 0, heading: toOwner }, gait, look, pose: { wag: 0.3, down: 1 } };
 }
 

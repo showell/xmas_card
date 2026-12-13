@@ -26,23 +26,21 @@ export function rig(o, t) {
   const tail = P.tail.map(([f, u], i) => at(f, u, wag * 0.08 * i));
   // The head: pitched, then turned across, about the neck's pivot.
   const [yaw, pitch] = headTurn(o);
-  const head = ([a, b, c]) => {
-    const a1 = a * Math.cos(pitch) - b * Math.sin(pitch), b1 = a * Math.sin(pitch) + b * Math.cos(pitch);
+  const turned = ([a, b, c], p) => {
+    const a1 = a * Math.cos(p) - b * Math.sin(p), b1 = a * Math.sin(p) + b * Math.cos(p);
     return at(P.pivot[0] + a1 * Math.cos(yaw) - c * Math.sin(yaw), P.pivot[1] + b1, a1 * Math.sin(yaw) + c * Math.cos(yaw));
   };
+  const head = (pt) => turned(pt, pitch);
   // The ears hang: they turn across with the head, but only a little with its pitch.
-  const ear = ([a, b, c]) => {
-    const p = pitch * 0.3, a1 = a * Math.cos(p) - b * Math.sin(p), b1 = a * Math.sin(p) + b * Math.cos(p);
-    return at(P.pivot[0] + a1 * Math.cos(yaw) - c * Math.sin(yaw), P.pivot[1] + b1, a1 * Math.sin(yaw) + c * Math.cos(yaw));
-  };
+  const ear = (pt) => turned(pt, pitch * 0.3);
   const H = HEAD, sk = H.skull;
   const skull = { c: head(sk), r: sk[3] };
   const muzzle = H.muzzle.map((m) => ({ c: head(m), r: m[3] }));
   const nose = { c: head(H.nose), r: H.nose[3] };
   // Where his face points, and each eye's outward way, in the world.
-  const dirOf = (p, q) => { const v = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], n = Math.hypot(...v) || 1; return v.map((x) => x / n); };
-  const eyes = [-1, 1].map((side) => { const e = [H.eye[0], H.eye[1], side * H.eye[2]]; return { c: head(e), r: H.eye[3], out: dirOf(skull.c, head(e)) }; });
+  const unitFrom = (p, q) => { const v = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], n = Math.hypot(...v) || 1; return v.map((x) => x / n); };
+  const eyes = [-1, 1].map((side) => { const e = [H.eye[0], H.eye[1], side * H.eye[2]]; return { c: head(e), r: H.eye[3], out: unitFrom(skull.c, head(e)) }; });
   const ears = [-1, 1].map((side) => H.ear.map(([a, b, c]) => ear([a, b, side * c])));
   const chest = { c: at(P.chest[0] + 0.09, P.chest[1] - 0.02, 0), r: 0.07, out: [fw[0], 0, fw[1]] };
-  return { body, legs, tail, skull, muzzle, nose, eyes, ears, chest, face: dirOf(skull.c, nose.c) };
+  return { body, legs, tail, skull, muzzle, nose, eyes, ears, chest, face: unitFrom(skull.c, nose.c) };
 }

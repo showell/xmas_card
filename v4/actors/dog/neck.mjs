@@ -47,7 +47,7 @@ export function gazeToward(me, to) {
   me.gaze = crossesAway(g.heading, to.heading, awayFromCamera(me)) ? { heading: to.heading, pitch: next.pitch } : next;
 }
 // His gaze on his owner's face; and the invariant, asserted. Returns the face.
-export function onOwner(me, view) {
+export function gazesAtOwner(me, view) {
   const face = ownerFace(view);
   gazeToward(me, gazeAt(me, face));
   const turn = Math.abs(wrap(me.gaze.heading - me.heading));

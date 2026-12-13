@@ -2,12 +2,12 @@
 // in the air, stretched out for the landing; on the floor, out of sight,
 // landed and still.
 
-import { flying } from "./poses.mjs";
+import { idlePose } from "./poses.mjs";
 import { watches } from "./watches.mjs";
 
 // In the air or on the floor.
 export function idle(me) {
-  return { walk: { speed: 0, heading: me.heading }, pose: flying(!!me.flight) };
+  return { walk: { speed: 0, heading: me.heading }, pose: idlePose(!!me.flight) };
 }
 
 export function atRest(me, view) {

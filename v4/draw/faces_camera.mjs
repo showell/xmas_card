@@ -1,7 +1,7 @@
 // Is a part at `p`, its outward way `out`, turned toward the camera at `C`
 // (by more than `least`, the cosine of the angle)? A nose shows in
 // profile, so it may be turned a little away.
-export function facing(p, out, C, least = 0.05) {
+export function facesCamera(p, out, C, least = 0.05) {
   return towardCamera(p, out, C) > least;
 }
 // How squarely a part faces the camera: 1 straight at it, -1 straight away.

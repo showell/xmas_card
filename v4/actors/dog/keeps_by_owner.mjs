@@ -8,13 +8,14 @@ import { headingTo, dist, wrap } from "../../world/ground.mjs";
 import { findWay, clearWay, isClear } from "../../world/ways.mjs";
 import { followPath, pathLeft } from "../../pace/follow_path.mjs";
 import { brakingSpeed } from "../../pace/braking.mjs";
+import { curving } from "../../pace/turning.mjs";
 import { TROTTING, TROT } from "./gaits.mjs";
 import { inHisWay } from "./in_his_way.mjs";
-import { besideOwner } from "./beside_owner.mjs";
+import { picksSpotBeside } from "./beside_owner.mjs";
 
 export function keepsByOwner(me, view) {
   const world = view.world, here = [me.x, me.z];
-  const owner = world.actors.husband, obs = inHisWay(world), goal = besideOwner(me, world, obs);
+  const owner = world.actors.husband, obs = inHisWay(world), goal = picksSpotBeside(me, world, obs);
   const toOwner = headingTo(here, [owner.x, owner.z]), d = dist(here, goal);
   // Arrived, he sits and watches his owner.
   if (me.settled && (d > 0.8 || !isClear(here, obs))) me.settled = false;
@@ -37,7 +38,7 @@ export function keepsByOwner(me, view) {
   // he turns, but never stopped short of where he is going.
   const pts = me.way.points, rest = pathLeft(here, pts, Math.min(me.way.leg ?? 0, pts.length - 1));
   const turn = Math.abs(wrap(out.heading - me.heading));
-  const speed = out.done ? 0 : Math.min(TROT, brakingSpeed(TROTTING.decel, Math.max(0, rest - 0.05))) * Math.max(0.35, (1 + Math.cos(turn)) / 2);
+  const speed = out.done ? 0 : Math.min(TROT, brakingSpeed(TROTTING.decel, Math.max(0, rest - 0.05))) * curving(turn, 0.35);
   me.posture = "move";
   return { walk: { speed, heading: out.done ? toOwner : out.heading }, pose: { wag: 0.9 } };
 }

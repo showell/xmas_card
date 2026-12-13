@@ -15,9 +15,10 @@ import { segmentsApart } from "../../world/segments.mjs";
 import { doorEdge } from "../../house/door_opening.mjs";
 import { followPath } from "../../pace/follow_path.mjs";
 import { brakingSpeed } from "../../pace/braking.mjs";
+import { cornerSpeed } from "../../pace/turning.mjs";
 import { HALF_WIDTH, HALF_LENGTH } from "./size.mjs";
 import { DARTING, RUN, TROT, CORNER, LEAD } from "./gaits.mjs";
-import { REACH_SAFE, gazeToward, gazeAt, onOwner, ownerFace } from "./neck.mjs";
+import { REACH_SAFE, gazeToward, gazeAt, gazesAtOwner, ownerFace } from "./neck.mjs";
 
 // Three feet, in metres; how far the dart carries him past the threshold
 // before he slows to a trot; the room he wants between the door and his way.
@@ -40,9 +41,7 @@ export function roomToGo(door, toward) {
 export function dartsOut(me, view, s, mem) {
   mem.points = mem.points ?? wayOut(s.toward);
   // Like a runner, he leans into each turn a little before its corner.
-  mem.leg = mem.leg ?? 0;
-  if (mem.leg < mem.points.length - 1 && dist([me.x, me.z], mem.points[mem.leg]) < Math.max(0.35, me.speed * LEAD)) mem.leg++;
-  const out = followPath(me, mem.points, mem, RUN, DARTING);
+  const out = followPath(me, mem.points, mem, RUN, DARTING, LEAD);
   me.posture = "move";
   const events = [];
   if (!mem.cleared && me.z < PLAN.F - HALF_LENGTH) { mem.cleared = true; events.push({ name: "the dog clears the threshold" }); }
@@ -55,7 +54,7 @@ export function dartsOut(me, view, s, mem) {
   const leg = mem.leg ?? 0, P = mem.points;
   if (leg < P.length - 1) {
     const turn = Math.abs(wrap(headingTo(P[leg], P[leg + 1]) - headingTo([me.x, me.z], P[leg])));
-    const fast = Math.min(RUN, CORNER / Math.max(0.1, turn));
+    const fast = cornerSpeed(turn, CORNER, RUN);
     speed = Math.min(speed, brakingSpeed(DARTING.decel, Math.max(0, dist([me.x, me.z], P[leg]) - 0.35), fast));
   }
   // Inside, he looks where he runs; past the threshold, at his owner.
@@ -65,7 +64,7 @@ export function dartsOut(me, view, s, mem) {
   let look = null;
   if (!mem.cleared) gazeToward(me, { heading: out.heading, pitch: -0.1 });
   else if (!mem.out) { gazeToward(me, gazeAt(me, face)); look = face; }
-  else look = onOwner(me, view);
+  else look = gazesAtOwner(me, view);
   // Out the door, his line bends so his owner stays within his neck's reach.
   let heading = out.heading;
   if (mem.out) {

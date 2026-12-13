@@ -16,6 +16,7 @@ import { wrap, dist, dirOf } from "../world/ground.mjs";
 import { clamp } from "../world/numbers.mjs";
 import { followPath } from "../pace/follow_path.mjs";
 import { brakingSpeed } from "../pace/braking.mjs";
+import { turnedTo } from "../pace/turning.mjs";
 import { steepness } from "../look/aim.mjs";
 import { path, SPOTS } from "../world/places.mjs";
 import { doorEdge, guide } from "../house/door_opening.mjs";
@@ -24,7 +25,7 @@ export const name = "wife";
 export const gait = { accel: 1.4, decel: 2.0, yawRate: 2.4, yawAccel: 8 };
 const WALK = 1.1, STEP = 0.9;
 // How far her hand reaches from where she stands.
-export const REACH = 0.95;
+export const ARM_REACH = 0.95;
 export const poseRates = { reach: 3, headTilt: 2.5 };
 // Shutting, gently: aimed a little past shut, so the door reaches the frame moving and latches.
 const SHUT = { target: -0.15, gains: { stiffness: 5, damping: 3.5, most: 4 } };
@@ -52,7 +53,7 @@ export const tasks = {
     return { walk: out, pose: { reach: 0, headTilt: 0 }, done: out.done };
   },
   "faces"(me, view, s) {
-    return { walk: { speed: 0, heading: s.heading }, pose: { reach: 0, headTilt: 0 }, done: Math.abs(wrap(s.heading - me.heading)) < 0.06 && Math.abs(me.yaw) < 0.15 };
+    return { walk: { speed: 0, heading: s.heading }, pose: { reach: 0, headTilt: 0 }, done: turnedTo(me, s.heading, 0.06, 0.15) };
   },
   // Her hand on the knob, she pulls the door open to `angle` (as briskly
   // as `gains` say), watching the dog.
@@ -103,4 +104,4 @@ export function standing(me, view) {
 }
 
 // Can her hand reach the door's knob from where she stands?
-export const reachesKnob = (me, angle) => dist([me.x, me.z], doorEdge(angle)) < REACH;
+export const reachesKnob = (me, angle) => dist([me.x, me.z], doorEdge(angle)) < ARM_REACH;

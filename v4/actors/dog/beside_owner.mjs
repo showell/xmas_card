@@ -13,7 +13,7 @@ const BESIDE = [[1.3, -0.4], [1.4, 0.5], [0.3, -1.5], [-1.3, -0.4], [-1.4, 0.5],
 // The spot beside him he has been keeping (`me.side`), while he is near it
 // and it is not clearly blocked (a little slack, so he doesn't dither);
 // else the clear one nearest him, his preferences breaking ties.
-export function besideOwner(me, world, obs) {
+export function picksSpotBeside(me, world, obs) {
   const h = world.actors.husband, here = [me.x, me.z];
   const fwd = [Math.sin(h.heading), Math.cos(h.heading)], right = [fwd[1], -fwd[0]];
   const spot = (i) => [h.x + right[0] * BESIDE[i][0] + fwd[0] * BESIDE[i][1], h.z + right[1] * BESIDE[i][0] + fwd[1] * BESIDE[i][1]];

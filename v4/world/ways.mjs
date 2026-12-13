@@ -70,13 +70,13 @@ export function findWay(p, q, obstacles) {
     const e = escape(p, obstacles);
     if (e) return [e, ...findWay(e, q, obstacles)];
   }
-  const blocking = (a, b) => clearWay(a, b, obstacles);
-  if (blocking(p, q)) return [q];
+  const clearBetween = (a, b) => clearWay(a, b, obstacles);
+  if (clearBetween(p, q)) return [q];
   const vias = obstacles.flatMap(roundPoints).filter((v) => isClear(v, obstacles));
   let best = null;
   const consider = (pts) => { if (!best || length([p, ...pts]) < length([p, ...best])) best = pts; };
-  for (const v of vias) if (blocking(p, v) && clearWay(v, q, obstacles)) consider([v, q]);
+  for (const v of vias) if (clearBetween(p, v) && clearWay(v, q, obstacles)) consider([v, q]);
   if (best) return best;
-  for (const v of vias) if (blocking(p, v)) for (const w of vias) if (w !== v && clearWay(v, w, obstacles) && clearWay(w, q, obstacles)) consider([v, w, q]);
+  for (const v of vias) if (clearBetween(p, v)) for (const w of vias) if (w !== v && clearWay(v, w, obstacles) && clearWay(w, q, obstacles)) consider([v, w, q]);
   return best ?? [q];
 }

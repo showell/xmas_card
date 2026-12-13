@@ -5,8 +5,8 @@
 // drives in is the truck's (props/truck_turn.mjs); how the tree is carried
 // is the tree's (props/tree.mjs).
 
-import { wrap } from "../world/ground.mjs";
 import { followPath } from "../pace/follow_path.mjs";
+import { turnedTo } from "../pace/turning.mjs";
 import { path } from "../world/places.mjs";
 import { findWay, clearWay } from "../world/ways.mjs";
 import { middle } from "../props/truck.mjs";
@@ -23,7 +23,7 @@ const WALK = 1.5, CARRY = 1.0, BACKING = 0.35;
 export const poseRates = { hip: 25, lean: 0.7, h0x: 120, h0y: 120, h1x: 120, h1y: 120, droop: 1.5, hands: 99 };
 
 const UPRIGHT = { hip: 52, lean: 0, droop: 0 };
-const REACH = { hands: 1, h0x: 32, h0y: -42, h1x: 28, h1y: -38 };
+const REACHING_HANDS = { hands: 1, h0x: 32, h0y: -42, h1x: 28, h1y: -38 };
 // Carrying, the tree is clamped under his left arm at its middle (its
 // centre of gravity), along his side, on the side away from the camera.
 const CARRY_HANDS = { hands: 1, h0x: 10, h0y: -64, h1x: 4, h1y: -60 };
@@ -66,8 +66,7 @@ export const tasks = {
     return { drive: { speed: 0, curvature: 0 }, dismount: done, sounds: done ? [{ name: "the truck door", at: [me.x, me.z], loud: true }] : [], done, keep: true };
   },
   turn(me, view, s) {
-    const err = wrap(s.heading - me.heading);
-    return { walk: { speed: 0, heading: s.heading }, pose: { ...UPRIGHT, hands: 0 }, done: Math.abs(err) < 0.05 && Math.abs(me.yaw) < 0.1 };
+    return { walk: { speed: 0, heading: s.heading }, pose: { ...UPRIGHT, hands: 0 }, done: turnedTo(me, s.heading, 0.05, 0.1) };
   },
   walk(me, view, s, mem) {
     mem.points = mem.points ?? (s.points ?? path(s.from, s.to));
@@ -77,8 +76,8 @@ export const tasks = {
   },
   // Hands out to the tree's near end, then he takes hold of it where it is.
   "takes hold of the tree"(me, view, s, mem) {
-    const p = me.pose, reached = Math.abs(p.h0y - REACH.h0y) < 1 && Math.abs(p.h0x - REACH.h0x) < 1 && p.hands === 1;
-    if (!reached) return { walk: { speed: 0, heading: me.heading }, pose: { ...UPRIGHT, lean: 0.25, ...REACH } };
+    const p = me.pose, reached = Math.abs(p.h0y - REACHING_HANDS.h0y) < 1 && Math.abs(p.h0x - REACHING_HANDS.h0x) < 1 && p.hands === 1;
+    if (!reached) return { walk: { speed: 0, heading: me.heading }, pose: { ...UPRIGHT, lean: 0.25, ...REACHING_HANDS } };
     return { walk: { speed: 0, heading: me.heading }, grip: { by: name, at: gripWhereItIs(view.world.tree, me) }, done: true, keep: true };
   },
   // He steps back, drawing it out of the bed after him.
@@ -86,7 +85,7 @@ export const tasks = {
     mem.from = mem.from ?? me.odometer;
     const moved = me.odometer - mem.from, left = s.metres - moved;
     return { walk: { speed: left > 0.02 ? -Math.min(BACKING, Math.sqrt(2 * 1.2 * left)) : 0, heading: me.heading }, gait: CARRYING,
-      pose: { ...UPRIGHT, lean: 0.2, ...REACH }, done: left <= 0.02 && Math.abs(me.speed) < 0.02 };
+      pose: { ...UPRIGHT, lean: 0.2, ...REACHING_HANDS }, done: left <= 0.02 && Math.abs(me.speed) < 0.02 };
   },
   // Hand over hand, he hauls it in to the carrying hold and lifts it clear.
   "hauls it in and lifts it"(me, view) {

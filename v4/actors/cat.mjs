@@ -11,7 +11,7 @@
 // watching, at rest, and the jump.
 
 import { SPOTS } from "../world/places.mjs";
-import { LYING } from "./cat/poses.mjs";
+import { ON_THE_SILL } from "./cat/poses.mjs";
 import { atRest } from "./cat/at_rest.mjs";
 import { jumpsDown } from "./cat/jumps_down.mjs";
 
@@ -22,7 +22,7 @@ export { poseRates } from "./cat/poses.mjs";
 
 export function start(spot, heading) {
   const [x, z] = SPOTS[spot];
-  return { x, z, y: 0.9, heading, speed: 0, yaw: 0, odometer: 0, watching: "husband", alert: false, pose: { ...LYING } };
+  return { x, z, y: 0.9, heading, speed: 0, yaw: 0, odometer: 0, watching: "husband", alert: false, pose: { ...ON_THE_SILL } };
 }
 
 export const tasks = {
