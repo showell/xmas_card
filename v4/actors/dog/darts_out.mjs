@@ -1,0 +1,76 @@
+// The dog darts out of the front door: from the living room through the
+// arch, past her legs, and out on the slant, straight for `toward` (never
+// toward the camera: he is the watcher). Off the mark like a shot, braking
+// into each corner of his way, slowing to a trot a metre and a half past
+// the door; on he trots along the same line until `until` (view, me).
+//
+// The events he makes, for whoever is watching: "the dog clears the
+// threshold" (all of him past the door's line), and "the dog is out the
+// door" (three feet out).
+
+import { headingTo, dist, wrap } from "../../world/body.mjs";
+import { SPOTS } from "../../world/places.mjs";
+import { PLAN } from "../../world/plan.mjs";
+import { segmentsApart } from "../../world/segments.mjs";
+import { doorEdge } from "../../house/door_opening.mjs";
+import { followPath } from "../../pace/follow_path.mjs";
+import { brakingSpeed } from "../../pace/braking.mjs";
+import { HALF_WIDTH, HALF_LENGTH } from "./size.mjs";
+import { DARTING, RUN, TROT, CORNER, LEAD } from "./gaits.mjs";
+import { REACH_SAFE, gazeToward, gazeAt, onOwner, ownerFace } from "./neck.mjs";
+
+// Three feet, in metres; how far the dart carries him past the threshold
+// before he slows to a trot; the room he wants between the door and his way.
+const THREE_FEET = 0.914, DART = 1.5, ROOM = 0.2;
+
+// His way out: through the arch, past her, and on along the slant toward
+// `toward`, a metre beyond it.
+export function wayOut(toward) {
+  const from = SPOTS["past her"], len = dist(from, toward), on = (len + 1) / len;
+  return [SPOTS["arch, front end"], from, [from[0] + (toward[0] - from[0]) * on, from[1] + (toward[1] - from[1]) * on]];
+}
+// Is the door open enough for him? Its panel, hinge to free edge, is clear
+// of his way out by his half width and a little room.
+export function roomToGo(door, toward) {
+  const panel = [PLAN.door.hinge, doorEdge(door.angle)], way = wayOut(toward);
+  for (let i = 0; i + 1 < way.length; i++) if (segmentsApart(panel, [way[i], way[i + 1]]) < HALF_WIDTH + ROOM) return false;
+  return true;
+}
+
+export function dartsOut(me, view, s, mem) {
+  mem.points = mem.points ?? wayOut(s.toward);
+  // Like a runner, he leans into each turn a little before its corner.
+  mem.leg = mem.leg ?? 0;
+  if (mem.leg < mem.points.length - 1 && dist([me.x, me.z], mem.points[mem.leg]) < Math.max(0.35, me.speed * LEAD)) mem.leg++;
+  const out = followPath(me, mem.points, mem, RUN, DARTING);
+  me.posture = "move";
+  const events = [];
+  if (!mem.cleared && me.z < PLAN.F - HALF_LENGTH) { mem.cleared = true; events.push({ name: "the dog clears the threshold" }); }
+  if (!mem.out && me.z < PLAN.F - THREE_FEET) { mem.out = true; events.push({ name: "the dog is out the door" }); }
+  const past = PLAN.F - me.z;
+  let speed = past > DART - 0.5 ? Math.max(TROT, out.speed - (past - (DART - 0.5)) * 2) : Math.max(out.speed, 0.8);
+  // He brakes into each corner of his way, so he turns on it and not wide
+  // into the jamb or the door; then bursts on out of it. (The sharper the
+  // corner, the slower he takes it.)
+  const leg = mem.leg ?? 0, P = mem.points;
+  if (leg < P.length - 1) {
+    const turn = Math.abs(wrap(headingTo(P[leg], P[leg + 1]) - headingTo([me.x, me.z], P[leg])));
+    const fast = Math.min(RUN, CORNER / Math.max(0.1, turn));
+    speed = Math.min(speed, brakingSpeed(DARTING.decel, Math.max(0, dist([me.x, me.z], P[leg]) - 0.35), fast));
+  }
+  // Inside, he looks where he runs; past the threshold, at his owner.
+  // (Between the threshold and three feet out his head turns to his
+  // owner; from three feet out the invariant holds.)
+  const owner = view.world.actors.husband, face = ownerFace(view);
+  let look = null;
+  if (!mem.cleared) gazeToward(me, { heading: out.heading, pitch: -0.1 });
+  else if (!mem.out) { gazeToward(me, gazeAt(me, face)); look = face; }
+  else look = onOwner(me, view);
+  // Out the door, his line bends so his owner stays within his neck's reach.
+  let heading = out.heading;
+  if (mem.out) {
+    const toOwner = headingTo([me.x, me.z], [owner.x, owner.z]), off = wrap(heading - toOwner);
+    if (Math.abs(off) > REACH_SAFE) heading = wrap(toOwner + Math.sign(off) * REACH_SAFE);
+  }
+  return { walk: { ...out, heading, speed: Math.min(speed, RUN) }, gait: DARTING, look, pose: { wag: 0.9 }, done: mem.out && s.until(view, me), keep: true, events };
+}

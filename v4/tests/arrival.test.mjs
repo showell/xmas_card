@@ -7,14 +7,14 @@ import { run } from "../world/sim.mjs";
 import { wrap, dist, DT } from "../world/body.mjs";
 import { crossesWall, roomAt, isOutdoors } from "../world/places.mjs";
 import { PLAN } from "../world/plan.mjs";
-import { FRONT_DOOR } from "../house/door_opening.mjs";
+import { FRONT_DOOR, fromPanel } from "../house/door_opening.mjs";
 import { reachesKnob } from "../actors/wife.mjs";
-import * as dogMod from "../actors/dog.mjs";
+import { roomToGo } from "../actors/dog/darts_out.mjs";
 import { room } from "../world/ways.mjs";
 import { footprint } from "../props/truck.mjs";
 import { TOP_SPEED } from "../props/truck_turn.mjs";
 import { lens, POSITION } from "../crew/tripod.mjs";
-import { NECK, aimAt, gazeAt, awayFromCamera, AWAY } from "../actors/dog.mjs";
+import { NECK, aimAt, gazeAt, awayFromCamera, AWAY } from "../actors/dog/neck.mjs";
 import { rig, eyesShown } from "../draw/dog3d.mjs";
 import { project } from "../../v3/crew/projection.mjs";
 import { LYING_Y, ends } from "../props/tree.mjs";
@@ -52,13 +52,6 @@ test("the tree and the door move continuously; the tree never sinks into the gro
     assert.ok(d1 >= 0 && d1 <= FRONT_DOOR.stopRadians + 1e-9 && Math.abs(d1 - d0) <= 3 * DT, `the door jumps at ${F[i].t} s`);
   }
 });
-
-// How far a point is from the door's panel (hinge to free edge) at an angle.
-function fromPanel(p, angle) {
-  const [hx, hz] = FRONT_DOOR.hinge, ex = hx + Math.cos(angle) * FRONT_DOOR.width, ez = hz + Math.sin(angle) * FRONT_DOOR.width;
-  const vx = ex - hx, vz = ez - hz, k = Math.max(0, Math.min(1, ((p[0] - hx) * vx + (p[1] - hz) * vz) / (vx * vx + vz * vz)));
-  return Math.hypot(p[0] - (hx + k * vx), p[1] - (hz + k * vz));
-}
 
 test("the swinging door never passes through anyone", () => {
   for (const f of F) for (const n of ["wife", "dog"]) {
@@ -103,15 +96,15 @@ test("one event leads to the next: off camera she has the knob before the engine
 
 test("she opens the door briskly, just far enough for the dog and for her to lean out, well short of a right angle", () => {
   const most = Math.max(...F.map((f) => f.door.angle)), toward = scene.cast.dog.steps[0].toward;
-  assert.ok(dogMod.roomToGo({ angle: most }, toward), "not far enough for the dog");
+  assert.ok(roomToGo({ angle: most }, toward), "not far enough for the dog");
   assert.ok(most < 1.2, `she opens it ${(most * 180 / Math.PI).toFixed(0)} degrees`);
-  const stop = soundAt("the truck stops"), room = firstAfter(stop, (f) => dogMod.roomToGo(f.door, toward));
+  const stop = soundAt("the truck stops"), room = firstAfter(stop, (f) => roomToGo(f.door, toward));
   assert.ok(secs(stop, room) < 0.6, `the dog has room ${secs(stop, room).toFixed(2)} s after the engine cuts`);
 });
 
 test("the dog darts: he goes the frame he has room, and is out over the threshold in a moment", () => {
   const stop = soundAt("the truck stops"), toward = scene.cast.dog.steps[0].toward;
-  const room = firstAfter(stop, (f) => dogMod.roomToGo(f.door, toward)), goes = firstAfter(stop, (f) => f.actors.dog.speed > 0.05);
+  const room = firstAfter(stop, (f) => roomToGo(f.door, toward)), goes = firstAfter(stop, (f) => f.actors.dog.speed > 0.05);
   assert.ok(room > 0 && goes >= room, "he waits for room");
   assert.ok(goes - room <= 1, `he goes ${goes - room} frames after there is room`);
   const clears = madeAt("the dog clears the threshold");

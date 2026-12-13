@@ -3,6 +3,7 @@
 // the plan (plan.mjs); nothing here moves.
 
 import { PLAN } from "./plan.mjs";
+import { segmentsCross } from "./segments.mjs";
 
 export const ROOMS = PLAN.rooms;
 export const OUTDOORS = new Set(["street", "driveway", "lawn"]);
@@ -49,6 +50,5 @@ export function crossesWall(p, q, doorAngle) {
 // Does the step from p to q cross the front door's panel, hinge to free edge?
 function crossesPanel(p, q, angle) {
   const h = PLAN.door.hinge, e = [h[0] + Math.cos(angle) * PLAN.door.width, h[1] + Math.sin(angle) * PLAN.door.width];
-  const side = (o, a, b) => Math.sign((a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]));
-  return side(p, q, h) !== side(p, q, e) && side(h, e, p) !== side(h, e, q);
+  return segmentsCross(p, q, h, e);
 }

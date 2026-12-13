@@ -7,7 +7,8 @@
 //
 //   camera: { yaw, tilt, fov, yawRate, tiltRate, fovRate } (yaw: radians, 0 north, +pi/2 east)
 
-import { DT, approach } from "../world/body.mjs";
+import { DT } from "../world/body.mjs";
+import { easedRate } from "../look/eased_axis.mjs";
 import { PLAN } from "../world/plan.mjs";
 
 const lotMid = PLAN.exterior.lotMid;
@@ -38,20 +39,16 @@ export const below = ([x, z], y = 0) => Math.atan2(POSITION[1] - y, Math.hypot(x
 export const halfHeight = (fov) => Math.atan(Math.tan((fov * RAD) / 2) * ASPECT);
 
 // One frame: the camera moves by its rates, then the rates turn toward
-// what would reach the targets { yaw, tilt, fov } smoothly, within the limits.
+// what would reach the targets { yaw, tilt, fov } smoothly, within the
+// limits: three eased axes (look/eased_axis.mjs).
 export function step(cam, want) {
   cam.yaw += cam.yawRate * DT;
   cam.tilt += cam.tiltRate * DT;
   cam.fov += cam.fovRate * DT;
   if (!want) return;
-  cam.yawRate = approach(cam.yawRate, rateToward(want.yaw - cam.yaw, LIMITS.yawRate * RAD, LIMITS.yawAccel * RAD), LIMITS.yawAccel * RAD * DT);
-  cam.tiltRate = approach(cam.tiltRate, rateToward(want.tilt - cam.tilt, LIMITS.tiltRate * RAD, LIMITS.tiltAccel * RAD), LIMITS.tiltAccel * RAD * DT);
-  cam.fovRate = approach(cam.fovRate, rateToward(want.fov - cam.fov, LIMITS.fovRate, LIMITS.fovAccel), LIMITS.fovAccel * DT);
-}
-
-// The rate that closes a gap and can still brake to a stop on it.
-function rateToward(gap, top, accel) {
-  return Math.sign(gap) * Math.min(top, Math.sqrt(2 * accel * 0.8 * Math.abs(gap)));
+  cam.yawRate = easedRate(cam.yawRate, want.yaw - cam.yaw, LIMITS.yawRate * RAD, LIMITS.yawAccel * RAD);
+  cam.tiltRate = easedRate(cam.tiltRate, want.tilt - cam.tilt, LIMITS.tiltRate * RAD, LIMITS.tiltAccel * RAD);
+  cam.fovRate = easedRate(cam.fovRate, want.fov - cam.fov, LIMITS.fovRate, LIMITS.fovAccel);
 }
 
 // The establishing wide, as a lens: where the camera starts.

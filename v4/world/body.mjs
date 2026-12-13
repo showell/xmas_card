@@ -52,26 +52,6 @@ export function stepFlight(w, dt = DT) {
   if (w.y <= 0) { w.y = 0; w.flight = null; }
 }
 
-// Following a path of points: where to aim and how fast, this frame. Face
-// first: a body turns toward where it goes before it walks off; it slows
-// for the last point so it stops on it. `pace` is its top speed. Returns
-// { speed, heading, done } and advances `mem.leg`.
-export function followPath(w, points, mem, pace, gait) {
-  mem.leg = mem.leg ?? 0;
-  const here = [w.x, w.z];
-  while (mem.leg < points.length - 1 && dist(here, points[mem.leg]) < 0.35) mem.leg++;
-  const target = points[mem.leg], last = mem.leg === points.length - 1;
-  const d = dist(here, target);
-  let rest = d;
-  for (let i = mem.leg; i < points.length - 1; i++) rest += dist(points[i], points[i + 1]);
-  if (last && d < 0.06) return { speed: 0, heading: w.heading, done: Math.abs(w.speed) < 0.03 };
-  const heading = last && d < 0.15 ? w.heading : headingTo(here, target);
-  const err = Math.abs(wrap(heading - w.heading));
-  const facing = err > 1.0 ? 0 : Math.cos(err) ** 2;
-  const braking = Math.sqrt(2 * gait.decel * 0.8 * Math.max(0, rest - 0.03));
-  return { speed: Math.min(pace, braking) * facing, heading, done: false };
-}
-
 // Pose numbers ease toward their targets at a bounded rate per second, so
 // a pose can't jump either. `rates` maps a key to its rate.
 export function easeNumbers(cur, target, rates, dt = DT) {

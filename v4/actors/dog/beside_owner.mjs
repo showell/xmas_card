@@ -1,0 +1,30 @@
+// Where the dog goes to be by his owner: a spot beside him, clear of what
+// is in his way (in_his_way.mjs), on the lawn or the driveway.
+
+import { dist } from "../../world/body.mjs";
+import { roomAt } from "../../world/places.mjs";
+import { room } from "../../world/ways.mjs";
+
+// Spots beside his owner, [to his right, ahead of him], as his owner
+// faces, in the order he prefers them: at his right hand, a little behind
+// (he carries things under his left arm), then the others round him.
+const BESIDE = [[1.3, -0.4], [1.4, 0.5], [0.3, -1.5], [-1.3, -0.4], [-1.4, 0.5], [1.8, -1.4], [-1.8, -1.4], [0.3, 1.6]];
+
+// The spot beside him he has been keeping (`me.side`), while he is near it
+// and it is not clearly blocked (a little slack, so he doesn't dither);
+// else the clear one nearest him, his preferences breaking ties.
+export function besideOwner(me, world, obs) {
+  const h = world.actors.husband, here = [me.x, me.z];
+  const fwd = [Math.sin(h.heading), Math.cos(h.heading)], right = [fwd[1], -fwd[0]];
+  const spot = (i) => [h.x + right[0] * BESIDE[i][0] + fwd[0] * BESIDE[i][1], h.z + right[1] * BESIDE[i][0] + fwd[1] * BESIDE[i][1]];
+  const ok = (i, slack) => {
+    const p = spot(i);
+    return obs.every((o) => room(p, o) >= -slack) && ["lawn", "driveway"].includes(roomAt(p));
+  };
+  if (me.side !== undefined && dist(here, spot(me.side)) < 2 && ok(me.side, 0.3)) return spot(me.side);
+  let best = -1;
+  for (let i = 0; i < BESIDE.length; i++) if (ok(i, 0) && (best < 0 || dist(here, spot(i)) + 0.4 * i < dist(here, spot(best)) + 0.4 * best)) best = i;
+  if (best < 0) return spot(me.side ?? 0);
+  me.side = best;
+  return spot(best);
+}

@@ -44,6 +44,7 @@ import * as continuity from "./arrival_continuity.mjs";
 import { SPOTS, ROOMS } from "../world/places.mjs";
 import { headingTo } from "../world/body.mjs";
 import { FRONT_DOOR, fromPanel } from "../house/door_opening.mjs";
+import { roomToGo } from "../actors/dog/darts_out.mjs";
 export { WIDE as camera } from "../crew/tripod.mjs";
 export { rolling } from "../crew/operator.mjs";
 
@@ -65,7 +66,7 @@ const OUT_TOWARD = [ROOMS.driveway.x1 + TWO_FEET, ROOMS.driveway.z0 + 3.0];
 const LEANS_CLEAR = 0.35;
 function openEnough() {
   for (let a = 0; a <= FRONT_DOOR.stopRadians; a += 0.01) {
-    if (dog.roomToGo({ angle: a }, OUT_TOWARD) && fromPanel(SPOTS["on the threshold"], a) >= LEANS_CLEAR) return a + 0.05;
+    if (roomToGo({ angle: a }, OUT_TOWARD) && fromPanel(SPOTS["on the threshold"], a) >= LEANS_CLEAR) return a + 0.05;
   }
   throw new Error("[arrival] the door can't open far enough for the dog and her");
 }
@@ -103,7 +104,7 @@ export const cast = {
     // Out on the slant, south-west, for a spot two feet from the driveway
     // and two metres in from the street (room for his owner to work), and
     // on that line until he is near the driveway.
-    { do: "goes out", toward: OUT_TOWARD, cue: (v) => dog.roomToGo(v.world.door, OUT_TOWARD), until: (v, me) => fromDriveway([me.x, me.z]) <= TWO_FEET },
+    { do: "goes out", toward: OUT_TOWARD, cue: (v) => roomToGo(v.world.door, OUT_TOWARD), until: (v, me) => fromDriveway([me.x, me.z]) <= TWO_FEET },
     { do: "lies down" },
   ] },
   cat: { ...cat, steps: [

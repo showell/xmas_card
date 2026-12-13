@@ -8,7 +8,7 @@
 //
 // His own frame: [forward, up, side] in metres, side positive to his right.
 
-import { NECK } from "../actors/dog.mjs";
+import { NECK } from "../actors/dog/neck.mjs";
 
 const C = { fur: "#c79a5b", far: "#a47940", line: "#7a5428", chest: "#e2c28c", ear: "#7d5528", nose: "#1c1c1c", eye: "#2a1a0c" };
 

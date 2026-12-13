@@ -6,6 +6,7 @@
 
 import { DT } from "../world/body.mjs";
 import { PLAN } from "../world/plan.mjs";
+import { fromSegment } from "../world/segments.mjs";
 
 export const FRONT_DOOR = { hinge: PLAN.door.hinge, width: PLAN.door.width, height: PLAN.door.height, stopRadians: PLAN.door.stopRadians };
 const FRICTION = 1.2;
@@ -35,11 +36,7 @@ export function guide(door, target, { stiffness = 8, damping = 4, most = 6 } = {
 }
 
 // How far a point [x, z] is from the door's panel, hinge to free edge, at an angle.
-export function fromPanel(p, angle) {
-  const [hx, hz] = FRONT_DOOR.hinge, [ex, ez] = doorEdge(angle), vx = ex - hx, vz = ez - hz;
-  const k = Math.max(0, Math.min(1, ((p[0] - hx) * vx + (p[1] - hz) * vz) / (vx * vx + vz * vz)));
-  return Math.hypot(p[0] - (hx + k * vx), p[1] - (hz + k * vz));
-}
+export const fromPanel = (p, angle) => fromSegment(p, FRONT_DOOR.hinge, doorEdge(angle));
 
 // The door's free edge (where its knob is), at an angle.
 export function doorEdge(angle) {

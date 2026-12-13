@@ -12,7 +12,9 @@
 // doorway (`doorHeading`) and her head tilts down to him, more the nearer
 // he is.
 
-import { followPath, wrap, dist, dirOf, clamp } from "../world/body.mjs";
+import { wrap, dist, dirOf, clamp } from "../world/body.mjs";
+import { followPath } from "../pace/follow_path.mjs";
+import { brakingSpeed } from "../pace/braking.mjs";
 import { path, SPOTS } from "../world/places.mjs";
 import { doorEdge, guide } from "../house/door_opening.mjs";
 
@@ -69,7 +71,7 @@ export const tasks = {
     me.holdingKnob = false;
     const [dx, dz] = dirOf(me.doorHeading), to = SPOTS[s.to], look = watchDog(me, view.world);
     const left = (to[0] - me.x) * dx + (to[1] - me.z) * dz;
-    const speed = Math.abs(left) > 0.02 ? Math.sign(left) * Math.min(STEP, Math.sqrt(2 * gait.decel * 0.8 * Math.abs(left))) : 0;
+    const speed = Math.abs(left) > 0.02 ? Math.sign(left) * Math.min(STEP, brakingSpeed(gait.decel, Math.abs(left))) : 0;
     const done = Math.abs(left) <= 0.02 && Math.abs(me.speed) < 0.02 && Math.abs(wrap(me.heading - me.doorHeading)) < 0.08;
     if (done) me.at = s.to;
     return { walk: { speed, heading: me.doorHeading }, pose: { reach: s.reach ?? 0, headTilt: look.headTilt }, done };

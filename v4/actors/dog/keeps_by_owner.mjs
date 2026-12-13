@@ -1,0 +1,43 @@
+// Out of doors, the dog keeps by his owner: every frame he picks a spot
+// beside him clear of what is in his way (beside_owner.mjs), and trots
+// there by a way round whatever is between (world/ways.mjs). There he
+// sits and watches; when his owner moves off, or something comes into his
+// room (the tree swinging round), he gets up and keeps by him.
+
+import { headingTo, dist, wrap } from "../../world/body.mjs";
+import { findWay, clearWay, isClear } from "../../world/ways.mjs";
+import { followPath, pathLeft } from "../../pace/follow_path.mjs";
+import { brakingSpeed } from "../../pace/braking.mjs";
+import { TROTTING, TROT } from "./gaits.mjs";
+import { inHisWay } from "./in_his_way.mjs";
+import { besideOwner } from "./beside_owner.mjs";
+
+export function keepsByOwner(me, view) {
+  const world = view.world, here = [me.x, me.z];
+  const owner = world.actors.husband, obs = inHisWay(world), goal = besideOwner(me, world, obs);
+  const toOwner = headingTo(here, [owner.x, owner.z]), d = dist(here, goal);
+  // Arrived, he sits and watches his owner.
+  if (me.settled && (d > 0.8 || !isClear(here, obs))) me.settled = false;
+  if (!me.settled && d < 0.2 && Math.abs(me.speed) < 0.3) { me.settled = true; me.settledFor = 0; me.way = null; }
+  if (me.settled) {
+    me.settledFor += 1;
+    me.posture = me.settledFor > 18 ? "sit" : "stand";
+    return { walk: { speed: 0, heading: toOwner }, pose: { wag: 0.6 } };
+  }
+  // On his way: a fresh way when he has none, when his owner's moved off
+  // from where it led, or when something has come into it.
+  const w = me.way, next = w ? w.points[Math.min(w.leg ?? 0, w.points.length - 1)] : null;
+  if (!w || dist(w.goal, goal) > 0.5 || !isClear(here, obs) || !clearWay(here, next, obs)) {
+    me.way = { points: findWay(here, goal, obs), goal };
+  } else {
+    w.points[w.points.length - 1] = goal;
+  }
+  const out = followPath(me, me.way.points, me.way, TROT, TROTTING);
+  // He curves as he goes rather than stopping to turn: slower the harder
+  // he turns, but never stopped short of where he is going.
+  const pts = me.way.points, rest = pathLeft(here, pts, Math.min(me.way.leg ?? 0, pts.length - 1));
+  const turn = Math.abs(wrap(out.heading - me.heading));
+  const speed = out.done ? 0 : Math.min(TROT, brakingSpeed(TROTTING.decel, Math.max(0, rest - 0.05))) * Math.max(0.35, (1 + Math.cos(turn)) / 2);
+  me.posture = "move";
+  return { walk: { speed, heading: out.done ? toOwner : out.heading }, pose: { wag: 0.9 } };
+}

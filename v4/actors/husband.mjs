@@ -5,7 +5,8 @@
 // drives in is the truck's (props/truck_turn.mjs); how the tree is carried
 // is the tree's (props/tree.mjs).
 
-import { followPath, wrap } from "../world/body.mjs";
+import { wrap } from "../world/body.mjs";
+import { followPath } from "../pace/follow_path.mjs";
 import { path } from "../world/places.mjs";
 import { findWay, clearWay } from "../world/ways.mjs";
 import { middle } from "../props/truck.mjs";
