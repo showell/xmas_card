@@ -11,7 +11,7 @@
 //   start([x, z, heading]) -> me  in the driver's seat (`riding`)
 //   tasks                         drive, "opens the cab door", "turns to", walk,
 //                                 and the tree's (below)
-//   UNLOADS_THE_TREE              his routine for the tree's first seven (directions)
+//   UNLOADS_THE_TREE              his routine for the tree's first six (directions)
 //   BRISK, quickness(direction)   how much quicker than his usual he does them
 //   holdsTree(me, tree)           his cast's hook: his hands on the tree he
 //                                 holds, written by the sim each frame
@@ -35,39 +35,41 @@
 // The tree. He has taken trees off this truck before, and every move is the
 // efficient one. He never moves the tree himself: a decision's `grip` and
 // `release` are applied by the sim, the tree is placed from his grip
-// (props/tree_carry.mjs carryTree), and then his hands on it. Steps 1 to 7
-// (UNLOADS_THE_TREE) go BRISK times as quick as the rest of him. In order:
-//   1. "steps up to the tailgate": down the truck's side, eyes on the tree,
+// (props/tree_carry.mjs carryTree), and then his hands on it. Steps 1 to 6
+// (UNLOADS_THE_TREE) go BRISK times as quick as the rest of him. His
+// footwork is sure: he walks round in curves and lands square, and twists
+// and leans rather than shuffle his feet. In order:
+//   1. "steps up to the tailgate": down the truck's side (from `from` via
+//      `via`, if given), eyes on the tree, and round its corner in one curve
 //      to just behind the bed's end by its tip, so it is on his right (he
-//      is right-handed); he faces along it.
-//   2. "takes hold of the tree": he bends in, turned toward it, and grabs
-//      its tip with his strong hand where it lies.
+//      is right-handed), his feet landing square along it as he bends in.
+//   2. "takes hold of the tree": bending in, turned toward it, he reaches
+//      and grabs its tip with his strong hand where it lies.
 //   3. "nudges its tip over": toward his strong side, so it swings round on
 //      its butt in the bed; he lets go.
 //   4. "yanks it out": he leans in and takes it in both hands further up;
 //      in one move he leans back, steps straight back and yanks; he lets go
 //      as it is going just fast enough to slide on in its mesh till its
 //      centre of gravity is just inside the bed's end.
-//   5. "steps to its middle": he straightens and steps beside its middle,
-//      right up against it, clear of the truck, facing its butt.
-//   6. "lifts it out": he leans in once more and hooks his strong arm over
-//      it, the hand under its far side, his other hand on its near side;
+//   5. "lifts it out": where the yank leaves him, he leans in once more
+//      (settling onto his spot, squaring up to it) and hooks his strong arm
+//      over it, the hand under its far side, his other hand on its near side;
 //      then, in one fluid move, lifts it clear of the bed's floor as he
 //      backs out with it, till it is clear of the truck (the event "the
 //      tree is off the truck").
-//   7. "tucks it under his arm": out to his side, his other hand letting go,
+//   6. "tucks it under his arm": out to his side, his other hand letting go,
 //      then back under his strong arm (his arm outside it, the forearm
 //      under it), where it hides only his torso.
-//   8. "carries it": to `to`, slower and turning slower (CARRYING); given
-//      `facing`, he comes in to his mark facing that way.
-//   9. "sets it down": bending, he lowers it, tipped as it will lie, till
+//   7. "carries it": to `to`, slower and turning slower (CARRYING); given
+//      `facing`, on one curve into his mark, facing that way.
+//   8. "sets it down": bending, he lowers it, tipped as it will lie, till
 //      it touches the ground, and lets go, his eyes on it but for one
 //      glance back down the road.
 // A direction's `quick` makes him that many times as quick (quickness).
 // Along the way he glances at the dog and down the road
 // (husband/glances.mjs), never at the camera.
 
-import { followPath } from "../pace/follow_path.mjs";
+import { followPath, pathLeft } from "../pace/follow_path.mjs";
 import { turnedTo } from "../pace/turning.mjs";
 import { easedMove, arrived } from "../pace/eased_move.mjs";
 import { walkBetween } from "../world/places.mjs";
@@ -93,7 +95,6 @@ export const UNLOADS_THE_TREE = [
   { do: "takes hold of the tree" },
   { do: "nudges its tip over" },
   { do: "yanks it out" },
-  { do: "steps to its middle" },
   { do: "lifts it out" },
   { do: "tucks it under his arm" },
 ];
@@ -123,8 +124,8 @@ const REACHING = { hip: 38, lean: 0.5, twist: STRONG * 0.45, droop: 0, ...HEAD_F
 const YANKING = { hip: 48, lean: 0.15, twist: STRONG * 0.3, droop: 0, ...HEAD_FORWARD };
 // Yanking it, his hands come in no closer than this in front of him, metres.
 const PULLED_IN = 0.15;
-// A spot this close behind him he steps back to, metres.
-const CLOSE_BEHIND = 1.0;
+// Coming round into the tailgate spot, he starts bending in this far out, metres.
+const BEND_IN = 0.5;
 // How hard his hands speed up as he yanks it, at least, m/s/s (more if the
 // slide needs it: it is the tree's physics, not his quickness). A bagged
 // tree of about 20 kg, so a few hundred newtons on it: a strong man's sharp yank.
@@ -274,26 +275,49 @@ export const tasks = {
     return { walk: out, pose: { ...UPRIGHT, ...empty(me.pose), ...eyes }, done: out.done };
   },
   // His eyes on the tree, up to just behind the bed's end, the tree's axis
-  // BY_THE_TIP on his strong side,
-  // then he faces along the truck.
+  // BY_THE_TIP on his strong side, facing along the truck. Given `from`
+  // and `via` (spot names), he walks from `from` along the lot's walks to
+  // `via` and on, without stopping, round in one curve (ROUND_IN) to the
+  // spot, so his feet land there square to the truck: no turning on the
+  // spot. He starts bending in to it as he comes the last of the way (BEND_IN).
   "steps up to the tailgate"(me, view, s, mem, L) {
-    const t = view.world.truck;
-    if (!mem.there) {
-      mem.points = mem.points ?? [tailgateSpot(t, -STRONG * BY_THE_TIP)];
-      const out = followPath(me, mem.points, mem, L.walk, L.gait, 0, EXACT);
-      if (!out.done) return { walk: out, pose: { ...UPRIGHT, ...empty(me.pose), ...eyesOn(me, view, "tree") } };
-      mem.there = true;
+    const t = view.world.truck, spot = tailgateSpot(t, -STRONG * BY_THE_TIP);
+    const here = [me.x, me.z];
+    if (!mem.points) {
+      const walk = s.from ? walkBetween(s.from, s.via) : [here], v = walk[walk.length - 1];
+      const inbound = walk.length > 1 ? headingTo(walk[walk.length - 2], v) : me.heading;
+      mem.curve = roundInto(v, inbound, spot, t.heading);
+      mem.points = [...walk, ...mem.curve.slice(1)];
+      mem.corner = walk.length - 1;
     }
-    return { walk: { speed: 0, heading: t.heading }, pose: { ...UPRIGHT, ...empty(me.pose), ...eyesOn(me, view, "tree") }, done: turnedTo(me, t.heading, 0.01, 0.05) };
+    // Along the lot's walks to the corner (minding the dog), not stopping
+    // there: he slows only to what he can turn round the curve at
+    // (ROUND_RADIUS), then follows it round (onCurve).
+    const curveSpeed = Math.min(L.walk, L.gait.yawRate * ROUND_RADIUS), corner = mem.curve[0];
+    let out;
+    if (mem.there) out = { speed: 0, heading: t.heading, done: true };
+    else if (!mem.rounding && (mem.leg ?? 0) <= mem.corner && dist(here, corner) > 0.2) {
+      minding(me, view, mem);
+      out = followPath(me, mem.points, mem, L.walk, L.gait);
+      out.speed = Math.min(out.speed, Math.sqrt(curveSpeed ** 2 + 2 * L.gait.decel * Math.max(0, dist(here, corner) - Math.abs(me.speed) * DT)));
+    } else {
+      mem.rounding = true;
+      out = onCurve(me, mem, curveSpeed, L.gait);
+    }
+    if (out.done) mem.there = true;
+    const near = (mem.rounding && curveLeft(mem) < BEND_IN) || mem.there;
+    const body = near ? { ...REACHING, ...empty(me.pose) } : { ...UPRIGHT, ...empty(me.pose) };
+    if (!mem.there) return { walk: out, pose: { ...body, ...eyesOn(me, view, "tree") } };
+    return { walk: { speed: 0, heading: t.heading }, pose: { ...body, ...eyesOn(me, view, "tree") }, done: turnedTo(me, t.heading, 0.01, 0.05) };
   },
-  // He bends in over the tailgate and grabs the tree by its tip with his
-  // strong hand, where it lies; it stays in the bed.
+  // He bends in over the tailgate and, as he bends, reaches and grabs the
+  // tree by its tip with his strong hand, where it lies; it stays in the bed.
   "takes hold of the tree"(me, view, s, mem, L) {
     const tr = view.world.tree, station = LENGTH - TIP_HOLD, stay = { walk: { speed: 0, heading: me.heading } };
-    if (!bent(me.pose, REACHING)) return { ...stay, pose: { ...REACHING, ...empty(me.pose) } };
     mem.reach = mem.reach ?? {};
-    const hands = reachesHands(mem.reach, me.pose, handsOn(me, tr, station, TIP_GRIP), L.hands);
-    if (!reached(mem.reach)) return { ...stay, pose: { ...REACHING, ...hands } };
+    mem.to = mem.to ?? handsOn(bentTo(me, REACHING), tr, station, TIP_GRIP);
+    const hands = reachesHands(mem.reach, me.pose, mem.to, L.hands);
+    if (!reached(mem.reach) || !bent(me.pose, REACHING)) return { ...stay, pose: { ...REACHING, ...hands } };
     return { ...stay, pose: REACHING, grip: { by: name, at: gripWhereItIs(tr, me, station, TIP_GRIP), onBed: true }, done: true, keep: true };
   },
   // Still bent to it, he pushes its tip over toward his strong side, so it
@@ -320,22 +344,24 @@ export const tasks = {
       if (!reached(mem.reach)) return { ...stay, pose: { ...REACHING, ...hands } };
       return { ...stay, pose: REACHING, grip: { by: name, at: gripWhereItIs(tr, me, station, PULLING), onBed: true } };
     }
-    // Straight back, square to it: turning, he would swing it.
+    // It trails his hands: along itself it goes as fast as they come back
+    // along it (the cosine of it to his heading); along the truck, that
+    // times the cosine of it to the truck.
+    const along = Math.cos(me.heading - tr.heading), toTruck = Math.cos(tr.heading - t.heading);
+    // He steps straight back as he yanks, square to it (turning, he would swing it).
     mem.heading = mem.heading ?? me.heading;
     const walk = { speed: -L.backing, heading: mem.heading };
     if (mem.last) return { walk, gait: L.carrying, pose: YANKING, release: true, done: true, keep: true };
-    // It trails his hands: along itself it goes as fast as they come back
-    // along it (the cosine of it to his heading); along the truck, that
-    // times the cosine of it to the truck. How far it goes, all told, if he
-    // pulls at `v` this frame and lets go.
-    const along = Math.cos(me.heading - tr.heading), toTruck = Math.cos(tr.heading - t.heading);
-    const lands = (v) => { const sv = (v + Math.abs(me.speed)) * along; return (sv * DT + slidesOn({ slide: sv })) * toTruck; };
+    // How far it goes, all told, if he pulls at `v` this frame and lets go.
+    const lands = (v) => { const sv = (v + Math.max(0, -me.speed)) * along; return (sv * DT + slidesOn({ slide: sv })) * toTruck; };
     // He knows how hard to yank: hard enough that, over the pull his hands
-    // have, it would be going fast enough to slide the rest of the way, and a
-    // fifth more in hand (he lets go on the mark, below).
+    // have, it would be going fast enough to slide the rest of the way, and
+    // half again in hand (he lets go on the mark, below; pulling frame by
+    // frame, his hands cover their travel sooner than this reckons, and a
+    // fifth more fell short).
     if (mem.hard === undefined) {
       const travel = g.hold[0] - PULLED_IN, rest = Math.max(0, left / toTruck - travel * along), need = Math.sqrt(2 * SLIDE_DECEL * rest) / along;
-      mem.hard = Math.max(YANK, (1.2 * need * need) / (2 * travel));
+      mem.hard = Math.max(YANK, (1.5 * need * need) / (2 * travel));
     }
     let v = (mem.v ?? 0) + mem.hard * DT;
     if (lands(v) >= left) {
@@ -349,43 +375,26 @@ export const tasks = {
     if (f < PULLED_IN) throw new Error(`[husband] his yank leaves the tree ${left.toFixed(2)} m short`);
     return { walk, gait: L.carrying, pose: YANKING, grip: { by: name, at: { ...g, hold: [f, g.hold[1], g.hold[2]] }, onBed: true } };
   },
-  // His hands coming back to his sides, he straightens and steps over
-  // beside its middle where it will lie once it has slid, clear of the
-  // truck, right up against it (where it will sit under his arm,
-  // unsqueezed), facing along it toward its butt, so it is on his strong side.
-  "steps to its middle"(me, view, s, mem, L) {
-    const tr = view.world.tree;
-    // His hands come down to his sides as he straightens and steps, from
-    // in front of his hips, where the yank left them.
-    mem.drop = mem.drop ?? {};
-    const hands = reached(mem.drop) ? empty(me.pose) : reachesHands(mem.drop, me.pose, hanging(UPRIGHT), L.hands);
-    mem.points = mem.points ?? [besideMiddle(slidBy(tr, slidesOn(tr)), view.world.truck, -(UNDER_ARM[2] + STRONG * SQUASH))];
-    // Close behind him, he steps back to it, not round (he'd turn his back on all of it).
-    const spot = mem.points[0], d = dist([me.x, me.z], spot), away = headingTo(spot, [me.x, me.z]);
-    if (!mem.there && d >= EXACT && d < CLOSE_BEHIND && Math.abs(wrap(away - me.heading)) < Math.PI / 2) {
-      // Square to it first (within 0.3 radians), else he'd circle it.
-      const square = Math.abs(wrap(away - me.heading)) < 0.3;
-      const speed = square ? -Math.min(L.backing, brakingSpeed(L.gait.decel, Math.max(0, d - EXACT / 2 - Math.abs(me.speed) * DT))) : 0;
-      return { walk: { speed, heading: away }, pose: { ...UPRIGHT, ...hands, ...eyesOn(me, view, "tree") } };
-    }
-    if (d < EXACT && Math.abs(me.speed) < 0.03) mem.there = true;
-    const out = mem.there ? { speed: 0, heading: me.heading, done: true } : followPath(me, mem.points, mem, L.walk, L.gait, 0, EXACT);
-    if (!out.done) return { walk: out, pose: { ...UPRIGHT, ...hands, ...eyesOn(me, view, "tree") } };
-    return { walk: { speed: 0, heading: tr.heading }, pose: { ...UPRIGHT, ...hands, ...eyesOn(me, view, "tree") }, done: reached(mem.drop) && turnedTo(me, tr.heading, 0.01, 0.05) };
-  },
-
-  // He leans in once more, hooks his strong arm over it, the hand under
-  // its far side, his other hand on its near side, either side of its
-  // centre of gravity, and grips it there; then in one fluid move he lifts
-  // it clear of the bed's floor, level, as he backs straight out with it
-  // till it is clear of the truck: then it is off the truck, for all to see.
+  // Where the yank leaves him, his feet stay: as it slides to a stop he
+  // leans in once more and, as he leans, hooks his strong arm over it, the
+  // hand under its far side, his other hand on its near side, either side
+  // of its centre of gravity where it will come to rest, and grips it there
+  // once it has; then in one fluid move he lifts it clear of the bed's
+  // floor, level, as he backs straight out with it till it is clear of the
+  // truck: then it is off the truck, for all to see.
   "lifts it out"(me, view, s, mem, L) {
-    const tr = view.world.tree, stay = { walk: { speed: 0, heading: me.heading }, gait: L.carrying };
+    const tr = view.world.tree;
     if (!tr.held) {
-      if (!bent(me.pose, REACHING)) return { ...stay, pose: { ...REACHING, ...empty(me.pose) } };
+      // The last of his step back settles him on the spot as he leans in.
+      const rest = slidBy(tr, slidesOn(tr)), spot = (mem.spot = mem.spot ?? liftSpot(rest, view.world.truck, me));
+      // And he squares up to it as he leans (it lies a few degrees off his
+      // line), a pivot on his feet, so it will sit along his arm.
+      const stay = { walk: { speed: stepsTo(me, spot, L).speed, heading: rest.heading }, gait: L.carrying };
       mem.reach = mem.reach ?? {};
-      const hands = reachesHands(mem.reach, me.pose, handsOn(me, tr, CG_FROM_BASE, LIFTING), L.hands);
-      if (!reached(mem.reach)) return { ...stay, pose: { ...REACHING, ...hands } };
+      mem.to = mem.to ?? handsOn(bentTo({ ...me, x: spot[0], z: spot[1], heading: rest.heading }, REACHING), rest, CG_FROM_BASE, LIFTING);
+      const hands = reachesHands(mem.reach, me.pose, mem.to, L.hands);
+      const settled = tr.slide > 0 ? false : dist([me.x, me.z], spot) < EXACT && Math.abs(me.speed) < 0.03 && turnedTo(me, rest.heading, 0.01, 0.05);
+      if (!reached(mem.reach) || !bent(me.pose, REACHING) || !settled) return { ...stay, pose: { ...REACHING, ...hands } };
       return { ...stay, pose: REACHING, grip: { by: name, at: gripWhereItIs(tr, me, CG_FROM_BASE, LIFTING) } };
     }
     mem.up = mem.up ?? {};
@@ -414,15 +423,16 @@ export const tasks = {
   // Carrying it to `to` ([x, z]), slower and turning slower; it swings round
   // with him, minding the dog. Setting off, he glances down the road. Given
   // `facing` (a heading), he comes in to `to` along it, from INTO_THE_MARK
-  // behind it, so he stands there facing that way.
+  // behind it, steering onto that line (onCurve), so he stands there facing
+  // that way without turning on the spot.
   "carries it"(me, view, s, mem, L) {
     const why = mem.points ? null : "road";
     if (!mem.points) {
-      const [dx, dz] = dirOf(s.facing ?? 0);
-      mem.points = s.facing === undefined ? [s.to] : [[s.to[0] - dx * INTO_THE_MARK, s.to[1] - dz * INTO_THE_MARK], s.to];
+      mem.points = [s.to];
+      if (s.facing !== undefined) mem.curve = roundInto([me.x, me.z], me.heading, s.to, s.facing, [INTO_THE_MARK, INTO_THE_MARK]);
     }
     minding(me, view, mem);
-    const out = followPath(me, mem.points, mem, L.carry, L.carrying);
+    const out = mem.curve ? onCurve(me, mem, L.carry, L.carrying, 0.35) : followPath(me, mem.points, mem, L.carry, L.carrying);
     return { walk: out, gait: L.carrying, pose: { ...UPRIGHT, ...looks(me, view, why) }, done: out.done };
   },
   // Tired, he bends and lowers it, a little ahead of him (SET_AHEAD), his
@@ -453,6 +463,68 @@ export const tasks = {
     return { walk: { speed: 0, heading: me.heading }, pose: { ...body, ...hands, ...watching(me, view) }, done: view.t - mem.since > s.seconds, keep: true };
   },
 };
+// Where he lifts it from: beside its middle, as it lies (`tree`), clear of
+// the truck, right up against it where it will sit under his arm,
+// unsqueezed, so it is on his strong side.
+// He steps only straight back or forward to it, so it is the nearest
+// point to that on the line he faces along (`me`).
+function liftSpot(tree, truck, me) {
+  const p = besideMiddle(tree, truck, -(UNDER_ARM[2] + STRONG * SQUASH)), [hx, hz] = dirOf(me.heading), a = (p[0] - me.x) * hx + (p[1] - me.z) * hz;
+  return [me.x + hx * a, me.z + hz * a];
+}
+// Stepping forward or back to `spot`, along the way he faces, without
+// turning (he holds the tree): a walk decision, braking to stop on it.
+function stepsTo(me, spot, L) {
+  const [hx, hz] = dirOf(me.heading), a = (spot[0] - me.x) * hx + (spot[1] - me.z) * hz;
+  const speed = Math.min(L.backing, brakingSpeed(L.gait.decel, Math.max(0, Math.abs(a) - EXACT / 2 - Math.abs(me.speed) * DT)));
+  return { speed: Math.sign(a) * speed, heading: me.heading };
+}
+// Him as he will be bent to `body` (hips, lean, twist), where he stands:
+// what his hands reach for as he bends, they reach from there.
+const bentTo = (me, body) => ({ ...me, pose: { ...me.pose, hip: body.hip, lean: body.lean, twist: body.twist } });
+// The way round into a spot: from `from`, walking along `inbound` (a
+// heading), on in one smooth curve to `to`, arriving along `outbound`
+// (cubic, ROUND_IN metres on along the one and back along the other), as
+// points every tenth of it, `to` last.
+const ROUND_IN = [0.5, 1.0];
+// The curve's tightest, about, metres.
+const ROUND_RADIUS = 0.3;
+function roundInto(from, inbound, to, outbound, [a, b] = ROUND_IN) {
+  const [ix, iz] = dirOf(inbound), [ox, oz] = dirOf(outbound);
+  const p = [from, [from[0] + ix * a, from[1] + iz * a], [to[0] - ox * b, to[1] - oz * b], to];
+  const at = (k) => [0, 1].map((j) => (1 - k) ** 3 * p[0][j] + 3 * (1 - k) ** 2 * k * p[1][j] + 3 * (1 - k) * k * k * p[2][j] + k ** 3 * p[3][j]);
+  return Array.from({ length: 41 }, (_, i) => at(i / 40));
+}
+// How far along the curve is left from the point of it he is at, metres.
+function curveLeft(mem) {
+  let left = 0;
+  for (let i = mem.ci ?? 0; i < mem.curve.length - 1; i++) left += dist(mem.curve[i], mem.curve[i + 1]);
+  return left;
+}
+// Following the curve (`mem.curve`) round: he steers for the point of it
+// LOOK_AHEAD further on than the point he is at (or as far as he goes in
+// `lookTime`, seconds, if further: at a carrying pace, so he doesn't weave),
+// at `pace` at most, and brakes to stop on its end, within EXACT; a walk decision.
+const LOOK_AHEAD = 0.15, LAST_STEP = 0.15;
+function onCurve(me, mem, pace, gait, lookTime = 0) {
+  const c = mem.curve, here = [me.x, me.z], end = c[c.length - 1];
+  mem.ci = mem.ci ?? 0;
+  for (let i = mem.ci; i < Math.min(c.length, mem.ci + 6); i++) if (dist(here, c[i]) < dist(here, c[mem.ci])) mem.ci = i;
+  const d = dist(here, end);
+  // In the last of it (LAST_STEP) he turns no more: he steps on straight
+  // and stops square across the spot, within EXACT of it along his way.
+  if (d < LAST_STEP) {
+    const [hx, hz] = dirOf(me.heading), a = (end[0] - here[0]) * hx + (end[1] - here[1]) * hz;
+    if (a < EXACT) return { speed: 0, heading: me.heading, done: Math.abs(me.speed) < 0.03 };
+    return { speed: Math.min(pace, brakingSpeed(gait.decel, Math.max(0, a - EXACT / 2 - Math.abs(me.speed) * DT))), heading: me.heading, done: false };
+  }
+  let aim = mem.ci, ahead = 0;
+  const look = Math.max(LOOK_AHEAD, lookTime * Math.abs(me.speed));
+  while (aim < c.length - 1 && ahead < look) { ahead += dist(c[aim], c[aim + 1]); aim++; }
+  const heading = headingTo(here, c[aim]), err = Math.abs(wrap(heading - me.heading));
+  const braking = brakingSpeed(gait.decel, Math.max(0, Math.max(d, curveLeft(mem)) - EXACT / 2 - Math.abs(me.speed) * DT));
+  return { speed: Math.min(pace, braking) * Math.cos(Math.min(err, Math.PI / 2)) ** 2, heading, done: false };
+}
 // His eyes on the tree, but for a glance (`why` starts one).
 function watching(me, view, why) {
   const glance = looks(me, view, why);

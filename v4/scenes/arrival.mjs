@@ -109,8 +109,9 @@ export const cast = {
   husband: { ...husband, steps: [
     { do: "drive" },
     { do: "opens the cab door" },
-    { do: "walk", from: "seat", to: "truck west corner", looking: "tree", quick: ZIPPY },
-    ...husband.UNLOADS_THE_TREE.map((d) => ({ ...d, quick: ZIPPY })),
+    // From the cab he walks down the truck's side and round its corner to
+    // the tailgate in one go, at his walk's ZIPPY (not BRISK on top).
+    ...husband.UNLOADS_THE_TREE.map((d, i) => (i === 0 ? { ...d, from: "seat", via: "truck west corner", quick: ZIPPY / husband.BRISK } : { ...d, quick: ZIPPY })),
     // He sets it down facing east: under his right arm, it comes down on his
     // south side, and as he lowers it his eyes go down to it there.
     { do: "carries it", to: SPOTS.halfway, facing: Math.PI / 2, quick: ZIPPY },

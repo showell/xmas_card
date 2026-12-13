@@ -13,6 +13,7 @@
 // - in scene 1a, as he carries it, the camera sees his face and his feet
 //   past it, and the tree whole, no part of it behind him;
 // - he comes to the tree on his side of it, never round behind it;
+// - from his first steps to the drop, no turn on the spot over 0.3 radians;
 // - he never looks at the camera (his gaze within 20 degrees of it), and
 //   in scene 1a he looks at the dog at least twice, and down the road as
 //   he sets the tree down.
@@ -230,6 +231,25 @@ for (const [label, scene] of [["the study", study], ["scene 1a", arrival]]) {
       // His side of the truck's middle line, behind its bed: left (negative) for a right-handed man.
       const rx = h.x - t.x, rz = h.z - t.z, side = rx * Math.cos(t.heading) - rz * Math.sin(t.heading);
       assert.ok(side < 0, `he is round behind the tree at ${f.t} s`);
+    }
+  });
+
+  // The director: his feet land square as he walks round to the tailgate,
+  // and from there to the drop he twists and leans instead of shuffling his
+  // feet. Once he is under way (half a metre walked), no one turn on the
+  // spot (standing, under 5 cm/s) is over 0.3 radians: that leaves the
+  // small pivots that square him up, and none of the old spins.
+  test(`${label}: from his first steps to the drop, he never turns on the spot more than 0.3 radians at a time`, () => {
+    const F = run(scene).frames, setting = scene.cast.husband.steps.findIndex((s) => s.do === "sets it down");
+    let start, spin = 0, prev;
+    for (const f of F) {
+      const h = f.actors.husband;
+      if (h.riding || h.step > setting) { prev = undefined; continue; }
+      start = start ?? h.odometer;
+      if (prev && h.odometer - start > 0.5 && Math.abs(h.speed) < 0.05) spin += Math.abs(wrap(h.heading - prev));
+      else spin = 0;
+      assert.ok(spin <= 0.3, `he turns ${spin.toFixed(2)} radians on the spot by ${f.t} s`);
+      prev = h.heading;
     }
   });
 }

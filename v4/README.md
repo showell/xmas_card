@@ -188,13 +188,17 @@ of the thing that has it.
   squeezed against his ribs), where it hides only his torso. The tree is
   seen whole, and his face (for his reactions) and his legs (for his
   motion) always show. He unloads it as a big, strong, graceful man does
-  (his trouble comes later, with the mesh): he grabs its tip with his
-  strong hand and nudges it over so it swings round on its butt; takes it
-  in both hands further up and yanks, stepping back, so it slides on in
-  its mesh till its centre of gravity is just inside the bed's end (real
-  friction; he lets go just so fast); steps beside its middle, hooks his
-  arm over it, and in one fluid move lifts it clear as he backs it
-  straight out, before he turns. Held in the bed, it trails after his
+  (his trouble comes later, with the mesh). His footwork is unconscious
+  and sure: he walks round the truck's corner in one curve so his feet land
+  square at the tailgate, bending in as they do, and from there to the
+  drop he twists and leans instead of shuffling (no turn on the spot over
+  0.3 radians). He grabs its tip with his strong hand and nudges it over
+  so it swings round on its butt; takes it in both hands further up and
+  yanks, stepping back, so it slides on in its mesh till its centre of
+  gravity is just inside the bed's end (real friction; he lets go just so
+  fast); leans in once more from where he stands, hooks his arm over it,
+  and in one fluid move lifts it clear as he backs it straight out, before
+  he turns. He carries it on one curve, into his mark. Held in the bed, it trails after his
   hands like a trailer. He sets it down facing east, so it comes down on
   his south side and his eyes go down to it, toward the camera's side.
 - **Pace is the director's.** A direction may carry `quick` (so many times
