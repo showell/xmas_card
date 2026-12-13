@@ -45,5 +45,5 @@ export function poseOf(o) {
   for (const k of Object.keys(POSES.stand)) out[k] = blend(POSES.stand[k], POSES.lying[k], down);
   return out;
 }
-// Where his neck pivots, [forward, up], standing blended toward lying.
-export const neckPivotOf = (o) => blend(POSES.stand.pivot, POSES.lying.pivot, downOf(o));
+// Where his neck pivots, [forward, up], in the pose he is in.
+export const neckPivotOf = (o) => (o.posture === "sit" ? POSES.sit.pivot : blend(POSES.stand.pivot, POSES.lying.pivot, downOf(o)));
