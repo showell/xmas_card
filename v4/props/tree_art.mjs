@@ -1,4 +1,4 @@
-// The tree in the round (v1's): a cone of tiers from its base to its tip,
+// The tree in the round: a cone of tiers from its base to its tip,
 // each tier the outline of its two rims as the camera sees them, painted as
 // primitives for the painter (draw/painter.mjs). Netted (`net` 1), the
 // tiers are pulled in tight and the netting's diamonds drawn over them
@@ -11,6 +11,10 @@
 //
 //   Tree: { length, width, wrapped, halfWidth(f) }   its size (art units, 100 to the metre)
 //   treeFigures(prims, cam, base, tip, options)       base and tip [x, y, z] in metres
+//
+// Its drawn length is the distance from `base` to `tip`; `Tree.length` is
+// not read. `width` scales the cone's half width (art units); `wrapped` is
+// how far the tiers spread when netted, where fully sprung (`open`) is 1.
 
 import { fillPoly, centre } from "../draw/painter.mjs";
 

@@ -2,7 +2,17 @@
 // perceives the set every frame (he hears the truck stop; he sees the dog
 // come out the door), follows his call sheet's cues, and chooses where the
 // frame's edges should go; the tripod's head moves smoothly toward them.
-// Left and right are the viewer's.
+// Left and right are the viewer's. Edges and bearings are headings from
+// the camera (radians, 0 north, +pi/2 east), so left is the smaller.
+//
+//   name                       "operator"
+//   start() -> me              his state at "action"
+//   tasks.frames(me, view, s) -> { frame: { yaw, tilt (radians),
+//                              fov (degrees) }, done }   s the direction
+//                              { right (a mark, below), ease?, until?(view) }
+//   standing() -> { frame: null }   no target: the tripod keeps its rates
+//   rolling(frame, lens) -> boolean  whether the movie has started rolling
+//                              at this stored frame (below)
 //
 // What he knows how to do:
 //   holds the wide          (standing) the establishing wide, unmoving
@@ -76,7 +86,7 @@ export const tasks = {
     const a = view.world.actors, feet = [[a.husband.x, a.husband.z]];
     if (isOutdoors([a.dog.x, a.dog.z])) feet.push([a.dog.x, a.dog.z]);
     const lowest = Math.max(...feet.map((p) => below(p)));
-    // Tall enough, too, for him head to foot, his head no nearer the top
+    // Tall enough, too, for the husband head to foot, his head no nearer the top
     // than a twentieth of the frame: first the feet go lower (down to
     // LOWEST_FEET); only if that isn't room enough does the frame widen,
     // to the left, so the right edge stays on its mark.
@@ -92,8 +102,10 @@ export const tasks = {
 export function standing() {
   return { frame: null };
 }
-// He starts rolling once the truck reaches the middle of his frame, so the
-// movie never opens on an empty street. `lens` is the camera projected.
+// He starts rolling once the truck's middle (a metre behind its place, a
+// metre up) is in view at or left of the middle of his frame, so the movie
+// never opens on an empty street. `lens` is the camera already projected
+// (crew/projection.mjs project), not tripod.mjs's unprojected lens.
 export function rolling(frame, lens) {
   const t = frame.truck, mid = [t.x - Math.sin(t.heading), 1.0, t.z - Math.cos(t.heading)];
   const p = lens.project(mid);

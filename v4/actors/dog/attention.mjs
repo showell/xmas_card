@@ -13,6 +13,16 @@
 // Where he is in it, `me.attention`: "lying" (his neck alone), "propped"
 // (on his front paws, stepping round), "standing up", "up" (on all fours,
 // still), "turning" (on all fours, turning on his feet). His posture follows.
+//
+//   atAttention(me, view) -> decision   { posture, look, pose }, or a turn on his feet
+//   movesOnPaws(me, t)                  the sim's step 5: a step under way moves him
+//   offShoulders(me, toward) -> radians, -pi..pi, from his shoulders to heading `toward`
+//   pastLazy(me, toward, moving) -> bool
+//
+// atAttention writes `me.attention`, plants his paws (`me.paws`) and starts
+// steps (`me.pawStep`, `me.bend`: paw_step.mjs); movesOnPaws writes his
+// place, heading, bend and pose through the step, and `me.attention` "up"
+// once standing up is done.
 
 import { headingTo, wrap, dist } from "../../world/ground.mjs";
 import { whereHeaded } from "../../look/predict.mjs";
@@ -32,19 +42,23 @@ import { standsWatching } from "./stands_watching.mjs";
 
 // How far ahead (seconds) he predicts where his owner is going.
 const LOOKAHEAD = 1.2;
-// Lazy: he rises once his owner is predicted past LAZY off his shoulders
-// (about 50 degrees); up, he turns while his owner is moving and past
-// SETTLED, and once he stops, only while he is past LAZY.
+// A lazy turn of his neck (radians off his shoulders): lying, he rises
+// once his owner's predicted place is past LAZY (about 50 degrees). Propped
+// or up, he keeps turning while it is past SETTLED (about 30 degrees) and
+// his owner is moving, or past LAZY once his owner stands still.
 const LAZY = 0.85, SETTLED = 0.55;
-// Far enough off that he'll have to trot after him (metres, predicted).
+// Far enough off that he'll have to trot after him: his owner's predicted
+// place more than FAR metres from him, and farther than his owner is now.
 const FAR = 3.5;
 
 // How far round `toward` (a heading) is from his shoulders.
 export const offShoulders = (me, toward) => wrap(toward - shouldersOf(me));
-// Is `toward` past a lazy turn of his neck (SETTLED while what he watches
-// moves, LAZY once it stops)?
+// Is `toward` past a lazy turn of his neck (SETTLED while his owner is
+// `moving`, LAZY once he stands still)?
 export const pastLazy = (me, toward, moving) => Math.abs(offShoulders(me, toward)) > (moving ? SETTLED : LAZY);
 
+// One frame at attention. His gaze is on what he watches (watches.mjs);
+// his body turns for where his owner is headed, LOOKAHEAD seconds on.
 export function atAttention(me, view) {
   const look = gazesAtFocus(me, view);
   const owner = ownerOf(me, view.world), here = [me.x, me.z], ahead = whereHeaded(owner, LOOKAHEAD), toward = headingTo(here, ahead);
@@ -55,8 +69,10 @@ export function atAttention(me, view) {
   const goingFar = moving && dist(here, ahead) > FAR && dist(here, ahead) > dist(here, [owner.x, owner.z]);
   if (!me.pawStep && me.attention === "propped" && me.pose.rise >= 1) {
     const dir = Math.sign(offShoulders(me, toward)) || 1, settled = !pastLazy(me, toward, moving);
-    // The shoulders, while the spine has bend to give; else the hips, or
-    // if he'll have to go after his owner, up onto all fours.
+    // Propped, with no step under way: if his owner is going far, he
+    // stands up once he has come round enough or his spine has no bend
+    // left to give; otherwise, while still past a lazy turn, he steps round
+    // (his shoulders while his spine bends, then his hips: twist.mjs).
     if (goingFar && (settled || !spineGives(me, dir))) { standsUp(me, view.t); me.attention = "standing up"; }
     else if (!settled) stepsRound(me, view.t, dir);
   }

@@ -1,4 +1,10 @@
-// Which of the dog's eyes show (his rig, rig.mjs, through a camera).
+// Which of the dog's eyes show, from his rig (rig.mjs) through a projected
+// camera (crew/projection.mjs). One eye always shows.
+//
+//   eyesSeen(cam, R) -> 0, 1 or 2   how many eyes are turned to the camera
+//   eyesShown(cam, R) -> [{ e, peek }]   the eyes to draw (e one of R.eyes);
+//                                        peek: drawn over his crown
+
 import { facesCamera, towardCamera } from "../faces_camera.mjs";
 
 // The eyes the camera sees: those turned toward it.

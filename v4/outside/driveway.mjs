@@ -1,4 +1,8 @@
 // The driveway: from the kerb to the garage door, as wide as the garage.
+// Metres; x east, z north.
+//
+//   place(garageBox, kerb) -> { x0, x1, z0, z1 }
+//   draw(prims, cam, driveway)
 
 import { groundPatch } from "../draw/painter.mjs";
 

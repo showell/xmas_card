@@ -10,6 +10,9 @@
 //   stretch  in the air: front legs reaching ahead, hind legs trailing
 //
 // How they blend is his skeleton's (skeleton.mjs).
+//
+//   SHAPES: { lie, arch, crouch, stretch }, each
+//     { hip, mid, chest, pivot, front, frontApart, hind, hindApart, tail }
 
 export const SHAPES = {
   lie: {

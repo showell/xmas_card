@@ -1,8 +1,12 @@
-// The dog turning on the spot on his feet, unhurried: his paws tread as he
-// turns (`me.treads`, how far they have gone, moves his legs: draw/dog/
-// trot.mjs). Returns his choice while he turns, or null once he faces
-// `heading`; then his turn rate is spent (`me.yaw` 0), so he turns no
-// further.
+// The dog turning on the spot on his feet, unhurried (the TURNING gait):
+// his paws tread as he turns (`me.treads`, metres they have gone, moves
+// his legs: draw/dog/trot.mjs).
+//
+//   turnsOnFeet(me, heading) -> decision | null
+//
+// Returns his choice while he turns, or null once he is still and faces
+// `heading` (within 0.06 rad, turning slower than 0.1 rad a second); then
+// it sets `me.yaw` to 0, so he turns no further. Writes `me.treads`, `me.yaw`.
 
 import { DT } from "../../world/clock.mjs";
 import { turnedTo } from "../../pace/turning.mjs";

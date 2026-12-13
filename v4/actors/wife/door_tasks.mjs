@@ -8,6 +8,12 @@
 // quick look round, turns back onto her line and steps back in,
 // and pulls the door shut by its outer knob, facing it as it comes to her.
 // All the while she watches the dog (watches_dog.mjs).
+//
+//   doorTasks(gait) -> tasks   "flicks the door open", "steps", "squares up",
+//                              "leans out", "shuts the door"; `gait` is hers
+// They write `me.holdingKnob` (her hand on the knob) and, when a step
+// arrives, `me.at`. A decision's `door` is her push on the door, an angular
+// acceleration in radians a second squared (house/door_opening.mjs).
 
 import { wrap, dirOf } from "../../world/ground.mjs";
 import { clamp } from "../../world/numbers.mjs";
@@ -19,18 +25,19 @@ import { guide, HINGE } from "../../house/door_opening.mjs";
 import { speedToCoast } from "../../house/door_coast.mjs";
 import { watchesDog } from "./watches_dog.mjs";
 
-// Her step's top speed.
+// Her step's top speed, m/s.
 const STEP = 0.9;
-// Shutting, gently: aimed a little past shut, so the door reaches the frame moving and latches.
+// Shutting, gently: aimed a little past shut (radians), so the door reaches
+// the frame moving and latches; `gains` for house/door_opening.mjs guide.
 const SHUT = { target: -0.15, gains: { stiffness: 5, damping: 3.5, most: 4 } };
-// How far forward she leans to look out.
+// How far forward she leans to look out, radians.
 const LEAN = 0.3;
 
-// `gait` is hers (wife.mjs).
 export const doorTasks = (gait) => ({
   // Her hand on the knob, she pulls the door open to `release` (radians,
   // about ten degrees), at just the speed that will coast it on to rest at
-  // `angle`, and lets it go. Her pull is no harder than `most`.
+  // `angle` (radians), and lets it go. Her pull is no harder than `most`.
+  // She pulls only once her hand is on the knob (`reach` near 1).
   "flicks the door open"(me, view, s) {
     const d = view.world.door, look = watchesDog(me, view.world);
     if (d.angle >= s.release) {
@@ -42,8 +49,9 @@ export const doorTasks = (gait) => ({
     return { walk: { speed: 0, heading: look.heading }, pose: { reach: 1, lean: 0, headTilt: look.headTilt }, door: push };
   },
   // A step or two straight ahead or straight back, facing out (never
-  // turning), to where `to` lies along her line; `reach`, her hand out as
-  // she goes. She lets go of the knob to step (the door, at rest, stays).
+  // turning), to where the spot `to` lies along her line; `reach`, her hand
+  // out as she goes (0 .. 1). She lets go of the knob to step (the door, at
+  // rest, stays).
   "steps"(me, view, s) {
     me.holdingKnob = false;
     const [dx, dz] = dirOf(me.doorHeading), to = SPOTS[s.to], look = watchesDog(me, view.world);
@@ -60,7 +68,7 @@ export const doorTasks = (gait) => ({
     return { walk: { speed: 0, heading }, pose: { reach: 0, lean: 0, headTilt: look.headTilt }, done: turnedTo(me, heading, 0.05, 0.2) };
   },
   // She leans out, facing `heading` (as she faces, if none), and looks
-  // round, watching the dog, for `seconds`.
+  // round, watching the dog, for `seconds` (radians for `heading`).
   "leans out"(me, view, s, mem) {
     mem.since = mem.since ?? view.t;
     const look = watchesDog(me, view.world);

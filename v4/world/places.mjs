@@ -1,6 +1,15 @@
 // The lot as the world uses it: which room a point is in, the walks between
 // named spots, and the walls a step may not cross. Every number comes from
-// the plan (plan.mjs); nothing here moves.
+// the plan (plan.mjs); nothing here moves but the front door, whose angle
+// is given. Points are [x, z] in metres.
+//
+//   ROOMS      name -> box { x0, x1, z0, z1 }, outside first, then the house's
+//   OUTDOORS   the names of the rooms that are outside
+//   SPOTS      name -> [x, z], the story's named places
+//   roomAt(p) -> a room's name
+//   isOutdoors(p) -> boolean
+//   path(from, to) -> [[x, z], ...]   spot names in; the walk's spots out, both ends included
+//   crossesWall(p, q, doorAngle) -> boolean   doorAngle in radians, 0 shut
 
 import { PLAN } from "./plan.mjs";
 import { segmentsCross } from "./segments.mjs";
@@ -17,7 +26,9 @@ export function roomAt([x, z]) {
 }
 export const isOutdoors = (p) => OUTDOORS.has(roomAt(p));
 
-// The path between two spots: the spots along it, by breadth-first search.
+// The path between two spots along the plan's walks (`PLAN.edges`): the
+// spots along it, by breadth-first search, so the fewest walks, not the
+// fewest metres. It throws for an unknown spot or no path.
 export function path(from, to) {
   if (!SPOTS[from] || !SPOTS[to]) throw new Error(`[places] no spot "${!SPOTS[from] ? from : to}"`);
   const prev = new Map([[from, null]]), queue = [from];

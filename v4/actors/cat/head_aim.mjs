@@ -3,7 +3,10 @@
 // and nods down to it or up (`nod`, chin down positive), as it truly lies
 // from him, down at the dog just below the window or level at the husband
 // across the lawn, with a slow bob as he watches. His body stays as it
-// lies. Returns { nod, turn }, his pose numbers (poses.mjs).
+// lies.
+//
+//   headAim(me, world, t) -> { nod, turn }   targets for those pose numbers
+//                                            (poses.mjs); `t` in seconds
 
 import { headingTo, wrap, dist } from "../../world/ground.mjs";
 import { clamp } from "../../world/numbers.mjs";

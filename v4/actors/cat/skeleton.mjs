@@ -4,6 +4,9 @@
 // leaping, the leap's phase takes him from the arch down into the crouch
 // (to PUSH), out into the stretch (to AIR), and back into the crouch as he
 // lands. His front end (chest, neck, front legs) goes with his shoulders.
+//
+//   shapeOf(o) -> shape          his shape now, blended from SHAPES
+//   LEGS, partPoint, neckPivotAt, pawRest   a quadruped's (world/quadruped.mjs)
 
 import { quadruped } from "../../world/quadruped.mjs";
 import { mix } from "../../world/blend.mjs";

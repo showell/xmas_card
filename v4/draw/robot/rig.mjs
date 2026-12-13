@@ -1,6 +1,7 @@
-// A robot's rig in the world: where every part of him is, from his place,
-// heading and pose numbers, worked out as v1's art works out its joints
-// (v1's joints), in three dimensions.
+// A robot's rig in the world: where every part of him is, from his place
+// and heading (`o`: { x, z, heading }) and his pose, his knees and elbows
+// worked out as v1's art works out its joints (world/reach.mjs), in three
+// dimensions.
 //
 // His own frame: [forward, up, side] in his units (100 to the metre, times
 // `k`, his scale), side positive to his right, origin between his feet.
@@ -9,11 +10,19 @@
 // his shoulders by `headTurn` (radians, to his right positive) and tips
 // forward with half his lean and `headTilt`.
 //
-//   pose: { hip, lean, twist, headTurn, headTilt, droop, feet: [left, right] { dx, lift },
-//           hands: [left, right] null (hanging, swung by `armSwing`) or
-//           { x, y, s } (forward, up negative, side, his units) }
+//   pose: { hip (its height), lean (radians, forward positive), twist,
+//           headTurn, headTilt (radians), droop (0 to 1, the antenna),
+//           feet: [left, right] { dx (forward), lift },
+//           hands: [left, right] null (hanging, swung by `armSwing`, -1 to 1)
+//           or { x, y, s } (forward, up negative, side) }, lengths in his units
 //
 //   rig(o, pose, k) -> { at, upper, headAt, head, torso, legs, arms, neck }
+//   at(f, u, s), upper(f, u, s), headAt(f, u, s) -> [x, y, z] metres: a point
+//     of his own frame with his hips, of his upper body, of his head (below);
+//   legs [{ side, hip, knee, foot, heel, toe }], arms [{ side, shoulder,
+//     elbow, hand }]: world points, left (side -1) first;
+//   torso { base, height, up, fore }, head { neck, up, fore, droop }, neck:
+//     in his own [forward, up] (f, u), his units.
 
 import { reach } from "../../world/reach.mjs";
 import { SIZE } from "./build.mjs";

@@ -3,10 +3,17 @@
 // held or falling), and his owner's legs; and, since he is aware of how
 // they move, his owner and the tree where they will be a moment from now
 // (`AHEAD` seconds on at his owner's pace and turn).
+//
+//   inHisWay(world, owner) -> obstacles   each { box | segment | circle, clear }
+//
+// `clear` is how far (metres) he keeps from each. While his owner moves,
+// his owner and the tree he holds are each placed three times: now, half
+// of AHEAD on, and AHEAD on.
 
 import { ends } from "../../props/tree.mjs";
 import { footprint } from "../../props/truck.mjs";
 
+// How far ahead he predicts them (seconds).
 const AHEAD = 1.0;
 
 export function inHisWay(world, owner) {

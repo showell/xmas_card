@@ -6,6 +6,16 @@
 // cheat, AWAY. His body turns to keep it within his neck's reach
 // (REACH_SAFE), and if it ever could not, the scene stops rather than show
 // him looking away (gazesOn).
+//
+//   NECK, REACH_SAFE, AWAY                 his neck's limits and the cheat (radians)
+//   aimAt(me, p) -> { heading, pitch }     from his neck pivot to p [x, y, z]
+//   awayFromCamera(me, camera) -> heading
+//   gazeAt(me, p, camera) -> { heading, pitch }   where he looks to see p
+//   gazeToward(me, to, camera)             turns `me.gaze` one frame toward `to`
+//   keepsInReach(heading, toOwner) -> heading      for his body
+//   gazesOn(me, view, point, what) -> point        turns `me.gaze`, asserts the invariant
+//
+// Headings are radians, 0 north, +pi/2 east; pitch is radians, up positive.
 
 import { DT } from "../../world/clock.mjs";
 import { wrap, headingTo } from "../../world/ground.mjs";
@@ -15,11 +25,12 @@ import { outsideCone, crossesAway } from "../../look/away_cheat.mjs";
 import { shouldersOf } from "../../world/spine.mjs";
 import { neckPivotAt } from "./skeleton.mjs";
 
-// How far his head turns from his shoulders (radians, across), how far up
-// or down, and how quickly it turns. Where it pivots is his skeleton's
+// How far his head turns from his shoulders (radians, either way), how far
+// down and up (radians), and how quickly it turns (radians a second). Where it pivots is his skeleton's
 // (skeleton.mjs).
 export const NECK = { turn: 2.0, pitch: [-0.6, 1.0], rate: 6 };
-// How far round his owner may get before his body turns to keep him in reach.
+// How far round his owner may get from his heading (radians) before his
+// body turns to keep him in reach: the neck's turn less 0.2 to spare.
 export const REACH_SAFE = NECK.turn - 0.2;
 // The cheat: he never looks within AWAY (a fifth of a right angle) of
 // straight away from the camera (look/away_cheat.mjs).
@@ -45,8 +56,9 @@ export function keepsInReach(heading, toOwner) {
   return Math.abs(off) > REACH_SAFE ? wrap(toOwner + Math.sign(off) * REACH_SAFE) : heading;
 }
 
-// His gaze on a point (`what` names it, for the error), within his neck's
-// reach of his shoulders; and the invariant, asserted. Returns the point.
+// His gaze on a point (`what` names it, for the error): turns his gaze
+// toward it, then asserts the invariant, throwing if his gaze is past his
+// neck's turn from his shoulders or past its pitch. Returns the point.
 export function gazesOn(me, view, point, what) {
   const camera = view.world.camera;
   gazeToward(me, gazeAt(me, point, camera), camera);

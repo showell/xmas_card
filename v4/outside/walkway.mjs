@@ -1,4 +1,8 @@
 // The walk up to the front door: straight from the kerb, as wide as the door.
+// Metres; x east, z north.
+//
+//   place(door, kerb) -> { x0, x1, z0, z1 }
+//   draw(prims, cam, walkway)
 
 import { groundPatch } from "../draw/painter.mjs";
 

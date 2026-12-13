@@ -5,6 +5,8 @@
 // always shows, eyes.mjs).
 //
 //   dogFigure(cam, o, t) -> { d, name, draw(ctx) }, a figure for the painter
+//   cam a projected camera (crew/projection.mjs); o the dog's stored
+//   numbers; t the frame's time (seconds), for his wag
 
 import { rig } from "./rig.mjs";
 import { eyesShown } from "./eyes.mjs";
@@ -13,7 +15,8 @@ import { quadrupedFigure } from "../quadruped/figure.mjs";
 
 const C = { fur: "#c79a5b", far: "#a47940", line: "#7a5428", chest: "#e2c28c", ear: "#7d5528", nose: "#1c1c1c", eye: "#2a1a0c" };
 
-// An eye: its white, and the pupil toward what he looks at.
+// An eye at screen circle c: its white, and the pupil shifted toward where
+// `o.look` (a world point, if any) is on the screen.
 function eye(ctx, c, o, scr) {
   const look = o.look ? scr(o.look) : null;
   ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, 7); ctx.fill();

@@ -1,8 +1,12 @@
-// The cat's drawn parts beyond his skeleton (actors/cat/skeleton.mjs): his
-// head, from the neck's pivot (turned straight ahead, level): a round
-// skull, a short muzzle, a small pink nose, almond eyes, and pointed ears
-// standing up, which flick (`pose.flick`); and how thick his legs and tail
-// are.
+// The cat's drawn parts beyond his skeleton (actors/cat/skeleton.mjs), in
+// metres.
+//
+//   HEAD   his head, from the neck's pivot (turned straight ahead, level),
+//          [forward, up, side, radius]: a round skull, a short muzzle, a
+//          small nose, the eye (on his right; mirrored for the left)
+//   ears(o, side) -> [[f, u, s], ...]   a pointed ear standing up, on his
+//          `side` (-1 left, 1 right), which flicks (`pose.flick`)
+//   LEG, TAIL   how thick his legs and tail are, root to tip
 
 export const HEAD = {
   skull: [0.04, 0.035, 0, 0.05], muzzle: [[0.082, 0.012, 0, 0.026]], nose: [0.106, 0.02, 0, 0.008],

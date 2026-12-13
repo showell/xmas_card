@@ -1,8 +1,13 @@
-// The snowy firs in a row behind the houses.
+// The snowy firs in a row behind the houses, each a 7 m triangle with a
+// snowy tip. Metres; x east, z north.
+//
+//   place(houseBox) -> [[x, z], ...]
+//   draw(prims, cam, firs)
 
 import { random } from "../world/random.mjs";
 
-// Sixteen firs, starting west of the house and ten metres behind it.
+// Sixteen firs about 4.6 m apart, from 24 m west of the house's west wall,
+// 10 to 13 m behind its back wall; seeded, so the same every run.
 export function place(house) {
   const out = [];
   for (let i = 0; i < 16; i++) out.push([house.x0 - 24 + i * 4.6 + 2 * random(71, i), house.z1 + 10 + 3 * random(72, i)]);

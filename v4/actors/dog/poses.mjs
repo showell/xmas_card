@@ -3,11 +3,11 @@
 // neck's pivot, where his head turns; legs [forward, up] joint by joint
 // (root to paw), at `apart` to each side; the tail, base to tip.
 //
-//   stand, lying (a sphinx), propped (up on his front legs, his back legs
-//   still folded), sit
+//   POSES: { stand, lying (a sphinx), propped (up on his front legs, his
+//   back legs still folded), sit }
 //
-// Only the numbers: how they blend and where they are in the world is the
-// skeleton's (skeleton.mjs).
+// Only the numbers: how they blend is pose_blend.mjs's, and where they are
+// in the world the skeleton's (skeleton.mjs).
 
 export const POSES = {
   stand: {

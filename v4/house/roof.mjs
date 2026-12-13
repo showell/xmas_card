@@ -3,7 +3,10 @@
 // apart: `overW`, `overE`, so a roof against a taller wall stops at it);
 // and the gable triangles on its two ends. Each slope is laid in one-metre
 // strips, each sorted at its eave edge, so the eave always paints over the
-// top of the wall beneath it.
+// top of the wall beneath it. The two end walls below the gables and the
+// back wall are drawn here too, in `wall`'s colour, shaded. Metres; y up.
+//
+//   draw(prims, cam, { x0, x1, z0, z1, eaves, rise, over?, overW?, overE?, wall })
 
 import { poly, face, faces, shade } from "../draw/painter.mjs";
 import { ROOF, ROOF_EDGE } from "./palette.mjs";

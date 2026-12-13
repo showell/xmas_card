@@ -5,9 +5,24 @@
 // changes at a bounded rate up to a bounded top speed, so every move eases
 // in and out and nothing jumps.
 //
-//   camera: { yaw, tilt, fov, yawRate, tiltRate, fovRate, position } (yaw: radians,
-//   0 north, +pi/2 east; position [x, y, z], where it stands, for whoever
-//   needs to know where the camera is)
+//   camera: { yaw, tilt, fov, yawRate, tiltRate, fovRate, position }
+//     yaw a heading (radians, 0 north, +pi/2 east); tilt radians; fov
+//     degrees across the frame; each rate per second; position [x, y, z]
+//     (metres), where it stands, for whoever needs to know
+//
+//   POSITION              where the tripod stands, [x, y, z] metres
+//   ASPECT                the frame's height over its width (9/16)
+//   LIMITS                the head's top rates (degrees a second) and
+//                         accelerations (degrees a second, each second)
+//   start() -> camera     at rest on the establishing wide
+//   lens(camera) -> { position, aim, fovDegrees }   for crew/projection.mjs
+//   bearing([x, z]) -> heading (radians) of a ground point from the camera
+//   below([x, z], y = 0) -> radians below the horizon of a point y metres up
+//   halfHeight(fov) -> radians, half the frame's height at fov (degrees across)
+//   step(camera, want)    one frame: moves by its rates, then eases them
+//                         toward want { yaw, tilt, fov } (or holds them, if
+//                         want is null)
+//   WIDE                  the establishing wide, as a lens
 
 import { DT } from "../world/clock.mjs";
 import { easedRate } from "../pace/eased_axis.mjs";
@@ -20,7 +35,8 @@ export const POSITION = [lotMid - 1.5, 5.6, -15.8];
 export const ASPECT = 9 / 16;
 // The establishing wide, aimed at the middle of the lot: the whole house.
 const WIDE_AIM = [lotMid, 1.9, PLAN.F - 2], WIDE_FOV = 48;
-// The head's limits: degrees a second, and degrees a second each second.
+// The head's limits: degrees a second, and degrees a second each second
+// (the fov's in degrees of field of view).
 export const LIMITS = { yawRate: 5, yawAccel: 4, tiltRate: 3, tiltAccel: 2.5, fovRate: 11, fovAccel: 9 };
 const RAD = Math.PI / 180;
 

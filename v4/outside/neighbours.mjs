@@ -1,10 +1,17 @@
 // The neighbours' houses: one each side of his lot, three across the street
 // (the middle one is the house the establishing wide is shot from, so the
-// camera's own house is left out when the camera is at its front).
+// camera's own house is left out when the camera is at its front). Each is a
+// box with a gable roof and a row of windows on its front. Metres; x east,
+// z north, y up.
+//
+//   place(westHedge, eastHedge, acrossX) -> [{ x0, x1, z0, z1, h, wall, facing }, ...]
+//   draw(prims, cam, houses)
 
 import { face, shade } from "../draw/painter.mjs";
 
-// Beside his hedges (west, east), and across the street from `acrossX`.
+// Beside his hedges (west, east), and across the street, the middle one
+// centred on x = `acrossX`. `h` is a house's wall height, `facing` the side
+// its front is on.
 export function place(west, east, acrossX) {
   const cx = acrossX;
   return [
@@ -16,6 +23,9 @@ export function place(west, east, acrossX) {
   ];
 }
 
+// Each house's front in one-metre tiles, its ends and gables, its back, its
+// roof and its front windows; a house is left out when the camera is inside
+// its width and within a metre of its front.
 export function draw(prims, cam, houses) {
   for (const h of houses) {
     const front = h.facing === "south" ? h.z0 : h.z1, out = h.facing === "south" ? -1 : 1, back = h.facing === "south" ? h.z1 : h.z0;

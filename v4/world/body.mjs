@@ -5,7 +5,12 @@
 // the velocity, and it changes at a bounded rate. So nothing jumps: a body
 // can change its mind in a frame, but not where it is.
 //
-// A body in the air is flight.mjs's; its pose numbers ease by ease.mjs.
+// A body in the air moves by flight.mjs; pose numbers ease by ease.mjs.
+//
+//   stepWalker(w, controls, gait, dt = DT)   moves `w` one frame, in place
+//
+// Units: metres, seconds, radians (headings 0 north, +pi/2 east); speed in
+// m/s (negative backs up), yaw in rad/s.
 
 import { DT } from "./clock.mjs";
 import { dirOf, wrap } from "./ground.mjs";
@@ -13,7 +18,8 @@ import { clamp, approach } from "./numbers.mjs";
 
 // A walker: { x, z, heading, speed, yaw (its turn rate), odometer }.
 // `controls` is { speed, heading } (what the actor wants), `gait` the
-// body's limits: { accel, decel, yawRate, yawAccel }.
+// body's limits: { accel, decel (m/s each second), yawRate (rad/s),
+// yawAccel (rad/s each second) }. `odometer` is the metres walked.
 export function stepWalker(w, controls, gait, dt = DT) {
   // The position, from last frame's velocity.
   const [dx, dz] = dirOf(w.heading);

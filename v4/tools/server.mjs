@@ -1,4 +1,4 @@
-// A static file server on loopback, for the pages the tools drive (ES
+// server.mjs: a static file server on loopback, for the pages the tools drive (ES
 // modules don't load from file://). It serves fixed folders under fixed
 // prefixes and nothing else: a path that leaves its folder is a 404.
 //

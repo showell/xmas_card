@@ -1,6 +1,27 @@
 // The wife: her body and what she knows how to do. She is the house's
 // primary: she acts on her cues and fixes what she sees.
 //
+//   name                           "wife"
+//   gait, poseRates                her body's limits (see v4/README.md, Actors)
+//   ARM_REACH                      how far her hand reaches, metres
+//   start(spot, heading, { holdingKnob }) -> me
+//   tasks                          walk (`to`, a spot), "faces" (`heading`), and
+//                                  her door tasks (wife/door_tasks.mjs)
+//   standing(me, view)             still, watching the dog at the door
+//   reachesKnob(me, angle) -> bool  can her hand reach the knob, the door
+//                                  open `angle` radians
+//
+// Her state, `me`: { x, z, heading, doorHeading, speed, yaw, odometer, at,
+// pose, holdingKnob }: `at` is the spot she stands on (world/places.mjs
+// SPOTS), written by her tasks when she arrives; `doorHeading` is her line
+// out through the doorway; `holdingKnob`, her hand on the door's knob,
+// written by her door tasks. Her pose numbers, which draw/figures.mjs gives
+// her robot rig:
+//
+//   reach      her right hand out to the knob, 0 hanging .. 1 on it
+//   headTilt   her head tipped down, radians
+//   lean       her upper body bent forward at the hip, radians
+//
 // Her parts, each its own module under wife/: what she does at the front
 // door (door_tasks.mjs), and her eyes on the dog (watches_dog.mjs).
 
@@ -13,33 +34,38 @@ import { doorTasks } from "./wife/door_tasks.mjs";
 import { watchesDog } from "./wife/watches_dog.mjs";
 
 export const name = "wife";
+// m/s/s, and radians a second (and a second squared) for turning.
 export const gait = { accel: 1.4, decel: 2.0, yawRate: 2.4, yawAccel: 8 };
+// Her walking speed, m/s.
 const WALK = 1.1;
 // How far her hand reaches from where she stands.
 export const ARM_REACH = 0.95;
 export const poseRates = { reach: 3, headTilt: 2.5, lean: 1.2 };
 
-// `holdingKnob`: she starts with her hand on the front door's knob, facing the doorway.
+// She starts on SPOTS[spot] facing `heading` (radians), which is also her
+// line through the doorway; `holdingKnob`: her hand on the front door's knob.
 export function start(spot, heading, { holdingKnob = false } = {}) {
   const [x, z] = SPOTS[spot];
   return { x, z, heading, doorHeading: heading, speed: 0, yaw: 0, odometer: 0, at: spot, pose: { reach: holdingKnob ? 1 : 0, headTilt: 0, lean: 0 }, holdingKnob };
 }
 
 export const tasks = {
+  // She walks from where she is to the spot `to`, along the house's walks.
   walk(me, view, s, mem) {
     mem.points = mem.points ?? path(me.at, s.to);
     const out = followPath(me, mem.points, mem, WALK, gait);
     if (out.done) me.at = s.to;
     return { walk: out, pose: { reach: 0, headTilt: 0 }, done: out.done };
   },
+  // She turns on the spot to face `heading` (radians).
   "faces"(me, view, s) {
     return { walk: { speed: 0, heading: s.heading }, pose: { reach: 0, headTilt: 0 }, done: turnedTo(me, s.heading, 0.06, 0.15) };
   },
   ...doorTasks(gait),
 };
 
-// Standing: still, her hand on the knob if she has it, watching the dog
-// while she is at the door.
+// Standing: still, her hand on the knob if she has it; at the door with her
+// hand on the knob, she watches the dog.
 export function standing(me, view) {
   if (me.at === "at the door" && me.holdingKnob) {
     const look = watchesDog(me, view.world);
@@ -48,5 +74,6 @@ export function standing(me, view) {
   return { walk: { speed: 0, heading: me.heading }, pose: { reach: me.holdingKnob ? 1 : 0, headTilt: 0 } };
 }
 
-// Can her hand reach the door's knob from where she stands?
+// Can her hand reach the door's knob from where she stands, the door open
+// `angle` radians? (The tests hold her to it while she holds the knob.)
 export const reachesKnob = (me, angle) => dist([me.x, me.z], doorEdge(angle)) < ARM_REACH;

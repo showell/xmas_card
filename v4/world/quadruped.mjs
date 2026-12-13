@@ -6,7 +6,13 @@
 // on something). His front parts (`front`: their names) go with his
 // shoulders, his `mid` halfway, the rest with his hips.
 //
+// Metres. A body `o` is { x, z, heading, bend, y? } (spine.mjs).
+//
+//   LEGS   leg name -> [which ("front" or "hind"), side (-1 left, +1 right)]
 //   quadruped({ shapeOf, spineAt, front }) -> { LEGS, partPoint, neckPivotAt, pawRest }
+//     partPoint(o, part, f, u, s) -> [x, y, z]
+//     neckPivotAt(o) -> [x, y, z]
+//     pawRest(o, leg) -> [x, z]
 
 import { bodyPoint } from "./spine.mjs";
 

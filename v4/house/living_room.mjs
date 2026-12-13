@@ -1,10 +1,15 @@
 // The living room, east of the hall through an arch: its front window, near
-// the door, with the cat's sill inside it.
+// the door, with the cat's sill inside it. Metres; x east, z north, y up.
+//
+//   SIZE                     its width, its window, the sill's depth, the arch's span from the front wall
+//   place(box) -> { box, window, sill, arch, spots }
 
 import * as windows from "./windows.mjs";
 
 export const SIZE = { width: 4.1, windowWidth: 1.6, windowFromWest: 0.9, sillDepth: 0.45, arch: [0.0, 3.0] };
 
+// The living room in `box`; its west wall is the hall's east wall, where the
+// arch is.
 export function place(box) {
   const F = box.z0;
   // Its shade is half down: below it we see the cat on the sill, and the

@@ -1,6 +1,8 @@
 // Lying, the dog watches (watches.mjs): only his neck turns; his body
 // never turns on the ground. (At attention, he turns as a dog does:
 // attention.mjs.)
+//
+//   liesWatching(me, view) -> decision   { posture "lying", look, pose }
 
 import { gazesAtFocus } from "./watches.mjs";
 

@@ -1,5 +1,8 @@
 // A looker's focus: the one he looks at, by name, and the point on him he
-// looks at. One who rides is where his vehicle is.
+// looks at. One who rides is where his vehicle (the truck) is. Metres.
+//
+//   whereIs(world, who) -> [x, z]
+//   focusPoint(world, who, y) -> [x, y, z]
 
 // Where an actor is on the ground, [x, z] (his vehicle, while he rides).
 export function whereIs(world, who) {

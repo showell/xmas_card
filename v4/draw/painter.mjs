@@ -1,7 +1,28 @@
-// The painter's helpers (v1's world.js): polygons clipped at the near
-// plane, faces culled when they face away, each pushed as a primitive with
-// its depth so the frame can paint far to near.
+// The painter's helpers, shared by everything drawn in the world: world
+// polygons ([x, y, z] in metres) projected through a camera and clipped at
+// its near plane, faces culled when they face away, and each pushed as a
+// primitive { d, draw(ctx) }, d its depth in metres from the camera, so the
+// frame (draw.mjs) can paint far to near. `cam` is a projected camera
+// (crew/projection.mjs); `prims` is the frame's list of primitives.
+//
+//   screenPoly(cam, pts) -> [{ x, y }] pixels, or null if under three
+//                           corners lie in front of the near plane
+//   fillPoly(ctx, sp, fill, stroke?)    fills (and outlines) a screen polygon
+//   poly(cam, pts, fill, stroke?) -> draw(ctx)   a world polygon's painter
+//   centre(pts) -> [x, y, z]            the average of the points
+//   faces(cam, n, p) -> boolean         a face at p with normal n is turned
+//                                       toward the camera
+//   face(prims, cam, pts, normal, fill, stroke, bias = 0)   pushes a polygon,
+//                           culled if its normal faces away (normal null:
+//                           never culled), sorted at its centre's depth
+//                           less `bias` metres
+//   groundPatch(prims, cam, corners, color)   a patch on the ground (below)
+//   shade(hex, k = 0.85) -> "rgb(...)"  a "#rrggbb" colour darkened by k
+//   clipTo(ctx, cam, pts) -> boolean    clips the context to a world
+//                                       polygon; false if it is behind
+//   wallTiles(prims, cam, wall)         a wall in tiles (below)
 
+// A world polygon on the screen, clipped at the camera's near plane.
 export function screenPoly(cam, pts) {
   const v = pts.map(cam.view), out = [];
   for (let i = 0; i < v.length; i++) {

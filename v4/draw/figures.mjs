@@ -1,21 +1,34 @@
-// The figures: the dog from his rig (dog/figure.mjs) and the robots from
-// theirs (robot/figure.mjs), each seen truly from every angle. Each reads
-// only its actor's numbers: position, heading, speed, odometer and pose;
-// the dog also his posture, gaze and what he looks at. A pose the drawing
+// The figure of one walking actor, by name: the dog from his rig
+// (dog/figure.mjs), the husband and the wife from the robot's
+// (robot/figure.mjs), each seen truly from every angle. The cat is not
+// drawn here: the house draws him on his sill (cat/figure.mjs). A figure
+// reads only its actor's numbers: position, heading, speed, odometer and
+// pose; the dog also his posture, gaze and what he looks at. This module
+// turns a robot's actor numbers into a pose for his rig; a pose the robot
 // can't show truly is refused (robot/build.mjs canDraw), never drawn wrong.
+//
+//   figure(cam, name, o, t) -> { d, draw(ctx), name }   cam a projected
+//                              camera (crew/projection.mjs); o the actor's
+//                              stored numbers; t the frame's time (seconds)
+//   ROBOT_SCALE                the husband's size against v1's robot (1.3)
 
 import { walkFeet } from "./robot/walk.mjs";
 import { dogFigure } from "./dog/figure.mjs";
 import { robotFigure } from "./robot/figure.mjs";
 import { COLOURS, WIFE, canDraw } from "./robot/build.mjs";
 
+// A robot's stride, in his units (100 to the metre, times his scale).
 const STRIDE = 26;
 // The husband is cast big: v1's figure at 1.3, about 2.1 m.
 export const ROBOT_SCALE = 1.3;
 
-// A robot's pose for his rig, from his actor's numbers: his feet walking
-// (v1's walk: each foot planted while he passes over it), his hands where
-// his pose puts them or hanging, swinging with his stride.
+// A robot's pose for his rig (robot/rig.mjs), from his actor's numbers and
+// his scale `k`: his feet walking while his speed is over 0.05 m/s
+// (robot/walk.mjs: each foot planted while he passes over it), else
+// standing; the husband's hands where his pose puts them while
+// `pose.hands` is 1 (`h0x`..`h1s`, his units), the
+// wife's right hand reaching by `pose.reach`, other hands hanging and
+// swinging with the stride.
 function robotPose(name, o, k) {
   const p = o.pose, along = (o.odometer * 100) / k, moving = Math.abs(o.speed) > 0.05;
   const g = moving ? walkFeet(along, STRIDE, 7, 1) : { feet: [{ dx: -5, lift: 0 }, { dx: 6, lift: 0 }], bob: 0 };

@@ -1,6 +1,13 @@
 // The story's constraints on the world, as invariants. Every size and place
 // is chosen to satisfy these; change a size and these say whether the story
-// still holds. They check the plan, not any picture.
+// still holds. They check the plan, not any picture: the shades and the
+// cat's sill; the tree taller than the front door and shorter than the
+// ceiling; the husband big but through the door; the tree carried at its
+// middle; the truck parked about 7 m from the doorstep, wholly on the
+// driveway, the tree set down halfway on the lawn; one storey; every room
+// reached from the hall; a walk from the oven to the door; the hedges; and
+// the establishing wide holding the house, the driveway and the action.
+// Metres.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PLAN } from "../world/plan.mjs";

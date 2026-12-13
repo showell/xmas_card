@@ -1,11 +1,21 @@
-// How the front door swings: an angle (0 shut, up to its stop) and an
-// angular velocity. A hand's push changes the velocity; two frictions slow
-// it: the air's drag, more the faster it swings, and the hinge's, a steady
-// drag that brings a coasting door to rest at a definite angle (and holds
-// it there against a push too weak to beat it). The stop holds it;
-// shutting it on the frame latches it, with a thunk.
+// How the front door swings: an angle (radians, 0 shut, up to its stop,
+// opening inward) and an angular velocity (radians a second). A hand's push
+// changes the velocity; two frictions slow it: the air's drag, more the
+// faster it swings, and the hinge's, a steady drag that brings a coasting
+// door to rest at a definite angle (and holds it there against a push too
+// weak to beat it). The stop holds it; shutting it on the frame latches it,
+// with a sound ("the front door shuts").
 //
-//   door: { angle, omega, push }
+// The world's door state is { angle, omega, push }; `push` is the hand's
+// angular acceleration this frame (radians a second, each second).
+//
+//   FRONT_DOOR                     { hinge, width, height, stopRadians }, from the plan
+//   HINGE                          the hinge's friction
+//   swingOn(omega, push) -> omega  one frame's change in the swing, no stop or latch
+//   stepDoor(world)                step 1 of the frame: the door moves, stops, latches
+//   guide(door, target, opts?) -> push   a hand on the knob steering toward an angle
+//   fromPanel([x, z], angle) -> metres   how far a point is from the door's panel
+//   doorEdge(angle) -> [x, z]      the door's free edge, where the knob is
 
 import { DT } from "../world/clock.mjs";
 import { PLAN } from "../world/plan.mjs";

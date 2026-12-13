@@ -30,8 +30,9 @@ Every frame (`world/sim.mjs`), in this order:
    frame (`world/body.mjs`). A body that moves by its limbs (the dog
    stepping round) moves by them now. A body can change its mind in a
    frame, but not where it is.
-6. **Carried objects follow** their actor, and a rider his vehicle. Then
-   the crew perceive the set as it now is and work the camera.
+   Then the crew perceive the set and work the camera (carried things
+   still where they were).
+6. **Carried objects follow** their actor, and a rider his vehicle.
 
 What an actor does in a frame, others perceive in the next: a sound made
 at frame *n* is heard at *n + 1*.
@@ -88,8 +89,9 @@ says where the frame's edges go.
 
 Drawing reads plain numbers from a stored frame (places, headings, pose
 numbers) and nothing else: no story, no timing. `draw/draw.mjs` draws one
-frame through one camera; everything in it draws itself, sorted far to
-near (`draw/painter.mjs`).
+frame through one camera; everything in it pushes primitives with their
+depths (`draw/painter.mjs` builds them), and `draw.mjs` paints them far to
+near.
 
 **All four actors are 3-D models**, rigs in the world projected through
 the camera, true from every angle; they twist, lean, and use their
@@ -133,16 +135,16 @@ of the thing that has it.
 
 | Folder | What it holds |
 |---|---|
-| `world/` | the lot (`plan.mjs`: the house and the exterior placed together, the truck's parking and the story's spots), the lot as actors use it (`places.mjs`: rooms, walks, walls), the frame loop (`sim.mjs`) and its `clock`; bodies: a walker (`body.mjs`), a body in the air (`flight.mjs`), a body that bends (`spine.mjs`), a quadruped's skeleton (`quadruped.mjs`), pose numbers easing (`ease.mjs`), blending shapes (`blend.mjs`); hearing a sound start (`hearing.mjs`); geometry: points and headings (`ground.mjs`), `numbers`, segments (`segments.mjs`) and ways round obstacles (`ways.mjs`) |
+| `world/` | the lot (`plan.mjs`: the house and the exterior placed together, the truck's parking and the story's spots), the lot as actors use it (`places.mjs`: rooms, walks, walls), the frame loop (`sim.mjs`) and its `clock`; bodies: a walker (`body.mjs`), a body in the air (`flight.mjs`), a body that bends (`spine.mjs`), a quadruped's skeleton (`quadruped.mjs`), pose numbers easing (`ease.mjs`), blending shapes (`blend.mjs`), a two-bone limb reaching (`reach.mjs`, in the robots' art units); a seeded random (`random.mjs`); hearing a sound start (`hearing.mjs`); geometry: points and headings (`ground.mjs`), `numbers`, segments (`segments.mjs`) and ways round obstacles (`ways.mjs`) |
 | `pace/` | how fast to go: `braking` (the fastest that still stops in time), `follow_path` (along points, face first), `turning` (how a turn slows a body; when a turn is done), `eased_axis` (an axis that eases in and out) |
 | `look/` | aiming a head, eye or lens: `focus` (where the one looked at is), `predict` (where someone is headed), `aim` (yaw and tilt at a point), `turn_toward` (at a bounded rate), `away_cheat` (never straight away from the camera) |
 | `actors/` | the four actors and their parts: `dog/` (size, poses, skeleton, gaits, owner, neck and gaze, what he watches, the dart out, lying down, lying watching, attention, which paw steps next, a paw step, standing up, turning on his feet, standing watching, keeping by his owner, what is in his way, where beside him), `cat/` (shapes, skeleton, pose numbers, head aim, watching, at rest, the jump down), `wife/` (her door tasks, her eyes on the dog) |
-| `props/` | the `tree` (in the bed, held, falling, and the rules for carrying it), the `truck` and `truck_turn` (how it is driven in) |
+| `props/` | the `tree` (in the bed, held, falling, and the rules for carrying it) and its look (`tree_art`), the `truck`, its look (`truck_art`) and `truck_turn` (how it is driven in) |
 | `house/` | the house (`house.mjs`) composed of its rooms, `front_door`, `windows`, `roof` and `lights`; how the front door swings (`door_opening.mjs`) and coasts (`door_coast.mjs`) |
 | `outside/` | the exterior (`exterior.mjs`): `yard`, `road`, `sidewalk`, `driveway`, `walkway`, `hedges`, `neighbours`, `firs` |
 | `crew/` | camera 1: the `tripod` and its `operator` |
 | `scenes/` | each scene's call sheet and its continuity |
-| `draw/` | a frame through a camera (`draw.mjs`); each actor's figure (`figures.mjs`): `robot/` (`build`: sizes, colours and what it can draw; `rig`; `figure`), `quadruped/` (`rig`, `figure`), `dog/` and `cat/` (their parts, rig and figure, the dog's trot and eyes); helpers (`painter`, `shapes`, `faces_camera`, `stand_up`) |
+| `draw/` | a frame through a camera (`draw.mjs`); the actors' figures (`figures.mjs`; the cat, seen through his window, is drawn by the house): `robot/` (`build`: sizes, colours and what it can draw; `rig`; `figure`), `quadruped/` (`rig`, `figure`), `dog/` and `cat/` (their parts, rig and figure, the dog's trot and eyes); helpers (`painter`, `shapes`, `faces_camera`, `stand_up`) |
 | `tests/` | invariants: the story's sizes (`story`), the scene's continuity, cues and physics (`arrival`), the camera (`camera`), each model's art (`dog_art`, `robot_art`, `cat_art`) |
 | `tools/` | looking and checking (below) |
 
@@ -153,7 +155,7 @@ of the thing that has it.
 - **Size things to the story first.** Every dimension serves a constraint
   the story sets: the tree is taller than the front door (2.1 m) and
   shorter than the ceiling (2.6 to 3.0 m); the husband is big (about
-  2.1 m); the walk from the parked truck to the front door is about 8 m.
+  2.1 m); the walk from the parked truck to the doorstep is about 7 m (6 to 8).
   State each as a test in `tests/story.test.mjs`.
 - **Plan the yard as carefully as the house.** The action is on the lawn
   and the driveway: where the truck parks, where the tree is set down,
@@ -245,4 +247,6 @@ From the repo's root:
     node v4/tools/record.mjs <out file>           # every frame hashed, for refactors
 
 To open `play.html`, serve the v4 folder over http (ES modules don't load
-from `file://`); v4 needs nothing outside it.
+from `file://`); the card needs nothing outside the v4 folder. The browser
+tools (frames, closeup, the sheets) drive headless Chromium through
+roc-apps' `tools/chromium.mjs`, a sibling checkout.

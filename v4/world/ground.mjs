@@ -1,5 +1,11 @@
 // Points and headings on the ground, [x, z] in metres. Headings are
 // radians with the direction [sin h, cos h]: 0 is north, +pi/2 east.
+//
+//   dirOf(h) -> [x, z]            the unit direction of heading h
+//   headingTo(from, to) -> h      the heading from one point to another
+//   wrap(a) -> a in -pi .. pi
+//   between(a, b, e) -> [x, z]
+//   dist(p, q) -> metres
 
 export const dirOf = (h) => [Math.sin(h), Math.cos(h)];
 export const headingTo = (from, to) => Math.atan2(to[0] - from[0], to[1] - from[1]);

@@ -1,6 +1,11 @@
-// The task: told to lie down, the dog stops where he is, turns on his feet
-// to face his owner, and lies down facing him, and stays down: from now
-// on he watches from there (his standing orders, `me.down`).
+// The task "lies down": the dog stops where he is, turns on his feet to
+// face his owner (turns_on_feet.mjs), lies down facing him, and stays
+// down: from then on he watches from there (his standing orders, `me.down`).
+//
+//   liesDown(me, view, s, mem) -> decision   done once he faces his owner
+//
+// Writes `me.down` (true) and `mem.facing`; his gaze is on his owner
+// throughout (watches.mjs).
 
 import { headingTo } from "../../world/ground.mjs";
 import { ownerOf } from "./owner.mjs";

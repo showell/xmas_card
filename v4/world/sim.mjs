@@ -1,18 +1,20 @@
-// The frame loop: a scene runs once, frame by frame, and is stored; the
-// screen only reads the stored frames. Each frame, in this order:
+// The frame loop: a scene runs once, frame by frame (DT seconds each,
+// clock.mjs), and every frame is stored; the player only reads the stored
+// frames. Each frame, in this order:
 //
 //   1. Free objects move on their momentum from the last frame (the door
 //      swinging, the tree falling).
 //   2. Carried objects wait for their actor.
 //   3. Actors perceive the world: the free objects as they now are, the
-//      others where they were, the sounds of the last frame, and the
-//      choices already made this frame.
+//      others where they were, the sounds and events of the last frame,
+//      and the choices already made this frame.
 //   4. Actors choose, in order: the scene's primary first, then the rest by
-//      rank (wife, husband, cat, dog). The dog always reacts.
+//      rank (wife, husband, cat, dog). The primary is always the wife or
+//      the husband, so the dog always chooses last and reacts to everyone.
 //   5. Actors move: positions from last frame's velocities, then the new
 //      accelerations (body.mjs); a body that moves by its limbs (a dog
 //      stepping round) moves by them (`movesLimbs`). A hand on the door
-//      pushes it.
+//      pushes it. Then the crew perceive the set and work the camera.
 //   6. Carried objects move with their actor; a rider with his vehicle.
 //
 // What actors perceive of each other's doings: sounds (heard by whoever is
@@ -23,10 +25,17 @@
 // `saw`: everything this actor has heard or seen so far), since what they
 // tell has happened.
 //
-// An actor's choices come from its directions (the call sheet: a list of
-// steps, each maybe waiting on a cue it must perceive) and, when it has no
-// step under way, its standing orders. Nothing here knows a story time:
-// the scene runs until its call sheet is done.
+// An actor's choices come from its directions (its call sheet: a list of
+// steps `{ do, cue, react, ... }`, each perhaps waiting on a cue it must
+// perceive) and, when it has no step under way, its standing orders.
+// Nothing here knows a story time: the scene runs until it says it is
+// over, and throws past MAX_SECONDS.
+//
+//   run(scene) -> { frames, dt, seconds, end }
+//     scene: { name, start(), primary(world), cast, crew, over(world), endState(world) }
+//     cast[name] and crew[name]: an actor module plus its `steps`
+//     frames: a deep copy of the world at each frame, frame 0 at "action"
+//   RANK: the actors' names in the order they choose, after the primary
 
 import { DT } from "./clock.mjs";
 import { stepFlight } from "./flight.mjs";
@@ -98,7 +107,10 @@ function perceive(me, world, decided, sounds, events) {
 }
 
 // One actor's choice this frame: its current step, if its cue has come
-// (and its reaction time passed), else its standing orders.
+// (and its `react` seconds have passed since), else its standing orders.
+// A step that reports `done` ends, and the next step is tried in the same
+// frame; if the finished step also says `keep`, its own decision is this
+// frame's instead.
 function choose(cast, me, view) {
   const steps = cast.steps;
   while (me.step < steps.length) {
@@ -118,6 +130,9 @@ function choose(cast, me, view) {
   return cast.standing(me, view);
 }
 
+// Step 5 for one actor: his decision `d` applied to his body and to the
+// world (the truck he drives, the door he pushes, the tree he grips or
+// lets go), and his sounds and events made, for the next frame.
 function apply(world, me, d, cast) {
   if (d.drive) truck.step(world.truck, d.drive);
   if (me.riding) { /* placed with the truck in step 6 */ }

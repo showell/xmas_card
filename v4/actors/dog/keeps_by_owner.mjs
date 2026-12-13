@@ -1,8 +1,14 @@
 // Out of doors, the dog keeps by his owner: every frame he picks a spot
 // beside him clear of what is in his way (beside_owner.mjs), and trots
 // there by a way round whatever is between (world/ways.mjs). There he
-// sits and watches; when his owner moves off, or something comes into his
-// room (the tree swinging round), he gets up and keeps by him.
+// stops facing his owner, and after 18 frames (0.6 s) sits; when the spot
+// moves off (his owner moves), or something comes into his room (the tree
+// swinging round), he gets up and keeps by him.
+//
+//   keepsByOwner(me, view) -> decision   { walk, posture, pose }; no `look`
+//
+// Writes `me.settled` (arrived), `me.settledFor` (frames since), `me.way`
+// ({ points, goal, leg }: his way there) and `me.side` (beside_owner.mjs).
 
 import { headingTo, dist, wrap } from "../../world/ground.mjs";
 import { findWay, clearWay, isClear } from "../../world/ways.mjs";
@@ -18,7 +24,8 @@ export function keepsByOwner(me, view) {
   const world = view.world, here = [me.x, me.z];
   const owner = ownerOf(me, world), obs = inHisWay(world, owner), goal = picksSpotBeside(me, owner, obs);
   const toOwner = headingTo(here, [owner.x, owner.z]), d = dist(here, goal);
-  // Arrived, he sits and watches his owner.
+  // Arrived (within 0.2 m, nearly still), he stops facing his owner; he
+  // leaves once the spot is 0.8 m off or where he is gets in the way.
   if (me.settled && (d > 0.8 || !isClear(here, obs))) me.settled = false;
   if (!me.settled && d < 0.2 && Math.abs(me.speed) < 0.3) { me.settled = true; me.settledFor = 0; me.way = null; }
   if (me.settled) {

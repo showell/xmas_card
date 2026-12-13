@@ -1,6 +1,10 @@
 // The garage, attached at the house's west end under its own lower roof:
 // its size, its walls, and its front seen from outside (the wall, the roof,
-// the white panelled garage door, shut).
+// the white panelled garage door, shut). Metres; x east, z north, y up.
+//
+//   SIZE                               its box, wall height, roof rise and garage door
+//   place(x0, F) -> { box, door, walls }   door: { a, b, height }, its span along x
+//   draw(prims, cam, garage)           its front from outside
 
 import { poly, centre, wallTiles } from "../draw/painter.mjs";
 import { WALL, TRIM } from "./palette.mjs";
@@ -22,6 +26,8 @@ export function place(x0, F) {
   return { box, door, walls };
 }
 
+// The garage's front wall with a hole for its door, its roof (no overhang
+// on the east, where it meets the house's taller wall), and the door.
 export function draw(prims, cam, g) {
   const b = g.box, gd = g.door, F = b.z0;
   wallTiles(prims, cam, { z: F, x0: b.x0, x1: b.x1, y1: SIZE.wallHeight, normal: [0, 0, -1], fill: WALL, holes: [{ x0: gd.a, x1: gd.b, y0: 0, y1: gd.height }] });

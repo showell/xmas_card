@@ -1,12 +1,18 @@
 // The bedroom, at the front of the wing west of the hall: a window centred
-// in its front wall, and its door off the hall, near its north end.
+// in its front wall, and its door off the hall, near its north end. Metres;
+// x east, z north.
+//
+//   SIZE                                       its window's width
+//   place(box, width, innerDoor) -> { box, window, door }
 
 import * as windows from "./windows.mjs";
 
 export const SIZE = { windowWidth: 1.6 };
 
 // `box` is the room, `width` its width (the wing's); its east wall is the
-// hall's west wall.
+// hall's west wall. `innerDoor` is { width, height } of the inside doors;
+// the door lies in the wall x = box.x1, its north edge 0.3 m from the
+// room's north wall.
 export function place(box, width, innerDoor) {
   return {
     box,

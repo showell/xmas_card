@@ -1,14 +1,20 @@
 <!DOCTYPE html>
 <!-- The v4 card's player: scene 1a, the arrival. The scene is simulated once,
      frame by frame, when the page loads (world/sim.mjs); playing only reads
-     the stored frames. Served over http (ES modules): see v4/README.md.
+     the stored frames. The movie starts at the first frame where the scene
+     says the camera is rolling (scene.rolling); its seconds are movie
+     seconds, counted from there. The picture is 16:9, fitted to the window.
+     Served over http (ES modules): see v4/README.md.
 
      play.html          the player
-     play.html?t=12.8   opens paused at second 12.8
+     play.html?t=12.8   opens paused at movie second 12.8
      play.html?still    the picture alone (the frames tool's mode)
 
      Keys: space plays and pauses; left and right step a frame (1/30 s),
-     with shift a second; home goes to the start. -->
+     with shift a second; home goes to the start.
+
+     For tools/frames.mjs it sets window.movieSeconds (the movie's length),
+     window.showAt(seconds) (pause and show that second) and window.ready. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -41,7 +47,7 @@ import { project } from "./crew/projection.mjs";
 
 const params = new URLSearchParams(location.search), still = params.has("still");
 if (still) document.body.classList.add("still");
-// The take: the frames from the moment the cameraman starts rolling.
+// The take, and the movie: its frames from the moment the camera rolls.
 const take = run(scene);
 const first = take.frames.findIndex((f) => scene.rolling(f, project(lensOf(f.camera), 1600, 900)));
 if (first < 0) throw new Error("the camera never rolls");

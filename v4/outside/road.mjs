@@ -1,5 +1,11 @@
 // The street: two lanes running east-west, its centre line at z = 0. The
-// truck comes in along the north lane, the one nearer the house.
+// truck comes in along the north lane, the one nearer the house. Metres;
+// z north.
+//
+//   SIZE                      its width
+//   NORTH_LANE                the north lane's middle (z)
+//   SOUTH_EDGE, NORTH_EDGE    its edges (z)
+//   draw(prims, cam)
 
 import { groundPatch } from "../draw/painter.mjs";
 

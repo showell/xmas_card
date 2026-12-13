@@ -5,11 +5,17 @@
 // One home for where his parts are: his neck (neck.mjs) aims from the
 // pivot here, his steps (paw_step.mjs) plant his paws where this says, and
 // his drawing (draw/dog/rig.mjs) puts his parts here.
+//
+//   LEGS                                  his legs by name: [which, side]
+//   partPoint(o, part, f, u, s) -> [x, y, z]   a point of a part, from his own frame
+//   neckPivotAt(o) -> [x, y, z]
+//   pawRest(o, leg) -> [x, z]             where that paw rests, in the shape he is in
 
 import { quadruped } from "../../world/quadruped.mjs";
 import { poseOf } from "./pose_blend.mjs";
 
-// Where his spine bends: the middle of his back, this far forward of his hips' origin.
+// Where his spine bends: the middle of his back, this far forward of his
+// origin (metres; negative is behind).
 const SPINE = -0.02;
 
 export const { LEGS, partPoint, neckPivotAt, pawRest } = quadruped({ shapeOf: poseOf, spineAt: SPINE, front: ["chest", "withers", "pivot", "front"] });

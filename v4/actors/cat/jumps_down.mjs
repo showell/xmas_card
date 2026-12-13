@@ -4,7 +4,13 @@
 // turns in the air; he never spins round on the sill). He falls behind the
 // wall below the window, lands, and on the floor he idles.
 //
-// The task: he jumps down to `to`, a spot on the floor. Done when he lands.
+// The task: he jumps down to `to`, a spot on the floor (world/places.mjs
+// SPOTS). Done when he lands.
+//
+//   jumpsDown(me, view, s, mem) -> decision   the "jumps down" task; its
+//                                             `leap` starts his flight (world/flight.mjs)
+// It remembers his heading into the room (`mem.heading`) and that he has
+// begun to gather (`mem.gathering`); it writes nothing on `me`.
 
 import { SPOTS } from "../../world/places.mjs";
 import { headingTo } from "../../world/ground.mjs";

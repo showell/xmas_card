@@ -4,7 +4,11 @@
 // with its shoulders. A dog lying and twisting round is one; any animal
 // with a back can be.
 //
-//   body: { x, z, heading, bend }
+// Metres and radians (headings 0 north, +pi/2 east).
+//
+//   body: { x, z, heading, bend }   bend 0 (or absent) is straight
+//   shouldersOf(o) -> the shoulders' heading
+//   bodyPoint(o, f, u, s, end, spineAt) -> [x, y, z]
 
 // Its shoulders' heading.
 export const shouldersOf = (o) => o.heading + (o.bend ?? 0);
@@ -12,6 +16,8 @@ export const shouldersOf = (o) => o.heading + (o.bend ?? 0);
 // A point of the body, [forward, up, side] in its own frame (side positive
 // to its right), in the world [x, y, z]: with its hips (`end` "hind"), its
 // shoulders ("front"), or the middle of its back, halfway between ("mid").
+// `u` is passed through as the world's y: the caller adds any height the
+// body stands at.
 export function bodyPoint(o, f, u, s, end, spineAt) {
   const b = o.bend ?? 0;
   if (end === "hind" || b === 0) {

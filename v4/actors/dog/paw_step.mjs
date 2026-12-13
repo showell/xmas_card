@@ -8,6 +8,14 @@
 // move (stepOn, from the sim's move phase: world/sim.mjs step 5), so he
 // changes his mind in a frame but not where he is. A step that changes his
 // pose (standing up) carries his pose along on the same clock.
+//
+//   plantPaws(me)                       writes `me.paws`; clears `me.pawStep`, `me.pawLift`
+//   ghostOf(me, after) -> body          him as he'll be
+//   startStep(me, t, legs, after, seconds, extra?)   writes `me.pawStep`, `me.bend`
+//   stepOn(me, t) -> bool               writes heading, bend, place, pose, paws, `me.pawLift`
+//
+// Legs are named as in world/quadruped.mjs LEGS ("front-left", ...); times
+// are sim seconds.
 
 import { wrap, between } from "../../world/ground.mjs";
 import { clamp, smoothstep } from "../../world/numbers.mjs";
@@ -27,7 +35,8 @@ export const ghostOf = (me, after) => ({ ...me, ...after, pose: { ...me.pose, ..
 
 // A step, starting at time `t`: these legs, to where they rest once he is
 // `after` (his heading, bend, place and pose then), over `seconds`. `extra`
-// rides along (`body`: his place from and to).
+// rides along on the step; `extra.body` ({ from, to }, [x, z]) moves his
+// place with it.
 export function startStep(me, t, legs, after, seconds, extra = {}) {
   const ghost = ghostOf(me, after);
   me.pawStep = {

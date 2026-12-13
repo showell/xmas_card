@@ -7,7 +7,10 @@
 // back of the head; his antenna. His far limbs are the darker paint.
 //
 //   robotFigure(cam, o, pose, look) -> { d, draw(ctx) }
-//   look: { k (his scale), paint, trim, dark, wife }
+//   cam a projected camera (crew/projection.mjs); o his actor's numbers
+//   { x, z, heading }; pose as rig.mjs takes it; look: { k (his scale),
+//   paint, trim, dark (colours), wife (true for her features) }; d his depth
+//   in metres from the camera, taken 0.7 m above his place.
 
 import { blob, limb } from "../shapes.mjs";
 import { towardCamera } from "../faces_camera.mjs";
@@ -19,23 +22,30 @@ const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 export function robotFigure(cam, o, pose, look) {
   const S = SIZE, k = look.k, m = k / 100, R = rig(o, pose, k), T = R.torso, H = R.head;
   const scr = (p) => cam.project(p), depth = (p) => cam.view(p)[2];
+  // A length in his units, seen at world point p, in pixels.
   const px = (p, units) => (units * m * cam.F) / depth(p);
   // Points on the torso ([forward from its middle, up from its base, side])
-  // and on the head ([forward, up from the neck, side]).
+  // and on the head ([forward, up from the neck, side]), in his units, as
+  // world points.
   const torsoAt = (f, u, s) => R.upper(T.base.f + T.fore.f * f + T.up.f * u, T.base.u + T.fore.u * f + T.up.u * u, s);
   const headAt = R.headAt;
   // Which way a face of the torso or head points, in the world, and is it turned to us?
   const normal = (fn, f, u, s) => { const v = sub(fn(f, u, s), fn(0, 0, 0)), n = Math.hypot(...v) || 1; return v.map((x) => x / n); };
   const shows = (fn, n, p, least = 0.05) => towardCamera(p, n, cam.C) > least;
   const ring = (fn, f, u, s, r, n = 16) => Array.from({ length: n }, (_, i) => fn(f, u + r * Math.cos((2 * Math.PI * i) / n), s + r * Math.sin((2 * Math.PI * i) / n)));
+  // His middle, 60 units up; his outline's width there, in pixels.
   const middle = R.at(0, 60, 0);
   const lw = Math.max(0.6, px(middle, 1.2));
+  // A world polygon, filled and/or outlined; skipped if any corner is behind
+  // the camera.
   const poly = (ctx, pts, fill, line) => {
     const q = pts.map(scr); if (q.some((x) => !x)) return;
     ctx.beginPath(); q.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.closePath();
     if (fill) { ctx.fillStyle = fill; ctx.fill(); }
     if (line) { ctx.strokeStyle = line; ctx.lineWidth = lw; ctx.stroke(); }
   };
+  // A filled disc at world point p, radius r in his units. It paints on
+  // `ctx_`, which each part sets to its context before calling it.
   const dot = (p, r, fill) => { const q = scr(p); if (!q) return; ctx_.fillStyle = fill; ctx_.beginPath(); ctx_.arc(q.x, q.y, px(p, r), 0, 7); ctx_.fill(); };
   let ctx_ = null;
   // A rounded box: the convex outline round spheres at its eight corners.

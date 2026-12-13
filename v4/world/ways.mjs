@@ -6,7 +6,12 @@
 //   { box: { c: [x, z], ax: [ux, uz], hl, hw }, clear }   a rectangle: centre, long axis, half length and width
 //   { segment: { a: [x, z], b: [x, z] }, clear }           a long thin thing (a tree on its side)
 //   { circle: { c: [x, z], r }, clear }                    a body
-// each to be kept `clear` metres from.
+// each to be kept `clear` metres from. Points are [x, z] in metres.
+//
+//   room(p, o) -> metres outside o's keep-clear zone (negative inside)
+//   isClear(p, obstacles) -> boolean
+//   clearWay(p, q, obstacles) -> boolean
+//   findWay(p, q, obstacles) -> [[x, z], ..., q]   the points to walk through
 
 import { dist } from "./ground.mjs";
 import { fromSegment } from "./segments.mjs";
@@ -33,7 +38,8 @@ export function clearWay(p, q, obstacles) {
 }
 
 // Points to go round an obstacle by: past its corners (a box), past its
-// ends and beside them (a segment), or round it (a circle).
+// ends and beside them (a segment), or round it (a circle), each 0.3 m
+// beyond its keep-clear zone.
 function roundPoints(o) {
   const m = o.clear + 0.3;
   if (o.circle) {
@@ -64,7 +70,8 @@ function escape(p, obstacles) {
 
 // The way from p to q: the points to walk through, ending at q. If p is
 // inside a keep-clear zone (the tree has swung toward him), the way starts
-// by getting out of it, to the nearest clear point.
+// by getting out of it, to the nearest clear point (searched to 3 m). If
+// no way by one or two points is clear, the way is straight to q.
 export function findWay(p, q, obstacles) {
   if (!isClear(p, obstacles)) {
     const e = escape(p, obstacles);

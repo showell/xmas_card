@@ -1,6 +1,9 @@
-// closeup.mjs: one actor close up, frame by frame, as the scene has them
-// (tools/closeup.html, drawn headless in Chromium, as frames.mjs does):
-// for checking how they move. Seconds are sim seconds.
+// closeup.mjs: one actor close up, frame by frame, as the scene has them,
+// for checking how they move. It serves v4 on a loopback port, opens
+// tools/closeup.html in headless Chromium, saves one 1600 by 900 PNG of its
+// grid, and exits 1 on any uncaught exception or console error in the page.
+// Seconds are sim seconds (from the sim's first frame, not the movie's).
+// It imports roc-apps' Chromium driver by its absolute path on the box.
 //
 //   node v4/tools/closeup.mjs <dog|cat|wife|husband> <out.png> <from> <to> <step>
 import { withBrowser, tab, load, shot, evaluate, sleep } from "/home/steve/showell_repos/roc-apps/tools/chromium.mjs";

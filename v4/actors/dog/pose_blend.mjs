@@ -1,6 +1,11 @@
 // The pose a dog is in, from his poses (poses.mjs): sitting; or standing
 // blended toward lying by `pose.down`, and lying toward propped (up on his
 // front legs, his back legs still folded) by `pose.rise`.
+//
+//   poseOf(o) -> a pose, shaped as POSES.stand (his own frame, metres)
+//
+// `o` is the dog's state ({ posture, pose }); `pose.down` and `pose.rise`
+// run 0 to 1.
 
 import { blend } from "../../world/blend.mjs";
 import { POSES } from "./poses.mjs";

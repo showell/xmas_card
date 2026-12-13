@@ -1,8 +1,9 @@
-// The truck's look (v1's): a red pickup of boxes (chassis, bonnet, cab
-// with dark windows, the bed with its sides and tailgate) and four wheels,
-// in its own frame, metres from its middle, nose toward +z. The world places
-// it by its front wheel, WHEEL_AHEAD metres ahead of its middle. Pushes its
-// parts into `prims` for the painter (draw/painter.mjs).
+// The truck's look: a red pickup of boxes (chassis, bonnet, cab with dark
+// windows, the bed with its sides and tailgate) and four wheels, in its own
+// frame [x right, y up, z forward], metres from its middle, nose toward +z.
+// The world places it by its wheel (truck.mjs), WHEEL_AHEAD metres ahead of
+// its middle (the drawn front wheels are a little further forward, at
+// 1.3 m). Pushes its parts into `prims` for the painter (draw/painter.mjs).
 //
 //   truckArt(prims, cam, wheel, heading)   wheel [x, z] in metres; heading radians
 

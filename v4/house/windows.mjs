@@ -5,6 +5,12 @@
 //
 // The shade hangs just inside the glass, from the top of the window down a
 // share of its height: 0 is up (open), 1 is all the way down (shut).
+// Metres; x east, y up.
+//
+//   SIZE                               the sill's height and the window's
+//   place(x0, w, shade = 0) -> { x0, x1, y0, y1, shade }
+//   shadeBottom(window) -> y           the height of the shade's bottom edge
+//   draw(prims, cam, window, z, { room, inside }?)   the window in the wall z
 
 import { poly, centre, face, clipTo } from "../draw/painter.mjs";
 import { TRIM } from "./palette.mjs";
@@ -18,12 +24,14 @@ export function place(x0, w, shade = 0) {
   return { x0, x1: x0 + w, y0: SIZE.sill, y1: SIZE.sill + SIZE.height, shade };
 }
 
-// Where the shade's bottom edge is.
+// The height of the shade's bottom edge, in metres above the ground.
 export const shadeBottom = (w) => w.y1 - w.shade * (w.y1 - w.y0);
 
-// `room` ({ x0, x1, z1, ceiling }), if given, is drawn through the open part
-// of the glass, bare: its floor and its back wall. `inside(ctx)`, if given,
-// draws whoever is seen through it.
+// The window in the wall at `z`. `room` ({ x0, x1, z1, ceiling }), if given,
+// is drawn through the glass, bare: its floor and its back wall.
+// `inside(ctx)`, if given, draws whoever is seen through it. The shade is
+// drawn over both, so only the part below it shows. The glass, then all of
+// that and the glazing bars as one item sorted a metre nearer than the glass.
 export function draw(prims, cam, w, z, { room, inside } = {}) {
   const pts = [[w.x0, w.y0, z], [w.x1, w.y0, z], [w.x1, w.y1, z], [w.x0, w.y1, z]];
   face(prims, cam, pts, [0, 0, -1], GLOW, TRIM, 1.0);

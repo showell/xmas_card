@@ -1,5 +1,10 @@
-// The dog's paces and his body's limits at each (world/body.mjs: accel,
-// decel, yaw rate and how quickly that changes).
+// The dog's paces and his body's limits at each (world/body.mjs: accel and
+// decel in m/s², yawRate in radians a second, yawAccel in radians a second
+// squared).
+//
+//   TROTTING, DARTING, TURNING   { accel, decel, yawRate, yawAccel }
+//   RUN, TROT                    top speeds, m/s
+//   CORNER, LEAD                 how he takes a corner darting
 
 // Trotting: he speeds up and turns smoothly, no snapping round.
 export const TROTTING = { accel: 2.2, decel: 3, yawRate: 3.0, yawAccel: 8 };

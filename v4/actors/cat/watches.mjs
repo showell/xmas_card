@@ -1,9 +1,12 @@
 // The cat on the sill, alert and natural (his standing orders): he
-// watches his focus with his head and eyes (head_aim.mjs); his eyes are
-// wide but for the odd slow blink; his ears flick, and flick hard at a
-// sound or when he notices something; his tail tip twitches then. Up and
-// alert once he has noticed something (`me.alert`). Returns his pose
-// numbers (poses.mjs).
+// watches his focus (`me.watching`) with his head and eyes (head_aim.mjs);
+// his eyes are wide but for the odd slow blink; his ears flick back and
+// forth all the while; for half a second after a sound starts or after he
+// notices something, his tail tip twitches. Up and alert once he has
+// noticed something (`me.alert`).
+//
+//   watches(me, view) -> pose   targets for his pose numbers (poses.mjs);
+//                               writes `me.heardAt` (seconds) when a sound starts
 
 import { listens } from "../../world/hearing.mjs";
 import { headAim } from "./head_aim.mjs";

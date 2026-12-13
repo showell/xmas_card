@@ -2,6 +2,17 @@
 // who rides in it, and how it looks.
 //
 //   truck: { x, z, heading, speed, curvature } at its wheel, the driver's end
+//     x, z metres; heading radians; speed m/s; curvature 1/metres, positive
+//     turning right (clockwise, as headings turn)
+//
+//   SIZE, LIMITS                        its sizes (metres) and its body's limits
+//   step(truck, controls, dt?)          moves it a frame; writes the truck
+//   carryRider(truck, rider)            puts the rider in his seat; writes the rider
+//   spots(park) -> { name: [x, z] }     where he stands around it, parked
+//   EDGES                               the walks between those spots
+//   footprint(truck) -> { c, ax, hl, hw }  the rectangle it covers on the ground
+//   middle(truck) -> [x, y, z]          its middle
+//   figure(cam, truck, load) -> { fig, hides(o) }  drawn, with what lies in its bed
 //
 // It moves as a bicycle: its yaw is its speed times its steering curvature,
 // which its turning circle limits. The driver chooses { speed, curvature }
@@ -16,8 +27,12 @@ import { truckArt } from "./truck_art.mjs";
 // the wheel; the driver sits 0.45 m left of the middle line, 0.2 m back.
 export const SIZE = { wheelToBumper: 1.2, wheelToTailgate: 3.2, seatLeft: 0.45, seatBack: 0.2 };
 // Its brakes stop it hard (5 m/s/s; an emergency stop is about 8).
+// accel and decel m/s/s; its tightest turn's radius, metres; how fast its
+// curvature may change, 1/metres a second.
 export const LIMITS = { accel: 1.4, decel: 5.0, minRadius: 3.2, steerRate: 0.5 };
 
+// One frame: it moves on its speed and curvature, then they move toward the
+// driver's `controls` ({ speed, curvature }) within its limits.
 export function step(t, controls, dt = DT) {
   const [dx, dz] = dirOf(t.heading);
   t.x += dx * t.speed * dt; t.z += dz * t.speed * dt;

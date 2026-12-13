@@ -4,7 +4,13 @@
 // behind it and the kitchen at the back; the hall, the main corridor, with
 // the front door; and the living room. Each room is its own module, with its
 // own sizes; this composite places them, and owns what lies between them:
-// the walls, the openings, and the walks from spot to spot.
+// the walls, the openings, and the walks from spot to spot. Metres; x east,
+// z north, y up; the front wall faces south.
+//
+//   SIZE                         the house's own sizes (depth, ceiling, roof rise, wing width, inner doors)
+//   place(x0, F) -> house        every room's box, the door, windows, sill, walls, openings, inner doors,
+//                                walks (`edges`) and named spots; world/plan.mjs calls it
+//   draw(prims, cam, house, { doorAngle, inside, cat })   the house seen from outside
 
 import * as garage from "./garage.mjs";
 import * as bedroom from "./bedroom.mjs";
@@ -21,7 +27,7 @@ import { WALL } from "./palette.mjs";
 
 export const SIZE = {
   depth: 10,                 // front wall to back wall
-  ceiling: 3.0,              // high ceilings
+  ceiling: 3.0,              // floor to ceiling; the tree must be shorter
   roofRise: 3.2,             // eaves to ridge (the ridge runs east-west)
   wingWidth: 4.0,            // the bedroom, the bathroom and the kitchen
   innerDoor: { width: 0.8, height: 2.1 },
@@ -74,10 +80,11 @@ export function place(x0, F) {
   };
 }
 
-// The house from outside: its front wall with the door and the windows left
-// out, the roof, the windows (through the living room's, below its shade,
-// the bare room and whoever `cat` draws), the garage, the doorway (`inside`: the figures just inside
-// it, and the door at `doorAngle`), and the lights.
+// The house from outside: its front wall with holes for the door and the
+// windows, the roof, the windows, the garage, the doorway and the lights.
+// `doorAngle` is the front door's swing in radians (0 shut); `inside` is the
+// painter's items for the figures just inside the doorway; `cat(ctx)` draws
+// whoever is seen through the living room's window, below its shade.
 export function draw(prims, cam, h, { doorAngle, inside, cat }) {
   const d = h.door;
   const holes = [{ x0: d.a, x1: d.b, y0: 0, y1: d.height }, ...h.windows];

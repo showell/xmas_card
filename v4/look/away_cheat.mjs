@@ -3,7 +3,10 @@
 // `cone` radians of straight away (`away`, a heading), his aim holds at the
 // cone's edge, on the side the thing he looks at is on; and as it passes
 // the middle he snaps across to the other edge, at once, rather than turn
-// through the middle.
+// through the middle. Headings are radians, 0 north, +pi/2 east.
+//
+//   outsideCone(aim, away, cone) -> an aim { heading, pitch }
+//   crossesAway(from, to, away) -> true when a turn must snap across
 import { wrap } from "../world/ground.mjs";
 
 // The aim he takes for an aim { heading, pitch }: itself, or the cone's edge.

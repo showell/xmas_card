@@ -1,6 +1,12 @@
 // The front door: centred in the hall's front wall, hinged on its west jamb,
 // it swings in (its swing: door_opening.mjs). Here: its size, where it is,
 // where people stand to use it, and how the doorway looks from outside.
+// Metres; x east, z north, y up.
+//
+//   SIZE                                   width, height, and how far it swings (degrees)
+//   place(hall, hallWidth, F) -> { door, opening, spots }
+//      door: { a, b, mid, z, width, height, hinge, stopRadians }, a..b its span along x
+//   draw(prims, cam, door, angle, inside)  the doorway, its door at `angle` radians
 
 import { poly, centre, clipTo } from "../draw/painter.mjs";
 import { TRIM } from "./palette.mjs";
@@ -29,9 +35,11 @@ export function place(hall, hallWidth, F) {
   return { door, opening: { name: "front doorway", z: F, a: door.a, b: door.b }, spots };
 }
 
-// The doorway, all inside its opening: the dark hall, `inside` (the figures
-// standing just inside), and the door on its hinge at its angle, swung in;
-// then its frame and the front step.
+// The doorway, all clipped to its opening: the dark hall, `inside` (the
+// painter's items for the figures standing just inside), and the door on its
+// hinge at its angle, swung in, sorted far to near among them; then its
+// frame and the front step. The wreath shows while the door is open less
+// than 0.6 radians.
 export function draw(prims, cam, d, angle, inside) {
   const z = d.z, H = d.height, open = [[d.a, 0, z], [d.b, 0, z], [d.b, H, z], [d.a, H, z]];
   const a = angle, [hx, hz] = d.hinge, ex = hx + Math.cos(a) * d.width, ez = hz + Math.sin(a) * d.width;
@@ -57,6 +65,8 @@ export function draw(prims, cam, d, angle, inside) {
   prims.push({ d: cam.depth([d.mid, 0.1, z - 0.15]), draw: (ctx) => { poly(cam, step, "#b9b3a8", "rgba(0,0,0,0.25)")(ctx); poly(cam, [[d.a - 0.15, 0, z - 0.3], [d.b + 0.15, 0, z - 0.3], [d.b + 0.15, 0.15, z - 0.3], [d.a - 0.15, 0.15, z - 0.3]], "#a39d92")(ctx); } });
 }
 
+// The wreath on the door's outer face: a green ring 0.2 m tall with a red
+// bow below it, centred at `at`.
 function wreath(ctx, cam, at) {
   const p = cam.project(at); if (!p) return;
   const r = (cam.F * 0.2) / cam.view(at)[2];

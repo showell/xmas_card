@@ -1,13 +1,16 @@
 // frames.mjs renders the v4 card's frames headless, v4 served on a
 // loopback port. It opens v4/play.html?still in headless Chromium, saves
-// one PNG per frame and contact sheets of them, and fails on any uncaught
-// exception or console error in the page.
+// one PNG per frame and contact sheets of them, and exits 1 on any uncaught
+// exception or console error in the page, or if it wrote no frame. It imports
+// roc-apps' Chromium driver by its absolute path on the box.
 //
 //   node v4/tools/frames.mjs <out folder> <from> <to> [step]
 //
-// Seconds from `from` to `to` (both included), every `step` seconds
-// (default 0.5). Writes <out>/<second>.png (960 by 540) and, 16 frames to
-// a sheet, 4 across, <out>/sheet-<first>-<last>.png.
+// Movie seconds (from the moment the camera rolls, as play.html counts
+// them) from `from` to `to` (both included, stopping at the movie's end),
+// every `step` seconds (default 0.5). Writes <out>/<second>.png (960 by
+// 540) and, 16 frames to a sheet, 4 across, <out>/sheet-<first>-<last>.png
+// with the .html page it was shot from.
 import { withBrowser, tab, load, shot, evaluate, sleep } from "/home/steve/showell_repos/roc-apps/tools/chromium.mjs";
 import { serveFolders } from "./server.mjs";
 import { mkdirSync, writeFileSync } from "node:fs";

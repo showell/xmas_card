@@ -8,15 +8,17 @@
 //   Husband: on "action", drive in and park; get out; take the tree from
 //            the bed and carry it halfway across the lawn; set it down.
 //            (Your standing order: never step on the dog.)
-//   Wife:    you're inside, holding the front door's knob, and you watch
-//            the dog all along. The moment the engine cuts, open it for him,
-//            briskly, just far enough for him and for you to lean out.
-//            As soon as he clears the threshold, lean out to see he doesn't
-//            run off; a second later, step back and shut the door, gently,
-//            against the cold, and go back to the kitchen.
-//   Dog:     you're sitting in the living room, facing the door. The moment
-//            it's open enough, you dart out, past her legs and out on
-//            the slant, south-west; keep that line at a trot. Within a
+//   Wife:    you're inside beside the door, facing out, your right hand on
+//            the knob, and you watch the dog all along. You've let him out
+//            a thousand times: the moment the engine cuts, flick the door
+//            ten degrees and let it swing just far enough. As he darts,
+//            step out behind him, square up and lean out for a quick look
+//            round, step back in without turning, and pull it shut by its
+//            outer knob, gently, against the cold; then back to the kitchen.
+//   Dog:     you're in the arch from the living room, your side to the
+//            front wall, your snout at the doorway's edge. The instant
+//            there's room, dart out through the doorway and on the slant,
+//            south-west; keep that line at a trot. Within a
 //            couple of feet of the driveway, turn on your feet to face your
 //            owner and lie down, and stay down: watch him from there. The
 //            moment the tree is off the truck, stand attention: as he walks,
@@ -37,8 +39,20 @@
 //            door out. (operator.mjs: how he does it.)
 //
 // It ends with the truck parked, the tree on the ground, him hunched over
-// it, the dog by the driveway, up on all fours, his eyes on the tree, the door shut, the cat on the living room floor
-// and her back in the kitchen.
+// it, the dog by the driveway, up on all fours, his eyes on the tree, the
+// door shut, the cat on the living room floor and her back in the kitchen.
+//
+// The scene, as the sim reads it (world/sim.mjs):
+//   name                          "the arrival"
+//   cast, crew                    each actor's module and its `steps`, the call sheet
+//   start() -> world              the world at "action" (arrival_continuity.mjs)
+//   primary(world) -> name        who chooses first this frame
+//   over(world) -> bool           the director calls cut
+//   endState(world)               the continuity at "cut"
+//   camera                        the establishing wide, as a lens (crew/tripod.mjs WIDE)
+//   rolling(frame, lens) -> bool  whether the movie has started (crew/operator.mjs)
+// A direction's `cue(view, me)` and `until(view, me)` read what the actor
+// perceives; `heard` is any sound heard so far, `saw` any event seen so far.
 
 import * as husband from "../actors/husband.mjs";
 import * as wife from "../actors/wife.mjs";
@@ -57,8 +71,9 @@ export { rolling } from "../crew/operator.mjs";
 export const name = "the arrival";
 const heard = (sound) => (v) => v.heardSoFar.includes(sound);
 const saw = (event) => (v) => v.saw.includes(event);
-// How far a point is from the driveway (0 on it).
+// Two feet, in metres.
 const TWO_FEET = 0.61;
+// How far a point [x, z] is from the driveway, metres (0 on it).
 function fromDriveway([x, z]) {
   const d = ROOMS.driveway;
   return Math.hypot(Math.max(d.x0 - x, 0, x - d.x1), Math.max(d.z0 - z, 0, z - d.z1));
@@ -69,7 +84,8 @@ const OUT_TOWARD = [ROOMS.driveway.x1 + TWO_FEET, ROOMS.driveway.z0 + 3.0];
 // How far she sends the front door open: just far enough, and a hair more,
 // that the dog has room, that its panel is clear of her way out onto the
 // step by her half width and a little, and that, back at her spot, she
-// stands on its outer side, to pull it shut by its outer knob.
+// stands on its outer side, to pull it shut by its outer knob. The first
+// such angle, in radians, and 0.05 more; CLEAR_OF_HER in metres.
 const CLEAR_OF_HER = 0.35;
 function openEnough() {
   const at = SPOTS["at the door"], out = SPOTS["out on the step"], [hx, hz] = FRONT_DOOR.hinge;
@@ -81,7 +97,8 @@ function openEnough() {
 }
 const DOOR_OPEN = openEnough();
 // She flicks it: pulls it about ten degrees open and lets it go, and it
-// coasts on to DOOR_OPEN; her pull, no harder than MOST.
+// coasts on to DOOR_OPEN; her pull, no harder than `most` (radians a
+// second squared).
 const FLICK = { release: (10 * Math.PI) / 180, most: 40 };
 
 export const cast = {
@@ -138,7 +155,8 @@ export const crew = {
 export const start = continuity.start;
 export const endState = (world) => ({ scene: name, ...continuity.end(world) });
 
-// The husband leads outside; once her cue comes, she leads in the house.
+// The husband leads, but while she works the door (from the end of her
+// flick to the end of her last direction), she leads.
 export function primary(world) {
   return world.actors.wife.step > 0 && world.actors.wife.step < cast.wife.steps.length ? "wife" : "husband";
 }

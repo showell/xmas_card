@@ -7,6 +7,8 @@
 // a little with his head.
 //
 //   rig(o, t) -> { body, legs, tail, skull, muzzle, nose, eyes, ears, chest, face }
+//   o the dog's stored numbers; t the frame's time (seconds), for his wag;
+//   the result as draw/quadruped/rig.mjs gives it (world points, metres)
 
 import { wrap } from "../../world/ground.mjs";
 import { shouldersOf } from "../../world/spine.mjs";

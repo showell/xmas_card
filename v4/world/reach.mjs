@@ -1,7 +1,10 @@
 // A two-bone limb reaching for a point (a leg for its foot, an arm for its
 // hand), in a plane: `a` the root, `b` the target, `l1` and `l2` the bones'
 // lengths; `bend` +1 or -1 picks which side the joint goes. A target out of
-// reach is reached toward, the limb (nearly) straight.
+// reach is reached toward, the limb stopping half a unit short of straight.
+// Lengths and points are in the caller's units: the robots' art units
+// (100 to the metre, times their scale), so half a unit is a few
+// millimetres.
 //
 //   reach(a, b, l1, l2, bend) -> { joint, end }   points { x, y }
 

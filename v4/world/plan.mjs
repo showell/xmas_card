@@ -6,6 +6,13 @@
 //
 // Metres; x east, z north, y up. The street runs east-west along z = 0;
 // the lot is north of it.
+//
+//   LOT     where the house stands (garage's west wall x, front wall z) and
+//           how far short of the garage door the truck parks
+//   plan() -> the house's placement (house.place: F the front wall's z, door,
+//             walls, garage, ...) and { house (its box), exterior, park [x, z],
+//             spots (name -> [x, z]), edges (walks, spot to spot), rooms }
+//   PLAN    plan(), made once
 
 import * as house from "../house/house.mjs";
 import * as exterior from "../outside/exterior.mjs";

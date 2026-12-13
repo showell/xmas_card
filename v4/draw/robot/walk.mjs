@@ -1,10 +1,13 @@
 // A robot's walk (v1's): where his feet are as he goes `x` along, a stride
-// of `stride` (his units), the swinging foot lifted `lift`. Each foot stands
-// planted while the body passes a stride over it (so it never slides,
-// whatever the speed, forward or back), then swings a stride ahead. His
-// hips sit lowest with his feet apart (`bob`).
+// of `stride`, the swinging foot lifted up to `lift`, all in his units (100
+// to the metre, times his scale). Each foot stands planted while the body
+// passes a stride over it (so it never slides, whatever the speed, forward
+// or back), then swings a stride ahead. `facing` is 1, or -1 to walk the
+// other way. His hips sit lowest with his feet apart (`bob`, at most 2.5
+// units down, as a negative number).
 //
-//   walkFeet(x, stride, lift, facing) -> { feet: [{ dx, lift }, { dx, lift }], bob }
+//   walkFeet(x, stride = 26, lift = 7, facing = 1)
+//     -> { feet: [{ dx, lift }, { dx, lift }], bob }   dx forward of his place
 
 const smooth = (u) => u * u * (3 - 2 * u);
 

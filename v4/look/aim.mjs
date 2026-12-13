@@ -1,7 +1,11 @@
 // Aiming a head (or an eye, or a lens) at something. Every looker in the
 // card turns two ways: across (yaw), given as a heading (radians, 0 north,
 // +pi/2 east), and up and down (tilt), given as a pitch (radians, up
-// positive). An aim is { heading, pitch }.
+// positive). An aim is { heading, pitch }. Points are [x, y, z] in metres.
+//
+//   aim(from, to) -> { heading, pitch }
+//   pointAlong(from, aim) -> [x, y, z]   a metre along the aim
+//   steepness(rise, run) -> a pitch, radians
 
 // The aim from a pivot at a point, both [x, y, z].
 export function aim(from, to) {

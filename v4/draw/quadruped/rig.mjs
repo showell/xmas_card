@@ -3,16 +3,20 @@
 // spine, his planted paws) and the shape he is in, his head turned as he
 // looks. The animal (`kind`) says what is his own:
 //
-//   shapeOf(o), partPoint(o, part, f, u, s)   his shape and skeleton (world/quadruped.mjs)
+//   shapeOf(o)     his shape in the pose he is in, metres (world/quadruped.mjs
+//                  says what it holds)
+//   partPoint(o, part, f, u, s) -> [x, y, z]   a point of a part, in his
+//                  own frame [forward, up, side] (metres), in the world
 //   bodyParts      the spheres of his shape that make his body
-//   head           from the neck's pivot, turned straight ahead and level:
-//                  skull, muzzle (spheres [f, u, s, r]), nose, eye
+//   head           from the neck's pivot, turned straight ahead and level,
+//                  metres: skull, muzzle (spheres [f, u, s, r]), nose, eye
 //                  ([f, u, s, r], mirrored to each side), and
-//                  ears(o, side): each ear's outline
+//                  ears(o, side): each ear's outline, side -1 left, 1 right
 //   earPitch       how much his ears tip with his head's pitch (1 upright, less if they hang)
-//   headTurn(o)    [across, up]: how his head is turned from his shoulders
-//   swing(o, phase) [forward, lift] for a leg as he walks
-//   tailSide(o, t, i, point)   how far to his side the tail's i-th point is
+//   headTurn(o)    [across, up], radians: how his head is turned from his
+//                  shoulders, across positive to his right, up positive
+//   swing(o, phase) [forward, lift], metres, for a leg as he walks
+//   tailSide(o, t, i, point)   how far to his side the tail's i-th point is (metres)
 //   patch          a pale patch on his chest: { part, at: [f, u], r }, or none
 //
 // A planted paw (`o.paws`, [x, z] by leg) stays where it is on the ground:
@@ -21,6 +25,12 @@
 // lifted off the ground.
 //
 //   quadrupedRig(o, t, kind) -> { body, legs, tail, skull, muzzle, nose, eyes, ears, chest, face }
+//   All in the world, metres: spheres { c: [x, y, z], r } (body, skull,
+//   muzzle, nose); legs [{ side, leg, pts }], root to paw; tail points;
+//   eyes [{ c, r, out }], left first, `out` each eye's outward unit
+//   vector; ears, each an outline of points; chest { c, r, out } or null;
+//   face, the unit vector from his skull to his nose. `t` is the frame's
+//   time (seconds), for the tail.
 
 import { shouldersOf } from "../../world/spine.mjs";
 import { LEGS } from "../../world/quadruped.mjs";

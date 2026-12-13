@@ -1,5 +1,8 @@
 // The snow: the whole ground, painted first, everything else laid on it.
-// His front yard is the snowy lawn between the driveway and the east hedge.
+// His front yard is the snowy lawn between the driveway and the east hedge
+// (the lawn's rectangle, for the actors, is world/plan.mjs's).
+//
+//   draw(prims, cam)
 
 import { groundPatch } from "../draw/painter.mjs";
 

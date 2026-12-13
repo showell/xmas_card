@@ -6,16 +6,20 @@
 // or before his head as it stands. The animal (`look`) says what is his
 // own:
 //
+//   name           his name, given back on the figure
 //   colours        { fur, far, line, ear, nose, chest }
 //   LEG, TAIL      widths (metres), root to tip
-//   middle         how high his middle is (metres), for his depth
-//   outline        his outline's width (metres)
+//   middle         how high his middle is above his feet (metres), for his
+//                  depth (`o.y`, if set, lifts him off the ground)
+//   outline        his outline's width (metres), at least 0.6 pixels
 //   eyesShown(cam, R)   which eyes to draw: [{ e, peek }] (a peeking eye is
 //                  drawn over everything, on the crown of his head)
 //   eye(ctx, c, o, scr)  paints one eye, c: { x, y, r } on screen
 //   noseShows      how far his nose may be turned from us and still show (a cosine)
 //
 //   quadrupedFigure(cam, o, t, rig, look) -> { d, name, draw(ctx) }
+//   cam a projected camera (crew/projection.mjs); o the actor's numbers;
+//   rig his rig (rig.mjs); d his middle's distance from the camera, metres.
 
 import { facesCamera } from "../faces_camera.mjs";
 import { blob, limb } from "../shapes.mjs";
@@ -24,6 +28,8 @@ export function quadrupedFigure(cam, o, t, R, look) {
   const C = look.colours;
   const depth = (p) => cam.view(p)[2];
   const scr = (p) => cam.project(p);
+  // A length of m metres seen at world point p, in pixels; a sphere
+  // { c, r } as a circle on the screen, or null behind the camera.
   const px = (p, m) => { const v = cam.view(p); return (m * cam.F) / v[2]; };
   const circle = (s) => { const q = scr(s.c); return q && { x: q.x, y: q.y, r: px(s.c, s.r) }; };
   const middle = [o.x, o.y ? o.y + look.middle : look.middle, o.z];

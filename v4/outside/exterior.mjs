@@ -2,7 +2,12 @@
 // sidewalks, the driveway, the walk up to the door), the hedges on his
 // property lines, the neighbours' houses and the firs behind. Each is its
 // own module; this composite places them around the house and draws them
-// in order, the ground first.
+// in order, the ground first. Metres; x east, z north; the street's centre
+// line is z = 0.
+//
+//   SIZE                         the gaps from the house to the hedges
+//   place(house) -> { kerb, lotMid, hedges, driveway, walkway, neighbours, firs }
+//   draw(prims, cam, exterior)   everything outside the house
 
 import * as yard from "./yard.mjs";
 import * as road from "./road.mjs";
@@ -20,8 +25,8 @@ export const SIZE = { westOfGarage: 1.6, eastOfHouse: 2.6 };
 export function place(house) {
   const kerb = sidewalk.KERB, F = house.F;
   const hs = hedges.place(house.garage.box.x0 - SIZE.westOfGarage, house.box.x1 + SIZE.eastOfHouse, kerb, F);
-  // The middle of the lot, hedge to hedge; the camera's house across the
-  // street stands a little west of it.
+  // The middle of the lot, hedge to hedge; the house across the street that
+  // the camera stands in front of is centred 1.5 m west of it.
   const lotMid = (hs[0].x0 + hs[1].x1) / 2;
   return {
     kerb, lotMid, hedges: hs,

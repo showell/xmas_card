@@ -1,5 +1,9 @@
 // The sidewalks along both sides of the street. The north one ends at the
-// kerb, where his lot begins.
+// kerb, where his lot begins. Metres; z north.
+//
+//   SIZE              its width
+//   KERB              where his lot begins (z): the north sidewalk's north edge
+//   draw(prims, cam)
 
 import { groundPatch } from "../draw/painter.mjs";
 import { NORTH_EDGE, SOUTH_EDGE } from "./road.mjs";

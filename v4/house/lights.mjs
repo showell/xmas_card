@@ -1,4 +1,9 @@
-// His string of Christmas lights along the front eaves.
+// The husband's string of Christmas lights along the front eaves: a bulb
+// every 0.45 m, red, yellow, green and blue in turn, sagging a little
+// between, each with a glow; drawn as one item, 0.32 m out from the front
+// wall and sorted 0.6 m nearer than its middle.
+//
+//   draw(prims, cam, box, eaves, F)   box: the house's { x0, x1 }; eaves: its height; F: the front wall's z
 
 export function draw(prims, cam, house, eaves, F) {
   const h = house, y = eaves - 0.1, z = F - 0.32, bulbs = [];

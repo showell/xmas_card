@@ -1,5 +1,12 @@
-// Camera 1 on scene 1a: the operator's call sheet as invariants on every
-// frame from the moment he rolls (left and right are the viewer's).
+// Camera 1 on scene 1a: the operator's call sheet as invariants, on every
+// frame from the moment he rolls (some on every sim frame). The head moves
+// smoothly, within its rate and acceleration limits; he holds the wide
+// until the truck stops; the husband, and once the action is framed everyone
+// outside, stays in frame head to foot; his left padding grows by half how
+// far the husband walks east; the door stays in until it shuts, then slowly
+// goes; all of the cat stays in until his jump is done, we see him turn to
+// the dog first, and on the floor the wall hides him. Left and right are
+// the viewer's; "in frame" is inside a 1600 by 900 picture.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { run } from "../world/sim.mjs";

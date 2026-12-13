@@ -1,12 +1,14 @@
 // How turning slows a body, and when a turn is done. Each walker picks the
-// rule that suits how it moves:
+// rule that suits how it moves. Angles are radians.
 //
-//   faceFirst    turn on the spot first: no speed while off by over a
-//                radian, then the square of the cosine (a person walking off)
-//   curving      curve as it goes: slower the harder it turns, never below
-//                `least` of its pace (the dog trotting)
-//   cornerSpeed  a corner taken at `corner` m/s for each radian turned,
-//                at most `top` (the dog darting)
+//   faceFirst(err) -> a fraction of its speed: turn on the spot first: none
+//                while off by over a radian, then the square of the cosine
+//                (a person walking off)
+//   curving(turn, least) -> a fraction of its pace: curve as it goes, slower
+//                the harder it turns, never below `least` (the dog trotting)
+//   cornerSpeed(turn, corner, top) -> m/s: a corner taken at `corner`
+//                divided by the radians turned, at most `top` (the dog darting)
+//   turnedTo(me, heading, within, still) -> boolean
 import { wrap } from "../world/ground.mjs";
 
 export const faceFirst = (err) => (err > 1.0 ? 0 : Math.cos(err) ** 2);

@@ -1,7 +1,10 @@
-// The robots' rigs (draw/robot/) seen from the camera: every angle draws,
-// and draws truly: her face (glasses, apron) only when she is turned to
-// us, her back panel only when turned away; and a pose the art can't show
-// truly is refused, not drawn wrong.
+// The robots' figures (draw/robot/) seen from a camera due south of them.
+// Its invariants: both draw without throwing at every sixteenth of a turn,
+// standing and walking; they draw truly: her face (glasses) and apron only
+// when she, her waist or her head is turned to us, her back panel only when
+// turned away; and a pose the art can't show truly is refused, not drawn
+// wrong. A canvas that writes down the colours it is given tells which parts
+// were drawn.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { figure } from "../draw/figures.mjs";

@@ -1,7 +1,13 @@
 // The dog standing up from his front paws (propped): his hips come round
 // to his shoulders, his hind end rises and comes forward so his front paws
 // rest where they are planted, and both hind paws step under him. A step
-// (paw_step.mjs); at its end he is on all fours.
+// (paw_step.mjs); at its end he is on all fours, straight (bend 0), facing
+// where his shoulders faced.
+//
+//   standsUp(me, t)   starts the step at sim time `t`: writes `me.pawStep`, `me.bend`
+//
+// His body moves so that, standing, his front paws' rest is the middle of
+// where they are planted now.
 
 import { shouldersOf } from "../../world/spine.mjs";
 import { pawRest } from "./skeleton.mjs";

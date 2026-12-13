@@ -1,6 +1,17 @@
-// Scene 1a, the arrival: every frame follows from the one before (nothing
-// jumps, turns faster than its body can, or passes through a wall), and the
-// scene ends in the state the next scene starts from.
+// Scene 1a, the arrival, run once and checked on every frame. Its
+// invariants:
+// - physics: nothing jumps or turns faster than its body can, passes
+//   through a wall, the door or anyone; the door moves only by her hand or
+//   coasting from it, and rests where she meant;
+// - cues: each reaction follows its cue within a stated number of frames
+//   (the engine cuts, she opens; there is room, the dog darts; the dog is
+//   out, the cat notices; the tree is off the truck, the dog rises);
+// - the dog as watcher: from three feet out the door he looks at his owner
+//   (or the falling tree) every frame, within his neck's reach, an eye
+//   showing, never facing the camera; down, he turns only as a paw steps;
+// - continuity: it ends in the state the next scene starts from.
+// Speeds and turn rates are each body's limit plus a small margin; times
+// are in sim seconds, a frame being DT.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { run } from "../world/sim.mjs";

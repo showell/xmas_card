@@ -1,7 +1,9 @@
-// The cat's rig (draw/cat/, a quadruped's) seen from the camera: he draws
-// in every shape (lying, arched, gathered, in the air, landed) at every
-// angle, and draws truly: his face (eyes, nose) only when his head is
-// turned to us.
+// The cat's figure (draw/cat/, a quadruped's) seen from a camera due south
+// of him. Its invariants: he draws without throwing in every shape (lying,
+// arched, gathered, in the air, landed) at every sixteenth of a turn; and he
+// draws truly: his face (eyes, nose) only when his head is turned to us.
+// A canvas that writes down the fill colours it is given tells which parts
+// were drawn.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { catFigure } from "../draw/cat/figure.mjs";

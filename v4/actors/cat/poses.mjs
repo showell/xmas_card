@@ -7,10 +7,16 @@
 //   nod     his head, radians, chin down positive
 //   turn    his head across, radians from his body's heading
 //   rise    0 lying, 1 up on his feet, his back a little arched
-//   leap    his leap: 0 gathering .. PUSH the push .. AIR
-//           stretched out in the air .. LANDED
+//   leap    his leap: 0 not leaping .. PUSH gathered, the push .. AIR
+//           stretched out in the air .. LANDED crouched on the floor
 //
-// Each eases toward its target at its rate a second (world/ease.mjs): his head turns quickly, the leap is quick.
+// Each eases toward its target at its rate a second (world/ease.mjs): his
+// head turns quickly, the leap is quick.
+//
+//   poseRates                   each number's rate, a second
+//   PUSH, AIR, LANDED           the leap's phases
+//   ON_THE_SILL                 his pose at "action"
+//   idlePose(inAir) -> pose     in the air, or landed
 
 export const poseRates = { eye: 5, flick: 2.5, twitch: 6, nod: 4, turn: 4, rise: 5, leap: 3 };
 export const PUSH = 0.4, AIR = 0.85, LANDED = 1;

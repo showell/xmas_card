@@ -1,6 +1,10 @@
 // Segments on the ground, [x, z] to [x, z]: whether two cross, how far a
 // point is from one, and how far apart two are. The door's panel, the
-// dog's way out, a fallen tree: one home for their geometry.
+// dog's way out, a fallen tree: one home for their geometry. Metres.
+//
+//   segmentsCross(a, b, c, d) -> boolean
+//   fromSegment(p, a, b) -> metres
+//   segmentsApart([a, b], [c, d]) -> metres
 
 const cross = (o, p, q) => (p[0] - o[0]) * (q[1] - o[1]) - (p[1] - o[1]) * (q[0] - o[0]);
 

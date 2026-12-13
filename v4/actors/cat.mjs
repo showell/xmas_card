@@ -4,11 +4,22 @@
 //
 // What he watches changes only when he notices something: the call sheet
 // cues it ("the dog is out the door"), and "notices" brings him up onto his
-// feet, his back a little arched, his head turning down to it, his ears
-// flicking. He can jump down off the sill into the room (cat/jumps_down.mjs).
+// feet, his back a little arched, his head turning to it, his tail tip
+// twitching. He can jump down off the sill into the room (cat/jumps_down.mjs).
 //
-// His parts, each its own module under cat/: his pose numbers, his
-// watching, at rest, and the jump.
+//   name                        "cat"
+//   gait, poseRates             his body's limits (poseRates: cat/poses.mjs)
+//   start(spot, heading) -> me  lying on the sill at SPOTS[spot], 0.9 m up
+//   tasks                       "notices" (`subject`, an actor's name), "jumps down" (`to`, a spot)
+//   standing(me, view)          at rest (cat/at_rest.mjs)
+//
+// His state, `me`: { x, z, y, heading, speed, yaw, odometer, watching,
+// alert, pose }, `y` the height he lies or stands at, metres. "notices"
+// writes `watching`, `noticedAt` (seconds) and `alert`; watching writes
+// `heardAt`; the sim writes `flight` while he is in the air.
+//
+// His parts, each its own module under cat/: his shapes, skeleton and pose
+// numbers, his head's aim, his watching, at rest, and the jump.
 
 import { SPOTS } from "../world/places.mjs";
 import { ON_THE_SILL } from "./cat/poses.mjs";
@@ -27,7 +38,7 @@ export function start(spot, heading) {
 
 export const tasks = {
   // He notices `subject`: he gets up, his back a little arched, his head
-  // turns to it, his ears flick.
+  // turns to it, his tail tip twitches.
   "notices"(me, view, s) {
     me.watching = s.subject; me.noticedAt = view.t; me.alert = true;
     return { ...atRest(me, view), done: true, keep: true };

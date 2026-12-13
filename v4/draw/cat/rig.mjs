@@ -6,6 +6,9 @@
 // (`pose.twitch`). He doesn't walk here: his legs never swing.
 //
 //   rig(o, t) -> { body, legs, tail, skull, muzzle, nose, eyes, ears, chest, face }
+//   o the cat's stored numbers; t the frame's time (seconds), for the
+//   twitch; the result as draw/quadruped/rig.mjs gives it (world points,
+//   metres). `pose.turn` and `pose.nod` are radians.
 
 import { shapeOf, partPoint } from "../../actors/cat/skeleton.mjs";
 import { quadrupedRig } from "../quadruped/rig.mjs";

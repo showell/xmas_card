@@ -1,16 +1,20 @@
-// The camera's lens: a camera onto a pane W by H pixels. A pinhole lens
-// with basis vectors from the aim, and an optional roll. The crew's checks
-// and the drawing share it, so what the checks frame is what is drawn.
+// The camera's lens: a pinhole camera onto a pane W by H pixels, its axes
+// taken from where it is aimed (level: its right stays horizontal), with an
+// optional roll. The crew's checks and the drawing share it, so what the
+// checks frame is what is drawn.
 //
 // World points are [x, y, z] in metres: x east, y up, z north (the floor
-// plan's [x, z] with the height as y). A camera is { position, aim,
-// fovDegrees (across the pane), rollRadians? }.
+// plan's [x, z] with the height as y). A camera is { position, aim (a world
+// point it looks at), fovDegrees (across the pane's width), rollRadians? }.
 //
+//   NEAR   the near plane, 0.2 m in front of the lens
 //   project(camera, W, H) -> { C, f, r, u, F, W, H, near, view(p), screen(v), project(p), depth(p) }
-//   C the camera's place; f, r, u its forward, right and up; F the focal
-//   length in pixels; view(p) a point in the camera's frame; screen(v) that
-//   on the pane; project(p) both, or null behind the near plane; depth(p)
-//   the distance from the camera.
+//   C the camera's place; f, r, u its forward, right and up unit vectors;
+//   F the focal length in pixels; view(p) -> [right, up, forward], a world
+//   point in the camera's frame (metres); screen(v) -> { x, y } that on the
+//   pane (pixels, y down); project(p) both, or null if p is not beyond the
+//   near plane; depth(p) the straight-line distance from the camera
+//   (metres), which the painter sorts by.
 
 export const NEAR = 0.2;
 

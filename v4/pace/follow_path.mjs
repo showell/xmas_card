@@ -1,9 +1,15 @@
 // Following a path of points: where to aim and how fast, this frame. Face
 // first: a body turns toward where it goes before it walks off; it slows
-// for the last point so it stops on it. `pace` is its top speed, `gait`
-// its limits (world/body.mjs); `lead`, how many seconds before a corner it
-// leans into the next leg, like a runner (it always does from 0.35 m).
-// Returns { speed, heading, done } and advances `mem.leg`.
+// for the last point so it stops on it. `w` is a walker (world/body.mjs),
+// `points` [x, z] in metres, `pace` its top speed (m/s), `gait` its limits
+// (world/body.mjs); `lead`, how many seconds before a corner it leans into
+// the next leg, like a runner. It turns for the next leg within 0.35 m of
+// a corner whatever its lead. It is done within 6 cm of the last point,
+// at under 0.03 m/s.
+//
+//   followPath(w, points, mem, pace, gait, lead = 0) -> { speed, heading, done }
+//     a `walk` decision; it advances `mem.leg`, the point it is heading for
+//   pathLeft(here, points, leg) -> metres left along the path
 import { dist, headingTo, wrap } from "../world/ground.mjs";
 import { brakingSpeed } from "./braking.mjs";
 import { faceFirst } from "./turning.mjs";

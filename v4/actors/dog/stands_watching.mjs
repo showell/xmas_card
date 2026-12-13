@@ -1,7 +1,12 @@
-// The dog up on all fours, watching (`me.attention` "up"): still, unless what he watches is
-// past a lazy turn of his neck (`pastLazy`, attention.mjs); then he turns
-// on his feet till he faces it ("turning", turns_on_feet.mjs). `toward`: the heading
-// he'd turn to; `look`: what he looks at.
+// The dog up on all fours, watching (`me.attention` "up"): still, unless
+// `toward` is past a lazy turn of his neck (`pastLazy`, attention.mjs);
+// then he turns on his feet till he faces it ("turning", turns_on_feet.mjs).
+//
+//   standsWatching(me, toward, pastLazy, look) -> decision
+//
+// `toward`: the heading he'd turn to (radians); `pastLazy`: whether it is
+// past a lazy turn; `look`: the point he looks at, passed through. Writes
+// `me.attention` and clears `me.paws` (up, his paws are no longer planted).
 
 import { turnsOnFeet } from "./turns_on_feet.mjs";
 

@@ -1,14 +1,21 @@
 // The dog darts out of the front door: from where he waits in the arch,
-// his snout at the doorway (between her and the front wall), through the
-// doorway the instant it is open enough,
-// and out on the slant, straight for `toward` (never
-// toward the camera: he is the watcher). Off the mark like a shot, braking
-// into each corner of his way, slowing to a trot a metre and a half past
-// the door; on he trots along the same line until `until` (view, me).
+// his snout at the doorway (between the wife and the front wall), through
+// the doorway once the door is open enough (roomToGo, the direction's cue),
+// and out on the slant, straight for `toward` (never toward the camera: he
+// is the watcher). Off the mark like a shot, braking into each corner of
+// his way; from a metre past the door's line he eases off to a trot, and
+// trots on along the same line until `until(view, me)`.
 //
-// The events he makes, for whoever is watching: "the dog darts" (he is
-// off), "the dog clears the threshold" (all of him past the door's line),
-// and "the dog is out the door" (three feet out).
+//   wayOut(toward) -> [[x, z], [x, z]]   the doorway, and a metre past `toward`
+//   roomToGo(door, toward) -> bool        is the door open enough for him?
+//   dartsOut(me, view, s, mem) -> decision   the task "goes out"; `s`: { toward, until }
+//
+// dartsOut writes his gaze (`me.gaze`, neck.mjs) and remembers his way and
+// his progress in `mem` (points, leg, off, cleared, out). The events he
+// makes, for whoever is watching: "the dog darts" (he is off), "the dog
+// clears the threshold" (all of him past the door's line), and "the dog is
+// out the door" (his middle three feet out). Places are [x, z] in metres;
+// "past the door" is measured south of the front wall, `PLAN.F`.
 
 import { headingTo, dist, wrap } from "../../world/ground.mjs";
 import { SPOTS } from "../../world/places.mjs";
@@ -24,12 +31,13 @@ import { keepsInReach, gazeToward, gazeAt } from "./neck.mjs";
 import { ownerFace, ownerOf } from "./owner.mjs";
 import { gazesAtOwner } from "./watches.mjs";
 
-// Three feet, in metres; how far the dart carries him past the threshold
-// before he slows to a trot; the room he wants between the door and his way.
+// Three feet, in metres; the dart's length past the door's line (metres:
+// he eases off from half a metre short of it, losing 2 m/s a metre, to a
+// trot); the room he wants between the door and his way (metres).
 const THREE_FEET = 0.914, DART = 1.5, ROOM = 0.2;
 
-// His way out: through the doorway, and on along the slant toward
-// `toward`, a metre beyond it.
+// His way out: from the doorway, on along the slant through `toward` to a
+// metre beyond it.
 export function wayOut(toward) {
   const from = SPOTS["in the doorway"], len = dist(from, toward), on = (len + 1) / len;
   return [from, [from[0] + (toward[0] - from[0]) * on, from[1] + (toward[1] - from[1]) * on]];
@@ -54,7 +62,8 @@ export function dartsOut(me, view, s, mem) {
   let speed = past > DART - 0.5 ? Math.max(TROT, out.speed - (past - (DART - 0.5)) * 2) : Math.max(out.speed, 0.8);
   // He brakes into each corner of his way, so he turns on it and not wide
   // into the jamb or the door; then bursts on out of it. (The sharper the
-  // corner, the slower he takes it.)
+  // corner, the slower he takes it; he is at corner speed 0.35 m before
+  // it, where followPath moves him on to the next leg.)
   const leg = mem.leg ?? 0, P = mem.points;
   if (leg < P.length - 1) {
     const turn = Math.abs(wrap(headingTo(P[leg], P[leg + 1]) - headingTo([me.x, me.z], P[leg])));

@@ -1,6 +1,11 @@
-// Flat, outlined shapes on screen, for figures built of rounded parts.
+// Flat, outlined shapes on screen, for figures built of rounded parts (the
+// robots and the quadrupeds). All coordinates and widths are pixels.
+//
+//   blob(ctx, circles, fill, line, lw)     circles [{ x, y, r }]
+//   limb(ctx, pts, ws, fill, line, lw)     pts [{ x, y }], ws a width per point
 
-// A convex outline round some circles { x, y, r }, filled and outlined.
+// A convex outline round some circles { x, y, r } (their convex hull),
+// filled with `fill` and outlined `lw` wide in `line`.
 export function blob(ctx, circles, fill, line, lw) {
   const pts = [];
   for (const { x, y, r } of circles) for (let k = 0; k < 20; k++) pts.push({ x: x + r * Math.cos((k * Math.PI) / 10), y: y + r * Math.sin((k * Math.PI) / 10) });
@@ -14,8 +19,9 @@ export function blob(ctx, circles, fill, line, lw) {
   ctx.fillStyle = fill; ctx.fill();
   ctx.strokeStyle = line; ctx.lineWidth = lw; ctx.lineJoin = "round"; ctx.stroke();
 }
-// A tapering limb through points { x, y }, `ws` its widths: round joints
-// joined, its outline painted first.
+// A tapering limb through points { x, y }, `ws` its width at each: round
+// joints joined by strokes, its outline (`line`, `lw` wider on each side)
+// painted first and the `fill` over it.
 export function limb(ctx, pts, ws, fill, line, lw) {
   for (const [color, grow] of [[line, lw], [fill, 0]]) {
     ctx.fillStyle = color; ctx.strokeStyle = color; ctx.lineCap = "round";

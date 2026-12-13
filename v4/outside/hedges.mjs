@@ -1,7 +1,11 @@
 // The hedges on his property lines, west and east, from the kerb back past
 // the house. Each is built in one-metre sections, so the painter sorts each
 // section on its own: where the house stands between the camera and a
-// hedge's far end, it hides it.
+// hedge's far end, it hides it. Metres; x east, z north, y up.
+//
+//   SIZE                                  width, height, how far past the front wall they run
+//   place(west, east, kerb, F) -> [westHedge, eastHedge]   each { x0, x1, z0, z1, height }
+//   draw(prims, cam, hedges)
 
 import { face, shade } from "../draw/painter.mjs";
 

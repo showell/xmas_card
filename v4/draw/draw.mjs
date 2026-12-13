@@ -1,8 +1,18 @@
-// Drawing one stored frame through one camera. It reads plain numbers
-// (where each body is, its heading, its pose) and nothing else: no story,
-// no timing. Each thing draws itself (outside/exterior.mjs, house/house.mjs,
-// props/truck.mjs, props/tree.mjs); the figures are v1's art
-// (figures.mjs). This sorts it all far to near and paints it.
+// Draws one stored frame through one camera. It reads plain numbers from
+// the frame (where each body is, its heading, its pose) and nothing else:
+// no story, no timing. Each thing draws itself into a list of primitives
+// { d, draw(ctx) }, d its distance from the camera in metres: the exterior
+// (outside/exterior.mjs), the house (house/house.mjs, which also draws the
+// cat on his sill and whoever stands just inside the doorway), the truck and
+// the tree (props/), and the actors outdoors (figures.mjs). This module
+// paints the ground patches first (d = Infinity, in the order pushed), then
+// everything else far to near, then the falling snow on top.
+//
+//   drawFrame(f, camera, ctx, W, H)   f a stored frame; camera a lens
+//                                     { position, aim, fovDegrees }
+//                                     (crew/tripod.mjs lens, projected by
+//                                     crew/projection.mjs); ctx a 2-D canvas
+//                                     context W by H pixels
 
 import { project } from "../crew/projection.mjs";
 import { PLAN } from "../world/plan.mjs";
@@ -14,6 +24,8 @@ import * as tree from "../props/tree.mjs";
 import { figure } from "./figures.mjs";
 import { catFigure } from "./cat/figure.mjs";
 
+// Snowflakes over the whole pane, drifting down with the frame's time `t`
+// (seconds); drawn on the screen, not placed in the world.
 function snow(ctx, W, H, t) {
   ctx.fillStyle = "rgba(255,255,255,0.85)";
   for (let k = 0; k < 90; k++) {
@@ -22,14 +34,15 @@ function snow(ctx, W, H, t) {
   }
 }
 
-// Whoever stands just inside the front doorway, seen through it.
+// The figures of whoever stands just inside the front doorway (indoors,
+// within the hall's width, less than 4 m behind the door), for the house to
+// draw through the open door. The cat is drawn by the house on his own.
 function insideDoorway(cam, f) {
   const hall = PLAN.hall, z = PLAN.door.z;
   return Object.entries(f.actors).filter(([n, o]) => n !== "cat" && !o.riding && !isOutdoors([o.x, o.z]) && o.x > hall.x0 && o.x < hall.x1 && o.z < z + 4)
     .map(([n, o]) => figure(cam, n, o, f.t));
 }
 
-// One frame through one camera, W by H.
 export function drawFrame(f, camera, ctx, W, H) {
   const cam = project(camera, W, H), t = f.t;
   const sky = ctx.createLinearGradient(0, 0, 0, H);
@@ -38,8 +51,9 @@ export function drawFrame(f, camera, ctx, W, H) {
   const prims = [];
   exterior.draw(prims, cam, PLAN.exterior);
   house.draw(prims, cam, PLAN, { doorAngle: f.door.angle, inside: insideDoorway(cam, f), cat: (c) => catFigure(cam, f.actors.cat, t).draw(c) });
-  // The truck as one figure, with the tree while it lies in the bed; a
-  // figure the truck stands between the camera and is drawn before it.
+  // The truck as one figure, with the tree inside it while it lies in the
+  // bed. An actor the truck hides from the camera (tk.hides) is pushed
+  // further than the truck, so it is painted first and the truck covers it.
   const inBed = f.tree.inBed;
   const tk = truck.figure(cam, f.truck, (parts) => { if (inBed) tree.draw(parts, cam, f.tree, truck.middle(f.truck)); });
   if (!inBed) tree.draw(prims, cam, f.tree);

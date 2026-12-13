@@ -1,5 +1,8 @@
 // The dog's owner: who he keeps by and watches (`me.owner`, by name), and
 // where on him he looks: his face.
+//
+//   ownerOf(me, world) -> his owner's state (world.actors[me.owner])
+//   ownerFace(me, view) -> [x, y, z]   his face (his vehicle's place, while he rides)
 
 import { focusPoint } from "../../look/focus.mjs";
 

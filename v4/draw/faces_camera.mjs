@@ -1,6 +1,14 @@
-// Is a part at `p`, its outward way `out`, turned toward the camera at `C`
-// (by more than `least`, the cosine of the angle)? A nose shows in
-// profile, so it may be turned a little away.
+// Whether a part of a figure is turned toward the camera, and how squarely.
+// A part is at `p` ([x, y, z], metres), its outward way `out` a unit vector
+// in the world; the camera is at `C`.
+//
+//   facesCamera(p, out, C, least = 0.05) -> boolean
+//   towardCamera(p, out, C) -> cosine, 1 straight at the camera, -1 away
+
+// Is the part turned toward the camera by more than `least` (the cosine of
+// the angle between its outward way and the way to the camera)? A negative
+// `least` lets a part turned a little away still show: a nose shows in
+// profile.
 export function facesCamera(p, out, C, least = 0.05) {
   return towardCamera(p, out, C) > least;
 }

@@ -1,6 +1,11 @@
 // Scene 1a's continuity: where everything is when the camera rolls, and
 // where everything is when the director calls cut, exactly, for the next
 // scene to start from (as on a set, where continuity is kept between takes).
+//
+//   start() -> world   the world at "action": truck, tree, door, camera,
+//                      crew and actors, each in its own module's state
+//   end(world) -> { truck, tree, door, camera, husband, wife, dog, cat }
+//                      places (metres) and headings (radians) at "cut"
 
 import * as husband from "../actors/husband.mjs";
 import * as wife from "../actors/wife.mjs";
@@ -19,9 +24,10 @@ import * as operator from "../crew/operator.mjs";
 // wheel and the tree in its bed; the door shut, her inside beside it,
 // facing out, her right hand on its knob, the dog sitting in the arch from
 // the living room, his snout at the doorway's edge, between her and the
-// front wall, both out of sight; the cat lying on
-// the sill, facing west;
-// the camera on the establishing wide.
+// front wall, both out of sight; the cat lying on the sill, facing west;
+// the camera on the establishing wide. The tree's place here is a
+// placeholder: in the bed, it is placed with the truck in the first frame's
+// step 6 (props/tree.mjs carryTree), and the husband with his seat.
 export function start() {
   return {
     truck: { x: 34, z: NORTH_LANE, heading: -Math.PI / 2, speed: TOP_SPEED, curvature: 0 },

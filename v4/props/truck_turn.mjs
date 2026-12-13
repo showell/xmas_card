@@ -5,9 +5,10 @@
 // to stop on his spot.
 //
 // The API, all a caller needs:
+//   SIZE                        the turn's radius, where he starts (x), the points' spacing; metres
 //   WAY_IN                      the path, [x, z] points
-//   TOP_SPEED                   how fast he comes along the street
-//   steer(truck, mem) -> { speed, curvature, parked }
+//   TOP_SPEED                   how fast he comes along the street, m/s
+//   steer(truck, mem) -> { speed, curvature, parked }   controls for truck.mjs step
 // `mem` is the driver's memory for this drive (start it as {}).
 
 import { headingTo, wrap, dist } from "../world/ground.mjs";
@@ -15,13 +16,17 @@ import { NORTH_LANE } from "../outside/road.mjs";
 import { PLAN } from "../world/plan.mjs";
 
 export const SIZE = { turnRadius: 3.5, startX: 40, step: 0.25 };
-// His pace: every speed is PACE times the first cut's. He's in a hurry to
-// finish his chore, so he comes in hot and brakes hard (BRAKING, m/s/s,
-// within what the truck can do: truck.mjs LIMITS.decel).
+// His pace: PACE scales every speed below. He's in a hurry to finish his
+// chore, so he comes in hot and brakes hard (BRAKING, m/s/s, within what
+// the truck can do: truck.mjs LIMITS.decel). Speeds m/s; from
+// SLOW_BEFORE_TURN metres before the turn to its end, he asks for no more
+// than TURN_SPEED.
 const PACE = 1.44;
 export const TOP_SPEED = 5 * PACE;
 const TURN_SPEED = 2.4 * PACE, SLOW_BEFORE_TURN = 9, BRAKING = 4.5;
 
+// The way in to `park` ([x, z]): west along z = `lane` from x = SIZE.startX,
+// a quarter circle of radius R, then north up the driveway's line.
 function wayIn(park, lane, R) {
   const x = park[0], out = [];
   for (let px = SIZE.startX; px > x + R; px -= SIZE.step) out.push([px, lane]);
@@ -34,6 +39,9 @@ export const WAY_IN = wayIn(PLAN.park, NORTH_LANE, SIZE.turnRadius);
 // Where the turn starts and ends along it.
 const ARC = [WAY_IN.findIndex((p) => p[0] <= PLAN.park[0] + SIZE.turnRadius), WAY_IN.findIndex((p) => p[1] >= NORTH_LANE + SIZE.turnRadius)];
 
+// The driver's controls this frame for truck `t`: `mem.i` is the index of
+// the way's point nearest him (it only moves on); he aims at the first point L metres on (more, the
+// faster he goes), and asks for the speed that still stops him on his spot.
 export function steer(t, mem) {
   const here = [t.x, t.z];
   mem.i = mem.i ?? 0;

@@ -10,14 +10,20 @@
 //
 // When he steps, and when he stands up instead, is his attention's
 // (attention.mjs); the step itself is paw_step.mjs's.
+//
+//   BEND_MAX                     his spine's most bend (radians)
+//   spineGives(me, dir) -> bool  room for one more front shuffle toward `dir`
+//   stepsRound(me, t, dir)       starts his next step at sim time `t`:
+//                                writes `me.pawStep`, `me.bend`, `me.lastFront`
 
 import { wrap } from "../../world/ground.mjs";
 import { startStep } from "./paw_step.mjs";
 
 // His spine's bend, at most (radians: about 30 degrees).
 export const BEND_MAX = 0.5;
-// A front paw's shuffle: how long it is in the air, how far his shoulders
-// swing round. The hind paw's step: how long, how far his hips come round.
+// A front paw's shuffle: how long it is in the air (seconds), how far his
+// shoulders swing round (radians). The hind paw's step: how long, how far
+// his hips come round.
 const FRONT = { seconds: 0.4, turn: 0.13 }, HIND = { seconds: 0.55, turn: 0.3 };
 
 // Has his spine bend to give for one more front shuffle toward `dir`?

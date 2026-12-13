@@ -1,6 +1,10 @@
 // What the dog watches, and his gaze on it every frame (neck.mjs gazesOn,
 // which holds the invariant): his owner's face; or, once told (`me.focus`
-// "tree"), the tree's middle, as it goes down. Each returns the point.
+// "tree"), the tree's middle, as it goes down. Each turns `me.gaze` and
+// returns the point he looks at, [x, y, z].
+//
+//   gazesAtOwner(me, view) -> [x, y, z]
+//   gazesAtFocus(me, view) -> [x, y, z]
 
 import { gazesOn } from "./neck.mjs";
 import { ownerFace } from "./owner.mjs";

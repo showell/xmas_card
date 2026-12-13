@@ -1,7 +1,10 @@
-// Runs a scene and prints a line every half second: where everyone is and
-// what step they are on. For checking the simulation by eye, without drawing.
+// run.mjs runs the arrival and prints a line every `every` sim seconds
+// (default 0.5): the truck, the husband, the tree, the door, the wife and
+// the dog, each actor with its direction's index, place (x, z in metres),
+// heading and speed. Then the scene's length and its end state as JSON.
+// For checking the simulation by eye, without drawing.
 //
-//   node v4/tools/run.mjs [every seconds]
+//   node v4/tools/run.mjs [every]
 import { run } from "../world/sim.mjs";
 import * as scene from "../scenes/arrival.mjs";
 

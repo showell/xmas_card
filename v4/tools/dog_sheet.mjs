@@ -1,5 +1,8 @@
-// dog_sheet.mjs: the dog's turnaround as a PNG, for looking at his art
-// (tools/dog_sheet.html, drawn headless in Chromium, as frames.mjs does).
+// dog_sheet.mjs: the dog's turnaround as a 1600 by 900 PNG, for looking at
+// his art. It serves v4 on a loopback port, opens tools/dog_sheet.html in
+// headless Chromium, saves the page, and exits 1 on any uncaught exception
+// or console error in it. It imports roc-apps' Chromium driver by its
+// absolute path on the box.
 //
 //   node v4/tools/dog_sheet.mjs <out.png>
 import { withBrowser, tab, load, shot, evaluate, sleep } from "/home/steve/showell_repos/roc-apps/tools/chromium.mjs";
