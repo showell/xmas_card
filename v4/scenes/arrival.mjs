@@ -50,7 +50,7 @@
 //   over(world) -> bool           the director calls cut
 //   endState(world)               the continuity at "cut"
 //   camera                        the establishing wide, as a lens (crew/tripod.mjs WIDE)
-//   rolling(frame, lens) -> bool  whether the movie has started (crew/operator.mjs)
+//   rolling(frame, cam) -> bool   whether the movie has started (crew/operator.mjs)
 // A direction's `cue(view, me)` and `until(view, me)` read what the actor
 // perceives; `heard` is any sound heard so far, `saw` any event seen so far.
 
@@ -106,7 +106,7 @@ export const cast = {
     { do: "drive" },
     { do: "opens the cab door" },
     { do: "walk", from: "seat", to: "tailgate" },
-    { do: "turn", heading: 0 },
+    { do: "turns to", heading: 0 },
     { do: "takes hold of the tree" },
     { do: "draws it out", metres: 0.9 },
     { do: "hauls it in and lifts it" },
@@ -127,7 +127,7 @@ export const cast = {
     { do: "steps", to: "at the door", reach: 1 },
     { do: "shuts the door" },
     { do: "walk", to: "by the oven" },
-    { do: "faces", heading: 0 },
+    { do: "turns to", heading: 0 },
   ] },
   dog: { ...dog, steps: [
     // Out on the slant, south-west, for a spot two feet from the driveway

@@ -8,7 +8,7 @@
 //   watches(me, view) -> pose   targets for his pose numbers (poses.mjs);
 //                               writes `me.heardAt` (seconds) when a sound starts
 
-import { listens } from "../../world/hearing.mjs";
+import { heardStart } from "../../world/hearing.mjs";
 import { headAim } from "./head_aim.mjs";
 
 // A slow blink, now and then.
@@ -20,7 +20,7 @@ function blinks(t) {
 export function watches(me, view) {
   const t = view.t, { nod, turn } = headAim(me, view.world, t);
   // A sound that starts (not one going on, like an engine) flicks his ears.
-  if (listens(me, view)) me.heardAt = t;
+  if (heardStart(me, view)) me.heardAt = t;
   const since = Math.min(t - (me.heardAt ?? -9), t - (me.noticedAt ?? -9));
   const twitch = since < 0.5 ? 1 : 0;
   return { eye: blinks(t) ? 0.15 : 1, flick: 0.5 + 0.5 * Math.sin(t * 1.7), twitch, nod, turn, rise: me.alert ? 1 : 0, leap: 0 };

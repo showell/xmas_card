@@ -5,7 +5,7 @@
 //   gait, poseRates                her body's limits (see v4/README.md, Actors)
 //   ARM_REACH                      how far her hand reaches, metres
 //   start(spot, heading, { holdingKnob }) -> me
-//   tasks                          walk (`to`, a spot), "faces" (`heading`), and
+//   tasks                          walk (`to`, a spot), "turns to" (`heading`), and
 //                                  her door tasks (wife/door_tasks.mjs)
 //   standing(me, view)             still, watching the dog at the door
 //   reachesKnob(me, angle) -> bool  can her hand reach the knob, the door
@@ -26,7 +26,7 @@
 // door (door_tasks.mjs), and her eyes on the dog (watches_dog.mjs).
 
 import { dist } from "../world/ground.mjs";
-import { path, SPOTS } from "../world/places.mjs";
+import { walkBetween, SPOTS } from "../world/places.mjs";
 import { followPath } from "../pace/follow_path.mjs";
 import { turnedTo } from "../pace/turning.mjs";
 import { doorEdge } from "../house/door_opening.mjs";
@@ -52,13 +52,13 @@ export function start(spot, heading, { holdingKnob = false } = {}) {
 export const tasks = {
   // She walks from where she is to the spot `to`, along the house's walks.
   walk(me, view, s, mem) {
-    mem.points = mem.points ?? path(me.at, s.to);
+    mem.points = mem.points ?? walkBetween(me.at, s.to);
     const out = followPath(me, mem.points, mem, WALK, gait);
     if (out.done) me.at = s.to;
     return { walk: out, pose: { reach: 0, headTilt: 0 }, done: out.done };
   },
   // She turns on the spot to face `heading` (radians).
-  "faces"(me, view, s) {
+  "turns to"(me, view, s) {
     return { walk: { speed: 0, heading: s.heading }, pose: { reach: 0, headTilt: 0 }, done: turnedTo(me, s.heading, 0.06, 0.15) };
   },
   ...doorTasks(gait),

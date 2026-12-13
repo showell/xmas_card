@@ -22,12 +22,12 @@ import { PLAN } from "../world/plan.mjs";
 import { FRONT_DOOR, fromPanel } from "../house/door_opening.mjs";
 import { reachesKnob } from "../actors/wife.mjs";
 import { roomToGo } from "../actors/dog/darts_out.mjs";
-import { room } from "../world/ways.mjs";
+import { clearance } from "../world/ways.mjs";
 import { footprint } from "../props/truck.mjs";
 import { TOP_SPEED } from "../props/truck_turn.mjs";
 import { lens, POSITION } from "../crew/tripod.mjs";
 import { NECK, aimAt, gazeAt, awayFromCamera, AWAY } from "../actors/dog/neck.mjs";
-import { BEND_MAX } from "../actors/dog/twist.mjs";
+import { BEND_MAX } from "../actors/dog/steps_round.mjs";
 import { shouldersOf } from "../world/spine.mjs";
 import { rig } from "../draw/dog/rig.mjs";
 import { eyesShown } from "../draw/dog/eyes.mjs";
@@ -176,7 +176,7 @@ test("three feet out, the dog heads for his owner, never runs into the truck, an
   const toward = firstAfter(out + 15, (f) => f.actors.dog.speed > 0.3);
   const d0 = F[out].actors, d1 = F[toward + 15].actors, gap = (a) => dist([a.dog.x, a.dog.z], [a.husband.x, a.husband.z]);
   assert.ok(gap(d1) < gap(d0), "he heads for his owner");
-  for (const f of F.slice(out)) assert.ok(room([f.actors.dog.x, f.actors.dog.z], { box: footprint(f.truck), clear: 0.1 }) > 0, `the dog runs into the truck at ${f.t} s`);
+  for (const f of F.slice(out)) assert.ok(clearance([f.actors.dog.x, f.actors.dog.z], { box: footprint(f.truck), clear: 0.1 }) > 0, `the dog runs into the truck at ${f.t} s`);
   // The cue: two feet from the driveway. He stops within a stride, turns on
   // his feet to face his owner, and lies down facing him.
   const near = firstAfter(out, (f) => fromDriveway([f.actors.dog.x, f.actors.dog.z]) <= 0.61);

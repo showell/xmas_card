@@ -49,7 +49,7 @@ export function drawFrame(f, camera, ctx, W, H) {
   ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
   const prims = [];
   exterior.draw(prims, cam, PLAN.exterior);
-  house.draw(prims, cam, PLAN, { doorAngle: f.door.angle, inside: insideDoorway(cam, f), cat: (c) => figure(cam, "cat", f.actors.cat, t).draw(c) });
+  house.draw(prims, cam, PLAN, { doorAngle: f.door.angle, inside: insideDoorway(cam, f), throughWindow: (c) => figure(cam, "cat", f.actors.cat, t).draw(c) });
   // The truck as one figure, with the tree inside it while it lies in the
   // bed. An actor the truck hides from the camera (tk.hides) is pushed
   // further than the truck, so it is painted first and the truck covers it.

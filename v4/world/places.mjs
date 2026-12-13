@@ -8,7 +8,7 @@
 //   SPOTS      name -> [x, z], the story's named places
 //   roomAt(p) -> a room's name
 //   isOutdoors(p) -> boolean
-//   path(from, to) -> [[x, z], ...]   spot names in; the walk's spots out, both ends included
+//   walkBetween(from, to) -> [[x, z], ...]   spot names in; the walk's spots out, both ends included
 //   crossesWall(p, q, doorAngle) -> boolean   doorAngle in radians, 0 shut
 
 import { PLAN } from "./plan.mjs";
@@ -26,10 +26,10 @@ export function roomAt([x, z]) {
 }
 export const isOutdoors = (p) => OUTDOORS.has(roomAt(p));
 
-// The path between two spots along the plan's walks (`PLAN.edges`): the
+// The walk between two spots along the plan's walks (`PLAN.edges`): the
 // spots along it, by breadth-first search, so the fewest walks, not the
 // fewest metres. It throws for an unknown spot or no path.
-export function path(from, to) {
+export function walkBetween(from, to) {
   if (!SPOTS[from] || !SPOTS[to]) throw new Error(`[places] no spot "${!SPOTS[from] ? from : to}"`);
   const prev = new Map([[from, null]]), queue = [from];
   while (queue.length) {

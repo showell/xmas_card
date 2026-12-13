@@ -8,7 +8,7 @@
 //   { circle: { c: [x, z], r }, clear }                    a body
 // each to be kept `clear` metres from. Points are [x, z] in metres.
 //
-//   room(p, o) -> metres outside o's keep-clear zone (negative inside)
+//   clearance(p, o) -> metres outside o's keep-clear zone (negative inside)
 //   isClear(p, obstacles) -> boolean
 //   clearWay(p, q, obstacles) -> boolean
 //   findWay(p, q, obstacles) -> [[x, z], ..., q]   the points to walk through
@@ -17,7 +17,7 @@ import { dist } from "./ground.mjs";
 import { fromSegment } from "./segments.mjs";
 
 // How far a point is outside an obstacle's keep-clear zone (negative inside).
-export function room(p, o) {
+export function clearance(p, o) {
   if (o.circle) return dist(p, o.circle.c) - o.circle.r - o.clear;
   if (o.segment) return fromSegment(p, o.segment.a, o.segment.b) - o.clear;
   const { c, ax, hl, hw } = o.box, dx = p[0] - c[0], dz = p[1] - c[1];
@@ -25,7 +25,7 @@ export function room(p, o) {
   return Math.hypot(Math.max(along, 0), Math.max(across, 0)) + Math.min(Math.max(along, across), 0) - o.clear;
 }
 
-export const isClear = (p, obstacles) => obstacles.every((o) => room(p, o) >= 0);
+export const isClear = (p, obstacles) => obstacles.every((o) => clearance(p, o) >= 0);
 
 // Is the straight way p..q clear of every obstacle (sampled every 10 cm)?
 export function clearWay(p, q, obstacles) {

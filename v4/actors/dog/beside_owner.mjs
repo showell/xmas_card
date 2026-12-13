@@ -8,7 +8,7 @@
 
 import { dist } from "../../world/ground.mjs";
 import { roomAt } from "../../world/places.mjs";
-import { room } from "../../world/ways.mjs";
+import { clearance } from "../../world/ways.mjs";
 
 // Spots beside his owner, [to his right, ahead of him] in metres, as his
 // owner faces, in the order he prefers them: at his right hand, a little behind
@@ -26,7 +26,7 @@ export function picksSpotBeside(me, owner, obs) {
   const spot = (i) => [h.x + right[0] * BESIDE[i][0] + fwd[0] * BESIDE[i][1], h.z + right[1] * BESIDE[i][0] + fwd[1] * BESIDE[i][1]];
   const ok = (i, slack) => {
     const p = spot(i);
-    return obs.every((o) => room(p, o) >= -slack) && ["lawn", "driveway"].includes(roomAt(p));
+    return obs.every((o) => clearance(p, o) >= -slack) && ["lawn", "driveway"].includes(roomAt(p));
   };
   if (me.side !== undefined && dist(here, spot(me.side)) < 2 && ok(me.side, 0.3)) return spot(me.side);
   let best = -1;

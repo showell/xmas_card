@@ -11,7 +11,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { PLAN } from "../world/plan.mjs";
-import { roomAt, path } from "../world/places.mjs";
+import { roomAt, walkBetween } from "../world/places.mjs";
 import { dist } from "../world/ground.mjs";
 import * as house from "../house/house.mjs";
 import { shadeBottom } from "../house/windows.mjs";
@@ -80,7 +80,7 @@ test("every room is reached from the hall: a door, a doorway or an arch on the h
 });
 
 test("she can walk from the oven to the front door", () => {
-  assert.ok(path("by the oven", "at the door").length > 2);
+  assert.ok(walkBetween("by the oven", "at the door").length > 2);
 });
 
 test("the hedges stand on the ground, from the kerb back past the front of the house", () => {

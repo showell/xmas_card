@@ -19,7 +19,7 @@
 // blending and his skeleton; his gaits; his owner; his neck and gaze (the
 // invariant and its one cheat) and what he watches; the dart out of the
 // door; lying down, lying watching, and attention; which paw steps next
-// (twist), a paw step, standing up, turning on his feet, standing
+// (stepping round), a paw step, standing up, turning on his feet, standing
 // watching; what is in his way, and where beside his owner he goes.
 
 import { SPOTS, isOutdoors } from "../world/places.mjs";

@@ -11,7 +11,7 @@
 //                              fov (degrees) }, done }   s the direction
 //                              { right (a mark, below), ease?, until?(view) }
 //   standing() -> { frame: null }   no target: the tripod keeps its rates
-//   rolling(frame, lens) -> boolean  whether the movie has started rolling
+//   rolling(frame, cam) -> boolean  whether the movie has started rolling
 //                              at this stored frame (below)
 //
 // What he knows how to do:
@@ -104,10 +104,10 @@ export function standing() {
 }
 // He starts rolling once the truck's middle (a metre behind its place, a
 // metre up) is in view at or left of the middle of his frame, so the movie
-// never opens on an empty street. `lens` is the camera already projected
+// never opens on an empty street. `cam` is the camera already projected
 // (crew/projection.mjs project), not tripod.mjs's unprojected lens.
-export function rolling(frame, lens) {
+export function rolling(frame, cam) {
   const t = frame.truck, mid = [t.x - Math.sin(t.heading), 1.0, t.z - Math.cos(t.heading)];
-  const p = lens.project(mid);
-  return p !== null && p.x <= lens.W / 2;
+  const p = cam.project(mid);
+  return p !== null && p.x <= cam.W / 2;
 }
