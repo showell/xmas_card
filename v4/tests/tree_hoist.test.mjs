@@ -30,6 +30,7 @@ import { robotPose } from "../draw/figures.mjs";
 import { SCALE } from "../actors/husband/size.mjs";
 import { SQUASH } from "../actors/husband/hands.mjs";
 import { quickness } from "../actors/husband.mjs";
+import { reachFault, armInBundleFault } from "../actors/husband/body_faults.mjs";
 import { LENGTH, CG_FROM_BASE, radiusOf, pointAt, lowest } from "../props/tree.mjs";
 import { stationNearest, offTruck, inFrame, SLIDE_DECEL } from "../props/tree_carry.mjs";
 import { SIZE as TRUCK } from "../props/truck.mjs";
@@ -72,16 +73,7 @@ for (const [label, scene] of [["the study", study], ["scene 1a", arrival]]) {
   });
 
   test(`${label}: no hand is asked for past his reach, and none held folded into his armpit`, () => {
-    for (const f of F) {
-      const h = f.actors.husband, R = drawn(h);
-      if (h.pose.hands !== 1) continue;
-      for (const [i, arm] of R.arms.entries()) {
-        if (h.pose[`h${i}free`] >= 1) continue;
-        const want = R.upper(h.pose[`h${i}x`], -h.pose[`h${i}y`], h.pose[`h${i}s`]), d = len(sub(want, arm.shoulder));
-        assert.ok(d <= ARM + 1e-6, `a hand is asked for ${d.toFixed(3)} m from its shoulder at ${f.t} s`);
-        if (f.tree.held === "husband") assert.ok(d >= 0.35 * ARM, `an arm is folded to ${d.toFixed(3)} m at ${f.t} s`);
-      }
-    }
+    for (const f of F) { const fault = reachFault(f.actors.husband, f.tree); assert.ok(!fault, `${fault} at ${f.t} s`); }
   });
 
   test(`${label}: his arms never pass through his own body`, () => {
@@ -101,13 +93,7 @@ for (const [label, scene] of [["the study", study], ["scene 1a", arrival]]) {
 
   // A netted bundle gives where an arm clamps it: up to SQUASH.
   test(`${label}: no arm passes through the bundle (it gives SQUASH under a clamping arm)`, () => {
-    for (const f of holding) for (const [i, arm] of drawn(f.actors.husband).arms.entries()) {
-      if (f.actors.husband.pose[`h${i}free`] > 0) continue;
-      for (const [a, b] of [[arm.shoulder, arm.elbow], [arm.elbow, arm.hand]]) for (let k = 0.1; k < 0.85; k += 0.1) {
-        const p = a.map((v, j) => v + (b[j] - v) * k);
-        assert.ok(outside(f.tree, p) >= -SQUASH - 1e-9, `an arm is ${(-outside(f.tree, p)).toFixed(3)} m inside the bundle at ${f.t} s`);
-      }
-    }
+    for (const f of holding) { const fault = armInBundleFault(f.actors.husband, f.tree); assert.ok(!fault, `${fault} at ${f.t} s`); }
   });
 
   test(`${label}: the bundle never passes through his body or his legs`, () => {

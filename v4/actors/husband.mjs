@@ -75,6 +75,12 @@ import { easedMove, arrived } from "../pace/eased_move.mjs";
 import { walkBetween, spotsBetween, SPOTS } from "../world/places.mjs";
 import { findWay, clearWay, clearance } from "../world/ways.mjs";
 import { middle, footprint, spots as truckSpots, CLEAR as TRUCK_CLEAR } from "../props/truck.mjs";
+import { HALF_WIDTH as TRUCK_HALF_WIDTH } from "../props/truck_art.mjs";
+import { truckHulls, treeHull } from "../draw/hulls.mjs";
+import { moved } from "../world/boxes.mjs";
+import { bodyAt, clearOf, walkingHalfWidth } from "./husband/clearance.mjs";
+import { reachFault, armInBundleFault } from "./husband/body_faults.mjs";
+import { rehearse } from "../world/rehearse.mjs";
 import { steer } from "../props/truck_turn.mjs";
 import { LENGTH, TREE_HALF, CG_FROM_BASE, WIDEST, radiusOf, restOn } from "../props/tree.mjs";
 import { gripWhereItIs, cgInside, EDGE_MARGIN, offTruck, tailgateSpot, besideMiddle, CG_AHEAD, slidesOn, slidBy, SLIDE_DECEL } from "../props/tree_carry.mjs";
@@ -218,6 +224,14 @@ function reachesHands(mem, pose, target, rate = FREE_HANDS) {
   return movesHands(mem.then, pose, target, rate);
 }
 const reached = (mem) => !!mem.then && arrived(mem.then);
+// Halfway from where his hands are to `target`, lifted over a bundle of
+// radius `r` (metres) under them, OVER more: a reach's way point (reachesHands
+// `via`) for hands moving from one hold on it to another.
+const OVER = 0.1;
+function overTheBundle(pose, target, r) {
+  const lift = ((r + OVER) * 100) / SCALE;
+  return Object.fromEntries(HAND_KEYS.map((k) => [k, k.endsWith("y") ? Math.min(pose[k], target[k]) - lift : (pose[k] + target[k]) / 2]));
+}
 
 // His standing order: never step on the dog lying down (a dog on his feet
 // keeps out of his way himself). He may pass close: his way goes round the
@@ -281,14 +295,21 @@ export const tasks = {
   // spot, so his feet land there square to the truck: no turning on the
   // spot. He starts bending in to it as he comes the last of the way (BEND_IN).
   "steps up to the tailgate"(me, view, s, mem, L) {
-    const t = view.world.truck, spot = tailgateSpot(t, -STRONG * BY_THE_TIP);
-    const here = [me.x, me.z];
+    const t = view.world.truck, here = [me.x, me.z];
     if (!mem.points) {
-      // The spots round the truck as it stands (it parks a little askew).
-      const around = truckSpots([t.x, t.z], t.heading);
+      // He stands as close behind it as lets him come in, take hold, nudge
+      // it over and yank it out without touching the truck or reaching past
+      // his arms: the least stand-back whose rehearsal of all that is clean
+      // (`standBack`, filled in, is a choice being rehearsed).
+      const back = s.standBack ?? rehearsedLeast(me, view, s, "standBack", "lifts it out", 0.6);
+      mem.spot = tailgateSpot(t, -STRONG * BY_THE_TIP, TRUCK_CLEAR + back);
+      // The spots round the truck as it stands (it parks a little askew),
+      // and beside it as far out as his arms swing, and clear.
+      const half = walkingHalfWidth(me), around = truckSpots([t.x, t.z], t.heading, TRUCK_HALF_WIDTH + half + TRUCK_CLEAR);
       const walk = s.from ? spotsBetween(s.from, s.via).map((n) => around[n] ?? SPOTS[n]) : [here], v = walk[walk.length - 1];
       const inbound = walk.length > 1 ? headingTo(walk[walk.length - 2], v) : me.heading;
-      mem.curve = roundInto(v, inbound, spot, t.heading, ROUND_IN, t);
+      // Round the corner as far from it as beside it, till he comes in to the spot.
+      mem.curve = roundInto(v, inbound, mem.spot, t.heading, ROUND_IN, (curve, into) => curve.every((q, i) => arcLeft(curve, i) <= into || clearance(q, { box: footprint(t), clear: half + TRUCK_CLEAR }) >= -1e-6));
       mem.points = [...walk, ...mem.curve.slice(1)];
       mem.corner = walk.length - 1;
     }
@@ -342,7 +363,10 @@ export const tasks = {
     if (!tr.held) {
       const stay = { walk: { speed: 0, heading: me.heading } }, station = LENGTH - DEEP_HOLD;
       mem.reach = mem.reach ?? {};
-      const hands = reachesHands(mem.reach, me.pose, handsOn(me, tr, station, PULLING), L.hands);
+      // From the tip to further up, his hands go over the bundle, not through it.
+      const to = handsOn(me, tr, station, PULLING);
+      mem.reach.via = mem.reach.via ?? overTheBundle(me.pose, to, radiusOf(station));
+      const hands = reachesHands(mem.reach, me.pose, to, L.hands);
       if (!reached(mem.reach)) return { ...stay, pose: { ...REACHING, ...hands } };
       return { ...stay, pose: REACHING, grip: { by: name, at: gripWhereItIs(tr, me, station, PULLING), onBed: true } };
     }
@@ -406,7 +430,7 @@ export const tasks = {
     const tr = view.world.tree;
     if (!tr.held) {
       // The last of his step back settles him on the spot as he leans in.
-      const rest = slidBy(tr, slidesOn(tr)), spot = (mem.spot = mem.spot ?? liftSpot(rest, view.world.truck, me));
+      const rest = slidBy(tr, slidesOn(tr)), spot = (mem.spot = mem.spot ?? liftSpot(rest, view.world.truck, me, s.back ?? rehearsedLeast(me, view, s, "back", "carries it", 0.6)));
       // And he squares up to it as he leans (it lies a few degrees off his
       // line), a pivot on his feet, so it will sit along his arm.
       const stay = { walk: { speed: stepsTo(me, spot, L).speed, heading: rest.heading }, gait: L.carrying };
@@ -449,7 +473,9 @@ export const tasks = {
     const why = mem.points ? null : "road";
     if (!mem.points) {
       mem.points = [s.to];
-      if (s.facing !== undefined) mem.curve = roundInto([me.x, me.z], me.heading, s.to, s.facing, [INTO_THE_MARK, INTO_THE_MARK], view.world.truck);
+      // His body and the tree under his arm, carried along the curve, clear of the truck all the way.
+      const w = view.world, pieces = [...bodyAt(me, {}, [me.x, me.z], me.heading), ...treeHull(w.tree)], solids = truckHulls(w.truck);
+      if (s.facing !== undefined) mem.curve = roundInto([me.x, me.z], me.heading, s.to, s.facing, [INTO_THE_MARK, INTO_THE_MARK], (curve) => carriedClear(me, pieces, curve, s.facing, solids));
     }
     minding(me, view, mem);
     const out = mem.curve ? onCurve(me, mem, L.carry, L.carrying, 0.35) : followPath(me, mem.points, mem, L.carry, L.carrying);
@@ -475,8 +501,19 @@ export const tasks = {
     return { events, walk: { speed: 0, heading: me.heading }, gait: L.carrying, pose: { ...bent, ...watching(me, view, why) }, grip: { by: name, at: { ...g, hold: [f, u, side], pitch, contacts } }, release: low, done: low, keep: true };
   },
   // Hunched over it, his hands to his knees, catching his breath, for
-  // `seconds`, his eyes on it (but for a glance).
+  // `seconds`, his eyes on it (but for a glance). First he steps straight
+  // back from it, `back` metres: as little as his rehearsal of the whole
+  // hunch shows lets him hunch without touching it.
   "hunches over it"(me, view, s, mem, L) {
+    if (!mem.spot) {
+      const [hx, hz] = dirOf(me.heading), back = s.back ?? rehearsedLeast(me, view, s, "back", null, 0.6);
+      mem.spot = [me.x - hx * back, me.z - hz * back];
+    }
+    if (!mem.backed) {
+      const walk = stepsTo(me, mem.spot, L);
+      if (walk.speed !== 0 || Math.abs(me.speed) > 0.03) return { walk, pose: { ...watching(me, view) } };
+      mem.backed = true;
+    }
     mem.since = mem.since ?? view.t; mem.hands = mem.hands ?? {};
     // His hands to his knees first, then he straightens into a hunch.
     const hands = reachesHands(mem.hands, me.pose, HUNCHED_HANDS, L.hands), body = reached(mem.hands) ? HUNCHED : { hip: me.pose.hip, lean: me.pose.lean, droop: HUNCHED.droop };
@@ -488,9 +525,31 @@ export const tasks = {
 // unsqueezed, so it is on his strong side.
 // He steps only straight back or forward to it, so it is the nearest
 // point to that on the line he faces along (`me`).
-function liftSpot(tree, truck, me) {
-  const p = besideMiddle(tree, truck, -(UNDER_ARM[2] + STRONG * SQUASH)), [hx, hz] = dirOf(me.heading), a = (p[0] - me.x) * hx + (p[1] - me.z) * hz;
+// And `back` metres back from there (he rehearses how far).
+function liftSpot(tree, truck, me, back) {
+  const p = besideMiddle(tree, truck, -(UNDER_ARM[2] + STRONG * SQUASH)), [hx, hz] = dirOf(me.heading), a = (p[0] - me.x) * hx + (p[1] - me.z) * hz - back;
   return [me.x + hx * a, me.z + hz * a];
+}
+// What his body may not do, frame by frame, in a rehearsal (husband/body_faults.mjs).
+const hisFaults = (me, w) => reachFault(me, w.tree) ?? armInBundleFault(me, w.tree);
+// The least of a choice `key` (metres, from 0 in 2 cm steps up to `most`)
+// for direction `s` whose rehearsal is clean: `s` with it filled in, and his
+// directions after it up to `until` (or to the end), on a copy of the
+// world. It throws, with what went wrong at the nearest, if none is.
+function rehearsedLeast(me, view, s, key, until, most) {
+  const all = view.scene.cast[name].steps, end = all.findIndex((d, k) => k > me.step && d.do === until), rest = all.slice(me.step + 1, end < 0 ? undefined : end);
+  const why = new Map(), clean = (d) => {
+    const r = rehearse(view.world, view.scene, name, [{ ...s, [key]: d }, ...rest], hisFaults);
+    // What went wrong, by kind (its numbers dropped), and at which tries.
+    if (!r.ok) { const kind = r.why.replace(/[\d.]+ m/g, "_ m"); why.set(kind, [...(why.get(kind) ?? []), `${d.toFixed(2)} (${r.t.toFixed(2)} s)`]); }
+    return r.ok;
+  };
+  // Every 10 cm for the first that's clean, then back down in 2 cm steps for less.
+  for (let D = 0; D <= most + 1e-9; D += 0.1) if (clean(D)) {
+    for (let d = Math.max(0, D - 0.08); d < D - 1e-9; d += 0.02) if (clean(d)) return d;
+    return D;
+  }
+  throw new Error(`[husband] "${s.do}": no ${key} up to ${most} m rehearses clean: ${[...why].map(([k, ds]) => `${k} at ${ds.join(", ")}`).join("; ")}`);
 }
 // Stepping forward or back to `spot`, along the way he faces, without
 // turning (he holds the tree): a walk decision, braking to stop on it.
@@ -509,22 +568,32 @@ const bentTo = (me, body) => ({ ...me, pose: { ...me.pose, hip: body.hip, lean: 
 const ROUND_IN = [0.5, 1.4];
 // The curve's tightest, about, metres.
 const ROUND_RADIUS = 0.3;
-// It keeps clear of `truck` (truck.mjs CLEAR, and SHAVE more): if it would
-// cut a corner of it, he leaves along `inbound` for less and turns sooner,
-// or comes in along `outbound` for less; if no curve clears it, that's a
-// mistake in the way he was sent, and it throws.
-const SHAVE = 0.04;
-function roundInto(from, inbound, to, outbound, [a, b], truck) {
-  const [ix, iz] = dirOf(inbound), [ox, oz] = dirOf(outbound), solid = { box: footprint(truck), clear: TRUCK_CLEAR + SHAVE };
+// It must pass `fits(curve, into)` (his body clear along it; `into` its
+// run-in's length): if not, he leaves along `inbound` for less and turns
+// sooner, or comes in along `outbound` for less; if no curve fits, that's
+// a mistake in the way he was sent, and it throws.
+function roundInto(from, inbound, to, outbound, [a, b], fits) {
+  const [ix, iz] = dirOf(inbound), [ox, oz] = dirOf(outbound);
   // The longest run-in first, and for each the longest lead-out.
   for (let into = b; into > 0.2; into *= 0.8) for (let lead = a; lead > 0.05; lead *= 0.8) {
     const p = [from, [from[0] + ix * lead, from[1] + iz * lead], [to[0] - ox * into, to[1] - oz * into], to];
     const at = (k) => [0, 1].map((j) => (1 - k) ** 3 * p[0][j] + 3 * (1 - k) ** 2 * k * p[1][j] + 3 * (1 - k) * k * k * p[2][j] + k ** 3 * p[3][j]);
     const curve = Array.from({ length: 41 }, (_, i) => at(i / 40));
-    // Its start may be inside the margin (he is where he is); from there it only draws away or stays clear.
-    if (curve.every((q, i) => i === 0 || clearance(q, solid) >= Math.min(0, clearance(curve[i - 1], solid)))) return curve;
+    if (fits(curve, into)) return curve;
   }
-  throw new Error(`[husband] no curve from ${from.map((v) => v.toFixed(2))} to ${to.map((v) => v.toFixed(2))} keeps clear of the truck`);
+  throw new Error(`[husband] no curve from ${from.map((v) => v.toFixed(2))} to ${to.map((v) => v.toFixed(2))} keeps him clear`);
+}
+// How far along a curve is left from its point i to its end, metres.
+const arcLeft = (curve, i) => { let s = 0; for (let k = i; k < curve.length - 1; k++) s += dist(curve[k], curve[k + 1]); return s; };
+// Do `pieces` (his, and what he holds, as he stands now) stay clear of
+// `solids` all along `curve`, carried rigidly with him, turned to face along it?
+function carriedClear(me, pieces, curve, outbound, solids) {
+  return curve.every((q, i) => {
+    if (i === 0) return true;
+    const h = i < curve.length - 1 ? headingTo(q, curve[i + 1]) : outbound, d = h - me.heading, c = Math.cos(d), s = Math.sin(d);
+    const move = ([x, y, z]) => { const dx = x - me.x, dz = z - me.z; return [q[0] + dx * c + dz * s, y, q[1] - dx * s + dz * c]; };
+    return clearOf(pieces.map((p) => moved(p, move)), solids);
+  });
 }
 // How far along the curve is left from the point of it he is at, metres.
 function curveLeft(mem) {

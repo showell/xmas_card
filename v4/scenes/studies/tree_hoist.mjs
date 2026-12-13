@@ -36,7 +36,7 @@ export function start() {
     door: { angle: 0, omega: 0, push: 0 },
     camera: tripodStart(),
     crew: {},
-    actors: { husband: { ...husband.start([at[0], at[1], ASKEW]), riding: false } },
+    actors: { husband: { ...husband.start([at[0], at[1], ASKEW]), riding: false, gettingOut: true } },
   };
 }
 

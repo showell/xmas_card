@@ -31,7 +31,8 @@
 //   slidesOn(tree) -> metres                  how much further it slides, let go
 //   slidBy(tree, metres) -> tree              where it would lie slid that far out along itself
 //   offTruck(tree, truck) -> boolean          every part of it clear of the truck
-//   tailgateSpot(truck, right) -> [x, z]      where he stands to take it from the bed
+//   tailgateSpot(truck, right, standBack?) -> [x, z]   where he stands to take it from
+//                                             the bed, standBack behind its end (he works his out from his body)
 //   besideMiddle(tree, truck, right) -> [x, z]  where he stands to lift it, beside its middle
 //   CG_AHEAD                                  drawn out, how far ahead of him there its centre of gravity is
 //   tailgate(park) -> [x, z]                  that spot behind a truck parked nose north at `park`
@@ -144,8 +145,8 @@ export function besideMiddle(tree, truck, right) {
   throw new Error("[tree] nowhere beside its middle clear of the truck");
 }
 
-export function tailgateSpot(truck, right) {
-  const [dx, dz] = dirOf(truck.heading), back = TRUCK.wheelToTailgate + STAND_BACK;
+export function tailgateSpot(truck, right, standBack = STAND_BACK) {
+  const [dx, dz] = dirOf(truck.heading), back = TRUCK.wheelToTailgate + standBack;
   return [truck.x - dx * back + dz * right, truck.z - dz * back - dx * right];
 }
 export const tailgate = (park) => tailgateSpot({ x: park[0], z: park[1], heading: 0 }, 0);

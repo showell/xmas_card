@@ -9,11 +9,12 @@
 //   treeHull(tree) -> [box]          the bundle, base to tip, in boxes following its taper
 //   segmentBox(p, q, r) -> box       a limb's segment p to q, r thick
 //   truckHulls(truck) -> [box]       its boxes and wheels as truck_art.mjs draws them
-//   objectsOutdoors(f) -> [{ name, pieces }]   a frame's objects outdoors: each
+//   objectsOutdoors(f, hands = true) -> [{ name, pieces }]   a frame's objects outdoors
+//     (with `hands` false, as solid: robotHull): each
 //     of the truck's parts, the actors on foot (with the tree he holds), and
 //     the tree when no one holds it (in the bed or on the ground)
 
-import { box, boxAround } from "../world/boxes.mjs";
+import { box, boxAround, frustum, CONTACT } from "../world/boxes.mjs";
 import { rig as robotRig } from "./robot/rig.mjs";
 import { rig as dogRig } from "./dog/rig.mjs";
 import { robotPose } from "./figures.mjs";
@@ -30,7 +31,11 @@ const LIMB = 10, ANTENNA = 12 + 3;
 
 // A robot's hull is pieces, so it hugs him as he bends: his legs, his
 // torso, his head, and each arm, each a box in its own frame.
-export function robotHull(o, pose, k) {
+// With `hands` false, as solid for the sim (world/solids.mjs): a hand is
+// what touches things, so each forearm stops HAND short of the hand (as
+// husband/body_faults.mjs measures an arm in the bundle).
+const HAND = 0.15;
+export function robotHull(o, pose, k, hands = true) {
   const R = robotRig(o, pose, k), T = R.torso, m = k / 100, pad = (LIMB / 2) * m;
   const torsoAt = (f, u, s) => R.upper(T.base.f + T.fore.f * f + T.up.f * u, T.base.u + T.fore.u * f + T.up.u * u, s);
   // The frame a point function turns its own [forward, up, side] into, in the world.
@@ -38,14 +43,16 @@ export function robotHull(o, pose, k) {
   const torso = [], head = [];
   for (const f of [-1, 1]) for (const u of [0, T.height]) for (const s of [-1, 1]) torso.push(torsoAt((f * BODY.torsoDepth) / 2, u, (s * BODY.width) / 2));
   for (const f of [-1, 1]) for (const u of [0, BODY.neck + BODY.headH + ANTENNA]) for (const s of [-1, 1]) head.push(R.headAt((f * BODY.headDepth) / 2, u, (s * BODY.headW) / 2));
-  const foot = (BODY.footHeight / 2) * m;
+  const foot = (BODY.footHeight / 2) * m, side = (s) => (s < 0 ? "left" : "right");
   return [
-    boxAround(torso, frameOf(torsoAt), 0),
-    boxAround(head, frameOf(R.headAt), 0),
-    ...R.legs.flatMap((L) => [segmentBox(L.hip, L.knee, pad), segmentBox(L.knee, L.foot, pad), segmentBox(L.heel, L.toe, foot)]),
-    ...R.arms.flatMap((A) => [segmentBox(A.shoulder, A.elbow, pad), segmentBox(A.elbow, A.hand, pad)]),
+    named(boxAround(torso, frameOf(torsoAt), 0), "torso"),
+    named(boxAround(head, frameOf(R.headAt), 0), "head"),
+    ...R.legs.flatMap((L) => [named(segmentBox(L.hip, L.knee, pad), `${side(L.side)} thigh`), named(segmentBox(L.knee, L.foot, pad), `${side(L.side)} shin`), named(segmentBox(L.heel, L.toe, foot), `${side(L.side)} foot`)]),
+    ...R.arms.flatMap((A) => [named(segmentBox(A.shoulder, A.elbow, pad), `${side(A.side)} upper arm`), named(segmentBox(A.elbow, hands ? A.hand : A.elbow.map((v, i) => v + (A.hand[i] - v) * (1 - HAND)), pad), `${side(A.side)} forearm`)]),
   ];
 }
+// A piece, with its name for the errors that name it.
+const named = (s, name) => Object.assign(s, { name });
 
 // A limb's segment from p to q, `r` thick all round (its ends rounded off by `r` too).
 export function segmentBox(p, q, r) {
@@ -65,18 +72,21 @@ export function dogHull(o, t) {
   return boxAround(pts, facing(o.heading), 0.03);
 }
 
-// The bundle in TREE_PIECES boxes along it, each as wide as the bundle is at
-// its widest there, so the hull follows its taper.
-const TREE_PIECES = 8;
+// The bundle in tapered pieces along it, each holding the bundle there:
+// its two ends as wide as the bundle is at them, and both a little wider if
+// the bundle bulges past the straight taper between. A piece that would
+// bulge more than FIT is split in two, so the hull fits the bundle to
+// within FIT (half of CONTACT): a bundle resting on something touches it.
+const FIT = CONTACT / 2, TREE_PIECES = 8;
 export function treeHull(tree) {
-  const out = [], step = LENGTH / TREE_PIECES;
-  for (let i = 0; i < TREE_PIECES; i++) {
-    const s0 = i * step, s1 = s0 + step;
-    let r = 0;
-    for (let k = 0; k <= 8; k++) r = Math.max(r, radiusOf(s0 + (step * k) / 8));
-    const b = segmentBox(pointAt(tree, s0), pointAt(tree, s1), r);
-    out.push({ ...b, h: [step / 2, r, r] });
-  }
+  const out = [], a = pointAt(tree, 0), b = pointAt(tree, LENGTH), level = [b[2] - a[2], 0, a[0] - b[0]];
+  const bulgeOf = (s0, s1) => { let m = 0; for (let k = 1; k < 16; k++) { const s = s0 + ((s1 - s0) * k) / 16; m = Math.max(m, radiusOf(s) - (radiusOf(s0) + ((radiusOf(s1) - radiusOf(s0)) * k) / 16)); } return m; };
+  const piece = (s0, s1) => {
+    const bulge = bulgeOf(s0, s1);
+    if (bulge > FIT && s1 - s0 > 0.02) { piece(s0, (s0 + s1) / 2); piece((s0 + s1) / 2, s1); return; }
+    out.push(named(frustum(pointAt(tree, s0), pointAt(tree, s1), radiusOf(s0) + bulge, radiusOf(s1) + bulge, level), `tree, ${s0.toFixed(2)} to ${s1.toFixed(2)} m from its base`));
+  };
+  for (let i = 0; i < TREE_PIECES; i++) piece((i * LENGTH) / TREE_PIECES, ((i + 1) * LENGTH) / TREE_PIECES);
   return out;
 }
 
@@ -94,13 +104,13 @@ export function truckHulls(t) {
 // The truck's parts, by name, in truck_art.mjs's order (PARTS, then WHEELS).
 const TRUCK_PARTS = ["chassis", "bonnet", "cab", "bed floor", "bed's left side", "bed's right side", "bed's front", "left rear wheel", "right rear wheel", "left front wheel", "right front wheel"];
 
-export function objectsOutdoors(f) {
-  const tree = f.tree, out = truckHulls(f.truck).map((b, i) => ({ name: `truck's ${TRUCK_PARTS[i]}`, pieces: [b] }));
+export function objectsOutdoors(f, hands = true) {
+  const tree = f.tree, out = truckHulls(f.truck).map((b, i) => ({ name: `truck's ${TRUCK_PARTS[i]}`, pieces: [named(b, `truck's ${TRUCK_PARTS[i]}`)] }));
   for (const [n, o] of Object.entries(f.actors)) {
     if (o.riding || !isOutdoors([o.x, o.z])) continue;
     const held = tree.held === n && !tree.inBed ? treeHull(tree) : [];
-    if (n === "dog") out.push({ name: n, pieces: [dogHull(o, f.t)] });
-    else if (n === "husband" || n === "wife") { const k = n === "husband" ? HUSBAND_SCALE : 1; out.push({ name: n, pieces: [...robotHull(o, robotPose(n, o, k), k), ...held] }); }
+    if (n === "dog") out.push({ name: n, pieces: [named(dogHull(o, f.t), "dog")] });
+    else if (n === "husband" || n === "wife") { const k = n === "husband" ? HUSBAND_SCALE : 1; out.push({ name: n, pieces: [...robotHull(o, robotPose(n, o, k), k, hands), ...held] }); }
   }
   if (!tree.held || tree.inBed) out.push({ name: "tree", pieces: treeHull(tree) });
   return out;
