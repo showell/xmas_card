@@ -3,7 +3,21 @@
 An animated Christmas e-card: a short cartoon drawn on a canvas in plain
 JavaScript. A robot buys a Christmas tree, and nothing goes quite to plan.
 
-## Running it
+## Versions
+
+- **v4** (`v4/`, being built): the card shot the way a set does. Each
+  scene is simulated, frame by frame: the actors perceive, choose and
+  move, following a call sheet, and a camera crew films them; all four
+  actors are 3-D models. Scene 1a, the arrival, is nearly done. Start
+  with [v4/README.md](v4/README.md).
+- **v3** (`v3/`): the rewrite before it, a frame as a pure function of
+  time. Its story docs ([v3/docs/](v3/docs/): characters, roles, machines,
+  shots) remain the story's truth, and v4 still imports its art and
+  projection.
+- **v2** (`v2/`): the card the root `index.html` plays (below).
+- **v1**: the old card (`old.html` and the root's scripts).
+
+## Running v2
 
 Open `index.html` in a browser. There is no build step and nothing to
 install. It plays the card's second version, v2 (under `v2/`): the story
@@ -56,7 +70,7 @@ The old card's files:
   name; `docs/how-to-direct.md` is the guide
   for directors, and `tools/directorcheck.mjs` checks both.
 
-## Status (2026-12-10)
+## v2's status (2026-12-10)
 
 Drawn in the 3D world, scene 1 through the fake nap (to 2:36), and that's
 the current cut, then "to be continued"; `?full` plays on past it, with
