@@ -12,6 +12,9 @@
 //     to `most`, at which fits(d) holds; throws if none does
 //   walkingHalfWidth(me) -> metres         how far to either side of his
 //     middle any part of him reaches as he walks, his arms swinging
+//   standingHalfWidth(me) -> metres        the same, standing, his arms at his sides
+//   walkingReachAhead(me, above) -> metres  how far ahead his legs reach as he
+//     walks, above `above` metres from the ground
 
 import { apart } from "../../world/boxes.mjs";
 import { robotHull } from "../../draw/hulls.mjs";
@@ -30,13 +33,20 @@ export function backOff(fits, most, step = 0.01) {
   throw new Error(`[husband] nowhere within ${most} m does he fit`);
 }
 
-// A stride's phases, walking: he swings his arms with his odometer.
+// A stride's phases, walking: he swings his arms and legs with his odometer.
 const STRIDE = 1.6, PHASES = 12;
-export function walkingHalfWidth(me) {
-  let most = 0;
+// His hull's corners over a stride, standing at the origin facing north.
+function strideCorners(me) {
+  const out = [];
   for (let i = 0; i < PHASES; i++) {
     const o = { ...me, x: 0, z: 0, heading: 0, speed: 1.5, odometer: (STRIDE * i) / PHASES, pose: { ...me.pose, hands: 0 } };
-    for (const p of robotHull(o, robotPose("husband", o, SCALE), SCALE)) for (const q of p.pts) most = Math.max(most, Math.abs(q[0]));
+    for (const p of robotHull(o, robotPose("husband", o, SCALE), SCALE)) out.push(...p.pts.map((q) => ({ q, name: p.name })));
   }
-  return most;
+  return out;
 }
+export const walkingHalfWidth = (me) => Math.max(...strideCorners(me).map(({ q }) => Math.abs(q[0])));
+// How far to either side of his middle he reaches standing, his arms at his sides.
+export const standingHalfWidth = (me) => Math.max(...bodyAt(me, { hands: 0 }, [0, 0], 0).flatMap((p) => p.pts.map((q) => Math.abs(q[0]))));
+// How far ahead of his middle his legs reach as he walks, above `above`
+// metres from the ground (a bumper's underside: his toes go under it).
+export const walkingReachAhead = (me, above) => Math.max(...strideCorners(me).filter(({ q, name }) => /thigh|shin/.test(name) && q[1] > above).map(({ q }) => q[2]));

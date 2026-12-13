@@ -50,6 +50,9 @@ import { firstCollision, outOfTheCab } from "./solids.mjs";
 import { stepDoor } from "../house/door_opening.mjs";
 import { stepTree } from "../props/tree.mjs";
 import { carryTree, applyHold } from "../props/tree_carry.mjs";
+import { stepParcels, applyParcel, carryParcels } from "../props/parcels.mjs";
+import { rig } from "../draw/robot/rig.mjs";
+import { robotPose } from "../draw/figures.mjs";
 import * as truck from "../props/truck.mjs";
 import * as tripod from "../crew/tripod.mjs";
 
@@ -89,7 +92,8 @@ export function stepWorld(world, scene, n, only) {
   const heard = world.sounds, seen = world.events; world.sounds = []; world.events = [];
   // 1. Free objects.
   stepDoor(world);
-  stepTree(world);
+  if (world.tree) stepTree(world);
+  stepParcels(world);
   // 3 and 4. Perceive and choose, primary first, then by rank.
   const primary = only ?? scene.primary(world);
   const order = only ? [only] : [primary, ...RANK.filter((r) => r !== primary)].filter((r) => world.actors[r]);
@@ -155,14 +159,14 @@ function apply(world, me, d, cast) {
   // In the air a body flies on, but can still twist (a cat does).
   else if (me.flight) { stepFlight(me); stepWalker(me, { speed: 0, heading: d.walk?.heading ?? me.heading }, d.gait ?? cast.gait); }
   else {
-    // The truck is solid: a body on the ground never comes within a foot's
-    // breadth of it (truck.CLEAR), except getting out of its cab, where it
-    // only moves out. One that moves further in is a bug in its choice,
-    // and the scene stops there.
+    // The truck is solid (world/solids.mjs checks every body each frame);
+    // getting out of its cab, the one time a body is inside it, he only
+    // moves out. One that moves further in is a bug in its choice, and the
+    // scene stops there.
     const solid = { box: truck.footprint(world.truck), clear: truck.CLEAR }, was = clearance([me.x, me.z], solid);
     stepWalker(me, d.walk ?? { speed: 0, heading: me.heading }, d.gait ?? cast.gait);
     const now = clearance([me.x, me.z], solid);
-    if (now < 0 && now < was - 1e-9) throw new Error(`[sim] ${cast.name} walks into the truck at ${world.t} s (${me.x.toFixed(2)}, ${me.z.toFixed(2)})`);
+    if (me.gettingOut && now < 0 && now < was - 1e-9) throw new Error(`[sim] ${cast.name} moves further into the truck getting out of it, at ${world.t} s (${me.x.toFixed(2)}, ${me.z.toFixed(2)})`);
   }
   // A leap starts now: the body leaves the ground in the next frame.
   if (d.leap) { me.flight = { ...d.leap }; me.speed = 0; me.yaw = 0; }
@@ -172,7 +176,8 @@ function apply(world, me, d, cast) {
   if (cast.movesLimbs) cast.movesLimbs(me, world.t);
   for (const k of ["look", "posture"]) if (d[k] !== undefined) me[k] = d[k];
   if (d.door) world.door.push = d.door;
-  applyHold(world, me, d);
+  if (world.tree) applyHold(world, me, d);
+  applyParcel(world, cast.name, d);
   if (d.dismount) { me.riding = false; me.gettingOut = true; }
   for (const s of d.sounds ?? []) world.sounds.push(s);
   for (const e of d.events ?? []) world.events.push(e);
@@ -183,7 +188,16 @@ function apply(world, me, d, cast) {
 // tree agree every frame.
 function carry(world, scene) {
   for (const a of Object.values(world.actors)) if (a.riding) truck.carryRider(world.truck, a);
-  carryTree(world);
-  const by = world.tree.held;
-  if (by && scene.cast[by].holdsTree) Object.assign(world.actors[by].pose, scene.cast[by].holdsTree(world.actors[by], world.tree));
+  if (world.tree) {
+    carryTree(world);
+    const by = world.tree.held;
+    if (by && scene.cast[by].holdsTree) Object.assign(world.actors[by].pose, scene.cast[by].holdsTree(world.actors[by], world.tree));
+  }
+  // A parcel in a robot's strong hand hangs from it, where the rig has it.
+  carryParcels(world, (who) => strongHand(world.actors[who], scene.cast[who]));
+}
+// A robot's strong hand, as his rig draws it (draw/robot/rig.mjs), the right one unless the cast says left.
+function strongHand(me, cast) {
+  const k = cast.SCALE ?? 1, arms = rig(me, robotPose(cast.name, me, k), k).arms;
+  return arms[(cast.STRONG ?? 1) > 0 ? 1 : 0].hand;
 }

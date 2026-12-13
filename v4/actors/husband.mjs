@@ -80,7 +80,7 @@ import { truckHulls, treeHull } from "../draw/hulls.mjs";
 import { moved } from "../world/boxes.mjs";
 import { bodyAt, clearOf, backOff, walkingHalfWidth } from "./husband/clearance.mjs";
 import { reachFault, armInBundleFault } from "./husband/body_faults.mjs";
-import { bendToReach, inHisFrame, ARM } from "./husband/reach.mjs";
+import { bendToReach, inFrame as inHisFrame, armOf } from "../world/robot_reach.mjs";
 import { steer } from "../props/truck_turn.mjs";
 import { LENGTH, TREE_HALF, CG_FROM_BASE, WIDEST, radiusOf, restOn } from "../props/tree.mjs";
 import { gripWhereItIs, cgInside, EDGE_MARGIN, offTruck, tailgateSpot, besideMiddle, CG_AHEAD, slidesOn, slidBy, SLIDE_DECEL } from "../props/tree_carry.mjs";
@@ -94,6 +94,8 @@ import { handsOn, hanging, STRONG, UNDER_ARM, TIP_GRIP, PULLING, LIFTING, SETTIN
 import { looks, eyesOn } from "./husband/glances.mjs";
 
 export const name = "husband";
+// His body, for his reach (world/robot_reach.mjs): his scale, right-handed.
+const BODY = { k: SCALE, strong: STRONG };
 // How he unloads the tree from the truck's bed, his routine as a call
 // sheet's directions, from wherever he stands behind the truck.
 export const UNLOADS_THE_TREE = [
@@ -560,14 +562,16 @@ function liftSpot(tree, truck, me) {
 // metres from its base, standing at `at` facing `heading` (husband/reach.mjs).
 function bendFor(at, heading, tree, station) {
   const top = pointAt(tree, station);
-  return bendToReach(inHisFrame(at, heading, [top[0], top[1] + radiusOf(station), top[2]]));
+  const bend = bendToReach(BODY, inHisFrame(at, heading, [top[0], top[1] + radiusOf(station), top[2]]));
+  if (!bend) throw new Error(`[husband] he can't reach the tree ${station.toFixed(2)} m from its base from where he stands`);
+  return bend;
 }
 // How far beside the tip's line he stands at the tailgate: his half width,
 // the bundle's widest within his reach of its tip, and clear (truck.mjs
 // CLEAR), so the tip passes his strong hip as he bends in over it.
 function besideTheTip(tree) {
   let r = 0;
-  for (let st = LENGTH - ARM; st <= LENGTH; st += 0.05) r = Math.max(r, radiusOf(st));
+  for (let st = LENGTH - armOf(BODY); st <= LENGTH; st += 0.05) r = Math.max(r, radiusOf(st));
   return (SIZE.width / 2) * (SCALE / 100) + r + TRUCK_CLEAR;
 }
 // Still bent as he is: his hips, lean and turn.

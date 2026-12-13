@@ -28,7 +28,7 @@ const isTruck = (o) => o.name.startsWith("truck's");
 export function firstCollision(world) {
   const objs = objectsOutdoors(world, false), tree = world.tree;
   // The tree he holds is his, even while it still lies in the bed.
-  if (tree.held) {
+  if (tree?.held) {
     const t = objs.findIndex((o) => o.name === "tree"), h = objs.find((o) => o.name === tree.held);
     if (t >= 0 && h) { h.pieces.push(...objs[t].pieces); objs.splice(t, 1); }
   }

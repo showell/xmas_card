@@ -108,10 +108,10 @@ export function objectsOutdoors(f, hands = true) {
   const tree = f.tree, out = truckHulls(f.truck).map((b, i) => ({ name: `truck's ${TRUCK_PARTS[i]}`, pieces: [named(b, `truck's ${TRUCK_PARTS[i]}`)] }));
   for (const [n, o] of Object.entries(f.actors)) {
     if (o.riding || !isOutdoors([o.x, o.z])) continue;
-    const held = tree.held === n && !tree.inBed ? treeHull(tree) : [];
+    const held = tree && tree.held === n && !tree.inBed ? treeHull(tree) : [];
     if (n === "dog") out.push({ name: n, pieces: [named(dogHull(o, f.t), "dog")] });
     else if (n === "husband" || n === "wife") { const k = n === "husband" ? HUSBAND_SCALE : 1; out.push({ name: n, pieces: [...robotHull(o, robotPose(n, o, k), k, hands), ...held] }); }
   }
-  if (!tree.held || tree.inBed) out.push({ name: "tree", pieces: treeHull(tree) });
+  if (tree && (!tree.held || tree.inBed)) out.push({ name: "tree", pieces: treeHull(tree) });
   return out;
 }
