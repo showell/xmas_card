@@ -1,0 +1,131 @@
+// The pull, planned as two poses (Steve's): the tree lies in the bed, its
+// tip a little east of centre; he stands behind the bed's end, a little
+// left of the tree's axis, so the tree comes out past his right hip.
+//
+//   1. Reach: feet square to the truck, leaning down, his left hand braced
+//      on the bed's end, his right hand on the bundle's top as far in as
+//      the pull needs, his forearm level along the tree's axis.
+//   2. Pulled: his right foot a stride straight back and his stance turned
+//      to his right (more side-on to the truck), his right hand drawn back
+//      along the axis to beside his right hip, his left hand off the brace.
+//
+// One pull, straight along the tree's axis, draws it till its centre of
+// gravity is EDGE_MARGIN inside the bed's end. The bed carries the tree's
+// weight; his hand only slides it. Between the poses everything is lerped.
+//
+// Worked in the truck's frame: the truck at the origin facing north (x
+// east, z north, y up; its rear wheel at the origin), metres. His body is
+// PHYSIQUE (world/robot_body.mjs SIZE at his scale, rebuilt for lifting:
+// longer arms, a smaller head).
+//
+//   planPull() -> { truck, tree: { start, end }, drawn, poses: [reach, pulled], clearance }
+//     pose: { name, heading, lean, feet: [left, right] [x, z], hips, shoulders: [l, r],
+//             elbows: [l, r], hands: [l, r], head } points [x, y, z]
+//     clearance: the least gap between the tree and his right hip and right
+//                knee over both poses and the stroke between, metres
+
+import { SIZE } from "../../world/robot_body.mjs";
+import { LENGTH, TREE_HALF, CG_FROM_BASE, radiusOf, pointAt, restOn } from "../../props/tree.mjs";
+import { bedSupport, cgInside, EDGE_MARGIN } from "../../props/tree_carry.mjs";
+import { SIZE as TRUCK } from "../../props/truck_size.mjs";
+import { SCALE } from "./size.mjs";
+
+// His body for lifting, his units (100 to the metre, times SCALE): arms about 0.95 m, his head 70%.
+export const PHYSIQUE = { ...SIZE, upper: 35, fore: 35, headW: 21, headH: 18, headDepth: 17 };
+// The tree's tip lies this far east of the bed's middle line, its butt on it, metres.
+export const TIP_EAST = 0.25;
+// His right foot steps this far back; his stance turns this far to his right as he pulls, radians;
+// he leans this far at the end of the pull.
+export const STEP = 0.7, TURN = 0.5, PULLED_LEAN = 0.2;
+// The tree clears his body by TOLERANCE; his hand ends HAND_BY_HIP ahead of his hips, metres.
+export const TOLERANCE = 0.05, HAND_BY_HIP = 0.35;
+// He stands with his toes this far behind the bed's end, metres.
+const TOES_BACK = 0.2;
+
+const M = SCALE / 100, P = PHYSIQUE;
+const T = (P.torso - 8) * M, U = P.upper * M, F = P.fore * M, SH = P.shoulder * M, W = (P.width / 2) * M;
+const HIP = 50 * M, FOOT = (P.hipSpread + 1) * M, PALM = 5 * M;
+
+const add = (a, b) => a.map((v, i) => v + b[i]), sub = (a, b) => a.map((v, i) => v - b[i]), mul = (a, k) => a.map((v) => v * k);
+const dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0), len = (a) => Math.hypot(...a), unit = (a) => mul(a, 1 / len(a));
+// Facing heading a (0 north): forward and right, as [x, y, z].
+const forwardOf = (a) => [Math.sin(a), 0, Math.cos(a)], rightOf = (a) => [Math.cos(a), 0, -Math.sin(a)];
+
+// An arm from shoulder S to hand H, bent at the elbow toward `hint`, its two bones U and F.
+function bent(S, H, hint) {
+  const v = sub(H, S), d = len(v);
+  if (d > U + F) throw new Error(`[pull plan] a hand ${d.toFixed(2)} m from its shoulder: past his arm (${(U + F).toFixed(2)} m)`);
+  const a = (d * d + U * U - F * F) / (2 * d), h = Math.sqrt(Math.max(0, U * U - a * a)), n = unit(v);
+  const p = unit(sub(hint, mul(n, dot(hint, n))));
+  return add(add(S, mul(n, a)), mul(p, h));
+}
+
+// The body standing at `hips` ([x, z], its height HIP) facing `heading`, leaned `lean`.
+function bodyAt(hips, heading, lean) {
+  const f = forwardOf(heading), r = rightOf(heading), H = [hips[0], HIP, hips[1]];
+  const neck = add(H, add(mul(f, T * Math.sin(lean)), [0, T * Math.cos(lean), 0]));
+  const head = add(neck, add(mul(f, (P.neck + P.headH / 2) * M * Math.sin(lean * 0.7)), [0, (P.neck + P.headH / 2) * M * Math.cos(lean * 0.7), 0]));
+  return { hips: H, shoulders: [add(neck, mul(r, -SH)), add(neck, mul(r, SH))], head, forward: f, right: r };
+}
+
+export function planPull() {
+  const truck = { x: 0, z: 0, heading: 0 };
+  const END = -TRUCK.wheelToTailgate, support = bedSupport(truck);
+  // The tree as it lies: its butt against the bed's front wall on the middle line, its tip TIP_EAST east.
+  const heading = -Math.asin(TIP_EAST / LENGTH), dir = [Math.sin(heading), Math.cos(heading)];
+  const baseZ = -(TRUCK.wheelToBedFront + 0.02);
+  const lying = (c) => { const t = { x: c[0], y: 0, z: c[1], heading, pitch: 0 }; return { ...t, ...restOn(t, support) }; };
+  const start = lying([-dir[0] * TREE_HALF, baseZ - dir[1] * TREE_HALF]);
+  // Drawn along itself (toward its tip, -dir) till its centre of gravity is EDGE_MARGIN inside the bed's end.
+  const drawn = (cgInside(start, truck) - EDGE_MARGIN) / dir[1];
+  const end = lying([start.x - dir[0] * drawn, start.z - dir[1] * drawn]);
+  const back3 = [-dir[0], 0, -dir[1]];
+
+  // Where he stands: his toes TOES_BACK behind the bed's end, left of the axis by his half width, the
+  // bundle where it passes him, and TOLERANCE. His hand ends HAND_BY_HIP ahead of his hips after the
+  // step back, so it starts `drawn` further in; how far he leans to reach it falls out (below).
+  const axisX = (tr, z) => { const b = pointAt(tr, 0); return b[0] + (z - b[2]) * (dir[0] / dir[1]); };
+  const topAt = (tr, z) => { const b = pointAt(tr, 0), st = (b[2] - z) / dir[1]; const p = pointAt(tr, st); return { st, p: [p[0], p[1] + radiusOf(st), p[2]] }; };
+  const topOf = (tr, st) => { const p = pointAt(tr, st); return [p[0], p[1] + radiusOf(st), p[2]]; };
+  const zc = END - TOES_BACK - (P.footLength / 2) * M;
+  let rPass = 0;
+  for (let st = 0; st <= LENGTH; st += 0.02) { const p = pointAt(end, st); if (p[2] <= zc + 0.3 && p[2] >= zc - STEP - 0.3) rPass = Math.max(rPass, radiusOf(st)); }
+  const xc = axisX(end, zc) - (W + rPass + TOLERANCE);
+  const g2 = topAt(end, zc - STEP / 2 + HAND_BY_HIP), g1 = { st: g2.st, p: topOf(start, g2.st) };
+  const elbow1 = add(g1.p, mul(back3, F));
+  const feet1 = [[xc - FOOT, zc], [xc + FOOT, zc]], feet2 = [feet1[0], [feet1[1][0], zc - STEP]];
+  const hips2 = [(feet2[0][0] + feet2[1][0]) / 2, (feet2[0][1] + feet2[1][1]) / 2];
+  const body2 = bodyAt(hips2, TURN, PULLED_LEAN);
+  // Pose 1's lean, exactly: the least that puts his right shoulder an upper arm from that elbow
+  // (λ from d sin λ + e cos λ = K, in his own forward/up/side).
+  const rel = sub(elbow1, [xc, HIP, zc]), d = rel[2], e = rel[1], q = rel[0] - SH;
+  const K = (T * T + d * d + e * e + q * q - U * U) / (2 * T), rho = Math.hypot(d, e);
+  if (Math.abs(K / rho) > 1) throw new Error("[pull plan] his upper arm can't reach his elbow at the start of the pull");
+  const lean1 = Math.max(0, Math.atan2(d, e) - Math.acos(K / rho));
+  const body1 = bodyAt([xc, zc], 0, lean1);
+  // His left hand braced on the bed's end under his left shoulder.
+  const brace = [body1.shoulders[0][0], TRUCK.bedFloor + PALM, END];
+  const reach = {
+    name: "1. reach", heading: 0, lean: lean1, feet: feet1, ...body1,
+    elbows: [bent(body1.shoulders[0], brace, [-0.6, 0, -1]), elbow1], hands: [brace, g1.p],
+  };
+  // Pose 2: his left hand hangs a little forward; his right arm bent, the elbow back and out.
+  const hang = add(body2.shoulders[0], add([0, -0.85 * (U + F), 0], mul(body2.forward, 0.1)));
+  const pulled = {
+    name: "2. pulled", heading: TURN, lean: PULLED_LEAN, feet: feet2, ...body2,
+    elbows: [bent(body2.shoulders[0], hang, mul(body2.forward, -1)), bent(body2.shoulders[1], g2.p, add(mul(body2.forward, -1), [0, 0.3, 0]))], hands: [hang, g2.p],
+  };
+
+  // The tree's gap to his right hip and right knee, at each of 21 steps of the stroke, both lerped.
+  let clearance = Infinity;
+  for (let i = 0; i <= 20; i++) {
+    const k = i / 20, tr = { ...start, x: start.x + (end.x - start.x) * k, z: start.z + (end.z - start.z) * k, y: start.y + (end.y - start.y) * k, pitch: start.pitch + (end.pitch - start.pitch) * k };
+    const hips = add(reach.hips, mul(sub(pulled.hips, reach.hips), k)), r = add(mul(rightOf(0), 1 - k), mul(rightOf(TURN), k));
+    const rightHip = add(hips, mul(unit(r), W)), knee = add(add(hips, [0, -0.3, 0]), mul(unit(r), FOOT));
+    for (let st = 0; st <= LENGTH; st += 0.02) {
+      const p = pointAt(tr, st);
+      for (const b of [rightHip, knee]) clearance = Math.min(clearance, len(sub(b, p)) - radiusOf(st));
+    }
+  }
+  return { truck, tree: { start, end }, drawn, grip: g1.st, poses: [reach, pulled], clearance, physique: { upper: U, fore: F, torso: T, shoulder: SH, hips: HIP } };
+}
