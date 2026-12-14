@@ -165,12 +165,12 @@ kind with one rule against its support, written once.
 - **A held tree against a third object.** If, say, the dog's head is in front of the held tree's tip but behind his legs, no order of whole objects is right. That stops the frame with an error naming them. Steve: "Realistically the tree is always going to be 'above' the dog in our initial scene, so they should not overlap. Definitely fail fast rather than have me have to identify it." A separate piece for the held tree is built only when a scene needs it.
 - **Pixels.** Steve: "It doesn't have to be the exact same pixels. We need to focus our attention on making algorithms correct by construction and failing fast. This is why we will work really hard on refactoring the first scene. We need good paradigms going forward." The changed frames are still listed and looked at, as evidence the new order is right.
 - **The truck's parts are solids that only touch,** each its own object in the order (its wheels stand a tyre's width outside its body; the bed's front wall between its sides). Its footprint in the sim is as wide as it is drawn.
-- **A body is one object of several pieces** (a robot: legs, torso, head, each arm), drawn in its own order; the pieces only make its hull hug it.
+- **Every drawn part of a body is its own object** (a robot: each thigh and shin, each upper arm and forearm, torso, head), ordered by geometry like everything else; two parts that meet at a joint (same `owner`) take no order between them, since either is right. Worked out in the pull study: a single robot object, or a single arm or leg, could not be ordered against the tree and the truck (his forearm over the bundle and his upper arm under it; the bed's floor over his thigh and his shin over the wheel), and the bed's floor slab is two boxes (beside the rear wheels, and behind them) for the same reason.
 
 ## The plan
 
 1. **Hulls:** a module that gives each object's hull from the frame, with tests that hulls sit where the drawn things are.
 2. **The order:** a module (pairs, planes, sort, errors) with small unit tests, including a planted cycle and a planted overlap.
-3. **Switch `draw/draw.mjs` over;** render scene 1a with the old order and the new, and review the changed frames.
+3. **Switch `draw/draw.mjs` over;** render scene 1a with the old order and the new, and review the changed frames. Begun: `draw/group.mjs` draws the husband, his truck and the tree as one group in the cover order, and the studies draw with it (`drawFrame(..., { group: true })`, study.html); scene 1a still draws the old way. Every frame of the pull study orders from all four of the study's cameras.
 4. **Remove the patches** listed above.
 5. **The sim's solidity from the same hulls,** for the truck, then the house walls and the hedges.

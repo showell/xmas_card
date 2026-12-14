@@ -1,5 +1,5 @@
-// The painter's order against the truck, checked on every frame of scene 1a
-// and of the tree hoist study: an actor on foot outdoors whom the truck
+// The painter's order against the truck, checked on every frame of scene 1a:
+// an actor on foot outdoors whom the truck
 // overlaps on the pane is painted before it (it covers him) when the line
 // on the ground from the camera to his middle crosses its footprint, and
 // after it (he covers it) when no such line across his width does. A body
@@ -15,7 +15,6 @@ import { lens } from "../crew/tripod.mjs";
 import { footprint, figure as truckFigure } from "../props/truck.mjs";
 import { segmentHitsBox } from "../world/segments.mjs";
 import { isOutdoors } from "../world/places.mjs";
-import * as study from "../scenes/studies/tree_hoist.mjs";
 import * as arrival from "../scenes/arrival.mjs";
 
 const W = 1600, H = 900, BODY_HALF = 0.25;
@@ -33,7 +32,7 @@ test("a body beside the truck's near side, further than its middle, is painted o
   assert.ok(order.indexOf("husband") > order.indexOf("truck"), "he is painted under the truck");
 });
 
-for (const [label, scene] of [["the study", study], ["scene 1a", arrival]]) {
+for (const [label, scene] of [["scene 1a", arrival]]) {
   test(`${label}: an actor the truck overlaps is painted under it exactly when it stands between him and the camera`, () => {
     for (const f of run(scene).frames) {
       const camera = lens(f.camera), cam = project(camera, W, H), fp = footprint(f.truck), C = [cam.C[0], cam.C[2]];

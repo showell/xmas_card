@@ -10,7 +10,7 @@
 // truck. No sim: the frames are the plans' lerps and the tree's tipping, for
 // Steve's look (study.html?study=tree_pull).
 // The plans are worked with the truck at the origin facing north; the study
-// parks it where scene 1a does (tree_drag.mjs start), so the scene's own
+// parks it where scene 1a does (`start`), so the scene's own
 // camera (study.html's "camera 1") sees it as the film will.
 //
 //   frames() -> the frames, as the sim stores them (world/sim.mjs)
@@ -18,7 +18,10 @@
 import { planPull, PHYSIQUE, STANDING_HIP, bent } from "../../actors/husband/pull_plan.mjs";
 import { planSlideOff } from "../../actors/husband/slide_off_plan.mjs";
 import { planSteps } from "../../actors/husband/footwork.mjs";
-import { start as worldStart } from "./tree_drag.mjs";
+import { PLAN } from "../../world/plan.mjs";
+import { SPOTS } from "../../world/places.mjs";
+import { start as tripodStart } from "../../crew/tripod.mjs";
+import * as husband from "../../actors/husband.mjs";
 import { inFrame } from "../../props/tree_carry.mjs";
 import { SCALE } from "../../actors/husband/size.mjs";
 import { DT } from "../../world/clock.mjs";
@@ -27,6 +30,20 @@ import { rig } from "../../draw/robot/rig.mjs";
 import { robotPose } from "../../draw/figures.mjs";
 
 export const name = "the tree pull (study)";
+// The truck parked where the plan parks it (world/plan.mjs `park`), a little askew, as he parks it in
+// scene 1a; nobody else on the lot, and no crew: the world the frames are drawn in.
+const ASKEW = 0.15;
+function worldStart() {
+  const [x, z] = PLAN.park, at = SPOTS.seat;
+  return {
+    truck: { x, z, heading: ASKEW, speed: 0, curvature: 0 },
+    tree: { x: 0, y: 0.75, z: 0, heading: 0, inBed: true, bed: null, held: null, grip: null, vy: 0, resting: false },
+    door: { angle: 0, omega: 0, push: 0 },
+    camera: tripodStart(),
+    crew: {},
+    actors: { husband: { ...husband.start([at[0], at[1], ASKEW]), riding: false, gettingOut: true } },
+  };
+}
 const STEPS = ["walks to the tailgate", "steps into the reach", "pulls", "backs up with it", "lets go", "watches it settle"];
 export const cast = { husband: { steps: STEPS.map((d) => ({ do: d })) } };
 // After the walk, pose to pose, each { from, to, seconds, step (of STEPS), tree(u, since) (the tree, u

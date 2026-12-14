@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- A study (scenes/studies/), frame by frame from three sides: the whole
      world drawn (draw/draw.mjs) at the sim seconds in the query
-     (?study=tree_hoist&from=0&to=8&step=0.5), each column a second (the
+     (?study=tree_pull&from=0&to=8&step=0.5), each column a second (the
      stored frame nearest it), each row a camera: from behind (the side
      the scene's camera sees), from the east side, and from above and
      behind to the west. The cameras aim at `aim` ([x, y, z]; by default
@@ -15,8 +15,9 @@
 import { run } from "../world/sim.mjs";
 import { drawFrame } from "../draw/draw.mjs";
 const q = new URLSearchParams(location.search);
-const scene = await import(`../scenes/studies/${q.get("study") ?? "tree_hoist"}.mjs`);
-const F = run(scene).frames, last = F[F.length - 1].t;
+const scene = await import(`../scenes/studies/${q.get("study") ?? "tree_pull"}.mjs`);
+// A study played from its plan gives its frames itself; any other runs in the sim.
+const F = scene.frames ? scene.frames() : run(scene).frames, last = F[F.length - 1].t;
 const from = Number(q.get("from") ?? 0), to = Math.min(Number(q.get("to") ?? last), last), step = Number(q.get("step") ?? 0.5);
 const fixed = q.get("aim") ? q.get("aim").split(",").map(Number) : null, back = Number(q.get("back") ?? 6);
 const views = [
@@ -33,7 +34,7 @@ views.forEach((v, row) => {
     const h = f.actors.husband, aim = fixed ?? [h.x, 0.9, h.z], position = [aim[0] + (v.from[0] / n) * back, aim[1] + (v.from[1] / n) * back, aim[2] + (v.from[2] / n) * back];
     ctx.save(); ctx.translate(col * W, row * H);
     ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
-    drawFrame(f, { position, aim, fovDegrees: 34 }, ctx, W, H);
+    drawFrame(f, { position, aim, fovDegrees: 34 }, ctx, W, H, { group: !!scene.frames });
     ctx.strokeStyle = "#000"; ctx.strokeRect(0, 0, W, H);
     ctx.fillStyle = "#ff0"; ctx.fillRect(0, 0, 150, 16);
     ctx.fillStyle = "#000"; ctx.font = "11px sans-serif";
