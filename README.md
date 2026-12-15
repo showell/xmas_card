@@ -16,6 +16,10 @@ JavaScript. A robot buys a Christmas tree, and nothing goes quite to plan.
 - **[docs/review-personas.md](docs/review-personas.md)**: how a cut is
   reviewed, persona by persona.
 
+[rocco-soccer](https://github.com/showell/rocco-soccer) is a close cousin:
+in both animations the actors' behavior emerges from what each one
+perceives and chooses, rather than being scripted move by move.
+
 Earlier versions of the card (v1 to v3) are in the git history; their story
 lives on in docs/story/.
 
