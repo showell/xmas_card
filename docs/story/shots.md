@@ -6,7 +6,7 @@ records only what is decided shot by shot. The compass: the house is
 north of the street, and the camera points generally north unless a shot
 says otherwise.
 
-## Scene 1: outdoors
+## Act 1: getting the tree into the house
 
 1. **The establishing wide.** From the neighbour's house on the south
    side of the street, much higher than any later exterior shot, looking
@@ -91,10 +91,14 @@ says otherwise.
 9. **In with the tree, from the failed shoves' angle.** A cut back to the
    view of the futile pushes (shot 4): this time the bagged tree slides
    through the same door. The editor slows the heel kick as he heels the
-   door shut with his arms full, and the scene ends on the shut door with
+   door shut with his arms full, and the act ends on the shut door with
    the house lights, held for a beat before we go inside.
 
-## The re-hang and the kitchen
+## Act 2: trying to decorate the tree
+
+Only some of its shots are decided so far.
+
+### The re-hang and the kitchen
 
 - **The first split opens as a box.** In the calm, patient re-hang, a
   small box of the kitchen fades in at the lower left of the living-room

@@ -4,6 +4,16 @@ The Christmas card's story, kept as the earlier versions of the card told
 it. Their code is gone; the story stands, and v4 (../../v4/) films it
 scene by scene.
 
+**Scenes and acts.** A *scene* is what one camera films, unbroken: the
+camera may pan, tilt and zoom, but a cut starts a new scene. An *act* is a
+stretch of the story made of scenes. There are two so far: **Act 1,
+getting the tree into the house** (everything before we go inside), and
+**Act 2, trying to decorate the tree**; the indoors isn't split into
+smaller acts yet. v4 films scene by scene; its first, 1a, is the
+establishing wide, from the arrival to the tree set down on the lawn. The
+earlier tellings below use "scene" more loosely, for a whole stretch of
+the story.
+
 **The truth**, agreed with the director; where these disagree with
 anything older, they win:
 
