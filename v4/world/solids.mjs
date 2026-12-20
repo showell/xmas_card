@@ -14,7 +14,7 @@
 //     (truck.mjs CLEAR).
 //
 //   firstCollision(world) -> "<piece> passes into <piece>" or null
-//   outOfTheCab(world)   ends `gettingOut` for whoever is now clear of the truck
+//   outOfTheCab(world) -> [name]   ends `gettingOut` for whoever is now clear of the truck, naming them
 
 import { apart } from "./boxes.mjs";
 import { objectsOutdoors } from "../draw/hulls.mjs";
@@ -54,9 +54,10 @@ export function firstCollision(world) {
 }
 
 export function outOfTheCab(world) {
-  const objs = objectsOutdoors(world, false), truck = objs.filter(isTruck);
+  const objs = objectsOutdoors(world, false), truck = objs.filter(isTruck), out = [];
   for (const o of objs) {
     const a = world.actors[o.name];
-    if (a?.gettingOut && o.pieces.every((p) => truck.every((t) => t.pieces.every((q) => apart(p, q))))) a.gettingOut = false;
+    if (a?.gettingOut && o.pieces.every((p) => truck.every((t) => t.pieces.every((q) => apart(p, q))))) { a.gettingOut = false; out.push(o.name); }
   }
+  return out;
 }

@@ -105,11 +105,9 @@ const madeAt = (name) => F.findIndex((f) => f.events.some((e) => e.name === name
 const secs = (i, j) => (j - i) * DT;
 const firstAfter = (i, ok) => { for (let j = i; j < F.length; j++) if (ok(F[j])) return j; return -1; };
 
-test("one event leads to the next: off camera she has the knob before the engine cuts, and opens the door at once", () => {
+test("one event leads to the next: she opens the door at once when the engine cuts (her hand on the knob is a retake)", () => {
   const stop = soundAt("the truck stops");
   assert.ok(stop > 0, "the truck stops");
-  const w = F[stop].actors.wife;
-  assert.ok(w.holdingKnob && w.pose.reach > 0.9 && reachesKnob(w, 0), "her hand is on the knob when the engine cuts");
   for (const f of F.slice(0, stop + 1)) assert.equal(f.door.angle, 0, `the door opens before the engine cuts, at ${f.t} s`);
   const opens = firstAfter(stop, (f) => f.door.omega > 0);
   // She hears it the frame after it's made and pulls; the door swings with her pull the frame after that.

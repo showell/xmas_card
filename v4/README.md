@@ -76,8 +76,23 @@ cue the actor must perceive (the wife waits for the engine to cut). Cues
 are sounds and events in the world ("the truck stops", "the dog darts",
 "the tree is off the truck"), or the world's real geometry (the door's
 panel clear of the dog's way out), never a time. Each direction ends when
-it is true in the world, and the scene takes its natural length. Its
-continuity (`scenes/arrival_continuity.mjs`) is where everything is at
+it is true in the world, and the scene takes its natural length.
+
+**Every actor gets marks and cues, the pets too;** the rest is his
+nature. The dog's direction is a spot on the lawn to lie down in; how he
+trots there, lies down and watches his owner is just the dog being a dog.
+
+**Retakes.** At each event, some things should already have happened
+naturally; if one hasn't, the director calls "Cut! Re-take!". The call
+sheet's `retakes` lists them by event, in the director's words (when the
+tree is off the truck, the dog lies on his mark), and the sim checks them
+the frame the event happens, stopping the take with the event, the time
+and what was expected. An expectation states what the story needs (lying
+down, on his mark, the door shut), never a time, an exact position or a
+coincidence: if the director wouldn't call a retake over it, it isn't one.
+Tests keep the invariants that hold every frame.
+
+Its continuity (`scenes/arrival_continuity.mjs`) is where everything is at
 "action" and at "cut", for the next scene.
 
 ## The crew

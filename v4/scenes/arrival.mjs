@@ -38,6 +38,10 @@
 //            slowly bring it in past the door too, just enough to leave the
 //            door out. (operator.mjs: how he does it.)
 //
+// Retakes (the director's: what should already have happened at each
+// event): when the engine cuts, her hand is on the knob; when the tree is
+// off the truck, the dog lies on his mark.
+//
 // It ends with the truck parked, the tree on the ground, him hunched over
 // it, the dog by the driveway, up on all fours, his eyes on the tree, the
 // door shut, the cat on the living room floor and her back in the kitchen.
@@ -51,6 +55,7 @@
 //   endState(world)               the continuity at "cut"
 //   camera                        the establishing wide, as a lens (crew/tripod.mjs WIDE)
 //   rolling(frame, cam) -> bool   whether the movie has started (crew/operator.mjs)
+//   retakes                       at each event, what should already have happened
 // A direction's `cue(view, me)` and `until(view, me)` read what the actor
 // perceives; `heard` is any sound heard so far, `saw` any event seen so far.
 
@@ -65,6 +70,7 @@ import { headingTo } from "../world/ground.mjs";
 import { FRONT_DOOR, doorEdge } from "../house/door_opening.mjs";
 import { segmentsApart } from "../world/segments.mjs";
 import { roomToGo } from "../actors/dog/darts_out.mjs";
+import { reachesKnob } from "../actors/wife.mjs";
 export { WIDE as camera } from "../crew/tripod.mjs";
 export { rolling } from "../crew/operator.mjs";
 
@@ -154,6 +160,13 @@ export const crew = {
     { do: "frames", right: "the door", until: (v) => v.world.door.angle === 0 },
     { do: "frames", right: "short of the door", ease: 3.0 },
   ] },
+};
+
+// At each event, what should already have happened naturally; else the
+// director calls "Cut! Re-take!" (world/sim.mjs).
+export const retakes = {
+  "the truck stops": [{ expect: "her hand is on the knob", holds: (w) => w.actors.wife.holdingKnob && w.actors.wife.pose.reach > 0.9 && reachesKnob(w.actors.wife, w.door.angle) }],
+  "the tree is off the truck": [{ expect: "the dog lies on his mark, within two feet of the driveway", holds: (w) => w.actors.dog.down && fromDriveway([w.actors.dog.x, w.actors.dog.z]) <= TWO_FEET }],
 };
 
 export const start = continuity.start;

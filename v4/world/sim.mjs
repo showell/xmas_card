@@ -32,10 +32,18 @@
 // Nothing here knows a story time: the scene runs until it says it is
 // over, and throws past MAX_SECONDS, or if a body on foot moves further
 // into the truck (it is solid: truck.CLEAR; only getting out of the cab is
-// a body inside it).
+// a body inside it). The world makes one event of its own: "the <name> is
+// out of the cab", the first frame all of him is clear of the truck.
+//
+// Retakes: at each event or sound, some things should already have
+// happened naturally. The scene's `retakes` lists them by the event's name,
+// each `{ expect, holds(world) }` in the director's words; they are
+// checked the frame the event is made, and one that fails stops the take:
+// "Cut! Re-take!", naming the event, the time and what was expected. An
+// event with retakes that never happens stops it too.
 //
 //   run(scene) -> { frames, dt, seconds, end }
-//     scene: { name, start(), primary(world), cast, crew, over(world), endState(world) }
+//     scene: { name, start(), primary(world), cast, crew, over(world), endState(world), retakes? }
 //     cast[name] and crew[name]: an actor module plus its `steps`
 //     frames: a deep copy of the world at each frame, frame 0 at "action"
 //   RANK: the actors' names in the order they choose, after the primary
@@ -70,9 +78,10 @@ export function run(scene) {
   for (const a of [...Object.values(world.actors), ...Object.values(world.crew)]) Object.assign(a, { step: 0, mem: {}, cuedAt: null });
   // Carried things start where their carrier has them.
   carry(world, scene);
-  const frames = [copy(world)];
+  const frames = [copy(world)], happened = new Set();
   for (let n = 1; ; n++) {
     stepWorld(world, scene, n);
+    checkRetakes(world, scene, happened);
     // The world is solid: nothing outdoors passes into anything (world/solids.mjs).
     const hit = firstCollision(world);
     if (hit) throw new Error(`[sim] ${scene.name} at ${world.t} s: ${hit}`);
@@ -80,19 +89,28 @@ export function run(scene) {
     if (scene.over(world)) break;
     if (world.t > MAX_SECONDS) throw new Error(`[sim] ${scene.name} still running at ${MAX_SECONDS} s: ${JSON.stringify(Object.fromEntries(Object.entries(world.actors).map(([k, a]) => [k, a.step])))}`);
   }
+  for (const name of Object.keys(scene.retakes ?? {})) if (!happened.has(name)) throw new Error(`[sim] ${scene.name}: Cut! Re-take: "${name}" never happened`);
   return { frames, dt: DT, seconds: world.t, end: scene.endState(world) };
 }
 
-// One frame, the n-th, steps 1 to 6. With `only` (an actor's name), only he
-// chooses and moves, and the crew rest: a rehearsal (world/rehearse.mjs).
-export function stepWorld(world, scene, n, only) {
+// The retakes of each event and sound made this frame (`happened`
+// remembers every name made so far).
+function checkRetakes(world, scene, happened) {
+  for (const name of [...world.events, ...world.sounds].map((e) => e.name)) {
+    happened.add(name);
+    for (const r of scene.retakes?.[name] ?? []) if (!r.holds(world)) throw new Error(`[sim] ${scene.name}: Cut! Re-take: at "${name}" (${world.t} s), ${r.expect}`);
+  }
+}
+
+// One frame, the n-th, steps 1 to 6.
+function stepWorld(world, scene, n) {
   const heard = world.sounds, seen = world.events; world.sounds = []; world.events = [];
   // 1. Free objects.
   stepDoor(world);
   stepTree(world);
   // 3 and 4. Perceive and choose, primary first, then by rank.
-  const primary = only ?? scene.primary(world);
-  const order = only ? [only] : [primary, ...RANK.filter((r) => r !== primary)].filter((r) => world.actors[r]);
+  const primary = scene.primary(world);
+  const order = [primary, ...RANK.filter((r) => r !== primary)].filter((r) => world.actors[r]);
   const decided = {};
   for (const name of order) {
     const me = world.actors[name];
@@ -102,13 +120,13 @@ export function stepWorld(world, scene, n, only) {
   // 5. Move.
   for (const name of order) apply(world, world.actors[name], decided[name], scene.cast[name]);
   // The crew watch the set as it now is, and work the camera.
-  if (!only) for (const [name, me] of Object.entries(world.crew)) {
+  for (const [name, me] of Object.entries(world.crew)) {
     const view = perceive(me, world, decided, heard, seen, scene);
     tripod.step(world.camera, choose(scene.crew[name], me, view).frame);
   }
   // 6. Carried things follow.
   carry(world, scene);
-  outOfTheCab(world);
+  for (const name of outOfTheCab(world)) world.events.push({ name: `the ${name} is out of the cab` });
   world.t = Number((n * DT).toFixed(6));
 }
 
