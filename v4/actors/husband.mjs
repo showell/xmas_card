@@ -280,12 +280,10 @@ export const tasks = {
     return { drive: { speed: out.speed, curvature: out.curvature }, done: out.parked, keep: true,
       sounds: out.parked ? [{ name: "the truck stops", at: [me.x, me.z], loud: true }] : [] };
   },
-  // Engine off, he sits 0.8 s, then opens his door and gets out
-  // (`dismount`): the clunk is heard indoors.
-  "opens the cab door"(me, view, s, mem) {
-    mem.since = mem.since ?? view.t;
-    const done = view.t - mem.since > 0.8;
-    return { drive: { speed: 0, curvature: 0 }, dismount: done, sounds: done ? [{ name: "the truck door", at: [me.x, me.z], loud: true }] : [], done, keep: true };
+  // Engine off, he opens his door at once and gets out (`dismount`):
+  // the clunk is heard indoors.
+  "opens the cab door"(me) {
+    return { drive: { speed: 0, curvature: 0 }, dismount: true, sounds: [{ name: "the truck door", at: [me.x, me.z], loud: true }], done: true, keep: true };
   },
   // He turns on the spot to face `heading` (radians).
   "turns to"(me, view, s) {
