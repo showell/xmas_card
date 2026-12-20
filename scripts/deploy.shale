@@ -7,9 +7,10 @@
 -- nothing outside the folder), served by Caddy on the prod droplet beside
 -- lynrummy.com's other sites. What goes live is main as pushed: the
 -- script refuses a checkout off main or with uncommitted changes in v4/
--- or ops/, pushes main, and copies v4/'s tracked pages and modules (its
--- tests/ and tools/ stay home) to the site's root, so the card is
--- /play.html and a study /study.html?study=<name>; / goes to /play.html.
+-- or ops/, pushes main, and copies two pages, scene one (v4/play.html) and
+-- the study (v4/study.html), with v4/'s tracked modules (its tests/ and
+-- tools/ stay home), to the site's root: /play.html and
+-- /study.html?study=<name>; / goes to /play.html.
 --
 -- The prod droplet's ssh destination, `<user>@<IPv4>`, is the secret
 -- keys:prod-ssh, the same one roc-apps' site/deploy.shale uses; the repo
@@ -112,14 +113,15 @@ function lines_missing(a, b)
   return out
 end
 
--- The pages that go live: v4/'s tracked HTML and modules, but for its
+-- What goes live: the two pages, and v4/'s tracked modules but for its
 -- tests/ and tools/, by their paths under v4/.
+const PAGES = {"play.html", "study.html"}
 function pages()
   local out = {}
   local ls = must(run({"git", "ls-files", "v4"}, {timeout_ms = 30000, whole = 1000000}))
   for p in lines(trim(ls.out)) do
     local rel = sub(p, 4)
-    local kept = ends_with(rel, ".mjs") or ends_with(rel, ".html")
+    local kept = ends_with(rel, ".mjs") or has_item(PAGES, rel)
     if kept and not starts_with(rel, "tests/") and not starts_with(rel, "tools/") then push(out, rel) end
   end
   sort(out)
