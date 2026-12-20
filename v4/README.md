@@ -357,7 +357,9 @@ The tree pull taught it (Steve, 12-13 and 12-14).
    to be one-time studies that are decoupled from bigger work." A study
    lives in `scenes/studies/`; it may change the props and the body (the
    lifted truck; his human proportions with cartoon charm) without
-   touching the scene.
+   touching the scene. The study's own code is throwaway; its physics
+   modules are kept, and go into the scene as tasks on the call sheet,
+   cued by events and checked by retakes.
 2. **Start from an ideal stance, then work outward:** the pull before the
    walk-in.
 3. **Do the math first:** a few key poses by quick trig ("humans do basic
