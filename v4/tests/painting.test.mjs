@@ -16,6 +16,8 @@ import { footprint, figure as truckFigure } from "../props/truck.mjs";
 import { segmentHitsBox } from "../world/segments.mjs";
 import { isOutdoors } from "../world/places.mjs";
 import * as arrival from "../scenes/arrival.mjs";
+import { ends } from "../props/tree.mjs";
+import { clearance } from "../world/ways.mjs";
 
 const W = 1600, H = 900, BODY_HALF = 0.25;
 
@@ -49,3 +51,20 @@ for (const [label, scene] of [["scene 1a", arrival]]) {
     }
   });
 }
+
+// The tree with its butt on the bed and the rest out over the tailgate is
+// painted on its own, not inside the truck: what sticks out may lie nearer
+// the camera than whoever stands behind the truck (Steve 12-20: at 17.55 s
+// it looked to be between his legs). Lying all within the bed, it is the
+// truck's.
+test("scene 1a: the tree is painted inside the truck exactly while all of it lies within the truck's footprint", () => {
+  let out = 0;
+  for (const f of run(arrival).frames) {
+    if (!f.tree.inBed) continue;
+    const box = footprint(f.truck), { base, tip } = ends(f.tree), within = [base, tip].every((p) => clearance([p[0], p[2]], { box, clear: 0 }) < 0);
+    const own = paintOrder(f, lens(f.camera), W, H).some((p) => p.name === "tree");
+    assert.equal(own, !within, `the tree is painted ${own ? "on its own" : "inside the truck"} at ${f.t} s`);
+    if (!within) out++;
+  }
+  assert.ok(out > 0, "it sticks out of the bed at some point");
+});

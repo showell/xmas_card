@@ -27,6 +27,7 @@ import * as truck from "../props/truck.mjs";
 import * as tree from "../props/tree.mjs";
 import { figure } from "./figures.mjs";
 import { groupFigure } from "./group.mjs";
+import { clearance } from "../world/ways.mjs";
 
 // Snowflakes over the whole pane, drifting down with the frame's time `t`
 // (seconds); drawn on the screen, not placed in the world.
@@ -58,6 +59,12 @@ export function drawFrame(f, camera, ctx, W, H, opts = {}) {
 // Everything in the frame but the sky and the snow, in the order it is
 // painted: the ground patches, then far to near. The truck and the actors
 // outdoors carry their `name`.
+// Is all of the tree within the truck's footprint (both its ends)?
+function withinTruck(tr, t) {
+  const box = truck.footprint(t), { base, tip } = tree.ends(tr);
+  return [base, tip].every((p) => clearance([p[0], p[2]], { box, clear: 0 }) < 0);
+}
+
 export function paintOrder(f, camera, W, H, opts = {}) {
   const cam = project(camera, W, H), t = f.t;
   const prims = [];
@@ -75,10 +82,12 @@ export function paintOrder(f, camera, W, H, opts = {}) {
   // further than the truck, so it is painted first and the truck covers it;
   // one it doesn't hide but overlaps on the pane is in front of it, so is
   // painted just after it, whatever their middles' distances.
-  // Out of the bed, held, it is painted among its carrier's parts.
-  const inBed = !!f.tree?.inBed, holder = inBed ? null : f.tree?.held;
+  // Out of the bed, held, it is painted among its carrier's parts. (Its butt
+  // on the bed and the rest out over the tailgate, it is painted on its own:
+  // what sticks out may be nearer than whoever stands behind the truck.)
+  const inBed = !!f.tree?.inBed && withinTruck(f.tree, f.truck), holder = f.tree?.inBed ? null : f.tree?.held;
   const tk = truck.figure(cam, f.truck, (parts) => { if (inBed) tree.draw(parts, cam, f.tree, truck.middle(f.truck)); });
-  if (f.tree && !inBed && !holder) tree.draw(prims, cam, f.tree);
+  if (f.tree && !inBed && !holder) { const from = prims.length; tree.draw(prims, cam, f.tree); for (const p of prims.slice(from)) p.name = "tree"; }
   prims.push(tk.fig);
   for (const [n, o] of Object.entries(f.actors)) {
     if (n === "cat" || o.riding || !isOutdoors([o.x, o.z])) continue;
