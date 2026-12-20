@@ -157,10 +157,10 @@ of the thing that has it.
 
 | Folder | What it holds |
 |---|---|
-| `world/` | **the lot:** `plan` (the house and the exterior placed together, the truck's parking, the story's spots), `places` (rooms, walks and walls, as actors use them). **The frame loop:** `sim`, its `clock`, `hearing` (a sound starting), `random` (seeded). **Bodies:** a walker (`body`), a body in the air (`flight`), one that bends (`spine`), a quadruped's skeleton (`quadruped`), a robot's body and reach (`robot_body`, `robot_reach`), pose numbers easing (`ease`), blended shapes (`blend`), moving through a few key poses (`milestones`). **Solids:** convex shapes (`boxes`) and the world kept solid with them (`solids`). **Geometry:** points and headings (`ground`), `numbers`, segments (`segments`), ways round obstacles (`ways`) |
+| `world/` | **the lot:** `plan` (the house and the exterior placed together, the truck's parking, the story's spots), `places` (rooms, walks and walls, as actors use them). **The frame loop:** `sim`, its `clock`, `hearing` (a sound starting), `random` (seeded). **Bodies:** a walker (`body`), a body in the air (`flight`), one that bends (`spine`), a quadruped's skeleton (`quadruped`), a robot's body (`robot_body`), pose numbers easing (`ease`), blended shapes (`blend`), moving through a few key poses (`milestones`). **Solids:** convex shapes (`boxes`) and the world kept solid with them (`solids`). **Geometry:** points and headings (`ground`), `numbers`, segments (`segments`), ways round obstacles (`ways`) |
 | `pace/` | how fast to go: `braking` (the fastest that still stops in time), `follow_path` (along points, face first), `turning` (how a turn slows a body; when a turn is done), `eased_axis` (an axis that eases in and out), `eased_move` (a point along a straight line, easing in and out) |
 | `look/` | aiming a head, eye or lens: `focus` (where the one looked at is), `predict` (where someone is headed), `aim` (yaw and tilt at a point), `turn_toward` (at a bounded rate), `away_cheat` (never straight away from the camera) |
-| `actors/` | the four actors, each with a folder of his parts. `dog/`: his size, poses and skeleton, gaits, owner, neck and gaze, what he watches and his attention, the dart out, lying down and lying watching, standing up and standing watching, turning on his feet, paw steps, keeping by his owner, what is in his way. `cat/`: shapes, skeleton, poses, head aim, watching, at rest, the jump down. `wife/`: her door tasks, her eyes on the dog. `husband/`: his size, hands, glances, where his body fits (`clearance`) and what it may not do (`body_faults`); his routine for the tree (`tree_routine`), played from its plans (`footwork`, `pull_plan`, `slide_off_plan`, `drag_plan`) |
+| `actors/` | the four actors, each with a folder of his parts. `dog/`: his size, poses and skeleton, gaits, owner, neck and gaze, what he watches and his attention, the dart out, lying down and lying watching, standing up and standing watching, turning on his feet, paw steps, keeping by his owner, what is in his way. `cat/`: shapes, skeleton, poses, head aim, watching, at rest, the jump down. `wife/`: her door tasks, her eyes on the dog. `husband/`: his size, hands, glances, what his body may not do (`body_faults`); his routine for the tree (`tree_routine`), played from its plans (`footwork`, `pull_plan`, `slide_off_plan`, `drag_plan`) |
 | `props/` | the `tree` (sizes, falling, resting), `tree_carry` (where it lies in the bed and trails after hands, held, and the rules for carrying it), `tree_art`; the `truck`, `truck_size` (for its body and its look alike; a truck may carry its own, as the study's lifted truck does), `truck_art`, `truck_turn` (how it is driven in) |
 | `house/` | the house (`house`) composed of its rooms, `front_door`, `windows`, `roof`, `lights` and `palette`; how the front door swings (`door_opening`) and coasts (`door_coast`) |
 | `outside/` | the exterior (`exterior`): `yard`, `road`, `sidewalk`, `driveway`, `walkway`, `hedges`, `neighbours`, `firs` |
@@ -193,9 +193,8 @@ Each rule holds for every scene after it.
   stops the scene on a collision, naming the two pieces. No body on foot
   comes within a foot's breadth of the truck's footprint (`truck.mjs`
   `CLEAR`); only getting out of the cab is a body inside it, moving out.
-  The spots round the truck move with it (it parks a little askew). A spot
-  he goes to close to a solid is found from his body
-  (`husband/clearance.mjs`), so the check can't find him in it.
+  The spots round the truck move with it (it parks a little askew), and
+  so do his plans for the tree, worked in the truck's frame.
 
 ### The physics
 
@@ -222,7 +221,7 @@ Each rule holds for every scene after it.
   (walks into position while turning, nudges then grabs without moving his
   feet, glances without shuffling). Approximate physics is fine; the viewer
   shouldn't study it. Reach is a couple of trig lines
-  (`world/robot_reach.mjs`), never rehearsals or searches: "Don't
+  (`husband/pull_plan.mjs`), never rehearsals or searches: "Don't
   overengineer"; "you don't have to obsess about his center of balance if
   you just brace with the left".
 - **His footwork is an athlete's,** unconscious and sure. Steps are planned
