@@ -7,7 +7,7 @@
 // leaning), between side walls 0.78 m either side of its middle line,
 // 1.05 m high; the driver sits 0.45 m left of the middle line, 0.2 m back.
 //
-// LIFTED is a study's truck (scenes/studies/tree_pull.mjs), lifted further
+// LIFTED is his truck in scene 1a and the tree pull study, lifted further
 // for a tall owner (Steve: "he may have bought himself a truck with the
 // truckbed higher than most"): its floor 0.8 m up, a 10 cm slab open
 // underneath behind the rear axle (`openRear`), walls 1.2 m high. A truck

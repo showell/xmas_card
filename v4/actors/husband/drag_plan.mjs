@@ -46,10 +46,14 @@ const BACK = 0.8;
 const BEHIND = 0.3, CARRY_Y = 0.85, DRAG_LEAN = 0.15;
 const BUTT_END = Math.max(...Array.from({ length: 11 }, (_, i) => radiusOf(i * 0.05)));
 const SIDE = W + 5 * M + BUTT_END + TOLERANCE;
-// Dragging, a step takes this long, seconds (the tree is heavy); stepping in and backing up, STEP_IN.
-const DRAG_STEP = 0.42, STEP_IN = 0.45;
-// He walks east behind the truck till he is this far past its right side before he heads for the spot, metres.
-const ROUND = 1.6;
+// Dragging, a step takes this long, seconds (the tree is heavy); stepping in, STEP_IN; lifting the butt
+// and backing up with it, BACK_UP (his two steps back no faster than he walks).
+const DRAG_STEP = 0.42, STEP_IN = 0.6, BACK_UP = 1.2;
+// He walks east behind the truck, close behind it (his feet CLEAR of it, and BY more), till he is ROUND
+// past its right side, before he heads for the spot, metres: in the scene, the dog lies further back
+// (scenes/arrival.mjs), and this keeps the way clear of him. He sets off for that line on the slant,
+// reaching it SLANT east of where he turned.
+const ROUND = 1.6, BY = 0.15, SLANT = 1.0;
 // Taking hold and letting go take a moment; he takes his break this long, seconds.
 const GRAB = 0.25, LET_GO = 0.2, BREAK = 1.5;
 const G = 9.8;
@@ -149,7 +153,7 @@ export function planDrag(pull, off, to) {
   const feet6 = feet5.map(([x, z]) => [x, z - BACK]), hips6 = lerp(feet6[0], feet6[1], 0.5), hip6 = hipFor(hips6, feet6);
   const raised = add(gripAt, [0, RAISE, 0]);
   let tree = lying;
-  const PULL = 2 * STEP_IN;
+  const PULL = BACK_UP;
   for (let s = DT; s <= PULL + 1e-9; s += DT) {
     const k = s / PULL, k0 = EASE(Math.min(1, k * 2)), k1 = EASE(Math.max(0, k * 2 - 1)), u = EASE(k);
     const feet = [lerp(feet5[0], feet6[0], k0), lerp(feet5[1], feet6[1], k1)], lift = [LIFT * Math.sin(Math.PI * k0), LIFT * Math.sin(Math.PI * k1)];
@@ -165,9 +169,9 @@ export function planDrag(pull, off, to) {
   // He turns and goes forward: east behind the truck till ROUND past its right side, then for the spot,
   // stopping where the tree's middle, trailing, is about on it (his hand a tree's half and his reach behind
   // it short of his hips).
-  const east = [HALF_WIDTH + ROUND, hips6[1]], dir = sub(to, east), d = len(dir), unitDir = mul(dir, 1 / d);
+  const line = END - CLEAR - FOOT - BY, onto = [hips6[0] + SLANT, line], east = [HALF_WIDTH + ROUND, line], dir = sub(to, east), d = len(dir), unitDir = mul(dir, 1 / d);
   const stop = add(to, mul(unitDir, TREE_HALF - GRIP + BEHIND));
-  const walk = walkAlong([hips6, east, stop], { hips: hips6, heading: 0, feet: feet6 }, 1, DRAG_STEP);
+  const walk = walkAlong([hips6, onto, east, stop], { hips: hips6, heading: 0, feet: feet6 }, 1, DRAG_STEP);
   const { states } = walk;
   let walked = 0;
   for (let s = DT; s <= walk.seconds + 1e-9; s += DT) {

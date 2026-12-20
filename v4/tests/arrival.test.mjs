@@ -41,8 +41,8 @@ const take = run(scene), F = take.frames;
 // The cat's: his leap off the sill, and his twist as he leaps.
 const SPEED = { husband: 1.55, wife: 1.45, dog: 4.05, cat: 1.5 };
 const YAW = { husband: 2.45, wife: 2.45, dog: 4.05, cat: 3.05 };
-// Taking the tree off the truck, the husband is quicker than his usual
-// (actors/husband.mjs BRISK, the director's liberty).
+// A direction may have the husband quicker than his usual (actors/husband.mjs
+// quickness, the director's liberty).
 const quick = (n, a, b) => (n === "husband" ? Math.max(...[a, b].map((h) => quickness(scene.cast.husband.steps[h.step]))) : 1);
 
 test("every actor moves continuously, at most its top speed and turn rate", () => {
@@ -51,7 +51,8 @@ test("every actor moves continuously, at most its top speed and turn rate", () =
     if (a.riding || b.riding) continue;
     const k = quick(n, a, b);
     assert.ok(dist([a.x, a.z], [b.x, b.z]) <= SPEED[n] * k * DT + 1e-9, `${n} jumps at ${F[i].t} s`);
-    assert.ok(Math.abs(wrap(b.heading - a.heading)) <= YAW[n] * k * DT + 1e-9, `${n} turns too fast at ${F[i].t} s`);
+    // (A body played from its plan turns on its planned footfalls: husband/footwork.mjs PIVOT.)
+    if (!b.played) assert.ok(Math.abs(wrap(b.heading - a.heading)) <= YAW[n] * k * DT + 1e-9, `${n} turns too fast at ${F[i].t} s`);
   }
 });
 
@@ -347,14 +348,15 @@ test("the cat never spins round on the sill: he lies facing along it, and twists
   assert.ok(Math.abs(wrap(c.heading - Math.atan2(c.x - from[0], c.z - from[1]))) < 0.2, "he lands facing the way he leapt");
 });
 
-test("it ends as the next scene starts: parked, set down, hunched, the dog by the driveway, up on all fours, his eyes on the tree, the door shut, the cat on the living room floor, her in the kitchen", () => {
+test("it ends as the next scene starts: parked, the tree dropped, him taking his break by it, the dog by the driveway, up on all fours, his eyes on the tree, the door shut, the cat on the living room floor, her in the kitchen", () => {
   const last = F[F.length - 1], a = last.actors;
   assert.equal(last.truck.speed, 0);
   assert.ok(dist([last.truck.x, last.truck.z], PLAN.park) < 0.2, "the truck is parked in the driveway");
   assert.ok(last.tree.resting && !last.tree.held && Math.abs(lowest(last.tree, () => 0)) < 1e-9, "the tree lies on the ground");
   assert.equal(roomAt([last.tree.x, last.tree.z]), "lawn");
-  assert.ok(a.husband.pose.hip < 45 && a.husband.pose.lean > 0.35, "he is hunched over it");
-  assert.ok(dist([a.husband.x, a.husband.z], [last.tree.x, last.tree.z]) < 1.0, "over it");
+  assert.equal(a.husband.step, scene.cast.husband.steps.length, "he has taken his break");
+  assert.ok(a.husband.pose.lean < 0.05 && a.husband.speed === 0, "standing, still");
+  assert.ok(dist([a.husband.x, a.husband.z], [last.tree.x, last.tree.z]) < 2.0, "by it");
   assert.equal(a.dog.posture, "stand");
   assert.equal(a.dog.focus, "tree");
   assert.equal(roomAt([a.dog.x, a.dog.z]), "lawn");

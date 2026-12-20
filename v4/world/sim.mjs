@@ -13,7 +13,9 @@
 //      the husband, so the dog always chooses last and reacts to everyone.
 //   5. Actors move: positions from last frame's velocities, then the new
 //      accelerations (body.mjs); a body that moves by its limbs (a dog
-//      stepping round) moves by them (`movesLimbs`). A hand on the door
+//      stepping round) moves by them (`movesLimbs`); a body played from
+//      its plan goes where the plan puts it (`placed`; `played` on him),
+//      and a tree a plan moves where it has it (`tree`, `placed` on it). A hand on the door
 //      pushes it. Then the crew perceive the set and work the camera.
 //   6. Carried objects move with their actor; a rider with his vehicle; a
 //      carrier's hands go where the tree he holds now is.
@@ -169,7 +171,11 @@ function choose(cast, me, view) {
 // lets go), and his sounds and events made, for the next frame.
 function apply(world, me, d, cast) {
   if (d.drive) truck.step(world.truck, d.drive);
-  if (me.riding) { /* placed with the truck in step 6 */ }
+  // A body played from its plan (husband/tree_routine.mjs) goes where the
+  // plan puts it, pose and all but his head, which turns as he chooses.
+  me.played = !!d.placed;
+  if (d.placed) { Object.assign(me, d.placed.body); me.pose = { ...d.placed.pose, headTurn: me.pose.headTurn ?? 0, headTilt: me.pose.headTilt ?? 0 }; }
+  else if (me.riding) { /* placed with the truck in step 6 */ }
   // In the air a body flies on, but can still twist (a cat does).
   else if (me.flight) { stepFlight(me); stepWalker(me, { speed: 0, heading: d.walk?.heading ?? me.heading }, d.gait ?? cast.gait); }
   else {
@@ -191,6 +197,8 @@ function apply(world, me, d, cast) {
   for (const k of ["look", "posture"]) if (d[k] !== undefined) me[k] = d[k];
   if (d.door) world.door.push = d.door;
   applyHold(world, me, d);
+  // A tree moved by a plan is where the plan has it (`placed`: its own physics wait).
+  if (d.tree) world.tree = { ...d.tree, placed: true };
   if (d.dismount) { me.riding = false; me.gettingOut = true; }
   for (const s of d.sounds ?? []) world.sounds.push(s);
   for (const e of d.events ?? []) world.events.push(e);
@@ -203,5 +211,5 @@ function carry(world, scene) {
   for (const a of Object.values(world.actors)) if (a.riding) truck.carryRider(world.truck, a);
   carryTree(world);
   const by = world.tree.held;
-  if (by && scene.cast[by].holdsTree) Object.assign(world.actors[by].pose, scene.cast[by].holdsTree(world.actors[by], world.tree));
+  if (by && !world.tree.placed && scene.cast[by].holdsTree) Object.assign(world.actors[by].pose, scene.cast[by].holdsTree(world.actors[by], world.tree));
 }

@@ -168,6 +168,8 @@ export function applyHold(world, me, d) {
 // now stands.
 export function carryTree(world) {
   const tr = world.tree;
+  // Moved by a plan (world/sim.mjs `placed`), it is where the plan put it.
+  if (tr.placed) return;
   if (tr.inBed) {
     const t = world.truck, [dx, dz] = dirOf(t.heading), was = [tr.x, tr.z];
     // Let go sliding, it slides on out along itself, slowing.

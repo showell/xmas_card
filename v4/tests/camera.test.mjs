@@ -65,17 +65,35 @@ test("once he frames the action, everyone outside is in frame head to foot, feet
   }
 });
 
+test("the wife is in frame, head to foot, until she has shut the front door", () => {
+  const shuts = scene.cast.wife.steps.findIndex((s) => s.do === "shuts the door"), shut = ALL.findIndex((f) => f.actors.wife.step > shuts);
+  assert.ok(shut > first);
+  for (const f of ALL.slice(first, shut + 1)) {
+    const w = f.actors.wife, cam = camOf(f);
+    assert.ok(inFrame(cam, [w.x, 0, w.z]) && inFrame(cam, [w.x, 1.7, w.z]), `she is out of frame at ${f.t} s`);
+  }
+});
+
+test("once the tree is off the truck, the husband, the tree and the dog are all in frame", () => {
+  const off = ALL.findIndex((f) => f.events.some((e) => e.name === "the tree is off the truck"));
+  assert.ok(off > 0);
+  for (const f of ALL.slice(off)) {
+    const cam = camOf(f), h = f.actors.husband, d = f.actors.dog, { base, tip } = ends(f.tree);
+    for (const [what, p] of [["husband", [h.x, 1, h.z]], ["dog", [d.x, 0.3, d.z]], ["tree's butt", base], ["tree's tip", tip]]) assert.ok(inFrame(cam, p), `the ${what} is out of frame at ${f.t} s`);
+  }
+});
+
 test("his padding on the left grows with how far he has come toward the door: half of it", () => {
   // The gap between the leftmost thing he keeps in frame (the husband's
-  // left side, or either end of the tree he carries) and the frame's left
+  // left side, either end of the tree he drags, or the dog) and the frame's left
   // edge, in metres at its distance, grows by about half what he has walked
   // east since the truck stopped.
   const at = (f) => {
-    const cam = camOf(f), h = f.actors.husband, { base, tip } = ends(f.tree);
-    const p = [[h.x - 0.5, 0, h.z], base, tip].map((q) => ({ q, s: cam.project(q) })).reduce((a, b) => (b.s.x < a.s.x ? b : a));
+    const cam = camOf(f), h = f.actors.husband, d = f.actors.dog, { base, tip } = ends(f.tree);
+    const p = [[h.x - 0.5, 0, h.z], [d.x - 0.5, 0, d.z], base, tip].map((q) => ({ q, s: cam.project(q) })).reduce((a, b) => (b.s.x < a.s.x ? b : a));
     return { x: h.x, px: p.s.x, mPerPx: Math.hypot(p.q[0] - cam.C[0], p.q[2] - cam.C[2]) / cam.F };
   };
-  const step = scene.cast.husband.steps.findIndex((s) => s.do === "carries it");
+  const step = scene.cast.husband.steps.findIndex((s) => s.do === "drags it");
   const carry = ALL.filter((f) => f.actors.husband.step === step), a = at(carry[0]), b = at(carry[carry.length - 1]);
   const walked = b.x - a.x, gained = (b.px - a.px) * b.mPerPx;
   assert.ok(walked > 3, `he walks ${walked.toFixed(2)} m east`);

@@ -102,7 +102,7 @@ const ground = () => 0;
 // down"; resting, its tip end tips down (TIPPING) till it lies still.
 export function stepTree(world) {
   const tr = world.tree;
-  if (tr.inBed || tr.held) return;
+  if (tr.inBed || tr.held || tr.placed) return;
   if (!tr.resting) {
     tr.y += tr.vy * DT;
     tr.vy -= 9.8 * DT;

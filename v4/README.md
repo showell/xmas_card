@@ -160,7 +160,7 @@ of the thing that has it.
 | `world/` | **the lot:** `plan` (the house and the exterior placed together, the truck's parking, the story's spots), `places` (rooms, walks and walls, as actors use them). **The frame loop:** `sim`, its `clock`, `hearing` (a sound starting), `random` (seeded). **Bodies:** a walker (`body`), a body in the air (`flight`), one that bends (`spine`), a quadruped's skeleton (`quadruped`), a robot's body and reach (`robot_body`, `robot_reach`), pose numbers easing (`ease`), blended shapes (`blend`), moving through a few key poses (`milestones`). **Solids:** convex shapes (`boxes`) and the world kept solid with them (`solids`). **Geometry:** points and headings (`ground`), `numbers`, segments (`segments`), ways round obstacles (`ways`) |
 | `pace/` | how fast to go: `braking` (the fastest that still stops in time), `follow_path` (along points, face first), `turning` (how a turn slows a body; when a turn is done), `eased_axis` (an axis that eases in and out), `eased_move` (a point along a straight line, easing in and out) |
 | `look/` | aiming a head, eye or lens: `focus` (where the one looked at is), `predict` (where someone is headed), `aim` (yaw and tilt at a point), `turn_toward` (at a bounded rate), `away_cheat` (never straight away from the camera) |
-| `actors/` | the four actors, each with a folder of his parts. `dog/`: his size, poses and skeleton, gaits, owner, neck and gaze, what he watches and his attention, the dart out, lying down and lying watching, standing up and standing watching, turning on his feet, paw steps, keeping by his owner, what is in his way. `cat/`: shapes, skeleton, poses, head aim, watching, at rest, the jump down. `wife/`: her door tasks, her eyes on the dog. `husband/`: his size, hands, glances, where his body fits (`clearance`) and what it may not do (`body_faults`); scene 1a's hoist (`hoist_plan`); the pull study's plans (`footwork`, `pull_plan`, `slide_off_plan`, `drag_plan`) |
+| `actors/` | the four actors, each with a folder of his parts. `dog/`: his size, poses and skeleton, gaits, owner, neck and gaze, what he watches and his attention, the dart out, lying down and lying watching, standing up and standing watching, turning on his feet, paw steps, keeping by his owner, what is in his way. `cat/`: shapes, skeleton, poses, head aim, watching, at rest, the jump down. `wife/`: her door tasks, her eyes on the dog. `husband/`: his size, hands, glances, where his body fits (`clearance`) and what it may not do (`body_faults`); his routine for the tree (`tree_routine`), played from its plans (`footwork`, `pull_plan`, `slide_off_plan`, `drag_plan`) |
 | `props/` | the `tree` (sizes, falling, resting), `tree_carry` (where it lies in the bed and trails after hands, held, and the rules for carrying it), `tree_art`; the `truck`, `truck_size` (for its body and its look alike; a truck may carry its own, as the study's lifted truck does), `truck_art`, `truck_turn` (how it is driven in) |
 | `house/` | the house (`house`) composed of its rooms, `front_door`, `windows`, `roof`, `lights` and `palette`; how the front door swings (`door_opening`) and coasts (`door_coast`) |
 | `outside/` | the exterior (`exterior`): `yard`, `road`, `sidewalk`, `driveway`, `walkway`, `hedges`, `neighbours`, `firs` |
@@ -236,10 +236,8 @@ Each rule holds for every scene after it.
   characters.md). He gets it off the truck and drags it, and about halfway
   across the lawn he drops it to take a break. A tree's centre of gravity
   sits toward its butt. The tree is seen whole, and his face (for his
-  reactions) and his legs (for his motion) always show. Scene 1a still
-  plays the older hoist and a carry tucked under his right arm
-  (`husband/hoist_plan.mjs`) until the tree pull study's sequence
-  replaces it.
+  reactions) and his legs (for his motion) always show. Scene 1a plays the tree pull study's routine
+  (`husband/tree_routine.mjs`), phase by phase, as his directions.
 - **Hands are where the thing held is, by construction.** The grip says
   where on the tree his hands are; the tree is placed from the grip, and
   his hands from the tree, every frame. Nobody keeps two sets of numbers
@@ -254,9 +252,8 @@ Each rule holds for every scene after it.
   hard enough to coast to the angle she wants.
 - **Pace is the director's.** "We want the story to move." A direction may
   carry `quick` (so many times his usual quickness: speeds times it,
-  accelerations times its square, so every move keeps its shape); scene
-  1a's ZIPPY runs him from the cab to the drop, and the hoist's own BRISK
-  on top. The physics of a thing (the yank's strength, from the tree's
+  accelerations times its square, so every move keeps its shape); his
+  routine for the tree goes at its plans' pace. The physics of a thing (the yank's strength, from the tree's
   friction) is never his pace. The director calls cut only once the camera
   has framed its last mark too.
 
@@ -280,8 +277,15 @@ Each rule holds for every scene after it.
   hidden, then step or lean out into view.
 - **The actors never see the camera.** Their eyes go to what they would
   look at (the dog at his owner, and the tree as it goes down; the husband
-  at the tree, the dog and down the road), and a test holds that no gaze
-  comes within 20 degrees of the camera.
+  at the tree, the dog, the sidewalk and down the road), and a test holds
+  that no gaze comes within 20 degrees of the camera.
+- **We see him, not his back.** Steve: "He should very rarely look away
+  from the camera... We should usually see him at least in profile. He
+  should never stare directly at the camera either." Mostly realistic: his
+  body faces the way he walks, and the director has him glance at the dog
+  or look a bit toward the sidewalk, plausible, and we see his face:
+  "People generally face the direction they're walking in, but they can
+  turn their head toward the rest of the world."
 - **Snappy, not hurried.** Reactions come the frame after their cue; the
   bodies still move at the speeds their bodies allow. Cues test the real
   geometry, never a stand-in.

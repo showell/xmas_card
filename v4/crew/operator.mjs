@@ -10,7 +10,7 @@
 //                              frame's right edge has come to its mark
 //   tasks.frames(me, view, s) -> { frame: { yaw, tilt (radians),
 //                              fov (degrees) }, done }   s the direction
-//                              { right (a mark, below), ease?, until?(view) }
+//                              { right (a mark, below), ease?, keep?, until?(view) }
 //   standing() -> { frame: null }   no target: the tripod keeps its rates
 //   rolling(frame, cam) -> boolean  whether the movie has started rolling
 //                              at this stored frame (below)
@@ -23,7 +23,11 @@
 //                           right jamb), or "short of the door" (just
 //                           left of it and its trim, to leave it out);
 //                           `ease`, if given, is how unhurried the right
-//                           edge is (its time constant, seconds)
+//                           edge is (its time constant, seconds); `keep`,
+//                           if given, names actors (["dog"]) he keeps in
+//                           frame too, when they are outside: the left
+//                           edge left of them, the right edge right of them,
+//                           past the mark if need be
 //
 // The tilt: as he zooms in, he tilts down to keep the actors' feet (the
 // husband's, and the dog's when he is outside) a fifth of the way up from
@@ -67,27 +71,36 @@ export function start() {
   return { x: POSITION[0], z: POSITION[2], step: 0, mem: {}, cuedAt: null };
 }
 
-// The point of the husband (or the tree, once it is out of the bed) that
-// lies furthest left in the frame.
-function leftmost(world) {
-  const h = world.actors.husband, tr = world.tree;
-  const pts = [[h.x - HUSBAND_HALF_WIDTH, h.z]];
+// What he keeps in frame, as points [x, z]: the husband's left side (and
+// the tree's ends, once it is out of the bed), and the actors `keep` names,
+// when outside (`others`: theirs alone).
+function kept(world, keep = []) {
+  const h = world.actors.husband, tr = world.tree, others = [];
+  for (const n of keep) { const a = world.actors[n]; if (a && isOutdoors([a.x, a.z])) others.push([a.x - KEPT_HALF_WIDTH, a.z], [a.x + KEPT_HALF_WIDTH, a.z]); }
+  const pts = [[h.x - HUSBAND_HALF_WIDTH, h.z], ...others];
   if (!tr.inBed) { const { base, tip } = ends(tr); pts.push([base[0], base[2]], [tip[0], tip[2]]); }
-  return pts.reduce((a, p) => (bearing(p) < bearing(a) ? p : a));
+  return { pts, others };
 }
+// The one of them furthest left in the frame, and furthest right.
+const leftmost = (pts) => pts.reduce((a, p) => (bearing(p) < bearing(a) ? p : a));
+const rightmost = (pts) => pts.reduce((a, p) => (bearing(p) > bearing(a) ? p : a));
+// Half the width he leaves for any other actor he keeps, metres.
+const KEPT_HALF_WIDTH = 0.5;
 // How much of his progress toward the door becomes padding.
 const PADDING_PER_METRE = 0.5;
 
 export const tasks = {
   frames(me, view, s) {
     const cam = view.world.camera, fov = cam.fov * RAD, margin = MARGIN * fov;
-    const h = view.world.actors.husband, p = leftmost(view.world);
+    const h = view.world.actors.husband, { pts, others } = kept(view.world, s.keep), p = leftmost(pts);
     me.fromX = me.fromX ?? h.x;
     const progress = Math.max(0, h.x - me.fromX);
     me.left = bearing([p[0] - PADDING_PER_METRE * progress, p[1]]) - margin;
     const m = MARKS[s.right], mark = bearing(m.at) + (m.keep ? margin : 0);
     me.right = me.right ?? cam.yaw + fov / 2;
     me.right += (mark - me.right) * (DT / (s.ease ?? EASE));
+    // (The others he keeps stay in, past the mark if need be.)
+    if (others.length) me.right = Math.max(me.right, bearing(rightmost(others)) + margin);
     // On its mark, as he sees it through the viewfinder (the head lags what
     // he asks of it): what he leaves out, out past the right edge; what he
     // keeps, in.

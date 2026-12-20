@@ -1,13 +1,18 @@
-// Scene 1a, the arrival: from the truck on the street to the tree set down
+// Scene 1a, the arrival: from the truck on the street to the tree dropped
 // halfway across the lawn. The call sheet: what the director told each
 // actor before the camera rolled. No times: each direction ends when it is
 // true in the world, and the scene takes its natural length. Where things
 // stand at "action" and at "cut" is the scene's continuity
 // (arrival_continuity.mjs).
 //
-//   Husband: on "action", drive in and park; get out; take the tree from
-//            the bed and carry it halfway across the lawn; set it down.
-//            (Your standing order: never step on the dog.)
+//   Husband: on "action", drive in and park; get out; pull the tree off
+//            the bed, take it by the butt and drag it round the truck's
+//            rear, close behind it (the dog lies further back), and on
+//            toward the front door; about halfway across the lawn drop it,
+//            and take a break. Face the way you go: we should usually see
+//            you at least in profile, and you never look into the lens.
+//            Once on the drag, glance at the dog, and later look a bit
+//            toward the sidewalk (people turn their heads; we see your face).
 //   Wife:    you're inside beside the door, facing out, your right hand on
 //            the knob, and you watch the dog all along. You've let him out
 //            a thousand times: the moment the engine cuts, flick the door
@@ -24,7 +29,7 @@
 //            moment the tree is off the truck, stand attention: as he walks,
 //            follow him with your head, and when you must, rise onto your
 //            front paws and step round; as he gets further off, get up on
-//            all fours, ready to go after him. When he sets it down, your eyes
+//            all fours, ready to go after him. When he drops it, your eyes
 //            follow the tree to the ground. You're the watcher: never face
 //            the camera.
 //   Cat:     lie on the sill, watching him; when the dog is three feet out
@@ -36,14 +41,17 @@
 //            the cat. When the dog is out the door, bring the right edge in
 //            past the cat, to just right of the door. Once the door is shut,
 //            slowly bring it in past the door too, just enough to leave the
-//            door out. (operator.mjs: how he does it.)
+//            door out. Once the tree is off the truck, keep him and the
+//            dog in frame. (operator.mjs: how he does it.) Never take
+//            her out of frame before she has shut the door (Steve's one
+//            timing assertion: tests/camera.test.mjs).
 //
 // Retakes (the director's: what should already have happened at each
 // event): when the engine cuts, her hand is on the knob; when the tree is
-// off the truck, the dog lies on his mark.
+// off the truck, the dog lies on his mark, and she has shut the door.
 //
-// It ends with the truck parked, the tree on the ground, him hunched over
-// it, the dog by the driveway, up on all fours, his eyes on the tree, the
+// It ends with the truck parked, the tree on the ground, him standing by
+// it, taking his break, the dog by the driveway, up on all fours, his eyes on the tree, the
 // door shut, the cat on the living room floor and her back in the kitchen.
 //
 // The scene, as the sim reads it (world/sim.mjs):
@@ -66,7 +74,6 @@ import * as cat from "../actors/cat.mjs";
 import * as operator from "../crew/operator.mjs";
 import * as continuity from "./arrival_continuity.mjs";
 import { SPOTS, ROOMS } from "../world/places.mjs";
-import { headingTo } from "../world/ground.mjs";
 import { FRONT_DOOR, doorEdge } from "../house/door_opening.mjs";
 import { segmentsApart } from "../world/segments.mjs";
 import { roomToGo } from "../actors/dog/darts_out.mjs";
@@ -106,23 +113,18 @@ const DOOR_OPEN = openEnough();
 // coasts on to DOOR_OPEN; her pull, no harder than `most` (radians a
 // second squared).
 const FLICK = { release: (10 * Math.PI) / 180, most: 40 };
-// From the cab till the tree is down, he goes this many times his usual
-// quickness, so the story moves (actors/husband.mjs quickness): 30% up,
-// twice over.
-const ZIPPY = 1.3 * 1.3;
 
 export const cast = {
   husband: { ...husband, steps: [
     { do: "drive" },
     { do: "opens the cab door" },
-    // From the cab he walks down the truck's side and round its corner to
-    // the tailgate in one go, at his walk's ZIPPY (not BRISK on top).
-    ...husband.UNLOADS_THE_TREE.map((d, i) => (i === 0 ? { ...d, from: "seat", via: "truck west corner", quick: ZIPPY / husband.BRISK } : { ...d, quick: ZIPPY })),
-    // He sets it down facing east: under his right arm, it comes down on his
-    // south side, and as he lowers it his eyes go down to it there.
-    { do: "carries it", to: SPOTS.halfway, facing: Math.PI / 2, quick: ZIPPY },
-    { do: "sets it down", quick: ZIPPY },
-    { do: "hunches over it", seconds: 1.5 },
+    { do: "gets out" },
+    { do: "walks to the tailgate" },
+    { do: "pulls it off the bed" },
+    { do: "takes the butt" },
+    { do: "drags it", to: SPOTS.halfway, glances: { dog: 0.25, sidewalk: 0.6 } },
+    { do: "drops it" },
+    { do: "takes a break" },
   ] },
   wife: { ...wife, steps: [
     { do: "flicks the door open", angle: DOOR_OPEN, ...FLICK, cue: heard("the truck stops") },
@@ -158,7 +160,9 @@ export const crew = {
   operator: { ...operator, steps: [
     { do: "frames", right: "the cat", ease: 1.0, cue: heard("the truck stops"), until: saw("the dog is out the door") },
     { do: "frames", right: "the door", until: (v) => v.world.door.angle === 0 },
-    { do: "frames", right: "short of the door", ease: 3.0 },
+    { do: "frames", right: "short of the door", ease: 3.0, until: saw("the tree is off the truck") },
+    // Once the tree is off the truck, the dog's a star too: keep him in.
+    { do: "frames", right: "short of the door", ease: 3.0, keep: ["dog"] },
   ] },
 };
 
@@ -166,7 +170,11 @@ export const crew = {
 // director calls "Cut! Re-take!" (world/sim.mjs).
 export const retakes = {
   "the truck stops": [{ expect: "her hand is on the knob", holds: (w) => w.actors.wife.holdingKnob && w.actors.wife.pose.reach > 0.9 && reachesKnob(w.actors.wife, w.door.angle) }],
-  "the tree is off the truck": [{ expect: "the dog lies on his mark, within two feet of the driveway", holds: (w) => w.actors.dog.down && fromDriveway([w.actors.dog.x, w.actors.dog.z]) <= TWO_FEET }],
+  "the tree is off the truck": [
+    { expect: "the dog lies on his mark, within two feet of the driveway", holds: (w) => w.actors.dog.down && fromDriveway([w.actors.dog.x, w.actors.dog.z]) <= TWO_FEET },
+    // (Camera 1 takes his directions in this order.)
+    { expect: "she has shut the door", holds: (w) => w.door.angle === 0 && w.actors.wife.step > cast.wife.steps.findIndex((s) => s.do === "shuts the door") },
+  ],
 };
 
 export const start = continuity.start;
