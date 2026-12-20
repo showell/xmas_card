@@ -76,7 +76,7 @@ living room.
 14. **Pairs.** The story is built of rhyming pairs, and the director
     stages each half so the viewer feels the rhyme, sometimes with the
     same camera angle, never necessarily:
-    - the futile pushes through the door, and the carry-in that
+    - the futile pushes through the door, and the drag-in that
       finally works, from the same angle;
     - she opens the oven door carefully, he opens it hastily;
     - he re-bags the tree carelessly, then carefully, with a bow;
@@ -330,9 +330,9 @@ themselves."
      snip, it still traces to that character's act.
    - **Strength decides who can move what, and it has limits.** Only the
      robot is strong enough to move furniture, and he does it once: the
-     little side table. He lifts the tree easily, but carrying it tires him
-     by halfway to the door, and he can't push the opened tree through
-     the door. She can't lift the turkey,
+     little side table. He is strong and the tree is heavy: he drags it, and
+     by halfway to the door he drops it to take a break, and he can't push
+     the opened tree through the door. She can't lift the turkey,
      which is why she calls him. The cat is strong enough to dislodge
      ornaments with his paws.
    - **Every prop move has a means.** Nearly always it is a hand or a
@@ -345,7 +345,7 @@ themselves."
      one. So he heels the door shut, because both hands are on the tree.
    - **Agency is bounded by physics.** Every actor is still subject to
      the physics of the world. A cat can only knock ornaments, never place
-     them. He can carry the tree, but not through a wall, and the opened
+     them. He can drag the tree, but not through a wall, and the opened
      tree is wider than the door, so it jams. She can't reach through a
      shut oven door, but she can gently open it. A carried prop has a
      size, and it passes an opening only if it fits.

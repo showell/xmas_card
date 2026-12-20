@@ -103,7 +103,7 @@ mild smile at a revelation, and his one big smile at the very end.
    re-bags the tree carelessly, and it springs open again and the bag
    lands on him, entwining him in it himself: the second sproing, a pure
    comedy beat. He wriggles free, re-bags the tree carefully, ties the
-   rope (shorter now, but it still ties), carries the tree through the
+   rope (shorter now, but it still ties), drags the tree through the
    door, and heels the door shut with his arms full.
 3. **Propping the tree.** He has figured it out now: in the living room,
    where there is space, one pull on his own bow pops the rope and bag
@@ -276,7 +276,7 @@ startled.
 **His beats:**
 
 1. **The lawn.** He comes out to greet the robot, bounding up during
-   the carry, and gets a warm look but no pat. He watches the tree
+   the drag, and gets a warm look but no pat. He watches the tree
    escapade until the second sproing. The first sproing doesn't send him
    off. At the second sproing, when the robot gets entwined, he startles
    visibly and runs back inside through the open front door. A visible

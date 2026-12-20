@@ -119,7 +119,7 @@ change state only by a character's act.
 
 **Strength, as who may move what.** The right-hand column is the
 strength rule (roles.md, set and props 3: "Strength decides who can move
-what, and it has limits"). He lifts and carries the tree with ease (R1), so the tree
+what, and it has limits"). He gets the tree off the truck and drags it, heavy as it is (R1), so the tree
 is his. He can't push the opened tree through the door: that's the
 doorway, not his muscle, so the tree's "open at the door" state simply
 has no move inside (4.2). She can't lift the turkey, which is why she
@@ -169,7 +169,7 @@ This section gives the notation the rest of the doc uses.
   - `all G: S`, `none G: S` and `any G: S` (a quantifier over a group of
     machines G and a set of states S; gap G1);
   - `on M: a -> b` (one way: this move happens only in an event that
-    also makes that move; that move may happen alone. The tree is carried
+    also makes that move; that move may happen alone. The tree is dragged
     in only on his crossing, but he may cross without it; gap G5);
   - `forcedBy M: a -> b` (both ways, for physics: this move happens only
     with that move, and that move can't happen while this machine stands
@@ -199,7 +199,7 @@ This section gives the notation the rest of the doc uses.
 | move | guard | cite |
 |---|---|---|
 | in the cab -> outdoors | `when truck: parked` | v1 ~11: the truck pulls in, and he gets out |
-| outdoors -> in the hall | `when front door: open for the tree` and `when tree: bagged with a bow` | R2 (carries the tree through the door); the tree's crossing is `on` this move (4.2) |
+| outdoors -> in the hall | `when front door: open for the tree` and `when tree: bagged with a bow` | R2 (drags the tree through the door); the tree's crossing is `on` this move (4.2) |
 | in the hall <-> in the living room | | R2, R3, R6, R7 |
 | in the hall -> in the kitchen | `heard: the call` | R6: "His wife calls him to lift it"; a perception across rooms, and he pauses a beat before he walks, despite his haste ("Between the two rooms"; 5.1) |
 | in the kitchen -> in the hall | `heard: the last cling` and `when turkey: on the counter` and `when mitts: on the counter` | R6: "He heard the clings ... so he heads straight back", after setting the turkey down and leaving the mitts (5.1) |
@@ -549,7 +549,7 @@ digraph dog_doing_deed {
 
 | move | guard | cite |
 |---|---|---|
-| on the sill -> floor | `when tree: carried in` (decided, the orchestrator: C2, "almost as soon as the tree comes into the house") | C2 |
+| on the sill -> floor | `when tree: dragged in` (decided, the orchestrator: C2, "almost as soon as the tree comes into the house") | C2 |
 | floor <-> armchair | | C2, C3 |
 | floor -> in the tree | `heard: the commotion` and `when tree: in the stand, propped` and `any ornaments: hung high` | C3, and "Between the two rooms": the strike starts on the kitchen commotion, the oven door banged open and the robot's hiss at the steam (5.1); the books hold the tree steady |
 | in the tree -> floor | `none ornaments: hung high` | C3: he knocks all seven high ones, then goes back |
@@ -570,7 +570,7 @@ digraph cat_place {
   node [shape=box, fontsize=11]; edge [fontsize=10];
   sill [label="on the sill"]; floor; arm [label="armchair"];
   tree [label="in the tree"]; hall [label="in the hall"];
-  sill -> floor [label="tree carried in"];
+  sill -> floor [label="tree dragged in"];
   floor -> arm; arm -> floor;
   floor -> tree [label="heard the commotion"];
   tree -> floor [label="none hung high"];
@@ -599,7 +599,7 @@ from the steam at his own hasty opening of the oven (3.2, 4.11).
 
 `arriving` (initial) -> `parked` (final) [robot]. v1 ~11: "the truck
 pulls in off the street ... As he gets out". characters.md says only that
-he carries the tree off the truck (R1), so v1's arrival is the base (Q1,
+he gets the tree off the truck and drags it (R1), so v1's arrival is the base (Q1,
 settled).
 
 ### 4.2 tree
@@ -611,7 +611,7 @@ once and no move can repeat a beat.
 | state | cite |
 |---|---|
 | `in the truck` (initial) | R1 |
-| `carried off the truck` | R1, "without effort" |
+| `dragged off the truck` | R1, "drags it toward the front door" |
 | `on the lawn, bagged` | R1 |
 | `open on the lawn` | R1, the first sproing |
 | `jammed in the doorway` | R2: dragged to the door; "It's wider than the door: he fails"; v1 ~23: "the wide tiers jam on both jambs" |
@@ -619,23 +619,23 @@ once and no move can repeat a beat.
 | `loosely re-bagged` | R2: "re-bags the tree carelessly" |
 | `sprung open again` | R2: "it springs open again", the second sproing |
 | `bagged with a bow` | R2: re-bagged carefully, the rope tied |
-| `carried in` | R2: through the door; he heels it shut |
+| `dragged in` | R2: through the door; he heels it shut |
 | `open in the living room` | R3: one pull on his bow |
 | `in the stand, leaning` | R3 |
 | `in the stand, propped` (final, absorbing) | R3 |
 
 | move | guard | cite |
 |---|---|---|
-| in the truck -> carried off the truck | `when robot place: outdoors` | R1 |
-| carried off the truck -> on the lawn, bagged | | R1 |
+| in the truck -> dragged off the truck | `when robot place: outdoors` | R1 |
+| dragged off the truck -> on the lawn, bagged | | R1 |
 | on the lawn, bagged -> open on the lawn | `forcedBy rope: around the bag -> on the lawn, short` | R1: the third snip |
 | open on the lawn -> jammed in the doorway | `when front door: open for the tree` | R2 |
 | jammed in the doorway -> open at the door | | v1 ~23: it springs back, flinging him (3.2) |
 | open at the door -> loosely re-bagged | | R2 |
 | loosely re-bagged -> sprung open again | | R2: the second sproing |
 | sprung open again -> bagged with a bow | `on rope: in his hands -> tied in a bow` | R2 |
-| bagged with a bow -> carried in | `on robot place: outdoors -> in the hall` | R2: he carries it through the door |
-| carried in -> open in the living room | `when robot place: in the living room`; `forcedBy rope: tied in a bow -> on the living-room floor` | R3 |
+| bagged with a bow -> dragged in | `on robot place: outdoors -> in the hall` | R2: he drags it through the door |
+| dragged in -> open in the living room | `when robot place: in the living room`; `forcedBy rope: tied in a bow -> on the living-room floor` | R3 |
 | open in the living room -> in the stand, leaning | | R3 |
 | in the stand, leaning -> in the stand, propped | `all books: propping the tree` | R3 |
 
@@ -643,13 +643,13 @@ once and no move can repeat a beat.
 state happens once and the story's order is the only order: the jam, the
 careless re-bag, the second sproing, then the careful one. Neither
 `jammed in the doorway` nor `open at the door` has a move inside. Only
-`carried in` crosses the door, only the tree tied with his bow reaches
+`dragged in` crosses the door, only the tree tied with his bow reaches
 it, and it crosses only on the robot's own crossing.
 
 ```dot
 digraph tree_lawn {
   node [shape=box, fontsize=11]; edge [fontsize=10];
-  truck [label="in the truck"]; carried [label="carried off\nthe truck"];
+  truck [label="in the truck"]; carried [label="dragged off\nthe truck"];
   lawn [label="on the lawn,\nbagged"]; open [label="open on the lawn"];
   jam [label="jammed in\nthe doorway"];
   truck -> carried -> lawn;
@@ -663,7 +663,7 @@ digraph tree_doorway {
   node [shape=box, fontsize=11]; edge [fontsize=10];
   jam [label="jammed in\nthe doorway"]; door [label="open at the door"];
   loose [label="loosely re-bagged"]; sprung [label="sprung open again"];
-  bow [label="bagged with a bow"]; inn [label="carried in"];
+  bow [label="bagged with a bow"]; inn [label="dragged in"];
   jam -> door [label="springs back"];
   door -> loose [label="careless"];
   loose -> sprung [label="second sproing"];
@@ -675,7 +675,7 @@ digraph tree_doorway {
 ```dot
 digraph tree_indoors {
   node [shape=box, fontsize=11]; edge [fontsize=10];
-  inn [label="carried in"]; open [label="open in the\nliving room"];
+  inn [label="dragged in"]; open [label="open in the\nliving room"];
   lean [label="in the stand,\nleaning"]; prop [label="in the stand,\npropped"];
   inn -> open [label="pull on the bow"];
   open -> lean;
@@ -757,7 +757,7 @@ him` [robot] (R2, heeled shut with his arms full; final, absorbing).
 | shut -> open for the dog | | W1 |
 | open for the dog -> shut against the snow | `when dog place: outdoors` | W1 |
 | shut against the snow -> open for the tree | `when tree: open on the lawn` | R2: "Right after the first sproing he opens the front door" |
-| open for the tree -> shut behind him | `when tree: carried in` | R2: he heels it shut with his arms full |
+| open for the tree -> shut behind him | `when tree: dragged in` | R2: he heels it shut with his arms full |
 
 The crossings name the open state they need: the dog goes out on `open
 for the dog` (3.10), and the robot and the fleeing dog come in on `open
@@ -1083,7 +1083,7 @@ The guards the brief names, and where each one lives:
 | she closes the oven behind him | oven door `banged open -> shut behind him` needs `turkey: in his mitts` (4.11) |
 | the first ornament drifts before the zap | the drifter's template has no move to his body except from `drifting` (6.2); the zap needs `any ornaments: drifting` (3.5) |
 | every fall has its cause | each robot body move into a fall is `on` the prop move that causes it (3.2) |
-| the tree crosses the door only with him | tree `bagged with a bow -> carried in` is `on` his crossing (4.2) |
+| the tree crosses the door only with him | tree `bagged with a bow -> dragged in` is `on` his crossing (4.2) |
 | the dog lies near the tree only once it is in the stand | dog place (3.10) |
 | the dog moves one prop, once, by mouth | his only means is his mouth, which holds one small prop; the ornaments' fetch and set-down are his only moves; the inventory's cap of two prop moves (counting moves, not props) is checked over the story (section 1, 6.3) |
 | he fetches only after the last ornament rests | the fetch starts no earlier than the last tumble's end (the engine refuses it otherwise); his shy ends at the last rest (3.11) |
