@@ -1,0 +1,239 @@
+-- budget: programs=100
+-- Deploys the card to https://xmas.lynrummy.com, from this repo's root:
+--
+--   shale scripts/deploy.shale
+--
+-- The card is plain static files (v4/ stands alone: ES modules, HTML,
+-- nothing outside the folder), served by Caddy on the prod droplet beside
+-- lynrummy.com's other sites. What goes live is main as pushed: the
+-- script refuses a checkout off main or with uncommitted changes in v4/
+-- or ops/, pushes main, and copies v4/'s tracked pages and modules (its
+-- tests/ and tools/ stay home) to the site's root, so the card is
+-- /play.html and a study /study.html?study=<name>; / goes to /play.html.
+--
+-- The prod droplet's ssh destination, `<user>@<IPv4>`, is the secret
+-- keys:prod-ssh, the same one roc-apps' site/deploy.shale uses; the repo
+-- names no host, and this script never sees it: every ssh, rsync and scp
+-- gets it through `run`'s `secret_args`, and runs unconfined (ssh reads
+-- the user's key, outside the mounts). ssh's own messages are off
+-- (LogLevel=QUIET), since they would name the bare address; a step whose
+-- ssh fails says so by its exit, 255.
+--
+-- Each step refuses, by name, what it cannot do:
+--
+-- 1. The secret must be `<user>@<IPv4>`, and xmas.lynrummy.com must resolve
+--    (through 1.1.1.1) to its address: expr matches the secret against the
+--    address dig gives, so only "the same or not" reaches the script.
+-- 2. HEAD must be main, and v4/ and ops/ must have no uncommitted changes;
+--    then main is pushed (git_push, to its upstream).
+-- 3. prod's Caddyfile must import /etc/caddy/sites/*.caddy and define the
+--    `access_log` snippet the site block imports (angry-gopher's
+--    deploy/Caddyfile; this script never edits it).
+-- 4. The pages are staged in build:xmas-card/site/ (made afresh), copied to
+--    prod's /srv/xmas-card/ with rsync --delete, and the copy is proved:
+--    every file's sha256 on prod equals the stage's, none missing or extra,
+--    and nothing there but files and folders.
+-- 5. ops/xmas.lynrummy.com.caddy is installed in /etc/caddy/sites/ when it
+--    differs from prod's copy; Caddy validates the whole config before the
+--    reload, and the old block goes back if the new one fails.
+-- 6. It waits for https://xmas.lynrummy.com/play.html (a new name's
+--    certificate takes Caddy a few seconds), which must be the stage's
+--    byte for byte.
+
+const SECRET = "keys:prod-ssh"
+const NAME = "xmas.lynrummy.com"
+const URL = "https://xmas.lynrummy.com"
+const DIR = "/srv/xmas-card"
+const BLOCK = "xmas.lynrummy.com.caddy"
+const STAGE = "build:xmas-card/site"
+const SSH_E = "ssh -o BatchMode=yes -o LogLevel=QUIET"
+
+function refuse(why)
+  fail("deploy: " .. why)
+end
+
+-- `run`'s options for an ssh, scp or rsync to prod: the secret at
+-- `<secret PROD>`, outside Shale's confinement, since ssh reads its key.
+function to_prod(o)
+  o.unconfined = "deploy: ssh reads its key, outside the mounts"
+  o.secret_args = {PROD = SECRET}
+  return o
+end
+
+function on_prod(cmd, o)
+  return run({"ssh", "-o", "BatchMode=yes", "-o", "LogLevel=QUIET", "<secret PROD>", cmd}, to_prod(o))
+end
+
+-- What a failed ssh says: 255 is ssh's own failure, any other exit the command's.
+function ssh_said(r, what)
+  local code = get(r, "code", -1)
+  if code == 255 then return what .. ": ssh to the prod host failed (exit 255; its messages are off, so `ssh <user>@<address> true` by hand says why)" end
+  return what .. ": exit " .. code .. ", " .. trim(r.out)
+end
+
+function must_on_prod(cmd, what)
+  local r = on_prod(cmd, {timeout_ms = 120000, tail = 20})
+  if get(r, "code", -1) ~= 0 then refuse(ssh_said(r, what)) end
+  return r
+end
+
+-- `cmd` on prod whose exit is an answer: 0 is yes, 1 is no.
+function asks_prod(cmd, what)
+  local r = on_prod(cmd, {timeout_ms = 60000, tail = 20})
+  local code = get(r, "code", -1)
+  if code ~= 0 and code ~= 1 then refuse(ssh_said(r, what)) end
+  return code == 0
+end
+
+-- Whether the secret matches the BRE `pattern`, whole: expr prints the
+-- match's length, which stays here, and exits 0 for a match, 1 for none.
+function secret_matches(pattern)
+  local r = run({"expr", "<secret PROD>", ":", pattern}, {timeout_ms = 10000, tail = 1, secret_args = {PROD = SECRET}})
+  local code = get(r, "code", -1)
+  if code ~= 0 and code ~= 1 then refuse("expr could not match " .. SECRET .. ": exit " .. code .. ", " .. trim(r.out)) end
+  return code == 0
+end
+
+-- A sha256 manifest's lines as a set, and the lines of one the other lacks.
+function manifest_set(text)
+  local set = {}
+  for l in lines(text) do
+    if trim(l) ~= "" then set[l] = true end
+  end
+  return set
+end
+
+function lines_missing(a, b)
+  local out = {}
+  for l in keys(a) do
+    if not has_key(b, l) then push(out, l) end
+  end
+  sort(out)
+  return out
+end
+
+-- The pages that go live: v4/'s tracked HTML and modules, but for its
+-- tests/ and tools/, by their paths under v4/.
+function pages()
+  local out = {}
+  local ls = must(run({"git", "ls-files", "v4"}, {timeout_ms = 30000, whole = 1000000}))
+  for p in lines(trim(ls.out)) do
+    local rel = sub(p, 4)
+    local kept = ends_with(rel, ".mjs") or ends_with(rel, ".html")
+    if kept and not starts_with(rel, "tests/") and not starts_with(rel, "tools/") then push(out, rel) end
+  end
+  sort(out)
+  return out
+end
+
+if not exists("v4/play.html") or not exists("ops/" .. BLOCK) then refuse("run it from xmas_card's root") end
+
+-- 1. The secret's shape, then the name's address against it.
+if not secret_matches("[a-z_][a-z0-9_-]*@[0-9][0-9]*\\.[0-9][0-9]*\\.[0-9][0-9]*\\.[0-9][0-9]*$") then
+  refuse(SECRET .. " is not `<user>@<IPv4>`, the ssh destination of the droplet that serves the site: store it again with `shale --secrets`")
+end
+local dns = run({"dig", "+short", "@1.1.1.1", "A", NAME}, {timeout_ms = 30000, tail = 5})
+local ip = ""
+for l in lines(trim(dns.out)) do ip = trim(l) end
+if get(dns, "code", -1) ~= 0 or re_find(ip, "^[0-9]+\\.[0-9]+\\.[0-9]+\\.[0-9]+$") == nil then
+  refuse(NAME .. " does not resolve to an IPv4 address through 1.1.1.1 (dig said '" .. trim(dns.out) .. "'); the DNS record comes first")
+end
+if not secret_matches(".*@" .. join(split(ip, "."), "\\.") .. "$") then
+  refuse(NAME .. " resolves to " .. ip .. ", not the address in " .. SECRET .. "; the DNS record comes first")
+end
+
+-- 2. main, committed, pushed.
+local branch = trim(must(run({"git", "rev-parse", "--abbrev-ref", "HEAD"}, {timeout_ms = 10000, tail = 2})).out)
+if branch ~= "main" then refuse("HEAD is on " .. branch .. ", not main: the card goes live from main") end
+local dirty = {}
+for s in git_status(".") do
+  if starts_with(s.path, "v4/") or starts_with(s.path, "ops/") then push(dirty, s.code .. " " .. s.path) end
+end
+if #dirty > 0 then refuse("v4/ or ops/ has uncommitted changes:\n" .. join(dirty, "\n")) end
+git_push(".")
+local head = trim(must(run({"git", "rev-parse", "--short", "HEAD"}, {timeout_ms = 10000, tail = 2})).out)
+
+-- 3. prod's Caddyfile.
+if not asks_prod("grep -qxF 'import /etc/caddy/sites/*.caddy' /etc/caddy/Caddyfile", "prod's Caddyfile") then
+  refuse("prod's Caddyfile does not import /etc/caddy/sites/*.caddy")
+end
+if not asks_prod("grep -q '^(access_log) {' /etc/caddy/Caddyfile", "prod's Caddyfile") then
+  refuse("prod's Caddyfile does not define the access_log snippet ops/" .. BLOCK .. " imports: install angry-gopher's deploy/Caddyfile first")
+end
+
+-- 4. The stage, the copy, the proof.
+if exists(STAGE) then remove_tree(STAGE) end
+mkdir(STAGE)
+local files = pages()
+for rel in files do
+  local to = STAGE .. "/" .. rel
+  if dirname(to) ~= "" and not exists(dirname(to)) then mkdir(dirname(to)) end
+  copy("v4/" .. rel, to)
+end
+print("main " .. head .. ": " .. #files .. " pages and modules to prod's " .. DIR .. "/")
+must_on_prod("sudo install -d -o \"$(id -un)\" -g \"$(id -un)\" -m 755 " .. DIR, "making " .. DIR)
+local sync = run({"rsync", "-rlt", "--delete", "--chmod=D755,F644", "-e", SSH_E, real(STAGE) .. "/", "<secret PROD>:" .. DIR .. "/"},
+  to_prod({timeout_ms = 600000, tail = 20}))
+if get(sync, "code", -1) ~= 0 then refuse("rsync to prod's " .. DIR .. "/ exited " .. get(sync, "code", -1) .. ": " .. trim(sync.out)) end
+local argv = {"sha256sum"}
+for rel in files do push(argv, "./" .. rel) end
+local here = must(run(argv, {cwd = STAGE, timeout_ms = 120000, whole = 4000000}))
+local there = on_prod("cd " .. DIR .. " && find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum", {timeout_ms = 120000, whole = 4000000})
+if get(there, "code", -1) ~= 0 then refuse(ssh_said(there, "prod's manifest")) end
+local mine = manifest_set(here.out)
+local theirs = manifest_set(there.out)
+local only_here = lines_missing(mine, theirs)
+local only_there = lines_missing(theirs, mine)
+if #only_here + #only_there > 0 then
+  for l in take(only_here, 20) do print("stage, not prod: " .. l) end
+  for l in take(only_there, 20) do print("prod, not stage: " .. l) end
+  refuse("prod's files are not the stage's: " .. #only_here .. " of the stage's manifest lines are not prod's, " .. #only_there .. " of prod's are not the stage's")
+end
+local odd = on_prod("cd " .. DIR .. " && find . ! -type f ! -type d -print", {timeout_ms = 120000, tail = 20})
+if get(odd, "code", -1) ~= 0 then refuse(ssh_said(odd, "prod's links")) end
+if trim(odd.out) ~= "" then refuse("prod's " .. DIR .. "/ holds entries that are neither a file nor a folder (a link is one):\n" .. trim(odd.out)) end
+print(#files .. " files on prod, each the stage's, and no link")
+
+-- 5. The site block, installed only when it changed. cmp exits 2 on a file
+-- that is not there, so a first deploy's block counts as changed.
+local block_text = read("ops/" .. BLOCK)
+local same = on_prod("cmp -s - /etc/caddy/sites/" .. BLOCK, {timeout_ms = 60000, tail = 20, stdin = block_text})
+if get(same, "code", -1) == 255 then refuse(ssh_said(same, "comparing the site block")) end
+if get(same, "code", -1) == 0 then
+  print("the site block is unchanged")
+else
+  print("installing the site block")
+  local cp = run({"scp", "-q", "-O", "-o", "BatchMode=yes", "-o", "LogLevel=QUIET", "ops/" .. BLOCK, "<secret PROD>:/tmp/" .. BLOCK},
+    to_prod({timeout_ms = 120000, tail = 20}))
+  if get(cp, "code", -1) ~= 0 then refuse("scp of ops/" .. BLOCK .. " to prod's /tmp exited " .. get(cp, "code", -1) .. ": " .. trim(cp.out)) end
+  local B = "/etc/caddy/sites/" .. BLOCK
+  local T = "/tmp/" .. BLOCK
+  must_on_prod("set -e\n"
+    .. "sudo install -d -m 755 /etc/caddy/sites\n"
+    .. "# The block's access log, Caddy's before validate: validate runs as root\n"
+    .. "# and would make it root's, and the reload would then fail.\n"
+    .. "[ -f /var/log/caddy/xmas-access.log ] || sudo install -o caddy -g caddy -m 640 /dev/null /var/log/caddy/xmas-access.log\n"
+    .. "[ -f " .. B .. " ] && sudo cp " .. B .. " " .. T .. ".old || sudo rm -f " .. T .. ".old\n"
+    .. "sudo install -m 644 " .. T .. " " .. B .. "\n"
+    .. "if ! sudo caddy validate --adapter caddyfile --config /etc/caddy/Caddyfile >" .. T .. ".validate 2>&1; then\n"
+    .. "  tail -5 " .. T .. ".validate\n"
+    .. "  if [ -f " .. T .. ".old ]; then sudo install -m 644 " .. T .. ".old " .. B .. "; else sudo rm -f " .. B .. "; fi\n"
+    .. "  echo 'the new block did not validate; the old one is back'; exit 1\n"
+    .. "fi\n"
+    .. "sudo systemctl reload caddy\n"
+    .. "rm -f " .. T .. " " .. T .. ".validate\n"
+    .. "sudo rm -f " .. T .. ".old", "installing the site block")
+end
+
+-- 6. The HTTPS wait, then the card's page, byte for byte.
+local tries = 0
+while tries < 30 do
+  local r = run({"curl", "-fsS", "-o", "/dev/null", URL .. "/play.html"}, {timeout_ms = 30000, tail = 5})
+  if get(r, "code", -1) == 0 then break end
+  tries = tries + 1
+  sleep(2000)
+end
+local want = read(STAGE .. "/play.html")
+local page = run({"curl", "-fsS", URL .. "/play.html"}, {timeout_ms = 30000, whole = #want + 65536})
+if get(page, "code", -1) ~= 0 or page.out ~= want then refuse(URL .. "/play.html is not the stage's") end
+print("live: " .. URL .. "/play.html (main " .. head .. ")")

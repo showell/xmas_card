@@ -29,6 +29,13 @@ ES modules don't load from `file://`, so serve the repo's root (or the v4
 folder) over http and open `v4/play.html`. The tests and tools run under
 Node from the repo's root; v4/README.md lists them.
 
+## Deploying
+
+`shale scripts/deploy.shale`, from the repo's root, puts main as pushed
+live at https://xmas.lynrummy.com (the card's page, `/play.html`; a study
+at `/study.html?study=<name>`). Its header says what it checks; the site
+block it installs is `ops/xmas.lynrummy.com.caddy`.
+
 ## Authorship
 
 The code is written by AI coding agents (Claude), with human supervision.
