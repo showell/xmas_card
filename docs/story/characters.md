@@ -53,10 +53,13 @@ lazy to do the sensible extra step (like moving the box closer). He is
 never played as dumb, and his mistakes are never exaggerated so far that
 they slow the story. He is the only actor who
 gets to ham it up a little, and even he is kept in check. He has real
-robot muscles and is physically bigger than his wife: he lifts the
-whole tree off the truck without effort. It's his lack of patience, not
-of muscle, that makes his work hard, which is what makes the doorway
-funny. The director: "hasty but also lazy. It's the right in between
+robot muscles and is physically bigger than his wife. He is strong, and
+the tree is heavy: both are true. The sensible way is well within his
+strength: get the tree off the truck, drag it halfway across the lawn
+and take a break, drag it to the door, open the door and drag it
+through. The viewer can always picture that simple way (parable.md). His
+impulsiveness is unwrapping the tree too early, and the comedy comes when
+he tries to use his strength to overcome real physical limits. The director: "hasty but also lazy. It's the right in between
 points where he makes bad decisions."
 
 **Mood sets his tempo.** His mood cycles from hasty to frustrated to
@@ -74,11 +77,11 @@ mild smile at a revelation, and his one big smile at the very end.
 
 **His mishaps, in order:**
 
-1. **Unwrapping the tree too early.** He lifts the bagged tree off the
-   truck without effort and carries it toward the front door. He is
-   strong, but the tree is heavy too, and about halfway to the door he is
-   tired enough to set it down on the lawn, and he starts on it right
-   there, halfway. The dog bounds up during the carry. He acknowledges
+1. **Unwrapping the tree too early.** He gets the bagged tree off the
+   truck and drags it toward the front door. He is strong, but the tree
+   is heavy too, and about halfway to the door he drops it on the lawn to
+   take a break, and he starts on it right there, halfway. The dog bounds
+   up during the drag. He acknowledges
    him with a warm look, but there is no pat: he is busy and already
    tired, and he is thinking only about the knot. He tries to get the
    rope off: he tugs, then snips with the dull scissors from the hatch on

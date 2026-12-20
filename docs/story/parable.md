@@ -15,19 +15,22 @@ sharper--slow down the judgment."
 ## The serious version, never filmed
 
 Done carefully, in sequence, the robot's day has no comedy in it: pull
-the tree off the truck; carry it halfway, rest, and pet the dog; pull it,
-still in twine, through the door; drop it on the living-room floor;
+the tree off the truck; drag it halfway across the lawn, rest, and pet
+the dog; drag it, still in twine, to the door; open the door and drag it
+through; drop it on the living-room floor;
 uncoil it clear of obstructions; mount it and fix its lean with one
 properly sized book; once it stands straight, move the end table beside
 it; set the box on the table; take each ornament out gently and hang it;
 send the cat to the basement; open the oven carefully and take out the
 turkey; give the dog his bone.
 
-Each step finishes, and stands, before the next starts. The director:
+Every step is well within the robot's strength. Each step finishes, and
+stands, before the next starts. The director:
 "Everything should be done carefully and in sequence. Errors compound in
 the wrong way. Quality compounds in a good way."
 
 This version is never filmed. It is laid out only to show where the
-comedy lies: the husband is played as someone who never learned to do
+comedy lies (the director: "The whole parable is that the viewer can
+imagine the simple way to do it"): the husband is played as someone who never learned to do
 things in the right order, and every gag is a step taken out of order or
 skipped. **To stage a gag, name the careful step it violates.**

@@ -217,15 +217,14 @@ Each rule holds for every scene after it.
   task ("we step and almost fall into a task"). Steve: "less shuffling of
   the feet and more twisting": from the tailgate to the drop he twists and
   leans instead (no turn on the spot over 0.3 radians).
-- **Carried things are held at their centre of gravity.** A tree's sits
-  toward its butt. He is right-handed: he carries it tucked under his
-  right arm (his arm outside it, the forearm under it, the netting
-  squeezed against his ribs), where it hides only his torso. The tree is
-  seen whole, and his face (for his reactions) and his legs (for his
-  motion) always show. Unloading is no struggle for him (his trouble comes
-  later, with the mesh): scene 1a's hoist is planned once, before he moves
-  (`husband/hoist_plan.mjs`), and he sets the tree down facing east, so his
-  eyes go down to it on the camera's side.
+- **He is strong, and the tree is heavy.** Both are true (the story's
+  characters.md). He gets it off the truck and drags it, and about halfway
+  across the lawn he drops it to take a break. A tree's centre of gravity
+  sits toward its butt. The tree is seen whole, and his face (for his
+  reactions) and his legs (for his motion) always show. Scene 1a still
+  plays the older hoist and a carry tucked under his right arm
+  (`husband/hoist_plan.mjs`) until the tree pull study's sequence
+  replaces it.
 - **Hands are where the thing held is, by construction.** The grip says
   where on the tree his hands are; the tree is placed from the grip, and
   his hands from the tree, every frame. Nobody keeps two sets of numbers
