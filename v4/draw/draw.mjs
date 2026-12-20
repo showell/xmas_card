@@ -63,7 +63,8 @@ export function paintOrder(f, camera, W, H, opts = {}) {
   const prims = [];
   exterior.draw(prims, cam, PLAN.exterior);
   house.draw(prims, cam, PLAN, { doorAngle: f.door.angle, inside: insideDoorway(cam, f), throughWindow: (c) => { if (f.actors.cat) figure(cam, "cat", f.actors.cat, t).draw(c); } });
-  // `group`: the husband, his truck and the tree as one group in the cover order (draw/group.mjs).
+  // `group`: the husband, his truck and the tree as one group in the cover order (draw/group.mjs;
+  // nothing draws with it yet: depth order step 3, docs/depth-order.md).
   if (opts.group) {
     prims.push(groupFigure(cam, f));
     const grounds = prims.filter((p) => p.d === Infinity), rest = prims.filter((p) => p.d !== Infinity).sort((p, q) => q.d - p.d);

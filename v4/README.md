@@ -131,8 +131,9 @@ primitive goes in with one depth (`draw/polygons.mjs` builds them) and is
 painted far to near. Its replacement is order by construction
 ([docs/depth-order.md](docs/depth-order.md)): each object has a convex hull, geometry
 says who covers whom, and a frame that can't be ordered stops with an
-error naming the pieces. The studies already draw the husband, his truck
-and the tree that way (`draw/group.mjs`); the doc's plan says what is left.
+error naming the pieces. `draw/group.mjs` already draws the husband, his
+truck and the tree that way, though nothing uses it yet; the doc's plan
+says what is left.
 
 ## Conventions
 
@@ -165,7 +166,7 @@ of the thing that has it.
 | `house/` | the house (`house`) composed of its rooms, `front_door`, `windows`, `roof`, `lights` and `palette`; how the front door swings (`door_opening`) and coasts (`door_coast`) |
 | `outside/` | the exterior (`exterior`): `yard`, `road`, `sidewalk`, `driveway`, `walkway`, `hedges`, `neighbours`, `firs` |
 | `crew/` | camera 1: the `tripod`, its `operator`, and the lens (`projection`) |
-| `scenes/` | each scene's call sheet and its continuity; `studies/`, a piece of action worked out away from the story (below): `tree_pull`, the tree off the truck |
+| `scenes/` | each scene's call sheet and its continuity |
 | `draw/` | a frame through a camera (`draw`); the actors' figures (`figures`, all four; the house asks for the cat's, seen through his window): `robot/` (`build`, `rig` with `reach`, `figure`, `walk`), `quadruped/`, `dog/` and `cat/`; helpers (`polygons`, `wall_tiles`, `colour`, `shapes`, `faces_camera`); depth order by construction: `hulls`, `cover_order`, `group` |
 | `tests/` | invariants: the story's sizes (`story`), the scene's continuity, cues and physics (`arrival`), the camera (`camera`), each model's art (`dog_art`, `robot_art`, `cat_art`), the painter's truck rule (`painting`), the cover order (`cover_order`) |
 | `tools/` | looking and checking (below); `shoot` and `chromium` take the browser tools' pictures, `server` serves v4 to them |
@@ -235,7 +236,7 @@ Each rule holds for every scene after it.
   characters.md). He gets it off the truck and drags it, and about halfway
   across the lawn he drops it to take a break. A tree's centre of gravity
   sits toward its butt. The tree is seen whole, and his face (for his
-  reactions) and his legs (for his motion) always show. Scene 1a plays the tree pull study's routine
+  reactions) and his legs (for his motion) always show. Scene 1a plays his routine for the tree
   (`husband/tree_routine.mjs`), phase by phase, as his directions.
 - **Hands are where the thing held is, by construction.** The grip says
   where on the tree his hands are; the tree is placed from the grip, and
@@ -377,11 +378,13 @@ The tree pull taught it (Steve, 12-13 and 12-14).
    lifted truck; his human proportions with cartoon charm) without
    touching the scene. The study's own code is throwaway; its physics
    modules are kept, and go into the scene as tasks on the call sheet,
-   cued by events and checked by retakes.
+   cued by events and checked by retakes. Once the scene plays it, the
+   study is retired, its page and deployment too (Steve: "We can always
+   resurrect key pieces from git"); the tree pull study went 12-20.
 2. **Start from an ideal stance, then work outward:** the pull before the
    walk-in.
 3. **Do the math first:** a few key poses by quick trig ("humans do basic
-   spatial planning"), shown on a plan page (`pull_plan.html`), then LERP
+   spatial planning"), shown on a plan page (the pull's was `pull_plan.html`), then LERP
    between them ("you CAN get away with lots of LERPing";
    `world/milestones.mjs`). Every frame's elbow is solved from the real
    shoulder, so arms are whole in every frame.
@@ -400,12 +403,7 @@ From the repo's root:
     node v4/tools/closeup.mjs dog <out.png> 24.4 27.6 0.1   # one actor close up, frame by frame (sim seconds)
     node v4/tools/dog_sheet.mjs <out.png>         # the dog's turnaround
     node v4/tools/robot_sheet.mjs <out.png>       # the robots' turnaround
-    node v4/tools/study.mjs tree_pull <out.png> 0 7 0.5   # a study from three sides (its seconds)
     node v4/tools/record.mjs <out file>           # every frame hashed, for refactors
-
-`study.html?study=tree_pull` plays a study as a movie (camera 1 first, the
-scene's tripod; frames the group's order refuses show the refusal in red),
-and `pull_plan.html` draws the pull's two poses with their numbers.
 
 To open `play.html`, serve the v4 folder over http (ES modules don't load
 from `file://`); the card needs nothing outside the v4 folder. The browser

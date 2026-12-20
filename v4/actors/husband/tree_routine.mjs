@@ -9,8 +9,8 @@
 // Then he takes it by the butt and drags it round the truck's rear and out
 // onto the lawn toward `toward`, and where `till` holds he lets go and the butt drops (drag_plan.mjs).
 // The frames are the plans' lerps, the tree's tipping and its drag; the
-// scene's tasks (husband.mjs) play them phase by phase, and the tree pull
-// study (scenes/studies/tree_pull.mjs) plays them whole.
+// scene's tasks (husband.mjs) play them phase by phase. (Worked out in
+// the tree pull study, retired 12-20: git has it.)
 // The plans are worked with the truck at the origin facing north; the
 // routine places them where the truck stands.
 //

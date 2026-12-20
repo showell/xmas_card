@@ -121,7 +121,7 @@ The sim's solidity rule (today the truck's footprint and `truck.CLEAR`, `world/s
 
 ## The tests
 
-Every frame of every scene and study:
+Every frame of every scene:
 
 - **no two hulls overlap in space**, except where a part is expressly owned by another (the tree in his arms, the tree in the bed);
 - **the covers graph has no cycle**;
@@ -171,6 +171,6 @@ kind with one rule against its support, written once.
 
 1. **Hulls:** a module that gives each object's hull from the frame, with tests that hulls sit where the drawn things are.
 2. **The order:** a module (pairs, planes, sort, errors) with small unit tests, including a planted cycle and a planted overlap.
-3. **Switch `draw/draw.mjs` over;** render scene 1a with the old order and the new, and review the changed frames. Begun: `draw/group.mjs` draws the husband, his truck and the tree as one group in the cover order, and the studies draw with it (`drawFrame(..., { group: true })`, study.html); scene 1a still draws the old way. Every frame of the pull study orders from all four of the study's cameras.
+3. **Switch `draw/draw.mjs` over;** render scene 1a with the old order and the new, and review the changed frames. Begun: `draw/group.mjs` draws the husband, his truck and the tree as one group in the cover order, `drawFrame(..., { group: true })` draws with it; scene 1a still draws the old way. Every frame of the tree pull study (retired 12-20; git has it) ordered from all four of its cameras.
 4. **Remove the patches** listed above.
 5. **The sim's solidity from the same hulls,** for the truck, then the house walls and the hedges.
