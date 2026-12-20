@@ -86,15 +86,15 @@ The camera is a body too: on a tripod (`crew/tripod.mjs`) whose pan, tilt
 and zoom are eased axes, rates that change within limits and can always
 brake on their target. The operator (`crew/operator.mjs`) is an actor of
 the crew: he perceives the set, follows his own call sheet's cues, and
-says where the frame's edges go.
+says where the frame's edges go. The lens (`crew/projection.mjs`) is one
+pinhole camera that the crew's checks and the drawing share, so what the
+operator frames is what is drawn.
 
 ## Drawing
 
 Drawing reads plain numbers from a stored frame (places, headings, pose
 numbers) and nothing else: no story, no timing. `draw/draw.mjs` draws one
-frame through one camera; everything in it pushes primitives with their
-depths (`draw/polygons.mjs` builds them), and `draw.mjs` paints them far to
-near.
+frame through one camera.
 
 **All four actors are 3-D models**, rigs in the world projected through
 the camera, true from every angle; they twist, lean, and use their
@@ -111,9 +111,13 @@ limbs. They are built from shared parts:
 v4 stands alone: the little it kept from the earlier versions (v1's
 robot, its walk, the tree and the truck) lives in v4's own modules.
 
-**The art never shows a thing wrong; it refuses.** A pose it can't draw
-truly yet (a robot lying down, steaming, cross) throws, loud, rather than
-being approximated.
+**Depth order, two ways for now.** Scene 1a paints the old way: every
+primitive goes in with one depth (`draw/polygons.mjs` builds them) and is
+painted far to near. Its replacement is order by construction
+([docs/depth-order.md](docs/depth-order.md)): each object has a convex hull, geometry
+says who covers whom, and a frame that can't be ordered stops with an
+error naming the pieces. The studies already draw the husband, his truck
+and the tree that way (`draw/group.mjs`); the doc's plan says what is left.
 
 ## Conventions
 
@@ -138,42 +142,47 @@ of the thing that has it.
 
 | Folder | What it holds |
 |---|---|
-| `world/` | the lot (`plan.mjs`: the house and the exterior placed together, the truck's parking and the story's spots), the lot as actors use it (`places.mjs`: rooms, walks, walls), the frame loop (`sim.mjs`) and its `clock`; bodies: a walker (`body.mjs`), a body in the air (`flight.mjs`), a body that bends (`spine.mjs`), a quadruped's skeleton (`quadruped.mjs`), pose numbers easing (`ease.mjs`), blending shapes (`blend.mjs`), a robot's body (`robot_body.mjs`: sizes, hips and shoulders, its upper body's frame); a seeded random (`random.mjs`); hearing a sound start (`hearing.mjs`); geometry: points and headings (`ground.mjs`), `numbers`, segments (`segments.mjs`) and ways round obstacles (`ways.mjs`) |
+| `world/` | **the lot:** `plan` (the house and the exterior placed together, the truck's parking, the story's spots), `places` (rooms, walks and walls, as actors use them). **The frame loop:** `sim`, its `clock`, `hearing` (a sound starting), `random` (seeded). **Bodies:** a walker (`body`), a body in the air (`flight`), one that bends (`spine`), a quadruped's skeleton (`quadruped`), a robot's body and reach (`robot_body`, `robot_reach`), pose numbers easing (`ease`), blended shapes (`blend`), moving through a few key poses (`milestones`). **Solids:** convex shapes (`boxes`) and the world kept solid with them (`solids`). **Geometry:** points and headings (`ground`), `numbers`, segments (`segments`), ways round obstacles (`ways`) |
 | `pace/` | how fast to go: `braking` (the fastest that still stops in time), `follow_path` (along points, face first), `turning` (how a turn slows a body; when a turn is done), `eased_axis` (an axis that eases in and out), `eased_move` (a point along a straight line, easing in and out) |
 | `look/` | aiming a head, eye or lens: `focus` (where the one looked at is), `predict` (where someone is headed), `aim` (yaw and tilt at a point), `turn_toward` (at a bounded rate), `away_cheat` (never straight away from the camera) |
-| `actors/` | the four actors and their parts: `dog/` (size, poses, skeleton, gaits, owner, neck and gaze, what he watches, the dart out, lying down, lying watching, attention, which paw steps next, a paw step, standing up, turning on his feet, standing watching, keeping by his owner, what is in his way, where beside him), `cat/` (shapes, skeleton, pose numbers, head aim, watching, at rest, the jump down), `wife/` (her door tasks, her eyes on the dog), `husband/` (his size, his hands on what he holds, his glances, scene 1a's hoist plan; and the pull study's plans: `footwork` (fitted steps from the cab door into the reach), `pull_plan` (the pull's two poses and his rebuilt physique), `slide_off_plan` (backing up with it, letting go, the tree tipping over the bed's edge)) |
-| `props/` | the `tree` (its sizes, falling, resting), `tree_carry` (where it lies in the bed and trails after hands, held, and the rules for carrying it) and its look (`tree_art`), the `truck`, its sizes (`truck_size`, for its body and its look alike; a truck may carry its own, as the study's lifted truck does), its look (`truck_art`, its boxes for its sizes) and `truck_turn` (how it is driven in) |
-| `house/` | the house (`house.mjs`) composed of its rooms, `front_door`, `windows`, `roof` and `lights`; how the front door swings (`door_opening.mjs`) and coasts (`door_coast.mjs`) |
-| `outside/` | the exterior (`exterior.mjs`): `yard`, `road`, `sidewalk`, `driveway`, `walkway`, `hedges`, `neighbours`, `firs` |
-| `crew/` | camera 1: the `tripod` and its `operator` |
-| `scenes/` | each scene's call sheet and its continuity; `studies/`, one piece of action worked out away from the story, decoupled from it (Steve: "studies are meant to be one-time studies that are decoupled from bigger work"): `tree_pull`, the tree off the truck, played straight from its plans |
-| `draw/` | a frame through a camera (`draw.mjs`); the actors' figures (`figures.mjs`, all four; the house asks for the cat's, seen through his window): `robot/` (`build`: sizes, colours and what it can draw; `rig`, its limbs reaching by `reach`; `figure`), `quadruped/` (`rig`, `figure`, and `eyes`: which face the camera), `dog/` and `cat/` (their parts, rig and figure, the dog's trot and eyes); helpers (`polygons`, `wall_tiles`, `colour`, `shapes`, `faces_camera`); the depth order by construction (docs/depth-order.md): `hulls` (boxes round what is drawn), `cover_order` (who covers whom, by geometry; throws when it can't say), `group` (the husband, his truck and the tree as one group in that order; so far only the studies draw with it) |
+| `actors/` | the four actors, each with a folder of his parts. `dog/`: his size, poses and skeleton, gaits, owner, neck and gaze, what he watches and his attention, the dart out, lying down and lying watching, standing up and standing watching, turning on his feet, paw steps, keeping by his owner, what is in his way. `cat/`: shapes, skeleton, poses, head aim, watching, at rest, the jump down. `wife/`: her door tasks, her eyes on the dog. `husband/`: his size, hands, glances, where his body fits (`clearance`) and what it may not do (`body_faults`); scene 1a's hoist (`hoist_plan`); the pull study's plans (`footwork`, `pull_plan`, `slide_off_plan`) |
+| `props/` | the `tree` (sizes, falling, resting), `tree_carry` (where it lies in the bed and trails after hands, held, and the rules for carrying it), `tree_art`; the `truck`, `truck_size` (for its body and its look alike; a truck may carry its own, as the study's lifted truck does), `truck_art`, `truck_turn` (how it is driven in) |
+| `house/` | the house (`house`) composed of its rooms, `front_door`, `windows`, `roof`, `lights` and `palette`; how the front door swings (`door_opening`) and coasts (`door_coast`) |
+| `outside/` | the exterior (`exterior`): `yard`, `road`, `sidewalk`, `driveway`, `walkway`, `hedges`, `neighbours`, `firs` |
+| `crew/` | camera 1: the `tripod`, its `operator`, and the lens (`projection`) |
+| `scenes/` | each scene's call sheet and its continuity; `studies/`, a piece of action worked out away from the story (below): `tree_pull`, the tree off the truck |
+| `draw/` | a frame through a camera (`draw`); the actors' figures (`figures`, all four; the house asks for the cat's, seen through his window): `robot/` (`build`, `rig` with `reach`, `figure`, `walk`), `quadruped/`, `dog/` and `cat/`; helpers (`polygons`, `wall_tiles`, `colour`, `shapes`, `faces_camera`); depth order by construction: `hulls`, `cover_order`, `group` |
 | `tests/` | invariants: the story's sizes (`story`), the scene's continuity, cues and physics (`arrival`), the camera (`camera`), each model's art (`dog_art`, `robot_art`, `cat_art`), the painter's truck rule (`painting`), the cover order (`cover_order`) |
 | `tools/` | looking and checking (below); `shoot` and `chromium` take the browser tools' pictures, `server` serves v4 to them |
 
-## Rules learned on the opening scene
+## The rules
 
-**The world**
+What the opening scene taught, most of it in Steve's words as director.
+Each rule holds for every scene after it.
+
+### The world
 
 - **Size things to the story first.** Every dimension serves a constraint
   the story sets: the tree is taller than the front door (2.1 m) and
   shorter than the ceiling (2.6 to 3.0 m); the husband is big (about
   2.1 m); the walk from the parked truck to the doorstep is about 7 m (6 to 8).
-  State each as a test in `tests/story.test.mjs`.
+  Each is a test in `tests/story.test.mjs`.
 - **Plan the yard as carefully as the house.** The action is on the lawn
   and the driveway: where the truck parks, where the tree is set down,
   where the dog lies, all within one wide frame.
 - **The outside matches the inside.** The house front is drawn from the
   same plan as the rooms: one storey, an attic we never see, a garage
   with a garage door, every room reachable through a door.
-- **Long things are drawn in strips.** The painter sorts each primitive by
-  one depth, so walls are drawn in one-metre tiles, hedges in sections,
-  roof slopes in strips sorted at their eaves.
-- **What an actor holds is painted among his parts.** A figure is sorted
-  as one piece; the tree he holds is painted with his limbs (as the truck
-  paints its load), or an arm round it could never show over it.
+- **The world is solid.** Nothing outdoors passes into anything: each
+  frame the sim checks every piece by its hull (`world/solids.mjs`) and
+  stops the scene on a collision, naming the two pieces. No body on foot
+  comes within a foot's breadth of the truck's footprint (`truck.mjs`
+  `CLEAR`); only getting out of the cab is a body inside it, moving out.
+  The spots round the truck move with it (it parks a little askew). A spot
+  he goes to close to a solid is found from his body
+  (`husband/clearance.mjs`), so the check can't find him in it.
 
-**The physics**
+### The physics
 
 - **Bodies do only what the animal can.** A cat twists in the air as he
   leaps; he never spins round on the sill. A dog turns on his feet before
@@ -181,62 +190,80 @@ of the thing that has it.
   first; past a lazy turn he rises onto his front paws and shuffles them,
   his spine bending; at its limit the outside hind paw steps; as his owner
   gets far off he stands up on all fours. A planted paw never slides; his
-  body turns only while a paw is in the air.
+  body turns only while a paw is in the air. A dog may dart out, then
+  slow. Check every new move against what the animal and the art can
+  really do before showing it.
+- **Robots may bend human physics, a little.** Steve: "industrial robots
+  often have extendible arms... they can change their hand attachments for
+  easier grabbing. We want to stay mostly faithful to human physics where
+  we can, but don't treat constraints as totally rigid." Prefer a small
+  robot liberty (a forearm that extends, a hand attachment) to a
+  contortion or a failed scene; keep comfortable reach human-sized. Robots
+  swivel their heads more easily than humans: her head watches, and her
+  body needn't turn.
+- **Don't overthink the physics; give him coordination.** Steve: "He is big
+  and strong" and "You are not giving him enough hand-eye coordination. He
+  can do a lot in one motion." The husband is graceful: he blends motions
+  (walks into position while turning, nudges then grabs without moving his
+  feet, glances without shuffling). Approximate physics is fine; the viewer
+  shouldn't study it. Reach is a couple of trig lines
+  (`world/robot_reach.mjs`), never rehearsals or searches: "Don't
+  overengineer"; "you don't have to obsess about his center of balance if
+  you just brace with the left".
+- **His footwork is an athlete's,** unconscious and sure. Steps are planned
+  whole, fitted to the way (round up and shorten); he pivots on one foot
+  up to 120 degrees; he turns and goes forward, never side-steps; backing
+  up, his front foot goes first; the last step lands straight into the
+  task ("we step and almost fall into a task"). Steve: "less shuffling of
+  the feet and more twisting": from the tailgate to the drop he twists and
+  leans instead (no turn on the spot over 0.3 radians).
 - **Carried things are held at their centre of gravity.** A tree's sits
   toward its butt. He is right-handed: he carries it tucked under his
   right arm (his arm outside it, the forearm under it, the netting
   squeezed against his ribs), where it hides only his torso. The tree is
   seen whole, and his face (for his reactions) and his legs (for his
-  motion) always show. He unloads it as a big, strong, graceful man does
-  (his trouble comes later, with the mesh). His footwork is unconscious
-  and sure: he walks round the truck's corner in one curve so his feet land
-  square at the tailgate, bending in as they do, and from there to the
-  drop he twists and leans instead of shuffling (no turn on the spot over
-  0.3 radians). He grabs its tip with his strong hand and nudges it over
-  so it swings round on its butt; takes it in both hands further up and
-  yanks, stepping back, so it slides on in its mesh till its centre of
-  gravity is just inside the bed's end (real friction; he lets go just so
-  fast); leans in once more from where he stands, hooks his arm over it,
-  and in one fluid move lifts it clear as he backs it straight out, before
-  he turns. He carries it on one curve, into his mark. Held in the bed, it trails after his
-  hands like a trailer. He sets it down facing east, so it comes down on
-  his south side and his eyes go down to it, toward the camera's side.
-- **The truck is solid, and painted truly.** No body on foot comes within
-  a foot's breadth of its footprint (truck.mjs CLEAR); only getting out of
-  the cab is a body inside it, moving out. The sim stops on any step
-  further in, so a bad path fails loudly instead of drawing him through
-  it. The spots round it move with it (it parks a little askew). Against
-  the painter, a body is a column and the truck a box on the ground: the
-  truck covers a body exactly when the line on the ground from the camera
-  to it crosses the footprint; else the body, where they overlap, covers
-  the truck (tests/painting.test.mjs). That is one pair done by hand; the
-  general design, hulls and a "who covers whom" graph for every object,
-  is docs/depth-order.md (being built).
-- **Pace is the director's.** A direction may carry `quick` (so many times
-  his usual quickness: speeds times it, accelerations times its square, so
-  every move keeps its shape); scene 1a's ZIPPY runs him from the cab to
-  the drop, and the hoist's own BRISK on top. The yank's strength is the
-  tree's physics, not his pace. The director calls cut only once the
-  camera has framed its last mark too.
+  motion) always show. Unloading is no struggle for him (his trouble comes
+  later, with the mesh): scene 1a's hoist is planned once, before he moves
+  (`husband/hoist_plan.mjs`), and he sets the tree down facing east, so his
+  eyes go down to it on the camera's side.
+- **Hands are where the thing held is, by construction.** The grip says
+  where on the tree his hands are; the tree is placed from the grip, and
+  his hands from the tree, every frame. Nobody keeps two sets of numbers
+  in step. Every pose's numbers come from the same body the drawing uses.
 - **An arm goes round what it holds, never through it.** Each elbow goes
   out the way its hand holds the thing; an arm reaching across his middle
   comes forward instead. A hand lets go before what it held can pin it
   against him.
-- **Hands are where the thing held is, by construction.** The grip says
-  where on the tree his hands are; the tree is placed from the grip, and
-  his hands from the tree, every frame. Nobody keeps two sets of numbers
-  in step.
 - **A door is pulled by its knob, and coasts.** Whoever opens it stands
   clear of its swing. Let go, it coasts against its hinge's friction to a
   definite rest, and only slows; someone who knows the door flicks it just
   hard enough to coast to the angle she wants.
+- **Pace is the director's.** "We want the story to move." A direction may
+  carry `quick` (so many times his usual quickness: speeds times it,
+  accelerations times its square, so every move keeps its shape); scene
+  1a's ZIPPY runs him from the cab to the drop, and the hoist's own BRISK
+  on top. The physics of a thing (the yank's strength, from the tree's
+  friction) is never his pace. The director calls cut only once the camera
+  has framed its last mark too.
 
-**The acting**
+### The acting
 
-- **One event leads to the next.** Every cue is an explicit sound or event,
-  and each reaction is tested to follow its cue. Know which sync points
-  matter (the cat must be seen getting up before the camera clips him) and
-  which are coincidental.
+- **One event leads to the next.** Every cue is an explicit sound or event
+  (the engine cuts, she opens, the dog has room, he goes), and each
+  reaction is tested to follow its cue within a reaction time.
+- **Know which sync points matter.** Steve: "You should always understand
+  which synchronization points are important and which are coincidental."
+  The important ones are causal: a cue and its reaction, or one thing that
+  must be seen before another (the cat seen getting up before the camera
+  clips him). The coincidental ones (where the husband happens to be when
+  the dog arrives) are free, and a test never pins one: behaviours are
+  generic, and tests check their invariants. Steve, on a test that did:
+  "His ability to follow the owner should just work generically."
+- **Script only what the camera sees.** Actors start where the on-camera
+  action needs them; nothing is orchestrated out of sight. Steve: "Don't
+  overcomplicate things that happen off camera."
+- **Introduce a character within physics.** She may open the door mostly
+  hidden, then step or lean out into view.
 - **The actors never see the camera.** Their eyes go to what they would
   look at (the dog at his owner, and the tree as it goes down; the husband
   at the tree, the dog and down the road), and a test holds that no gaze
@@ -254,37 +281,95 @@ of the thing that has it.
   the tree, where they will be a moment on, and finds his way round them;
   he turns for where his owner is headed, so he rises once and steps no
   more than he needs.
-- **Script only what the camera sees.** Actors start where the on-camera
-  action needs them; nothing is orchestrated out of sight.
 
-**The watcher**
+### The watcher
 
-- **The dog is the watcher.** Our gaze follows his. From three feet out
-  the door to the end he looks at his owner (and, as it goes down, the
-  tree), every frame: his gaze is his own, his body turns to keep it
-  within his neck's reach, and the sim throws if it ever couldn't. He
-  never faces the camera. One eye always shows: his gaze never comes
-  within `AWAY` of straight away from the camera, and when neither eye
-  faces us the near one peeks over his crown.
+**The dog's gaze is the number one invariant** (Steve: "It can't look away
+from the owner!!!!! That is the number one invariant... correct by
+construction and an assertion. Our gaze follows the dog's gaze."). From
+three feet out the door to the end he looks at his owner (and, as it goes
+down, the tree), every frame: his gaze is his own, his body turns to keep
+it within his neck's reach, and the sim throws if it ever couldn't. The
+only exception is running out of the house. He never faces the camera:
+he is the observer, and his routes and turns stay side-on or away. One eye
+always shows: his gaze never comes within `AWAY` of straight away from the
+camera, and when neither eye faces us the near one peeks over his crown.
 
-**The picture**
+### The picture
 
-- **The art never shows a thing wrong; it refuses** (see Drawing).
+- **The art never shows a thing wrong; it refuses.** A pose it can't draw
+  truly yet (a robot lying down, steaming, cross) throws, loud, rather than
+  being approximated.
+- **What an actor holds is painted among his parts.** Until a scene draws
+  in the cover order, the painter sorts a figure as one piece, so the
+  tree he holds is painted with his limbs (as the truck paints its load),
+  or an arm round it could never show over it. Long things are drawn in
+  strips for the same painter: walls in one-metre tiles, hedges in
+  sections, roof slopes in strips sorted at their eaves. Against it, a body
+  is a column and the truck a box on the ground: the truck covers a body
+  exactly when the line on the ground from the camera to it crosses the
+  footprint (`tests/painting.test.mjs`).
 - **Look at consecutive frames wherever something moves.** A contact sheet
   of one frame a second hides a snap between two frames.
+- **Check the exact thing asked for, large, from the scene's camera.**
+  Steve: "Did you see one frame where the tree is tucked under his arm?"
+  State the relationship as numbers (the elbow outside the tree, below the
+  shoulder) and a test, then look at full-size frames, from every camera.
 
 ## How we work
 
+- **Follow each direction literally, and test it before showing.** Steve:
+  "I asked you to let the dog out as soon as the truck pulls in. Without
+  that direction followed, the rest of the camerawork makes no sense."
+  Every cue he gives ("as soon as X, Y") becomes a test that Y follows X.
+- **Never hand over half-finished work.** Steve: "don't have me review half
+  finished work, please." Before a "watch this" link, every direction is
+  met and tested, and the frames round every cue have been looked at.
+- **Stop and ask while problem-solving.** Steve: "Please continue to stop
+  to ask me questions when you get into problem-solving." A fix that needs
+  a judgment call (a timing, a geometry choice, a workaround) is laid out
+  as a reading and one question, with a lean, before it is built. An hour
+  spent tuning millimetre margins is the sign to stop and ask.
+- **Correct by construction, failing fast.** Steve: "We should have code
+  that's correct by construction? It's supposed to be a simulation." The
+  world refuses impossible states (the sim stops when a body walks into
+  the truck) rather than the drawing coping; a planner computes its answer
+  by simulating what will really happen (the yank) rather than a formula
+  plus a margin; a number is never nudged to fix an order or a miss. Two
+  margins failing in a row is the sign to rebuild the piece.
 - **Tests are invariants, never fingerprints.** No test compares pixels or
   replays a frame; each states something that must be true of the story or
   the physics. When behaviour changes on purpose, the test is rewritten to
   state the new rule, not loosened. Every bound in a test traces to the
-  director or to a stated reason.
+  director or to a stated reason, and a test on a motion that was never
+  right is debt, not a guard.
 - **Refactors are byte-identical.** `tools/record.mjs` hashes every frame's
-  world and drawing; a refactor writes the same file.
+  world and drawing; a refactor writes the same file. Scene 1a is the
+  final cut (Steve, 12-13), so its record guards it.
 - **Tiny modules.** Each module solves one problem or models one thing,
   so it can be read alone, and shared code makes the rest (one spine, one
   quadruped), never a second copy.
+
+## How to build a motion
+
+The tree pull taught it (Steve, 12-13 and 12-14).
+
+1. **Isolate it in a study**, decoupled from the scene: "studies are meant
+   to be one-time studies that are decoupled from bigger work." A study
+   lives in `scenes/studies/`; it may change the props and the body (the
+   lifted truck; his human proportions with cartoon charm) without
+   touching the scene.
+2. **Start from an ideal stance, then work outward:** the pull before the
+   walk-in.
+3. **Do the math first:** a few key poses by quick trig ("humans do basic
+   spatial planning"), shown on a plan page (`pull_plan.html`), then LERP
+   between them ("you CAN get away with lots of LERPing";
+   `world/milestones.mjs`). Every frame's elbow is solved from the real
+   shoulder, so arms are whole in every frame.
+4. **Get it wrong quickly** rather than build a lot and miss the basics.
+5. **Comedy over feats.** When a move fights the body, change the move:
+   the cradle was dropped for a drag ("Let's have him drag the tree
+   instead").
 
 ## Running it
 
@@ -297,11 +382,11 @@ From the repo's root:
     node v4/tools/dog_sheet.mjs <out.png>         # the dog's turnaround
     node v4/tools/robot_sheet.mjs <out.png>       # the robots' turnaround
     node v4/tools/study.mjs tree_pull <out.png> 0 7 0.5   # a study from three sides (its seconds)
+    node v4/tools/record.mjs <out file>           # every frame hashed, for refactors
 
 `study.html?study=tree_pull` plays a study as a movie (camera 1 first, the
 scene's tripod; frames the group's order refuses show the refusal in red),
 and `pull_plan.html` draws the pull's two poses with their numbers.
-    node v4/tools/record.mjs <out file>           # every frame hashed, for refactors
 
 To open `play.html`, serve the v4 folder over http (ES modules don't load
 from `file://`); the card needs nothing outside the v4 folder. The browser
