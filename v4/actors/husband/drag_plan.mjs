@@ -15,10 +15,11 @@
 // lies on the lawn. Nothing about the tree is lerped.
 //
 // Worked in the truck's frame (truck at the origin facing north), metres,
-// as pull_plan.mjs. `to` is where the tree's middle is set down, [x, z].
+// as pull_plan.mjs. `toward` is the spot he drags it toward, [x, z], where its middle would come to lie;
+// `enough(tree)`, if given, says where he drops it instead: at the first whole step where it holds.
 //
-//   planDrag(pull, off, to) -> { frames, seconds, steps }
-//     frames: [{ t, step (of the study's steps, from 5), hips [x, z], hip (its height), heading,
+//   planDrag(pull, off, toward, enough?) -> { frames, seconds }
+//     frames: [{ t, step (of tree_routine.mjs PHASES, from 6), hips [x, z], hip (its height), heading,
 //                lean, feet [[x, z], [x, z]], lift [l, r], walked, shoulders, hands [l, r],
 //                bends [l, r] (the way each elbow goes), hangs [l, r], holds (his right hand
 //                holds the tree), tree, sounds }]
@@ -100,6 +101,16 @@ function leanTo(hand, hips, h, hip) {
   throw new Error("[drag plan] the butt is past his reach, however he leans");
 }
 
+// A way (points [x, z]) cut short at `s` metres along it.
+function cut(way, s) {
+  const out = [way[0]];
+  for (let i = 1; i < way.length; i++) {
+    const l = len(sub(way[i], way[i - 1]));
+    if (s <= l) { out.push(lerp(way[i - 1], way[i], s / l)); return out; }
+    s -= l; out.push(way[i]);
+  }
+  return out;
+}
 // Whole steps along the way (points [x, z], his hips'), as many as STRIDE makes it, rounded up, each the
 // same length; each foot lands beside the hips' point, his heading the way's there, at most PIVOT a step.
 function walkAlong(way, stand, first, stepTime) {
@@ -118,7 +129,7 @@ function walkAlong(way, stand, first, stepTime) {
   return { states, seconds: n * stepTime, steps: n };
 }
 
-export function planDrag(pull, off, to) {
+export function planDrag(pull, off, toward, enough) {
   const END = -TRUCK.wheelToTailgate, rel = off.poses[1];
   const lying = off.tree.at(off.drop[off.drop.length - 1]);
   const frames = [];
@@ -166,26 +177,40 @@ export function planDrag(pull, off, to) {
     emit({ step: 7, hips, hip, heading: 0, lean, feet, lift, walked: 0, shoulders: b.shoulders, hands: [hang(b), hand], bends: [elbowBack(b), elbowBack(b)], hangs: [true, false], holds: true, tree });
   }
 
-  // He turns and goes forward: east behind the truck till ROUND past its right side, then for the spot,
-  // stopping where the tree's middle, trailing, is about on it (his hand a tree's half and his reach behind
-  // it short of his hips).
-  const line = END - CLEAR - FOOT - BY, onto = [hips6[0] + SLANT, line], east = [HALF_WIDTH + ROUND, line], dir = sub(to, east), d = len(dir), unitDir = mul(dir, 1 / d);
-  const stop = add(to, mul(unitDir, TREE_HALF - GRIP + BEHIND));
-  const walk = walkAlong([hips6, onto, east, stop], { hips: hips6, heading: 0, feet: feet6 }, 1, DRAG_STEP);
-  const { states } = walk;
-  let walked = 0;
-  for (let s = DT; s <= walk.seconds + 1e-9; s += DT) {
-    const i = Math.min(states.length - 2, Math.floor(s / DRAG_STEP - 1e-9)), u = Math.min(1, s / DRAG_STEP - i);
-    const a = states[i], b = states[i + 1], e = EASE(u), swing = b.foot;
-    const feet = [...a.feet], lift = [0, 0];
-    feet[swing] = lerp(a.feet[swing], b.feet[swing], e); lift[swing] = LIFT * Math.sin(Math.PI * e);
-    const hips = lerp(a.hips, b.hips, u), heading = lerp(a.heading, b.heading, e), hip = Math.min(HIP, hipFor(hips, feet));
-    walked += len(sub(hips, frames[frames.length - 1].hips));
-    const body = bodyAt(hips, heading, DRAG_LEAN, hip), hand = carryHand(hips, heading, DRAG_LEAN, hip);
-    tree = trailing(tree, hand);
-    clearOfTruck(tree, hips, feet, END);
-    emit({ step: 8, hips, hip, heading, lean: DRAG_LEAN, feet, lift, walked, shoulders: body.shoulders, hands: [hang(body), hand], bends: [elbowBack(body), elbowBack(body)], hangs: [true, false], holds: true, tree });
+  // He turns and goes forward: east behind the truck till ROUND past its right side, then for the spot
+  // `toward`, where the tree's middle, trailing, would come to lie (his hand a tree's half and his reach
+  // behind it short of his hips); and given `enough`, he stops at the first whole step where it holds.
+  const line = END - CLEAR - FOOT - BY, onto = [hips6[0] + SLANT, line], east = [HALF_WIDTH + ROUND, line], dir = sub(toward, east), d = len(dir), unitDir = mul(dir, 1 / d);
+  const way = [hips6, onto, east, add(toward, mul(unitDir, TREE_HALF - GRIP + BEHIND))];
+  const from = tree, lastHips = frames[frames.length - 1].hips;
+  // The drag along `path` (points [x, z], his hips'), as frames.
+  const dragAlong = (path) => {
+    const walk = walkAlong(path, { hips: hips6, heading: 0, feet: feet6 }, 1, DRAG_STEP), { states } = walk, out = [];
+    let walked = 0, tr = from, was = lastHips;
+    for (let s = DT; s <= walk.seconds + 1e-9; s += DT) {
+      const i = Math.min(states.length - 2, Math.floor(s / DRAG_STEP - 1e-9)), u = Math.min(1, s / DRAG_STEP - i);
+      const a = states[i], b = states[i + 1], e = EASE(u), swing = b.foot;
+      const feet = [...a.feet], lift = [0, 0];
+      feet[swing] = lerp(a.feet[swing], b.feet[swing], e); lift[swing] = LIFT * Math.sin(Math.PI * e);
+      const hips = lerp(a.hips, b.hips, u), heading = lerp(a.heading, b.heading, e), hip = Math.min(HIP, hipFor(hips, feet));
+      walked += len(sub(hips, was)); was = hips;
+      const body = bodyAt(hips, heading, DRAG_LEAN, hip), hand = carryHand(hips, heading, DRAG_LEAN, hip);
+      tr = trailing(tr, hand);
+      clearOfTruck(tr, hips, feet, END);
+      out.push({ step: 8, hips, hip, heading, lean: DRAG_LEAN, feet, lift, walked, shoulders: body.shoulders, hands: [hang(body), hand], bends: [elbowBack(body), elbowBack(body)], hangs: [true, false], holds: true, tree: tr });
+    }
+    return out;
+  };
+  let dragged = dragAlong(way);
+  if (enough) {
+    const k = dragged.findIndex((f) => enough(f.tree));
+    if (k < 0) throw new Error("[drag plan] dragged all the way, it is never enough");
+    // Cut short where it first holds, and on a little further till it holds where his last step lands.
+    for (let s = dragged[k].walked; ; s += 0.05) { dragged = dragAlong(cut(way, s)); if (enough(dragged[dragged.length - 1].tree)) break; }
   }
+  for (const f of dragged) emit(f);
+  tree = dragged[dragged.length - 1].tree;
+  const walked = dragged[dragged.length - 1].walked;
 
   // He lets go: his hand opens up off the netting, and the butt drops, the tree turning on its tip
   // (a rod on its end: θ'' = g d cos θ / k², d its centre of gravity from the tip, k² = L²/12 + (L/2)²)
@@ -213,7 +238,7 @@ export function planDrag(pull, off, to) {
     const hand = s <= LET_GO ? lerp(last.hands[1], openHand, EASE(s / LET_GO)) : lerp(openHand, hang0, EASE(Math.min(1, (s - LET_GO) / 0.6)));
     emit({ step: s <= LET_GO ? 9 : 10, ...stand, lean, lift: [0, 0], walked, shoulders: body.shoulders, hands: [hang(body), hand], bends: [elbowBack(body), elbowBack(body)], hangs: [true, s > LET_GO + 0.6], tree, sounds });
   }
-  return { frames, seconds: t, steps: walk.steps };
+  return { frames, seconds: t };
 }
 
 // While it comes off, the tree is clear of the bed: over the bed or its end, its underside above the floor.

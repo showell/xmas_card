@@ -22,8 +22,9 @@ import { LENGTH, pointAt } from "../../props/tree.mjs";
 import { stationNearest } from "../../props/tree_carry.mjs";
 
 export const GLANCE = 1.2;
-// His eyes' height, metres; the most his head turns on his shoulders and tips, radians.
-const EYES = 1.55, MOST_TURN = 1.2, MOST_TILT = 0.5;
+// His eyes' height, metres; the most his head turns on his shoulders and tips, radians (Steve:
+// "People can walk with their heads tilted almost 90 degrees away from the direction they're walking").
+const EYES = 1.55, MOST_TURN = 1.5, MOST_TILT = 0.5;
 // Glancing further round than his head turns, he turns his shoulders too, this far at most, radians.
 const MOST_TWIST = 0.5;
 // Further round than his head and shoulders turn by more than this, it is behind him, radians.

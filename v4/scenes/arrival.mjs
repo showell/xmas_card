@@ -8,8 +8,8 @@
 //   Husband: on "action", drive in and park; get out; pull the tree off
 //            the bed, take it by the butt and drag it round the truck's
 //            rear, close behind it (the dog lies further back), and on
-//            toward the front door; about halfway across the lawn drop it,
-//            and take a break. Face the way you go: we should usually see
+//            toward the front door; the moment all of it is on the lawn,
+//            drop it, and take a break. Face the way you go: we should usually see
 //            you at least in profile, and you never look into the lens.
 //            Once on the drag, glance at the dog, and later look a bit
 //            toward the sidewalk (people turn their heads; we see your face).
@@ -26,10 +26,11 @@
 //            south-west; keep that line at a trot. Within a
 //            couple of feet of the driveway, turn on your feet to face your
 //            owner and lie down, and stay down: watch him from there. The
-//            moment the tree is off the truck, stand attention: as he walks,
-//            follow him with your head, and when you must, rise onto your
-//            front paws and step round; as he gets further off, get up on
-//            all fours, ready to go after him. When he drops it, your eyes
+//            moment the tree is off the truck, stand attention: follow him
+//            with your eyes, naturally (how your body comes round, and
+//            whether you get up, is your own physics: actors/dog/attention.mjs;
+//            Steve: "the only rule... the dog was supposed to follow the
+//            owner with eyes in a natural way"). When he drops it, your eyes
 //            follow the tree to the ground. You're the watcher: never face
 //            the camera.
 //   Cat:     lie on the sill, watching him; when the dog is three feet out
@@ -51,7 +52,7 @@
 // off the truck, the dog lies on his mark, and she has shut the door.
 //
 // It ends with the truck parked, the tree on the ground, him standing by
-// it, taking his break, the dog by the driveway, up on all fours, his eyes on the tree, the
+// it, taking his break, the dog by the driveway, his eyes on the tree, the
 // door shut, the cat on the living room floor and her back in the kitchen.
 //
 // The scene, as the sim reads it (world/sim.mjs):
@@ -77,6 +78,7 @@ import { SPOTS, ROOMS } from "../world/places.mjs";
 import { FRONT_DOOR, doorEdge } from "../house/door_opening.mjs";
 import { segmentsApart } from "../world/segments.mjs";
 import { roomToGo } from "../actors/dog/darts_out.mjs";
+import { LENGTH, pointAt, radiusOf } from "../props/tree.mjs";
 import { reachesKnob } from "../actors/wife.mjs";
 export { WIDE as camera } from "../crew/tripod.mjs";
 export { rolling } from "../crew/operator.mjs";
@@ -92,6 +94,12 @@ function fromDriveway([x, z]) {
   return Math.hypot(Math.max(d.x0 - x, 0, x - d.x1), Math.max(d.z0 - z, 0, z - d.z1));
 }
 
+// All of the tree is on the lawn, past its edge with the driveway (its
+// bundle's girth too).
+function allOnTheLawn(tree) {
+  for (let st = 0; st <= LENGTH; st += 0.05) if (pointAt(tree, st)[0] - radiusOf(st) < ROOMS.lawn.x0) return false;
+  return true;
+}
 // Where the dog heads out for: two feet from the driveway, two metres in from the street.
 const OUT_TOWARD = [ROOMS.driveway.x1 + TWO_FEET, ROOMS.driveway.z0 + 3.0];
 // How far she sends the front door open: just far enough, and a hair more,
@@ -122,9 +130,11 @@ export const cast = {
     { do: "walks to the tailgate" },
     { do: "pulls it off the bed" },
     { do: "takes the butt" },
-    { do: "drags it", to: SPOTS.halfway, glances: { dog: 0.25, sidewalk: 0.6 } },
-    { do: "drops it" },
-    { do: "takes a break" },
+    // Toward the halfway spot, and down the moment it's all on the lawn.
+    { do: "drags it", toward: SPOTS.halfway, till: allOnTheLawn, glances: { dog: 0.25, sidewalk: 0.6 } },
+    // His eyes on it as it drops, and as he takes his break.
+    { do: "drops it", looking: "tree" },
+    { do: "takes a break", looking: "tree" },
   ] },
   wife: { ...wife, steps: [
     { do: "flicks the door open", angle: DOOR_OPEN, ...FLICK, cue: heard("the truck stops") },

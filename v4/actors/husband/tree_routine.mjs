@@ -7,7 +7,7 @@
 // off the bed (slide_off_plan.mjs, pose 3); he lets go (pose 4), and it tips
 // over the bed's rear edge and comes to lean against the back of the truck.
 // Then he takes it by the butt and drags it round the truck's rear and out
-// onto the lawn, and at `to` he lets go and the butt drops (drag_plan.mjs).
+// onto the lawn toward `toward`, and where `till` holds he lets go and the butt drops (drag_plan.mjs).
 // The frames are the plans' lerps, the tree's tipping and its drag; the
 // scene's tasks (husband.mjs) play them phase by phase, and the tree pull
 // study (scenes/studies/tree_pull.mjs) plays them whole.
@@ -15,8 +15,9 @@
 // routine places them where the truck stands.
 //
 //   PHASES                         the phases, in order (names)
-//   routine(truck, to) -> { seconds, phases: { [name]: [from, to] seconds }, at(t) }
-//     truck: { x, z, heading } where it stands; to: [x, z] where the tree's middle is set down
+//   routine(truck, toward, till?) -> { seconds, phases: { [name]: [from, to] seconds }, at(t) }
+//     truck: { x, z, heading } where it stands; toward: [x, z] where he drags it toward (its middle
+//     would come to lie there); till(tree), the tree where it stands: he drops it at his first step it holds
 //     at(t) -> { body: { x, z, heading, speed, odometer, physique }, pose, tree, sounds, phase }
 //       his body and pose, the tree and the sounds made, t seconds from just out of the cab door
 //       (pose 0 of the walk); `phase` the index into PHASES
@@ -51,7 +52,7 @@ function within(S, H) { const d = sub3(H, S), n = Math.hypot(...d), most = ARM *
 // Seconds he watches it lie, once it has come to rest.
 const WATCH = 1.2;
 
-export function routine(park, to) {
+export function routine(park, toward, till) {
   const plan = planPull(), [a, b] = plan.poses, M = SCALE / 100, steps = planSteps({ feet: a.feet, heading: a.heading });
   const off = planSlideOff(plan), [dragged, released] = off.poses;
   const c = Math.cos(park.heading), sn = Math.sin(park.heading);
@@ -76,9 +77,9 @@ export function routine(park, to) {
   // His hands go to the reach from the step before he turns in to the corner (his left, on the inside
   // of the turn, up toward the rail it braces on); he leans in on his last step.
   const F = steps.falls, lastFall = F[F.length - 1], intoReach = F[F.length - 2].t, handsFrom = F[F.length - 5].t;
-  // `to`, in the plans' frame.
+  // `toward`, in the plans' frame.
   const toPlans = ([x, z]) => { const dx = x - park.x, dz = z - park.z; return [dx * c - dz * sn, dx * sn + dz * c]; };
-  const drag = planDrag(plan, off, toPlans(to)), dragFrom = steps.seconds + segments.reduce((n, sg) => n + sg.seconds, 0) + DT;
+  const drag = planDrag(plan, off, toPlans(toward), till && ((tr) => till(placed(tr)))), dragFrom = steps.seconds + segments.reduce((n, sg) => n + sg.seconds, 0) + DT;
   const seconds = dragFrom + drag.seconds - DT;
   let t0 = steps.seconds;
   for (const x of segments) { x.t0 = t0; t0 += x.seconds; }

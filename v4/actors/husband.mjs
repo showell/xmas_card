@@ -42,12 +42,13 @@
 //                       watches it tip and come to lean on the back of the truck
 //     "takes the butt"  steps in, takes it by the butt, lifts it off the bed
 //                       and backs up with it
-//     "drags it"        to `to` ([x, z], where its middle comes to lie),
-//                       round the truck's rear, the tree trailing; as he
-//                       starts, the tree is off the truck, for all to see
+//     "drags it"        `toward` ([x, z], where its middle would come to
+//                       lie), round the truck's rear, the tree trailing,
+//                       till `till(tree)` holds; as he starts, the tree is
+//                       off the truck, for all to see
 //     "drops it"        lets go there, and the butt drops ("the tree goes down")
 //     "takes a break"   straightens up, his arms hanging
-//   A routine direction's `glances` ({ dog, sidewalk, road, tree }: the
+//   A routine direction's `looking` ("tree": his eyes on it) and `glances` ({ dog, sidewalk, road, tree }: the
 //   share of the way through it he looks) are the director's: his body
 //   faces the way he goes, his head turns (glances.mjs), never to the camera.
 
@@ -119,17 +120,17 @@ export const tasks = {
 
 // His routine for the tree (husband/tree_routine.mjs), made from where the
 // truck stands and where his call sheet has him drag it (its "drags it"
-// direction's `to`): the same for every phase.
+// direction's `toward` and `till`): the same for every phase.
 const ROUTINES = new Map();
 function routineFor(view) {
-  const t = view.world.truck, to = view.scene.cast[name].steps.find((s) => s.do === "drags it").to, key = JSON.stringify([t.x, t.z, t.heading, to]);
-  if (!ROUTINES.has(key)) ROUTINES.set(key, routine(t, to));
+  const t = view.world.truck, d = view.scene.cast[name].steps.find((s) => s.do === "drags it"), key = JSON.stringify([t.x, t.z, t.heading, d.toward, String(d.till)]);
+  if (!ROUTINES.has(key)) ROUTINES.set(key, routine(t, d.toward, d.till));
   return ROUTINES.get(key);
 }
 // A task playing his routine's phases `first` through `last`, from the
 // frame he starts it: his body, pose and the tree as the routine has them,
-// his head his own (the direction's `glances`); `first`, an event the
-// moment it starts.
+// his head his own (the direction's `glances`, and `looking`: what his
+// eyes are on between them); `first`, an event the moment it starts.
 function plays(first, last, { first: event } = {}) {
   return (me, view, s, mem) => {
     const r = routineFor(view), from = r.phases[first][0], end = r.phases[last][1];
@@ -139,7 +140,7 @@ function plays(first, last, { first: event } = {}) {
     const f = r.at(t), share = (t - from) / (end - from);
     let why = null;
     for (const [w, at] of Object.entries(s.glances ?? {})) if (share >= at && !mem[w]) { mem[w] = true; why = w; }
-    const head = looks(me, view, why, false);
+    const head = s.looking && !why && !(me.glance && view.t < me.glance.until && me.glance.at !== s.looking) ? eyesOn(me, view, s.looking) : looks(me, view, why, false);
     return { placed: { body: f.body, pose: f.pose }, tree: f.tree, sounds: f.sounds, pose: { headTurn: head.headTurn ?? 0, headTilt: head.headTilt ?? f.pose.headTilt },
       events: event && !mem.started ? ((mem.started = true), [{ name: event }]) : [] };
   };
