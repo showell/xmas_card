@@ -7,7 +7,10 @@
 // netting he backs up with it held level till most of it is off the bed
 // (actors/husband/slide_off_plan.mjs, pose 3); he lets go (pose 4), and it
 // tips over the bed's rear edge and comes to lean against the back of the
-// truck. No sim: the frames are the plans' lerps and the tree's tipping, for
+// truck. Then he takes it by the butt and drags it round the truck's rear and
+// out onto the lawn, and about halfway to the door he lets go and the butt
+// drops (actors/husband/drag_plan.mjs). No sim: the frames are the plans'
+// lerps, the tree's tipping and its drag, for
 // Steve's look (study.html?study=tree_pull).
 // The plans are worked with the truck at the origin facing north; the study
 // parks it where scene 1a does (`start`), so the scene's own
@@ -18,6 +21,7 @@
 import { planPull, PHYSIQUE, STANDING_HIP, bent } from "../../actors/husband/pull_plan.mjs";
 import { planSlideOff } from "../../actors/husband/slide_off_plan.mjs";
 import { planSteps } from "../../actors/husband/footwork.mjs";
+import { planDrag } from "../../actors/husband/drag_plan.mjs";
 import { PLAN } from "../../world/plan.mjs";
 import { SPOTS } from "../../world/places.mjs";
 import { start as tripodStart } from "../../crew/tripod.mjs";
@@ -44,7 +48,7 @@ function worldStart() {
     actors: { husband: { ...husband.start([at[0], at[1], ASKEW]), riding: false, gettingOut: true } },
   };
 }
-const STEPS = ["walks to the tailgate", "steps into the reach", "pulls", "backs up with it", "lets go", "watches it settle"];
+const STEPS = ["walks to the tailgate", "steps into the reach", "pulls", "backs up with it", "lets go", "watches it settle", "takes the butt", "lifts it off the bed", "drags it", "drops it", "takes a break"];
 export const cast = { husband: { steps: STEPS.map((d) => ({ do: d })) } };
 // After the walk, pose to pose, each { from, to, seconds, step (of STEPS), tree(u, since) (the tree, u
 // the eased share of the segment, since the seconds since he let go), stepping, leftOff, letsGo }.
@@ -87,11 +91,21 @@ export function frames() {
   // His hands go to the reach from the step before he turns in to the corner (his left, on the inside
   // of the turn, up toward the rail it braces on); he leans in on his last step.
   const F = steps.falls, lastFall = F[F.length - 1], intoReach = F[F.length - 2].t, handsFrom = F[F.length - 5].t;
-  const end = steps.seconds + segments.reduce((n, sg) => n + sg.seconds, 0);
+  // The halfway spot, in the plans' frame.
+  const toPlans = ([x, z]) => { const dx = x - park.x, dz = z - park.z; return [dx * c - dz * sn, dx * sn + dz * c]; };
+  const drag = planDrag(plan, off, toPlans(SPOTS.halfway)), dragFrom = steps.seconds + segments.reduce((n, sg) => n + sg.seconds, 0) + DT;
+  const end = dragFrom + drag.seconds - DT;
   let letGo = null;
   for (let t = 0; t <= end + 1e-9; t += DT) {
-    let hipsXZ, heading, feetXZ, lift = [0, 0], walked = 0, lean, step, reach = 0, hipY = null, A = a, B = a, u = 0, tree = placed(lying), sg = null;
-    if (t < steps.seconds) {
+    let hipsXZ, heading, feetXZ, lift = [0, 0], walked = 0, lean, step, reach = 0, hipY = null, A = a, B = a, u = 0, tree = placed(lying), sg = null, df = null, sounds = [];
+    if (t >= dragFrom - 1e-9) {
+      df = drag.frames[Math.min(drag.frames.length - 1, Math.round((t - dragFrom) / DT))];
+      ({ heading, lean, step, walked, lift } = df);
+      sounds = df.sounds.map((s) => { const p = flat(s.at); return { ...s, at: [p[0], p[2]] }; });
+      hipsXZ = df.hips; hipY = df.hip; feetXZ = df.feet; reach = 1;
+      // (Off the bed once he drags it; resting once it has dropped.)
+      tree = { ...placed(df.tree), inBed: df.step < 8, resting: df.step === 10 };
+    } else if (t < steps.seconds) {
       const w = steps.at(t);
       hipsXZ = w.hips; heading = w.heading; feetXZ = w.feet; lift = w.lift; walked = w.walked;
       reach = t <= handsFrom ? 0 : EASE((t - handsFrom) / (lastFall.t - handsFrom));
@@ -134,6 +148,17 @@ export function frames() {
       const still = { ...actor, speed: 0, pose: { ...pose } }, hung = rig(still, robotPose("husband", still, SCALE), SCALE).arms;
       pose.hands = 1;
       for (const i of [0, 1]) {
+        if (df) {
+          // Dragging: his hand where the plan puts it (a hanging hand from his shoulder as it is now), his
+          // elbow the way the plan bends it. The tree was placed from that hand, so it must be in reach.
+          const S = hung[i].shoulder, toHand = df.hangs[i] ? add3(S, sub3(parked(df.hands[i]), parked(df.shoulders[i]))) : parked(df.hands[i]);
+          const hand = within(S, toHand);
+          if (df.holds && i === 1 && Math.hypot(...sub3(hand, toHand)) > 0.01) throw new Error(`[tree pull study] at ${t.toFixed(2)} s his hand is ${Math.hypot(...sub3(hand, toHand)).toFixed(2)} m short of the tree it holds`);
+          const elbow = bent(S, hand, sub3(parked(df.bends[i]), parked([0, 0, 0])));
+          const [hf, hu, hs] = his(hand), [ef, eu, es] = his(elbow);
+          Object.assign(pose, { [`h${i}x`]: hf, [`h${i}y`]: -hu, [`h${i}s`]: hs, [`h${i}w`]: 0, [`h${i}free`]: 0, [`h${i}ex`]: null, [`h${i}elbow`]: [ef, -eu, es] });
+          continue;
+        }
         const S = hung[i].shoulder, bendOf = (P) => sub3(parked(P.elbows[i]), mid3(parked(P.shoulders[i]), parked(P.hands[i])));
         const hangs = A.hangs?.[i] && B.hangs?.[i];
         const toHand = hangs ? add3(S, lerp(sub3(parked(A.hands[i]), parked(A.shoulders[i])), sub3(parked(B.hands[i]), parked(B.shoulders[i])), u)) : parked(lerp(A.hands[i], B.hands[i], u));
@@ -148,7 +173,7 @@ export function frames() {
         Object.assign(pose, { [`h${i}x`]: hf, [`h${i}y`]: -hu, [`h${i}s`]: hs, [`h${i}w`]: 0, [`h${i}free`]: 0, [`h${i}ex`]: null, [`h${i}elbow`]: [ef, -eu, es] });
       }
     }
-    out.push({ ...base, t, sounds: [], events: [], truck: { ...park, speed: 0, curvature: 0, size: plan.truck.size }, tree, actors: { husband: { ...actor, pose } } });
+    out.push({ ...base, t, sounds, events: [], truck: { ...park, speed: 0, curvature: 0, size: plan.truck.size }, tree, actors: { husband: { ...actor, pose } } });
   }
   return out;
 }
