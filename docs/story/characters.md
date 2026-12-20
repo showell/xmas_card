@@ -18,6 +18,9 @@ to help his wife: get the tree up and decorated, and the turkey out of
 the oven. His antagonists are his own haste, real physics, and a naughty
 cat. Texture (the small wags of the dog's tail, his sniff toward the
 turkey, the cat's tells) is table stakes for watching, never the story.
+The director: "Intent is what drives the story. Texture is table stakes
+for watching." The antagonist is "his own haste, actual physics, and a
+naughty cat."
 
 **What each believes** (the theory of mind at play):
 
@@ -53,7 +56,8 @@ gets to ham it up a little, and even he is kept in check. He has real
 robot muscles and is physically bigger than his wife: he lifts the
 whole tree off the truck without effort. It's his lack of patience, not
 of muscle, that makes his work hard, which is what makes the doorway
-funny.
+funny. The director: "hasty but also lazy. It's the right in between
+points where he makes bad decisions."
 
 **Mood sets his tempo.** His mood cycles from hasty to frustrated to
 resourceful, and back to hasty:
@@ -192,6 +196,8 @@ The old gag where he trips over the dog is cut.
 **Who she is.** Sensible, wise and competent. She is the straight man of
 the comedy: her calm is what lets the others shine. She asks for help
 only when she needs a little extra muscle. She is smart about planning.
+Her one line, "Dear, I need your help!", needs no justification: they are
+"a happy enough couple" (the director).
 
 **Where she is.** She lets the dog out at the start, walks to the
 kitchen off camera, and stays in the kitchen until she walks to the
@@ -249,7 +255,8 @@ stand-in: he watches the action, and we watch with him. Like the viewer,
 he has almost no agency: he never moves a prop or changes what
 happens, with one exception, his good deed after the strike. He never
 fetches the rope or carries anything else. He acts like a real dog,
-not like a person in a dog suit.
+not like a person in a dog suit. The director: "the viewer is
+omniscient, the viewer has no agency either."
 
 **Always the witness.** The dog is always witness to the actions we want
 the viewer to see, so he stays with his owner. They are apart only when
@@ -258,7 +265,8 @@ door, after the dog has bolted inside) or when things happen behind the
 robot's back (the cat's strike).
 
 **What he looks at.** He never looks away from the action for more than
-a moment. Small shifts of where he stands keep him alive without
+a moment ("The dog should NEVER look away from the action for more than
+a brief second"). Small shifts of where he stands keep him alive without
 stealing focus. He can even gently retreat, unless he is actually
 startled.
 
@@ -306,11 +314,13 @@ startled.
 **Who he is.** He is mischievous, agile, calculating and cunning. He
 acts like a real cat. His con is innocence: the more we see him on
 screen doing nothing in particular, the better the con works. He never
-fakes sleep.
+fakes sleep. The director: "the more we show him on screen doing
+nothing, the more effective the con will be," and "Cats are nimble and
+quick and can undo your work in about four seconds."
 
 **Acting natural, in both senses.** He consciously acts natural, as part
 of his con; and he must look natural to the viewer, so that our focus
-stays on the robot. Totally still is not natural: he makes small, real
+stays on the robot. "Totally still is not natural": he makes small, real
 cat movements (a slow blink, a shift of his paws, a lick). His scheming
 shows only in three tells: his eyes follow each high ornament as it goes
 up, as if counting them; the tip of his tail twitches; and when the call

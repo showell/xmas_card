@@ -100,7 +100,8 @@ living room.
 
 **Job:** turns the footage into the movie. The editor chooses which take
 we see, for how long, and when to cut. The editor never changes what
-happened.
+happened. The director: "This is being shot in the 2020s, not the 1970s.
+There should be nothing that looks like CGI."
 
 **Principles:**
 
@@ -144,7 +145,11 @@ happened.
 
 **Job:** carry out the director's shots in the 3D world. The director
 says what to frame and why. The crew works out how: position, height,
-lens, aim and movement, frame by frame.
+lens, aim and movement, frame by frame. The director: the house was
+"scouted for its camera-friendly layout"; "We can only disorient the
+viewer after clearly establish[ing] geometry"; and "We don't want any
+first-person shots, but the male robot is the star and we need the
+camera to reflect where his attention lies."
 
 **Principles:**
 
@@ -276,6 +281,10 @@ timing, expression and gesture, from the character's model and mood.
 - **The wife** is the straight man.
 - **The pets** act like real cats and dogs.
 
+The director: "the only actor who really gets to 'ham it up' a bit is the
+husband, and even he should be constrained... Pets are notoriously bad
+actors on the set haha."
+
 **In the code:**
 
 - Each character is a state machine. Its states are performances, and
@@ -295,6 +304,10 @@ moves:
 - the cat's food, the dog's bone and its jar;
 - the books;
 - the pine needle.
+
+Nothing moves without a cause; physics is faked only for a deliberate
+joke. The director: "Doors aren't inherently funny, so they don't open
+themselves."
 
 **Principles:**
 
