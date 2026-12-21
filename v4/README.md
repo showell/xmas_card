@@ -124,14 +124,15 @@ limbs. They are built from shared parts:
 v4 stands alone: the little it kept from the earlier versions (v1's
 robot, its walk, the tree and the truck) lives in v4's own modules.
 
-**Depth order, two ways for now.** Scene 1a paints the old way: every
-primitive goes in with one depth (`draw/polygons.mjs` builds them) and is
-painted far to near. Its replacement is order by construction
-([docs/depth-order.md](docs/depth-order.md)): each object has a convex hull, geometry
-says who covers whom, and a frame that can't be ordered stops with an
-error naming the pieces. `draw/group.mjs` already draws the husband, his
-truck and the tree that way, though nothing uses it yet; the doc's plan
-says what is left.
+**Depth order by construction** ([docs/depth-order.md](docs/depth-order.md)).
+What is outdoors is painted in groups (the husband with his truck and the
+tree, the dog, the wife), each part of the husband's group an object with
+a convex hull: geometry says who covers whom, and a frame that can't be
+ordered stops with an error naming the pieces (`draw/group.mjs`,
+`draw/groups.mjs`, `draw/cover_order.mjs`, hulls from `draw/hulls.mjs`).
+The background (the house, the exterior) is still painted far to near,
+each primitive with one depth (`draw/polygons.mjs`); the groups take their
+places among it by depth.
 
 ## Conventions
 
@@ -165,8 +166,8 @@ of the thing that has it.
 | `outside/` | the exterior (`exterior`): `yard`, `road`, `sidewalk`, `driveway`, `walkway`, `hedges`, `neighbours`, `firs` |
 | `crew/` | camera 1: the `tripod`, its `operator`, and the lens (`projection`) |
 | `scenes/` | each scene's call sheet and its continuity; scene 1a's marks on the lot (`arrival_marks`) and how far she opens the door (`arrival_door`) |
-| `draw/` | a frame through a camera (`draw`); the actors' figures (`figures`, all four; the house asks for the cat's, seen through his window): `robot/` (`build`, `rig` with `reach`, `figure`, `walk`), `quadruped/`, `dog/` and `cat/`; helpers (`polygons`, `wall_tiles`, `colour`, `shapes`, `faces_camera`); depth order by construction: `hulls`, `cover_order`, `group` |
-| `tests/` | invariants: the story's sizes (`story`), the scene's continuity, cues and physics (`arrival`), the camera (`camera`), each model's art (`dog_art`, `robot_art`, `cat_art`), the painter's truck rule (`painting`), the cover order (`cover_order`) |
+| `draw/` | a frame through a camera (`draw`); the actors' figures (`figures`, all four; the house asks for the cat's, seen through his window): `robot/` (`build`, `rig` with `reach`, `figure`, `walk`), `quadruped/`, `dog/` and `cat/`; helpers (`polygons`, `wall_tiles`, `colour`, `shapes`, `faces_camera`); depth order by construction: `hulls`, `cover_order`, `group` (the husband, truck and tree), `groups` (the frame's groups outdoors); the falling `snow` |
+| `tests/` | invariants: the story's sizes (`story`), the scene's continuity, cues and physics (`arrival`), the camera (`camera`), each model's art (`dog_art`, `robot_art`, `cat_art`), every frame in the cover order and a body beside the truck (`painting`), the cover order (`cover_order`) |
 | `tools/` | looking and checking (below); `shoot` and `chromium` take the browser tools' pictures, `server` serves v4 to them |
 
 ## The rules
@@ -316,15 +317,14 @@ camera, and when neither eye faces us the near one peeks over his crown.
 - **The art never shows a thing wrong; it refuses.** A pose it can't draw
   truly yet (a robot lying down, steaming, cross) throws, loud, rather than
   being approximated.
-- **What an actor holds is painted among his parts.** Until a scene draws
-  in the cover order, the painter sorts a figure as one piece, so the
-  tree he holds is painted with his limbs (as the truck paints its load),
-  or an arm round it could never show over it. Long things are drawn in
-  strips for the same painter: walls in one-metre tiles, hedges in
-  sections, roof slopes in strips sorted at their eaves. Against it, a body
-  is a column and the truck a box on the ground: the truck covers a body
-  exactly when the line on the ground from the camera to it crosses the
-  footprint (`tests/painting.test.mjs`).
+- **What covers what is geometry's.** The truck, the tree and each of his
+  limbs are objects ordered by the planes between their hulls, so an arm
+  over the tree and the tree over his legs both show; a stated rule only
+  where geometry can't speak (two limbs at a joint; getting out of the
+  cab, inside its box: the side the camera sees it from decides). The
+  background still sorts by one depth a primitive, so long things there
+  are drawn in strips: walls in one-metre tiles, hedges in sections, roof
+  slopes in strips sorted at their eaves (`tests/painting.test.mjs`).
 - **Look at consecutive frames wherever something moves.** A contact sheet
   of one frame a second hides a snap between two frames.
 - **Check the exact thing asked for, large, from the scene's camera.**

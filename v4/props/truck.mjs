@@ -1,5 +1,5 @@
 // His pickup truck: its body (how it moves), where a man stands around it,
-// who rides in it, and how it looks.
+// and who rides in it.
 //
 //   truck: { x, z, heading, speed, curvature } at its wheel, the driver's end
 //     x, z metres; heading radians; speed m/s; curvature 1/metres, positive
@@ -13,9 +13,9 @@
 //   EDGES                               the walks between those spots
 //   footprint(truck) -> { c, ax, hl, hw }  the rectangle it covers on the ground
 //   middle(truck) -> [x, y, z]          its middle
-//   figure(cam, truck, load) -> { fig, hides(o), overlaps(o) }  drawn, with what lies
-//                                       in its bed; whether it stands between the
-//                                       camera and a body, whether they overlap on the pane
+//
+// How it looks is truck_art.mjs's (drawn part by part in the cover order:
+// draw/group.mjs).
 //
 // It moves as a bicycle: its yaw is its speed times its steering curvature,
 // which its turning circle limits. The driver chooses { speed, curvature }
@@ -24,8 +24,7 @@
 import { DT } from "../world/clock.mjs";
 import { dirOf, wrap } from "../world/ground.mjs";
 import { clamp, approach } from "../world/numbers.mjs";
-import { segmentHitsBox } from "../world/segments.mjs";
-import { truckArt, HALF_WIDTH } from "./truck_art.mjs";
+import { HALF_WIDTH } from "./truck_art.mjs";
 import { SIZE } from "./truck_size.mjs";
 
 export { SIZE };
@@ -84,34 +83,3 @@ export function footprint(t) {
 
 // The truck's middle, a metre behind its wheel, at bed height.
 export const middle = (t) => [t.x - Math.sin(t.heading) * 1.0, 0.9, t.z - Math.cos(t.heading) * 1.0];
-
-// The truck as one figure: its parts, and `load` (what lies in its bed),
-// sorted among themselves. Returns the figure and, for a body standing at
-// { x, z } (a column BODY_HALF wide, BODY_TALL high), whether the truck
-// stands between the camera and it (`hides`: the line on the ground from
-// the camera to its middle or either side crosses the footprint), and
-// whether they overlap on the pane (`overlaps`). A body the truck doesn't
-// hide but overlaps is in front of every part of it it overlaps: on the
-// ground, nothing of the truck lies between.
-const BODY_HALF = 0.25, BODY_TALL = 2.2, TRUCK_TALL = 2.0;
-export function figure(cam, t, load) {
-  const mid = middle(t), parts = [], fp = footprint(t);
-  truckArt(parts, cam, [t.x, t.z], t.heading);
-  load(parts);
-  parts.sort((p, q) => q.d - p.d);
-  const d = cam.depth(mid), C = [cam.C[0], cam.C[2]];
-  const corners = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([a, b]) => [fp.c[0] + fp.ax[0] * fp.hl * a + fp.ax[1] * fp.hw * b, fp.c[1] + fp.ax[1] * fp.hl * a - fp.ax[0] * fp.hw * b]);
-  const mine = onPane(cam, corners.flatMap(([x, z]) => [[x, 0, z], [x, TRUCK_TALL, z]]));
-  const sides = (o) => { const dx = o.x - C[0], dz = o.z - C[1], n = Math.hypot(dx, dz) || 1, s = [dz / n * BODY_HALF, -dx / n * BODY_HALF]; return [[o.x, o.z], [o.x + s[0], o.z + s[1]], [o.x - s[0], o.z - s[1]]]; };
-  return {
-    fig: { d, name: "truck", draw: (ctx) => { for (const p of parts) p.draw(ctx); } },
-    hides: (o) => sides(o).some((p) => segmentHitsBox(C, p, fp.c, fp.ax, fp.hw, fp.hl)),
-    overlaps: (o) => { const b = onPane(cam, sides(o).flatMap(([x, z]) => [[x, 0, z], [x, BODY_TALL, z]])); return !!b && !!mine && b.x0 < mine.x1 && mine.x0 < b.x1 && b.y0 < mine.y1 && mine.y0 < b.y1; },
-  };
-}
-// The box on the pane round the points in front of the camera (null if none is).
-function onPane(cam, pts) {
-  const q = pts.map((p) => cam.project(p)).filter(Boolean);
-  if (!q.length) return null;
-  return { x0: Math.min(...q.map((v) => v.x)), x1: Math.max(...q.map((v) => v.x)), y0: Math.min(...q.map((v) => v.y)), y1: Math.max(...q.map((v) => v.y)) };
-}

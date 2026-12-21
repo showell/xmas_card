@@ -18,6 +18,9 @@
 //     `axis` (a unit vector, from a toward b), a lies at or below aMax and b
 //     at or above bMin; null if they overlap by more than `give` (CONTACT,
 //     or more where one gives: a netted bundle under an arm)
+//   separations(a, b, give = CONTACT) -> [{ axis, aMax, bMin }]   every plane between
+//     them among the candidates apart() tries (the line between their
+//     middles, their faces' ways, the crosses of their edges); empty if they overlap
 //   CONTACT   things resting on or against each other touch: a gap down to
 //     -1 cm counts as apart (the sim places a resting thing on its support
 //     to about that)
@@ -80,12 +83,29 @@ function span(s, axis) {
 export function apart(a, b, give = CONTACT) {
   const between = sub(b.c, a.c), d = Math.hypot(...between);
   if (d > a.r + b.r + give) { const axis = between.map((v) => v / d); return { axis, aMax: span(a, axis)[1], bMin: span(b, axis)[0] }; }
-  const axes = [...a.normals, ...b.normals];
-  for (const p of a.edges) for (const q of b.edges) { const n = unit(cross(p, q)); if (n) axes.push(n); }
+  const axes = candidates(a, b);
   let best = null;
   for (const n of axes) {
     const axis = dot(between, n) >= 0 ? n : n.map((v) => -v), aMax = span(a, axis)[1], bMin = span(b, axis)[0];
     if (bMin - aMax > -give && (!best || bMin - aMax > best.bMin - best.aMax)) best = { axis, aMax, bMin };
   }
   return best;
+}
+
+// The candidate axes between two solids: their faces' ways, then the
+// crosses of an edge of each.
+function candidates(a, b) {
+  const axes = [...a.normals, ...b.normals];
+  for (const p of a.edges) for (const q of b.edges) { const n = unit(cross(p, q)); if (n) axes.push(n); }
+  return axes;
+}
+
+export function separations(a, b, give = CONTACT) {
+  const between = sub(b.c, a.c), d = Math.hypot(...between), out = [];
+  const axes = d > 1e-12 ? [between.map((v) => v / d), ...candidates(a, b)] : candidates(a, b);
+  for (const n of axes) {
+    const axis = dot(between, n) >= 0 ? n : n.map((v) => -v), aMax = span(a, axis)[1], bMin = span(b, axis)[0];
+    if (bMin - aMax > -give) out.push({ axis, aMax, bMin });
+  }
+  return out;
 }

@@ -29,6 +29,14 @@ test("with the eye between two boxes, neither can cover the other", () => {
   assert.equal(covers([0, 1, 0], block(0, -5), block(0, 5)), null);
 });
 
+test("two boxes that touch, seen along where they meet, can't cover each other", () => {
+  // A wall on a bed and a wheel outside it below, touching along one edge (as the truck's bed side
+  // and its rear wheel): from above and outside, one plane between them has the eye on the wall's
+  // side (above), another on the wheel's (outside).
+  const wall = box([-0.84, 1.0, 0], AXES, [0.06, 0.2, 0.5]), wheel = box([-1.0, 0.4, 0], AXES, [0.1, 0.4, 0.5]);
+  assert.equal(covers([-3, 3, 0], wall, wheel), null);
+});
+
 test("two objects overlapping in space stop the order, named", () => {
   assert.throws(() => coverOrder(cam, [{ name: "him", pieces: [block(0, 0)] }, { name: "truck", pieces: [block(0.2, 0.1)] }]), /him and truck overlap in space/);
 });

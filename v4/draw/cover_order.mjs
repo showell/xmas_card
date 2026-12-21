@@ -10,28 +10,32 @@
 //
 //   covers(eye, a, b) -> "a" | "b" | null | "overlap"   for two boxes: which
 //     can cover the other seen from `eye` ([x, y, z]); null if neither can
-//     (the eye lies between them)
+//     (some plane between them has the eye on a's side, and some on b's: the
+//     eye between them, or two that touch seen along where they meet)
 //   onPane(cam, b) -> { x0, x1, y0, y1 } or null   the box's extent on the
 //     pane (crew/projection.mjs), null if any corner is behind the lens
-//   coverOrder(cam, objects) -> objects, in the order to paint them.
+//   coverOrder(cam, objects, stated?) -> objects, in the order to paint them.
 //     Objects with the same `owner` (the parts of one body) meet at its
 //     joints: two that touch there, or whose pieces cover each other both
 //     ways across a joint, take no order between them (either is right).
+//     `stated(A, B)`, if given, is a stated rule for two objects geometry
+//     can't order, as a joint's is: "a" (A covers B), "b", or undefined
+//     (geometry orders them).
 //   sortCovers(names, edges, far) -> names   edges [under, over]; far(name), a
 //     distance that breaks ties (furthest first); throws on a circle
 
-import { apart, corners } from "../world/boxes.mjs";
+import { separations, corners } from "../world/boxes.mjs";
 
 const dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
 
 export function covers(eye, a, b) {
-  const s = apart(a, b);
-  if (!s) return "overlap";
-  const e = dot(eye, s.axis);
-  // Some plane in the gap has the eye on a's side exactly when e < bMin,
-  // and on b's when e > aMax; when both, the eye is in the gap, and no
-  // line from it meets both.
-  const aSide = e < s.bMin, bSide = e > s.aMax;
+  const planes = separations(a, b);
+  if (!planes.length) return "overlap";
+  // A plane in a gap has the eye on a's side exactly when e < bMin, and on
+  // b's when e > aMax. A plane with the eye on a's side means b can't cover
+  // a; so with planes on both sides, no line from the eye meets both.
+  let aSide = false, bSide = false;
+  for (const s of planes) { const e = dot(eye, s.axis); if (e < s.bMin) aSide = true; if (e > s.aMax) bSide = true; }
   return aSide && bSide ? null : aSide ? "a" : "b";
 }
 
@@ -65,17 +69,21 @@ function convexHull(pts) {
   return [...lo.slice(0, -1), ...hi.slice(0, -1)];
 }
 
-export function coverOrder(cam, objects) {
+export function coverOrder(cam, objects, stated) {
   const eye = cam.C, panes = objects.map((o) => o.pieces.map((b) => onPane(cam, b))), edges = [];
   for (let i = 0; i < objects.length; i++) for (let j = i + 1; j < objects.length; j++) {
     const A = objects[i], B = objects[j], found = { a: null, b: null };
+    const said = stated?.(A, B);
+    if (said) { edges.push(said === "a" ? [B.name, A.name] : [A.name, B.name]); continue; }
     const joined = !!A.owner && A.owner === B.owner;
     let touch = false;
     A.pieces.forEach((pa, ia) => B.pieces.forEach((pb, ib) => {
+      // (Two pieces apart on the pane can neither cover nor pass into each other.)
+      if (!meet(panes[i][ia], panes[j][ib])) return;
       const r = covers(eye, pa, pb);
       if (r === "overlap" && joined) { touch = true; return; }
       if (r === "overlap") throw new Error(`[cover] ${A.name} and ${B.name} overlap in space (${A.name}'s piece ${ia}, ${B.name}'s piece ${ib})`);
-      if (r && meet(panes[i][ia], panes[j][ib])) found[r] = found[r] ?? [ia, ib];
+      if (r) found[r] = found[r] ?? [ia, ib];
     }));
     if (joined && (touch || (found.a && found.b))) continue;
     if (found.a && found.b) throw new Error(`[cover] ${A.name} and ${B.name} can't be ordered whole: ${A.name}'s piece ${found.a[0]} covers ${B.name}'s piece ${found.a[1]}, and ${B.name}'s piece ${found.b[1]} covers ${A.name}'s piece ${found.b[0]}`);
