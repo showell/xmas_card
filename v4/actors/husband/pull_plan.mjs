@@ -32,7 +32,7 @@
 
 import { SIZE } from "../../world/robot_body.mjs";
 import { LENGTH, TREE_HALF, CG_FROM_BASE, radiusOf, pointAt, restOn } from "../../props/tree.mjs";
-import { bedSupport, cgInside, EDGE_MARGIN } from "../../props/tree_carry.mjs";
+import { bedSupport, cgInside, EDGE_MARGIN } from "../../props/tree_in_bed.mjs";
 // His lifted truck (props/truck_size.mjs LIFTED).
 import { LIFTED as TRUCK } from "../../props/truck_size.mjs";
 import { SCALE } from "./size.mjs";

@@ -1,0 +1,13 @@
+// Vectors as plain arrays of numbers ([x, z] or [x, y, z]), any length.
+//
+//   add(a, b), sub(a, b), mul(a, k), mid(a, b) -> vector
+//   dot(a, b), len(a) -> number
+//   unit(a) -> a scaled to length 1 (a must not be zero)
+
+export const add = (a, b) => a.map((v, i) => v + b[i]);
+export const sub = (a, b) => a.map((v, i) => v - b[i]);
+export const mul = (a, k) => a.map((v) => v * k);
+export const mid = (a, b) => a.map((v, i) => (v + b[i]) / 2);
+export const dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0);
+export const len = (a) => Math.hypot(...a);
+export const unit = (a) => mul(a, 1 / len(a));

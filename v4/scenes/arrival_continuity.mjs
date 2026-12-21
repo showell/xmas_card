@@ -28,7 +28,7 @@ import { LIFTED_TRUCK } from "../actors/husband/tree_routine.mjs";
 // front wall, both out of sight; the cat lying on the sill, facing west;
 // the camera on the establishing wide. The tree's place here is a
 // placeholder: in the bed, it is placed with the truck in the first frame's
-// step 6 (props/tree_carry.mjs carryTree), and the husband with his seat.
+// step 6 (props/tree_in_bed.mjs carryTree), and the husband with his seat.
 export function start() {
   return {
     truck: { x: 34, z: NORTH_LANE, heading: -Math.PI / 2, speed: TOP_SPEED, curvature: 0, size: LIFTED_TRUCK },

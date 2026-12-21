@@ -3,7 +3,7 @@
 // frames. Each frame, in this order:
 //
 //   1. Free objects move on their momentum from the last frame (the door
-//      swinging, the tree falling).
+//      swinging).
 //   2. Carried objects wait for their actor.
 //   3. Actors perceive the world (perceive.mjs): the free objects as they
 //      now are, the others where they were, the sounds and events of the
@@ -36,7 +36,6 @@ import { apply } from "./apply.mjs";
 import { carry } from "./carry.mjs";
 import { checkRetakes, checkAllHappened } from "./retakes.mjs";
 import { stepDoor } from "../house/door_opening.mjs";
-import { stepTree } from "../props/tree.mjs";
 import * as tripod from "../crew/tripod.mjs";
 
 export const RANK = ["wife", "husband", "cat", "dog"];
@@ -70,7 +69,6 @@ function stepWorld(world, scene, n) {
   const heard = world.sounds, seen = world.events; world.sounds = []; world.events = [];
   // 1. Free objects.
   stepDoor(world);
-  stepTree(world);
   // 3 and 4. Perceive and choose, primary first, then by rank.
   const primary = scene.primary(world);
   const order = [primary, ...RANK.filter((r) => r !== primary)].filter((r) => world.actors[r]);

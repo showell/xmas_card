@@ -273,15 +273,15 @@ test("the dog never faces the camera", () => {
   }
 });
 
-test("the husband never steps on the dog lying down, nor carries the tree over him", () => {
+test("the husband never steps on the dog lying down, nor drags the tree over him", () => {
   for (const f of F) {
     const d = f.actors.dog, h = f.actors.husband, tr = f.tree;
     if (!d.down) continue;
     assert.ok(dist([d.x, d.z], [h.x, h.z]) >= 0.8, `he steps on the dog at ${f.t} s`);
-    if (!tr.held) continue;
+    if (tr.inBed || tr.resting) continue;
     const { base, tip } = ends(tr), vx = base[0] - tip[0], vz = base[2] - tip[2];
     const k = Math.max(0, Math.min(1, ((d.x - tip[0]) * vx + (d.z - tip[2]) * vz) / (vx * vx + vz * vz)));
-    assert.ok(Math.hypot(d.x - (tip[0] + k * vx), d.z - (tip[2] + k * vz)) >= 0.7, `he carries the tree over the dog at ${f.t} s`);
+    assert.ok(Math.hypot(d.x - (tip[0] + k * vx), d.z - (tip[2] + k * vz)) >= 0.7, `he drags the tree over the dog at ${f.t} s`);
   }
 });
 
@@ -325,10 +325,10 @@ test("the dog never walks over the tree on the ground", () => {
   }
 });
 
-test("on his feet, the dog keeps clear of the tree while it is carried", () => {
+test("on his feet, the dog keeps clear of the tree while it is dragged", () => {
   for (const f of F) {
     const d = f.actors.dog, tr = f.tree;
-    if (tr.held && !d.down && isOutdoors([d.x, d.z])) assert.ok(dist([d.x, d.z], [tr.x, tr.z]) > 1.2, `the dog is under the tree at ${f.t} s`);
+    if (!tr.inBed && !tr.resting && !d.down && isOutdoors([d.x, d.z])) assert.ok(dist([d.x, d.z], [tr.x, tr.z]) > 1.2, `the dog is under the tree at ${f.t} s`);
   }
 });
 
@@ -363,7 +363,7 @@ test("it ends as the next scene starts: parked, the tree dropped, him taking his
   const last = F[F.length - 1], a = last.actors;
   assert.equal(last.truck.speed, 0);
   assert.ok(dist([last.truck.x, last.truck.z], PLAN.park) < 0.2, "the truck is parked in the driveway");
-  assert.ok(last.tree.resting && !last.tree.held && Math.abs(lowest(last.tree, () => 0)) < 1e-9, "the tree lies on the ground");
+  assert.ok(last.tree.resting && Math.abs(lowest(last.tree, () => 0)) < 1e-9, "the tree lies on the ground");
   assert.equal(roomAt([last.tree.x, last.tree.z]), "lawn");
   assert.equal(a.husband.step, scene.cast.husband.steps.length, "he has taken his break");
   assert.ok(a.husband.pose.lean < 0.05 && a.husband.speed === 0, "standing, still");

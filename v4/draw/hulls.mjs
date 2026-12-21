@@ -34,8 +34,7 @@ const LIMB = 10, ANTENNA = 12 + 3;
 // A robot's hull is pieces, so it hugs him as he bends: his legs, his
 // torso, his head, and each arm, each a box in its own frame.
 // With `hands` false, as solid for the sim (world/solids.mjs): a hand is
-// what touches things, so each forearm stops HAND short of the hand (as
-// husband/body_faults.mjs measures an arm in the bundle).
+// what touches things, so each forearm stops HAND short of the hand.
 const HAND = 0.15;
 // The forearm's solid end: HAND of it short of the hand, and its rounded end
 // (segmentBox pads each end by the limb's thickness) short of that too.
@@ -113,10 +112,9 @@ export function objectsOutdoors(f, hands = true) {
   const tree = f.tree, names = truckPartNames(f.truck), out = truckHulls(f.truck).map((b, i) => ({ name: `truck's ${names[i]}`, pieces: [named(b, `truck's ${names[i]}`)] }));
   for (const [n, o] of Object.entries(f.actors)) {
     if (o.riding || !isOutdoors([o.x, o.z])) continue;
-    const held = tree && tree.held === n && !tree.inBed ? treeHull(tree) : [];
     if (n === "dog") out.push({ name: n, pieces: [named(dogHull(o, f.t), "dog")] });
-    else if (n === "husband" || n === "wife") { const k = n === "husband" ? HUSBAND_SCALE : 1; out.push({ name: n, pieces: [...robotHull(o, robotPose(n, o, k), k, hands), ...held] }); }
+    else if (n === "husband" || n === "wife") { const k = n === "husband" ? HUSBAND_SCALE : 1; out.push({ name: n, pieces: robotHull(o, robotPose(n, o, k), k, hands) }); }
   }
-  if (tree && (!tree.held || tree.inBed)) out.push({ name: "tree", pieces: treeHull(tree) });
+  if (tree) out.push({ name: "tree", pieces: treeHull(tree) });
   return out;
 }

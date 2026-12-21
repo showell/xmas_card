@@ -82,16 +82,16 @@ export function paintOrder(f, camera, W, H, opts = {}) {
   // further than the truck, so it is painted first and the truck covers it;
   // one it doesn't hide but overlaps on the pane is in front of it, so is
   // painted just after it, whatever their middles' distances.
-  // Out of the bed, held, it is painted among its carrier's parts. (Its butt
-  // on the bed and the rest out over the tailgate, it is painted on its own:
-  // what sticks out may be nearer than whoever stands behind the truck.)
-  const inBed = !!f.tree?.inBed && withinTruck(f.tree, f.truck), holder = f.tree?.inBed ? null : f.tree?.held;
+  // (Its butt on the bed and the rest out over the tailgate, or out of the
+  // bed, it is painted on its own: what sticks out may be nearer than
+  // whoever stands behind the truck.)
+  const inBed = !!f.tree?.inBed && withinTruck(f.tree, f.truck);
   const tk = truck.figure(cam, f.truck, (parts) => { if (inBed) tree.draw(parts, cam, f.tree, truck.middle(f.truck)); });
-  if (f.tree && !inBed && !holder) { const from = prims.length; tree.draw(prims, cam, f.tree); for (const p of prims.slice(from)) p.name = "tree"; }
+  if (f.tree && !inBed) { const from = prims.length; tree.draw(prims, cam, f.tree); for (const p of prims.slice(from)) p.name = "tree"; }
   prims.push(tk.fig);
   for (const [n, o] of Object.entries(f.actors)) {
     if (n === "cat" || o.riding || !isOutdoors([o.x, o.z])) continue;
-    const fig = figure(cam, n, o, t, n === holder ? (parts) => tree.draw(parts, cam, f.tree) : undefined);
+    const fig = figure(cam, n, o, t);
     if (tk.hides(o)) fig.d = Math.max(fig.d, tk.fig.d + 0.5);
     else if (tk.overlaps(o)) fig.d = Math.min(fig.d, tk.fig.d - 0.01);
     prims.push(fig);

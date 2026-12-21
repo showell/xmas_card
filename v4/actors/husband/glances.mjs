@@ -19,7 +19,7 @@
 import { wrap } from "../../world/ground.mjs";
 import { KERB } from "../../outside/sidewalk.mjs";
 import { LENGTH, pointAt } from "../../props/tree.mjs";
-import { stationNearest } from "../../props/tree_carry.mjs";
+import { stationNearest } from "../../props/tree.mjs";
 
 export const GLANCE = 1.2;
 // His eyes' height, metres; the most his head turns on his shoulders and tips, radians (Steve:

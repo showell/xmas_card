@@ -17,11 +17,18 @@
 import * as house from "../house/house.mjs";
 import * as exterior from "../outside/exterior.mjs";
 import * as truck from "../props/truck.mjs";
-import { tailgate } from "../props/tree_carry.mjs";
+import { dirOf } from "./ground.mjs";
 
 // Where the house stands on the lot, and where the truck parks: nose
 // north on the driveway, a metre short of the garage door.
 export const LOT = { garageX: 2.6, front: 16, parkShortOfGarage: 1.0 };
+// The spot behind the tailgate of a truck parked nose north at `park`
+// ([x, z]): STAND_BACK behind the bed's end, on its middle line.
+const STAND_BACK = 0.15;
+function tailgate(park) {
+  const [dx, dz] = dirOf(0), back = truck.SIZE.wheelToTailgate + STAND_BACK, right = 0;
+  return [park[0] - dx * back + dz * right, park[1] - dz * back - dx * right];
+}
 
 export function plan() {
   const h = house.place(LOT.garageX, LOT.front);

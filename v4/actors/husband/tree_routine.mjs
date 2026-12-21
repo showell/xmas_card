@@ -28,7 +28,7 @@ import { planPull, PHYSIQUE, STANDING_HIP, bent } from "./pull_plan.mjs";
 import { planSlideOff } from "./slide_off_plan.mjs";
 import { planSteps } from "./footwork.mjs";
 import { planDrag } from "./drag_plan.mjs";
-import { inFrame } from "../../props/tree_carry.mjs";
+import { inFrame } from "../../world/body_frame.mjs";
 import { lowest } from "../../props/tree.mjs";
 import { SCALE } from "./size.mjs";
 import { DT } from "../../world/clock.mjs";

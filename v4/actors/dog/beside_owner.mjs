@@ -9,12 +9,12 @@
 import { dist } from "../../world/ground.mjs";
 import { roomAt } from "../../world/places.mjs";
 import { clearance } from "../../world/ways.mjs";
-import { STRONG } from "../husband/hands.mjs";
+import { STRONG } from "../husband/handed.mjs";
 
 // Spots beside his owner, [to his right, ahead of him] in metres, as his
 // owner faces, in the order he prefers them: at the hand he doesn't carry
 // things with, a little behind (he carries them on his strong side:
-// actors/husband/hands.mjs STRONG), then the others round him.
+// actors/husband/handed.mjs STRONG), then the others round him.
 const BESIDE = [[-1.3, -0.4], [-1.4, 0.5], [-0.3, -1.5], [1.3, -0.4], [1.4, 0.5], [-1.8, -1.4], [1.8, -1.4], [-0.3, 1.6]].map(([s, f]) => [STRONG * s, f]);
 
 // The spot beside him he has been keeping (`me.side`), while he is within
