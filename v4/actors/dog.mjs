@@ -12,7 +12,7 @@
 //   start(spot, heading, posture, owner)   -> his state at "action"
 //   movesLimbs(me, t)                      a paw step under way moves him
 //   tasks                                  "goes out", "lies down",
-//                                          "stands attention", "watches the tree down"
+//                                          "stands attention", "watches"
 //   standing(me, view) -> decision         his standing orders
 //
 // His parts, each its own module under dog/: his size; his poses, their
@@ -60,10 +60,11 @@ export const tasks = {
     me.attention = "lying";
     return { ...atAttention(me, view), done: true, keep: true };
   },
-  // His eyes leave his owner for the tree (`me.focus` "tree") and follow
-  // it down; his body still turns for his owner. Done at once.
-  "watches the tree down"(me, view) {
-    me.focus = "tree";
+  // His eyes leave his owner for `what` (`me.focus`: a thing in the world
+  // by name, as "tree", or another actor) and follow it (dog/watches.mjs);
+  // his body still turns for his owner. Done at once.
+  watches(me, view, s) {
+    me.focus = s.what;
     return { ...staysDown(me, view), done: true, keep: true };
   },
 };

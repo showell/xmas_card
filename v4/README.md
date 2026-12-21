@@ -167,7 +167,7 @@ of the thing that has it.
 | `crew/` | camera 1: the `tripod`, its `operator`, and the lens (`projection`) |
 | `scenes/` | each scene's call sheet and its continuity; scene 1a's marks on the lot (`arrival_marks`) and how far she opens the door (`arrival_door`) |
 | `draw/` | a frame through a camera (`draw`); the actors' figures (`figures`, all four; the house asks for the cat's, seen through his window): `robot/` (`build`, `rig` with `reach`, `figure`, `walk`), `quadruped/`, `dog/` and `cat/`; helpers (`polygons`, `wall_tiles`, `colour`, `shapes`, `faces_camera`); depth order by construction: `hulls`, `cover_order`, `group` (the husband, truck and tree), `groups` (the frame's groups outdoors); the falling `snow` |
-| `tests/` | invariants: the story's sizes (`story`), the scene's continuity, cues and physics (`arrival`), the camera (`camera`), each model's art (`dog_art`, `robot_art`, `cat_art`), every frame in the cover order and a body beside the truck (`painting`), the cover order (`cover_order`) |
+| `tests/` | invariants: the story's sizes (`story`), the scene's continuity, cues and physics (`arrival`), the camera (`camera`), each model's art (`dog_art`, `robot_art`, `cat_art`), every frame in the cover order and a body beside the truck (`painting`), the cover order (`cover_order`), the dog's nature in a scene of its own, with no truck, tree or door (`dog_anywhere`) |
 | `tools/` | looking and checking (below); `shoot` and `chromium` take the browser tools' pictures, `server` serves v4 to them |
 
 ## The rules

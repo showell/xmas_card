@@ -109,7 +109,7 @@ export function truckHulls(t) {
 export const truckPartNames = (t) => [...partsOf(sizeOf(t)).map((p) => p.name), ...WHEEL_NAMES];
 
 export function objectsOutdoors(f, hands = true) {
-  const tree = f.tree, names = truckPartNames(f.truck), out = truckHulls(f.truck).map((b, i) => ({ name: `truck's ${names[i]}`, pieces: [named(b, `truck's ${names[i]}`)] }));
+  const tree = f.tree, names = f.truck ? truckPartNames(f.truck) : [], out = f.truck ? truckHulls(f.truck).map((b, i) => ({ name: `truck's ${names[i]}`, pieces: [named(b, `truck's ${names[i]}`)] })) : [];
   for (const [n, o] of Object.entries(f.actors)) {
     if (o.riding || !isOutdoors([o.x, o.z])) continue;
     if (n === "dog") out.push({ name: n, pieces: [named(dogHull(o, f.t), "dog")] });

@@ -68,7 +68,7 @@ export function run(scene) {
 function stepWorld(world, scene, n) {
   const heard = world.sounds, seen = world.events; world.sounds = []; world.events = [];
   // 1. Free objects.
-  stepDoor(world);
+  if (world.door) stepDoor(world);
   // 3 and 4. Perceive and choose, primary first, then by rank.
   const primary = scene.primary(world);
   const order = [primary, ...RANK.filter((r) => r !== primary)].filter((r) => world.actors[r]);

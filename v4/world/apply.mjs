@@ -32,10 +32,10 @@ export function apply(world, me, d, cast) {
     // getting out of its cab, the one time a body is inside it, he only
     // moves out. One that moves further in is a bug in its choice, and the
     // scene stops there.
-    const solid = { box: truck.footprint(world.truck), clear: truck.CLEAR }, was = clearance([me.x, me.z], solid);
+    const solid = world.truck ? { box: truck.footprint(world.truck), clear: truck.CLEAR } : null, was = solid ? clearance([me.x, me.z], solid) : 0;
     stepWalker(me, d.walk ?? { speed: 0, heading: me.heading }, d.gait ?? cast.gait);
-    const now = clearance([me.x, me.z], solid);
-    if (me.gettingOut && now < 0 && now < was - 1e-9) throw new Error(`[sim] ${cast.name} moves further into the truck getting out of it, at ${world.t} s (${me.x.toFixed(2)}, ${me.z.toFixed(2)})`);
+    const now = solid ? clearance([me.x, me.z], solid) : 0;
+    if (solid && me.gettingOut && now < 0 && now < was - 1e-9) throw new Error(`[sim] ${cast.name} moves further into the truck getting out of it, at ${world.t} s (${me.x.toFixed(2)}, ${me.z.toFixed(2)})`);
   }
   // A leap starts now: the body leaves the ground in the next frame.
   if (d.leap) { me.flight = { ...d.leap }; me.speed = 0; me.yaw = 0; }

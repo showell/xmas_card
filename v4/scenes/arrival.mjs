@@ -126,7 +126,7 @@ export const cast = {
     { do: "goes out", toward: OUT_TOWARD, cue: (v) => roomToGo(v.world.door, OUT_TOWARD), until: (v, me) => fromDriveway([me.x, me.z]) <= TWO_FEET },
     { do: "lies down" },
     { do: "stands attention", cue: saw("the tree is off the truck") },
-    { do: "watches the tree down", cue: saw("the tree goes down") },
+    { do: "watches", what: "tree", cue: saw("the tree goes down") },
   ] },
   cat: { ...cat, steps: [
     { do: "notices", subject: "dog", cue: saw("the dog is out the door") },
