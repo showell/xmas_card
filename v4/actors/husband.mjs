@@ -7,8 +7,8 @@
 //
 //   name                          "husband"
 //   HEIGHT                        his height, metres (husband/size.mjs)
-//   gait, poseRates               his body's limits (see v4/README.md, Actors)
-//   quickness(direction)          how many times his usual quickness he does it at
+//   gait, poseRates               his body's limits (see v4/README.md, Actors; husband/limits.mjs,
+//                                 with the director's `quick`)
 //   start([x, z, heading]) -> me  in the driver's seat (`riding`), his body
 //                                 the lifting one (husband/lifting_body.mjs PHYSIQUE)
 //   tasks                         below
@@ -57,33 +57,15 @@ import { followPath } from "../pace/follow_path.mjs";
 import { turnedTo } from "../pace/turning.mjs";
 import { steer } from "../props/truck_turn.mjs";
 import { looks, eyesOn } from "./husband/glances.mjs";
-import { routine } from "./husband/tree_routine.mjs";
-import { DT } from "../world/clock.mjs";
+import { routineFor, plays } from "./husband/plays.mjs";
+import { limitsAt, quickness } from "./husband/limits.mjs";
 import { PHYSIQUE, STANDING_HIP } from "./husband/lifting_body.mjs";
 
 export const name = "husband";
 export { HEIGHT } from "./husband/size.mjs";
-// On foot: m/s/s, and radians a second (and a second squared) for turning.
-export const gait = { accel: 1.6, decel: 2.2, yawRate: 2.4, yawAccel: 8 };
-// His top walking speed, m/s.
-const WALK_SPEED = 1.5;
-// How fast each pose number may change, a second (units as above).
-export const poseRates = { hip: 25, lean: 0.7, twist: 0.8, headTurn: 3, headTilt: 2, droop: 1.5, hands: 99 };
+export { gait, poseRates } from "./husband/limits.mjs";
 // Standing straight, his head straight on his shoulders, his hands hanging.
 const UPRIGHT = { hip: STANDING_HIP, lean: 0, twist: 0, droop: 0, headTurn: 0, headTilt: 0, hands: 0 };
-// The director's artistic liberty: a direction may say he goes at `quick`
-// times his usual quickness. At q times, his speeds go up q times and his
-// accelerations q squared, so each move keeps its shape and takes 1/q of
-// the time. (His routine for the tree goes at its plans' pace.)
-export const quickness = (direction) => direction?.quick ?? 1;
-const scaled = (limits, q) => Object.fromEntries(Object.entries(limits).map(([k, v]) => [k, v * (/accel|decel/i.test(k) ? q * q : q)]));
-// His limits at q times his usual quickness.
-const LIMITS = new Map();
-function limitsAt(q) {
-  if (!LIMITS.has(q)) LIMITS.set(q, { walk: WALK_SPEED * q, gait: scaled(gait, q), poseRates: scaled(poseRates, q) });
-  return LIMITS.get(q);
-}
-
 // `at`: [x, z, heading]. He starts in the cab; the sim keeps him in his
 // seat while he rides (props/truck.mjs carryRider).
 export function start(at) {
@@ -120,35 +102,6 @@ export const tasks = {
   "takes a break": plays("takes a break", "takes a break"),
 };
 
-// His routine for the tree (husband/tree_routine.mjs), made from where the
-// truck stands and where his call sheet has him drag it (its "drags it"
-// direction's `toward` and `till`): the same for every phase.
-const ROUTINES = new Map();
-function routineFor(view) {
-  const t = view.world.truck, d = view.scene.cast[name].steps.find((s) => s.do === "drags it"), key = JSON.stringify([t.x, t.z, t.heading, d.toward, String(d.till)]);
-  if (!ROUTINES.has(key)) ROUTINES.set(key, routine(t, d.toward, d.till));
-  return ROUTINES.get(key);
-}
-// A task playing his routine's phases `first` through `last`, from the
-// frame he starts it, at the direction's quickness (but while the tree tips
-// on its own, let go: that goes at its physics' pace): his body, pose and the tree as the routine has them,
-// his head his own (the direction's `glances`, and `looking`: what his
-// eyes are on between them); `first`, an event the moment it starts.
-function plays(first, last, { first: event } = {}) {
-  return (me, view, s, mem) => {
-    const r = routineFor(view), from = r.phases[first][0], end = r.phases[last][1];
-    const t = (mem.t = mem.t ?? from);
-    if (t >= end - 1e-9) return { done: true };
-    const q = t >= r.falls[0] && t < r.falls[1] ? 1 : quickness(s);
-    mem.t = t + DT * q;
-    const f = r.at(t), share = (t - from) / (end - from);
-    let why = null;
-    for (const [w, at] of Object.entries(s.glances ?? {})) if (share >= at && !mem[w]) { mem[w] = true; why = w; }
-    const head = s.looking && !why && !(me.glance && view.t < me.glance.until && me.glance.at !== s.looking) ? eyesOn(me, view, s.looking) : looks(me, view, why, false);
-    return { placed: { body: { ...f.body, speed: f.body.speed * q }, pose: f.pose }, tree: f.tree, sounds: f.sounds, pose: { headTurn: head.headTurn ?? 0, headTilt: head.headTilt ?? f.pose.headTilt },
-      events: event && !mem.started ? ((mem.started = true), [{ name: event }]) : [] };
-  };
-}
 // His eyes on the tree, but for a glance (`why` starts one).
 function watching(me, view, why) {
   const glance = looks(me, view, why);

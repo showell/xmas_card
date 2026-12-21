@@ -101,7 +101,7 @@ function allOnTheLawn(tree) {
   return true;
 }
 // From the cab till the tree is off the truck in his hands he goes this
-// many times his usual quickness (actors/husband.mjs quickness). Steve
+// many times his usual quickness (actors/husband/limits.mjs quickness). Steve
 // 12-20: "We want that to be zippier... the tree slows him down once he is
 // supporting the full weight of the tree."
 const ZIPPY = 1.4;
