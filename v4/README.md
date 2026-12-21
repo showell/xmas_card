@@ -7,7 +7,9 @@ once, every frame is stored, and the player only reads the stored frames.
 The first scene is 1a, the arrival: from the truck on the street to the
 tree set down halfway across the lawn.
 
-The story it films is in [../docs/story/](../docs/story/README.md).
+The story it films is in [../docs/story/](../docs/story/README.md). To make a
+new scene, start from [docs/scene-template.md](docs/scene-template.md): scene
+1a taken apart, layer by layer, as a checklist.
 
 This file is the paradigm. Read it first; then any module can be read on
 its own: each one's header says what it models or solves, and what it
