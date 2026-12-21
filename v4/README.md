@@ -403,7 +403,7 @@ From the repo's root:
     node v4/tools/closeup.mjs dog <out.png> 24.4 27.6 0.1   # one actor close up, frame by frame (sim seconds)
     node v4/tools/dog_sheet.mjs <out.png>         # the dog's turnaround
     node v4/tools/robot_sheet.mjs <out.png>       # the robots' turnaround
-    node v4/tools/record.mjs <out file>           # every frame hashed, for refactors
+    node v4/tools/record.mjs <out file> [pixels]  # every frame hashed, for refactors; pixels: the picture at every cue
 
 To open `play.html`, serve the v4 folder over http (ES modules don't load
 from `file://`); the card needs nothing outside the v4 folder. The browser
