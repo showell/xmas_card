@@ -100,6 +100,11 @@ function allOnTheLawn(tree) {
   for (let st = 0; st <= LENGTH; st += 0.05) if (pointAt(tree, st)[0] - radiusOf(st) < ROOMS.lawn.x0) return false;
   return true;
 }
+// From the cab till the tree is off the truck in his hands he goes this
+// many times his usual quickness (actors/husband.mjs quickness). Steve
+// 12-20: "We want that to be zippier... the tree slows him down once he is
+// supporting the full weight of the tree."
+const ZIPPY = 1.4;
 // Where the dog heads out for: two feet from the driveway, two metres in from the street.
 const OUT_TOWARD = [ROOMS.driveway.x1 + TWO_FEET, ROOMS.driveway.z0 + 3.0];
 // How far she sends the front door open: just far enough, and a hair more,
@@ -126,10 +131,10 @@ export const cast = {
   husband: { ...husband, steps: [
     { do: "drive" },
     { do: "opens the cab door" },
-    { do: "gets out" },
-    { do: "walks to the tailgate" },
-    { do: "pulls it off the bed" },
-    { do: "takes the butt" },
+    { do: "gets out", quick: ZIPPY },
+    { do: "walks to the tailgate", quick: ZIPPY },
+    { do: "pulls it off the bed", quick: ZIPPY },
+    { do: "takes the butt", quick: ZIPPY },
     // Toward the halfway spot, and down the moment it's all on the lawn.
     { do: "drags it", toward: SPOTS.halfway, till: allOnTheLawn, glances: { dog: 0.25, sidewalk: 0.6 } },
     // His eyes on it as it drops, and as he takes his break.

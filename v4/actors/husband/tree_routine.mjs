@@ -15,12 +15,13 @@
 // routine places them where the truck stands.
 //
 //   PHASES                         the phases, in order (names)
-//   routine(truck, toward, till?) -> { seconds, phases: { [name]: [from, to] seconds }, at(t) }
+//   routine(truck, toward, till?) -> { seconds, phases: { [name]: [from, to] seconds }, falls: [from, to], at(t) }
 //     truck: { x, z, heading } where it stands; toward: [x, z] where he drags it toward (its middle
 //     would come to lie there); till(tree), the tree where it stands: he drops it at his first step it holds
 //     at(t) -> { body: { x, z, heading, speed, odometer, physique }, pose, tree, sounds, phase }
 //       his body and pose, the tree and the sounds made, t seconds from just out of the cab door
 //       (pose 0 of the walk); `phase` the index into PHASES
+//     falls: the seconds the tree tips on its own, let go (its physics' pace, not his)
 //   LIFTED_TRUCK                   the truck the plans are worked for (props/truck_size.mjs LIFTED)
 
 import { planPull, PHYSIQUE, STANDING_HIP, bent } from "./pull_plan.mjs";
@@ -28,6 +29,7 @@ import { planSlideOff } from "./slide_off_plan.mjs";
 import { planSteps } from "./footwork.mjs";
 import { planDrag } from "./drag_plan.mjs";
 import { inFrame } from "../../props/tree_carry.mjs";
+import { lowest } from "../../props/tree.mjs";
 import { SCALE } from "./size.mjs";
 import { DT } from "../../world/clock.mjs";
 import { EASE, lerp } from "../../world/milestones.mjs";
@@ -84,12 +86,25 @@ export function routine(park, toward, till) {
   let t0 = steps.seconds;
   for (const x of segments) { x.t0 = t0; t0 += x.seconds; }
   const letGo = segments.find((x) => x.letsGo).t0;
+  // The drag's frame k (a frame count; between two frames, played quicker, the
+  // two lerped: its sounds only on a frame itself).
+  const DF = drag.frames, mix = (a, b, u) => (Array.isArray(a) ? a.map((v, i) => mix(v, b[i], u)) : typeof a === "number" ? lerp(a, b, u) : a);
+  function dragAt(k) {
+    const i = Math.min(DF.length - 1, Math.max(0, Math.floor(k + 1e-6))), u = Math.max(0, k - i);
+    if (i === DF.length - 1 || u < 1e-6) return DF[i];
+    const a = DF[i], b = DF[i + 1], out = { ...a, sounds: [] };
+    for (const key of ["hips", "hip", "heading", "lean", "feet", "lift", "walked", "shoulders", "hands", "bends"]) out[key] = mix(a[key], b[key], u);
+    out.tree = { ...a.tree, ...Object.fromEntries(["x", "y", "z", "heading", "pitch"].map((n) => [n, lerp(a.tree[n], b.tree[n], u)])) };
+    // (Its tip end on the ground at both frames, on it between them too.)
+    out.tree.y -= Math.min(0, lowest(out.tree, () => 0));
+    return out;
+  }
 
   // Where he is at second t, in the plans' frame, and what of the plans is under way.
   function state(t) {
     let hipsXZ, heading, feetXZ, lift = [0, 0], walked = 0, lean, step, reach = 0, hipY = null, A = a, B = a, u = 0, tree = placed(lying), sg = null, df = null, sounds = [];
     if (t >= dragFrom - 1e-9) {
-      df = drag.frames[Math.min(drag.frames.length - 1, Math.round((t - dragFrom) / DT))];
+      df = dragAt((t - dragFrom) / DT);
       ({ heading, lean, step, walked, lift } = df);
       sounds = df.sounds.map((s) => { const p = flat(s.at); return { ...s, at: [p[0], p[2]] }; });
       hipsXZ = df.hips; hipY = df.hip; feetXZ = df.feet; reach = 1;
@@ -177,5 +192,5 @@ export function routine(park, toward, till) {
   const firsts = [];
   for (let n = 0, t = 0; t <= seconds + 1e-9; n++, t = n * DT) { const p = at(t).phase; if (firsts[p] === undefined) firsts[p] = t; }
   const phases = Object.fromEntries(PHASES.map((name, i) => [name, [firsts[i], firsts[i + 1] ?? seconds + DT]]));
-  return { seconds, phases, at };
+  return { seconds, phases, falls: [letGo, letGo + dropSeconds], at };
 }

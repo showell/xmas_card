@@ -48,7 +48,8 @@
 //                       off the truck, for all to see
 //     "drops it"        lets go there, and the butt drops ("the tree goes down")
 //     "takes a break"   straightens up, his arms hanging
-//   A routine direction's `looking` ("tree": his eyes on it) and `glances` ({ dog, sidewalk, road, tree }: the
+//   A routine direction's `quick` plays it that many times as quick;
+//   its `looking` ("tree": his eyes on it) and `glances` ({ dog, sidewalk, road, tree }: the
 //   share of the way through it he looks) are the director's: his body
 //   faces the way he goes, his head turns (glances.mjs), never to the camera.
 
@@ -57,6 +58,7 @@ import { turnedTo } from "../pace/turning.mjs";
 import { steer } from "../props/truck_turn.mjs";
 import { looks, eyesOn } from "./husband/glances.mjs";
 import { routine } from "./husband/tree_routine.mjs";
+import { DT } from "../world/clock.mjs";
 import { PHYSIQUE, STANDING_HIP } from "./husband/pull_plan.mjs";
 
 export const name = "husband";
@@ -128,20 +130,22 @@ function routineFor(view) {
   return ROUTINES.get(key);
 }
 // A task playing his routine's phases `first` through `last`, from the
-// frame he starts it: his body, pose and the tree as the routine has them,
+// frame he starts it, at the direction's quickness (but while the tree tips
+// on its own, let go: that goes at its physics' pace): his body, pose and the tree as the routine has them,
 // his head his own (the direction's `glances`, and `looking`: what his
 // eyes are on between them); `first`, an event the moment it starts.
 function plays(first, last, { first: event } = {}) {
   return (me, view, s, mem) => {
     const r = routineFor(view), from = r.phases[first][0], end = r.phases[last][1];
-    mem.since = mem.since ?? view.t;
-    const t = from + (view.t - mem.since);
+    const t = (mem.t = mem.t ?? from);
     if (t >= end - 1e-9) return { done: true };
+    const q = t >= r.falls[0] && t < r.falls[1] ? 1 : quickness(s);
+    mem.t = t + DT * q;
     const f = r.at(t), share = (t - from) / (end - from);
     let why = null;
     for (const [w, at] of Object.entries(s.glances ?? {})) if (share >= at && !mem[w]) { mem[w] = true; why = w; }
     const head = s.looking && !why && !(me.glance && view.t < me.glance.until && me.glance.at !== s.looking) ? eyesOn(me, view, s.looking) : looks(me, view, why, false);
-    return { placed: { body: f.body, pose: f.pose }, tree: f.tree, sounds: f.sounds, pose: { headTurn: head.headTurn ?? 0, headTilt: head.headTilt ?? f.pose.headTilt },
+    return { placed: { body: { ...f.body, speed: f.body.speed * q }, pose: f.pose }, tree: f.tree, sounds: f.sounds, pose: { headTurn: head.headTurn ?? 0, headTilt: head.headTilt ?? f.pose.headTilt },
       events: event && !mem.started ? ((mem.started = true), [{ name: event }]) : [] };
   };
 }

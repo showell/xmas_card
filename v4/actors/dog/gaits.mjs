@@ -13,8 +13,8 @@ export const DARTING = { accel: 8, decel: 5, yawRate: 4.0, yawAccel: 30 };
 // Turning on the spot on his feet, unhurried (turns_on_feet.mjs).
 export const TURNING = { accel: 2.2, decel: 3, yawRate: 1.6, yawAccel: 6 };
 
-// His top speeds (m/s): the dart, and the trot.
-export const RUN = 4.0, TROT = 0.96;
+// His top speeds (m/s): the dart, and the trot (Steve 12-20: "trot about 30% faster").
+export const RUN = 4.0, TROT = 1.25;
 // Darting, he takes a corner turned a radian at CORNER m/s (sharper, slower;
 // he is quick and supple),
 // and leans into it LEAD seconds before he reaches it, like a runner.

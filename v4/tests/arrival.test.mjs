@@ -28,6 +28,7 @@ import { TOP_SPEED } from "../props/truck_turn.mjs";
 import { lens, POSITION } from "../crew/tripod.mjs";
 import { NECK, aimAt, gazeAt, awayFromCamera, AWAY } from "../actors/dog/neck.mjs";
 import { BEND_MAX } from "../actors/dog/steps_round.mjs";
+import { TROT, TROTTING } from "../actors/dog/gaits.mjs";
 import { shouldersOf } from "../world/spine.mjs";
 import { rig } from "../draw/dog/rig.mjs";
 import { eyesShown } from "../draw/dog/eyes.mjs";
@@ -189,8 +190,9 @@ test("three feet out, the dog heads for his owner, never runs into the truck, an
   assert.ok(near > 0 && down > 0 && secs(near, down) < 2.0, `he lies down ${secs(near, down).toFixed(2)} s after he is near the driveway`);
   const d = F[down].actors.dog, h = F[down].actors.husband;
   assert.ok(Math.abs(wrap(Math.atan2(h.x - d.x, h.z - d.z) - d.heading)) < 0.1, `he lies down facing ${d.heading.toFixed(2)}, not his owner`);
-  const at = [F[near].actors.dog.x, F[near].actors.dog.z];
-  for (const f of F.slice(near)) assert.ok(dist([f.actors.dog.x, f.actors.dog.z], at) < 0.3, `the dog walks on at ${f.t} s`);
+  // (No further than he brakes from his trot, and a little as he turns on his feet.)
+  const at = [F[near].actors.dog.x, F[near].actors.dog.z], stops = TROT ** 2 / (2 * TROTTING.decel) + 0.1;
+  for (const f of F.slice(near)) assert.ok(dist([f.actors.dog.x, f.actors.dog.z], at) < stops, `the dog walks on at ${f.t} s`);
   assert.equal(roomAt(at), "lawn");
 });
 
