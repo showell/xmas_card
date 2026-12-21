@@ -24,7 +24,9 @@
 //     falls: the seconds the tree tips on its own, let go (its physics' pace, not his)
 //   LIFTED_TRUCK                   the truck the plans are worked for (props/truck_size.mjs LIFTED)
 
-import { planPull, PHYSIQUE, STANDING_HIP, bent } from "./pull_plan.mjs";
+import { planPull } from "./pull_plan.mjs";
+import { PHYSIQUE, STANDING_HIP, bent } from "./lifting_body.mjs";
+import { add, sub, mid } from "../../world/vectors.mjs";
 import { planSlideOff } from "./slide_off_plan.mjs";
 import { planSteps } from "./footwork.mjs";
 import { planDrag } from "./drag_plan.mjs";
@@ -46,11 +48,10 @@ const STEP_LIFT = 0.07;
 const WALK_LEAN = 0.05, HIP = STANDING_HIP;
 // Reaching in, his hands go up and over what is in their way, this much at the middle, metres.
 const ARC = 0.35;
-const add3 = (p, q) => p.map((v, i) => v + q[i]), sub3 = (p, q) => p.map((v, i) => v - q[i]), mid3 = (p, q) => p.map((v, i) => (v + q[i]) / 2);
 // His leg, hip to foot, metres: his hips come down when his feet are further from under them than it allows.
 const LEG = ((PHYSIQUE.thigh + PHYSIQUE.shin) * SCALE) / 100, ARM = ((PHYSIQUE.upper + PHYSIQUE.fore) * SCALE) / 100;
 // A hand no further from its shoulder than the arm reaches (a hair short of straight).
-function within(S, H) { const d = sub3(H, S), n = Math.hypot(...d), most = ARM * 0.999; return n <= most ? H : add3(S, d.map((v) => (v * most) / n)); }
+function within(S, H) { const d = sub(H, S), n = Math.hypot(...d), most = ARM * 0.999; return n <= most ? H : add(S, d.map((v) => (v * most) / n)); }
 // Seconds he watches it lie, once it has come to rest.
 const WATCH = 1.2;
 
@@ -164,23 +165,23 @@ export function routine(park, toward, till) {
         if (df) {
           // Dragging: his hand where the plan puts it (a hanging hand from his shoulder as it is now), his
           // elbow the way the plan bends it. The tree was placed from that hand, so it must be in reach.
-          const S = hung[i].shoulder, toHand = df.hangs[i] ? add3(S, sub3(parked(df.hands[i]), parked(df.shoulders[i]))) : parked(df.hands[i]);
+          const S = hung[i].shoulder, toHand = df.hangs[i] ? add(S, sub(parked(df.hands[i]), parked(df.shoulders[i]))) : parked(df.hands[i]);
           const hand = within(S, toHand);
-          if (df.holds && i === 1 && Math.hypot(...sub3(hand, toHand)) > 0.01) throw new Error(`[tree routine] at ${t.toFixed(2)} s his hand is ${Math.hypot(...sub3(hand, toHand)).toFixed(2)} m short of the tree it holds`);
-          const elbow = bent(S, hand, sub3(parked(df.bends[i]), parked([0, 0, 0])));
+          if (df.holds && i === 1 && Math.hypot(...sub(hand, toHand)) > 0.01) throw new Error(`[tree routine] at ${t.toFixed(2)} s his hand is ${Math.hypot(...sub(hand, toHand)).toFixed(2)} m short of the tree it holds`);
+          const elbow = bent(S, hand, sub(parked(df.bends[i]), parked([0, 0, 0])));
           const [hf, hu, hs] = his(hand), [ef, eu, es] = his(elbow);
           Object.assign(pose, { [`h${i}x`]: hf, [`h${i}y`]: -hu, [`h${i}s`]: hs, [`h${i}w`]: 0, [`h${i}free`]: 0, [`h${i}ex`]: null, [`h${i}elbow`]: [ef, -eu, es] });
           continue;
         }
-        const S = hung[i].shoulder, bendOf = (P) => sub3(parked(P.elbows[i]), mid3(parked(P.shoulders[i]), parked(P.hands[i])));
+        const S = hung[i].shoulder, bendOf = (P) => sub(parked(P.elbows[i]), mid(parked(P.shoulders[i]), parked(P.hands[i])));
         const hangs = A.hangs?.[i] && B.hangs?.[i];
-        const toHand = hangs ? add3(S, lerp(sub3(parked(A.hands[i]), parked(A.shoulders[i])), sub3(parked(B.hands[i]), parked(B.shoulders[i])), u)) : parked(lerp(A.hands[i], B.hands[i], u));
+        const toHand = hangs ? add(S, lerp(sub(parked(A.hands[i]), parked(A.shoulders[i])), sub(parked(B.hands[i]), parked(B.shoulders[i])), u)) : parked(lerp(A.hands[i], B.hands[i], u));
         // (On the way in, up and over: lifted ARC at the middle, over the wheel and the bed's end; and his
         // left hand off the rail as he pulls, up and back over the wall's end before it drops.)
         const lifting = t < steps.seconds ? Math.sin(Math.PI * reach) : sg?.leftOff && i === 0 ? Math.sin(Math.PI * u) : 0;
         const arc = [0, ARC * lifting, 0];
-        const hand = add3(lerp(hung[i].hand, toHand, reach), arc);
-        const way = lerp(sub3(hung[i].elbow, mid3(S, hung[i].hand)), lerp(bendOf(A), bendOf(B), u), reach);
+        const hand = add(lerp(hung[i].hand, toHand, reach), arc);
+        const way = lerp(sub(hung[i].elbow, mid(S, hung[i].hand)), lerp(bendOf(A), bendOf(B), u), reach);
         const elbow = bent(S, within(S, hand), way);
         const [hf, hu, hs] = his(within(S, hand)), [ef, eu, es] = his(elbow);
         Object.assign(pose, { [`h${i}x`]: hf, [`h${i}y`]: -hu, [`h${i}s`]: hs, [`h${i}w`]: 0, [`h${i}free`]: 0, [`h${i}ex`]: null, [`h${i}elbow`]: [ef, -eu, es] });

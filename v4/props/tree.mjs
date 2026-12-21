@@ -34,6 +34,7 @@
 //   restOn(tree, supportAt) -> { y, pitch }     how it lies on its supports, where it is
 //   stationNearest(tree, [x, y, z]) -> metres   the station of its axis nearest a point (on the ground)
 //   ends(tree) -> { base, tip }                 its two ends, [x, y, z]
+//   tipAt(tree) -> [x, z]                       where its tip end is, on the ground's plan
 //   draw(prims, cam, tree, bedMiddle)           drawn, bagged (tree_art.mjs)
 //
 // `supportAt(x, z)` is the height of what it would lie on there, metres.
@@ -90,6 +91,7 @@ export function stationNearest(tree, [x, , z]) {
 
 // Its two ends, [x, y, z].
 export const ends = (tr) => ({ base: pointAt(tr, 0), tip: pointAt(tr, LENGTH) });
+export const tipAt = (tr) => { const p = pointAt(tr, LENGTH); return [p[0], p[2]]; };
 
 // Drawn bagged into `prims`; `bedMiddle`, while it lies in the truck's
 // bed, is the truck's middle (truck.mjs middle): within 2.4 m of it the

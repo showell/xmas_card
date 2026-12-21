@@ -10,7 +10,7 @@
 //   gait, poseRates               his body's limits (see v4/README.md, Actors)
 //   quickness(direction)          how many times his usual quickness he does it at
 //   start([x, z, heading]) -> me  in the driver's seat (`riding`), his body
-//                                 the lifting one (husband/pull_plan.mjs PHYSIQUE)
+//                                 the lifting one (husband/lifting_body.mjs PHYSIQUE)
 //   tasks                         below
 //   standing(me, view)            sitting in the cab, or standing as he is
 //
@@ -59,7 +59,7 @@ import { steer } from "../props/truck_turn.mjs";
 import { looks, eyesOn } from "./husband/glances.mjs";
 import { routine } from "./husband/tree_routine.mjs";
 import { DT } from "../world/clock.mjs";
-import { PHYSIQUE, STANDING_HIP } from "./husband/pull_plan.mjs";
+import { PHYSIQUE, STANDING_HIP } from "./husband/lifting_body.mjs";
 
 export const name = "husband";
 export { HEIGHT } from "./husband/size.mjs";

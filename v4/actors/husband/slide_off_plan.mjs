@@ -24,7 +24,8 @@ import { LENGTH, TREE_HALF, CG_FROM_BASE, radiusOf, pointAt, lowest } from "../.
 import { LIFTED as TRUCK } from "../../props/truck_size.mjs";
 import { CONTACT } from "../../world/boxes.mjs";
 import { DT } from "../../world/clock.mjs";
-import { bent } from "./pull_plan.mjs";
+import { bent } from "./lifting_body.mjs";
+import { add } from "../../world/vectors.mjs";
 
 // The share of the tree's length past the bed's end before it drops (Steve: "80% of the tree is off").
 export const OFF = 0.8;
@@ -32,7 +33,6 @@ export const OFF = 0.8;
 const OPEN = 0.1;
 const G = 9.8;
 
-const add = (a, b) => a.map((v, i) => v + b[i]);
 // A pose moved by `by` ([x, y, z]): every point of it, and its feet ([x, z]).
 function moved(pose, by, name) {
   const p = (q) => add(q, by), out = { ...pose, name };
