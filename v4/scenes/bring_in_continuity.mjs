@@ -1,16 +1,16 @@
-// Scenes 2a and 2b's continuity: where everything is when the camera rolls
+// Scene 2's continuity: where everything is when the camera rolls
 // (we fade in on him in the front doorway, a little time after Act 1's
 // last outdoor shot, Steve 12-22: "we can cut past a tiny bit of time")
 // and where everything is at "cut", for the next scene.
 //
 //   start() -> world   the world at "action": the parked truck, the tree,
-//                      the door, the cameras, the crew and the actors
+//                      the door, the camera, the crew and the actors
 //   end(world) -> { tree, bag, door, husband, dog, cat }   at "cut"
 //
 // At "action": he is just inside the doorway, facing in, the bagged tree
 // (re-bagged, its rope tied in a bow) trailing behind him by its butt in his
 // right hand, most of it still out on the step; the front door open against
-// its stop, as he left it; the dog lying on his bed in the living room
+// its stop, as he left it; the dog lying on his bed by the stand
 // (he bolted in at the second sproing, and has calmed down since); the cat
 // off camera, at the hall's far end, by the kitchen; she is in the kitchen,
 // unseen. The truck stands parked on the driveway, seen through the door.
@@ -22,8 +22,9 @@ import * as operator from "../crew/indoor_operator.mjs";
 import { PLAN } from "../world/plan.mjs";
 import { SPOTS } from "../world/places.mjs";
 import { ends } from "../props/tree.mjs";
+import { headingTo } from "../world/ground.mjs";
 import { bringInFor } from "../actors/husband/bring_in/plays.mjs";
-import { CAMERAS, CAT_WAY } from "./bring_in_marks.mjs";
+import { CAMERA, CAT_WAY } from "./bring_in_marks.mjs";
 import { LIFTED as LIFTED_TRUCK } from "../props/truck_size.mjs";
 
 export function start() {
@@ -32,13 +33,13 @@ export function start() {
     truck: { x: PLAN.park[0], z: PLAN.park[1], heading: 0, speed: 0, curvature: 0, size: LIFTED_TRUCK },
     tree: first.tree,
     door: { angle: PLAN.door.stopRadians, omega: 0, push: 0 },
-    camera: CAMERAS.threshold(),
+    camera: CAMERA(),
     crew: { operator: operator.start() },
     actors: {
       husband: { ...husband.start([first.body.x, first.body.z, first.body.heading]), riding: false, ...first.body, pose: first.pose },
       // (At attention, as on the lawn: lying, he turns to keep his owner in view, as a dog does.)
-      dog: { ...dog.start("the dog's bed", -0.9, "lying", "husband"), down: true, attention: "lying" },
-      // (At the hall's far end, behind 2a's camera, standing, watching.)
+      dog: { ...dog.start("the dog's bed", headingTo(SPOTS["the dog's bed"], SPOTS["arch, front end"]), "lying", "husband"), down: true, attention: "lying" },
+      // (At the hall's far end, beyond the arch, out of sight, standing, watching.)
       cat: { ...cat.start("sill", Math.PI), x: CAT_WAY[0][0], z: CAT_WAY[0][1], y: 0 },
     },
   };

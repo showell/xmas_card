@@ -4,13 +4,16 @@
 // move a piece, change its line here. Metres; headings 0 north.
 //
 // Arranged for the living room's own scenes (Steve 12-22): the tree in the
-// north-east corner, where people put a tree; the bookshelf beside it for
-// the books under the stand; the armchair on the west wall a real distance
-// from the tree, facing into the room, the side table beside it (south, by the arch); the rug in the
-// middle with the ornament box on it, toward the south wall (at least three
-// paces from the stand); the dog's bed in the south-east corner, by the
-// window, out of everyone's way, room enough from the walls for him to
-// turn round on it.
+// north-east corner, where people put a tree; the bookshelf on the north
+// wall for the books under the stand; the armchair against the west wall
+// level with the stand and across from it, facing it, so the cat on it
+// watches the decorating ("the armchair needs to be in a position where
+// the cat will be able to watch him put the ornaments on"), the side table
+// beside it (south); the rug in the middle with the ornament box on it,
+// toward the south wall (at least three paces from the stand); the dog's
+// bed against the east wall near the stand, out of the tree's path ("near
+// the tree stand as well and out of the path of the tree"), room enough
+// from the walls for him to turn round on it.
 //
 //   KINDS                       kind -> its module (blocks, paint; or floor, for what lies flat)
 //   furnish(box) -> { pieces: [{ name, kind, at [x, z], heading }], spots }
@@ -33,11 +36,13 @@ export function furnish({ x0, x1, z0, z1 }) {
   const pieces = [
     { kind: "stand", at: [x1 - 1.1, z1 - 1.1], heading: 0 },
     { kind: "bookshelf", at: [x0 + 1.1, z1 - WALL_HALF - bookshelf.SIZE.depth / 2], heading: Math.PI },
-    { kind: "armchair", at: [x0 + 0.53, z0 + 4.0], heading: Math.PI / 2 },
-    { kind: "side table", at: [x0 + 0.33, z0 + 3.1], heading: 0 },
-    { kind: "rug", at: [x0 + 2.1, z0 + 4.9], heading: 0 },
-    { kind: "ornament box", at: [x0 + 2.95, z0 + 3.9], heading: 0.3 },
-    { kind: "dog's bed", at: [x1 - 0.95, z0 + 1.7], heading: 0 },
+    // Angled out of the corner toward the tree (and so toward the room's south-east corner):
+    // the cat on its seat in plain view, not behind an arm.
+    { kind: "armchair", at: [x0 + 0.78, z1 - 1.08], heading: (143 * Math.PI) / 180 },
+    { kind: "side table", at: [x0 + 0.33, z1 - 2.05], heading: 0 },
+    { kind: "rug", at: [x0 + 2.3, z0 + 3.9], heading: 0 },
+    { kind: "ornament box", at: [x0 + 2.7, z0 + 3.5], heading: 0.3 },
+    { kind: "dog's bed", at: [x1 - 0.95, z1 - 4.4], heading: 0 },
   ].map((p) => ({ name: p.kind, ...p }));
   const spots = Object.assign({}, ...pieces.map((p) => KINDS[p.kind].spots?.(p) ?? {}));
   return { pieces, spots };

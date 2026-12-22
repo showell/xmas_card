@@ -88,9 +88,7 @@ function stepWorld(world, scene, n) {
   // The crew watch the set as it now is, and work the camera.
   for (const [name, me] of Object.entries(world.crew)) {
     const view = perceive(me, world, decided, heard, seen, scene);
-    // (A cut puts up another camera: a new set-up, at rest.)
     const d = choose(scene.crew[name], me, view);
-    if (d.cut) world.camera = d.cut;
     tripod.step(world.camera, d.frame);
   }
   // 6. Carried things follow.

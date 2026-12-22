@@ -1,40 +1,42 @@
-// Scenes 2a and 2b, the tree comes in: from the bagged tree mostly outside
-// the front door to the tree sprung open on the living room floor by its
-// stand, the next job (stand it up, decorate it) waiting in plain sight.
-// One take, two set-ups: 2a in the hall, looking down it at the front door;
-// a cut as he turns back from shutting it; 2b in the living room's
-// north-west corner, looking across it to the stand, the box and the
-// window. The call sheet: what the director told each actor before the
-// camera rolled. No times: each direction ends when it is true in the
-// world, and the scene takes its natural length. Where things stand at
-// "action" and at "cut" is its continuity (bring_in_continuity.mjs); its
-// marks are bring_in_marks.mjs.
+// Scene 2, the tree comes in: from the bagged tree mostly outside the
+// front door to the tree sprung open on the living room floor by its stand,
+// the next job (stand it up, decorate it) waiting in plain sight. One take,
+// one set-up, no cut (Steve 12-22): a tripod in the living room's
+// south-east corner, half a metre out from the south wall; it opens on him
+// in the front doorway, seen through the arch, and pans with him across
+// the room to the stand. The call sheet: what the director told each actor
+// before the camera rolled. No times: each direction ends when it is true
+// in the world, and the scene takes its natural length. Where things stand
+// at "action" and at "cut" is its continuity (bring_in_continuity.mjs);
+// its marks are bring_in_marks.mjs.
 //
 //   Husband: you're just inside the door, the bagged tree trailing behind you
-//            by its butt, your eyes on the stand you're making for. Drag it in and straight into the living room till
-//            it's all in, and set it down; then back to the door and swing it
-//            shut, quick (it bangs: it's snowing). Back for the tree: take the
-//            butt and drag it across the room to the stand in its corner, and
-//            set it down there. Round to its far side, by its middle, and pull
-//            your bow: stand clear (you've learned), and step back as it
-//            springs. Then look over the job: the stand, then the box. No ham:
-//            neutral and capable. Face the way you go; you never look into the lens.
-//   Dog:     you're lying on your bed, calm again since the second sproing.
-//            Watch your owner (your own nature). When the tree springs open,
-//            flinch: a jolt, a scoot back, and settle. You never run.
-//   Cat:     you're off camera, at the hall's far end. Plotting: once all the
-//            tree is in the house, come down the hall and in, along the wall,
-//            at an easy trot (never your full speed), and up onto the armchair; settle there, facing
-//            the tree. When it springs open, only your ears react.
+//            by its butt, your eyes on the stand you're making for. Drag it in,
+//            through the arch and across the room to the stand in its corner,
+//            and set it down there. (Leave the door; it doesn't matter.) Round
+//            to its far side, by its middle, and pull your bow: stand clear
+//            (you've learned), and step back as it springs. Then look over the
+//            job: the stand, then the box. No ham: neutral and capable. Face the
+//            way you go; never play to the lens (if your look happens to meet
+//            it, fine: Steve 12-22, "a happy coincidence").
+//   Dog:     you're lying on your bed by the stand, calm again since the second
+//            sproing. Watch your owner (your own nature). When the tree springs
+//            open, flinch: a jolt, a scoot back, and settle. You never run.
+//   Cat:     you're off camera, in the hall just past the arch. Plotting: once
+//            the tree is through the arch, in you come, quick and agile, past
+//            his feet and up the west wall, and up onto the armchair before he
+//            has it to the stand; settle there, facing the tree. You're in
+//            control. When it springs open, only your ears react.
 //   Wife:    in the kitchen, unseen.
 //
-//   Camera:  2a, hold the front door and the arch beside it. When all of the
-//            tree is in the house, cut to 2b: keep him and the tree in frame
-//            (and the cat, once he's on the armchair), unhurried; once the bow
-//            comes undone, the stand and the box too: the next job.
+//   Camera:  keep him and the tree in frame, unhurried, panning and zooming
+//            as he goes ("always keep our guy in frame as well as the pets
+//            (once in scene)"): the dog and the cat from the moment each is in
+//            your frame. Once the bow comes undone, the stand and the box too:
+//            the next job.
 //
-// Retakes (the director's): when the bow comes undone, the front door is
-// shut, the cat is on the armchair, and the dog lies on his bed.
+// Retakes (the director's): when the bow comes undone, the cat is on the
+// armchair and the dog lies on his bed.
 //
 // It ends with the tree open on the floor by the stand, the bag in a heap
 // past its tip, him standing beside it, the dog on his bed and the cat on
@@ -45,7 +47,7 @@ import * as dog from "../actors/dog.mjs";
 import * as cat from "../actors/cat.mjs";
 import * as operator from "../crew/indoor_operator.mjs";
 import * as continuity from "./bring_in_continuity.mjs";
-import { CAMERAS, CAT_WAY, CAT_FACING, allIn } from "./bring_in_marks.mjs";
+import { CAT_WAY, CAT_FACING, throughTheArch } from "./bring_in_marks.mjs";
 import { SPOTS } from "../world/places.mjs";
 import { saw } from "../world/cues.mjs";
 import { dist } from "../world/ground.mjs";
@@ -56,8 +58,6 @@ import { firstCollisionIndoors } from "../world/solids_indoors.mjs";
 import { drawIndoors } from "../draw/indoors.mjs";
 
 export const name = "the tree comes in";
-// Walking, with nothing in his hands, he goes this many times his usual quickness (husband/limits.mjs).
-const BRISK = 1.3;
 export const draw = drawIndoors;
 export const free = [stepDoor, stepSprings];
 export const collision = firstCollisionIndoors;
@@ -68,12 +68,9 @@ export const cast = {
   husband: { ...husband, steps: [
     // His eyes on where he is going, the stand (we see his face; never into the lens).
     { do: "drags it in", looking: "the stand", glances: { dog: 0.75 } },
-    // As he lets go, his eyes go to the door he left open (it's snowing): his head leads his turn.
-    { do: "sets it by the stand", looking: "at the door" },
-    { do: "goes to the door", looking: "at the door", quick: BRISK },
-    { do: "shuts the door" },
-    // Back in, a glance at his dog by the window, then his eyes on the stand, the job ahead.
-    { do: "goes to the bow", looking: "the stand", glances: { dog: 0 }, quick: BRISK },
+    { do: "sets it by the stand", looking: "tree" },
+    // Round to the bow, a glance at his dog by the stand, his eyes on the tree.
+    { do: "goes to the bow", looking: "tree", glances: { dog: 0 } },
     { do: "pulls the bow", looking: "tree" },
     { do: "looks over the job", glances: { "the stand": 0.05, "the ornament box": 0.5 } },
   ] },
@@ -81,26 +78,22 @@ export const cast = {
     { do: "flinches", from: "tree", cue: saw("the bow comes undone"), react: 0.1 },
   ] },
   cat: { ...cat, steps: [
-    { do: "walks to", way: CAT_WAY, cue: allIn, react: 0.2 },
+    { do: "runs to", way: CAT_WAY, cue: throughTheArch, react: 0.2 },
     { do: "jumps up", to: "on the armchair", onto: SEAT, facing: CAT_FACING },
   ] },
 };
 
+const PETS = ["dog", "cat"];
 export const crew = {
   operator: { ...operator, steps: [
-    { do: "keeps", keep: ["in the doorway", "arch, front end"], fov: 54, until: allIn },
-    { do: "cuts to", to: CAMERAS.room },
-    { do: "keeps", keep: ["husband", "tree"], fov: 66, until: saw("the cat settles on the armchair") },
-    { do: "keeps", keep: ["husband", "tree", "cat"], fov: 66, until: saw("the bow comes undone") },
+    { do: "keeps", keep: ["husband", "tree"], also: PETS, fov: 54, until: saw("the bow comes undone") },
     // The next job in plain sight: the stand and the box, as he looks them over.
-    { do: "keeps", keep: ["husband", "tree", "cat", "the stand", "the ornament box"], fov: 66 },
+    { do: "keeps", keep: ["husband", "tree", "the stand", "the ornament box"], also: PETS, fov: 54 },
   ] },
 };
 
-const stepOf = (n) => cast.husband.steps.findIndex((s) => s.do === n);
 export const retakes = {
   "the bow comes undone": [
-    { expect: "the front door is shut", holds: (w) => w.door.angle === 0 },
     { expect: "the cat is on the armchair", holds: (w) => !w.actors.cat.flight && w.actors.cat.y > SEAT - 0.01 },
     { expect: "the dog lies on his bed", holds: (w) => w.actors.dog.down && dist([w.actors.dog.x, w.actors.dog.z], SPOTS["the dog's bed"]) < 0.5 },
   ],

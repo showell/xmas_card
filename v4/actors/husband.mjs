@@ -48,9 +48,9 @@
 //                       off the truck, for all to see
 //     "drops it"        lets go there, and the butt drops ("the tree goes down")
 //     "takes a break"   straightens up, his arms hanging
-//   bringing the tree in (scenes 2a and 2b; husband/bring_in/routine.mjs), phase by phase:
-//     "drags it in", "sets it by the stand", "goes to the door", "shuts the door",
-//     "goes to the bow", "pulls the bow", "looks over the job"
+//   bringing the tree in (scene 2; husband/bring_in/routine.mjs), phase by phase:
+//     "drags it in", "sets it by the stand", "goes to the bow", "pulls the bow",
+//     "looks over the job"
 //   A routine direction's `quick` plays it that many times as quick;
 //   its `looking` ("tree": his eyes on it) and `glances` ({ dog, sidewalk, road, tree }: the
 //   share of the way through it he looks) are the director's: his body
@@ -104,7 +104,7 @@ export const tasks = {
   "drags it": plays("drags it", "drags it", { first: "the tree is off the truck" }),
   "drops it": plays("drops it", "drops it", { first: "the tree goes down" }),
   "takes a break": plays("takes a break", "takes a break"),
-  // Scenes 2a and 2b: bringing the tree in, played from its own routine (husband/bring_in/).
+  // Scene 2: bringing the tree in, played from its own routine (husband/bring_in/).
   ...bringInTasks,
 };
 

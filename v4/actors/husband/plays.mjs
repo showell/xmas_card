@@ -5,7 +5,7 @@
 //
 //   routineFor(view) -> routine          his routine, for the truck and his call sheet
 //   playsFrom(routineOf) -> plays        the same for another routine (routineOf(view) -> routine):
-//                                        scenes 2a and 2b's (bring_in/plays.mjs)
+//                                        scene 2's (bring_in/plays.mjs)
 //   plays(first, last, { first: event }?) -> task
 //     A task playing his routine's phases `first` through `last` (PHASES), from the frame he
 //     starts it, at the direction's quickness (limits.mjs; but while the tree tips on its own,
@@ -41,6 +41,6 @@ export function playsFrom(routineOf) {
     const head = s.looking && !why && !(me.glance && view.t < me.glance.until && me.glance.at !== s.looking) ? eyesOn(me, view, s.looking) : looks(me, view, why, false);
     const started = event && !mem.started ? ((mem.started = true), [{ name: event }]) : [];
     return { placed: { body: { ...f.body, speed: f.body.speed * q }, pose: f.pose }, tree: f.tree, sounds: f.sounds, pose: { headTurn: head.headTurn ?? 0, headTilt: head.headTilt ?? f.pose.headTilt },
-      events: f.events?.length ? [...started, ...f.events] : started, door: f.door, springs: f.springs };
+      events: f.events?.length ? [...started, ...f.events] : started, springs: f.springs };
   };
 }
