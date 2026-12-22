@@ -8,7 +8,7 @@
 // (docs/depth-order.md), by geometry: the house's slabs and the front
 // door's panel (house/slabs.mjs), the furniture (house/furnishings.mjs,
 // furniture/), each part of the husband (his_parts.mjs), the tree, the
-// bag, the dog and the cat. A frame that can't be ordered stops, naming
+// bag, the wife, the dog and the cat. A frame that can't be ordered stops, naming
 // the pieces.
 //
 //   drawIndoors(f, camera, ctx, W, H)   as draw.mjs drawFrame
@@ -30,7 +30,8 @@ import { screenPoly, fillPoly } from "./polygons.mjs";
 import { coverOrder } from "./cover_order.mjs";
 import { figure } from "./figures.mjs";
 import { hisParts } from "./his_parts.mjs";
-import { treeHull, dogHull, catHull } from "./hulls.mjs";
+import { treeHull, dogHull, catHull, robotHull } from "./hulls.mjs";
+import { robotPose } from "./figures.mjs";
 import { snowThrough } from "./snow.mjs";
 
 const INSIDE_WALL = "#efe0c0", DOOR = "#6e3524", SHADE = "#f3dca0";
@@ -89,6 +90,8 @@ export function paintOrderIndoors(f, camera, W, H) {
   if (f.bag && f.bag.off >= 1) objects.push({ name: "bag", pieces: bagBlocks(f.bag).map((b) => b.solid), draw: (ctx) => paintBag(ctx, cam, f.bag) });
   const a = f.actors;
   if (a.husband) objects.push(...hisParts(cam, a.husband, t));
+  // (Her hull stops short of her hand, as the sim's: a hand on the knob is no overlap.)
+  if (a.wife) objects.push({ ...figure(cam, "wife", a.wife, t), name: "wife", pieces: robotHull(a.wife, robotPose("wife", a.wife, 1), 1, false) });
   if (a.dog) objects.push({ ...figure(cam, "dog", a.dog, t), name: "dog", pieces: [dogHull(a.dog, t)] });
   // (The cat ordered by his solid hull, the sim's: he lies on what he lies on, touching it.)
   if (a.cat) objects.push({ ...figure(cam, "cat", a.cat, t), name: "cat", pieces: [catHull(a.cat, t, false)] });

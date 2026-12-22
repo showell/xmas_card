@@ -1,4 +1,5 @@
-// The rug in the middle of the room: flat on the floor, painted with it
+// The rug, long, from the room's middle up to the tree stand (where he will
+// stand to decorate: his feet on it make the static for the ornaments): flat on the floor, painted with it
 // (no hull: feet stand on it). Metres; it lies along `heading`.
 //
 //   SIZE                     its width and length, its border's width
@@ -6,7 +7,7 @@
 
 import { screenPoly, fillPoly } from "../draw/polygons.mjs";
 
-export const SIZE = { width: 1.8, length: 2.6, border: 0.12 };
+export const SIZE = { width: 1.8, length: 4.0, border: 0.12 };
 const FIELD = "#9b3d3d", BORDER = "#d8c29a";
 
 export function floor(ctx, cam, { at, heading }) {

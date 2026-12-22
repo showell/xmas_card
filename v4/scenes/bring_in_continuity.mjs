@@ -12,8 +12,8 @@
 // right hand, most of it still out on the step; the front door open against
 // its stop, as he left it; the dog lying on his bed by the stand
 // (he bolted in at the second sproing, and has calmed down since); the cat
-// off camera, at the hall's far end, by the kitchen; she is in the kitchen,
-// unseen. The truck stands parked on the driveway, seen through the door.
+// off camera in the hall just past the arch, she beside him, both hidden by
+// the hall's wall. The truck stands parked on the driveway, seen through the door.
 
 import * as husband from "../actors/husband.mjs";
 import * as dog from "../actors/dog.mjs";
@@ -24,7 +24,8 @@ import { SPOTS } from "../world/places.mjs";
 import { ends } from "../props/tree.mjs";
 import { headingTo } from "../world/ground.mjs";
 import { bringInFor } from "../actors/husband/bring_in/plays.mjs";
-import { CAMERA, CAT_WAY } from "./bring_in_marks.mjs";
+import { CAMERA, CAT_WAY, WIFE_START } from "./bring_in_marks.mjs";
+import * as wife from "../actors/wife.mjs";
 import { LIFTED as LIFTED_TRUCK } from "../props/truck_size.mjs";
 
 export function start() {
@@ -41,6 +42,8 @@ export function start() {
       dog: { ...dog.start("the dog's bed", headingTo(SPOTS["the dog's bed"], SPOTS["arch, front end"]), "lying", "husband"), down: true, attention: "lying" },
       // (At the hall's far end, beyond the arch, out of sight, standing, watching.)
       cat: { ...cat.start("sill", Math.PI), x: CAT_WAY[0][0], z: CAT_WAY[0][1], y: 0 },
+      // (In the hall beside him, hidden by its wall, facing down it to the door.)
+      wife: { ...wife.start("at the door", Math.PI), x: WIFE_START[0], z: WIFE_START[1], at: null },
     },
   };
 }
@@ -54,5 +57,6 @@ export function end(world) {
     husband: { ...pick(a.husband), pose: a.husband.pose },
     dog: { ...pick(a.dog), posture: a.dog.posture },
     cat: { ...pick(a.cat), y: a.cat.y },
+    wife: pick(a.wife),
   };
 }

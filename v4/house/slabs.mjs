@@ -12,6 +12,9 @@
 //   slabs(plan) -> [block]       every wall's slabs (draw/block.mjs), named by wall and place
 //   doorPanel(plan, angle) -> block   the front door's panel, swung in `angle` radians
 //   panelEdge(plan, angle) -> [x, z]  its free edge (where a hand takes it), the middle of its thickness
+//   panelKnob(plan, angle, face) -> [x, z]   where a hand holds a knob: KNOB_IN from the free edge,
+//                                the hand's breadth off the panel; `face` +1 the face toward the outdoors
+//                                when shut (east, swung open), -1 the other
 //   OPENING_HEIGHT               each opening's height, by its name
 
 import { block } from "../draw/block.mjs";
@@ -68,6 +71,12 @@ export function panelEdge(plan, angle) {
   const d = plan.door, [hx, hz] = d.hinge, len = d.width - 0.01;
   return [hx + Math.cos(angle) * len - Math.sin(angle) * PANEL / 2, hz + HUNG + Math.sin(angle) * len + Math.cos(angle) * PANEL / 2];
 }
+const KNOB_IN = 0.07, HELD_OFF = 0.06;
+export function panelKnob(plan, angle, face) {
+  const [ex, ez] = panelEdge(plan, angle), u = [Math.cos(angle), Math.sin(angle)], n = [Math.sin(angle) * face, -Math.cos(angle) * face], off = PANEL / 2 + HELD_OFF;
+  return [ex - u[0] * KNOB_IN + n[0] * off, ez - u[1] * KNOB_IN + n[1] * off];
+}
+
 export function doorPanel(plan, angle) {
   const d = plan.door, [hx, hz] = d.hinge, t = PANEL, len = d.width - 0.02, pz = hz + HUNG;
   const dir = [Math.cos(angle), 0, Math.sin(angle)], n = [-Math.sin(angle), 0, Math.cos(angle)];

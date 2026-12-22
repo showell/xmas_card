@@ -9,7 +9,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { run } from "../world/sim.mjs";
 import * as scene from "../scenes/bring_in.mjs";
-import { throughTheArch } from "../scenes/bring_in_marks.mjs";
+import { throughTheArch, MARKS } from "../scenes/bring_in_marks.mjs";
 import { PLAN } from "../world/plan.mjs";
 import { SPOTS } from "../world/places.mjs";
 import { dist } from "../world/ground.mjs";
@@ -20,6 +20,8 @@ import { apart } from "../world/boxes.mjs";
 import { lens } from "../crew/tripod.mjs";
 import { project } from "../crew/projection.mjs";
 import { roomAt } from "../world/places.mjs";
+import { robotPose } from "../draw/figures.mjs";
+import { rig } from "../draw/robot/rig.mjs";
 import { paintOrderIndoors } from "../draw/indoors.mjs";
 
 const take = run(scene), F = take.frames;
@@ -59,12 +61,36 @@ test("the cat waits till the tree is through the arch, and is up on the armchair
   for (const f of F.slice(0, cue)) assert.ok(dist(cat(f), cat(F[0])) < 0.01, `the cat moves before the tree is all in, at ${f.t} s`);
 });
 
+// Her right hand, where it is drawn (draw/figures.mjs, draw/robot/rig.mjs).
+const herHand = (f) => { const o = f.actors.wife; return rig(o, robotPose("wife", o, 1), 1).arms[1].hand; };
+test("Steve: \"when her hand touches the doorknob, she must still be in frame (including her actual hand)\": in frame, and seen through the arch", () => {
+  const touch = when("she touches the knob");
+  assert.ok(touch > 0, "her hand never touches the knob");
+  const f = F[touch], h = herHand(f), C = f.camera.position, s = project(lens(f.camera), 1600, 900).project(h);
+  assert.ok(s && s.x >= 0 && s.x <= 1600 && s.y >= 0 && s.y <= 900, "her hand is out of frame as it touches the knob");
+  assert.ok(inFrame(f, "wife", 1.6, true), "she isn't all in frame as her hand touches the knob");
+  // The lens's line to her hand crosses the hall's wall through the arch's opening.
+  const t = (PLAN.living.x0 - C[0]) / (h[0] - C[0]), z = C[2] + t * (h[2] - C[2]), y = C[1] + t * (h[1] - C[1]);
+  assert.ok(z > PLAN.F && z < PLAN.openings.arch.b && y < 2.3, "a wall hides her hand from the camera");
+});
+
+test("Steve: \"as soon as she actually pushes the door, the cameraman should tighten the focus to take her out of frame\": the push after the touch; her out of frame within 1.5 s; the door shut at cut", () => {
+  const touch = when("she touches the knob"), push = when("she pushes the door");
+  assert.ok(push >= touch && touch > 0, "she pushes before her hand is on the knob");
+  const gone = F.findIndex((f, i) => i > push && !inFrame(f, "wife", 1.6));
+  assert.ok(gone > 0 && F[gone].t - F[push].t <= 1.5, `she is still in frame ${gone > 0 ? (F[gone].t - F[push].t).toFixed(2) : "for ever"} s after her push`);
+  assert.equal(F[F.length - 1].door.angle, 0, "the door is open at cut");
+});
+
 test("only after the bow is pulled does the tree spring open, and it ends open by the stand, the bag past its tip", () => {
   const bow = when("the bow comes undone");
   for (const f of F.slice(0, bow)) assert.equal(f.tree.sprungFor, undefined, `the tree is open before the bow is pulled, at ${f.t} s`);
   const last = F[F.length - 1], b = pointAt(last.tree, 0);
   assert.ok(last.tree.sprungFor > 0 && last.bag, "the tree hasn't sprung open at cut");
-  assert.ok(dist([b[0], b[2]], SPOTS["the stand"]) < 1.3, "the tree's butt isn't by the stand at cut");
+  // By the stand (his own stop: bring_in_marks.mjs byTheStand), and not quite up to it (Steve:
+  // "he doesn't carry the tree quite so close to the stand").
+  const off = dist([b[0], b[2]], SPOTS["the stand"]);
+  assert.ok(MARKS.byTheStand(last.tree) && off > 1.25, `the tree's butt is ${off.toFixed(2)} m from the stand at cut`);
 });
 
 test("the dog flinches at the spring but never runs", () => {

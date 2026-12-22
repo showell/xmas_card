@@ -6,6 +6,8 @@
 //
 //   coastsTo(angle, omega) -> angle        where it comes to rest
 //   speedToCoast(angle, target) -> omega   the opening speed that rests it at `target`
+//   speedToShut(angle) -> omega            the least shutting speed (negative) that coasts it
+//                                          to its frame, where it latches
 
 import { DT } from "../world/clock.mjs";
 import { swingOn, FRONT_DOOR } from "./door_opening.mjs";
@@ -28,4 +30,12 @@ export function speedToCoast(angle, target) {
   let lo = 0, hi = 10;
   for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (coastsTo(angle, mid) < target) lo = mid; else hi = mid; }
   return hi;
+}
+
+// The least shutting speed (negative) that, let go at `angle`, coasts it all
+// the way to its frame: a bisection between 0 and 10 radians a second.
+export function speedToShut(angle) {
+  let lo = 0, hi = 10;
+  for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (coastsTo(angle, -mid) > 0) lo = mid; else hi = mid; }
+  return -hi;
 }

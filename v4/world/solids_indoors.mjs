@@ -1,6 +1,6 @@
 // The world is solid indoors too (docs/depth-order.md, section 7): each
 // frame the sim asks for the first collision among what moves indoors (the
-// husband, the tree, the dog, the cat) and everything they could pass into
+// husband, the wife, the tree, the dog, the cat) and everything they could pass into
 // (the house's slabs and the front door's panel, house/slabs.mjs; the
 // furniture, house/furnishings.mjs; each other), by the same hulls the
 // painter orders (draw/hulls.mjs), and stops the scene on one, naming the
@@ -28,6 +28,7 @@ const DOOR = (angle) => ({ name: "front door", pieces: [doorPanel(PLAN, angle).s
 export function firstCollisionIndoors(world) {
   const a = world.actors, movers = [];
   if (a.husband) movers.push({ name: "husband", pieces: robotHull(a.husband, robotPose("husband", a.husband, SCALE), SCALE, false) });
+  if (a.wife) movers.push({ name: "wife", pieces: robotHull(a.wife, robotPose("wife", a.wife, 1), 1, false) });
   if (world.tree) movers.push({ name: "tree", pieces: treeHull(world.tree) });
   if (a.dog) movers.push({ name: "dog", pieces: [Object.assign(dogHull(a.dog, world.t), { name: "body" })] });
   // (His tail bends round what it meets: draw/hulls.mjs catHull.)

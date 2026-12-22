@@ -6,7 +6,8 @@
 //   ARM_REACH                      how far her hand reaches, metres
 //   start(spot, heading, { holdingKnob }) -> me
 //   tasks                          walk (`to`, a spot), "turns to" (`heading`), and
-//                                  her door tasks (wife/door_tasks.mjs)
+//                                  her door tasks (wife/door_tasks.mjs; indoors,
+//                                  wife/shuts_inside.mjs)
 //   standing(me, view)             still, watching the dog at the door
 //   reachesKnob(me, angle) -> bool  can her hand reach the knob, the door
 //                                  open `angle` radians
@@ -31,6 +32,7 @@ import { followPath } from "../pace/follow_path.mjs";
 import { turnedTo } from "../pace/turning.mjs";
 import { doorEdge } from "../house/door_opening.mjs";
 import { doorTasks } from "./wife/door_tasks.mjs";
+import { shutsInside } from "./wife/shuts_inside.mjs";
 import { watchesDog } from "./wife/watches_dog.mjs";
 
 export const name = "wife";
@@ -62,6 +64,7 @@ export const tasks = {
     return { walk: { speed: 0, heading: s.heading }, pose: { reach: 0, headTilt: 0 }, done: turnedTo(me, s.heading, 0.06, 0.15) };
   },
   ...doorTasks(gait),
+  ...shutsInside(gait),
 };
 
 // Standing: still, her hand on the knob if she has it; at the door with her

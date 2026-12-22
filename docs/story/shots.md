@@ -114,7 +114,11 @@ north-east corner. The door stays open ("We can cut the closing of the
 door"). Once the tree is through the arch the cat dashes in from the hall,
 past his feet and up the west wall, and onto the armchair before he has
 the tree to the stand ("There is no way a cat should lose a race with
-somebody carrying a heavy christmas tree"). He sets it down, goes round to
+somebody carrying a heavy christmas tree"). On the same cue the wife comes
+from the same spot in the hall and shuts the door behind him: the camera
+keeps wide, her in it, till her hand is on the knob, holds her just long
+enough to see her push it, then tightens, eager to get back to the real
+action. He sets it down, not quite up to the stand, goes round to
 its west side and pulls his bow, standing clear, and it springs open; the
 dog, on his bed by the tree, flinches; the cat's ears are his only
 reaction. It ends on the next job in plain sight: him looking from the

@@ -27,27 +27,32 @@
 //            his feet and up the west wall, and up onto the armchair before he
 //            has it to the stand; settle there, facing the tree. You're in
 //            control. When it springs open, only your ears react.
-//   Wife:    in the kitchen, unseen.
+//   Wife:    you're in the hall beside the cat, out of sight. On the cat's cue,
+//            come down to the door he left open, take its knob and send it shut
+//            with one push (it latches), and go back up the hall.
 //
 //   Camera:  keep him and the tree in frame, unhurried, panning and zooming
 //            as he goes ("always keep our guy in frame as well as the pets
 //            (once in scene)"): the dog and the cat from the moment each is in
-//            your frame. Once the bow comes undone, the stand and the box too:
-//            the next job.
+//            your frame. Keep it wide, her in it too, till her hand is on the
+//            knob, and hold her just long enough to see her push the door; then
+//            tighten, eager to get back to the real action, and let her go.
+//            Once the bow comes undone, the stand and the box too: the next job.
 //
 // Retakes (the director's): when the bow comes undone, the cat is on the
 // armchair and the dog lies on his bed.
 //
-// It ends with the tree open on the floor by the stand, the bag in a heap
+// It ends with the tree open on the floor by the stand (not quite up to it), the front door shut, the bag in a heap
 // past its tip, him standing beside it, the dog on his bed and the cat on
 // the armchair.
 
 import * as husband from "../actors/husband.mjs";
 import * as dog from "../actors/dog.mjs";
 import * as cat from "../actors/cat.mjs";
+import * as wife from "../actors/wife.mjs";
 import * as operator from "../crew/indoor_operator.mjs";
 import * as continuity from "./bring_in_continuity.mjs";
-import { CAT_WAY, CAT_FACING, throughTheArch } from "./bring_in_marks.mjs";
+import { CAT_WAY, CAT_FACING, throughTheArch, WIFE_STANCE, WIFE_BACK } from "./bring_in_marks.mjs";
 import { SPOTS } from "../world/places.mjs";
 import { saw } from "../world/cues.mjs";
 import { dist } from "../world/ground.mjs";
@@ -77,6 +82,11 @@ export const cast = {
   dog: { ...dog, steps: [
     { do: "flinches", from: "tree", cue: saw("the bow comes undone"), react: 0.1 },
   ] },
+  wife: { ...wife, steps: [
+    { do: "goes to", to: WIFE_STANCE, facing: Math.PI, cue: throughTheArch, react: 0.2 },
+    { do: "pushes the door shut", most: 15 },
+    { do: "goes to", to: WIFE_BACK },
+  ] },
   cat: { ...cat, steps: [
     { do: "runs to", way: CAT_WAY, cue: throughTheArch, react: 0.2 },
     { do: "jumps up", to: "on the armchair", onto: SEAT, facing: CAT_FACING },
@@ -86,6 +96,8 @@ export const cast = {
 const PETS = ["dog", "cat"];
 export const crew = {
   operator: { ...operator, steps: [
+    // Wide, her in it, till she has her hand on the knob and has pushed the door.
+    { do: "keeps", keep: ["husband", "tree", "wife"], also: PETS, fov: 75, until: saw("she pushes the door") },
     { do: "keeps", keep: ["husband", "tree"], also: PETS, fov: 54, until: saw("the bow comes undone") },
     // The next job in plain sight: the stand and the box, as he looks them over.
     { do: "keeps", keep: ["husband", "tree", "the stand", "the ornament box"], also: PETS, fov: 54 },
@@ -94,6 +106,7 @@ export const crew = {
 
 export const retakes = {
   "the bow comes undone": [
+    { expect: "the front door is shut", holds: (w) => w.door.angle === 0 },
     { expect: "the cat is on the armchair", holds: (w) => !w.actors.cat.flight && w.actors.cat.y > SEAT - 0.01 },
     { expect: "the dog lies on his bed", holds: (w) => w.actors.dog.down && dist([w.actors.dog.x, w.actors.dog.z], SPOTS["the dog's bed"]) < 0.5 },
   ],
@@ -108,7 +121,7 @@ export const primary = () => "husband";
 // and calls cut.
 export function over(world) {
   const a = world.actors, done = (n) => a[n].step >= cast[n].steps.length;
-  const settled = done("husband") && done("dog") && done("cat") && (world.tree.sprungFor ?? 0) > SETTLED && Object.values(a).every((x) => Math.abs(x.speed) < 0.02);
+  const settled = done("husband") && done("dog") && done("cat") && done("wife") && (world.tree.sprungFor ?? 0) > SETTLED && Object.values(a).every((x) => Math.abs(x.speed) < 0.02);
   if (settled && world.cutAt === undefined) world.cutAt = world.t + 1.0;
   return world.cutAt !== undefined && world.t >= world.cutAt;
 }
