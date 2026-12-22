@@ -11,13 +11,15 @@
 //   GLANCE                          how long a glance holds, seconds
 //   looks(me, view, why) -> { headTurn, headTilt, twist } or {}   his head (and
 //     shoulders) this frame, or nothing when he isn't glancing;
-//     `why` starts a glance: "dog", "road", "sidewalk" or "tree" (or nothing). Writes
+//     `why` starts a glance: "dog", "road", "sidewalk", "tree" or a named spot (world/places.mjs
+//     SPOTS: "the stand", "the ornament box") (or nothing). Writes
 //     `me.glance` ({ at, until }) and `me.sawDogUp`.
 //   eyesOn(me, view, at) -> the same, looking at `at` all along ("tree": the
 //     part of it nearest him)
 
 import { wrap } from "../../world/ground.mjs";
 import { KERB } from "../../outside/sidewalk.mjs";
+import { SPOTS } from "../../world/places.mjs";
 import { LENGTH, pointAt } from "../../props/tree.mjs";
 import { stationNearest } from "../../props/tree.mjs";
 
@@ -38,6 +40,8 @@ function point(me, world, at) {
   if (at === "dog") { const d = world.actors.dog; return d ? [d.x, 0.4, d.z] : null; }
   if (at === "tree") return pointAt(world.tree, Math.max(0, Math.min(LENGTH, stationNearest(world.tree, [me.x, 0, me.z]))));
   if (at === "sidewalk") return [me.x, 0.5, KERB - SIDEWALK_IN];
+  // A named spot indoors (the stand, the ornament box): low, where the thing stands.
+  if (SPOTS[at]) return [SPOTS[at][0], 0.3, SPOTS[at][1]];
   return [me.x + DOWN_THE_ROAD, 1.0, 0];
 }
 

@@ -10,6 +10,7 @@
 //   hipFor(hips, feet) -> metres           his hips' height, his feet where they are
 //   leanTo(hand, hips, h, hip) -> radians  the least lean that brings `hand` within his reach
 //   hang(body) -> [x, y, z]                his left hand hanging, a little forward
+//   hangRight(body) -> [x, y, z]           his right hand the same
 //   elbowBack(body) -> [x, y, z]           an elbow bent back (bent()'s hint)
 //   outward(body) -> [x, y, z]             an elbow out to his right and back, a little up
 
@@ -43,5 +44,6 @@ export function leanTo(hand, hips, h, hip) {
   throw new Error("[drag plan] the butt is past his reach, however he leans");
 }
 export const hang = (b) => add(b.shoulders[0], add([0, -0.93 * (U + F), 0], mul(b.forward, 0.1)));
+export const hangRight = (b) => add(b.shoulders[1], add([0, -0.93 * (U + F), 0], mul(b.forward, 0.1)));
 export const elbowBack = (b) => mul(b.forward, -1);
 export const outward = (b) => add(mul(b.right, 0.6), add(mul(b.forward, -0.6), [0, 0.3, 0]));

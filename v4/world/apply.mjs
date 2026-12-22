@@ -1,6 +1,7 @@
 // The sim's step 5 for one actor: his decision `d` applied to his body and
 // to the world (the truck he drives, the door he pushes, the tree his plan
-// moves), and his sounds and events made, for the next frame.
+// moves, or lets spring open: `springs`), and his sounds and events made,
+// for the next frame.
 //
 //   apply(world, me, d, cast)
 //
@@ -17,6 +18,7 @@ import { easeNumbers } from "./ease.mjs";
 import { stepWalker } from "./body.mjs";
 import { clearance } from "./ways.mjs";
 import * as truck from "../props/truck.mjs";
+import { springs } from "../props/tree_springs.mjs";
 
 export function apply(world, me, d, cast) {
   if (d.drive) truck.step(world.truck, d.drive);
@@ -47,6 +49,8 @@ export function apply(world, me, d, cast) {
   if (d.door) world.door.push = d.door;
   // A tree moved by a plan is where the plan has it (`placed`: its own physics wait).
   if (d.tree) world.tree = { ...d.tree, placed: true };
+  // The bow pulled, the tree springs open, a free object again (props/tree_springs.mjs).
+  if (d.springs) world.tree = { ...springs(world.tree), placed: false, resting: true };
   if (d.dismount) { me.riding = false; me.gettingOut = true; }
   for (const s of d.sounds ?? []) world.sounds.push(s);
   for (const e of d.events ?? []) world.events.push(e);

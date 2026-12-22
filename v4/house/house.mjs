@@ -68,12 +68,12 @@ export function place(x0, F) {
     ["by the oven", "kitchen doorway, kitchen side"], ["kitchen doorway, kitchen side", "kitchen doorway, hall side"],
     ["kitchen doorway, hall side", "hall north"], ["hall north", "hall south"], ["hall south", "at the door"], ["at the door", "out on the step"],
 
-    ["dog's bed", "hall south"], ["dog waits", "arch, front end"], ["arch, front end", "inside the doorway"], ["inside the doorway", "doorstep"],
+    ["dog waits", "arch, front end"], ["arch, front end", "inside the doorway"], ["inside the doorway", "doorstep"],
   ];
   return {
     F, B, eaves: SIZE.ceiling + 0.3, box, wing,
     garage: g, bedroom: bed.box, bathroom: bath.box, kitchen: kit.box, hall: hallBox, living: living.box,
-    door: fd.door, windows: [bed.window, living.window], sill: living.sill,
+    door: fd.door, windows: [bed.window, living.window], sill: living.sill, furniture: living.furniture.pieces,
     openings, doors, walls, edges,
     spots: { ...fd.spots, ...h.spots, ...kit.spots, ...living.spots },
     rooms: { garage: g.box, bedroom: bed.box, bathroom: bath.box, kitchen: kit.box, hall: hallBox, "living room": living.box },

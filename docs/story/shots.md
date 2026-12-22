@@ -98,6 +98,23 @@ says otherwise.
 
 Only some of its shots are decided so far.
 
+### The tree comes in (scenes 2a and 2b, filmed first, Steve 12-22)
+
+A fade in from the outdoors, a little time after: the bagged tree mostly
+outside the front door, him just inside, dragging it.
+
+- **2a, the threshold.** In the hall, looking down it at the front door:
+  he drags it in, pivoting it round the door's east jamb, and through the
+  arch beside the door into the living room. Cut once all of it is in.
+- **2b, the living room.** From its north-west corner, looking across it
+  to the window: he drags it to the stand in the north-east corner and
+  sets it down; goes back to shut the door (it bangs, off screen); comes
+  back and pulls his bow, standing clear, and it springs open. The cat
+  comes in from the hall once the tree is all in, and settles on the
+  armchair before the bow; the dog flinches on his bed at the spring; the
+  cat's ears are his only reaction. It ends on the next job in plain sight:
+  him looking from the tree to the stand to the box of ornaments.
+
 ### The re-hang and the kitchen
 
 - **The first split opens as a box.** In the calm, patient re-hang, a

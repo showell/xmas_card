@@ -40,12 +40,16 @@
 </div>
 <script type="module">
 import { run } from "./world/sim.mjs";
-import * as scene from "./scenes/arrival.mjs";
+import { SCENES } from "./scenes/index.mjs";
 import { drawFrame } from "./draw/draw.mjs";
 import { lens as lensOf } from "./crew/tripod.mjs";
 import { project } from "./crew/projection.mjs";
 
 const params = new URLSearchParams(location.search), still = params.has("still");
+// The scene: ?scene=2 (scenes/index.mjs), scene 1a if none is named.
+const scene = SCENES[params.get("scene") ?? "1a"];
+if (!scene) throw new Error(`no scene "${params.get("scene")}"`);
+const draw = scene.draw ?? drawFrame;
 if (still) document.body.classList.add("still");
 // The take, and the movie: its frames from the moment the camera rolls.
 const take = run(scene);
@@ -69,7 +73,7 @@ let playing = false, startedAt = 0, startedFrom = 0;
 function show(at) {
   m = Math.max(0, Math.min(seconds, at));
   const f = frames[Math.min(frames.length - 1, Math.round(m / take.dt))];
-  drawFrame(f, lensOf(f.camera), ctx, canvas.width, canvas.height);
+  draw(f, lensOf(f.camera), ctx, canvas.width, canvas.height);
   scrub.value = String(m);
   clock.textContent = `${m.toFixed(2)} / ${seconds.toFixed(2)} s`;
 }

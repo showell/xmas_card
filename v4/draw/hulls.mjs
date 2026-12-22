@@ -6,6 +6,8 @@
 //   robotHull(o, pose, k) -> [box]   a robot round his rig (robot/rig.mjs): his
 //                                    legs, torso, head (and antenna), each arm; limbs their thickness more
 //   dogHull(o, t) -> box             the dog round his rig (dog/rig.mjs)
+//   catHull(o, t, tail = true) -> box   the cat round his rig (cat/rig.mjs); as solid (world/solids_indoors.mjs),
+//                                    without his tail, which bends round what it meets
 //   treeHull(tree) -> [box]          the bundle, base to tip, in boxes following its taper
 //   segmentBox(p, q, r) -> box       a limb's segment p to q, r thick
 //   truckHulls(truck) -> [box]       its boxes and wheels as truck_art.mjs draws them (for its sizes)
@@ -18,6 +20,7 @@
 import { box, boxAround, frustum, CONTACT } from "../world/boxes.mjs";
 import { rig as robotRig } from "./robot/rig.mjs";
 import { rig as dogRig } from "./dog/rig.mjs";
+import { rig as catRig } from "./cat/rig.mjs";
 import { robotPose } from "./figures.mjs";
 import { SIZE as BASE_BODY } from "../world/robot_body.mjs";
 import { SCALE as HUSBAND_SCALE } from "../actors/husband/size.mjs";
@@ -76,6 +79,15 @@ export function dogHull(o, t) {
   return boxAround(pts, facing(o.heading), 0.03);
 }
 
+export function catHull(o, t, tail = true) {
+  const R = catRig(o, t), pts = [];
+  for (const s of [...R.body, R.skull, ...R.muzzle, R.nose]) for (const d of [-1, 1]) for (const i of [0, 1, 2]) pts.push(s.c.map((v, j) => v + (j === i ? d * s.r : 0)));
+  for (const L of R.legs) pts.push(...L.pts);
+  pts.push(...(tail ? R.tail : []), ...R.ears.flat());
+  // (As solid, no pad: he rests on what he lies on, touching it.)
+  return boxAround(pts, facing(o.heading), tail ? 0.01 : 0);
+}
+
 // The bundle in tapered pieces along it, each holding the bundle there:
 // its two ends as wide as the bundle is at them, and both a little wider if
 // the bundle bulges past the straight taper between. A piece that would
@@ -84,11 +96,11 @@ export function dogHull(o, t) {
 const FIT = CONTACT / 2, TREE_PIECES = 8;
 export function treeHull(tree) {
   const out = [], a = pointAt(tree, 0), b = pointAt(tree, LENGTH), level = [b[2] - a[2], 0, a[0] - b[0]];
-  const bulgeOf = (s0, s1) => { let m = 0; for (let k = 1; k < 16; k++) { const s = s0 + ((s1 - s0) * k) / 16; m = Math.max(m, radiusOf(s) - (radiusOf(s0) + ((radiusOf(s1) - radiusOf(s0)) * k) / 16)); } return m; };
+  const bulgeOf = (s0, s1) => { let m = 0; for (let k = 1; k < 16; k++) { const s = s0 + ((s1 - s0) * k) / 16; m = Math.max(m, radiusOf(s, tree) - (radiusOf(s0, tree) + ((radiusOf(s1, tree) - radiusOf(s0, tree)) * k) / 16)); } return m; };
   const piece = (s0, s1) => {
     const bulge = bulgeOf(s0, s1);
     if (bulge > FIT && s1 - s0 > 0.02) { piece(s0, (s0 + s1) / 2); piece((s0 + s1) / 2, s1); return; }
-    out.push(named(frustum(pointAt(tree, s0), pointAt(tree, s1), radiusOf(s0) + bulge, radiusOf(s1) + bulge, level), `tree, ${s0.toFixed(2)} to ${s1.toFixed(2)} m from its base`));
+    out.push(named(frustum(pointAt(tree, s0), pointAt(tree, s1), radiusOf(s0, tree) + bulge, radiusOf(s1, tree) + bulge, level), `tree, ${s0.toFixed(2)} to ${s1.toFixed(2)} m from its base`));
   };
   for (let i = 0; i < TREE_PIECES; i++) piece((i * LENGTH) / TREE_PIECES, ((i + 1) * LENGTH) / TREE_PIECES);
   return out;

@@ -11,7 +11,7 @@
 //   poseRates                              { wag, down, rise }, a second
 //   start(spot, heading, posture, owner)   -> his state at "action"
 //   movesLimbs(me, t)                      a paw step under way moves him
-//   tasks                                  "goes out", "lies down",
+//   tasks                                  "goes out", "lies down", "flinches",
 //                                          "stands attention", "watches"
 //   standing(me, view) -> decision         his standing orders
 //
@@ -29,6 +29,7 @@ import { liesDown } from "./dog/lies_down.mjs";
 import { liesWatching } from "./dog/lies_watching.mjs";
 import { atAttention, movesOnPaws } from "./dog/attention.mjs";
 import { keepsByOwner } from "./dog/keeps_by_owner.mjs";
+import { flinches } from "./dog/flinches.mjs";
 
 export const name = "dog";
 export const gait = TROTTING;
@@ -52,6 +53,8 @@ export const movesLimbs = movesOnPaws;
 export const tasks = {
   "goes out": dartsOut,
   "lies down": liesDown,
+  // Lying, at something sudden close by: a jolt, a scoot back, and he settles (dog/flinches.mjs).
+  flinches,
   // At attention (`me.attention`, from "lying"): from this frame on, down,
   // he turns to keep his owner in view as a dog does, rising onto his
   // front paws and stepping round. Done at once; his standing orders
@@ -72,10 +75,11 @@ export const tasks = {
 // Told to stay down: lying, watching; or at attention.
 const staysDown = (me, view) => (me.attention ? atAttention(me, view) : liesWatching(me, view));
 
-// His standing orders. Indoors: still, lying if he is at his bed, else
-// sitting. Out of doors: down (`me.down`), he stays down; else he keeps by
-// his owner.
+// His standing orders. Down (`me.down`), he stays down, watching, indoors or
+// out. Else, indoors: still, lying if he is at his bed, else sitting; out of
+// doors: he keeps by his owner.
 export function standing(me, view) {
+  if (me.down && !isOutdoors([me.x, me.z])) return staysDown(me, view);
   if (!isOutdoors([me.x, me.z])) { const posture = me.at === "dog's bed" ? "lying" : "sit"; return { walk: { speed: 0, heading: me.heading }, posture, pose: { wag: posture === "sit" ? 0.4 : 0 } }; }
   if (me.down) return staysDown(me, view);
   return keepsByOwner(me, view);

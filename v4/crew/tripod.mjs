@@ -15,7 +15,9 @@
 //   LIMITS                the head's top rates (degrees a second) and
 //                         accelerations (degrees a second, each second)
 //   start() -> camera     at rest on the establishing wide
-//   lens(camera) -> { position, aim, fovDegrees }   for crew/projection.mjs
+//   lens(camera) -> { position, aim, fovDegrees }   for crew/projection.mjs, from where it stands
+//   setUp(position, at, fov, limits?) -> camera   a tripod standing elsewhere, at rest, aimed at the
+//                         point `at`; its head's own `limits` (as LIMITS), if it is to be quicker
 //   bearing([x, z]) -> heading (radians) of a ground point from the camera
 //   below([x, z], y = 0) -> radians below the horizon of a point y metres up
 //   halfHeight(fov) -> radians, half the frame's height at fov (degrees across)
@@ -47,7 +49,14 @@ export function start() {
 
 // The camera as the lens sees it: { position, aim, fovDegrees }.
 export function lens(cam) {
-  return { position: POSITION, aim: pointAlong(POSITION, { heading: cam.yaw, pitch: cam.tilt }), fovDegrees: cam.fov };
+  return { position: cam.position, aim: pointAlong(cam.position, { heading: cam.yaw, pitch: cam.tilt }), fovDegrees: cam.fov };
+}
+
+// A tripod set up elsewhere (a later scene's): standing at `position`, at
+// rest, aimed at the point `at` with a lens `fov` degrees across.
+export function setUp(position, at, fov, limits) {
+  const a = aim(position, at);
+  return { yaw: a.heading, tilt: a.pitch, fov, yawRate: 0, tiltRate: 0, fovRate: 0, position: [...position], ...(limits ? { limits } : {}) };
 }
 
 // The bearing (radians) of a point on the ground from the camera, and how
@@ -65,9 +74,10 @@ export function step(cam, want) {
   cam.tilt += cam.tiltRate * DT;
   cam.fov += cam.fovRate * DT;
   if (!want) return;
-  cam.yawRate = easedRate(cam.yawRate, want.yaw - cam.yaw, LIMITS.yawRate * RAD, LIMITS.yawAccel * RAD);
-  cam.tiltRate = easedRate(cam.tiltRate, want.tilt - cam.tilt, LIMITS.tiltRate * RAD, LIMITS.tiltAccel * RAD);
-  cam.fovRate = easedRate(cam.fovRate, want.fov - cam.fov, LIMITS.fovRate, LIMITS.fovAccel);
+  const L = cam.limits ?? LIMITS;
+  cam.yawRate = easedRate(cam.yawRate, want.yaw - cam.yaw, L.yawRate * RAD, L.yawAccel * RAD);
+  cam.tiltRate = easedRate(cam.tiltRate, want.tilt - cam.tilt, L.tiltRate * RAD, L.tiltAccel * RAD);
+  cam.fovRate = easedRate(cam.fovRate, want.fov - cam.fov, L.fovRate, L.fovAccel);
 }
 
 // The establishing wide, as a lens: where the camera starts.

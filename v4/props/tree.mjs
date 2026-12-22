@@ -42,15 +42,17 @@
 import { dirOf } from "../world/ground.mjs";
 import { Tree, treeFigures, envelopeAt } from "./tree_art.mjs";
 import { SIZE as TRUCK } from "./truck.mjs";
+import { spreadAt } from "./tree_springs.mjs";
 
 export const LENGTH = 2.4;
 export const TREE_HALF = LENGTH / 2;
 // A tree is a cone on a trunk: its weight sits toward the butt, at four
 // tenths of its length from the base.
 export const CG_FROM_BASE = 0.4 * LENGTH;
-// The bundle's radius `station` metres from its base: its outer envelope,
-// netted (tree_art.mjs envelopeAt), smooth along it.
-export const radiusOf = (station) => envelopeAt(Math.max(0, Math.min(1, station / LENGTH)));
+// The bundle's radius `station` metres from its base: its outer envelope
+// (tree_art.mjs envelopeAt), smooth along it; netted, or, given the tree,
+// as far as its tiers have sprung (tree_springs.mjs).
+export const radiusOf = (station, tree) => { const f = Math.max(0, Math.min(1, station / LENGTH)); return envelopeAt(f, tree ? spreadAt(tree, f) : undefined); };
 // Every 5 cm along it, base to tip: where it is tested for touching.
 const STATIONS = Array.from({ length: Math.round(LENGTH / 0.05) + 1 }, (_, i) => i * 0.05);
 // Its widest tier's radius, metres.
@@ -67,7 +69,7 @@ export function pointAt(tr, station) {
 // Its underside's height above its supports, the least along its length.
 export function lowest(tr, supportAt) {
   const p = tr.pitch ?? 0;
-  return Math.min(...STATIONS.map((st) => { const q = pointAt(tr, st); return q[1] - radiusOf(st) * Math.cos(p) - supportAt(q[0], q[2]); }));
+  return Math.min(...STATIONS.map((st) => { const q = pointAt(tr, st); return q[1] - radiusOf(st, tr) * Math.cos(p) - supportAt(q[0], q[2]); }));
 }
 
 // The height its middle must be at, tipped by `pitch`, to lie on its supports.
@@ -93,12 +95,14 @@ export function stationNearest(tree, [x, , z]) {
 export const ends = (tr) => ({ base: pointAt(tr, 0), tip: pointAt(tr, LENGTH) });
 export const tipAt = (tr) => { const p = pointAt(tr, LENGTH); return [p[0], p[2]]; };
 
-// Drawn bagged into `prims`; `bedMiddle`, while it lies in the truck's
+// Drawn into `prims`: bagged (with its bow, if `bow`), or as far open as it
+// has sprung; `bedMiddle`, while it lies in the truck's
 // bed, is the truck's middle (truck.mjs middle): within 2.4 m of it the
 // bundle's outline sits no lower than 2 cm above the bed's floor;
 // elsewhere, no lower than 0.02 m.
 export function draw(prims, cam, tr, bedMiddle) {
   const { base, tip } = ends(tr);
   const floorAt = bedMiddle ? (qx, qz) => (Math.hypot(qx - bedMiddle[0], qz - bedMiddle[2]) < 2.4 ? TRUCK.bedFloor + 0.02 : 0.02) : () => 0.02;
-  treeFigures(prims, cam, base, tip, { net: 1, open: Tree.wrapped, floorAt });
+  if (tr.sprungFor !== undefined) treeFigures(prims, cam, base, tip, { net: 0, open: (f) => spreadAt(tr, f), floorAt });
+  else treeFigures(prims, cam, base, tip, { net: 1, open: Tree.wrapped, floorAt, bow: !!tr.bow });
 }

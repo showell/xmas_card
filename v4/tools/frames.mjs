@@ -3,11 +3,11 @@
 // them, and exits 1 on any uncaught exception or console error in the page,
 // or if it wrote no frame.
 //
-//   node v4/tools/frames.mjs <out folder> <from> <to> [step]
+//   node v4/tools/frames.mjs <out folder> <from> <to> [step] [scene]
 //
 // Movie seconds (from the moment the camera rolls, as play.html counts
 // them) from `from` to `to` (both included, stopping at the movie's end),
-// every `step` seconds (default 0.5). Writes <out>/<second>.png (960 by
+// every `step` seconds (default 0.5), of `scene` (scenes/index.mjs; 1a if none). Writes <out>/<second>.png (960 by
 // 540) and, 16 frames to a sheet, 4 across, <out>/sheet-<first>-<last>.png
 // with the .html page it was shot from.
 import { withPage, errorsSaid, tab, load, shot, evaluate } from "./shoot.mjs";
@@ -15,7 +15,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 const FRAME_W = 960, FRAME_H = 540, PER_SHEET = 16, ACROSS = 4;
-const [outArg, fromArg, toArg, stepArg = "0.5"] = process.argv.slice(2);
+const [outArg, fromArg, toArg, stepArg = "0.5", sceneArg = "1a"] = process.argv.slice(2);
 const from = Number(fromArg), to = Number(toArg), step = Number(stepArg);
 if (!outArg || !Number.isFinite(from) || !Number.isFinite(to) || !(step > 0) || to < from) {
   console.error("usage: node v4/tools/frames.mjs <out folder> <from> <to> [step]   (seconds)");
@@ -28,7 +28,7 @@ const name = (m) => m.toFixed(2).padStart(6, "0");
 const times = [];
 for (let k = 0; from + k * step <= to + 1e-9; k++) times.push(Number((from + k * step).toFixed(6)));
 const written = [];
-const errors = await withPage({ path: "/v4/play.html?still", width: FRAME_W, height: FRAME_H, folders: { "/out/": OUT }, tries: 100 }, async (page, { link, base }) => {
+const errors = await withPage({ path: `/v4/play.html?still&scene=${encodeURIComponent(sceneArg)}`, width: FRAME_W, height: FRAME_H, folders: { "/out/": OUT }, tries: 100 }, async (page, { link, base }) => {
   if (!(await evaluate(page, "window.ready === true"))) throw new Error(`the page never became ready: ${page.thrown.join(" | ")}`);
   const length = await evaluate(page, "movieSeconds");
   for (const m of times) {

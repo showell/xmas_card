@@ -20,16 +20,13 @@
 import { truckArt } from "../props/truck_art.mjs";
 import { draw as drawTree } from "../props/tree.mjs";
 import { middle } from "../props/truck.mjs";
-import { truckHulls, treeHull, robotHull, truckPartNames } from "./hulls.mjs";
+import { truckHulls, treeHull, truckPartNames } from "./hulls.mjs";
 import { sizeOf } from "../props/truck_size.mjs";
 import { coverOrder } from "./cover_order.mjs";
-import { figure, robotPose } from "./figures.mjs";
-import { SCALE } from "../actors/husband/size.mjs";
+import { hisParts } from "./his_parts.mjs";
 import { WHEEL_AHEAD } from "../props/truck_art.mjs";
 import { isOutdoors } from "../world/places.mjs";
 
-// Which hull pieces each of his drawn parts is (hulls.mjs robotHull names them).
-const HIS_PIECES = { "left thigh": /^left thigh$/, "left shin": /^left (shin|foot)$/, "right thigh": /^right thigh$/, "right shin": /^right (shin|foot)$/, "left upper arm": /^left upper arm$/, "left forearm": /^left forearm$/, "right upper arm": /^right upper arm$/, "right forearm": /^right forearm$/, torso: /^torso$/, head: /^head$/ };
 // The cab's door side: its left face, metres right of the truck's middle line (truck_art.mjs, the cab's x0).
 const CAB_LEFT = -0.9;
 
@@ -52,14 +49,9 @@ export function groupFigure(cam, f) {
   drawTree(tree, cam, f.tree, f.tree.inBed ? middle(f.truck) : undefined);
   tree.sort((p, q) => q.d - p.d);
   objects.push({ name: "tree", pieces: treeHull(f.tree), draw: (ctx) => { for (const p of tree) p.draw(ctx); } });
-  // Him, part by part, once he is out of his seat; his hands are on what they touch, so his hull stops
-  // short of them (as solid).
+  // Him, part by part, once he is out of his seat (his_parts.mjs).
   const h = f.actors.husband;
-  if (h && !h.riding && isOutdoors([h.x, h.z])) {
-    const fig = figure(cam, "husband", h, f.t), hull = robotHull(h, robotPose("husband", h, SCALE), SCALE, false);
-    const mine = [...fig.parts].sort((p, q) => q.d - p.d);
-    for (const p of mine) objects.push({ name: `husband's ${p.name}`, owner: "husband", pieces: hull.filter((b) => HIS_PIECES[p.name].test(b.name)), draw: p.draw });
-  }
+  if (h && !h.riding && isOutdoors([h.x, h.z])) objects.push(...hisParts(cam, h, f.t));
   const outOfTheCab = (A, B) => {
     if (!h?.gettingOut) return undefined;
     const his = (o) => o.owner === "husband", truck = (o) => o.name.startsWith("truck's");

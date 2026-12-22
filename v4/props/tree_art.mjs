@@ -3,7 +3,7 @@
 // primitives for the painter (draw/polygons.mjs). Netted (`net` 1), the
 // tiers are pulled in tight and the netting's diamonds drawn over them
 // (`loose` lets them bulge, a careless re-bag); unnetted, `open` is how far
-// they have sprung, with needles at their rims. At a doorway (`door`:
+// they have sprung (a number, or a function of `f`, the way from base to tip), with needles at their rims. At a doorway (`door`:
 // { x0, x1, z, h }), a tier that doesn't fit bunches against the wall, and
 // `squeeze` (0..1) folds the tiers by the base back as it is shoved in.
 // `bands`: the rope's twine round the bundle; `bow`: tied in a bow.
@@ -56,7 +56,7 @@ export function treeFigures(prims, cam, base, tip, { net = 0, loose = 0, open = 
   const N = 14, K = 14;
   const rim = (f) => {
     const c = [base[0] + ax[0] * f, base[1] + ax[1] * f, base[2] + ax[2] * f];
-    const spread = net > 0 ? Tree.wrapped * (1 + loose * (0.6 + 0.4 * Math.sin(f * 9))) : open;
+    const spread = net > 0 ? Tree.wrapped * (1 + loose * (0.6 + 0.4 * Math.sin(f * 9))) : typeof open === "function" ? open(f) : open;
     const nearDoor = door && c[0] > door.x0 - 1.5 && c[0] < door.x1 + 1.5;
     // Shoved into the doorway (`squeeze` 0..1), the tiers by the base fold
     // back and squash: narrower, and pressed flat against the wall.

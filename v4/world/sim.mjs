@@ -23,7 +23,10 @@
 // clear of the truck.
 //
 //   run(scene) -> { frames, dt, seconds, end }
-//     scene: { name, start(), primary(world), cast, crew, over(world), endState(world), retakes? }
+//     scene: { name, start(), primary(world), cast, crew, over(world), endState(world), retakes?,
+//              free?, collision? }
+//     free: the scene's free objects' steps (step 1), each step(world); the front door's if not given
+//     collision(world): the first collision, if not firstCollision's (outdoors)
 //     cast[name] and crew[name]: an actor module plus its `steps`
 //     frames: a deep copy of the world at each frame, frame 0 at "action"
 //   RANK: the actors' names in the order they choose, after the primary
@@ -53,8 +56,9 @@ export function run(scene) {
   for (let n = 1; ; n++) {
     stepWorld(world, scene, n);
     checkRetakes(world, scene, happened);
-    // The world is solid: nothing outdoors passes into anything (world/solids.mjs).
-    const hit = firstCollision(world);
+    // The world is solid: nothing outdoors passes into anything (world/solids.mjs), and
+    // indoors, in a scene that says so (its `collision`: world/solids_indoors.mjs).
+    const hit = (scene.collision ?? firstCollision)(world);
     if (hit) throw new Error(`[sim] ${scene.name} at ${world.t} s: ${hit}`);
     frames.push(copy(world));
     if (scene.over(world)) break;
@@ -68,7 +72,8 @@ export function run(scene) {
 function stepWorld(world, scene, n) {
   const heard = world.sounds, seen = world.events; world.sounds = []; world.events = [];
   // 1. Free objects.
-  if (world.door) stepDoor(world);
+  if (scene.free) for (const step of scene.free) step(world);
+  else if (world.door) stepDoor(world);
   // 3 and 4. Perceive and choose, primary first, then by rank.
   const primary = scene.primary(world);
   const order = [primary, ...RANK.filter((r) => r !== primary)].filter((r) => world.actors[r]);
@@ -83,7 +88,10 @@ function stepWorld(world, scene, n) {
   // The crew watch the set as it now is, and work the camera.
   for (const [name, me] of Object.entries(world.crew)) {
     const view = perceive(me, world, decided, heard, seen, scene);
-    tripod.step(world.camera, choose(scene.crew[name], me, view).frame);
+    // (A cut puts up another camera: a new set-up, at rest.)
+    const d = choose(scene.crew[name], me, view);
+    if (d.cut) world.camera = d.cut;
+    tripod.step(world.camera, d.frame);
   }
   // 6. Carried things follow.
   carry(world, scene);

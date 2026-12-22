@@ -10,7 +10,8 @@
 //   name                        "cat"
 //   gait, poseRates             his body's limits (poseRates: cat/poses.mjs)
 //   start(spot, heading) -> me  lying on the sill at SPOTS[spot], 0.9 m up
-//   tasks                       "notices" (`subject`, an actor's name), "jumps down" (`to`, a spot)
+//   tasks                       "notices" (`subject`, an actor's name), "jumps down" (`to`, a spot),
+//                               "walks to" (`way`: cat/walks.mjs), "jumps up" (`to`, `onto`, `facing`: cat/jumps_up.mjs)
 //   standing(me, view)          at rest (cat/at_rest.mjs)
 //
 // His state, `me`: { x, z, y, heading, speed, yaw, odometer, watching,
@@ -25,6 +26,8 @@ import { SPOTS } from "../world/places.mjs";
 import { ON_THE_SILL } from "./cat/poses.mjs";
 import { atRest } from "./cat/at_rest.mjs";
 import { jumpsDown } from "./cat/jumps_down.mjs";
+import { jumpsUp } from "./cat/jumps_up.mjs";
+import { walksTo } from "./cat/walks.mjs";
 
 export const name = "cat";
 // On the sill his body stays as it lies; his head does the watching.
@@ -44,6 +47,9 @@ export const tasks = {
     return { ...atRest(me, view), done: true, keep: true };
   },
   "jumps down": jumpsDown,
+  // Indoors (scene 2b): he walks somewhere, and jumps up onto the armchair.
+  "walks to": walksTo,
+  "jumps up": jumpsUp,
 };
 
 export const standing = atRest;

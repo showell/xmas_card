@@ -13,6 +13,7 @@
 //
 //   firstCollision(world) -> "<piece> passes into <piece>" or null
 //   outOfTheCab(world) -> [name]   ends `gettingOut` for whoever is now clear of the truck, naming them
+//   giveOf(p, q) -> metres or undefined   how far two pieces may press together: an arm on the bundle
 
 import { apart } from "./boxes.mjs";
 import { objectsOutdoors } from "../draw/hulls.mjs";
@@ -21,8 +22,8 @@ import { SCALE } from "../actors/husband/size.mjs";
 // A netted bundle gives where an arm presses on it, metres.
 const SQUASH = 0.06;
 const isArm = (p) => / arm$|forearm$/.test(p.name), isTree = (p) => p.name.startsWith("tree");
-// How far the bundle gives under an arm.
-const giveOf = (p, q) => {
+// How far the bundle gives under an arm (world/solids_indoors.mjs keeps the same rule).
+export const giveOf = (p, q) => {
   const arm = isArm(p) && isTree(q) ? p : isArm(q) && isTree(p) ? q : null;
   if (!arm) return undefined;
   // Measured at the arm's surface, as the hull is: its thickness too.
