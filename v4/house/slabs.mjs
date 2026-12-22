@@ -1,6 +1,6 @@
 // The house as slabs (docs/depth-order.md, section 6): each wall a row of
 // blocks between its openings, with a lintel over each opening and, at a
-// window, a slab below its sill and one above it; and the front door's
+// window (the front wall's, and the back wall's), a slab below its sill and one above it; and the front door's
 // panel, on its hinge at its angle. One geometry for the painter (indoors,
 // each slab is an object in the cover order: whoever stands in a doorway
 // shows through it because no slab covers him there) and for the sim (the
@@ -42,6 +42,8 @@ export function slabs(plan) {
     const openings = [...w.gaps.map(([a, b]) => ({ a, b, y0: 0, y1: heightOf(plan, w, a, b) })), ...(w.door ? [{ a: w.door[0], b: w.door[1], y0: 0, y1: DOOR.height }] : [])];
     // The front wall's windows are holes too: a slab below each, one above.
     if (along && w.z === plan.F) for (const win of plan.windows) if (win.x0 >= w.a && win.x1 <= w.b) openings.push({ a: win.x0, b: win.x1, y0: win.y0, y1: win.y1 });
+    // And the back wall's (the living room's north window).
+    if (along && w.z === plan.B) for (const win of plan.backWindows ?? []) if (win.x0 >= w.a && win.x1 <= w.b) openings.push({ a: win.x0, b: win.x1, y0: win.y0, y1: win.y1 });
     openings.sort((p, q) => p.a - q.a);
     let from = w.a + SHORT;
     openings.forEach((o, k) => {

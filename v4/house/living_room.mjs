@@ -3,13 +3,16 @@
 // with the cat's sill inside it, and its furniture (furnishings.mjs).
 // Metres; x east, z north, y up.
 //
-//   SIZE                     its width, its window, the sill's depth, the arch's span from the front wall
-//   place(box) -> { box, window, sill, arch, furniture, spots }
+//   SIZE                     its width, its window, the sill's depth, the arch's span from the front wall,
+//                            its back window's place
+//   place(box) -> { box, window, backWindow, sill, arch, furniture, spots }   backWindow: in the back wall (its `z`)
 
 import * as windows from "./windows.mjs";
 import { furnish } from "./furnishings.mjs";
 
-export const SIZE = { width: 4.1, windowWidth: 1.6, windowFromWest: 0.9, sillDepth: 0.45, arch: [0.0, 1.6] };
+// 6.0 m wide (Steve 12-22: the 4.1 m room "feels very narrow"; v2's was 6.4); a window in the back
+// (north) wall too, behind the tree's corner, `backWindowFromEast` from the east wall.
+export const SIZE = { width: 6.0, windowWidth: 1.6, windowFromWest: 0.9, sillDepth: 0.45, arch: [0.0, 1.6], backWindowFromEast: 0.4 };
 
 // The living room in `box`; its west wall is the hall's east wall, where the
 // arch is.
@@ -20,8 +23,9 @@ export function place(box) {
   const window = windows.place(box.x0 + SIZE.windowFromWest, SIZE.windowWidth, 0.5);
   const sill = { x0: window.x0, x1: window.x1, z0: F, z1: F + SIZE.sillDepth, y: windows.SIZE.sill };
   const furniture = furnish(box);
+  const backWindow = { ...windows.place(box.x1 - SIZE.backWindowFromEast - SIZE.windowWidth, SIZE.windowWidth, 0), z: box.z1 };
   return {
-    box, window, sill, furniture,
+    box, window, backWindow, sill, furniture,
     arch: { name: "arch", x: box.x0, a: F + SIZE.arch[0], b: F + SIZE.arch[1] },
     // The cat's sill, and the floor just inside it, where he jumps down to;
     // where the dog waits to be let out, his whole side along the front
