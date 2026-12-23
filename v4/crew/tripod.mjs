@@ -33,7 +33,9 @@ import { headingTo } from "../world/ground.mjs";
 import { PLAN } from "../world/plan.mjs";
 
 const lotMid = PLAN.exterior.lotMid;
-export const POSITION = [lotMid - 1.5, 5.6, -15.8];
+// (Steve 12-23: a fifth higher than it was, 5.6 m: more an establishing shot, and less of the room
+// to see past the cat through the window.)
+export const POSITION = [lotMid - 1.5, 6.72, -15.8];
 export const ASPECT = 9 / 16;
 // The establishing wide, aimed at the middle of the lot: the whole house.
 const WIDE_AIM = [lotMid, 1.9, PLAN.F - 2], WIDE_FOV = 48;

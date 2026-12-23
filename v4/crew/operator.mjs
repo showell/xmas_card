@@ -40,7 +40,7 @@
 // of it.
 
 import { DT } from "../world/clock.mjs";
-import { POSITION, bearing, lens } from "./tripod.mjs";
+import { POSITION, bearing, below, lens } from "./tripod.mjs";
 import { project } from "./projection.mjs";
 import { kept, leftmost, rightmost } from "./kept.mjs";
 import { MARKS } from "./marks.mjs";
@@ -56,6 +56,19 @@ const VIEW = { W: 1600, H: 900 };
 // How much of his progress toward the door becomes padding.
 const PADDING_PER_METRE = 0.5;
 
+// Where a point a metre up meets the frame's right edge, as a heading: the
+// edge isn't a heading (yaw + half the field of view) for a point above or
+// below the frame's middle once the camera tilts; it lies `edgeShift` off
+// that (radians). Solved through the lens (crew/projection.mjs's pinhole):
+// the point's offset from the yaw, d, where its image is at the edge:
+// sin d cos e = tan h (cos e cos t cos d + sin e sin t), e its elevation, t the tilt, h half the
+// field of view. So a mark is placed as it is judged, through the lens, at any height of camera.
+function edgeShift(cam, p) {
+  const e = -below(p, 1), t = cam.tilt, h = (cam.fov * RAD) / 2, A = Math.cos(e), B = Math.tan(h) * Math.cos(e) * Math.cos(t), C = Math.tan(h) * Math.sin(e) * Math.sin(t);
+  const d = Math.asin(C / Math.hypot(A, B)) + Math.atan2(B, A);
+  return h - d;
+}
+
 export function start() {
   return { x: POSITION[0], z: POSITION[2], step: 0, mem: {}, cuedAt: null };
 }
@@ -67,7 +80,7 @@ export const tasks = {
     me.fromX = me.fromX ?? h.x;
     const progress = Math.max(0, h.x - me.fromX);
     me.left = bearing([p[0] - PADDING_PER_METRE * progress, p[1]]) - margin;
-    const m = MARKS[s.right], mark = bearing(m.at) + (m.keep ? margin : 0);
+    const m = MARKS[s.right], mark = bearing(m.at) + edgeShift(cam, m.at) + (m.keep ? margin : 0);
     me.right = me.right ?? cam.yaw + fov / 2;
     me.right += (mark - me.right) * (DT / (s.ease ?? EASE));
     // (The others he keeps stay in, past the mark if need be.)
