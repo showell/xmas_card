@@ -1,6 +1,6 @@
 // Retakes (world/sim.mjs): at each event, what should already have
 // happened; one that fails stops the take, naming the event and what was
-// expected. Scene 1a as called passes them (every test that runs it says
+// expected. Scene truck-arrival as called passes them (every test that runs it says
 // so); here it is played with the dog held back, and with a retake at an
 // event that never comes.
 import { test } from "node:test";

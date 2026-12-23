@@ -1,5 +1,5 @@
 // The husband playing his routine for bringing the tree in (routine.mjs)
-// as his directions in scene 2: a task per phase (husband/plays.mjs
+// as his directions in scene entering-house: a task per phase (husband/plays.mjs
 // playsFrom), his head his own. The routine is planned once, from the
 // scene's marks (scenes/bring_in_marks.mjs).
 //

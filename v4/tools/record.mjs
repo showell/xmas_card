@@ -14,11 +14,11 @@
 // the out file, to look at.
 //
 //   node v4/tools/record.mjs <out file> [scene] [pixels]
-//     scene: a name in scenes/index.mjs (1a if none), drawn with its own painter (its `draw`, or
+//     scene: a name in scenes/index.mjs (truck-arrival if none), drawn with its own painter (its `draw`, or
 //     draw/draw.mjs's)
 import { createHash } from "node:crypto";
 import { writeFileSync, readFileSync, mkdirSync } from "node:fs";
-import { run } from "../world/sim.mjs";
+import { movie as movieOf } from "../crew/editor.mjs";
 import { SCENES } from "../scenes/index.mjs";
 import { drawFrame } from "../draw/draw.mjs";
 import { lens } from "../crew/tripod.mjs";
@@ -26,7 +26,7 @@ import { dogFigure } from "../draw/dog/figure.mjs";
 import { project } from "../crew/projection.mjs";
 
 const args = process.argv.slice(2), out = args[0], flag = args.includes("pixels") ? "pixels" : undefined;
-const name = args.slice(1).find((a) => a !== "pixels") ?? "1a", scene = SCENES[name];
+const name = args.slice(1).find((a) => a !== "pixels") ?? "truck-arrival", scene = SCENES[name];
 if (!out || !scene || args.length > 3) { console.error("usage: node v4/tools/record.mjs <out file> [scene] [pixels]   (scenes: " + Object.keys(SCENES).join(", ") + ")"); process.exit(2); }
 const draw = scene.draw ?? drawFrame;
 
@@ -50,7 +50,7 @@ function recorder(log) {
   });
 }
 
-const take = run(scene), lines = [];
+const { take, frames: movie } = movieOf(scene), lines = [];
 for (const f of take.frames) {
   const log = [];
   draw(f, lens(f.camera), recorder(log), W, H);
@@ -67,7 +67,6 @@ for (const [posture, down, odo] of [["lying", 1, 0], ["move", 0, 0.15], ["stand"
   lines.push(`dog ${posture} ${k} ${hash(log.join("\n"))}`);
 }
 // The cues, in the movie (play.html's: from the frame the camera rolls).
-const first = take.frames.findIndex((f) => scene.rolling(f, project(lens(f.camera), W, H))), movie = take.frames.slice(first);
 const cues = new Map(), cue = (i, what) => cues.set(i, [...(cues.get(i) ?? []), what]);
 cue(0, "rolling");
 for (let i = 1; i < movie.length; i++) {

@@ -1,4 +1,4 @@
-// Scene 1a's marks on the lot, as the call sheet (arrival.mjs) uses them:
+// Scene truck-arrival's marks on the lot, as the call sheet (arrival.mjs) uses them:
 // the dog's spot by the driveway, and where all of the tree is on the lawn.
 //
 //   TWO_FEET                   two feet, metres

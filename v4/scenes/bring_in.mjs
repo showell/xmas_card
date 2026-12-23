@@ -1,4 +1,4 @@
-// Scene 2, the tree comes in: from the bagged tree mostly outside the
+// Scene entering-house, the tree comes in: from the bagged tree mostly outside the
 // front door to the tree sprung open on the living room floor by its stand,
 // the next job (stand it up, decorate it) waiting in plain sight. One take,
 // one set-up, no cut (Steve 12-22): a tripod in the living room's
@@ -62,7 +62,7 @@ import { step as stepSprings, SETTLED } from "../props/tree_springs.mjs";
 import { firstCollisionIndoors } from "../world/solids_indoors.mjs";
 import { drawIndoors } from "../draw/indoors.mjs";
 
-export const name = "the tree comes in";
+export const name = "entering-house";
 export const draw = drawIndoors;
 export const free = [stepDoor, stepSprings];
 export const collision = firstCollisionIndoors;

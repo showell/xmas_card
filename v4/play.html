@@ -1,25 +1,27 @@
-<!DOCTYPE html>
-<!-- The v4 card's player: scene 1a, the arrival. The scene is simulated once,
+<!-- The v4 card's player. It plays the editor's cut (crew/editor.mjs): its
+     scenes in order, each fading in from black and out to it; or, named, one
+     scene alone, with no fades (the dailies). Each scene is simulated once,
      frame by frame, when the page loads (world/sim.mjs); playing only reads
-     the stored frames. The movie starts at the first frame where the scene
-     says the camera is rolling (scene.rolling); its seconds are movie
-     seconds, counted from there. The picture is 16:9, fitted to the window.
-     Served over http (ES modules): see v4/README.md.
+     the stored frames. A scene plays from the first frame its camera rolls
+     (scene.rolling); the seconds are reel seconds, counted from there. The
+     picture is 16:9, fitted to the window. Served over http (ES modules):
+     see v4/README.md.
 
-     play.html          the player
-     play.html?t=12.8   opens paused at movie second 12.8
-     play.html?still    the picture alone (the frames tool's mode)
+     play.html                       the cut
+     play.html?scene=entering-house  one scene, by its name (scenes/index.mjs)
+     play.html?t=12.8                opens paused at second 12.8
+     play.html?still                 the picture alone (the frames tool's mode)
 
      Keys: space plays and pauses; left and right step a frame (1/30 s),
      with shift a second; home goes to the start.
 
-     For tools/frames.mjs it sets window.movieSeconds (the movie's length),
+     For tools/frames.mjs it sets window.movieSeconds (the reel's length),
      window.showAt(seconds) (pause and show that second) and window.ready. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Xmas card v4: the arrival</title>
+<title>Xmas card v4</title>
 <style>
   html, body { margin: 0; height: 100%; background: #000; color: #ddd; font: 14px sans-serif; }
   body { display: flex; flex-direction: column; align-items: center; justify-content: center; }
@@ -39,23 +41,18 @@
   <span id="clock"></span>
 </div>
 <script type="module">
-import { run } from "./world/sim.mjs";
 import { SCENES } from "./scenes/index.mjs";
+import { CUT, movie, reel, at as onReel } from "./crew/editor.mjs";
 import { drawFrame } from "./draw/draw.mjs";
 import { lens as lensOf } from "./crew/tripod.mjs";
-import { project } from "./crew/projection.mjs";
 
 const params = new URLSearchParams(location.search), still = params.has("still");
-// The scene: ?scene=2 (scenes/index.mjs), scene 1a if none is named.
-const scene = SCENES[params.get("scene") ?? "1a"];
-if (!scene) throw new Error(`no scene "${params.get("scene")}"`);
-const draw = scene.draw ?? drawFrame;
+// The reel: one scene named by ?scene= (no fades), else the editor's cut.
+const named = params.get("scene"), names = named === null ? CUT : [named], fades = named === null;
+for (const n of names) if (!SCENES[n]) throw new Error(`no scene "${n}" (scenes: ${Object.keys(SCENES).join(", ")})`);
 if (still) document.body.classList.add("still");
-// The take, and the movie: its frames from the moment the camera rolls.
-const take = run(scene);
-const first = take.frames.findIndex((f) => scene.rolling(f, project(lensOf(f.camera), 1600, 900)));
-if (first < 0) throw new Error("the camera never rolls");
-const frames = take.frames.slice(first), seconds = (frames.length - 1) * take.dt;
+const r = reel(names.map((n) => ({ name: n, draw: SCENES[n].draw ?? drawFrame, ...movie(SCENES[n]) })));
+const seconds = r.seconds;
 
 const canvas = document.getElementById("picture"), ctx = canvas.getContext("2d");
 const playButton = document.getElementById("play"), scrub = document.getElementById("scrub"), clock = document.getElementById("clock");
@@ -72,8 +69,9 @@ let m = Math.max(0, Math.min(seconds, Number(params.get("t") ?? 0) || 0));
 let playing = false, startedAt = 0, startedFrom = 0;
 function show(at) {
   m = Math.max(0, Math.min(seconds, at));
-  const f = frames[Math.min(frames.length - 1, Math.round(m / take.dt))];
-  draw(f, lensOf(f.camera), ctx, canvas.width, canvas.height);
+  const { clip, frame, black } = onReel(r, m);
+  clip.draw(frame, lensOf(frame.camera), ctx, canvas.width, canvas.height);
+  if (fades && black > 0) { ctx.save(); ctx.globalAlpha = black; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.restore(); }
   scrub.value = String(m);
   clock.textContent = `${m.toFixed(2)} / ${seconds.toFixed(2)} s`;
 }

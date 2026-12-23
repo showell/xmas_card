@@ -1,4 +1,4 @@
-// Scene 1a, the arrival: from the truck on the street to the tree dropped
+// Scene truck-arrival, the arrival: from the truck on the street to the tree dropped
 // halfway across the lawn. The call sheet: what the director told each
 // actor before the camera rolled. No times: each direction ends when it is
 // true in the world, and the scene takes its natural length. Where things
@@ -85,7 +85,7 @@ import { DOOR_OPEN, FLICK } from "./arrival_door.mjs";
 export { WIDE as camera } from "../crew/tripod.mjs";
 export { rolling } from "../crew/operator.mjs";
 
-export const name = "the arrival";
+export const name = "truck-arrival";
 // From the cab till the tree is off the truck in his hands he goes this
 // many times his usual quickness (actors/husband/limits.mjs quickness). Steve
 // 12-20: "We want that to be zippier... the tree slows him down once he is

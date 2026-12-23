@@ -1,4 +1,4 @@
-// The camera operator indoors (scene 2), an actor of the crew like the
+// The camera operator indoors (scene entering-house), an actor of the crew like the
 // arrival's (operator.mjs): he perceives the set, follows his own call
 // sheet's cues, and says where his frame should be; the tripod's head
 // moves smoothly toward it (tripod.mjs). Unhurried: he pans to keep what

@@ -1,4 +1,4 @@
-// Dragging the tree by its butt along a way, anywhere (scene 1a's drag
+// Dragging the tree by its butt along a way, anywhere (scene truck-arrival's drag
 // round the truck is drag_along.mjs, in the truck's frame): he goes forward
 // (Steve: "humans don't side-step well") on whole steps along `way` (his
 // hips' points [x, z]), each a heavy DRAG_STEP, his right hand behind his
@@ -9,7 +9,7 @@
 //   dragWay(from, way, enough?, step, check?, edges?) -> frames, as drag_plan.mjs lists them (`step` each)
 //     from: { hips [x, z], heading, feet, tree, walked?, was? } where he starts, the tree trailing
 //     (`was`, his hips the frame before, if not where he stands); check(tree, hips, feet), if given,
-//     throws where a frame breaks a scene's rule (scene 1a's: clear of the truck, drag_clear.mjs);
+//     throws where a frame breaks a scene's rule (scene truck-arrival's: clear of the truck, drag_clear.mjs);
 //     edges, if given, the wall edges he steers the tree past (trailing_tree.mjs steered)
 
 import { DT } from "../../world/clock.mjs";

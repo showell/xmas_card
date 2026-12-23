@@ -1,4 +1,4 @@
-// Scene 2's continuity: where everything is when the camera rolls
+// Scene entering-house's continuity: where everything is when the camera rolls
 // (we fade in on him in the front doorway, a little time after Act 1's
 // last outdoor shot, Steve 12-22: "we can cut past a tiny bit of time")
 // and where everything is at "cut", for the next scene.

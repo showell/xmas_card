@@ -1,4 +1,4 @@
-// Scene 1a's continuity: where everything is when the camera rolls, and
+// Scene truck-arrival's continuity: where everything is when the camera rolls, and
 // where everything is when the director calls cut, exactly, for the next
 // scene to start from (as on a set, where continuity is kept between takes).
 //

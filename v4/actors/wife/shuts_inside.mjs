@@ -1,4 +1,4 @@
-// What she does indoors at the front door, left open (scene 2): she comes
+// What she does indoors at the front door, left open (scene entering-house): she comes
 // down the hall to the open door's free edge, takes its inner knob, and
 // sends it shut with one push, just hard enough that it coasts to its frame
 // and latches (house/door_coast.mjs speedToShut, a little over), and lets

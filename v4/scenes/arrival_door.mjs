@@ -1,4 +1,4 @@
-// How far she sends the front door open in scene 1a: just far enough, and
+// How far she sends the front door open in scene truck-arrival: just far enough, and
 // a hair more, that the dog has room (for his way out toward his mark:
 // arrival_marks.mjs OUT_TOWARD), that its panel is clear of her way out
 // onto the step by her half width and a little (CLEAR_OF_HER, metres), and

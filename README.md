@@ -8,8 +8,9 @@ JavaScript. A robot buys a Christmas tree, and nothing goes quite to plan.
 - **[v4/](v4/README.md)**: the card, shot the way a set does. Each scene is
   simulated frame by frame: four actors (the robot husband, the robot wife,
   their dog and their cat), all 3-D models, perceive, choose and move,
-  following a call sheet, and a camera crew films them. Scene 1a, the
-  arrival, is nearly done. Its README is the place to start.
+  following a call sheet, and a camera crew films them. Two scenes are
+  shot, `truck-arrival` and `entering-house`, and the editor's cut plays
+  them in order. Its README is the place to start.
 - **[docs/story/](docs/story/README.md)**: the story, which every version
   of the card has told: the characters, the roles on the set, the props'
   machines, the shots, and the earlier tellings of the whole card.

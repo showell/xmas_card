@@ -11,7 +11,7 @@
 // One stated rule: getting out of the cab (`gettingOut`), he is inside its
 // box, coming out through its door, so geometry can't order him against
 // the truck. Seen from the door's side, he is painted over it; seen from
-// the other (scene 1a's camera), under it: the truck stands between.
+// the other (scene truck-arrival's camera), under it: the truck stands between.
 //
 //   groupFigure(cam, f) -> { d, draw(ctx), name, order, pieces }   the group, one primitive
 //     among the frame's; `order` its objects' names, in the order painted; `pieces` all

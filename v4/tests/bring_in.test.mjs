@@ -1,4 +1,4 @@
-// Scene 2, the tree comes in (scenes/bring_in.mjs): its
+// Scene entering-house, the tree comes in (scenes/bring_in.mjs): its
 // invariants. Each traces to the director (Steve 12-22, his notes and
 // the console) or to a rule of the card (v4/README.md).
 // The scene runs once; the sim itself stops the take on any collision

@@ -1,4 +1,4 @@
-// Scene 1a, the arrival, run once and checked on every frame. Its
+// Scene truck-arrival, the arrival, run once and checked on every frame. Its
 // invariants:
 // - physics: nothing jumps or turns faster than its body can, passes
 //   through a wall, the door or anyone; the door moves only by her hand or

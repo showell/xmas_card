@@ -1,4 +1,4 @@
-// Scene 2's marks: where the husband goes as he brings the tree in, what
+// Scene entering-house's marks: where the husband goes as he brings the tree in, what
 // is enough at each stop, where the cat goes, and where the camera stands.
 // All from the plan (world/plan.mjs): the front door, the arch beside it,
 // and the living room's furniture (house/furnishings.mjs). Metres;

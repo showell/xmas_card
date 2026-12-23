@@ -1,0 +1,31 @@
+// The editor's cut (crew/editor.mjs): every scene in it is one the card
+// has, by its name, and the reel fades through black between scenes only.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { SCENES } from "../scenes/index.mjs";
+import { CUT, FADE, reel, at } from "../crew/editor.mjs";
+
+test("every scene in the cut is one of the card's, by its own name", () => {
+  for (const n of CUT) assert.equal(SCENES[n]?.name, n, n);
+});
+
+// Two clips of 10 frames a second: 5 s and 3 s.
+const clip = (name, seconds) => ({ name, dt: 0.1, seconds, frames: Array.from({ length: seconds * 10 + 1 }, (_, k) => ({ name, k })) });
+const r = reel([clip("a", 5), clip("b", 3)]);
+
+test("the clips play end to end, each from its own first frame", () => {
+  assert.equal(r.seconds, 8);
+  assert.deepEqual(at(r, 2).frame, { name: "a", k: 20 });
+  assert.deepEqual(at(r, 5).frame, { name: "b", k: 0 });
+  assert.deepEqual(at(r, 8).frame, { name: "b", k: 30 });
+});
+
+test("black only at the join: clear at the reel's start and end, black where one scene meets the next", () => {
+  assert.equal(at(r, 0).black, 0);
+  assert.equal(at(r, 8).black, 0);
+  assert.equal(at(r, 2.5).black, 0);
+  assert.equal(at(r, 5 - 1e-9).black > 0.99, true);
+  assert.equal(at(r, 5).black, 1);
+  assert.equal(at(r, 5 - FADE).black, 0);
+  assert.equal(at(r, 5 + FADE).black, 0);
+});

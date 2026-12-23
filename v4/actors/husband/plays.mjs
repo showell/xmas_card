@@ -5,7 +5,7 @@
 //
 //   routineFor(view) -> routine          his routine, for the truck and his call sheet
 //   playsFrom(routineOf) -> plays        the same for another routine (routineOf(view) -> routine):
-//                                        scene 2's (bring_in/plays.mjs)
+//                                        scene entering-house's (bring_in/plays.mjs)
 //   plays(first, last, { first: event }?) -> task
 //     A task playing his routine's phases `first` through `last` (PHASES), from the frame he
 //     starts it, at the direction's quickness (limits.mjs; but while the tree tips on its own,

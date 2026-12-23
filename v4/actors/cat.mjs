@@ -47,7 +47,7 @@ export const tasks = {
     return { ...atRest(me, view), done: true, keep: true };
   },
   "jumps down": jumpsDown,
-  // Indoors (scene 2): he dashes somewhere, and jumps up onto the armchair.
+  // Indoors (scene entering-house): he dashes somewhere, and jumps up onto the armchair.
   "runs to": runsTo,
   "jumps up": jumpsUp,
 };

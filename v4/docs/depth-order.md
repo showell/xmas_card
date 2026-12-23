@@ -131,7 +131,7 @@ Plus a few frames built for hard cases: a man beside the truck's near side (test
 
 ## Composition: groups, then every part (Steve, after the first run)
 
-The first run over scene 1a (hulls from the drawn points) found moments no
+The first run over scene truck-arrival (hulls from the drawn points) found moments no
 order of whole objects can paint: hunching over the tree, his arm is in
 front of it and it is in front of his torso; stepping out of the cab, the
 chassis covers his thigh and his forearm covers the chassis. Steve: "If you
@@ -171,6 +171,6 @@ kind with one rule against its support, written once.
 
 1. **Hulls:** a module that gives each object's hull from the frame, with tests that hulls sit where the drawn things are.
 2. **The order:** a module (pairs, planes, sort, errors) with small unit tests, including a planted cycle and a planted overlap.
-3. **Switch `draw/draw.mjs` over:** done 12-21. Scene 1a draws its groups outdoors in the cover order (`draw/groups.mjs`: the husband, his truck and the tree as `draw/group.mjs`; the dog; the wife). Rendered with the old order and the new, every frame compared pixel by pixel and the changes looked at: the truck is now drawn at the size the sim gives it (the lifted truck; the old figure drew the standard one), and two faults surfaced and were fixed at their root: `covers` now weighs every plane between two boxes (two that touch, seen along where they meet, cover neither way: the drive-in's truck parts had made a circle), and getting out of the cab, inside its box, takes a stated rule (seen from the door's side he is over the truck, else under it; scene 1a's camera is on the far side).
+3. **Switch `draw/draw.mjs` over:** done 12-21. Scene truck-arrival draws its groups outdoors in the cover order (`draw/groups.mjs`: the husband, his truck and the tree as `draw/group.mjs`; the dog; the wife). Rendered with the old order and the new, every frame compared pixel by pixel and the changes looked at: the truck is now drawn at the size the sim gives it (the lifted truck; the old figure drew the standard one), and two faults surfaced and were fixed at their root: `covers` now weighs every plane between two boxes (two that touch, seen along where they meet, cover neither way: the drive-in's truck parts had made a circle), and getting out of the cab, inside its box, takes a stated rule (seen from the door's side he is over the truck, else under it; scene truck-arrival's camera is on the far side).
 4. **Remove the patches** listed above: the truck as one figure, `hides` and `overlaps`, and the held tree painted among his parts are gone (12-21); the doorway and window special cases, the wall tiles and the face `bias` wait for the house as slabs (section 6).
 5. **The sim's solidity from the same hulls,** for the truck, then the house walls and the hedges.

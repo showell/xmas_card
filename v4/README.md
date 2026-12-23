@@ -4,14 +4,20 @@ v4 shoots the card the way a set does. A scene is not animated; it is
 simulated: four actors and a cameraman each perceive the world, choose
 and move, one frame at a time, following a call sheet. The scene runs
 once, every frame is stored, and the player only reads the stored frames.
-The first scene is 1a, the arrival: from the truck on the street to the
-tree set down halfway across the lawn. Scene 2, the tree comes in
-(`scenes/bring_in.mjs`, `play.html?scene=2`), is the first indoors: he
-drags it in, sets it by the stand and pulls his bow, and it springs open.
+Every scene has a little name, a slug it gives itself (its `name`), and
+scenes are shot out of order; the editor's cut (`crew/editor.mjs`) puts
+them in sequence. The first, `truck-arrival` (`scenes/arrival.mjs`): from
+the truck on the street to the tree set down halfway across the lawn.
+Then `entering-house` (`scenes/bring_in.mjs`), the first indoors: he drags
+the tree in, sets it by the stand and pulls his bow, and it springs open.
+
+To add a scene to the card: export its `name` from its call sheet, list
+its module in `scenes/index.mjs`, and give the name its place in the
+editor's `CUT`. Between two scenes the cut fades through black.
 
 The story it films is in [../docs/story/](../docs/story/README.md). To make a
-new scene, start from [docs/scene-template.md](docs/scene-template.md): scene
-1a taken apart, layer by layer, as a checklist.
+new scene, start from [docs/scene-template.md](docs/scene-template.md):
+`truck-arrival` taken apart, layer by layer, as a checklist.
 
 This file is the paradigm. Read it first; then any module can be read on
 its own: each one's header says what it models or solves, and what it
@@ -164,15 +170,15 @@ of the thing that has it.
 | `world/` | **the lot:** `plan` (the house and the exterior placed together, the truck's parking, the story's spots), `places` (rooms, walks and walls, as actors use them). **The frame loop:** `sim`, its `clock`, what an actor perceives (`perceive`), following directions (`directions`), a decision applied (`apply`), carried things following (`carry`), the director's `retakes`, a direction's `cues`, `hearing` (a sound starting), `random` (seeded). **Bodies:** a walker (`body`), a body in the air (`flight`), one that bends (`spine`), a quadruped's skeleton (`quadruped`), a robot's body (`robot_body`), pose numbers easing (`ease`), blended shapes (`blend`), moving through a few key poses (`milestones`). **Solids:** convex shapes (`boxes`) and the world kept solid with them (`solids`). **Geometry:** points and headings (`ground`), `vectors`, a body's own frame (`body_frame`), `numbers`, segments (`segments`), obstacles and keeping clear of them (`obstacles`), ways round them (`ways`: straight, round a corner or two, through any number of points `via_many`, or `across_the_floor` of a crowded room). **Indoors:** the house's solids (`solids_indoors`: walls, the door, the furniture, by the same hulls), the actors' bodies, one list for the painter and the solids (`bodies_indoors`) |
 | `pace/` | how fast to go: `braking` (the fastest that still stops in time), `follow_path` (along points, face first), `turning` (how a turn slows a body; when a turn is done), `eased_axis` (an axis that eases in and out) |
 | `look/` | aiming a head, eye or lens: `focus` (where the one looked at is), `predict` (where someone is headed), `aim` (yaw and tilt at a point), `turn_toward` (at a bounded rate), `away_cheat` (never straight away from the camera) |
-| `actors/` | the four actors, each with a folder of his parts. `dog/`: his size, poses and skeleton, gaits, owner, neck and gaze, what he watches and his attention, the dart out, lying down and lying watching, standing up and standing watching, turning on his feet, paw steps, keeping by his owner, what is in his way. `cat/`: shapes, skeleton, poses, head aim, watching, at rest, the jump down. `wife/`: her door tasks, her eyes on the dog. `husband/`: his size, which hand is his strong one (`handed`), glances; his body's limits and the director's `quick` (`limits`), his lifting body and its trig (`lifting_body`); his routine for the tree (`tree_routine`: placed where the truck stands by `truck_frame`, the pull as `pull_segments`, his arms by `routine_arms`, the drag at any pace by `drag_frame_at`), played as his directions (`plays`), from its plans (`footwork`, `pull_plan`, `slide_off_plan`, `drag_plan`, the drag's phases `drag_take_hold`, `drag_back_up`, `drag_along`, `drag_let_go`, with `drag_stance`, `drag_clear`, `trailing_tree` and `walk_along`). Indoors (scene 2): `husband/bring_in/`, his routine for bringing the tree in (`routine`, played by `plays`, its phases `walks`, `sets_down`, `pulls_bow`, his body from a plan's frame `pose_from` (his stance by `stance_pose`, shared with `tree_routine`), what is in his way `in_the_way`), and the drag along any way, steered round a jamb (`drag_way`; `trailing_tree` steered); the cat dashes (`walks`) and `jumps_up`; the wife shuts the front door from inside (`wife/shuts_inside`); the dog `flinches` |
+| `actors/` | the four actors, each with a folder of his parts. `dog/`: his size, poses and skeleton, gaits, owner, neck and gaze, what he watches and his attention, the dart out, lying down and lying watching, standing up and standing watching, turning on his feet, paw steps, keeping by his owner, what is in his way. `cat/`: shapes, skeleton, poses, head aim, watching, at rest, the jump down. `wife/`: her door tasks, her eyes on the dog. `husband/`: his size, which hand is his strong one (`handed`), glances; his body's limits and the director's `quick` (`limits`), his lifting body and its trig (`lifting_body`); his routine for the tree (`tree_routine`: placed where the truck stands by `truck_frame`, the pull as `pull_segments`, his arms by `routine_arms`, the drag at any pace by `drag_frame_at`), played as his directions (`plays`), from its plans (`footwork`, `pull_plan`, `slide_off_plan`, `drag_plan`, the drag's phases `drag_take_hold`, `drag_back_up`, `drag_along`, `drag_let_go`, with `drag_stance`, `drag_clear`, `trailing_tree` and `walk_along`). Indoors (scene entering-house): `husband/bring_in/`, his routine for bringing the tree in (`routine`, played by `plays`, its phases `walks`, `sets_down`, `pulls_bow`, his body from a plan's frame `pose_from` (his stance by `stance_pose`, shared with `tree_routine`), what is in his way `in_the_way`), and the drag along any way, steered round a jamb (`drag_way`; `trailing_tree` steered); the cat dashes (`walks`) and `jumps_up`; the wife shuts the front door from inside (`wife/shuts_inside`); the dog `flinches` |
 | `props/` | the `tree` (sizes, its axis, how it lies on its supports), `tree_drops` (let go by its butt, it turns on its tip to the ground), `tree_in_bed` (what it lies on in the bed, riding the truck), `tree_art`; the `truck`, `truck_size` (for its body and its look alike; a truck may carry its own, as the study's lifted truck does), `truck_art`, `truck_turn` (how it is driven in); the tree springing open, its bow pulled (`tree_springs`), and the `bag` off it |
 | `house/` | the house (`house`) composed of its rooms, `front_door`, `windows`, `roof`, `lights` and `palette`; how the front door swings (`door_opening`) and coasts (`door_coast`); the living room's furniture, placed (`furnishings`, one line a piece); the house as slabs (`slabs`: each wall's blocks round its openings, and the front door's panel, one geometry for the indoor picture and the sim) |
 | `furniture/` | each piece of the living room's furniture: its sizes and look, built of blocks (`draw/block.mjs`: its hull and its paint, one geometry), placed by `house/furnishings`: the tree `stand`, the `bookshelf`, the `armchair`, the `side_table`, the `ornament_box`; and what lies flat on the floor, painted with it, no hull: the `rug`, the `dog_bed` |
 | `outside/` | the exterior (`exterior`): `yard`, `road`, `sidewalk`, `driveway`, `walkway`, `hedges`, `neighbours`, `firs` |
-| `crew/` | camera 1: the `tripod`, its `operator` (what he keeps in frame: `kept`; the right edge's `marks`; tall enough: `fits_height`), and the lens (`projection`); indoors, the `indoor_operator` (keeps what he is told in frame, and the pets once they are in it) on a tripod set up anywhere (`tripod` `setUp`) |
-| `scenes/` | each scene's call sheet and its continuity; scene 1a's marks on the lot (`arrival_marks`) and how far she opens the door (`arrival_door`); scene 2, the tree comes in (`bring_in`, its `bring_in_continuity` and `bring_in_marks`); the scenes by name, for the player (`index`) |
+| `crew/` | camera 1: the `tripod`, its `operator` (what he keeps in frame: `kept`; the right edge's `marks`; tall enough: `fits_height`), and the lens (`projection`); indoors, the `indoor_operator` (keeps what he is told in frame, and the pets once they are in it) on a tripod set up anywhere (`tripod` `setUp`); the `editor`, whose cut plays the scenes in order, by name |
+| `scenes/` | each scene's call sheet and its continuity; scene truck-arrival's marks on the lot (`arrival_marks`) and how far she opens the door (`arrival_door`); scene entering-house, the tree comes in (`bring_in`, its `bring_in_continuity` and `bring_in_marks`); the scenes by name, for the player, the tools and the editor (`index`) |
 | `draw/` | a frame through a camera (`draw`); the actors' figures (`figures`, all four; the house asks for the cat's, seen through his window): `robot/` (`build`, `rig` with `reach`, `figure` drawn with its `pen` from its `limbs`, `torso` and `head`, `walk`), `quadruped/`, `dog/` and `cat/`; helpers (`polygons`, `wall_tiles`, `colour`, `shapes`, `faces_camera`); depth order by construction: `hulls`, `cover_order`, `group` (the husband, truck and tree), `groups` (the frame's groups outdoors); the falling `snow`; indoors (`indoors`): the outdoors through the doorway and windows (`outdoors_through`), the floors and ceilings (`room_surfaces`), then every slab, piece of furniture, body and the tree in the cover order; a block, one geometry for a hull and its paint (`block`); the husband part by part for the cover order (`his_parts`) |
-| `tests/` | invariants: the story's sizes (`story`), the scene's continuity, cues and physics (`arrival`), the camera (`camera`), each model's art (`dog_art`, `robot_art`, `cat_art`), every frame in the cover order and a body beside the truck (`painting`), the cover order (`cover_order`), the dog's nature in a scene of its own, with no truck, tree or door (`dog_anywhere`), scene 2 (`bring_in`) |
+| `tests/` | invariants: the story's sizes (`story`), the scene's continuity, cues and physics (`arrival`), the camera (`camera`), each model's art (`dog_art`, `robot_art`, `cat_art`), every frame in the cover order and a body beside the truck (`painting`), the cover order (`cover_order`), the dog's nature in a scene of its own, with no truck, tree or door (`dog_anywhere`), scene entering-house (`bring_in`), the editor's cut (`editor`) |
 | `tools/` | looking and checking (below); `shoot` and `chromium` take the browser tools' pictures, `server` serves v4 to them |
 
 ## The rules
@@ -240,7 +246,7 @@ Each rule holds for every scene after it.
   characters.md). He gets it off the truck and drags it, and about halfway
   across the lawn he drops it to take a break. A tree's centre of gravity
   sits toward its butt. The tree is seen whole, and his face (for his
-  reactions) and his legs (for his motion) always show. Scene 1a plays his routine for the tree
+  reactions) and his legs (for his motion) always show. Scene truck-arrival plays his routine for the tree
   (`husband/tree_routine.mjs`), phase by phase, as his directions.
 - **Hands are where the thing held is, by construction.** The grip says
   where on the tree his hands are; the tree is placed from the grip, and
@@ -366,8 +372,8 @@ camera, and when neither eye faces us the near one peeks over his crown.
   right is debt, not a guard.
 - **Refactors are byte-identical.** `tools/record.mjs` hashes every frame's
   world and drawing, for any scene by its name; a refactor writes the same
-  file. Scene 1a is the final cut (Steve, 12-13), so its record guards it,
-  and scene 2's guards its refactors the same way.
+  file. Scene truck-arrival is the final cut (Steve, 12-13), so its record guards it,
+  and scene entering-house's guards its refactors the same way.
 - **Tiny modules.** Each module solves one problem or models one thing,
   so it can be read alone, and shared code makes the rest (one spine, one
   quadruped), never a second copy.
@@ -403,13 +409,13 @@ From the repo's root:
 
     node --test v4/tests/*.test.mjs
     node v4/tools/run.mjs 1                       # the scene as text, a line a second
-    node v4/tools/frames.mjs <out> 0 47 1 [scene] # PNGs and contact sheets (movie seconds), of 1a or another scene
+    node v4/tools/frames.mjs <out> 0 47 1 [scene] # PNGs and contact sheets (reel seconds), of the cut or one scene by name
     node v4/tools/closeup.mjs dog <out.png> 24.4 27.6 0.1   # one actor close up, frame by frame (sim seconds)
     node v4/tools/dog_sheet.mjs <out.png>         # the dog's turnaround
     node v4/tools/robot_sheet.mjs <out.png>       # the robots' turnaround
-    node v4/tools/record.mjs <out file> [scene] [pixels]  # every frame hashed, for refactors (scene 1a if none); pixels: the picture at every cue
+    node v4/tools/record.mjs <out file> [scene] [pixels]  # every frame hashed, for refactors (truck-arrival if none); pixels: the picture at every cue
 
-To open `play.html` (scene 1a; `?scene=2` for scene 2), serve the v4 folder over http (ES modules don't load
+To open `play.html` (the cut; `?scene=entering-house` for one scene, no fades), serve the v4 folder over http (ES modules don't load
 from `file://`); the card needs nothing outside the v4 folder. The browser
 tools (frames, closeup, the sheets) take their pictures through
 `tools/shoot.mjs`, which drives headless Chromium with `tools/chromium.mjs`

@@ -1,4 +1,4 @@
-// The painter's order by construction (docs/depth-order.md), on scene 1a:
+// The painter's order by construction (docs/depth-order.md), on scene truck-arrival:
 // every frame can be painted in the cover order (no two hulls pass into
 // each other, no circle, no two groups interleave: each would stop the
 // frame), and a body beside the truck is painted over it or under it as
@@ -19,7 +19,7 @@ import * as arrival from "../scenes/arrival.mjs";
 const W = 1600, H = 900;
 const F = run(arrival).frames;
 
-test("scene 1a: every frame is painted in the cover order", () => {
+test("scene truck-arrival: every frame is painted in the cover order", () => {
   for (const f of F) assert.doesNotThrow(() => paintOrder(f, lens(f.camera), W, H), `at ${f.t} s`);
 });
 
@@ -49,7 +49,7 @@ test("a body beside the truck's far side, the cab between him and the camera, is
   assert.ok(overTheCab(-1.6).every((over) => !over), "some of him is painted over the cab");
 });
 
-test("scene 1a: getting out of the cab, on its far side from the camera, he is painted under the truck", () => {
+test("scene truck-arrival: getting out of the cab, on its far side from the camera, he is painted under the truck", () => {
   const out = F.filter((f) => f.actors.husband.gettingOut);
   assert.ok(out.length > 0, "he gets out");
   for (const f of out) {

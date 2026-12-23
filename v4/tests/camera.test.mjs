@@ -1,4 +1,4 @@
-// Camera 1 on scene 1a: the operator's call sheet as invariants, on every
+// Camera 1 on scene truck-arrival: the operator's call sheet as invariants, on every
 // frame from the moment he rolls (some on every sim frame). The head moves
 // smoothly, within its rate and acceleration limits; he holds the wide
 // until the truck stops; the husband, and once the action is framed everyone

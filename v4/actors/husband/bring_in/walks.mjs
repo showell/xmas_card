@@ -1,4 +1,4 @@
-// Walking with nothing in his hands (scene 2's way round the tree to its bow):
+// Walking with nothing in his hands (scene entering-house's way round the tree to its bow):
 // whole steps along a way (walk_along.mjs), his hands hanging at his
 // sides; then, if `face` is given, turning on the spot to face it, a small
 // step of each foot for each TURN of the way round. Metres, in the world.

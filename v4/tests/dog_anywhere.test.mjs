@@ -1,4 +1,4 @@
-// The dog's nature is his own, not scene 1a's (Steve 12-21: "general dog
+// The dog's nature is his own, not scene truck-arrival's (Steve 12-21: "general dog
 // motion should be reusable in future scenes"): in a scene with no truck,
 // no tree and no door, only him and his owner on the lawn, he keeps by his
 // owner as he walks off (actors/dog/keeps_by_owner.mjs), his eyes on him

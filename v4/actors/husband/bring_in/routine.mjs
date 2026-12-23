@@ -1,4 +1,4 @@
-// His routine for bringing the tree in (scene 2), planned whole
+// His routine for bringing the tree in (scene entering-house), planned whole
 // from where he stands in the front doorway, the bagged tree trailing
 // behind him, to his look over the job by the stand, and played straight
 // from its plan, phase by phase (plays.mjs), as his routine for the tree
