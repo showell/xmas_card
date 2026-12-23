@@ -18,6 +18,9 @@
 //   KINDS                       kind -> its module (blocks, paint; or floor, for what lies flat)
 //   furnish(box) -> { pieces: [{ name, kind, at [x, z], heading }], spots }
 //     box: the room { x0, x1, z0, z1 }; spots: each piece's named spots (the stand, the dog's bed, ...)
+//   paintSeenFrom(ctx, cam, pieces)   the pieces as seen from outside, through a window (house.mjs):
+//     what lies flat first, then the rest far to near (cam projected; nothing indoors covers them
+//     but each other)
 
 import * as stand from "../furniture/stand.mjs";
 import * as bookshelf from "../furniture/bookshelf.mjs";
@@ -49,4 +52,10 @@ export function furnish({ x0, x1, z0, z1 }) {
   ].map((p) => ({ name: p.kind, ...p }));
   const spots = Object.assign({}, ...pieces.map((p) => KINDS[p.kind].spots?.(p) ?? {}));
   return { pieces, spots };
+}
+
+export function paintSeenFrom(ctx, cam, pieces) {
+  for (const p of pieces) if (KINDS[p.kind].floor) KINDS[p.kind].floor(ctx, cam, p);
+  const standing = pieces.filter((p) => KINDS[p.kind].paint).map((p) => ({ p, d: cam.depth([p.at[0], 0.5, p.at[1]]) })).sort((a, b) => b.d - a.d);
+  for (const { p } of standing) KINDS[p.kind].paint(ctx, cam, p);
 }

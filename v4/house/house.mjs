@@ -19,6 +19,7 @@ import * as kitchen from "./kitchen.mjs";
 import * as hall from "./hall.mjs";
 import * as frontDoor from "./front_door.mjs";
 import * as livingRoom from "./living_room.mjs";
+import { paintSeenFrom } from "./furnishings.mjs";
 import * as windows from "./windows.mjs";
 import * as roof from "./roof.mjs";
 import * as lights from "./lights.mjs";
@@ -92,7 +93,8 @@ export function draw(prims, cam, h, { doorAngle, inside, throughWindow }) {
   wallTiles(prims, cam, { z: h.F, x0: h.box.x0, x1: h.box.x1, y1: h.eaves, normal: [0, 0, -1], fill: WALL, holes });
   roof.draw(prims, cam, { x0: h.box.x0, x1: h.box.x1, z0: h.box.z0, z1: h.box.z1, eaves: h.eaves, rise: SIZE.roofRise, wall: WALL });
   windows.draw(prims, cam, h.windows[0], h.F - 0.02);
-  windows.draw(prims, cam, h.windows[1], h.F - 0.02, { room: { ...h.living, ceiling: SIZE.ceiling }, inside: throughWindow });
+  // Through the living room's window, below its shade: the room, its furniture (as scene 2 has it), and the cat.
+  windows.draw(prims, cam, h.windows[1], h.F - 0.02, { room: { ...h.living, ceiling: SIZE.ceiling }, inside: (ctx) => { paintSeenFrom(ctx, cam, h.furniture); throughWindow?.(ctx); } });
   garage.draw(prims, cam, h.garage);
   frontDoor.draw(prims, cam, d, doorAngle, inside);
   lights.draw(prims, cam, h.box, h.eaves, h.F);
