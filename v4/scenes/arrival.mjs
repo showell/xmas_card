@@ -58,7 +58,7 @@
 // door shut, the cat on the living room floor and her back in the kitchen.
 //
 // The scene, as the sim reads it (world/sim.mjs):
-//   name                          "the arrival"
+//   name                          "truck-arrival"
 //   cast, crew                    each actor's module and its `steps`, the call sheet
 //   start() -> world              the world at "action" (arrival_continuity.mjs)
 //   primary(world) -> name        who chooses first this frame
@@ -67,6 +67,10 @@
 //   camera                        the establishing wide, as a lens (crew/tripod.mjs WIDE)
 //   rolling(frame, cam) -> bool   whether the movie has started (crew/operator.mjs)
 //   retakes                       at each event, what should already have happened
+//   free, effects, vehicle        its free object (the door), what decisions do to the truck, door
+//                                 and tree (world/effects.mjs), and the truck as the cab he gets out of
+//   collision, events             the world solid outdoors, and "the <name> is out of the cab"
+//                                 (world/solids.mjs)
 // A direction's `cue(view, me)` and `until(view, me)` read what the actor
 // perceives; `heard` is any sound heard so far, `saw` any event seen so far.
 
@@ -84,8 +88,17 @@ import { TWO_FEET, fromDriveway, OUT_TOWARD, allOnTheLawn, turnsIn } from "./arr
 import { DOOR_OPEN, FLICK } from "./arrival_door.mjs";
 export { WIDE as camera } from "../crew/tripod.mjs";
 export { rolling } from "../crew/operator.mjs";
+import { stepDoor } from "../house/door_opening.mjs";
+import { drive, door, tree } from "../world/effects.mjs";
+import { firstCollision, outOfTheCab } from "../world/solids.mjs";
+import * as truck from "../props/truck.mjs";
 
 export const name = "truck-arrival";
+export const free = [stepDoor];
+export const effects = { drive, door, tree };
+export const vehicle = (world) => ({ box: truck.footprint(world.truck), clear: truck.CLEAR });
+export const collision = firstCollision;
+export const events = (world) => outOfTheCab(world).map((n) => ({ name: `the ${n} is out of the cab` }));
 // From the cab till the tree is off the truck in his hands he goes this
 // many times his usual quickness (actors/husband/limits.mjs quickness). Steve
 // 12-20: "We want that to be zippier... the tree slows him down once he is

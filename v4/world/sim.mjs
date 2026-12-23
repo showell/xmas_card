@@ -2,8 +2,8 @@
 // clock.mjs), and every frame is stored; the player only reads the stored
 // frames. Each frame, in this order:
 //
-//   1. Free objects move on their momentum from the last frame (the door
-//      swinging).
+//   1. The scene's free objects move on their momentum from the last frame
+//      (the door swinging).
 //   2. Carried objects wait for their actor.
 //   3. Actors perceive the world (perceive.mjs): the free objects as they
 //      now are, the others where they were, the sounds and events of the
@@ -12,33 +12,34 @@
 //      then the rest by rank (wife, husband, cat, dog). The primary is
 //      always the wife or the husband, so the dog always chooses last and
 //      reacts to everyone.
-//   5. Actors move (apply.mjs). Then the crew perceive the set and work
-//      the camera.
+//   5. Actors move, and their decisions act on the scene's objects
+//      (apply.mjs, by the scene's effects). Then the crew perceive the set
+//      and work the camera.
 //   6. Carried objects move with their actor (carry.mjs).
 //
 // Nothing here knows a story time: the scene runs until it says it is
 // over, and throws past MAX_SECONDS, or when the world stops being solid
-// (solids.mjs), or at a retake (retakes.mjs). The world makes one event of
-// its own: "the <name> is out of the cab", the first frame all of him is
-// clear of the truck.
+// (the scene's `collision`), or at a retake (retakes.mjs). The loop names
+// no object: the scene gives its free objects, their effects, its
+// collision check and the events its world makes of its own.
 //
 //   run(scene) -> { frames, dt, seconds, end }
 //     scene: { name, start(), primary(world), cast, crew, over(world), endState(world), retakes?,
 //              free?, collision? }
-//     free: the scene's free objects' steps (step 1), each step(world); the front door's if not given
-//     collision(world): the first collision, if not firstCollision's (outdoors)
+//     free: the scene's free objects' steps (step 1), each step(world); none if not given
+//     effects, vehicle: what decisions do to its objects (apply.mjs)
+//     collision(world): the first collision, or null; none checked if not given
+//     events(world) -> [event]: events the world makes of its own this frame (after step 6)
 //     cast[name] and crew[name]: an actor module plus its `steps`
 //     frames: a deep copy of the world at each frame, frame 0 at "action"
-//   RANK: the actors' names in the order they choose, after the primary
+//   RANK: the card's four actors in the order they choose, after the primary
 
 import { DT } from "./clock.mjs";
-import { firstCollision, outOfTheCab } from "./solids.mjs";
 import { perceive } from "./perceive.mjs";
 import { choose } from "./directions.mjs";
 import { apply } from "./apply.mjs";
 import { carry } from "./carry.mjs";
 import { checkRetakes, checkAllHappened } from "./retakes.mjs";
-import { stepDoor } from "../house/door_opening.mjs";
 import * as tripod from "../crew/tripod.mjs";
 
 export const RANK = ["wife", "husband", "cat", "dog"];
@@ -56,9 +57,9 @@ export function run(scene) {
   for (let n = 1; ; n++) {
     stepWorld(world, scene, n);
     checkRetakes(world, scene, happened);
-    // The world is solid: nothing outdoors passes into anything (world/solids.mjs), and
-    // indoors, in a scene that says so (its `collision`: world/solids_indoors.mjs).
-    const hit = (scene.collision ?? firstCollision)(world);
+    // The world is solid, as the scene checks it (outdoors world/solids.mjs,
+    // indoors world/solids_indoors.mjs).
+    const hit = scene.collision?.(world) ?? null;
     if (hit) throw new Error(`[sim] ${scene.name} at ${world.t} s: ${hit}`);
     frames.push(copy(world));
     if (scene.over(world)) break;
@@ -72,8 +73,7 @@ export function run(scene) {
 function stepWorld(world, scene, n) {
   const heard = world.sounds, seen = world.events; world.sounds = []; world.events = [];
   // 1. Free objects.
-  if (scene.free) for (const step of scene.free) step(world);
-  else if (world.door) stepDoor(world);
+  for (const step of scene.free ?? []) step(world);
   // 3 and 4. Perceive and choose, primary first, then by rank.
   const primary = scene.primary(world);
   const order = [primary, ...RANK.filter((r) => r !== primary)].filter((r) => world.actors[r]);
@@ -84,7 +84,7 @@ function stepWorld(world, scene, n) {
     decided[name] = choose(scene.cast[name], me, view);
   }
   // 5. Move.
-  for (const name of order) apply(world, world.actors[name], decided[name], scene.cast[name]);
+  for (const name of order) apply(world, world.actors[name], decided[name], scene.cast[name], scene);
   // The crew watch the set as it now is, and work the camera.
   for (const [name, me] of Object.entries(world.crew)) {
     const view = perceive(me, world, decided, heard, seen, scene);
@@ -93,6 +93,6 @@ function stepWorld(world, scene, n) {
   }
   // 6. Carried things follow.
   carry(world, scene);
-  for (const name of outOfTheCab(world)) world.events.push({ name: `the ${name} is out of the cab` });
+  for (const e of scene.events?.(world) ?? []) world.events.push(e);
   world.t = Number((n * DT).toFixed(6));
 }

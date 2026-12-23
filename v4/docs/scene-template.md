@@ -174,7 +174,7 @@ Scene entering-house built the unwrapping as suggested here: he pulls his bow, a
 
 ## What's still open in the foundation
 
-- **One loop for every scene (q8).** The loop's parts are now separate modules, and the sim runs a world without a truck, tree or door. But `sim.mjs` and `apply.mjs` still name the door, the truck and the tree, and the actors' order (`RANK`) names scene truck-arrival's cast. The next scene is the right time to let the scene supply its free objects and their effects.
+- **One loop for every scene.** The loop names no object: a scene gives its free objects (`free`), what decisions do to them (`effects`, from `world/effects.mjs`), what a body gets out of (`vehicle`), its collision check (`collision`) and the events its world makes of its own (`events`). The actors' order (`RANK`) is the card's four, filtered to the scene's cast.
 - **The house outdoors.** Indoors, the house is slabs ordered by geometry like everything else (`house/slabs.mjs`, `draw/indoors.mjs`). Seen from the street, the background still sorts by one depth per primitive, with patches for whoever stands in the doorway and the cat at his window (`docs/depth-order.md`, section 6).
 - **Where the dog may wait.** `beside_owner.mjs` still names the lawn and the driveway; indoors he'll need the rooms he's allowed in.
 - **Scene names and the edit (q31).** Every scene a little name, and videos assembled by putting scenes in sequence: an editor's role, like the crew's.

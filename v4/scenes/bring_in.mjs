@@ -61,10 +61,12 @@ import { stepDoor } from "../house/door_opening.mjs";
 import { step as stepSprings, SETTLED } from "../props/tree_springs.mjs";
 import { firstCollisionIndoors } from "../world/solids_indoors.mjs";
 import { drawIndoors } from "../draw/indoors.mjs";
+import { door, tree, springs } from "../world/effects.mjs";
 
 export const name = "entering-house";
 export const draw = drawIndoors;
 export const free = [stepDoor, stepSprings];
+export const effects = { door, tree, springs };
 export const collision = firstCollisionIndoors;
 // We fade in on him in the doorway: the camera rolls from the first frame.
 export const rolling = () => true;

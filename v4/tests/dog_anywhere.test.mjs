@@ -15,6 +15,7 @@ import { followPath } from "../pace/follow_path.mjs";
 import { SPOTS } from "../world/places.mjs";
 import { dist } from "../world/ground.mjs";
 import { ownerFace } from "../actors/dog/owner.mjs";
+import { firstCollision } from "../world/solids.mjs";
 
 const gait = { accel: 1.6, decel: 2.2, yawRate: 2.4, yawAccel: 8 };
 const walker = { name: "husband", gait, poseRates: {}, standing: (me) => ({ walk: { speed: 0, heading: me.heading } }),
@@ -27,6 +28,7 @@ const scene = {
     dog: { ...dog.start("halfway", Math.PI / 2, "stand", "husband"), x: hx - 1.8, z: hz + 1.3 },
   } }),
   primary: () => "husband",
+  collision: firstCollision,
   cast: { husband: { ...walker, steps: [{ do: "walks", way: [[hx - 1.5, hz], [hx + 2.5, hz - 0.5]] }] }, dog: { ...dog, steps: [] } },
   crew: {},
   over: (w) => w.t > 8,
