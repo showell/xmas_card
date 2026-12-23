@@ -1,7 +1,7 @@
 // What is in his way, walking round the living room as he brings the tree
 // in: the tree where it lies (a long thin thing on its side), and each
 // piece of furniture with a hull (a body's breadth round its widest), as
-// world/ways.mjs takes them; it finds his way round them; and the house's
+// world/obstacles.mjs has them (world/ways.mjs finds his way round them); and the house's
 // walls, slab by slab (house/slabs.mjs: those standing on the floor), so
 // he keeps clear of a jamb going through a doorway; and the dog's bed, with
 // the dog on it (he walks round his dog, never over him).

@@ -14,7 +14,8 @@
 // ({ points, goal, leg }: his way there) and `me.side` (beside_owner.mjs).
 
 import { headingTo, dist, wrap } from "../../world/ground.mjs";
-import { findWay, clearWay, isClear } from "../../world/ways.mjs";
+import { findWay } from "../../world/ways.mjs";
+import { clearWay, isClear } from "../../world/obstacles.mjs";
 import { followPath, pathLeft } from "../../pace/follow_path.mjs";
 import { brakingSpeed } from "../../pace/braking.mjs";
 import { curving } from "../../pace/turning.mjs";

@@ -4,11 +4,11 @@
 //   picksSpotBeside(me, owner, obs) -> [x, z]   writes `me.side` (the spot's index in BESIDE)
 //
 // `owner` is his owner's body { x, z, heading }; `obs` the obstacles
-// (world/ways.mjs).
+// (world/obstacles.mjs).
 
 import { dist } from "../../world/ground.mjs";
 import { roomAt } from "../../world/places.mjs";
-import { clearance } from "../../world/ways.mjs";
+import { clearance } from "../../world/obstacles.mjs";
 import { STRONG } from "../husband/handed.mjs";
 
 // Spots beside his owner, [to his right, ahead of him] in metres, as his

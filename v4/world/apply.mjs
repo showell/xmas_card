@@ -16,7 +16,7 @@
 import { stepFlight } from "./flight.mjs";
 import { easeNumbers } from "./ease.mjs";
 import { stepWalker } from "./body.mjs";
-import { clearance } from "./ways.mjs";
+import { clearance } from "./obstacles.mjs";
 import * as truck from "../props/truck.mjs";
 import { springs } from "../props/tree_springs.mjs";
 

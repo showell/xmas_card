@@ -22,7 +22,7 @@ import { PLAN } from "../world/plan.mjs";
 import { FRONT_DOOR, fromPanel } from "../house/door_opening.mjs";
 import { reachesKnob } from "../actors/wife.mjs";
 import { roomToGo } from "../actors/dog/darts_out.mjs";
-import { clearance } from "../world/ways.mjs";
+import { clearance } from "../world/obstacles.mjs";
 import { footprint } from "../props/truck.mjs";
 import { TOP_SPEED } from "../props/truck_turn.mjs";
 import { lens, POSITION } from "../crew/tripod.mjs";

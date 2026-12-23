@@ -1,5 +1,5 @@
-// What is in the dog's way, as he perceives it (obstacles for
-// world/ways.mjs): the truck and the tree, in a scene that has them (the
+// What is in the dog's way, as he perceives it (obstacles, as
+// world/obstacles.mjs has them): the truck and the tree, in a scene that has them (the
 // tree given a wide berth till it rests),
 // and his owner's legs; and, since he is aware of how he moves, his owner
 // where he will be a moment from now (`AHEAD` seconds on at his pace).
