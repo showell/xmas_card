@@ -100,10 +100,10 @@ const PETS = ["dog", "cat"];
 export const crew = {
   operator: { ...operator, steps: [
     // Wide, her in it, till she has her hand on the knob and has pushed the door.
-    { do: "keeps", keep: ["husband", "tree", "wife"], also: PETS, fov: 75, until: saw("she pushes the door") },
-    { do: "keeps", keep: ["husband", "tree"], also: PETS, fov: 54, until: saw("the bow comes undone") },
+    { do: "frames", keep: ["husband", "tree", "wife"], also: PETS, fov: 75, until: saw("she pushes the door") },
+    { do: "frames", keep: ["husband", "tree"], also: PETS, fov: 54, until: saw("the bow comes undone") },
     // The next job in plain sight: the stand and the box, as he looks them over.
-    { do: "keeps", keep: ["husband", "tree", "the stand", "the ornament box"], also: PETS, fov: 54 },
+    { do: "frames", keep: ["husband", "tree", "the stand", "the ornament box"], also: PETS, fov: 54 },
   ] },
 };
 

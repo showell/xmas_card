@@ -1,69 +1,76 @@
-// The operator's edges (operator.mjs): the left edge on the husband, the
-// right edge easing toward a mark the scene gives him (`right`, its
-// marks: scenes/truck_arrival_marks.mjs RIGHT_EDGE), from any tripod.
+// The operator's one behaviour, every scene's (operator.mjs): he frames what
+// his direction names. Each frame he works out where he wants his frame
+// (fit.mjs, through the lens) and the tripod's head eases toward it.
 //
-//   frames(me, view, s) -> { frame: { yaw, tilt (radians), fov (degrees) }, done }
-//     s, the direction: { right: { at, keep, leaves? }, ease?, keep?, until?(view) }
-//     right   just past what he keeps in frame (`keep`, with a margin), or just short of what
-//             he leaves out (`leaves`: its outermost trim); places [x, z], metres
-//     ease    if given, how unhurried the right edge is (its time constant, seconds; 0: on the
-//             mark at once, the head's own easing the whole move, tripod.mjs LIMITS)
-//     keep    if given, names actors (["dog"]) he keeps in frame too, when they are outside:
-//             the left edge left of them, the right edge right of them, past the mark if need be
-//   me.onMark   the right edge has come to its mark, as he sees it through the viewfinder
+//   frames(me, view, s, mem) -> { frame: { yaw, tilt (radians), fov (degrees) }, done }
+//     s, the direction:
+//       keep      subjects (subjects.mjs) he holds whole in frame
+//       also      subjects he holds from the moment each is in his frame, on his side of
+//                 the walls ("once in scene": the pets); once held, held while on his side
+//       leave     subjects he holds out of frame
+//       upTo      subjects he holds out, his frame reaching to just short of them ("leave the
+//                 door out, and only just")
+//       fov       the tightest lens he'll take, degrees (default: the scene's style's, else
+//                 as tight as what he keeps allows)
+//       follows   with something he frames up to on one side, how much of the kept things'
+//                 way the far edge follows, 0 .. 1 (default 1): at a half, a man walking
+//                 toward the door walks toward the middle of the frame and what he leaves
+//                 behind slides out of it
+//       ease      how unhurried he is, seconds: his wanted frame closes on the fit with this
+//                 time constant (default 0: at once, the head's own easing the whole move,
+//                 tripod.mjs LIMITS)
+//       until     done when until(view) holds
+//   me.want    the frame he wants; between directions he holds it (operator.mjs standing)
+//   me.framed  every subject he keeps is in the picture, and every one he leaves out is out of
+//              it, as the lens is now (margins aside; a scene's cut can wait on it)
+//   me.held    the `also` subjects he holds (names)
 //
-// The tilt and the zoom: tall enough for the actors' feet and the husband's
-// head (fits_height.mjs). What he keeps in frame is kept.mjs's.
-//
-// The left edge keeps the husband (and the tree, once it is out of the bed)
-// in frame, with padding: a small margin, plus half the distance he has
-// come toward the door (east) since he began framing. So as he walks to the
-// house he walks toward the middle of the frame, and the truck slides out
-// of it.
+// His style is the scene's (its call sheet's crew.operator.style: the margins, where the
+// feet go, the lens he likes: fit.mjs `want`), the same for each direction.
 
 import { DT } from "../../world/clock.mjs";
-import { bearing, below, lens } from "../tripod.mjs";
+import { lens } from "../tripod.mjs";
 import { project } from "../projection.mjs";
-import { kept, leftmost, rightmost } from "./kept.mjs";
-import { fitsHeight } from "./fits_height.mjs";
+import { pointsOf, withCamera, nameOf } from "./subjects.mjs";
+import { fit } from "./fit.mjs";
 
-const RAD = Math.PI / 180;
-// Room left at each edge, as a share of the frame; how quickly the right
-// edge closes on its mark (seconds, a time constant).
-const MARGIN = 0.06, EASE = 1.5;
-// His viewfinder, pixels (the frame's shape, tripod.mjs ASPECT).
-const VIEW = { W: 1600, H: 900 };
-// How much of his progress toward the door becomes padding.
-const PADDING_PER_METRE = 0.5;
+// His style if the scene gives none: a tenth of the frame's room at each edge.
+const STYLE = { side: 0.1, top: 0.1, bottom: 0.1 };
+const W = 1600, H = 900;
+const inPicture = (P, p) => { const q = P.project(p); return q !== null && q.x >= 0 && q.x <= W && q.y >= 0 && q.y <= H; };
 
-// Where a point a metre up meets the frame's right edge, as a heading: the
-// edge isn't a heading (yaw + half the field of view) for a point above or
-// below the frame's middle once the camera tilts; it lies `edgeShift` off
-// that (radians). Solved through the lens (crew/projection.mjs's pinhole):
-// the point's offset from the yaw, d, where its image is at the edge:
-// sin d cos e = tan h (cos e cos t cos d + sin e sin t), e its elevation, t the tilt, h half the
-// field of view. So a mark is placed as it is judged, through the lens, at any height of camera.
-function edgeShift(cam, p) {
-  const e = -below(cam, p, 1), t = cam.tilt, h = (cam.fov * RAD) / 2, A = Math.cos(e), B = Math.tan(h) * Math.cos(e) * Math.cos(t), C = Math.tan(h) * Math.sin(e) * Math.sin(t);
-  const d = Math.asin(C / Math.hypot(A, B)) + Math.atan2(B, A);
-  return h - d;
+export function frames(me, view, s, mem) {
+  const world = view.world, cam = world.camera, style = view.scene.crew?.operator?.style ?? STYLE, P = project(lens(cam), W, H);
+  // The pets: held from the moment each is in the picture on his side of the walls, while there.
+  const also = s.also ?? [], held = new Set(me.held ?? []);
+  for (const n of also) if (!withCamera(world, n)) held.delete(n); else if (held.has(n) || pointsOf(world, n).some((p) => inPicture(P, p))) held.add(n);
+  me.held = also.filter((n) => held.has(n));
+  const subjects = [...(s.keep ?? []), ...me.held];
+  // Nothing to hold yet (a direction of pets alone, none come in): he holds his frame.
+  if (!subjects.length) return { frame: me.want ? { ...me.want } : null, done: s.until ? s.until(view) : false };
+  const keep = subjects.flatMap((n) => pointsOf(world, n)), leave = (s.leave ?? []).map((n) => pointsOf(world, n)), upTo = (s.upTo ?? []).map((n) => pointsOf(world, n));
+  // Following at a share: the kept things' far edge (away from what he frames up to), held
+  // back by the rest of its way since the direction began.
+  const extra = upTo.length && (s.follows ?? 1) < 1 ? [lagging(mem, cam, keep, upTo[0], s.follows)] : [];
+  const says = () => `"${s.do}" keeping ${subjects.map(nameOf).join(", ")}${[...(s.leave ?? []), ...(s.upTo ?? [])].length ? `, leaving out ${[...(s.leave ?? []), ...(s.upTo ?? [])].map(nameOf).join(", ")}` : ""}`;
+  const want = fit(cam, [...keep, ...extra], leave, upTo, { ...style, fov: s.fov ?? style.fov ?? 0 }, says);
+  const t = (me.want = me.want ?? { yaw: cam.yaw, tilt: cam.tilt, fov: cam.fov }), k = s.ease ? Math.min(1, DT / s.ease) : 1;
+  for (const a of ["yaw", "tilt", "fov"]) t[a] += (want[a] - t[a]) * k;
+  me.framed = keep.every((p) => inPicture(P, p)) && [...leave, ...upTo].flat().every((p) => !inPicture(P, p));
+  return { frame: { ...t }, done: s.until ? s.until(view) : false };
 }
 
-export function frames(me, view, s) {
-  const cam = view.world.camera, fov = cam.fov * RAD, margin = MARGIN * fov;
-  const h = view.world.actors.husband, { pts, others } = kept(view.world, s.keep), p = leftmost(cam, pts);
-  me.fromX = me.fromX ?? h.x;
-  const progress = Math.max(0, h.x - me.fromX);
-  me.left = bearing(cam, [p[0] - PADDING_PER_METRE * progress, p[1]]) - margin;
-  const m = s.right, mark = bearing(cam, m.at) + edgeShift(cam, m.at) + (m.keep ? margin : 0);
-  me.right = me.right ?? cam.yaw + fov / 2;
-  me.right = s.ease === 0 ? mark : me.right + (mark - me.right) * (DT / (s.ease ?? EASE));
-  // (The others he keeps stay in, past the mark if need be.)
-  if (others.length) me.right = Math.max(me.right, bearing(cam, rightmost(cam, others)) + margin);
-  // On its mark, as he sees it through the viewfinder (the head lags what
-  // he asks of it): what he leaves out, out past the right edge; what he
-  // keeps, in.
-  const judged = m.keep ? m.at : m.leaves, seen = project(lens(cam), VIEW.W, VIEW.H).project([judged[0], 1, judged[1]]), past = seen === null || seen.x > VIEW.W;
-  me.onMark = m.keep ? !past : past;
-  return { frame: fitsHeight(view.world, me.left, me.right), done: s.until ? s.until(view) : false };
+// Bearings from the camera (radians, 0 north), and a turn between two, wrapped to (-pi, pi].
+const bearingOf = (C, p) => Math.atan2(p[0] - C[0], p[2] - C[2]);
+const turn = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
+// The kept things' far edge, as a point turned back about the camera by what it hasn't
+// followed of its way since the direction began (`mem.from`, its bearing then).
+function lagging(mem, cam, keep, toward, follows) {
+  const C = cam.position, ref = bearingOf(C, toward[0]);
+  // The far edge: the kept point turned furthest from what he frames up to.
+  const far = keep.reduce((a, p) => (Math.abs(turn(ref, bearingOf(C, p))) > Math.abs(turn(ref, bearingOf(C, a))) ? p : a));
+  const b = bearingOf(C, far);
+  mem.from = mem.from ?? b;
+  const back = (1 - follows) * turn(mem.from, b), c = Math.cos(-back), sn = Math.sin(-back), dx = far[0] - C[0], dz = far[2] - C[2];
+  return [C[0] + dx * c + dz * sn, far[1], C[2] - dx * sn + dz * c];
 }

@@ -5,7 +5,7 @@
 // wall below the window, lands, and on the floor he idles.
 //
 // The task: he jumps down to `to`, a spot on the floor (world/places.mjs
-// SPOTS). Done when he lands.
+// SPOTS). Done when he lands ("the cat lands").
 //
 //   jumpsDown(me, view, s, mem) -> decision   the "jumps down" task; its
 //                                             `leap` starts his flight (world/flight.mjs)
@@ -25,7 +25,8 @@ const TWIST = { accel: 2, decel: 3, yawRate: 3, yawAccel: 15 };
 const LOOK = 0.35, SPRING = 1.2;
 
 export function jumpsDown(me, view, s, mem) {
-  if (me.y === 0 && !me.flight) return { ...idle(me), done: true, keep: true };
+  // Landed: done, and seen to be down (the operator's cue to let him go).
+  if (me.y === 0 && !me.flight) return { ...idle(me), done: true, keep: true, events: mem.gathering ? [{ name: "the cat lands" }] : [] };
   const to = SPOTS[s.to], here = [me.x, me.z];
   mem.heading = mem.heading ?? headingTo(here, to);
   const inward = { walk: { speed: 0, heading: mem.heading }, gait: TWIST };

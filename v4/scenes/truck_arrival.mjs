@@ -37,17 +37,17 @@
 //            the door, notice the dog: get up, look, and leap down off the
 //            sill into the room (out of sight behind the wall).
 //
-//   Camera 1: open on the whole house. When the truck turns in, keep him on
-//            the left edge and bring the right edge in to the cat, at the
-//            head's own pace, so the frame has settled on him before the
-//            dog darts (Steve 12-23: not jarring, not sluggish: the move
-//            takes 2.99 s and is done 0.76 s before the cat notices). When the dog is out the door, bring the right edge in
-//            past the cat, to just right of the door. Once the door is shut,
-//            slowly bring it in past the door too, just enough to leave the
-//            door out. Once the tree is off the truck, keep him and the
-//            dog in frame. (crew/operator.mjs: how he does it.) Never take
-//            her out of frame before she has shut the door (Steve's one
-//            timing assertion: tests/camera.test.mjs).
+//   Camera 1: open on the whole house. When the truck turns in, close in on
+//            him, her and the cat on his sill, at the head's own pace, so the
+//            frame has settled before the dog darts (Steve 12-23: not jarring,
+//            not sluggish: the close-in is done before the cat notices). When
+//            the dog is out the door, take in the door and the dog, and keep
+//            the cat till he is down off the sill. Once the door is shut,
+//            slowly leave it out, just. Once the tree is off the truck, keep
+//            him, the tree and the dog in frame, and let him drag it into the
+//            middle of the frame, the truck sliding out of it. (crew/operator.mjs:
+//            how he does it.) Never take her out of frame before she has shut
+//            the door (Steve's one timing assertion: tests/camera.test.mjs).
 //
 // Retakes (the director's: what should already have happened at each
 // event): when the engine cuts, her hand is on the knob; when the tree is
@@ -84,7 +84,7 @@ import { SPOTS } from "../world/places.mjs";
 import { heard, saw } from "../world/cues.mjs";
 import { roomToGo } from "../actors/dog/darts_out.mjs";
 import { reachesKnob } from "../actors/wife.mjs";
-import { TWO_FEET, fromDriveway, OUT_TOWARD, allOnTheLawn, turnsIn, RIGHT_EDGE } from "./truck_arrival_marks.mjs";
+import { TWO_FEET, fromDriveway, OUT_TOWARD, allOnTheLawn, turnsIn, DOOR, STYLE } from "./truck_arrival_marks.mjs";
 export { WIDE as camera, rolling } from "./truck_arrival_marks.mjs";
 import { DOOR_OPEN, FLICK } from "./truck_arrival_door.mjs";
 import { stepDoor } from "../house/door_opening.mjs";
@@ -149,12 +149,17 @@ export const cast = {
 };
 
 export const crew = {
-  operator: { ...operator, steps: [
-    { do: "frames", right: RIGHT_EDGE["the cat"], ease: 0, cue: turnsIn, until: saw("the dog is out the door") },
-    { do: "frames", right: RIGHT_EDGE["the door"], until: (v) => v.world.door.angle === 0 },
-    { do: "frames", right: RIGHT_EDGE["short of the door"], ease: 3.0, until: saw("the tree is off the truck") },
-    // Once the tree is off the truck, the dog's a star too: keep him in.
-    { do: "frames", right: RIGHT_EDGE["short of the door"], ease: 3.0, keep: ["dog"] },
+  operator: { ...operator, style: STYLE, steps: [
+    // As the truck turns in, close in from the wide on him, her and the cat (on the sill), at the head's own pace.
+    { do: "frames", keep: ["husband", "wife", "cat"], ease: 0, cue: turnsIn, until: saw("the dog is out the door") },
+    // The dog's out: the door in too, and the dog; the cat till he is down off the sill.
+    { do: "frames", keep: ["husband", "wife", "cat", DOOR], also: ["dog"], ease: 1.5, until: saw("the cat lands") },
+    { do: "frames", keep: ["husband", "wife", DOOR], also: ["dog"], ease: 1.5, until: (v) => v.world.door.angle === 0 },
+    // The door shut: slowly leave it out, and only just.
+    { do: "frames", keep: ["husband", "tree"], also: ["dog"], upTo: [DOOR], ease: 3.0, until: saw("the tree is off the truck") },
+    // Once the tree is off the truck, the dog's a star too: keep him in. He drags it toward the door,
+    // into the middle of the frame, the truck sliding out of it.
+    { do: "frames", keep: ["husband", "tree", "dog"], upTo: [DOOR], follows: 0.5, ease: 3.0 },
   ] },
 };
 
@@ -184,7 +189,7 @@ export function primary(world) {
 export function over(world) {
   const a = world.actors, done = (n) => a[n].step >= cast[n].steps.length;
   const still = Object.values(a).every((x) => Math.abs(x.speed) < 0.02);
-  const framed = world.crew.operator.step === crew.operator.steps.length - 1 && world.crew.operator.onMark;
+  const framed = world.crew.operator.step === crew.operator.steps.length - 1 && world.crew.operator.framed;
   const settled = done("husband") && done("wife") && done("dog") && done("cat") && world.door.angle === 0 && world.tree.resting && still && framed;
   if (settled && world.cutAt === undefined) world.cutAt = world.t + 1.0;
   if (!settled) world.cutAt = undefined;

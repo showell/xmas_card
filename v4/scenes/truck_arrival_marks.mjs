@@ -8,10 +8,8 @@
 //   allOnTheLawn(tree) -> bool all of the tree is on the lawn, past its edge with the
 //                              driveway (its bundle's girth too)
 //   turnsIn(view) -> bool      the truck has turned in, its middle over the kerb
-//   RIGHT_EDGE                 the marks for the operator's right edge (crew/operator/frames.mjs):
-//                              name -> { at, keep, leaves? }: "the cat" (just past him on the sill),
-//                              "the door" (just past its right jamb), "short of the door" (just left
-//                              of it and its trim, to leave it out: `leaves`, its outermost trim)
+//   DOOR                       the front door, trim and all, as the operator's mark
+//   STYLE                      the operator's style across the street (crew/operator/fit.mjs)
 //   rolling(frame, cam) -> bool   whether the movie has started rolling at this stored frame (below)
 //   TRIPOD                     where the tripod stands, [x, y, z] metres: the neighbour's upstairs
 //                              window across the street
@@ -42,11 +40,15 @@ export function allOnTheLawn(tree) {
   return true;
 }
 
-export const RIGHT_EDGE = {
-  "the cat": { at: [PLAN.spots.sill[0] + 0.4, PLAN.spots.sill[1]], keep: true },
-  "the door": { at: [PLAN.door.b + 0.3, PLAN.F], keep: true },
-  "short of the door": { at: [PLAN.door.a - 0.15, PLAN.F], keep: false, leaves: [PLAN.door.a - 0.1, PLAN.F] },
-};
+// The front door, trim and all, as a mark for the operator (crew/operator/subjects.mjs): its
+// doorway from the ground to its head, its trim a hand's breadth each side.
+const D = PLAN.door;
+export const DOOR = { name: "the door", pts: [D.a - 0.1, D.b + 0.1].flatMap((x) => [[x, 0, PLAN.F], [x, D.height + 0.1, PLAN.F]]) };
+
+// The operator's style across the street (crew/operator/fit.mjs): a little room at each side,
+// the actors' feet a fifth of the way up from the bottom (down to under a tenth, before he
+// widens), and his head no nearer the top than a twentieth.
+export const STYLE = { side: 0.06, top: 0.05, bottom: 0.075, feet: 0.2 };
 
 // He starts rolling once the truck's middle (a metre behind its place, a
 // metre up) is in view at or left of the middle of his frame, so the movie
