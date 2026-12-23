@@ -20,6 +20,7 @@
 import { wrap, between } from "../../world/ground.mjs";
 import { clamp, smoothstep } from "../../world/numbers.mjs";
 import { LEGS, pawRest } from "./skeleton.mjs";
+import { stepping } from "../../world/footing.mjs";
 
 // How high a paw lifts as it steps (metres).
 const LIFT = 0.04;
@@ -56,7 +57,7 @@ export function stepOn(me, t) {
   if (s.body) [me.x, me.z] = between(s.body.from, s.body.to, e);
   if (s.pose) for (const p of Object.keys(s.pose.to)) me.pose[p] = s.pose.from[p] + (s.pose.to[p] - s.pose.from[p]) * e;
   me.pawLift = {};
-  for (const leg of s.legs) { me.paws[leg] = between(s.from[leg], s.to[leg], e); me.pawLift[leg] = LIFT * Math.sin(Math.PI * k); }
+  for (const leg of s.legs) { const p = stepping(s.from[leg], s.to[leg], e, LIFT, k); me.paws[leg] = p.at; me.pawLift[leg] = p.lift; }
   if (k < 1) return false;
   me.pawStep = null; me.pawLift = null;
   return true;

@@ -15,6 +15,7 @@ import { EASE, lerp } from "../../world/milestones.mjs";
 import { add, mul } from "../../world/vectors.mjs";
 import { ON_TOP, bodyAt } from "./lifting_body.mjs";
 import { LIFT } from "./footwork.mjs";
+import { inTurn, bothStepping } from "../../world/footing.mjs";
 import { GRIP } from "./trailing_tree.mjs";
 import { hipFor, leanTo, hang, elbowBack, outward } from "./drag_stance.mjs";
 
@@ -32,8 +33,9 @@ export function takesHold(pull, off, emit) {
   // from where it let go up and over the tree to the grip.
   const fromFeet = rel.feet, fromHips = [rel.hips[0], rel.hips[2]], fromHand = rel.hands[1];
   for (let s = 0; s < 2 * STEP_IN; s += DT) {
-    const k = s / (2 * STEP_IN), u = EASE(k), k0 = EASE(Math.min(1, k * 2)), k1 = EASE(Math.max(0, k * 2 - 1));
-    const feet = [lerp(fromFeet[0], feet5[0], k1), lerp(fromFeet[1], feet5[1], k0)], lift = [LIFT * Math.sin(Math.PI * k1), LIFT * Math.sin(Math.PI * k0)];
+    const k = s / (2 * STEP_IN), u = EASE(k), [k0, k1] = inTurn(k);
+    // (His right foot first.)
+    const { feet, lift } = bothStepping(fromFeet, feet5, [k1, k0], LIFT);
     const hips = lerp(fromHips, hips5, u), heading = lerp(rel.heading, 0, u), lean = lerp(rel.lean, lean5, u), hip = Math.min(lerp(rel.hips[1], hip5, u), hipFor(hips, feet));
     const b = bodyAt(hips, heading, lean, hip), hand = add(lerp(fromHand, gripAt, u), [0, 0.15 * Math.sin(Math.PI * u), 0]);
     emit({ step: 6, hips, hip, heading, lean, feet, lift, walked: 0, shoulders: b.shoulders, hands: [hang(b), hand], bends: [elbowBack(b), outward(b)], hangs: [true, false], tree: lying });

@@ -30,6 +30,7 @@ import { lerp } from "../../world/milestones.mjs";
 import { headingOf, turnTo, rightOf } from "../../world/ground.mjs";
 import { add, sub, mul, len } from "../../world/vectors.mjs";
 import { FOOT } from "./lifting_body.mjs";
+import { swinging } from "../../world/footing.mjs";
 
 // His natural step (how far his hips go a footfall), metres, and how long a step takes, seconds; a pivot
 // or a step into the reach takes TURN_STEP. His swinging foot is lifted LIFT at its highest, metres.
@@ -84,8 +85,7 @@ export function planSteps(stance) {
     let i = falls.findIndex((f) => f.t >= time);
     if (i < 0) i = falls.length - 1;
     const a = states[i], b = states[i + 1], t0 = i === 0 ? 0 : falls[i - 1].t, u = Math.max(0, Math.min(1, (time - t0) / (falls[i].t - t0)));
-    const swing = falls[i].foot, feet = [...a.feet], lift = [0, 0];
-    feet[swing] = lerp(a.feet[swing], b.feet[swing], u); lift[swing] = LIFT * Math.sin(Math.PI * u);
+    const { feet, lift } = swinging(a.feet, b.feet, falls[i].foot, u, LIFT);
     return { hips: lerp(a.hips, b.hips, u), heading: lerp(a.heading, b.heading, u), feet, lift, walked: lerp(walkedTo[i], walkedTo[i + 1], u) };
   }
   return { falls, seconds: t, at, steps: n };

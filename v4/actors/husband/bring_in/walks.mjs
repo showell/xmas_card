@@ -18,6 +18,7 @@ import { rightOf, turnTo } from "../../../world/ground.mjs";
 import { add, mul, sub, len } from "../../../world/vectors.mjs";
 import { HIP, FOOT, bodyAt } from "../lifting_body.mjs";
 import { LIFT, STRIDE } from "../footwork.mjs";
+import { swinging, inTurn, bothStepping } from "../../../world/footing.mjs";
 import { hipFor, hang, hangRight, elbowBack } from "../drag_stance.mjs";
 import { walkAlong } from "../walk_along.mjs";
 import { findWay } from "../../../world/ways.mjs";
@@ -37,8 +38,7 @@ export function walksTo(from, way, step, face) {
   let walked = from.walked, was = from.hips;
   for (let s = DT; s <= walk.seconds + 1e-9; s += DT) {
     const i = Math.min(S.length - 2, Math.floor(s / WALK_STEP - 1e-9)), u = Math.min(1, s / WALK_STEP - i), a = S[i], b = S[i + 1], e = EASE(u);
-    const feet = [...a.feet], lift = [0, 0];
-    feet[b.foot] = lerp(a.feet[b.foot], b.feet[b.foot], e); lift[b.foot] = LIFT * Math.sin(Math.PI * e);
+    const { feet, lift } = swinging(a.feet, b.feet, b.foot, e, LIFT);
     const hips = lerp(a.hips, b.hips, u);
     walked += len(sub(hips, was)); was = hips;
     out.push(upright(step, hips, lerp(a.heading, b.heading, e), feet, lift, walked, from.tree));
@@ -67,8 +67,7 @@ export function turnsTo(from, face, step, turning) {
     // Each foot in turn swings to its place beside his hips for the new heading.
     for (const f of [foot, 1 - foot]) aim[f] = add(from.hips, mul(rightOf(next), f === 1 ? FOOT : -FOOT));
     for (let s = DT; s <= TURN_STEP + 1e-9; s += DT) {
-      const u = EASE(Math.min(1, s / TURN_STEP)), two = [lerp(feet[0], aim[0], Math.min(1, u * 2)), lerp(feet[1], aim[1], Math.max(0, u * 2 - 1))];
-      const lift = [LIFT * Math.sin(Math.PI * Math.min(1, u * 2)), LIFT * Math.sin(Math.PI * Math.max(0, u * 2 - 1))];
+      const u = EASE(Math.min(1, s / TURN_STEP)), { feet: two, lift } = bothStepping(feet, aim, inTurn(u, (x) => x), LIFT);
       out.push(upright(step, from.hips, lerp(h, next, u), two, lift, from.walked, from.tree));
     }
     feet = aim; h = next;

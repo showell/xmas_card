@@ -12,6 +12,7 @@ import { EASE, lerp } from "../../world/milestones.mjs";
 import { add } from "../../world/vectors.mjs";
 import { bodyAt } from "./lifting_body.mjs";
 import { LIFT } from "./footwork.mjs";
+import { inTurn, bothStepping } from "../../world/footing.mjs";
 import { trailing } from "./trailing_tree.mjs";
 import { DRAG_LEAN, carryHand, hipFor, hang, elbowBack } from "./drag_stance.mjs";
 import { clearOfBed } from "./drag_clear.mjs";
@@ -26,8 +27,8 @@ export function backsUp({ feet5, hips5, hip5, lean5, gripAt, lying }, END, emit)
   let tree = lying;
   const PULL = BACK_UP;
   for (let s = DT; s <= PULL + 1e-9; s += DT) {
-    const k = s / PULL, k0 = EASE(Math.min(1, k * 2)), k1 = EASE(Math.max(0, k * 2 - 1)), u = EASE(k);
-    const feet = [lerp(feet5[0], feet6[0], k0), lerp(feet5[1], feet6[1], k1)], lift = [LIFT * Math.sin(Math.PI * k0), LIFT * Math.sin(Math.PI * k1)];
+    const k = s / PULL, u = EASE(k);
+    const { feet, lift } = bothStepping(feet5, feet6, inTurn(k), LIFT);
     const hips = lerp(hips5, hips6, u), lean = lerp(lean5, DRAG_LEAN, u), hip = Math.min(lerp(hip5, hip6, u), hipFor(hips, feet));
     const b = bodyAt(hips, 0, lean, hip);
     // Up first, then back and down: the first third lifts, the rest draws it.

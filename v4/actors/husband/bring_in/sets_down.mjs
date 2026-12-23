@@ -14,6 +14,7 @@ import { EASE, lerp } from "../../../world/milestones.mjs";
 import { add, mul } from "../../../world/vectors.mjs";
 import { bodyAt } from "../lifting_body.mjs";
 import { LIFT } from "../footwork.mjs";
+import { inTurn, bothStepping } from "../../../world/footing.mjs";
 import { DRAG_LEAN, hang, hangRight, elbowBack } from "../drag_stance.mjs";
 
 // Letting go, seconds; the step on and straightening up after it; how far he steps on, metres.
@@ -30,8 +31,8 @@ export function setsDown(last, step) {
     if (s > LET_GO && !landed && drop.landed()) { landed = true; sounds.push({ name: "the tree thumps down", at: drop.pivot, loud: false }); }
     if (s > LET_GO) tree = { ...drop.tree(), resting: landed };
     // The step on: his right foot (by the butt) first, then his left, each lifted.
-    const k = Math.min(1, s / (LET_GO + UP)), kr = EASE(Math.min(1, k * 2)), kl = EASE(Math.max(0, k * 2 - 1));
-    const hips = lerp(last.hips, hips1, EASE(k)), feet = [lerp(last.feet[0], feet1[0], kl), lerp(last.feet[1], feet1[1], kr)], lift = [LIFT * Math.sin(Math.PI * kl), LIFT * Math.sin(Math.PI * kr)];
+    const k = Math.min(1, s / (LET_GO + UP)), [kr, kl] = inTurn(k);
+    const hips = lerp(last.hips, hips1, EASE(k)), { feet, lift } = bothStepping(last.feet, feet1, [kl, kr], LIFT);
     const u = EASE(Math.min(1, Math.max(0, s - LET_GO) / UP)), lean = lerp(DRAG_LEAN, 0, u), body = bodyAt(hips, last.heading, lean, last.hip);
     const hand = s <= LET_GO ? lerp(last.hands[1], open, EASE(s / LET_GO)) : lerp(add(open, [on[0] * k, 0, on[1] * k]), hangRight(body), u);
     out.push({ ...last, step, hips, feet, lift, lean, shoulders: body.shoulders, hands: [hang(body), hand], bends: [elbowBack(body), elbowBack(body)], hangs: [true, s > LET_GO + UP], holds: false, moves: true, tree, sounds });

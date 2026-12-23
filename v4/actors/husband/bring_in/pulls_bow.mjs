@@ -17,6 +17,7 @@ import { add, mul } from "../../../world/vectors.mjs";
 import { radiusOf, pointAt, TREE_HALF } from "../../../props/tree.mjs";
 import { bodyAt, ON_TOP, FOOT } from "../lifting_body.mjs";
 import { LIFT } from "../footwork.mjs";
+import { swinging } from "../../../world/footing.mjs";
 import { hang, hangRight, elbowBack, outward } from "../drag_stance.mjs";
 
 // His hand to the bow, seconds; the pull; the step back after it, and how far each step goes, metres.
@@ -41,13 +42,15 @@ export function pullsBow(from, back, step) {
   for (let k = 1; k <= n; k++) {
     const s = k * DT, u = EASE(s / PULL), extra = {};
     if (k === n) { extra.springs = true; extra.events = [{ name: "the bow comes undone" }]; }
-    frame(lerp(from.hips, hips1, u), [from.feet[0], lerp(from.feet[1], feet1[1], u)], [0, LIFT * Math.sin(Math.PI * u)], lerp(LEAN, 0.15, u), () => lerp(bow, pulled, u), false, extra);
+    const f = swinging(from.feet, feet1, 1, u, LIFT);
+    frame(lerp(from.hips, hips1, u), f.feet, f.lift, lerp(LEAN, 0.15, u), () => lerp(bow, pulled, u), false, extra);
   }
   // The other foot follows, and he is a step further back; his hand drops the rope's end.
   const hips2 = add(hips1, mul(back, STEP / 2)), feet2 = [add(from.feet[0], mul(back, STEP)), feet1[1]];
   for (let s = DT; s <= AFTER + 1e-9; s += DT) {
     const u = EASE(s / AFTER);
-    frame(lerp(hips1, hips2, u), [lerp(from.feet[0], feet2[0], u), feet1[1]], [LIFT * Math.sin(Math.PI * u), 0], lerp(0.15, 0, u), (b) => lerp(pulled, hangRight(b), u), s >= AFTER - 1e-9);
+    const f = swinging([from.feet[0], feet1[1]], feet2, 0, u, LIFT);
+    frame(lerp(hips1, hips2, u), f.feet, f.lift, lerp(0.15, 0, u), (b) => lerp(pulled, hangRight(b), u), s >= AFTER - 1e-9);
   }
   return out;
 }

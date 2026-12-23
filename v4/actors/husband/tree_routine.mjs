@@ -38,6 +38,7 @@ import { stancePose } from "./stance_pose.mjs";
 import { SCALE } from "./size.mjs";
 import { DT } from "../../world/clock.mjs";
 import { EASE, lerp } from "../../world/milestones.mjs";
+import { inTurn, bothStepping } from "../../world/footing.mjs";
 export { LIFTED as LIFTED_TRUCK } from "../../props/truck_size.mjs";
 
 export const PHASES = ["walks to the tailgate", "steps into the reach", "pulls", "backs up with it", "lets go", "watches it settle", "takes the butt", "lifts it off the bed", "drags it", "drops it", "takes a break"];
@@ -89,10 +90,8 @@ export function routine(park, toward, till) {
       if (sg.stepping) {
         // A step with each foot, each lifted as it goes: his right, then his left; backing up, his front
         // (left) foot first, so his feet come together rather than spread and his hips don't sink.
-        const first = EASE(Math.min(1, k * 2)), second = EASE(Math.max(0, k * 2 - 1));
-        const [kl, kr] = sg.stepping === "front foot first" ? [first, second] : [second, first];
-        feetXZ = [lerp(A.feet[0], B.feet[0], kl), lerp(A.feet[1], B.feet[1], kr)];
-        lift = [STEP_LIFT * Math.sin(Math.PI * kl), STEP_LIFT * Math.sin(Math.PI * kr)];
+        const [first, second] = inTurn(k);
+        ({ feet: feetXZ, lift } = bothStepping(A.feet, B.feet, sg.stepping === "front foot first" ? [first, second] : [second, first], STEP_LIFT));
       } else feetXZ = lerp(A.feet, B.feet, u);
     }
     return { hipsXZ, heading, feetXZ, lift, walked, lean, step, reach, hipY, A, B, u, tree, sg, df, sounds };

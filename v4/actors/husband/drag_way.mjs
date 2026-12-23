@@ -17,6 +17,7 @@ import { EASE, lerp } from "../../world/milestones.mjs";
 import { sub, len } from "../../world/vectors.mjs";
 import { HIP, bodyAt } from "./lifting_body.mjs";
 import { LIFT } from "./footwork.mjs";
+import { swinging } from "../../world/footing.mjs";
 import { trailing, steered } from "./trailing_tree.mjs";
 import { DRAG_LEAN, carryHand, hipFor, hang, elbowBack } from "./drag_stance.mjs";
 import { walkAlong, cut } from "./walk_along.mjs";
@@ -30,8 +31,7 @@ function along(from, way, step, check, edges) {
   for (let s = DT; s <= walk.seconds + 1e-9; s += DT) {
     const i = Math.min(states.length - 2, Math.floor(s / DRAG_STEP - 1e-9)), u = Math.min(1, s / DRAG_STEP - i);
     const a = states[i], b = states[i + 1], e = EASE(u), swing = b.foot;
-    const feet = [...a.feet], lift = [0, 0];
-    feet[swing] = lerp(a.feet[swing], b.feet[swing], e); lift[swing] = LIFT * Math.sin(Math.PI * e);
+    const { feet, lift } = swinging(a.feet, b.feet, swing, e, LIFT);
     const hips = lerp(a.hips, b.hips, u), heading = lerp(a.heading, b.heading, e), hip = Math.min(HIP, hipFor(hips, feet));
     walked += len(sub(hips, was)); was = hips;
     const body = bodyAt(hips, heading, DRAG_LEAN, hip), hand = carryHand(hips, heading, DRAG_LEAN, hip);
