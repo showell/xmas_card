@@ -24,7 +24,7 @@
 //   sortCovers(names, edges, far) -> names   edges [under, over]; far(name), a
 //     distance that breaks ties (furthest first); throws on a circle
 
-import { separations, corners } from "../world/boxes.mjs";
+import { separations, corners, CONTACT } from "../world/boxes.mjs";
 import { convexHull } from "./polygons.mjs";
 import { dot3 } from "../world/vectors.mjs";
 
@@ -72,6 +72,24 @@ function separates(a, b) {
   }
   return false;
 }
+// Two objects a plane parts whole, the eye on one's side ("a" for A, "b" for B), else null: the
+// far one can't cover the near one anywhere, whatever their pieces. The plane is tried square to
+// the line between their middles (the mean of their pieces'), at the far one's reach along it.
+function parted(eye, A, B) {
+  const mid = (o) => { const c = [0, 0, 0]; for (const b of o.pieces) for (let n = 0; n < 3; n++) c[n] += b.c[n] / o.pieces.length; return c; };
+  const ca = mid(A), cb = mid(B), d = [ca[0] - cb[0], ca[1] - cb[1], ca[2] - cb[2]], l = Math.hypot(d[0], d[1], d[2]);
+  if (l < 1e-9) return null;
+  const n = [d[0] / l, d[1] / l, d[2] / l], e = dot3(eye, n);
+  let aLo = Infinity, aHi = -Infinity, bLo = Infinity, bHi = -Infinity;
+  for (const b of A.pieces) for (const p of b.pts) { const v = dot3(p, n); if (v < aLo) aLo = v; if (v > aHi) aHi = v; }
+  for (const b of B.pieces) for (const p of b.pts) { const v = dot3(p, n); if (v < bLo) bLo = v; if (v > bHi) bHi = v; }
+  // (A lies toward +n of B. With a gap between them, a plane in it at B's reach has the eye on A's
+  // side if the eye is past B's reach; at A's, on B's side if short of A's. The gap is more than
+  // a touch: two that touch meet on the pane only along where they touch, neither covering.)
+  if (!(aLo - bHi > CONTACT)) return null;
+  return e > bHi ? "a" : e < aLo ? "b" : null;
+}
+
 export function coverOrder(cam, objects, stated) {
   const eye = cam.C, byEye = seenFrom(eye), panes = objects.map((o) => o.pieces.map((b) => onPane(cam, b))), edges = [];
   for (let i = 0; i < objects.length; i++) for (let j = i + 1; j < objects.length; j++) {
@@ -79,15 +97,20 @@ export function coverOrder(cam, objects, stated) {
     const said = stated?.(A, B);
     if (said) { edges.push(said === "a" ? [B.name, A.name] : [A.name, B.name]); continue; }
     const joined = !!A.owner && A.owner === B.owner;
+    // (Parted whole, the far one can't cover the near one: two of their pieces whose outlines meet on
+    // the pane are the near one's covering the far one's, and the first such decides it.)
+    const near = joined ? null : parted(eye, A, B);
     let touch = false;
-    A.pieces.forEach((pa, ia) => B.pieces.forEach((pb, ib) => {
+    pairs: for (let ia = 0; ia < A.pieces.length; ia++) for (let ib = 0; ib < B.pieces.length; ib++) {
       // (Two pieces apart on the pane can neither cover nor pass into each other.)
-      if (!meet(panes[i][ia], panes[j][ib])) return;
-      const r = coversSeen(byEye, eye, pa, pb);
-      if (r === "overlap" && joined) { touch = true; return; }
+      if (!meet(panes[i][ia], panes[j][ib])) continue;
+      // (A piece behind the lens has no outline to meet by: geometry decides it.)
+      if (near && panes[i][ia] && panes[j][ib]) { found[near] = [ia, ib]; break pairs; }
+      const r = coversSeen(byEye, eye, A.pieces[ia], B.pieces[ib]);
+      if (r === "overlap" && joined) { touch = true; continue; }
       if (r === "overlap") throw new Error(`[cover] ${A.name} and ${B.name} overlap in space (${A.name}'s piece ${ia}, ${B.name}'s piece ${ib})`);
       if (r) found[r] = found[r] ?? [ia, ib];
-    }));
+    }
     if (joined && (touch || (found.a && found.b))) continue;
     if (found.a && found.b) throw new Error(`[cover] ${A.name} and ${B.name} can't be ordered whole: ${A.name}'s piece ${found.a[0]} covers ${B.name}'s piece ${found.a[1]}, and ${B.name}'s piece ${found.b[1]} covers ${A.name}'s piece ${found.b[0]}`);
     if (found.a) edges.push([B.name, A.name]);
