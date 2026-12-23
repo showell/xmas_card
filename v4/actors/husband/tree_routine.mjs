@@ -27,7 +27,6 @@
 //   LIFTED_TRUCK                   the truck the plans are worked for (props/truck_size.mjs LIFTED)
 
 import { planPull } from "./pull_plan.mjs";
-import { PHYSIQUE, STANDING_HIP } from "./lifting_body.mjs";
 import { planSlideOff } from "./slide_off_plan.mjs";
 import { planSteps } from "./footwork.mjs";
 import { planDrag } from "./drag_plan.mjs";
@@ -35,7 +34,7 @@ import { parkedFrame } from "./truck_frame.mjs";
 import { pullSegments } from "./pull_segments.mjs";
 import { dragFrameAt } from "./drag_frame_at.mjs";
 import { armsInto } from "./routine_arms.mjs";
-import { inFrame } from "../../world/body_frame.mjs";
+import { stancePose } from "./stance_pose.mjs";
 import { SCALE } from "./size.mjs";
 import { DT } from "../../world/clock.mjs";
 import { EASE, lerp } from "../../world/milestones.mjs";
@@ -45,10 +44,8 @@ export const PHASES = ["walks to the tailgate", "steps into the reach", "pulls",
 // A segment's `stepping` (pull_segments.mjs): one foot moves in the first half, the other in the
 // second, each lifted this high, metres.
 const STEP_LIFT = 0.07;
-// Walking, he leans this far forward, radians; his hips' height standing, his units.
-const WALK_LEAN = 0.05, HIP = STANDING_HIP;
-// His leg, hip to foot, metres: his hips come down when his feet are further from under them than it allows.
-const LEG = ((PHYSIQUE.thigh + PHYSIQUE.shin) * SCALE) / 100;
+// Walking, he leans this far forward, radians; his head tipped down at his work, radians.
+const WALK_LEAN = 0.05, HEAD_TILT = 0.2;
 
 export function routine(park, toward, till) {
   const plan = planPull(), [a] = plan.poses, M = SCALE / 100, steps = planSteps({ feet: a.feet, heading: a.heading });
@@ -110,13 +107,8 @@ export function routine(park, toward, till) {
   function at(t) {
     const s = state(t), { hipsXZ, heading, feetXZ, lift, walked, lean, step, reach, hipY, A, B, u, tree, sg, df, sounds } = s;
     const H = flat(hipsXZ), me = { x: H[0], z: H[2], heading: heading + park.heading };
-    const his = (p) => inFrame(me, p).map((v) => v / M);
-    // His hips come down as far as his feet, spread, need (each leg no longer than it is).
-    const spread = Math.max(...feetXZ.map((f) => Math.hypot(f[0] - hipsXZ[0], f[1] - hipsXZ[1])));
-    const legs = (Math.sqrt(Math.max(0, LEG * LEG - spread * spread)) / M) * 0.99, hip = Math.min(hipY === null ? HIP : hipY / M, legs);
-    const pose = { hip, lean, twist: 0, brace: 1, droop: 0, headTurn: 0, headTilt: 0.2, hands: 0 };
-    pose.feet = feetXZ.map((f, i) => { const q = his(flat(f)); return { dx: q[0], ds: q[2] - (i === 0 ? -1 : 1) * (PHYSIQUE.hipSpread + 1), lift: lift[i] / M }; });
-    const body = { ...me, speed: speedAt(t, s), yaw: 0, odometer: walked, physique: PHYSIQUE };
+    // His stance: hips as low as his feet's spread needs, his feet where his pose places them.
+    const { body, pose, his } = stancePose({ me, hips: hipsXZ, feet: feetXZ, hip: hipY, lean, lift, walked, speed: speedAt(t, s), headTilt: HEAD_TILT, toWorld: flat });
     // (On the way in, his hands up and over: lifted at the middle, over the wheel and the bed's end; and
     // his left hand off the rail as he pulls, up and back over the wall's end before it drops.)
     const lifting = (i) => (t < steps.seconds ? Math.sin(Math.PI * reach) : sg?.leftOff && i === 0 ? Math.sin(Math.PI * u) : 0);

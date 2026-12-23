@@ -1,4 +1,4 @@
-// record.mjs: the scene as it is, for refactoring. It runs the scene, draws
+// record.mjs: a scene as it is, for refactoring. It runs the scene, draws
 // every frame (1600 by 900, every sim frame, not only the rolling ones) onto
 // a canvas that only records what it is told (every call and every setting,
 // numbers in full), and writes one line a frame: the sim second, a hash of
@@ -13,18 +13,22 @@
 // second, what happened and a hash of the PNG's bytes, and the PNGs beside
 // the out file, to look at.
 //
-//   node v4/tools/record.mjs <out file> [pixels]
+//   node v4/tools/record.mjs <out file> [scene] [pixels]
+//     scene: a name in scenes/index.mjs (1a if none), drawn with its own painter (its `draw`, or
+//     draw/draw.mjs's)
 import { createHash } from "node:crypto";
 import { writeFileSync, readFileSync, mkdirSync } from "node:fs";
 import { run } from "../world/sim.mjs";
-import * as scene from "../scenes/arrival.mjs";
+import { SCENES } from "../scenes/index.mjs";
 import { drawFrame } from "../draw/draw.mjs";
 import { lens } from "../crew/tripod.mjs";
 import { dogFigure } from "../draw/dog/figure.mjs";
 import { project } from "../crew/projection.mjs";
 
-const [out, flag] = process.argv.slice(2);
-if (!out || (flag !== undefined && flag !== "pixels")) { console.error("usage: node v4/tools/record.mjs <out file> [pixels]"); process.exit(2); }
+const args = process.argv.slice(2), out = args[0], flag = args.includes("pixels") ? "pixels" : undefined;
+const name = args.slice(1).find((a) => a !== "pixels") ?? "1a", scene = SCENES[name];
+if (!out || !scene || args.length > 3) { console.error("usage: node v4/tools/record.mjs <out file> [scene] [pixels]   (scenes: " + Object.keys(SCENES).join(", ") + ")"); process.exit(2); }
+const draw = scene.draw ?? drawFrame;
 
 const W = 1600, H = 900;
 const hash = (s) => createHash("sha256").update(s).digest("hex").slice(0, 16);
@@ -49,7 +53,7 @@ function recorder(log) {
 const take = run(scene), lines = [];
 for (const f of take.frames) {
   const log = [];
-  drawFrame(f, lens(f.camera), recorder(log), W, H);
+  draw(f, lens(f.camera), recorder(log), W, H);
   lines.push(`${f.t.toFixed(4)} ${hash(JSON.stringify(f))} ${hash(log.join("\n"))}`);
 }
 // And the dog's turnaround, close up, with dog_sheet.html's camera and pose
@@ -77,7 +81,7 @@ if (flag === "pixels") {
   const { withPage, evaluate, shot, errorsSaid } = await import("./shoot.mjs");
   const folder = `${out}.cues`;
   mkdirSync(folder, { recursive: true });
-  const errors = await withPage({ path: "/v4/play.html?still", width: 960, height: 540, tries: 100 }, async (page) => {
+  const errors = await withPage({ path: `/v4/play.html?still&scene=${name}`, width: 960, height: 540, tries: 100 }, async (page) => {
     for (const s of shots) {
       await evaluate(page, `showAt(${s.m})`);
       await evaluate(page, "new Promise((done) => requestAnimationFrame(() => done(1)))");
