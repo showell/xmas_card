@@ -5,9 +5,11 @@
 //   gait, poseRates                her body's limits (see v4/README.md, Actors)
 //   ARM_REACH                      how far her hand reaches, metres
 //   start(spot, heading, { holdingKnob }) -> me
-//   tasks                          walk (`to`, a spot), "turns to" (`heading`), and
-//                                  her door tasks (wife/door_tasks.mjs; indoors,
-//                                  wife/shuts_inside.mjs)
+//   tasks                          walk (`to`, a spot), "turns to" (`heading`), her
+//                                  door tasks (wife/door_tasks.mjs; indoors,
+//                                  wife/shuts_inside.mjs), and her kitchen work: "feeds
+//                                  the cat" (wife/feeds_cat.mjs), "sees to the oven"
+//                                  (wife/sees_to_oven.mjs), "calls" (wife/calls.mjs)
 //   standing(me, view)             still, watching the dog at the door
 //   reachesKnob(me, angle) -> bool  can her hand reach the knob, the door
 //                                  open `angle` radians
@@ -22,9 +24,13 @@
 //   reach      her right hand out to the knob, 0 hanging .. 1 on it
 //   headTilt   her head tipped down, radians
 //   lean       her upper body bent forward at the hip, radians
+//   hip        her hips' height, her units (52 standing; lower, her knees bent)
+//   hands      1 while her hands are where her work puts them (wife/hands.mjs: h0x .. h1free)
 //
 // Her parts, each its own module under wife/: what she does at the front
-// door (door_tasks.mjs), and her eyes on the dog (watches_dog.mjs).
+// door (door_tasks.mjs, shuts_inside.mjs), her eyes on the dog
+// (watches_dog.mjs), and her kitchen work: her hands (hands.mjs, planned by
+// hand_plan.mjs), feeding the cat, seeing to the oven, calling him.
 
 import { dist } from "../world/ground.mjs";
 import { walkBetween, SPOTS } from "../world/places.mjs";
@@ -34,6 +40,9 @@ import { doorEdge } from "../house/door_opening.mjs";
 import { doorTasks } from "./wife/door_tasks.mjs";
 import { shutsInside } from "./wife/shuts_inside.mjs";
 import { watchesDog } from "./wife/watches_dog.mjs";
+import { feedsCat } from "./wife/feeds_cat.mjs";
+import { seesToOven } from "./wife/sees_to_oven.mjs";
+import { calls } from "./wife/calls.mjs";
 
 export const name = "wife";
 // m/s/s, and radians a second (and a second squared) for turning.
@@ -65,6 +74,9 @@ export const tasks = {
   },
   ...doorTasks(gait),
   ...shutsInside(gait),
+  ...feedsCat(gait),
+  ...seesToOven(gait),
+  ...calls(gait),
 };
 
 // Standing: still, her hand on the knob if she has it; at the door with her

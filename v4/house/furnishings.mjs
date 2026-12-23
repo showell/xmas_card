@@ -15,7 +15,8 @@
 // the east wall south of the bookshelf, beside the tree's narrow tip end,
 // out of its path, room enough from the walls for him to turn round on it.
 //
-//   KINDS                       kind -> its module (blocks, paint; or floor, for what lies flat)
+//   KINDS                       kind -> its module (blocks, paint; or floor, for what lies flat): the
+//                               living room's and the kitchen's
 //   furnish(box) -> { pieces: [{ name, kind, at [x, z], heading }], spots }
 //     box: the room { x0, x1, z0, z1 }; spots: each piece's named spots (the stand, the dog's bed, ...)
 //   paintSeenFrom(ctx, cam, pieces)   the pieces as seen from outside, through a window (house.mjs):
@@ -29,11 +30,15 @@ import * as sideTable from "../furniture/side_table.mjs";
 import * as rug from "../furniture/rug.mjs";
 import * as ornamentBox from "../furniture/ornament_box.mjs";
 import * as dogBed from "../furniture/dog_bed.mjs";
+import * as fridge from "../furniture/fridge.mjs";
+import * as counter from "../furniture/counter.mjs";
+import * as oven from "../furniture/oven.mjs";
 
 // Half a wall's thickness (house/slabs.mjs THICK), and a hair: what stands against a wall stands clear of it.
 const WALL_HALF = 0.07;
 
-export const KINDS = { stand, bookshelf, armchair, "side table": sideTable, rug, "ornament box": ornamentBox, "dog's bed": dogBed };
+// (Every kind of piece indoors, the kitchen's fixtures too: house/kitchen.mjs places them.)
+export const KINDS = { stand, bookshelf, armchair, "side table": sideTable, rug, "ornament box": ornamentBox, "dog's bed": dogBed, fridge, counter, oven };
 
 export function furnish({ x0, x1, z0, z1 }) {
   const pieces = [

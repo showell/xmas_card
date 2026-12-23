@@ -18,6 +18,10 @@
 //     Objects with the same `owner` (the parts of one body) meet at its
 //     joints: two that touch there, or whose pieces cover each other both
 //     ways across a joint, take no order between them (either is right).
+//     An object that is `soft` (steam: see-through, no solid) may be where a
+//     solid is, and takes no part in their order: it is painted after the
+//     solids ordered so far, just before the first one nearer the eye than it
+//     (their middles) that meets it on the pane.
 //     `stated(A, B)`, if given, is a stated rule for two objects geometry
 //     can't order, as a joint's is: "a" (A covers B), "b", or undefined
 //     (geometry orders them).
@@ -90,7 +94,22 @@ function parted(eye, A, B) {
   return e > bHi ? "a" : e < aLo ? "b" : null;
 }
 
+const distance = (eye, p) => Math.hypot(p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]);
+const centreOf = (o) => { const c = [0, 0, 0]; for (const b of o.pieces) for (let n = 0; n < 3; n++) c[n] += b.c[n] / o.pieces.length; return c; };
+
 export function coverOrder(cam, objects, stated) {
+  // (Soft ones take no part in the solids' order: each goes in after it, before the first solid nearer
+  // the eye than it that meets it on the pane.)
+  const soft = objects.filter((o) => o.soft);
+  if (soft.length) {
+    let order = coverOrder(cam, objects.filter((o) => !o.soft), stated);
+    for (const s of soft) {
+      const d = distance(cam.C, centreOf(s)), sp = s.pieces.map((b) => onPane(cam, b));
+      const k = order.findIndex((o) => distance(cam.C, centreOf(o)) < d && o.pieces.some((b) => { const p = onPane(cam, b); return sp.some((q) => meet(p, q)); }));
+      order = k < 0 ? [...order, s] : [...order.slice(0, k), s, ...order.slice(k)];
+    }
+    return order;
+  }
   const eye = cam.C, byEye = seenFrom(eye), panes = objects.map((o) => o.pieces.map((b) => onPane(cam, b))), edges = [];
   for (let i = 0; i < objects.length; i++) for (let j = i + 1; j < objects.length; j++) {
     const A = objects[i], B = objects[j], found = { a: null, b: null };

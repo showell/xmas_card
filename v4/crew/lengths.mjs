@@ -5,4 +5,5 @@ export const FRAMES = {
   "truck-arrival": 742,
   "entering-house": 531,
   "decorating": 398,
+  "kitchen": 756,
 };

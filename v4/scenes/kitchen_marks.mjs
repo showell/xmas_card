@@ -1,0 +1,73 @@
+// Scene kitchen's marks: where its things are, where she stands for each
+// job, and its camera, from the kitchen's fixtures (house/kitchen.mjs) and
+// her reach (actors/wife/hands.mjs). Metres; x east, z north, y up.
+//
+//   BOWLS       the pets' bowls on the counter, near its front (in her short reach), west of
+//               where she works: the dog's (his food
+//               in it already), the cat's (empty) (props/bowl.mjs)
+//   START       where she is at "action": just past the fridge, walking to the counter, the
+//               tin in her hand: { at [x, z], heading, speed }
+//   FEEDING     her marks for feeding the cat (actors/wife/feeds_cat.mjs): her place at the
+//               counter facing it, where she holds the tin open, where the lid and the tin go
+//   AT_OVEN     her place beside the oven's door (west of it, clear of its swing and of the
+//               steam that rises in front of it), facing a little east of north toward it
+//               (actors/wife/sees_to_oven.mjs)
+//   CALLING     the way she faces to call him: toward the doorway into the hall
+//   TIMER       the oven's timer at "action", seconds (it was set before the scene)
+//   CAMERA      the one set-up: a tripod on the east wall by the doorway, aimed along the
+//               north wall's work, framed for the split screen's left half (aspect 9/8)
+//   THE_BOWLS, THE_OVEN   the operator's marks (crew/operator/subjects.mjs): the bowls; the oven
+//               and the air over it, where the steam goes
+
+import { PLAN } from "../world/plan.mjs";
+import { SIZE as COUNTER } from "../furniture/counter.mjs";
+import { SIZE as OVEN_SIZE } from "../furniture/oven.mjs";
+import { OVEN } from "../house/oven_works.mjs";
+import { HEIGHT as TIN } from "../props/tin.mjs";
+import { setUp, INDOORS } from "../crew/tripod.mjs";
+import { headingTo } from "../world/ground.mjs";
+
+const K = PLAN.kitchen, counter = PLAN.fixtures.find((p) => p.name === "counter"), fridge = PLAN.fixtures.find((p) => p.kind === "fridge");
+const top = COUNTER.tall, front = counter.at[1] - COUNTER.deep / 2;
+// Where she works at the counter: her hips this far back from its front.
+// (Far enough back that, turning away from it, her arms, hanging splayed a little from her sides,
+// clear its edge.)
+const BACK = 0.42, WORK_X = counter.at[0] - 0.12;
+
+export const BOWLS = {
+  dog: { at: [WORK_X - 0.45, top, front + 0.16], radius: 0.095, food: "kibble", whose: "dog" },
+  cat: { at: [WORK_X - 0.05, top, front + 0.12], radius: 0.075, food: null, whose: "cat" },
+};
+
+const stance = [WORK_X, front - BACK], fridgeFront = fridge.at[1] - 0.35;
+// (A step out from the fridge's door, clear of it, on her way.)
+const from = [fridge.at[0] + 0.45, fridgeFront - 0.55];
+export const START = { at: from, heading: headingTo(from, stance), speed: 0.9 };
+
+export const FEEDING = {
+  stance, facing: 0, bowl: "cat",
+  holdAt: [WORK_X - 0.13, top + 0.12, front + 0.04],
+  lidAt: [WORK_X + 0.22, top + 0.002, front + 0.1],
+  tinAt: [WORK_X - 0.25, top + TIN / 2 + 0.001, front + 0.1],
+  edge: { y: top, z: front },
+};
+
+// Beside the oven's door, west of it, a little back from the counter's front.
+const ovenFront = OVEN.at[1] - OVEN_SIZE.deep / 2;
+// (Worked out on the napkin: from here the least bends that reach the button and the handle, shut and
+// open, are all within hers, and her head, bent deepest, stays a hand west of the steam's edge.)
+export const AT_OVEN = { stance: [OVEN.at[0] - OVEN_SIZE.door.across / 2 - 0.35, ovenFront - 0.43], facing: 0.3 };
+const DOORWAY = PLAN.openings.kitchen, DOORWAY_B = DOORWAY.b;
+export const CALLING = headingTo(AT_OVEN.stance, [DOORWAY.x, (DOORWAY.a + DOORWAY.b) / 2]);
+
+// (She has the cat's food down at about 7.4 s: it buzzes a moment after; the retake holds the order.)
+export const TIMER = 8.0;
+
+// On the east wall just north of the doorway (v3's "in the kitchen's corner by the hall door, looking
+// at the oven and the counter"), at her eyes' height: her in profile at the counter, her hands at
+// work; the oven near, and the steam; turned to call through the doorway, she turns our way.
+const TRIPOD = [K.x1 - 0.3, 1.45, DOORWAY_B + 0.35];
+export const CAMERA = () => setUp(TRIPOD, [WORK_X - 0.2, 0.8, front - 0.2], 58, INDOORS, 9 / 8);
+
+export const THE_BOWLS = { name: "the bowls", pts: Object.values(BOWLS).flatMap((b) => [[b.at[0] - b.radius, top, b.at[2]], [b.at[0] + b.radius, top + 0.05, b.at[2]]]) };
+export const THE_OVEN = { name: "the oven", pts: [[OVEN.at[0] - 0.38, 0, ovenFront], [OVEN.at[0] + 0.38, 0, ovenFront], [OVEN.at[0], 1.5, ovenFront - 0.2]] };

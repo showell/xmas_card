@@ -1,10 +1,24 @@
 // The kitchen, at the back of the wing west of the hall: its doorway into
-// the hall (no door), and the oven, where she works. Metres; x east, z north.
+// the hall (no door), and along its north wall, west to east, the fridge,
+// a run of counter (where the pets' bowls are), the oven and a short run of
+// counter to the east wall (Steve 12-23: "The kitchen is on the west side of
+// the house. The fridge, oven, and counter are on the north wall"). Its
+// fixtures' fronts line up, the oven's door flush with the counters'
+// worktops. Metres; x east, z north.
 //
 //   SIZE                               its depth, and its doorway's span from its south wall
-//   place(wing, B) -> { box, doorway, spots }
+//   place(wing, B) -> { box, doorway, spots, fixtures }
+//     fixtures: [{ name, kind, at [x, z], heading, across? }] (furniture/fridge.mjs, counter.mjs, oven.mjs)
+
+import * as fridge from "../furniture/fridge.mjs";
+import * as counter from "../furniture/counter.mjs";
+import * as oven from "../furniture/oven.mjs";
 
 export const SIZE = { depth: 5.0, doorwayFrom: 1.6, doorwayTo: 2.6 };
+// Half a wall's thickness (slabs.mjs THICK), and a hair: what stands against a wall stands clear of it.
+const WALL_HALF = 0.07, HAIR = 0.01;
+// The fridge's west side from the west wall's face, and the oven's from the fridge's east side, metres.
+const OVEN_FROM_FRIDGE = 1.88;
 
 // The kitchen across the wing (x0..x1), its back wall at B; its east wall
 // is the hall's west wall, and the doorway lies in it from z = a to z = b.
@@ -15,5 +29,15 @@ export function place(wing, B) {
     "kitchen doorway, kitchen side": [box.x1 - 0.5, (doorway.a + doorway.b) / 2],
     "by the oven": [box.x0 + 2.4, box.z1 - 1.7],
   };
-  return { box, doorway, spots };
+  // Along the north wall, facing south (heading pi), each piece's middle `deep` / 2 off the wall's face.
+  const wall = B - WALL_HALF - HAIR, south = Math.PI, off = (d) => wall - d / 2;
+  const fx0 = box.x0 + WALL_HALF + HAIR, fx1 = fx0 + fridge.SIZE.across;
+  const ox0 = fx1 + OVEN_FROM_FRIDGE, ox1 = ox0 + oven.SIZE.across, east = box.x1 - WALL_HALF - HAIR;
+  const fixtures = [
+    { kind: "fridge", at: [(fx0 + fx1) / 2, off(fridge.SIZE.deep)], heading: south },
+    { name: "counter", kind: "counter", at: [(fx1 + HAIR + ox0 - HAIR) / 2, off(counter.SIZE.deep)], heading: south, across: ox0 - fx1 - 2 * HAIR },
+    { kind: "oven", at: [(ox0 + ox1) / 2, off(oven.SIZE.deep)], heading: south },
+    { name: "corner counter", kind: "counter", at: [(ox1 + HAIR + east) / 2, off(counter.SIZE.deep)], heading: south, across: east - ox1 - HAIR },
+  ].map((p) => ({ name: p.kind, ...p }));
+  return { box, doorway, spots, fixtures };
 }

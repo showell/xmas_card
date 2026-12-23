@@ -29,18 +29,17 @@
 // feet go, the lens he likes: fit.mjs `want`), the same for each direction.
 
 import { DT } from "../../world/clock.mjs";
-import { lens } from "../tripod.mjs";
+import { lens, pane } from "../tripod.mjs";
 import { project } from "../projection.mjs";
 import { pointsOf, withCamera, nameOf } from "./subjects.mjs";
 import { fit } from "./fit.mjs";
 
 // His style if the scene gives none: a tenth of the frame's room at each edge.
 const STYLE = { side: 0.1, top: 0.1, bottom: 0.1 };
-const W = 1600, H = 900;
-const inPicture = (P, p) => { const q = P.project(p); return q !== null && q.x >= 0 && q.x <= W && q.y >= 0 && q.y <= H; };
+const inPicture = (P, p) => { const q = P.project(p); return q !== null && q.x >= 0 && q.x <= P.W && q.y >= 0 && q.y <= P.H; };
 
 export function frames(me, view, s, mem) {
-  const world = view.world, cam = world.camera, style = view.scene.crew?.operator?.style ?? STYLE, P = project(lens(cam), W, H);
+  const world = view.world, cam = world.camera, style = view.scene.crew?.operator?.style ?? STYLE, P = project(lens(cam), ...pane(cam));
   // The pets: held from the moment each is in the picture on his side of the walls, while there.
   const also = s.also ?? [], held = new Set(me.held ?? []);
   for (const n of also) if (!withCamera(world, n)) held.delete(n); else if (held.has(n) || pointsOf(world, n).some((p) => inPicture(P, p))) held.add(n);

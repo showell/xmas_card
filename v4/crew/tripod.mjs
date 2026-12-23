@@ -11,16 +11,20 @@
 //     degrees across the frame; each rate per second; position [x, y, z]
 //     (metres), where it stands, for whoever needs to know
 //
-//   ASPECT                the frame's height over its width (9/16)
+//   ASPECT                the frame's height over its width (9/16): a camera's own, unless its
+//                         set-up says another (`aspect`: a split screen's half, 9/8)
+//   aspectOf(camera) -> its frame's height over its width
+//   pane(camera) -> [W, H]   the pixels the crew judge its frame in: 1600 across
 //   LIMITS                the head's top rates (degrees a second) and
 //                         accelerations (degrees a second, each second)
 //   INDOORS               the same, quicker, for a camera close to the action indoors
 //   lens(camera) -> { position, aim, fovDegrees }   for crew/projection.mjs, from where it stands
-//   setUp(position, at, fov, limits?) -> camera   a tripod standing at `position`, at rest, aimed at
-//                         the point `at`; its head's own `limits` (as LIMITS), if it is to be quicker
+//   setUp(position, at, fov, limits?, aspect?) -> camera   a tripod standing at `position`, at rest,
+//                         aimed at the point `at`; its head's own `limits` (as LIMITS), if it is to be
+//                         quicker; its frame's own `aspect`, if not ASPECT
 //   bearing(camera, [x, z]) -> heading (radians) of a ground point from the camera
 //   below(camera, [x, z], y = 0) -> radians below the horizon of a point y metres up
-//   halfHeight(fov) -> radians, half the frame's height at fov (degrees across)
+//   halfHeight(fov, aspect?) -> radians, half the frame's height at fov (degrees across)
 //   step(camera, want)    one frame: moves by its rates, then eases them
 //                         toward want { yaw, tilt, fov } (or holds them, if
 //                         want is null)
@@ -31,6 +35,8 @@ import { aim, pointAlong } from "../look/aim.mjs";
 import { headingTo } from "../world/ground.mjs";
 
 export const ASPECT = 9 / 16;
+export const aspectOf = (cam) => cam.aspect ?? ASPECT;
+export const pane = (cam) => [1600, 1600 * aspectOf(cam)];
 // The head's limits: degrees a second, and degrees a second each second
 // (the fov's in degrees of field of view).
 export const LIMITS = { yawRate: 5, yawAccel: 4, tiltRate: 3, tiltAccel: 2.5, fovRate: 11, fovAccel: 9 };
@@ -46,9 +52,9 @@ export function lens(cam) {
 
 // A tripod set up for a scene: standing at `position`, at rest, aimed at
 // the point `at` with a lens `fov` degrees across.
-export function setUp(position, at, fov, limits) {
+export function setUp(position, at, fov, limits, aspect) {
   const a = aim(position, at);
-  return { yaw: a.heading, tilt: a.pitch, fov, yawRate: 0, tiltRate: 0, fovRate: 0, position: [...position], ...(limits ? { limits } : {}) };
+  return { yaw: a.heading, tilt: a.pitch, fov, yawRate: 0, tiltRate: 0, fovRate: 0, position: [...position], ...(limits ? { limits } : {}), ...(aspect ? { aspect } : {}) };
 }
 
 // The bearing (radians) of a point on the ground from the camera, and how
@@ -56,7 +62,7 @@ export function setUp(position, at, fov, limits) {
 export const bearing = (cam, [x, z]) => headingTo([cam.position[0], cam.position[2]], [x, z]);
 export const below = (cam, [x, z], y = 0) => Math.atan2(cam.position[1] - y, Math.hypot(x - cam.position[0], z - cam.position[2]));
 // Half the frame's height, as an angle, at a field of view (degrees across).
-export const halfHeight = (fov) => Math.atan(Math.tan((fov * RAD) / 2) * ASPECT);
+export const halfHeight = (fov, aspect = ASPECT) => Math.atan(Math.tan((fov * RAD) / 2) * aspect);
 
 // One frame: the camera moves by its rates, then the rates turn toward
 // what would reach the targets { yaw, tilt, fov } smoothly, within the

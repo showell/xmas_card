@@ -1,0 +1,86 @@
+// Scene kitchen, the turkey's call: from her walking from the fridge to the
+// counter with the cat's food, to her calling him in to help with the oven.
+// The left half of a split screen (Steve 12-23: "This will happen in a split
+// screen. Don't worry about the living room half of the split-screen yet"):
+// at the same time, in the living room, he hangs the ornaments (scene
+// decorating), and this half must be done before he has hung them all
+// ("the kitchen setup has to be shorter than the amount of time that it takes
+// him to put all ~10 ornaments on the tree"; tests/kitchen.test.mjs holds it
+// to that). One take, one set-up. The call sheet: what the director told her
+// before the camera rolled. No times: each direction ends when it is true in
+// the world; her timer, set before the scene, is the oven's own. Where things
+// stand at "action" and at "cut" is its continuity (kitchen_continuity.mjs);
+// its marks are kitchen_marks.mjs.
+//
+//   Wife:    you've just taken the cat's food out of the fridge, and you're on
+//            your way to the counter with it, where the cat's bowl is (the dog's
+//            is there too, filled). Open the tin and plop it into the cat's bowl,
+//            and set it down. You don't rush, but you're efficient. When the
+//            oven's timer buzzes, see to it: shut it off, and open the oven
+//            carefully, standing to its side, not leaning into the steam; take a
+//            look; close it gently. Then call him: "Honey, please help me with
+//            the oven!"
+//
+//   Camera:  steady, from the corner by the window wall: keep her, the bowls and
+//            the oven in frame, the steam over it too.
+//
+// Why (Steve 12-23): the pets' food, ready on the counter, sets up a later
+// scene; the steam foreshadows the comedy to come; and her call takes him out
+// of the living room, which lets the cat at the tree.
+//
+// Retakes (the director's): when the timer buzzes, the cat's food is in its
+// bowl and the tin is set down; when she calls him, the oven is shut.
+//
+// It ends with the food ready in both bowls on the counter, the oven shut, and
+// her by it, having called him.
+
+import * as wife from "../actors/wife.mjs";
+import * as operator from "../crew/operator.mjs";
+import { FEEDING, AT_OVEN, CALLING, THE_BOWLS, THE_OVEN } from "./kitchen_marks.mjs";
+import { heard } from "../world/cues.mjs";
+import { step as stepOven } from "../house/oven_works.mjs";
+import { step as stepSteam } from "../props/steam.mjs";
+import { step as stepFood } from "../props/food.mjs";
+import { firstCollisionIndoors } from "../world/solids_indoors.mjs";
+import { drawIndoors } from "../draw/indoors.mjs";
+import { leftHalf } from "../draw/split.mjs";
+import { tin, lid, plop, oven, says } from "../world/effects.mjs";
+
+export const name = "kitchen";
+export const draw = leftHalf(drawIndoors);
+export const free = [stepOven, stepSteam, stepFood];
+export const effects = { tin, lid, plop, oven, says };
+export const collision = firstCollisionIndoors;
+export const rolling = () => true;
+
+export const WORDS = "Honey, please help me with the oven!";
+
+export const cast = {
+  wife: { ...wife, steps: [
+    { do: "feeds the cat", marks: FEEDING },
+    { do: "sees to the oven", marks: AT_OVEN, cue: heard("the oven timer buzzes"), react: 0.3 },
+    { do: "calls", words: WORDS, facing: CALLING, sound: "she calls him" },
+  ] },
+};
+
+export const crew = {
+  operator: { ...operator, steps: [
+    { do: "frames", keep: ["wife", THE_BOWLS, THE_OVEN], fov: 50, ease: 0.6 },
+  ] },
+};
+
+export const retakes = {
+  "the oven timer buzzes": [
+    { expect: "the cat's food is in its bowl", holds: (w) => w.bowls.cat.food === "cat food" },
+    { expect: "the tin is set down", holds: (w) => Math.abs(w.tin.at[1] - FEEDING.tinAt[1]) < 1e-6 },
+  ],
+  "she calls him": [
+    { expect: "the oven is shut", holds: (w) => w.oven.door === 0 },
+  ],
+};
+
+export * as continuity from "./kitchen_continuity.mjs";
+export const primary = () => "wife";
+
+// Settled when her directions are done and the last of the steam is gone.
+export const settled = (world) => world.actors.wife.step >= cast.wife.steps.length && world.steam.length === 0 && !world.food;

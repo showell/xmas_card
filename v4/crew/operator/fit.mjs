@@ -22,7 +22,7 @@
 // the lens widens. It fails, naming the direction, when what he keeps won't fit in WIDEST,
 // or can't be kept without showing what he leaves out: a direction that can't be shot.
 
-import { ASPECT } from "../tripod.mjs";
+import { aspectOf } from "../tripod.mjs";
 
 const RAD = Math.PI / 180, WIDEST = 88, EDGE = 0.01, PASSES = 5, AHEAD = 0.05;
 
@@ -48,7 +48,7 @@ function middleBearing(C, pts) {
 
 export function fit(cam, keep, leave, upTo, want, says) {
   const C = cam.position, m = want.side, top = want.top, bottom = want.bottom, inside = 1 - 2 * m, most = Math.tan((WIDEST * RAD) / 2);
-  const held = cam.tilt;
+  const held = cam.tilt, ASPECT = aspectOf(cam);
   let yaw = middleBearing(C, keep), tilt = held, T = 0;
   for (let pass = 0; pass < PASSES; pass++) {
     const A = axes(yaw, tilt), K = keep.map((p) => onPlane(C, A, p));

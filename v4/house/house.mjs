@@ -9,7 +9,8 @@
 //
 //   SIZE                         the house's own sizes (depth, ceiling, roof rise, wing width, inner doors)
 //   place(x0, F) -> house        every room's box, the door, windows, sill, walls, openings, inner doors,
-//                                walks (`edges`) and named spots; world/plan.mjs calls it
+//                                walks (`edges`), named spots, the living room's furniture and the
+//                                kitchen's fixtures; world/plan.mjs calls it
 //   draw(prims, cam, house, { doorAngle, inside, throughWindow })   the house seen from outside
 
 import * as garage from "./garage.mjs";
@@ -74,7 +75,7 @@ export function place(x0, F) {
   return {
     F, B, eaves: SIZE.ceiling + 0.3, box, wing,
     garage: g, bedroom: bed.box, bathroom: bath.box, kitchen: kit.box, hall: hallBox, living: living.box,
-    door: fd.door, windows: [bed.window, living.window], backWindows: [living.backWindow], sill: living.sill, furniture: living.furniture.pieces,
+    door: fd.door, windows: [bed.window, living.window], backWindows: [living.backWindow], sill: living.sill, furniture: living.furniture.pieces, fixtures: kit.fixtures,
     openings, doors, walls, edges,
     spots: { ...fd.spots, ...h.spots, ...kit.spots, ...living.spots },
     rooms: { garage: g.box, bedroom: bed.box, bathroom: bath.box, kitchen: kit.box, hall: hallBox, "living room": living.box },

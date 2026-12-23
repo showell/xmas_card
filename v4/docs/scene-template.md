@@ -193,6 +193,16 @@ Scene decorating (he hangs three ornaments, to and fro between the box and the t
 - **The pets' eyes frame the scene.** The dog follows what his owner holds, like a ball (`dog/watches.mjs`, "what his owner holds"): the ball from hand to tree, a beat on it hung, then his owner's face. He sees where it was a frame ago, as everyone perceives. The cat keeps an eye on him, coy: ears now and then, his tail at a rustle.
 - **The camera's set-up is its own few lines** (`decorating_marks.mjs` CAMERA and the operator's one direction), so it can move after a first viewing without touching the actors, who never see it.
 
+## The kitchen: her hands, and a scene sized to its actor (12-23)
+
+Scene kitchen (she feeds the cat, sees to the oven when its timer buzzes, and calls him in: the split screen's left half) gave the wife hands and found a few rules on the way:
+
+- **Any robot's hands go anywhere.** Her pose takes the husband's hand numbers (`world/robot_pose.mjs`), and her own small modules plan with them: where her hands are and the least bend, back then knees, that reaches them (`actors/wife/hands.mjs`); her handwork planned whole and paced by her hands' own speed, never a clock (`hand_plan.mjs`). Numbers a plan moves itself are set, not eased (`PLANNED`): an eased elbow crawled at one unit a second and never moved.
+- **Size the set to the actor who uses it.** She is small (shoulders 0.9 m up), and a 0.9 m worktop was at her shoulders: every reach dipped a forearm into it. Her kitchen is built for her (`furniture/counter.mjs`: 0.66 m, about her elbows). Things she reaches for sit near the counter's front; she stands far enough back that, turning away, her hanging arms clear its edge; a hand done on a worktop draws back off it before it drops; she lets go of what she sets down a few centimetres up, her forearm clear.
+- **The solids are the director's eye.** Nearly every first take stopped on a collision (a forearm in the worktop, an upper arm in the fridge, a forearm in the oven's door, its handle the wrong side) or a retake (the timer buzzing while the tin was still in her hand); each was a real staging fault. A napkin search over her place at the oven (every stance from which the button and the handle, shut and open, are in her reach, her head clear of the steam) replaced trial runs.
+- **Soft things in the cover order.** Steam may be where her arm is: an object that is `soft` takes no part in the solids' order and is painted among them by distance (`draw/cover_order.mjs`). Her face, though, never goes into it: a test, not a coincidence.
+- **The camera is framed for its half.** A tripod can carry its own aspect (`crew/tripod.mjs` `aspect`, 9/8 for a split screen's half), and the operator fits through it; the scene draws into the left half (`draw/split.mjs`). Staged from the east wall by the doorway, she works in profile and turns our way, toward the living room's half, to call.
+
 ## What's still open in the foundation
 
 - **One loop for every scene.** The loop names no object: a scene gives its free objects (`free`), what decisions do to them (`effects`, from `world/effects.mjs`), what a body gets out of (`vehicle`), its collision check (`collision`) and the events its world makes of its own (`events`). The actors' order (`RANK`) is the card's four, filtered to the scene's cast.

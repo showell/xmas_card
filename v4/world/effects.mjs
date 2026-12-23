@@ -10,6 +10,13 @@
 //   springs(world)           the bow pulled, the tree springs open, a free object again (props/tree_springs.mjs)
 //   bow(world, bow)          the bow where his plan has it: its rope's end in his hand, off the tree in
 //                            it, or let go, flying (props/bow.mjs)
+//   tin(world, tin)          the cat's food tin where her hands have it (props/tin.mjs)
+//   lid(world, lid)          its lid, peeled off, in her hand or set down
+//   plop(world, food)        the cat's food let go from the tin, falling (props/food.mjs)
+//   oven(world, o)           a hand on the oven: its door where the hand has it, its timer silenced
+//                            (house/oven_works.mjs)
+//   says(world, s)           what someone says, a speech bubble (draw/speech.mjs): { words, by }, or
+//                            { off: true } when they have said it
 //   ornaments(world, list)   the balls out of the box where his plan has them ([{ i, at, held }]); one
 //                            let go from his hand is hung from then (`hungAt`, seconds)
 //   EFFECTS                  every effect's key
@@ -26,4 +33,9 @@ export const ornaments = (world, list) => {
   world.ornaments = list.map((o) => { const p = was.get(o.i); return { ...o, hungAt: o.held ? undefined : p && !p.held ? p.hungAt : world.t }; });
 };
 export const bow = (world, b) => { world.bow = { ...b }; };
-export const EFFECTS = ["drive", "door", "tree", "springs", "bow", "ornaments"];
+export const tin = (world, t) => { world.tin = { ...t }; };
+export const lid = (world, l) => { world.lid = { ...l }; };
+export const plop = (world, f) => { world.food = { ...f, flight: { ...f.flight } }; };
+export const oven = (world, o) => { world.oven = { ...world.oven, ...o }; };
+export const says = (world, s) => { world.speech = s.off ? null : { ...s, since: world.t }; };
+export const EFFECTS = ["drive", "door", "tree", "springs", "bow", "tin", "lid", "plop", "oven", "says", "ornaments"];
