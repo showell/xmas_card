@@ -46,7 +46,7 @@
 import { dirOf } from "../world/ground.mjs";
 import { Tree, treeFigures, envelopeAt } from "./tree_art.mjs";
 import { SIZE as TRUCK } from "./truck.mjs";
-import { spreadAt } from "./tree_springs.mjs";
+import { spreadAt } from "./tree_spread.mjs";
 
 export const LENGTH = 2.4;
 export const TREE_HALF = LENGTH / 2;
@@ -55,7 +55,7 @@ export const TREE_HALF = LENGTH / 2;
 export const CG_FROM_BASE = 0.4 * LENGTH;
 // The bundle's radius `station` metres from its base: its outer envelope
 // (tree_art.mjs envelopeAt), smooth along it; netted, or, given the tree,
-// as far as its tiers have sprung (tree_springs.mjs).
+// as far as its tiers have sprung (tree_spread.mjs).
 export const radiusOf = (station, tree) => { const f = Math.max(0, Math.min(1, station / LENGTH)); return envelopeAt(f, tree ? spreadAt(tree, f) : undefined); };
 // Every 5 cm along it, base to tip: where it is tested for touching.
 const STATIONS = Array.from({ length: Math.round(LENGTH / 0.05) + 1 }, (_, i) => i * 0.05);

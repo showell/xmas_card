@@ -3,13 +3,13 @@
 --
 --   shale scripts/deploy.shale
 --
--- The card is plain static files (v4/ stands alone: ES modules, HTML,
--- nothing outside the folder), served by Caddy on the prod droplet beside
--- lynrummy.com's other sites. What goes live is main as pushed: the
--- script refuses a checkout off main or with uncommitted changes in v4/
--- or ops/, pushes main, and copies the page, scene one (v4/play.html),
--- with v4/'s tracked modules (its tests/ and tools/ stay home), to the
--- site's root: /play.html; / goes to /play.html.
+-- The card is two static files, served by Caddy on the prod droplet beside
+-- lynrummy.com's other sites: the page, v4/play.html, and card.js, its
+-- modules bundled into one script by v4/tools/bundle.mjs (unbundled, the
+-- browser fetches some 225 modules, a round trip for each level of imports,
+-- 18 deep). What goes live is main as pushed: the script refuses a checkout
+-- off main or with uncommitted changes in v4/ or ops/, pushes main, and
+-- copies the two to the site's root: /play.html; / goes to /play.html.
 --
 -- The prod droplet's ssh destination, `<user>@<IPv4>`, is the secret
 -- keys:prod-ssh, the same one roc-apps' site/deploy.shale uses; the repo
@@ -29,7 +29,8 @@
 -- 3. prod's Caddyfile must import /etc/caddy/sites/*.caddy and define the
 --    `access_log` snippet the site block imports (angry-gopher's
 --    deploy/Caddyfile; this script never edits it).
--- 4. The pages are staged in build:xmas-card/site/ (made afresh), copied to
+-- 4. The page and card.js are staged in build:xmas-card/site/ (made afresh,
+--    by v4/tools/bundle.mjs), copied to
 --    prod's /srv/xmas-card/ with rsync --delete, and the copy is proved:
 --    every file's sha256 on prod equals the stage's, none missing or extra,
 --    and nothing there but files and folders.
@@ -112,20 +113,8 @@ function lines_missing(a, b)
   return out
 end
 
--- What goes live: the page, and v4/'s tracked modules but for its
--- tests/ and tools/, by their paths under v4/.
-const PAGES = {"play.html"}
-function pages()
-  local out = {}
-  local ls = must(run({"git", "ls-files", "v4"}, {timeout_ms = 30000, whole = 1000000}))
-  for p in lines(trim(ls.out)) do
-    local rel = sub(p, 4)
-    local kept = ends_with(rel, ".mjs") or has_item(PAGES, rel)
-    if kept and not starts_with(rel, "tests/") and not starts_with(rel, "tools/") then push(out, rel) end
-  end
-  sort(out)
-  return out
-end
+-- What goes live, as v4/tools/bundle.mjs writes it.
+const FILES = {"card.js", "play.html"}
 
 if not exists("v4/play.html") or not exists("ops/" .. BLOCK) then refuse("run it from xmas_card's root") end
 
@@ -165,13 +154,12 @@ end
 -- 4. The stage, the copy, the proof.
 if exists(STAGE) then remove_tree(STAGE) end
 mkdir(STAGE)
-local files = pages()
+must(run({"node", "v4/tools/bundle.mjs", real(STAGE)}, {want = "deploy: bundling the card's modules", timeout_ms = 120000, tail = 20}))
+local files = FILES
 for rel in files do
-  local to = STAGE .. "/" .. rel
-  if dirname(to) ~= "" and not exists(dirname(to)) then mkdir(dirname(to)) end
-  copy("v4/" .. rel, to)
+  if not exists(STAGE .. "/" .. rel) then refuse("v4/tools/bundle.mjs wrote no " .. rel) end
 end
-print("main " .. head .. ": " .. #files .. " pages and modules to prod's " .. DIR .. "/")
+print("main " .. head .. ": " .. join(files, " and ") .. " to prod's " .. DIR .. "/")
 must_on_prod("sudo install -d -o \"$(id -un)\" -g \"$(id -un)\" -m 755 " .. DIR, "making " .. DIR)
 local sync = run({"rsync", "-rlt", "--delete", "--chmod=D755,F644", "-e", SSH_E, real(STAGE) .. "/", "<secret PROD>:" .. DIR .. "/"},
   to_prod({timeout_ms = 600000, tail = 20}))

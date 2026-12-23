@@ -1,35 +1,20 @@
-// The tree springing open, its bow pulled: each tier, netted tight, flies
-// out to its open spread and overshoots a little, a damped spring, the
-// base's tiers first and the tip's a moment later. The bag, its rope gone
+// The tree springing open, its bow pulled: its tiers spread as
+// tree_spread.mjs says. The bag, its rope gone
 // slack, slides off over the tip and lies crumpled on the floor past it.
 // A free object: the sim steps it each frame (step 1) once it has sprung
 // (`sprungFor`, seconds since the bow came undone), and it settles as a
 // lying tree does on its new, wider tiers (tree.mjs restOn).
 //
-//   spreadAt(tree, f) -> spread    its tiers' spread `f` of the way from base to tip
-//                                  (tree_art.mjs: Tree.wrapped netted, 1 fully open)
 //   springs(tree) -> tree          the tree let spring this frame (`sprungFor` 0)
 //   step(world)                    one frame: `sprungFor` on, the tree resting on its tiers, the bag sliding
-//   SETTLED                        seconds after which it has stopped moving
 //   BAG                            how far past the tip the bag comes to rest, metres
 
 import { DT } from "../world/clock.mjs";
-import { Tree } from "./tree_art.mjs";
 import { restOn, pointAt, LENGTH } from "./tree.mjs";
+import { SETTLED } from "./tree_spread.mjs";
 
-// The spring: its time constant and period, seconds; the base's tiers lead
-// the tip's by LAG.
-const TAU = 0.13, PERIOD = 0.36, LAG = 0.12;
-export const SETTLED = LAG + 6 * TAU;
 export const BAG = 0.6;
 const BAG_SLIDE = 0.4;
-
-export function spreadAt(tree, f) {
-  if (tree.sprungFor === undefined) return Tree.wrapped;
-  const t = tree.sprungFor - LAG * f;
-  if (t <= 0) return Tree.wrapped;
-  return 1 - (1 - Tree.wrapped) * Math.exp(-t / TAU) * Math.cos((2 * Math.PI * t) / PERIOD);
-}
 
 export const springs = (tree) => ({ ...tree, sprungFor: 0, bow: false });
 

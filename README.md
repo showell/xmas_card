@@ -33,7 +33,7 @@ Node from the repo's root; v4/README.md lists them.
 ## Deploying
 
 `shale scripts/deploy.shale`, from the repo's root, puts main as pushed
-live at https://xmas.lynrummy.com (the card's page, `/play.html`). Its header says what it checks; the site
+live at https://xmas.lynrummy.com (the card's page, `/play.html`), its modules bundled into one script by `v4/tools/bundle.mjs`. Its header says what it checks; the site
 block it installs is `ops/xmas.lynrummy.com.caddy`.
 
 ## Authorship

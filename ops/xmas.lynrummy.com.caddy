@@ -1,10 +1,10 @@
 # The Christmas card, https://xmas.lynrummy.com. The prod droplet's
 # Caddyfile (angry-gopher's deploy/Caddyfile) imports /etc/caddy/sites/*.caddy,
 # where scripts/deploy.shale installs this file. It serves /srv/xmas-card/,
-# which the deploy copies verbatim from v4/'s pages and modules; / goes to
+# where the deploy puts the card's page and its bundled script; / goes to
 # the card's page.
 #
-# no-cache: a browser keeps a module and asks whether it changed, so it
+# no-cache: a browser keeps a file and asks whether it changed, so it
 # never runs a stale one. The security headers are lynrummy.com's. Every
 # request is logged by the `access_log` snippet prod's Caddyfile defines.
 xmas.lynrummy.com {
