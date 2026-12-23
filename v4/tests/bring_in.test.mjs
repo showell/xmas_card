@@ -98,8 +98,15 @@ test("the dog flinches at the spring but never runs", () => {
   for (const f of F.slice(bow)) assert.ok(dist([f.actors.dog.x, f.actors.dog.z], [d0.x, d0.z]) < 0.3 && f.actors.dog.down, `the dog runs at ${f.t} s`);
 });
 
-test("every frame paints in the cover order, through the camera it was shot with", () => {
-  for (const f of F) assert.doesNotThrow(() => paintOrderIndoors(f, lens(f.camera), 1600, 900), `at ${f.t} s`);
+// Every actor in the scene is painted, every frame: a test that only projects an actor's point
+// can pass while the painter draws nothing (the wife indoors, 12-22, invisible yet "in frame").
+test("every frame paints in the cover order, through the camera it was shot with, every actor among what it paints", () => {
+  for (const f of F) {
+    let order;
+    assert.doesNotThrow(() => { order = paintOrderIndoors(f, lens(f.camera), 1600, 900); }, `at ${f.t} s`);
+    const names = order.map((p) => p.name ?? "");
+    for (const n of Object.keys(f.actors)) assert.ok(names.some((m) => m === n || m.startsWith(`${n}'s`) || m.startsWith(`${n} `)), `the ${n} isn't painted at ${f.t} s`);
+  }
 });
 
 test("the living room's furniture stands clear of the walls and of each other", () => {
