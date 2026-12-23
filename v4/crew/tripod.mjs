@@ -14,6 +14,7 @@
 //   ASPECT                the frame's height over its width (9/16)
 //   LIMITS                the head's top rates (degrees a second) and
 //                         accelerations (degrees a second, each second)
+//   INDOORS               the same, quicker, for a camera close to the action indoors
 //   lens(camera) -> { position, aim, fovDegrees }   for crew/projection.mjs, from where it stands
 //   setUp(position, at, fov, limits?) -> camera   a tripod standing at `position`, at rest, aimed at
 //                         the point `at`; its head's own `limits` (as LIMITS), if it is to be quicker
@@ -33,6 +34,9 @@ export const ASPECT = 9 / 16;
 // The head's limits: degrees a second, and degrees a second each second
 // (the fov's in degrees of field of view).
 export const LIMITS = { yawRate: 5, yawAccel: 4, tiltRate: 3, tiltAccel: 2.5, fovRate: 11, fovAccel: 9 };
+// Indoors, close to the action, the operator works the head quicker than across the street
+// (degrees a second, and a second each second): every indoor scene's set-up.
+export const INDOORS = { yawRate: 18, yawAccel: 24, tiltRate: 10, tiltAccel: 14, fovRate: 14, fovAccel: 14 };
 const RAD = Math.PI / 180;
 
 // The camera as the lens sees it: { position, aim, fovDegrees }.

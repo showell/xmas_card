@@ -22,7 +22,7 @@ import { PLAN } from "../world/plan.mjs";
 import { SPOTS } from "../world/places.mjs";
 import { headingTo, dist } from "../world/ground.mjs";
 import { pointAt, tipAt, TREE_HALF } from "../props/tree.mjs";
-import { setUp } from "../crew/tripod.mjs";
+import { setUp, INDOORS } from "../crew/tripod.mjs";
 import { standsFor } from "../actors/wife/shuts_inside.mjs";
 import { THICK, panelKnob } from "../house/slabs.mjs";
 
@@ -72,7 +72,4 @@ export const WIFE_START = [D.b - 0.55, F + 2.5];
 export const WIFE_STANCE = standsFor(panelKnob(PLAN, PLAN.door.stopRadians, 1), Math.PI);
 export const WIFE_BACK = [D.b - 0.45, F + 3.5];
 
-// Indoors, close to the action, the operator works the head quicker than across the street
-// (crew/tripod.mjs LIMITS: degrees a second, and a second each second).
-const INDOORS = { yawRate: 18, yawAccel: 24, tiltRate: 10, tiltAccel: 14, fovRate: 14, fovAccel: 14 };
 export const CAMERA = () => setUp(TRIPOD, [D.mid, 1.0, F + 0.8], 54, INDOORS);

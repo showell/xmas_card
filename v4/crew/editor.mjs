@@ -18,7 +18,7 @@ import { run } from "../world/sim.mjs";
 import { lens } from "./tripod.mjs";
 import { project } from "./projection.mjs";
 
-export const CUT = ["truck-arrival", "entering-house"];
+export const CUT = ["truck-arrival", "entering-house", "decorating"];
 export const FADE = 0.75;
 
 export function movie(scene) {

@@ -9,9 +9,10 @@
 //                                  right angles), half sizes h along them
 //   boxAround(points, u, pad = 0) -> solid   the smallest box with axes u
 //                                  holding every point, pad more each way
-//   frustum(p, q, rp, rq, across) -> solid   from p to q, square across, rp
+//   frustum(p, q, rp, rq, across, narrow = 1) -> solid   from p to q, square across, rp
 //                                  half wide at p and rq at q, turned so one
-//                                  side runs along `across`
+//                                  side runs along `across`; `narrow` times as
+//                                  wide the other way (a slab, not a square)
 //   corners(s) -> its eight corners
 //   moved(s, fn) -> s with each corner moved by fn ([x, y, z] -> [x, y, z])
 //   apart(a, b, give = CONTACT) -> { axis, aMax, bMin } or null   a plane between them: along
@@ -39,7 +40,12 @@ const FACES = [0, 1, 2].flatMap((axis) => [-1, 1].map((s) => SIGNS.map((g, n) =>
 const EDGES = [];
 for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) if (SIGNS[a].filter((v, i) => v !== SIGNS[b][i]).length === 1) EDGES.push([a, b]);
 
-// A six-faced convex solid from its eight corners, in SIGNS order.
+// Ways, one of each: a way parallel to one kept already (either way round) shows the same planes.
+const distinct = (ways) => ways.filter((w, i) => !ways.slice(0, i).some((v) => Math.hypot(...cross(v, w)) < 1e-9));
+
+// A six-faced convex solid from its eight corners, in SIGNS order. Its normals and edges are its
+// distinct ways (a box's twelve edges run three ways, its six faces face three), so the planes
+// between two solids are tried once each.
 function solid(pts) {
   const c = [0, 1, 2].map((i) => pts.reduce((s, p) => s + p[i], 0) / 8);
   const normals = FACES.map((f) => {
@@ -47,8 +53,9 @@ function solid(pts) {
     // Outward: away from the middle.
     return n && dot3(n, sub3(pts[a], c)) < 0 ? n.map((v) => -v) : n;
   }).filter(Boolean);
-  const edges = EDGES.map(([a, b]) => unit(sub3(pts[b], pts[a]))).filter(Boolean);
-  return { pts, normals, edges, c, r: Math.max(...pts.map((p) => Math.hypot(...sub3(p, c)))) };
+  const ways = distinct(normals);
+  const edges = distinct(EDGES.map(([a, b]) => unit(sub3(pts[b], pts[a]))).filter(Boolean));
+  return { pts, normals: ways, edges, c, r: Math.max(...pts.map((p) => Math.hypot(...sub3(p, c)))) };
 }
 
 export const box = (c, u, h) => solid(SIGNS.map(([i, j, k]) => [0, 1, 2].map((n) => c[n] + u[0][n] * h[0] * i + u[1][n] * h[1] * j + u[2][n] * h[2] * k)));
@@ -59,8 +66,8 @@ export function boxAround(points, u, pad = 0) {
   return box([0, 1, 2].map((j) => u[0][j] * mid[0] + u[1][j] * mid[1] + u[2][j] * mid[2]), u, [0, 1, 2].map((i) => (hi[i] - lo[i]) / 2 + pad));
 }
 
-export function frustum(p, q, rp, rq, across) {
-  const a = unit(sub3(q, p)), b = unit(cross(cross(a, across), a)) ?? unit(cross(a, [0, 1, 0])) ?? [1, 0, 0], d = cross(a, b);
+export function frustum(p, q, rp, rq, across, narrow = 1) {
+  const a = unit(sub3(q, p)), b = unit(cross(cross(a, across), a)) ?? unit(cross(a, [0, 1, 0])) ?? [1, 0, 0], d = cross(a, b).map((v) => v * narrow);
   // Signs i: the end (p or q); j, k: across it.
   return solid(SIGNS.map(([i, j, k]) => { const o = i < 0 ? p : q, r = i < 0 ? rp : rq; return [0, 1, 2].map((n) => o[n] + b[n] * r * j + d[n] * r * k); }));
 }

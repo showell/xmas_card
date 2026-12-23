@@ -8,7 +8,8 @@
 //   dogHull(o, t) -> box             the dog round his rig (actors/dog/rig.mjs)
 //   catHull(o, t, tail = true) -> box   the cat round his rig (actors/cat/rig.mjs); as solid (solids_indoors.mjs),
 //                                    without his tail, which bends round what it meets
-//   treeHull(tree) -> [box]          the bundle, base to tip, in boxes following its taper
+//   treeHull(tree) -> [box]          the bundle, base to tip, in boxes following its taper (stood up,
+//                                    each length of it four slabs round its axis)
 //   segmentBox(p, q, r) -> box       a limb's segment p to q, r thick
 //   truckHulls(truck) -> [box]       its boxes and wheels as truck_art.mjs draws them (for its sizes)
 //   truckPartNames(truck) -> [name]  the same, by name
@@ -93,14 +94,22 @@ export function catHull(o, t, tail = true) {
 // the bundle bulges past the straight taper between. A piece that would
 // bulge more than FIT is split in two, so the hull fits the bundle to
 // within FIT (half of CONTACT): a bundle resting on something touches it.
-const FIT = CONTACT / 2, TREE_PIECES = 8;
+// Lying, each piece is square across, its sides level and plumb. Stood up, it has no
+// level side to square to, and a square would stand out at its corners half as far
+// again as its round tiers (a man walking past its corner would walk into nothing); so
+// each piece is four slabs a quarter of a turn's half apart (ROUND), each as wide as
+// the piece one way and tan(pi/8) of that the other: together they hold the round
+// tiers and stand out past them by 8% at most.
+const FIT = CONTACT / 2, TREE_PIECES = 8, ROUND = 4;
 export function treeHull(tree) {
   const out = [], a = pointAt(tree, 0), b = pointAt(tree, LENGTH), level = [b[2] - a[2], 0, a[0] - b[0]];
   const bulgeOf = (s0, s1) => { let m = 0; for (let k = 1; k < 16; k++) { const s = s0 + ((s1 - s0) * k) / 16; m = Math.max(m, radiusOf(s, tree) - (radiusOf(s0, tree) + ((radiusOf(s1, tree) - radiusOf(s0, tree)) * k) / 16)); } return m; };
   const piece = (s0, s1) => {
     const bulge = bulgeOf(s0, s1);
     if (bulge > FIT && s1 - s0 > 0.02) { piece(s0, (s0 + s1) / 2); piece((s0 + s1) / 2, s1); return; }
-    out.push(named(frustum(pointAt(tree, s0), pointAt(tree, s1), radiusOf(s0, tree) + bulge, radiusOf(s1, tree) + bulge, level), `tree, ${s0.toFixed(2)} to ${s1.toFixed(2)} m from its base`));
+    const name = `tree, ${s0.toFixed(2)} to ${s1.toFixed(2)} m from its base`, args = [pointAt(tree, s0), pointAt(tree, s1), radiusOf(s0, tree) + bulge, radiusOf(s1, tree) + bulge];
+    if (Math.hypot(...level) > 1e-9) out.push(named(frustum(...args, level), name));
+    else for (let k = 0; k < ROUND; k++) out.push(named(frustum(...args, [Math.cos((k * Math.PI) / ROUND), 0, Math.sin((k * Math.PI) / ROUND)], Math.tan(Math.PI / (2 * ROUND))), name));
   };
   for (let i = 0; i < TREE_PIECES; i++) piece((i * LENGTH) / TREE_PIECES, ((i + 1) * LENGTH) / TREE_PIECES);
   return out;

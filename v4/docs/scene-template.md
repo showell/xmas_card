@@ -180,6 +180,18 @@ And the conflicts will come by themselves. When two decision models collide (the
 
 Scene entering-house built the unwrapping as suggested here: he pulls his bow, and each tier springs to its open spread as a damped spring, the base's first, the bag sliding off over the tip (`props/tree_springs.mjs`). The tree is solid on its new tiers, so the dog's flinch had to be placed with it in mind. The next funny physics is standing the tree up in its stand, and the ornaments' static, which starts from his feet on the rug (why the rug runs up to the stand). The same path applies: isolate it, start from the ideal moment, solve a few key states by simple rules, then get it wrong quickly in frames. Comedy over feats: if the physics fights the joke, change the move.
 
+## Decorating: a routine with no clock (12-23)
+
+Scene decorating (he hangs three ornaments, to and fro between the box and the tree) added a few things every later routine can take:
+
+- **The pace falls out of the body.** *"His decorating pace should totally just be a function of his walking and leaning pace... The decorating pace should just fall out naturally."* His routine (`actors/husband/decorate/routine.mjs`) has no times in it: he has a ball's place in the box and a point on the tree, and his body's limits (`husband/limits.mjs` HURRYING: a step's length and time, how fast he bends and his hand goes) make every step and bend; the time an ornament takes is what they make of the way. The limits are napkin numbers, set before the run and constant through it. A bend starts as his last step lands, and he straightens as he walks off: the overlaps are where an athlete's speed comes from.
+- **The director's deadline fails fast.** *"If any gap between ornaments is more than 4s, fail fast."* The call sheet's marks carry `most`, and the plan stops the take naming the gap, the way a retake does. Tuning the geometry (where each ornament goes, so each walk is five strides) is what got it under; the limits never moved to suit it.
+- **Reaching for anything** (`husband/reach.mjs`): where he may stand nearest a thing, his legs clear of its solids with room for his knees (they stand forward of his hips, more as he bends: the box's and the tree's lowest tiers were both at his knees); the least bend, back first, then knees, that brings his hand to it.
+- **Footfalls straddle a hurried body.** At a long stride each foot lands half a stride ahead of his hips, or the stride leaves no leg room but crouched. Turning into a task, the last step lands turned and the trailing foot closes beside it.
+- **Hands hold by construction.** The ball hangs from his hand as his arm has it, not from where the plan wanted the hand.
+- **The pets' eyes frame the scene.** The dog follows what his owner holds, like a ball (`dog/watches.mjs`, "what his owner holds"): the ball from hand to tree, a beat on it hung, then his owner's face. He sees where it was a frame ago, as everyone perceives. The cat keeps an eye on him, coy: ears now and then, his tail at a rustle.
+- **The camera's set-up is its own few lines** (`decorating_marks.mjs` CAMERA and the operator's one direction), so it can move after a first viewing without touching the actors, who never see it.
+
 ## What's still open in the foundation
 
 - **One loop for every scene.** The loop names no object: a scene gives its free objects (`free`), what decisions do to them (`effects`, from `world/effects.mjs`), what a body gets out of (`vehicle`), its collision check (`collision`) and the events its world makes of its own (`events`). The actors' order (`RANK`) is the card's four, filtered to the scene's cast.

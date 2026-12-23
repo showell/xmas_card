@@ -3,7 +3,7 @@
 // foot lands beside the hips' point, his heading the way's there, turning
 // at most PIVOT a step (footwork.mjs). And a way cut short.
 //
-//   walkAlong(way, stand, first, stepTime) -> { states, seconds, steps }
+//   walkAlong(way, stand, first, stepTime, stride = STRIDE) -> { states, seconds, steps }
 //     stand: { hips, heading, feet } where he starts; first: the foot that steps first (0 left, 1 right)
 //     states: [stand, ...{ hips, heading, feet, foot }] after each step
 //   cut(way, s) -> way   cut short at `s` metres along it
@@ -24,10 +24,10 @@ export function cut(way, s) {
   return out;
 }
 
-export function walkAlong(way, stand, first, stepTime) {
+export function walkAlong(way, stand, first, stepTime, stride = STRIDE) {
   const legs = way.slice(1).map((p, i) => len(sub(p, way[i]))), total = legs.reduce((a, b) => a + b, 0);
   const along = (s) => { for (let i = 0; i < legs.length; i++) { if (s <= legs[i] + 1e-9 || i === legs.length - 1) return lerp(way[i], way[i + 1], Math.min(1, s / legs[i])); s -= legs[i]; } };
-  const n = Math.ceil(total / STRIDE - 1e-9), states = [stand];
+  const n = Math.ceil(total / stride - 1e-9), states = [stand];
   let h = stand.heading;
   for (let i = 1; i <= n; i++) {
     const foot = (first + i - 1) % 2, p = along((total * i) / n), ahead = along(Math.min(total, (total * (i + 0.5)) / n)), back = along((total * (i - 0.5)) / n);

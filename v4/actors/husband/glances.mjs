@@ -15,7 +15,7 @@
 //     SPOTS: "the stand", "the ornament box") (or nothing). Writes
 //     `me.glance` ({ at, until }) and `me.sawDogUp`.
 //   eyesOn(me, view, at) -> the same, looking at `at` all along ("tree": the
-//     part of it nearest him)
+//     part of it nearest him; a point [x, y, z]: there)
 
 import { wrap } from "../../world/ground.mjs";
 import { KERB } from "../../outside/sidewalk.mjs";
@@ -37,6 +37,7 @@ const DOWN_THE_ROAD = 15;
 const SIDEWALK_IN = 0.75;
 
 function point(me, world, at) {
+  if (Array.isArray(at)) return at;
   if (at === "dog") { const d = world.actors.dog; return d ? [d.x, 0.4, d.z] : null; }
   if (at === "tree") return pointAt(world.tree, Math.max(0, Math.min(LENGTH, stationNearest(world.tree, [me.x, 0, me.z]))));
   if (at === "sidewalk") return [me.x, 0.5, KERB - SIDEWALK_IN];

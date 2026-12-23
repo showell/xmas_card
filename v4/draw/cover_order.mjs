@@ -29,6 +29,16 @@ import { convexHull } from "./polygons.mjs";
 import { dot3 } from "../world/vectors.mjs";
 
 
+// Which covers which, for two boxes seen from an eye, depends on nothing else: remembered for boxes
+// that are kept from frame to frame (the house's slabs, the furniture, a tree that stands still), so
+// a set that doesn't move is worked out once for the eye it's seen from.
+const SEEN = new Map();
+function coversSeen(eye, a, b) {
+  const key = eye.join(","), byEye = SEEN.get(key) ?? (SEEN.set(key, new WeakMap()), SEEN.get(key)), byA = byEye.get(a) ?? (byEye.set(a, new WeakMap()), byEye.get(a));
+  if (!byA.has(b)) byA.set(b, covers(eye, a, b));
+  return byA.get(b);
+}
+
 export function covers(eye, a, b) {
   const planes = separations(a, b);
   if (!planes.length) return "overlap";
@@ -72,7 +82,7 @@ export function coverOrder(cam, objects, stated) {
     A.pieces.forEach((pa, ia) => B.pieces.forEach((pb, ib) => {
       // (Two pieces apart on the pane can neither cover nor pass into each other.)
       if (!meet(panes[i][ia], panes[j][ib])) return;
-      const r = covers(eye, pa, pb);
+      const r = coversSeen(eye, pa, pb);
       if (r === "overlap" && joined) { touch = true; return; }
       if (r === "overlap") throw new Error(`[cover] ${A.name} and ${B.name} overlap in space (${A.name}'s piece ${ia}, ${B.name}'s piece ${ib})`);
       if (r) found[r] = found[r] ?? [ia, ib];

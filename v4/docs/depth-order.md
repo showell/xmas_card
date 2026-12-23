@@ -87,6 +87,8 @@ digraph pipeline {
 
 Sort the graph so every object comes after everything it covers. With about ten objects outdoors that's under 50 pairs a frame, trivial. Where the graph doesn't decide, the order can't show, since those objects don't overlap on screen. Ties are broken by distance only so the order is the same every run.
 
+The answer for two boxes depends only on the boxes and where the eye is, so it is remembered for boxes kept from frame to frame (the house's slabs, the furniture, a tree that stands still): a set that doesn't move is worked out once for its camera's eye, and each frame only what moves is worked out afresh. And a box's twelve edges run only three ways, so each solid keeps its distinct ways (`world/boxes.mjs`), and the planes between two boxes are tried once each, not sixteen times. Both are exact: the records of the scenes before them are byte for byte the same (12-23), and an indoor frame is ordered in about 13 to 21 ms where it took 60 to 240.
+
 A cycle (A covers B covers C covers A) means some hull is too coarse. The fix is to split that object into more convex pieces, never to nudge a number, so a cycle stops the frame with an error naming the objects.
 
 Him carrying the tree past the truck's tail comes out as a two-edge graph:
@@ -103,6 +105,8 @@ digraph example {
 ### 5. Inside an object
 
 Each object still paints its own parts in its own order, as the robot and the dog do today. The tree is one of his parts while he holds it, because his arm goes over it and his hand under it.
+
+An ornament is painted with what it is in (scene decorating, `draw/indoors.mjs`): in the box, as he takes it out, with the box; in the tree's tips, hung or as he hangs it, among the tree's tiers by depth; else, held by its hook from his hand, it is his, and takes no order against his parts, as two of his limbs meeting at a joint take none. A tree stood up has a round hull: four slabs round its axis for each length of it, where a lying tree's square pieces stand level and plumb (`world/hulls.mjs` treeHull).
 
 ### 6. The house, through its openings
 

@@ -10,7 +10,8 @@
 //   name                        "cat"
 //   gait, poseRates             his body's limits (poseRates: cat/poses.mjs)
 //   start(spot, heading) -> me  lying on the sill at SPOTS[spot], 0.9 m up
-//   tasks                       "notices" (`subject`, an actor's name), "jumps down" (`to`, a spot),
+//   tasks                       "notices" (`subject`, an actor's name), "keeps an eye on"
+//                               (`subject`; `coy`: low and quiet about it), "jumps down" (`to`, a spot),
 //                               "runs to" (`way`: cat/walks.mjs), "jumps up" (`to`, `onto`, `facing`: cat/jumps_up.mjs)
 //   standing(me, view)          at rest (cat/at_rest.mjs)
 //
@@ -44,6 +45,11 @@ export const tasks = {
   // turns to it, his tail tip twitches.
   "notices"(me, view, s) {
     me.watching = s.subject; me.noticedAt = view.t; me.alert = true;
+    return { ...atRest(me, view), done: true, keep: true };
+  },
+  // He keeps an eye on `subject` from where he is, coy if told (cat/watches.mjs).
+  "keeps an eye on"(me, view, s) {
+    me.watching = s.subject; me.coy = !!s.coy;
     return { ...atRest(me, view), done: true, keep: true };
   },
   "jumps down": jumpsDown,

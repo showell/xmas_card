@@ -51,6 +51,8 @@
 //   bringing the tree in (scene entering-house; husband/bring_in/routine.mjs), phase by phase:
 //     "drags it in", "sets it by the stand", "goes to the bow", "pulls the bow",
 //     "looks over the job"
+//   decorating (scene decorating; husband/decorate/routine.mjs): "decorates", its `marks` the box,
+//     the balls, where each goes and where he may stand
 //   A routine direction's `quick` plays it that many times as quick;
 //   its `looking` ("tree": his eyes on it) and `glances` ({ dog, sidewalk, road, tree }: the
 //   share of the way through it he looks) are the director's: his body
@@ -64,6 +66,7 @@ import { routineFor, plays } from "./husband/plays.mjs";
 import { limitsAt, quickness } from "./husband/limits.mjs";
 import { PHYSIQUE, STANDING_HIP } from "./husband/lifting_body.mjs";
 import { bringInTasks } from "./husband/bring_in/plays.mjs";
+import { decorates } from "./husband/decorate/plays.mjs";
 
 export const name = "husband";
 export { HEIGHT } from "./husband/size.mjs";
@@ -106,6 +109,8 @@ export const tasks = {
   "takes a break": plays("takes a break", "takes a break"),
   // Scene entering-house: bringing the tree in, played from its own routine (husband/bring_in/).
   ...bringInTasks,
+  // Scene decorating: ornament after ornament from the box to the tree (husband/decorate/).
+  decorates,
 };
 
 // His eyes on the tree, but for a glance (`why` starts one).

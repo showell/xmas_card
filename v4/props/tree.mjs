@@ -35,6 +35,10 @@
 //   stationNearest(tree, [x, y, z]) -> metres   the station of its axis nearest a point (on the ground)
 //   ends(tree) -> { base, tip }                 its two ends, [x, y, z]
 //   tipAt(tree) -> [x, z]                       where its tip end is, on the ground's plan
+//   inStand(at, cup) -> tree                    stood up in a stand at [x, z], its base in the cup `cup` metres up,
+//                                               long since sprung open
+//   rimAt(tree, bearing, y, inset) -> [x, y, z] a tree stood up: its open tiers' rim `y` metres up, on
+//                                               the side at `bearing` (a heading from its trunk), `inset` in
 //   draw(prims, cam, tree, bedMiddle)           drawn, bagged (tree_art.mjs)
 //
 // `supportAt(x, z)` is the height of what it would lie on there, metres.
@@ -64,6 +68,13 @@ export const BED_BEHIND_WHEEL = TRUCK.wheelToBedFront + 0.02 + TREE_HALF;
 export function pointAt(tr, station) {
   const p = tr.pitch ?? 0, [dx, dz] = dirOf(tr.heading), k = TREE_HALF - station, h = k * Math.cos(p);
   return [tr.x + dx * h, tr.y + k * Math.sin(p), tr.z + dz * h];
+}
+
+// Stood up in a stand: its axis upright (its tip above its base: pitch -pi/2), open as it sprang.
+export const inStand = ([x, z], cup) => ({ x, y: cup + TREE_HALF, z, heading: 0, pitch: -Math.PI / 2, inBed: false, resting: true, placed: false, sprungFor: 99 });
+export function rimAt(tr, bearing, y, inset) {
+  const base = pointAt(tr, 0), r = radiusOf(y - base[1], tr) - inset;
+  return [tr.x + Math.sin(bearing) * r, y, tr.z + Math.cos(bearing) * r];
 }
 
 // Its underside's height above its supports, the least along its length.

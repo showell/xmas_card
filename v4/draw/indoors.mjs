@@ -4,8 +4,9 @@
 // (room_surfaces.mjs: from inside, none covers anything). Then every object in the cover order
 // (docs/depth-order.md), by geometry: the house's slabs and the front
 // door's panel (house/slabs.mjs), the furniture (house/furnishings.mjs,
-// furniture/), each part of the husband (his_parts.mjs), the tree, the
-// bag, and the actors' bodies (world/bodies_indoors.mjs). A frame that can't be ordered stops, naming
+// furniture/; the ornament box without the balls taken out of it), each part of the husband
+// (his_parts.mjs), the tree (with the ornaments hung on it, among its tiers by
+// depth), the ornament in his hand, the bag, and the actors' bodies (world/bodies_indoors.mjs). A frame that can't be ordered stops, naming
 // the pieces.
 //
 //   drawIndoors(f, camera, ctx, W, H)   as draw.mjs drawFrame
@@ -25,12 +26,20 @@ import { hisParts } from "./his_parts.mjs";
 import { treeHull } from "../world/hulls.mjs";
 import { bodiesIndoors } from "../world/bodies_indoors.mjs";
 import { outdoorsThrough } from "./outdoors_through.mjs";
+import { paint as paintBall, hull as ballHull } from "../props/ornament.mjs";
+import { apart } from "../world/boxes.mjs";
+import { ORNAMENTS } from "../furniture/ornament_box.mjs";
 import { roomSurfaces } from "./room_surfaces.mjs";
 
 const INSIDE_WALL = "#efe0c0", DOOR = "#6e3524", SHADE = "#f3dca0";
 
-// The house's slabs never move: made once.
+// The house's slabs and the furniture never move: made once (and so the cover order, which remembers
+// what it has worked out for boxes it is given again, works each pair of them out once).
 const SLABS = slabs(PLAN);
+const FURNITURE = new Map(PLAN.furniture.map((p) => [p, KINDS[p.kind].blocks?.(p) ?? null]));
+// A tree that stands still keeps its hull from frame to frame (the last one made, by where it is).
+let treeKept = { key: null, pieces: null };
+const treeHullOf = (tr) => { const key = JSON.stringify(tr); if (treeKept.key !== key) treeKept = { key, pieces: treeHull(tr) }; return treeKept.pieces; };
 // The living room's shade, hanging just inside its window.
 const shadeBlock = (w) => block("shade", { c: [(w.x0 + w.x1) / 2, (w.y1 + shadeBottom(w)) / 2, PLAN.F + 0.08], u: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], h: [(w.x1 - w.x0) / 2, (w.y1 - shadeBottom(w)) / 2, 0.005] });
 
@@ -53,20 +62,29 @@ export function paintOrderIndoors(f, camera, W, H) {
   objects.push({ name: "shade", pieces: [shade.solid], draw: (ctx) => paintBlock(ctx, cam, shade, SHADE, null) });
   // A piece built of plain blocks (it says each one's colour) is ordered block by block, its blocks
   // owned by it (a cat in the armchair is between its seat and its arm); else as one.
+  // A ball is painted with what it is in: in the box (as he takes it out), with the box; in the
+  // tree's tips (hung, or as he hangs it), among its tiers by depth; else, held, with his hand.
+  const balls = f.ornaments ?? [], taken = new Set(balls.map((o) => o.i));
+  const treePieces = f.tree ? treeHullOf(f.tree) : [], inTree = (o) => !o.held || treePieces.some((p) => !apart(p, ballHull(o.at)));
+  const boxes = PLAN.furniture.filter((p) => p.kind === "ornament box"), inBox = (o) => o.held && !inTree(o) && boxes.some((p) => KINDS[p.kind].blocks(p).some((b) => !apart(b.solid, ballHull(o.at))));
   for (const p of PLAN.furniture) {
     const K = KINDS[p.kind];
     if (!K.blocks) continue;
-    if (K.colourOf) for (const b of K.blocks(p)) objects.push({ name: `${p.name}'s ${b.name}`, owner: p.name, pieces: [b.solid], draw: (ctx) => paintBlock(ctx, cam, b, K.colourOf(b.name)) });
-    else objects.push({ name: p.name, pieces: K.blocks(p).map((b) => b.solid), draw: (ctx) => K.paint(ctx, cam, p) });
+    if (K.colourOf) for (const b of FURNITURE.get(p)) objects.push({ name: `${p.name}'s ${b.name}`, owner: p.name, pieces: [b.solid], draw: (ctx) => paintBlock(ctx, cam, b, K.colourOf(b.name)) });
+    else objects.push({ name: p.name, pieces: FURNITURE.get(p).map((b) => b.solid), draw: (ctx) => { K.paint(ctx, cam, p, taken); if (p.kind === "ornament box") for (const o of balls.filter(inBox)) paintBall(ctx, cam, o.at, ORNAMENTS[o.i]); } });
   }
   if (f.tree) {
     const tree = [];
     drawTree(tree, cam, f.tree);
+    for (const o of balls) if (inTree(o)) tree.push({ d: cam.depth(o.at), draw: (ctx) => paintBall(ctx, cam, o.at, ORNAMENTS[o.i]) });
     tree.sort((p, q) => q.d - p.d);
     // (The bag, while it is still sliding off the tip, comes off with the tree: painted over it.)
     const sliding = f.bag && f.bag.off < 1;
-    objects.push({ name: "tree", pieces: treeHull(f.tree), draw: (ctx) => { for (const p of tree) p.draw(ctx); if (sliding) paintBag(ctx, cam, f.bag); } });
+    objects.push({ name: "tree", pieces: treePieces, draw: (ctx) => { for (const p of tree) p.draw(ctx); if (sliding) paintBag(ctx, cam, f.bag); } });
   }
+  // (A ball in his hand, hanging from it by its hook, is his: it takes no order against his parts, as
+  // two of his limbs meeting at a joint take none: his_parts.mjs.)
+  for (const o of balls) if (!inTree(o) && !inBox(o)) objects.push({ name: "ornament", owner: "husband", pieces: [ballHull(o.at)], draw: (ctx) => paintBall(ctx, cam, o.at, ORNAMENTS[o.i]) });
   if (f.bag && f.bag.off >= 1) objects.push({ name: "bag", pieces: bagBlocks(f.bag).map((b) => b.solid), draw: (ctx) => paintBag(ctx, cam, f.bag) });
   // The actors' bodies, as the sim's solids have them (world/bodies_indoors.mjs): the husband
   // painted part by part for the cover order (his_parts.mjs), the rest whole.
