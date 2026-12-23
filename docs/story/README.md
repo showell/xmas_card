@@ -23,7 +23,8 @@ anything older, they win:
   principles.
 - [machines.md](machines.md): every prop and actor as a state machine,
   what moves each, and the guards between them.
-- [shots.md](shots.md): the director's shot list.
+- [shots.md](shots.md): the director's shot list, the whole story, each
+  shot marked filmed (as which v4 scene) or cut for the Christmas card.
 - [parable.md](parable.md): the lesson under the comedy, and the serious
   version of the robot's day that shows where each gag lies.
 

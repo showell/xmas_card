@@ -1,6 +1,10 @@
 # The shots: the director's list
 
-The shots as the director and the showrunner decide them, in story order.
+The shots as the director and the showrunner decide them, in story order:
+the whole story, kept whole even where the Christmas card cuts it (Steve 12-23:
+"We may have time to backfill some of the funner elements"). Each shot says
+where it stands: filmed (as which v4 scene), or cut for the Christmas card. The
+scenes filmed are v4's (../../v4/README.md), played in the editor's cut.
 The camera crew's principles (roles.md) apply to every shot; this list
 records only what is decided shot by shot. The compass: the house is
 north of the street, and the camera points generally north unless a shot
@@ -8,7 +12,7 @@ says otherwise.
 
 ## Act 1: getting the tree into the house
 
-1. **The establishing wide.** From the neighbour's house on the south
+1. **The establishing wide.** *Filmed: scene truck-arrival.* From the neighbour's house on the south
    side of the street, much higher than any later exterior shot, looking
    north at the house. It establishes the geography before anything may
    disorient the viewer. It holds, unbroken, through the arrival: the
@@ -19,18 +23,18 @@ says otherwise.
    camera starts to focus in on him: it yaws gently and tightens its
    zoom, so that the cat is the first to leave the frame.
 
-2. **The greeting and the knot.** A cut to the first exterior
+2. **The greeting and the knot.** *Not filmed: the fade from scene truck-arrival to entering-house skips it (Steve 12-22); cut for the Christmas card (Steve 12-23), a candidate to backfill.* A cut to the first exterior
    cameraman, handheld at the robot's height. He covers the greeting and
    the knot, edging in closer through the knot, so that he is right on
    the bagged tree when it springs open. *(The framings within: not yet
    decided.)*
 
-3. **The first sproing.** The first exterior cameraman, up close on the
+3. **The first sproing.** *Not filmed: the fade from scene truck-arrival to entering-house skips it (Steve 12-22); cut for the Christmas card (Steve 12-23), a candidate to backfill.* Of all of them, the two sproings first (Steve 12-23: "the two sproings were really fun in the earlier versions"). The first exterior cameraman, up close on the
    bagged tree, looking north. The sproing throws the robot backward into
    him and knocks him over, and the frame goes down with him. The take is
    kept on playback.
 
-4. **The aftermath and the doorway, one take.** A real cut to the second
+4. **The aftermath and the doorway, one take.** *Not filmed: the fade from scene truck-arrival to entering-house skips it (Steve 12-22); cut for the Christmas card (Steve 12-23), a candidate to backfill.* A real cut to the second
    exterior cameraman, further back, south of the lawn and a little west,
    handheld at the robot's height. Its first frame is the aftermath, all
    in one: the robot sprawled and then sitting up dazed, the tree sprung
@@ -48,7 +52,7 @@ says otherwise.
    them might give, with the dog watching in the same frame. The tree knocks him back (but not the second
    cameraman), and the director calls "cut!".
 
-5. **The revelation, played from the fling.** Three beats after the cut.
+5. **The revelation, played from the fling.** *Not filmed: the fade from scene truck-arrival to entering-house skips it (Steve 12-22); cut for the Christmas card (Steve 12-23), a candidate to backfill.* Three beats after the cut.
    - **He sits up.** The tree has thrown him back, south, away from the
      door. He sits up dazed facing south, so the north-pointing camera
      has his face.
@@ -69,7 +73,7 @@ says otherwise.
      him: the movie's second deliberate tighten, after the opening
      wide's.
 
-6. **The second sproing, one wide.** The second exterior cameraman,
+6. **The second sproing, one wide.** *Not filmed: the fade from scene truck-arrival to entering-house skips it (Steve 12-22); cut for the Christmas card (Steve 12-23), a candidate to backfill.* The second exterior cameraman,
    west-south-west of the action and low-ish, holds the robot, the tree
    and the open front door in one frame, as v1 did. He re-bags it
    carelessly, it springs open again, and the bag lands on him in the
@@ -77,18 +81,18 @@ says otherwise.
    then bolts through the open doorway into the house. No cut: the
    startle and the flight play in the same frame as their cause.
 
-7. **Entwined, close.** v1's beats: two stiff hops in the bag, he
+7. **Entwined, close.** *Not filmed: the fade from scene truck-arrival to entering-house skips it (Steve 12-22); cut for the Christmas card (Steve 12-23), a candidate to backfill.* v1's beats: two stiff hops in the bag, he
    topples over like a log, lies there and blinks, and wriggles free. The
    second cameraman steps in close and looks down from the south; the
    robot topples onto his back, face up toward the camera, so his blink,
    the reaction, is held, and the wriggle plays in the same frame.
 
-8. **The careful re-bag, in the careless one's frame.** The same
+8. **The careful re-bag, in the careless one's frame.** *Not filmed: the fade from scene truck-arrival to entering-house skips it (Steve 12-22); cut for the Christmas card (Steve 12-23), a candidate to backfill.* The same
    west-south-west wide as shot 6, so the right way and the wrong way
    read as a pair: he re-bags it carefully and ties the shorter rope in
    a bow.
 
-9. **In with the tree, from the failed shoves' angle.** A cut back to the
+9. **In with the tree, from the failed shoves' angle.** *Filmed otherwise: scene entering-house opens indoors on him dragging it in, and she shuts the door (below).* A cut back to the
    view of the futile pushes (shot 4): this time the bagged tree slides
    through the same door. The editor slows the heel kick as he heels the
    door shut with his arms full, and the act ends on the shut door with
@@ -99,6 +103,8 @@ says otherwise.
 Only some of its shots are decided so far.
 
 ### The tree comes in (scene 2, filmed first, Steve 12-22)
+
+*Filmed: scene entering-house.*
 
 A fade in from the outdoors, a little time after: the bagged tree mostly
 outside the front door, him just inside, dragging it.
@@ -124,7 +130,29 @@ dog, on his bed by the tree, flinches; the cat's ears are his only
 reaction. It ends on the next job in plain sight: him looking from the
 stand to the box of ornaments, the camera widened to hold them all.
 
+### The tree stood up
+
+*Cut for the Christmas card (Steve 12-23): a fade from scene entering-house finds it up in its stand.*
+
+### The first ornaments (Steve 12-23)
+
+*Filmed: scene decorating.*
+
+A fade from the tree coming in: the tree up in its stand, the pets shifted
+a little (the cat perched on the armchair's arm to face the action better,
+the dog scooted off his bed toward the bookcase), the tripod moved toward the
+room's west side to frame the action better. He hangs three ornaments,
+to and fro between the box and the tree: he never thought to bring the box
+closer (a joke to come), but he is coordinated and quick, never more than
+4 s from one ornament to the next. The camera is fairly steady, keeping the
+ornaments, the tree and all three actors in frame; the pets' eyes frame the
+scene: the dog's follow each ornament from his hand to the tree, then his
+face on the way back; the cat, alert but coy, follows him, an ear or his
+tail now and then.
+
 ### The re-hang and the kitchen
+
+*Not filmed yet.*
 
 - **The first split opens as a box.** In the calm, patient re-hang, a
   small box of the kitchen fades in at the lower left of the living-room
@@ -150,6 +178,8 @@ stand to the box of ornaments, the camera widened to hold them all.
   clings, until the walk back.
 
 ## The ending (open)
+
+*Not filmed yet.*
 
 Not decided: the story may be fleshed out more after this revision. A
 blooper reel is likely, and it will shape the ending and the credits.
