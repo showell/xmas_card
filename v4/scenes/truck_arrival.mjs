@@ -60,10 +60,9 @@
 // The scene, as the sim reads it (world/sim.mjs):
 //   name                          "truck-arrival"
 //   cast, crew                    each actor's module and its `steps`, the call sheet
-//   start() -> world              the world at "action" (truck_arrival_continuity.mjs)
+//   continuity                    the world at "action" and at "cut" (truck_arrival_continuity.mjs)
 //   primary(world) -> name        who chooses first this frame
-//   over(world) -> bool           the director calls cut
-//   endState(world)               the continuity at "cut"
+//   settled(world) -> bool        all done and still: the director calls cut a second on
 //   camera                        the establishing wide, as a lens (truck_arrival_marks.mjs WIDE)
 //   rolling(frame, cam) -> bool   whether the movie has started (truck_arrival_marks.mjs)
 //   retakes                       at each event, what should already have happened
@@ -79,7 +78,6 @@ import * as wife from "../actors/wife.mjs";
 import * as dog from "../actors/dog.mjs";
 import * as cat from "../actors/cat.mjs";
 import * as operator from "../crew/operator.mjs";
-import * as continuity from "./truck_arrival_continuity.mjs";
 import { SPOTS } from "../world/places.mjs";
 import { heard, saw } from "../world/cues.mjs";
 import { roomToGo } from "../actors/dog/darts_out.mjs";
@@ -174,8 +172,7 @@ export const retakes = {
   ],
 };
 
-export const start = continuity.start;
-export const endState = (world) => ({ scene: name, ...continuity.end(world) });
+export * as continuity from "./truck_arrival_continuity.mjs";
 
 // The husband leads, but while she works the door (from the end of her
 // flick to the end of her last direction), she leads.
@@ -183,15 +180,11 @@ export function primary(world) {
   return world.actors.wife.step > 0 && world.actors.wife.step < cast.wife.steps.length ? "wife" : "husband";
 }
 
-// Done when every direction is done, everyone has come to rest and the
-// camera has framed its last mark: then the director lets it run a second
-// more and calls cut.
-export function over(world) {
+// Settled when every direction is done, everyone has come to rest and the
+// camera has framed its last mark.
+export function settled(world) {
   const a = world.actors, done = (n) => a[n].step >= cast[n].steps.length;
   const still = Object.values(a).every((x) => Math.abs(x.speed) < 0.02);
   const framed = world.crew.operator.step === crew.operator.steps.length - 1 && world.crew.operator.framed;
-  const settled = done("husband") && done("wife") && done("dog") && done("cat") && world.door.angle === 0 && world.tree.resting && still && framed;
-  if (settled && world.cutAt === undefined) world.cutAt = world.t + 1.0;
-  if (!settled) world.cutAt = undefined;
-  return world.cutAt !== undefined && world.t >= world.cutAt;
+  return done("husband") && done("wife") && done("dog") && done("cat") && world.door.angle === 0 && world.tree.resting && still && framed;
 }

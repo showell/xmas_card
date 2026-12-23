@@ -17,15 +17,18 @@
 //      and work the camera.
 //   6. Carried objects move with their actor (carry.mjs).
 //
-// Nothing here knows a story time: the scene runs until it says it is
-// over, and throws past MAX_SECONDS, or when the world stops being solid
+// Nothing here knows a story time: the scene runs until the director
+// calls cut, when the scene has stayed settled (its `settled`) for HOLD
+// seconds (a settled scene that stirs again starts the count over), and
+// throws past MAX_SECONDS, or when the world stops being solid
 // (the scene's `collision`), or at a retake (retakes.mjs). The loop names
 // no object: the scene gives its free objects, their effects, its
 // collision check and the events its world makes of its own.
 //
 //   run(scene) -> { frames, dt, seconds, end }
-//     scene: { name, start(), primary(world), cast, crew, over(world), endState(world), retakes?,
-//              free?, collision? }
+//     scene: { name, continuity: { start(), end(world) }, primary(world), cast, crew,
+//              settled(world), retakes?, free?, collision? }
+//     end: { scene: its name, ...its continuity's end at "cut" }
 //     free: the scene's free objects' steps (step 1), each step(world); none if not given
 //     effects, vehicle: what decisions do to its objects (apply.mjs)
 //     collision(world): the first collision, or null; none checked if not given
@@ -44,16 +47,19 @@ import * as tripod from "../crew/tripod.mjs";
 
 export const RANK = ["wife", "husband", "cat", "dog"];
 const MAX_SECONDS = 120;
+// Settled, the director lets it run a second more, and calls cut.
+const HOLD = 1.0;
 
 const copy = (o) => JSON.parse(JSON.stringify(o));
 
 export function run(scene) {
-  const world = scene.start();
+  const world = scene.continuity.start();
   world.t = 0; world.sounds = []; world.events = [];
   for (const a of [...Object.values(world.actors), ...Object.values(world.crew)]) Object.assign(a, { step: 0, mem: {}, cuedAt: null });
   // Carried things start where their carrier has them.
   carry(world, scene);
   const frames = [copy(world)], happened = new Set();
+  let cutAt;
   for (let n = 1; ; n++) {
     stepWorld(world, scene, n);
     checkRetakes(world, scene, happened);
@@ -62,11 +68,13 @@ export function run(scene) {
     const hit = scene.collision?.(world) ?? null;
     if (hit) throw new Error(`[sim] ${scene.name} at ${world.t} s: ${hit}`);
     frames.push(copy(world));
-    if (scene.over(world)) break;
+    if (!scene.settled(world)) cutAt = undefined;
+    else if (cutAt === undefined) cutAt = world.t + HOLD;
+    if (cutAt !== undefined && world.t >= cutAt) break;
     if (world.t > MAX_SECONDS) throw new Error(`[sim] ${scene.name} still running at ${MAX_SECONDS} s: ${JSON.stringify(Object.fromEntries(Object.entries(world.actors).map(([k, a]) => [k, a.step])))}`);
   }
   checkAllHappened(scene, happened);
-  return { frames, dt: DT, seconds: world.t, end: scene.endState(world) };
+  return { frames, dt: DT, seconds: world.t, end: { scene: scene.name, ...scene.continuity.end(world) } };
 }
 
 // One frame, the n-th, steps 1 to 6.

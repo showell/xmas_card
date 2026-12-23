@@ -51,7 +51,6 @@ import * as dog from "../actors/dog.mjs";
 import * as cat from "../actors/cat.mjs";
 import * as wife from "../actors/wife.mjs";
 import * as operator from "../crew/operator.mjs";
-import * as continuity from "./entering_house_continuity.mjs";
 import { MARKS, CAT_WAY, CAT_FACING, throughTheArch, WIFE_STANCE, WIFE_BACK } from "./entering_house_marks.mjs";
 import { SPOTS } from "../world/places.mjs";
 import { saw } from "../world/cues.mjs";
@@ -115,16 +114,12 @@ export const retakes = {
   ],
 };
 
-export const start = continuity.start;
-export const endState = (world) => ({ scene: name, ...continuity.end(world) });
+export * as continuity from "./entering_house_continuity.mjs";
 export const primary = () => "husband";
 
-// Done when every direction is done, the tree has sprung and settled, and
-// everyone has come to rest: then the director lets it run a second more
-// and calls cut.
-export function over(world) {
+// Settled when every direction is done, the tree has sprung and settled, and
+// everyone has come to rest.
+export function settled(world) {
   const a = world.actors, done = (n) => a[n].step >= cast[n].steps.length;
-  const settled = done("husband") && done("dog") && done("cat") && done("wife") && (world.tree.sprungFor ?? 0) > SETTLED && Object.values(a).every((x) => Math.abs(x.speed) < 0.02);
-  if (settled && world.cutAt === undefined) world.cutAt = world.t + 1.0;
-  return world.cutAt !== undefined && world.t >= world.cutAt;
+  return done("husband") && done("dog") && done("cat") && done("wife") && (world.tree.sprungFor ?? 0) > SETTLED && Object.values(a).every((x) => Math.abs(x.speed) < 0.02);
 }

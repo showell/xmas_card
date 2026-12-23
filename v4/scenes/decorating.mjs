@@ -30,7 +30,6 @@ import * as husband from "../actors/husband.mjs";
 import * as dog from "../actors/dog.mjs";
 import * as cat from "../actors/cat.mjs";
 import * as operator from "../crew/operator.mjs";
-import * as continuity from "./decorating_continuity.mjs";
 import { DECORATING, THE_TREE } from "./decorating_marks.mjs";
 import { firstCollisionIndoors } from "../world/solids_indoors.mjs";
 import { drawIndoors } from "../draw/indoors.mjs";
@@ -54,13 +53,8 @@ export const crew = {
   ] },
 };
 
-export const start = continuity.start;
-export const endState = (world) => ({ scene: name, ...continuity.end(world) });
+export * as continuity from "./decorating_continuity.mjs";
 export const primary = () => "husband";
 
-// Done when his directions are done and he has come to rest; a second more, and cut.
-export function over(world) {
-  const a = world.actors;
-  if (a.husband.step >= cast.husband.steps.length && world.cutAt === undefined) world.cutAt = world.t + 1.0;
-  return world.cutAt !== undefined && world.t >= world.cutAt;
-}
+// Settled when his directions are done.
+export const settled = (world) => world.actors.husband.step >= cast.husband.steps.length;

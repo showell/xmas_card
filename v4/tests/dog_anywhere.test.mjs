@@ -23,16 +23,15 @@ const walker = { name: "husband", gait, poseRates: {}, standing: (me) => ({ walk
 const [hx, hz] = SPOTS.halfway;
 const scene = {
   name: "the dog keeps by his owner",
-  start: () => ({ camera: CAMERA(), crew: {}, actors: {
+  continuity: { start: () => ({ camera: CAMERA(), crew: {}, actors: {
     husband: { x: hx - 1.5, z: hz, heading: Math.PI / 2, speed: 0, yaw: 0, odometer: 0, pose: {} },
     dog: { ...dog.start("halfway", Math.PI / 2, "stand", "husband"), x: hx - 1.8, z: hz + 1.3 },
-  } }),
+  } }), end: () => ({}) },
   primary: () => "husband",
   collision: firstCollision,
   cast: { husband: { ...walker, steps: [{ do: "walks", way: [[hx - 1.5, hz], [hx + 2.5, hz - 0.5]] }] }, dog: { ...dog, steps: [] } },
   crew: {},
-  over: (w) => w.t > 8,
-  endState: () => ({}),
+  settled: (w) => w.t > 7,
 };
 const F = run(scene).frames;
 
