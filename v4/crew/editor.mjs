@@ -13,9 +13,8 @@
 //                  clip second u is shot, or the scene is cut; seconds once cut; ends, the second
 //                  it will be cut at, once the director has it (a second ahead, as he holds it)
 //   movie(scene, opts?) -> clip   the rushes shot whole (the tools)
-//   reel(clips)    -> { clips, seconds(), shot() }: clips ({ name, frames, dt, seconds, ... }, or
-//                  rushes) end to end; seconds() its length once every clip is cut; shot() the
-//                  reel seconds shot so far
+//   reel(clips)    -> { clips, seconds() }: clips ({ name, frames, dt, seconds, ... }, or
+//                  rushes) end to end; seconds() its length once every clip is cut
 //   at(reel, m)    -> { clip, frame, black }: what shows at reel second m, shooting on to it if
 //                  need be; black is how far faded (0 clear, 1 black)
 
@@ -50,8 +49,7 @@ export const movie = (scene, opts) => rushes(scene, opts).shootTo(Infinity);
 
 export function reel(clips) {
   const seconds = () => (clips.every((c) => c.seconds !== undefined) ? clips.reduce((s, c) => s + c.seconds, 0) : undefined);
-  const shot = () => clips.reduce((s, c) => s + (c.seconds ?? Math.max(0, c.frames.length - 1) * c.dt), 0);
-  return { clips, seconds, shot };
+  return { clips, seconds };
 }
 
 export function at(r, m) {

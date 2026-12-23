@@ -4,7 +4,10 @@ v4 shoots the card the way a set does. A scene is not animated; it is
 simulated: four actors and a cameraman each perceive the world, choose
 and move, one frame at a time, following a call sheet. The scene runs
 once, as it plays, a frame at a time and no frame ahead of the one shown
-(the editor's rushes); every frame is kept, so the player can go back.
+(the editor's rushes); every frame is kept, so the player can go back. Its
+slider counts frames, so it knows each scene's length before shooting it:
+`crew/lengths.mjs`, written offline by `tools/lengths.mjs` (a test fails when
+a scene's length has changed since).
 Every scene has a little name, a slug it gives itself (its `name`), and
 scenes are shot out of order; the editor's cut (`crew/editor.mjs`) puts
 them in sequence. The first, `truck-arrival` (`scenes/truck_arrival.mjs`): from

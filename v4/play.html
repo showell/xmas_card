@@ -19,7 +19,10 @@
      Keys: space plays and pauses; left and right step a frame (1/30 s),
      with shift a second; home goes to the start.
 
-     With ?still, for tools/frames.mjs, it sets window.movieSeconds (the reel's length),
+     The slider is the reel's frames; their count is known before they are shot
+     (crew/lengths.mjs, written offline by tools/lengths.mjs).
+
+     For tools/frames.mjs it sets window.movieSeconds (the reel's length),
      window.showAt(seconds) (pause and show that second) and window.ready. -->
 <html lang="en">
 <head>
@@ -41,7 +44,7 @@
 <canvas id="picture"></canvas>
 <div id="bar">
   <button id="play">Play</button>
-  <input id="scrub" type="range" min="0" step="0.001" value="0">
+  <input id="scrub" type="range" min="0" step="1" value="0">
   <span id="clock"></span>
 </div>
 <script type="module">
@@ -49,6 +52,7 @@ import { SCENES } from "./scenes/index.mjs";
 import { CUT, rushes, reel, at as onReel } from "./crew/editor.mjs";
 import { drawFrame } from "./draw/draw.mjs";
 import { lens as lensOf } from "./crew/tripod.mjs";
+import { FRAMES } from "./crew/lengths.mjs";
 
 const params = new URLSearchParams(location.search), still = params.has("still");
 // The reel: one scene named by ?scene= (no fades), else the editor's cut.
@@ -57,7 +61,8 @@ for (const n of names) if (!SCENES[n]) throw new Error(`no scene "${n}" (scenes:
 if (still) document.body.classList.add("still");
 const r = reel(names.map((n) => Object.assign(rushes(SCENES[n], { playback: true }), { draw: SCENES[n].draw ?? drawFrame })));
 if (still) for (const c of r.clips) c.shootTo(Infinity);
-const DT = r.clips[0].dt;
+// The reel's length, known before it is shot (crew/lengths.mjs): its frames, end to end, and seconds.
+const DT = r.clips[0].dt, frames = names.reduce((s, n) => s + FRAMES[n] - 1, 0) + 1, seconds = (frames - 1) * DT;
 
 const canvas = document.getElementById("picture"), ctx = canvas.getContext("2d");
 const playButton = document.getElementById("play"), scrub = document.getElementById("scrub"), clock = document.getElementById("clock");
@@ -69,18 +74,17 @@ function fit() {
   canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
 }
 
-// The reel's length once every scene is cut; till then, as far as it is shot.
-const length = () => r.seconds() ?? r.shot();
-let m = Math.max(0, Number(params.get("t") ?? 0) || 0);
+scrub.max = String(frames - 1);
+let m = Math.max(0, Math.min(seconds, Number(params.get("t") ?? 0) || 0));
 let playing = false, startedAt = 0, startedFrom = 0;
 function show(at) {
-  const { clip, frame, black } = onReel(r, Math.max(0, at));
-  m = Math.max(0, Math.min(length(), at));
+  m = Math.max(0, Math.min(seconds, at));
+  const { clip, frame, black } = onReel(r, m);
   clip.draw(frame, lensOf(frame.camera), ctx, canvas.width, canvas.height);
   if (fades && black > 0) { ctx.save(); ctx.globalAlpha = black; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.restore(); }
-  const total = r.seconds();
-  scrub.max = String(length()); scrub.value = String(m);
-  clock.textContent = `${m.toFixed(2)} / ${total === undefined ? "…" : total.toFixed(2)} s`;
+  const k = Math.round(m / DT);
+  scrub.value = String(k);
+  clock.textContent = `frame ${k} / ${frames - 1}, ${m.toFixed(2)} s`;
 }
 
 // Missed frames: a reel frame due while playing that was never shown (the one before it took too
@@ -101,17 +105,17 @@ function shown(k) {
 
 function tick(now) {
   if (!playing) return;
-  const at = startedFrom + (now - startedAt) / 1000, total = r.seconds();
-  if (total !== undefined && at >= total) { show(total); pause(); return; }
+  const at = startedFrom + (now - startedAt) / 1000;
+  if (at >= seconds) { show(seconds); pause(); return; }
   show(at);
   shown(Math.round(at / DT));
   requestAnimationFrame(tick);
 }
-function play() { const total = r.seconds(); if (total !== undefined && m >= total) m = 0; playing = true; startedAt = performance.now(); startedFrom = m; lastShown = undefined; playButton.textContent = "Pause"; requestAnimationFrame(tick); }
+function play() { if (m >= seconds) m = 0; playing = true; startedAt = performance.now(); startedFrom = m; lastShown = undefined; playButton.textContent = "Pause"; requestAnimationFrame(tick); }
 function pause() { playing = false; playButton.textContent = "Play"; }
 const toggle = () => (playing ? pause() : play());
 playButton.addEventListener("click", toggle);
-scrub.addEventListener("input", () => { pause(); show(Number(scrub.value)); });
+scrub.addEventListener("input", () => { pause(); show(Number(scrub.value) * DT); });
 window.addEventListener("resize", () => { fit(); show(m); });
 window.addEventListener("keydown", (e) => {
   if (e.key === " ") { e.preventDefault(); toggle(); }
@@ -120,7 +124,7 @@ window.addEventListener("keydown", (e) => {
 });
 fit();
 show(m);
-if (still) window.movieSeconds = r.seconds();
+window.movieSeconds = seconds;
 window.showAt = (at) => { pause(); show(at); };
 window.ready = true;
 </script>
