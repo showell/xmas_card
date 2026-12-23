@@ -31,7 +31,7 @@ import { NECK, aimAt, gazeAt, awayFromCamera, AWAY } from "../actors/dog/neck.mj
 import { BEND_MAX } from "../actors/dog/steps_round.mjs";
 import { TROT, TROTTING } from "../actors/dog/gaits.mjs";
 import { shouldersOf } from "../world/spine.mjs";
-import { rig } from "../draw/dog/rig.mjs";
+import { rig } from "../actors/dog/rig.mjs";
 import { eyesShown } from "../draw/dog/eyes.mjs";
 import { project } from "../crew/projection.mjs";
 import { lowest, ends } from "../props/tree.mjs";

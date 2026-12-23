@@ -1,6 +1,6 @@
 // The dog turning on the spot on his feet, unhurried (the TURNING gait):
 // his paws tread as he turns (`me.treads`, metres they have gone, moves
-// his legs: draw/dog/trot.mjs).
+// his legs: trot.mjs).
 //
 //   turnsOnFeet(me, heading) -> decision | null
 //

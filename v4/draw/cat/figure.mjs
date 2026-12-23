@@ -1,5 +1,5 @@
 // The cat, drawn from every angle: a quadruped (draw/quadruped/figure.mjs)
-// from his rig (rig.mjs), in v1's cat colours: dark
+// from his rig (actors/cat/rig.mjs), in v1's cat colours: dark
 // grey short fur, a paler front, a pink nose, yellow-green almond eyes with
 // slit pupils, that blink (`pose.eye`: 1 open, toward 0 shut).
 //
@@ -8,8 +8,8 @@
 //   numbers; t the frame's time (seconds), for his tail's twitch. He shows
 //   only the eyes turned toward the camera; unlike the dog, no eye peeks.
 
-import { rig } from "./rig.mjs";
-import { LEG, TAIL } from "./parts.mjs";
+import { rig } from "../../actors/cat/rig.mjs";
+import { LEG, TAIL } from "../../actors/cat/parts.mjs";
 import { quadrupedFigure } from "../quadruped/figure.mjs";
 import { eyesFacing } from "../quadruped/eyes.mjs";
 

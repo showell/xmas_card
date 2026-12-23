@@ -3,7 +3,7 @@
 // husband, the wife, the tree, the dog, the cat) and everything they could pass into
 // (the house's slabs and the front door's panel, house/slabs.mjs; the
 // furniture, house/furnishings.mjs; each other), by the same hulls the
-// painter orders (draw/hulls.mjs), and stops the scene on one, naming the
+// painter orders (hulls.mjs), and stops the scene on one, naming the
 // two pieces. Solids that touch (CONTACT) are apart; a hand on what it
 // holds is no collision (his hull, as solid, stops short of his hands); and
 // the netted bundle gives under an arm, as outdoors (solids.mjs giveOf).
@@ -17,7 +17,7 @@ import { giveOf } from "./solids.mjs";
 import { PLAN } from "./plan.mjs";
 import { slabs, doorPanel } from "../house/slabs.mjs";
 import { KINDS } from "../house/furnishings.mjs";
-import { treeHull } from "../draw/hulls.mjs";
+import { treeHull } from "./hulls.mjs";
 import { bodiesIndoors } from "./bodies_indoors.mjs";
 
 const SLABS = slabs(PLAN).map((b) => ({ name: b.name, pieces: [b.solid] }));

@@ -9,7 +9,7 @@ import { run } from "../world/sim.mjs";
 import { paintOrder } from "../draw/draw.mjs";
 import { groupFigure } from "../draw/group.mjs";
 import { onPane } from "../draw/cover_order.mjs";
-import { truckHulls, truckPartNames, robotHull } from "../draw/hulls.mjs";
+import { truckHulls, truckPartNames, robotHull } from "../world/hulls.mjs";
 import { robotPose } from "../world/robot_pose.mjs";
 import { SCALE } from "../actors/husband/size.mjs";
 import { project } from "../crew/projection.mjs";

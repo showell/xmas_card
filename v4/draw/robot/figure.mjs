@@ -1,4 +1,4 @@
-// A robot, drawn from every angle: his rig (rig.mjs) projected through the
+// A robot, drawn from every angle: his rig (world/robot_rig.mjs) projected through the
 // camera and painted far to near, flat and outlined in v1's colours. His
 // torso and head are rounded boxes; on whichever faces are turned to us,
 // his features: his eyes (they stand a little proud of his face, so side
@@ -10,7 +10,7 @@
 //
 //   robotFigure(cam, o, pose, look) -> { d, draw(ctx) }
 //   cam a projected camera (crew/projection.mjs); o his actor's numbers
-//   { x, z, heading }; pose as rig.mjs takes it; look: { k (his scale),
+//   { x, z, heading }; pose as world/robot_rig.mjs takes it; look: { k (his scale),
 //   paint, trim, dark (colours), wife (true for her features) }; d his depth
 //   in metres from the camera, taken 0.7 m above his place.
 

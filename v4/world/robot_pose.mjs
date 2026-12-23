@@ -1,6 +1,6 @@
 // A robot's pose for his rig (robot_rig.mjs), from his actor's numbers: what
 // the drawing (draw/figures.mjs), the bodies' solids (bodies_indoors.mjs,
-// draw/hulls.mjs) and his plans (husband/routine_arms.mjs) build him from.
+// hulls.mjs) and his plans (husband/routine_arms.mjs) build him from.
 //
 //   robotPose(name, o, k) -> a pose for his rig, k his scale
 

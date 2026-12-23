@@ -18,7 +18,7 @@ import * as scene from "../scenes/truck_arrival.mjs";
 import { turnsIn, CAMERA } from "../scenes/truck_arrival_marks.mjs";
 import { isOutdoors } from "../world/places.mjs";
 import { ends } from "../props/tree.mjs";
-import { catHull } from "../draw/hulls.mjs";
+import { catHull } from "../world/hulls.mjs";
 import { TALLEST } from "../actors/cat/size.mjs";
 import { shadeBottom } from "../house/windows.mjs";
 

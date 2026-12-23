@@ -1,7 +1,7 @@
 // The husband, his truck and the tree drawn as one group (docs/depth-order.md:
 // background, husband_truck_tree, dog, wife). Every truck part, the tree, and
 // each of his drawn parts (each thigh and shin, upper arm and forearm, his torso, his head) is an
-// object with its hull (draw/hulls.mjs), and the group paints them in the
+// object with its hull (world/hulls.mjs), and the group paints them in the
 // cover order (draw/cover_order.mjs): whatever covers another from the
 // camera is painted after it, by geometry, and an order that can't be found
 // throws. His own parts are ordered the same way, but for two that meet at
@@ -20,7 +20,7 @@
 import { truckArt } from "../props/truck_art.mjs";
 import { draw as drawTree } from "../props/tree.mjs";
 import { middle } from "../props/truck.mjs";
-import { truckHulls, treeHull, truckPartNames } from "./hulls.mjs";
+import { truckHulls, treeHull, truckPartNames } from "../world/hulls.mjs";
 import { sizeOf } from "../props/truck_size.mjs";
 import { coverOrder } from "./cover_order.mjs";
 import { hisParts } from "./his_parts.mjs";

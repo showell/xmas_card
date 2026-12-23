@@ -4,7 +4,7 @@
 //
 // One home for where his parts are: his neck (neck.mjs) aims from the
 // pivot here, his steps (paw_step.mjs) plant his paws where this says, and
-// his drawing (draw/dog/rig.mjs) puts his parts here.
+// his rig (rig.mjs, which his drawing and hull are built on) puts his parts here.
 //
 //   LEGS                                  his legs by name: [which, side]
 //   partPoint(o, part, f, u, s) -> [x, y, z]   a point of a part, from his own frame

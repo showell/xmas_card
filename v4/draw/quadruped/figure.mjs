@@ -1,5 +1,5 @@
 // A four-legged animal, drawn from every angle, whatever the animal: his
-// rig (rig.mjs) projected through the camera and painted far to near, flat
+// rig (world/quadruped_rig.mjs) projected through the camera and painted far to near, flat
 // and outlined. His legs and tail (the far side's darker), his body (with
 // his chest patch when it is turned to us), his head (skull and muzzle as
 // one, the nose and eyes on it where they face us), his ears, each behind
@@ -19,7 +19,7 @@
 //
 //   quadrupedFigure(cam, o, t, rig, look) -> { d, name, draw(ctx) }
 //   cam a projected camera (crew/projection.mjs); o the actor's numbers;
-//   rig his rig (rig.mjs); d his middle's distance from the camera, metres.
+//   rig his rig (world/quadruped_rig.mjs); d his middle's distance from the camera, metres.
 
 import { facesCamera } from "../faces_camera.mjs";
 import { blob, limb } from "../shapes.mjs";

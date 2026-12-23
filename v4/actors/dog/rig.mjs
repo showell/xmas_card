@@ -1,4 +1,4 @@
-// The dog's rig in the world: a quadruped's (draw/quadruped/rig.mjs), in
+// The dog's rig in the world: a quadruped's (world/quadruped_rig.mjs), in
 // his pose (actors/dog/pose_blend.mjs) on his skeleton
 // (actors/dog/skeleton.mjs), his head and its parts as parts.mjs has them,
 // his legs swinging if he trots (trot.mjs), his tail wagging, his head
@@ -8,13 +8,13 @@
 //
 //   rig(o, t) -> { body, legs, tail, skull, muzzle, nose, eyes, ears, chest, face }
 //   o the dog's stored numbers; t the frame's time (seconds), for his wag;
-//   the result as draw/quadruped/rig.mjs gives it (world points, metres)
+//   the result as world/quadruped_rig.mjs gives it (world points, metres)
 
 import { wrap } from "../../world/ground.mjs";
 import { shouldersOf } from "../../world/spine.mjs";
-import { poseOf } from "../../actors/dog/pose_blend.mjs";
-import { partPoint } from "../../actors/dog/skeleton.mjs";
-import { quadrupedRig } from "../quadruped/rig.mjs";
+import { poseOf } from "./pose_blend.mjs";
+import { partPoint } from "./skeleton.mjs";
+import { quadrupedRig } from "../../world/quadruped_rig.mjs";
 import { HEAD } from "./parts.mjs";
 import { swing } from "./trot.mjs";
 

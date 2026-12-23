@@ -11,7 +11,7 @@ import { isOutdoors } from "../world/places.mjs";
 import { groupFigure } from "./group.mjs";
 import { figure } from "./figures.mjs";
 import { robotPose } from "../world/robot_pose.mjs";
-import { dogHull, robotHull } from "./hulls.mjs";
+import { dogHull, robotHull } from "../world/hulls.mjs";
 import { coverOrder } from "./cover_order.mjs";
 
 export function outdoorGroups(cam, f) {

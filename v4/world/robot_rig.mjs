@@ -2,7 +2,7 @@
 // and heading (`o`: { x, z, heading }) and his pose, his knees and elbows
 // worked out as v1's art works out its joints (limb.mjs), in three
 // dimensions. The drawing (draw/robot/) and the bodies' solids (bodies_indoors.mjs,
-// draw/hulls.mjs) are built on it; his plans read his arms from it.
+// hulls.mjs) are built on it; his plans read his arms from it.
 //
 // His own frame: [forward, up, side] in his units (100 to the metre, times
 // `k`, his scale), side positive to his right, origin between his feet.

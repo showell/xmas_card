@@ -5,8 +5,8 @@
 //
 //   robotHull(o, pose, k) -> [box]   a robot round his rig (world/robot_rig.mjs): his
 //                                    legs, torso, head (and antenna), each arm; limbs their thickness more
-//   dogHull(o, t) -> box             the dog round his rig (dog/rig.mjs)
-//   catHull(o, t, tail = true) -> box   the cat round his rig (cat/rig.mjs); as solid (world/solids_indoors.mjs),
+//   dogHull(o, t) -> box             the dog round his rig (actors/dog/rig.mjs)
+//   catHull(o, t, tail = true) -> box   the cat round his rig (actors/cat/rig.mjs); as solid (solids_indoors.mjs),
 //                                    without his tail, which bends round what it meets
 //   treeHull(tree) -> [box]          the bundle, base to tip, in boxes following its taper
 //   segmentBox(p, q, r) -> box       a limb's segment p to q, r thick
@@ -17,21 +17,21 @@
 //     of the truck's parts, the actors on foot (with the tree he holds), and
 //     the tree when no one holds it (in the bed or on the ground)
 
-import { box, boxAround, frustum, CONTACT } from "../world/boxes.mjs";
-import { rig as robotRig } from "../world/robot_rig.mjs";
-import { rig as dogRig } from "./dog/rig.mjs";
-import { rig as catRig } from "./cat/rig.mjs";
-import { robotPose } from "../world/robot_pose.mjs";
-import { SIZE as BASE_BODY } from "../world/robot_body.mjs";
+import { box, boxAround, frustum, CONTACT } from "./boxes.mjs";
+import { rig as robotRig } from "./robot_rig.mjs";
+import { rig as dogRig } from "../actors/dog/rig.mjs";
+import { rig as catRig } from "../actors/cat/rig.mjs";
+import { robotPose } from "./robot_pose.mjs";
+import { SIZE as BASE_BODY } from "./robot_body.mjs";
 import { SCALE as HUSBAND_SCALE } from "../actors/husband/size.mjs";
 import { partsOf, WHEELS, WHEEL, WHEEL_AHEAD, WHEEL_NAMES } from "../props/truck_art.mjs";
 import { sizeOf } from "../props/truck_size.mjs";
 import { LENGTH, radiusOf, pointAt } from "../props/tree.mjs";
-import { isOutdoors } from "../world/places.mjs";
+import { isOutdoors } from "./places.mjs";
 
 // An upright frame facing `heading`: forward, up, right.
 const facing = (heading) => [[Math.sin(heading), 0, Math.cos(heading)], [0, 1, 0], [Math.cos(heading), 0, -Math.sin(heading)]];
-// His limbs' thickness, the antenna's height over his head, his units (robot/figure.mjs draws them so).
+// His limbs' thickness, the antenna's height over his head, his units (draw/robot/figure.mjs draws them so).
 const LIMB = 10, ANTENNA = 12 + 3;
 
 // A robot's hull is pieces, so it hugs him as he bends: his legs, his

@@ -1,4 +1,4 @@
-// The dog's rig (draw/dog/rig.mjs) seen from the scene's wide camera, the
+// The dog's rig (actors/dog/rig.mjs) seen from the scene's wide camera, the
 // dog 25 m due north of it. Its invariants: facing away, we see the back of his head
 // above his back and one eye peeking over its crown; side on, one eye; three
 // quarters toward us, both; and at every heading from south-west to
@@ -6,7 +6,7 @@
 // camera, his paws on the ground and his head above them.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { rig } from "../draw/dog/rig.mjs";
+import { rig } from "../actors/dog/rig.mjs";
 import { eyesSeen, eyesShown } from "../draw/dog/eyes.mjs";
 import { lens } from "../crew/tripod.mjs";
 import { CAMERA, TRIPOD } from "../scenes/truck_arrival_marks.mjs";

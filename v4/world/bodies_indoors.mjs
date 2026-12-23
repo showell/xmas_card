@@ -1,5 +1,5 @@
 // The actors' bodies indoors, as solids: each actor's hull pieces
-// (draw/hulls.mjs), the one list the indoor painter (draw/indoors.mjs)
+// (hulls.mjs), the one list the indoor painter (draw/indoors.mjs)
 // and the sim's solids (solids_indoors.mjs) both take, so no actor is ever
 // solid but unpainted, or painted but not solid (the wife, 12-22, was
 // neither till both lists were mended). A robot's hull stops short of its
@@ -8,7 +8,7 @@
 //
 //   bodiesIndoors(world) -> [{ name, pieces }]   the husband, the wife, the dog, the cat: those in the scene
 
-import { robotHull, dogHull, catHull } from "../draw/hulls.mjs";
+import { robotHull, dogHull, catHull } from "./hulls.mjs";
 import { robotPose } from "./robot_pose.mjs";
 import { SCALE } from "../actors/husband/size.mjs";
 

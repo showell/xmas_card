@@ -1,5 +1,5 @@
 // The dog, drawn from every angle: a quadruped (draw/quadruped/figure.mjs)
-// from his rig (rig.mjs), in v1's dog colours. One
+// from his rig (actors/dog/rig.mjs), in v1's dog colours. One
 // model gives every view: side on, three quarters, and from behind (the
 // back of his head and his ears, one eye peeking over its crown: one eye
 // always shows, eyes.mjs).
@@ -8,9 +8,9 @@
 //   cam a projected camera (crew/projection.mjs); o the dog's stored
 //   numbers; t the frame's time (seconds), for his wag
 
-import { rig } from "./rig.mjs";
+import { rig } from "../../actors/dog/rig.mjs";
 import { eyesShown } from "./eyes.mjs";
-import { LEG, TAIL } from "./parts.mjs";
+import { LEG, TAIL } from "../../actors/dog/parts.mjs";
 import { quadrupedFigure } from "../quadruped/figure.mjs";
 
 const C = { fur: "#c79a5b", far: "#a47940", line: "#7a5428", chest: "#e2c28c", ear: "#7d5528", nose: "#1c1c1c", eye: "#2a1a0c" };

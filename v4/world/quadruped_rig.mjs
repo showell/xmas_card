@@ -32,8 +32,8 @@
 //   face, the unit vector from his skull to his nose. `t` is the frame's
 //   time (seconds), for the tail.
 
-import { shouldersOf } from "../../world/spine.mjs";
-import { LEGS } from "../../world/quadruped.mjs";
+import { shouldersOf } from "./spine.mjs";
+import { LEGS } from "./quadruped.mjs";
 
 export function quadrupedRig(o, t, kind) {
   const P = kind.shapeOf(o), sh = shouldersOf(o), fw = [Math.sin(sh), Math.cos(sh)];

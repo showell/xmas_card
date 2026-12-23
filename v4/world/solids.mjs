@@ -1,6 +1,6 @@
 // The world is solid (docs/depth-order.md): no two things outdoors pass
 // into each other. Each frame the sim asks for the first collision among
-// the objects outdoors, by their hulls (draw/hulls.mjs, built from the
+// the objects outdoors, by their hulls (hulls.mjs, built from the
 // points each is drawn from; solids that touch, CONTACT, are apart), and
 // stops the scene on one, naming the two pieces. Exempt, and only these:
 //   - the truck's parts against each other: it is one rigid truck;
@@ -16,7 +16,7 @@
 //   giveOf(p, q) -> metres or undefined   how far two pieces may press together: an arm on the bundle
 
 import { apart } from "./boxes.mjs";
-import { objectsOutdoors } from "../draw/hulls.mjs";
+import { objectsOutdoors } from "./hulls.mjs";
 import { SCALE } from "../actors/husband/size.mjs";
 
 // A netted bundle gives where an arm presses on it, metres.
@@ -29,7 +29,7 @@ export const giveOf = (p, q) => {
   // Measured at the arm's surface, as the hull is: its thickness too.
   return SQUASH + ARM_THICK;
 };
-// An arm's half thickness, metres (draw/hulls.mjs: LIMB 10 of his units).
+// An arm's half thickness, metres (hulls.mjs: LIMB 10 of his units).
 const ARM_THICK = (5 * SCALE) / 100;
 
 const isTruck = (o) => o.name.startsWith("truck's");

@@ -1,4 +1,4 @@
-// Which of the dog's eyes show, from his rig (rig.mjs) through a projected
+// Which of the dog's eyes show, from his rig (actors/dog/rig.mjs) through a projected
 // camera (crew/projection.mjs), starting from the eyes that face it
 // (draw/quadruped/eyes.mjs). One eye always shows.
 //

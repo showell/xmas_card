@@ -22,7 +22,7 @@ import { blocks as bagBlocks, paint as paintBag } from "../props/bag.mjs";
 import { coverOrder } from "./cover_order.mjs";
 import { figure } from "./figures.mjs";
 import { hisParts } from "./his_parts.mjs";
-import { treeHull } from "./hulls.mjs";
+import { treeHull } from "../world/hulls.mjs";
 import { bodiesIndoors } from "../world/bodies_indoors.mjs";
 import { outdoorsThrough } from "./outdoors_through.mjs";
 import { roomSurfaces } from "./room_surfaces.mjs";
