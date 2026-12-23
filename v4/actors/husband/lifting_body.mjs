@@ -1,7 +1,7 @@
 // His body for lifting (the husband's, rebuilt in human proportions) and
 // the trig his plans work with: where his shoulders and head are as he
-// stands, leans and turns; an arm bent at the elbow between shoulder and
-// hand; the least lean that brings an elbow in reach. Metres, in whatever
+// stands, leans and turns; the least lean that brings an elbow in reach (an
+// arm's elbow itself: world/limb.mjs twoBone, with U and F). Metres, in whatever
 // frame the plan works in (the truck's, for the tree: pull_plan.mjs).
 //
 //   PHYSIQUE                  his body's sizes, his units (100 to the metre, times SCALE)
@@ -13,12 +13,11 @@
 //                             resting on what it holds, its middle that far above the surface
 //   forward3(h), right3(h) -> [x, y, z]   facing heading h (0 north)
 //   bodyAt(hips [x, z], heading, lean, hip?) -> { hips, shoulders: [l, r], head, forward, right }
-//   bent(S, H, hint) -> elbow [x, y, z]   an arm from shoulder S to hand H, its elbow toward hint
 //   leanFor(d, y, q, when, hip?) -> lean  the least lean that puts his right shoulder an
 //                             upper arm from an elbow (below)
 
 import { SIZE } from "../../world/robot_body.mjs";
-import { add, sub, mul, dot, len, unit } from "../../world/vectors.mjs";
+import { add, mul } from "../../world/vectors.mjs";
 import { SCALE } from "./size.mjs";
 
 // His body for lifting, his units (100 to the metre, times SCALE), in human proportions (Steve:
@@ -52,14 +51,6 @@ export function leanFor(d, y, q, when, hip = HIP) {
   return Math.max(0, Math.atan2(d, e) - Math.acos(K / rho));
 }
 
-// An arm from shoulder S to hand H, bent at the elbow toward `hint`, its two bones U and F.
-export function bent(S, H, hint) {
-  const v = sub(H, S), d = len(v);
-  if (d > U + F) throw new Error(`[his body] a hand ${d.toFixed(2)} m from its shoulder: past his arm (${(U + F).toFixed(2)} m)`);
-  const a = (d * d + U * U - F * F) / (2 * d), h = Math.sqrt(Math.max(0, U * U - a * a)), n = unit(v);
-  const p = unit(sub(hint, mul(n, dot(hint, n))));
-  return add(add(S, mul(n, a)), mul(p, h));
-}
 
 // The body standing at `hips` ([x, z], its height `hip`) facing `heading`, leaned `lean`.
 export function bodyAt(hips, heading, lean, hip = HIP) {

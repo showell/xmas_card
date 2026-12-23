@@ -11,7 +11,7 @@
 //   leanTo(hand, hips, h, hip) -> radians  the least lean that brings `hand` within his reach
 //   hang(body) -> [x, y, z]                his left hand hanging, a little forward
 //   hangRight(body) -> [x, y, z]           his right hand the same
-//   elbowBack(body) -> [x, y, z]           an elbow bent back (bent()'s hint)
+//   elbowBack(body) -> [x, y, z]           an elbow bent back (world/limb.mjs twoBone's hint)
 //   outward(body) -> [x, y, z]             an elbow out to his right and back, a little up
 
 import { radiusOf } from "../../props/tree.mjs";

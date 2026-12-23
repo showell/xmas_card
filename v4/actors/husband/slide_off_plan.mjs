@@ -24,7 +24,8 @@ import { LENGTH, TREE_HALF, CG_FROM_BASE, radiusOf, pointAt, lowest } from "../.
 import { LIFTED as TRUCK } from "../../props/truck_size.mjs";
 import { CONTACT } from "../../world/boxes.mjs";
 import { DT } from "../../world/clock.mjs";
-import { bent } from "./lifting_body.mjs";
+import { U, F } from "./lifting_body.mjs";
+import { twoBone } from "../../world/limb.mjs";
 import { add } from "../../world/vectors.mjs";
 
 // The share of the tree's length past the bed's end before it drops (Steve: "80% of the tree is off").
@@ -51,7 +52,7 @@ export function planSlideOff(pull) {
   const pose3 = moved(pose2, [0, 0, -drawn], "3. dragged");
   // (Its elbow bent the way it was, re-solved for the hand's new place, so the arm keeps its lengths.)
   const open = add(pose3.hands[1], [0, OPEN, 0]), S = pose3.shoulders[1], wasBent = pose3.elbows[1].map((v, i) => v - (S[i] + pose3.hands[1][i]) / 2);
-  const pose4 = { ...pose3, name: "4. lets go", hands: [pose3.hands[0], open], elbows: [pose3.elbows[0], bent(S, open, wasBent)] };
+  const pose4 = { ...pose3, name: "4. lets go", hands: [pose3.hands[0], open], elbows: [pose3.elbows[0], twoBone(S, open, U, F, wasBent).joint] };
   // Tipping on the bed's rear edge: the bundle's underside there (as it is held, so tipping starts just
   // where it was), its axis the radius (and touching) above it, square to the axis; the rest along the
   // axis from there.

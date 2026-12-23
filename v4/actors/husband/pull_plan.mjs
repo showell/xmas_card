@@ -34,7 +34,8 @@ import { bedSupport, cgInside, EDGE_MARGIN } from "../../props/tree_in_bed.mjs";
 // His lifted truck (props/truck_size.mjs LIFTED).
 import { LIFTED as TRUCK } from "../../props/truck_size.mjs";
 import { add, sub, mul, dot, len, unit } from "../../world/vectors.mjs";
-import { PHYSIQUE as P, TOLERANCE, M, T, U, F, SH, W, HIP, LEG, FOOT, PALM, ON_TOP, forward3, right3, leanFor, bent, bodyAt } from "./lifting_body.mjs";
+import { PHYSIQUE as P, TOLERANCE, M, T, U, F, SH, W, HIP, LEG, FOOT, PALM, ON_TOP, forward3, right3, leanFor, bodyAt } from "./lifting_body.mjs";
+import { twoBone } from "../../world/limb.mjs";
 
 // The tree's tip lies this far east of the bed's middle line, its butt on it, metres: none, it lies
 // as it rode, along the bed (Steve: "pull the tree off using the original axis").
@@ -107,13 +108,13 @@ export function planPull() {
   const brace = [-TRUCK.bedHalfWidth - 0.06, TRUCK.bedWallTop + PALM + 0.02, END + BRACE_IN];
   const reach = {
     name: "1. reach", heading: 0, lean: lean1, feet: feet1, ...body1,
-    elbows: [bent(body1.shoulders[0], brace, [-0.5, 0.2, -1]), elbow1], hands: [brace, g1.p],
+    elbows: [twoBone(body1.shoulders[0], brace, U, F, [-0.5, 0.2, -1]).joint, elbow1], hands: [brace, g1.p],
   };
   // Pose 2: his left hand hangs a little forward; his right forearm level along the axis, as in pose 1.
   const hang = add(body2.shoulders[0], add([0, -0.93 * (U + F), 0], mul(body2.forward, 0.1)));
   const pulled = {
     name: "2. pulled", heading: TURN, lean: lean2, feet: feet2, ...body2, hangs: [true, false],
-    elbows: [bent(body2.shoulders[0], hang, mul(body2.forward, -1)), elbow2], hands: [hang, g2.p],
+    elbows: [twoBone(body2.shoulders[0], hang, U, F, mul(body2.forward, -1)).joint, elbow2], hands: [hang, g2.p],
   };
 
   // The tree's gap to his right hip and right knee, at each of 21 steps of the stroke, both lerped.

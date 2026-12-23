@@ -1,6 +1,6 @@
 // A robot's rig in the world: where every part of him is, from his place
 // and heading (`o`: { x, z, heading }) and his pose, his knees and elbows
-// worked out as v1's art works out its joints (reach.mjs), in three
+// worked out as v1's art works out its joints (world/limb.mjs), in three
 // dimensions.
 //
 // His own frame: [forward, up, side] in his units (100 to the metre, times
@@ -28,7 +28,7 @@
 //   torso { base, height, up, fore }, head { neck, up, fore, droop }, neck:
 //     in his own [forward, up] (f, u), his units.
 
-import { reach, reach3 } from "./reach.mjs";
+import { planar, twoBone } from "../../world/limb.mjs";
 import { SIZE, hipOf, shoulderOf } from "../../world/robot_body.mjs";
 import { bodyPoint } from "../../world/spine.mjs";
 
@@ -58,11 +58,11 @@ export function rig(o, pose, k) {
     const hf = head.fore.f * f + head.up.f * u, hu = head.fore.u * f + head.up.u * u;
     return upper(neck.f + hf * ct - s * st, neck.u + hu, hf * st + s * ct);
   };
-  // The legs: hip to foot, the knee bent forward (v1's reach).
+  // The legs: hip to foot, the knee bent forward (v1's reach, in a plane).
   const legs = [-1, 1].map((side, i) => {
     // A foot `ds` further to his right than its place under his hip (a planted foot as he turns).
     const f = (pose.feet ?? [{ dx: -5, lift: 0 }, { dx: 6, lift: 0 }])[i], foot = { x: f.dx, y: -f.lift }, fs = side * (S.hipSpread + 1) + (f.ds ?? 0);
-    const r = reach({ x: hip.f, y: -hip.u }, foot, S.thigh, S.shin, -1);
+    const r = planar({ x: hip.f, y: -hip.u }, foot, S.thigh, S.shin, -1);
     return { side, hip: at(hip.f, hip.u, side * S.hipSpread), knee: at(r.joint.x, -r.joint.y, side * S.hipSpread * 1.1 + (f.ds ?? 0) / 2), foot: at(foot.x, -foot.y, fs), heel: at(foot.x - S.footLength / 2, -foot.y, fs), toe: at(foot.x + S.footLength / 2, -foot.y, fs) };
   });
   // The arms: shoulder to hand, in three dimensions; a hand hangs, swinging
@@ -88,7 +88,8 @@ export function rig(o, pose, k) {
     if (hand?.elbowAt) { const [ex, ey, es] = hand.elbowAt; return { side, shoulder: upper(shoulder.f, shoulder.u, side * S.shoulder), elbow: upper(ex, -ey, es), hand: upper(target.x, -target.y, s) }; }
     const want = Math.hypot(target.x - shoulder.f, -target.y - shoulder.u, s - side * S.shoulder);
     const fore = Math.min(S.fore * FOREARM_REACH, Math.max(S.fore, want - S.upper + 0.5));
-    const r = reach3([shoulder.f, shoulder.u, side * S.shoulder], [target.x, -target.y, s], S.upper, fore, way);
+    // (A hold past his reach is reached toward, his arm half a unit short of straight.)
+    const r = twoBone([shoulder.f, shoulder.u, side * S.shoulder], [target.x, -target.y, s], S.upper, fore, way, S.upper + fore - 0.5);
     return { side, shoulder: upper(shoulder.f, shoulder.u, side * S.shoulder), elbow: upper(...r.joint), hand: upper(...r.end) };
   });
   return { at, upper, headAt, head, torso, legs, arms, neck };
