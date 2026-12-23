@@ -20,10 +20,9 @@
 //   bendTime(a, b, handWay) -> seconds   from bend a to bend b ({ hip, lean }), his hand going
 //     `handWay` metres, at his hurrying limits (limits.mjs HURRYING), eased (its peak 1.5 times its mean)
 
-import { len, sub, add, mul } from "../../world/vectors.mjs";
-import { rightOf } from "../../world/ground.mjs";
+import { len, sub } from "../../world/vectors.mjs";
 import { box, apart } from "../../world/boxes.mjs";
-import { bodyAt, HIP, U, F, FOOT, legRoom } from "./lifting_body.mjs";
+import { bodyAt, HIP, U, F, feetBeside, legRoom } from "./lifting_body.mjs";
 import { HURRYING } from "./limits.mjs";
 
 // His hand reaches this far from his shoulder, a hair short of straight, metres; he bends his back
@@ -49,7 +48,7 @@ export function bendFor(hips, heading, feet, target, side) {
 const LEG_HALF = 0.07;
 export function clearOf(solids, margin) {
   const post = ([x, z]) => box([x, HIP / 2, z], [[1, 0, 0], [0, 1, 0], [0, 0, 1]], [LEG_HALF + margin, HIP / 2, LEG_HALF + margin]);
-  return (hips, heading) => [hips, add(hips, mul(rightOf(heading), -FOOT)), add(hips, mul(rightOf(heading), FOOT))].every((p) => solids.every((s) => apart(post(p), s)));
+  return (hips, heading) => [hips, ...feetBeside(hips, heading)].every((p) => solids.every((s) => apart(post(p), s)));
 }
 
 export const unwinds = (side) => (side === 1 ? -1 : 1);

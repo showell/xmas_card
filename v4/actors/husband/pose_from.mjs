@@ -4,9 +4,12 @@
 // (routine_arms.mjs).
 //
 //   poseFrom(f, t) -> { body: { x, z, heading, speed, yaw, odometer, physique }, pose }
+//   speedOf(f, p) -> metres a second: his hips' way from frame p to frame f, along
+//                    f's heading (backing, negative)
 
-import { stancePose } from "../stance_pose.mjs";
-import { armsInto } from "../routine_arms.mjs";
+import { stancePose } from "./stance_pose.mjs";
+import { armsInto } from "./routine_arms.mjs";
+import { DT } from "../../world/clock.mjs";
 
 const flat = ([x, z]) => [x, 0, z];
 const same = (p) => p;
@@ -19,3 +22,5 @@ export function poseFrom(f, t) {
   armsInto(pose, body, { t, parked: same, his, df: f, reach: 1 });
   return { body, pose };
 }
+
+export const speedOf = (f, p) => ((f.hips[0] - p.hips[0]) * Math.sin(f.heading) + (f.hips[1] - p.hips[1]) * Math.cos(f.heading)) / DT;

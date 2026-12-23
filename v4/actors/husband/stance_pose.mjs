@@ -3,7 +3,7 @@
 // than it is), his feet where his pose places them, upright, his hands
 // unheld (the caller solves his arms: routine_arms.mjs). One rule for
 // both his routines: the tree on the lawn (tree_routine.mjs, its plans in
-// the truck's frame) and bringing it in (bring_in/pose_from.mjs, the
+// the truck's frame) and bringing it in (pose_from.mjs, the
 // world's own).
 //
 //   stancePose(s) -> { body, pose, his }

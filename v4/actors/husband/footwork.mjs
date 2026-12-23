@@ -29,7 +29,7 @@ import { HALF_WIDTH } from "../../props/truck_art.mjs";
 import { lerp } from "../../world/milestones.mjs";
 import { headingOf, turnTo, rightOf } from "../../world/ground.mjs";
 import { add, sub, mul, len } from "../../world/vectors.mjs";
-import { FOOT } from "./lifting_body.mjs";
+import { FOOT, feetBeside } from "./lifting_body.mjs";
 import { swinging } from "../../world/footing.mjs";
 
 // His natural step (how far his hips go a footfall), metres, and how long a step takes, seconds; a pivot
@@ -76,7 +76,7 @@ export function planSteps(stance) {
   falls.push({ foot: 0, at: L1, heading: turnTo(hPivot, stance.heading), hips: lerp(L1, R1, 0.5), t });
 
   // Where he is at second t: between the footfall before and the one landing.
-  const stand0 = { hips: start.hips, heading: start.heading, feet: [add(DOOR, mul(rightOf(start.heading), -FOOT)), add(DOOR, mul(rightOf(start.heading), FOOT))] };
+  const stand0 = { hips: start.hips, heading: start.heading, feet: feetBeside(DOOR, start.heading) };
   const states = [stand0];
   for (const f of falls) { const s = states[states.length - 1], feet = [...s.feet]; feet[f.foot] = f.at; states.push({ hips: f.hips, heading: f.heading, feet, t: f.t }); }
   const walkedTo = [0];

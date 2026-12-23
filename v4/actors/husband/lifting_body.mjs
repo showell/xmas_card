@@ -15,11 +15,13 @@
 //   bodyAt(hips [x, z], heading, lean, hip?) -> { hips, shoulders: [l, r], head, forward, right }
 //   leanFor(d, y, q, when, hip?) -> lean  the least lean that puts his right shoulder an
 //                             upper arm from an elbow (below)
+//   feetBeside(hips [x, z], heading) -> [[x, z], [x, z]]   his feet standing square: left, right
 //   legRoom(hips [x, z], feet [[x, z], [x, z]]) -> metres   the highest his hips go over his feet
 //                             where they are, each leg reaching its foot a hair short of straight
 
 import { SIZE } from "../../world/robot_body.mjs";
 import { add, mul } from "../../world/vectors.mjs";
+import { rightOf } from "../../world/ground.mjs";
 import { SCALE } from "./size.mjs";
 
 // His body for lifting, his units (100 to the metre, times SCALE), in human proportions (Steve:
@@ -53,6 +55,8 @@ export function leanFor(d, y, q, when, hip = HIP) {
   return Math.max(0, Math.atan2(d, e) - Math.acos(K / rho));
 }
 
+// His feet standing square at `hips`, facing `heading`: left, right.
+export const feetBeside = (hips, heading) => [add(hips, mul(rightOf(heading), -FOOT)), add(hips, mul(rightOf(heading), FOOT))];
 
 // The highest his hips go over his feet: each leg reaching its foot, a hair short of straight.
 export function legRoom(hips, feet) {
