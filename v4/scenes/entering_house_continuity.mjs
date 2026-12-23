@@ -24,12 +24,12 @@ import { SPOTS } from "../world/places.mjs";
 import { ends } from "../props/tree.mjs";
 import { headingTo } from "../world/ground.mjs";
 import { bringInFor } from "../actors/husband/bring_in/plays.mjs";
-import { CAMERA, CAT_WAY, WIFE_START } from "./entering_house_marks.mjs";
+import { MARKS, CAMERA, CAT_WAY, WIFE_START } from "./entering_house_marks.mjs";
 import * as wife from "../actors/wife.mjs";
 import { LIFTED as LIFTED_TRUCK } from "../props/truck_size.mjs";
 
 export function start() {
-  const first = bringInFor().at(0);
+  const first = bringInFor(MARKS).at(0);
   return {
     truck: { x: PLAN.park[0], z: PLAN.park[1], heading: 0, speed: 0, curvature: 0, size: LIFTED_TRUCK },
     tree: first.tree,

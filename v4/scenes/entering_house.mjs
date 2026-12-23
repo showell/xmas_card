@@ -52,7 +52,7 @@ import * as cat from "../actors/cat.mjs";
 import * as wife from "../actors/wife.mjs";
 import * as operator from "../crew/indoor_operator.mjs";
 import * as continuity from "./entering_house_continuity.mjs";
-import { CAT_WAY, CAT_FACING, throughTheArch, WIFE_STANCE, WIFE_BACK } from "./entering_house_marks.mjs";
+import { MARKS, CAT_WAY, CAT_FACING, throughTheArch, WIFE_STANCE, WIFE_BACK } from "./entering_house_marks.mjs";
 import { SPOTS } from "../world/places.mjs";
 import { saw } from "../world/cues.mjs";
 import { dist } from "../world/ground.mjs";
@@ -73,8 +73,9 @@ export const rolling = () => true;
 
 export const cast = {
   husband: { ...husband, steps: [
-    // His eyes on where he is going, the stand (we see his face; never into the lens).
-    { do: "drags it in", looking: "the stand", glances: { dog: 0.75 } },
+    // His marks for the whole routine (where he goes, what is enough); his eyes on where he
+    // is going, the stand (we see his face; never into the lens).
+    { do: "drags it in", marks: MARKS, looking: "the stand", glances: { dog: 0.75 } },
     { do: "sets it by the stand", looking: "tree" },
     // Round to the bow, a glance at his dog by the stand, his eyes on the tree.
     { do: "goes to the bow", looking: "tree", glances: { dog: 0 } },

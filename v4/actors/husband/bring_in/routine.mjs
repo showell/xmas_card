@@ -13,8 +13,8 @@
 //   "looks over the job"     stands, his eyes on the stand and the box (his
 //                            head is his own: the call sheet's glances)
 //
-// The marks (where he goes, what is enough) are the scene's
-// (scenes/entering_house_marks.mjs). Metres, in the world.
+// The marks (where he goes, what is enough) are the scene's: its call sheet hands
+// them to him (plays.mjs). Metres, in the world.
 //
 //   PHASES                       the phases, in order
 //   bringIn(marks) -> { seconds, phases: { [name]: [from, to] seconds }, at(t), frames }
