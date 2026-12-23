@@ -5,7 +5,7 @@
 //
 //   start() -> world   the world at "action": the parked truck, the tree,
 //                      the door, the camera, the crew and the actors
-//   end(world) -> { tree, bag, door, husband, dog, cat }   at "cut"
+//   end(world) -> { tree, bag, bow, door, husband, dog, cat, wife }   at "cut"
 //
 // At "action": he is just inside the doorway, facing in, the bagged tree
 // (re-bagged, its rope tied in a bow) trailing behind him by its butt in his
@@ -53,6 +53,7 @@ export function end(world) {
   return {
     tree: { x: world.tree.x, y: world.tree.y, z: world.tree.z, heading: world.tree.heading, ...ends(world.tree) },
     bag: world.bag ? { x: world.bag.x, z: world.bag.z } : null,
+    bow: world.bow ? { x: world.bow.x, z: world.bow.z } : null,
     door: { angle: world.door.angle },
     husband: { ...pick(a.husband), pose: a.husband.pose },
     dog: { ...pick(a.dog), posture: a.dog.posture },

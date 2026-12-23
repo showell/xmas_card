@@ -90,6 +90,8 @@ test("every frame paints in the cover order, her whole in the picture", () => {
     let order;
     assert.doesNotThrow(() => { order = paintOrderIndoors(f, lens(f.camera), W, H); }, `at ${f.t} s`);
     assert.ok(order.some((o) => o.name === "wife"), `she isn't painted at ${f.t} s`);
+    // (The steam, coming out of the oven's mouth in front of its door, is painted over the door.)
+    if (f.steam.length) { const at = (n) => order.findIndex((o) => o.name === n); assert.ok(at("steam") > at("oven door"), `the oven's door covers the steam at ${f.t} s`); }
     const P = project(lens(f.camera), W, H), w = her(f);
     for (const y of [0.05, 1.5]) { const q = P.project([w.x, y, w.z]); assert.ok(q && q.x >= 0 && q.x <= W && q.y >= 0 && q.y <= H, `she isn't whole in the picture at ${f.t} s`); }
   }

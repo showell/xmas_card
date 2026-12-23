@@ -105,7 +105,9 @@ export function coverOrder(cam, objects, stated) {
     let order = coverOrder(cam, objects.filter((o) => !o.soft), stated);
     for (const s of soft) {
       const d = distance(cam.C, centreOf(s)), sp = s.pieces.map((b) => onPane(cam, b));
-      const k = order.findIndex((o) => distance(cam.C, centreOf(o)) < d && o.pieces.some((b) => { const p = onPane(cam, b); return sp.some((q) => meet(p, q)); }));
+      // (Only pieces with an outline on the pane count: one with a corner behind the lens, a wall
+      // running back past the camera, "meets everything" and would put it under all the room.)
+      const k = order.findIndex((o) => distance(cam.C, centreOf(o)) < d && o.pieces.some((b) => { const p = onPane(cam, b); return p && sp.some((q) => q && meet(p, q)); }));
       order = k < 0 ? [...order, s] : [...order.slice(0, k), s, ...order.slice(k)];
     }
     return order;

@@ -22,8 +22,8 @@
 //            the steam; take a look; close it gently. Then call him: "Honey, please help me with
 //            the oven!"
 //
-//   Camera:  steady, from the corner by the window wall: keep her, the bowls and
-//            the oven in frame, the steam over it too.
+//   Camera:  steady, on the east wall just north of the doorway: keep her, the
+//            bowls and the oven in frame, the steam over it too.
 //
 // Why (Steve 12-23): the pets' food, ready on the counter, sets up a later
 // scene; the steam foreshadows the comedy to come; and her call takes him out

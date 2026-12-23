@@ -70,6 +70,10 @@ import { bringInTasks } from "./husband/bring_in/plays.mjs";
 import { decorates } from "./husband/decorate/plays.mjs";
 import { SPOTS } from "../world/places.mjs";
 import { headingTo } from "../world/ground.mjs";
+import { armsOf } from "../world/robot_rig.mjs";
+import { robotPose } from "../world/robot_pose.mjs";
+import { hungFrom } from "../props/ornament.mjs";
+import { SCALE } from "./husband/size.mjs";
 
 export const name = "husband";
 export { HEIGHT } from "./husband/size.mjs";
@@ -114,10 +118,12 @@ export const tasks = {
   ...bringInTasks,
   // Scene decorating: ornament after ornament from the box to the tree (husband/decorate/).
   decorates,
-  // Called away: he straightens, and turns on his feet to face `to` (a spot's name), at his own pace.
+  // Called away: he straightens, and turns on his feet to face `to` (a spot's name), at his own pace;
+  // a ball in his hand, called away mid-ornament, stays in it.
   "turns toward"(me, view, s) {
-    const [x, z] = SPOTS[s.to], heading = headingTo([me.x, me.z], [x, z]);
-    return { walk: { speed: 0, heading }, pose: { ...UPRIGHT, feet: null, headTurn: 0, headTilt: 0 }, done: turnedTo(me, heading, 0.03, 0.05) && Math.abs(me.pose.lean) < 0.01 };
+    const [x, z] = SPOTS[s.to], heading = headingTo([me.x, me.z], [x, z]), balls = view.world.ornaments ?? [];
+    const held = balls.some((o) => o.held) ? { ornaments: balls.map((o) => (o.held ? { ...o, at: hungFrom(armsOf(me, robotPose("husband", me, SCALE), SCALE)[1].hand) } : o)) } : {};
+    return { walk: { speed: 0, heading }, pose: { ...UPRIGHT, feet: null, headTurn: 0, headTilt: 0 }, ...held, done: turnedTo(me, heading, 0.03, 0.05) && Math.abs(me.pose.lean) < 0.01 };
   },
 };
 

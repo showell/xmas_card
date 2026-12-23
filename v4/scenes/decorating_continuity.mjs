@@ -1,7 +1,7 @@
 // Scene decorating's continuity: where everything is when the camera rolls,
 // and at "cut", for the next scene. A fade from scene entering-house (Steve
-// 12-23): in the time cut, the tree went up in its stand, and the pets
-// shifted a little.
+// 12-23): in the time cut, the tree went up in its stand, the bag and the
+// bow he tossed aside were cleared away, and the pets shifted a little.
 //
 //   start() -> world   the world at "action"
 //   end(world) -> { ornaments, husband, dog, cat }   at "cut"
