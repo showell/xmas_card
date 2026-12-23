@@ -89,7 +89,7 @@ function show(at) {
 
 // Missed frames: a reel frame due while playing that was never shown (the one before it took too
 // long to shoot or paint). Kept as a count and the ones since the last word; every MISSED_LOG, a
-// line on the console, the missed ones as runs of reel seconds.
+// line on the console, the missed ones as runs of reel frames (the slider's numbers).
 const MISSED_LOG = 10;
 const missed = { all: 0, since: [] };
 let lastShown;
@@ -99,7 +99,7 @@ function shown(k) {
   if (missed.since.length < MISSED_LOG) return;
   const runs = [];
   for (const j of missed.since) { const run = runs[runs.length - 1]; if (run && j === run[1] + 1) run[1] = j; else runs.push([j, j]); }
-  console.log(`[player] ${missed.all} frames missed in all; the last ${missed.since.length} at ${runs.map(([a, b]) => (a === b ? (a * DT).toFixed(2) : `${(a * DT).toFixed(2)}-${(b * DT).toFixed(2)}`) + " s").join(", ")}`);
+  console.log(`[player] ${missed.all} frames missed in all; the last ${missed.since.length}: frames ${runs.map(([a, b]) => (a === b ? `${a}` : `${a}-${b}`)).join(", ")}`);
   missed.since = [];
 }
 
