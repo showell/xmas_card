@@ -25,7 +25,10 @@
 // no object: the scene gives its free objects, their effects, its
 // collision check and the events its world makes of its own.
 //
-//   run(scene) -> { frames, dt, seconds, end }
+//   run(scene, { playback }?) -> { frames, dt, seconds, end }
+//     playback: the card playing for its audience (play.html): the costly check, the world's
+//     solidity (`collision`), is skipped (Steve 12-23: it runs in the tests and tools, which
+//     check every take before it deploys); the cheap ones, the retakes, still stop a bad take
 //     scene: { name, continuity: { start(), end(world) }, primary(world), cast, crew,
 //              settled(world), retakes?, free?, collision? }
 //     end: { scene: its name, ...its continuity's end at "cut" }
@@ -52,7 +55,7 @@ const HOLD = 1.0;
 
 const copy = (o) => JSON.parse(JSON.stringify(o));
 
-export function run(scene) {
+export function run(scene, { playback = false } = {}) {
   const world = scene.continuity.start();
   world.t = 0; world.sounds = []; world.events = [];
   for (const a of [...Object.values(world.actors), ...Object.values(world.crew)]) Object.assign(a, { step: 0, mem: {}, cuedAt: null });
@@ -65,7 +68,7 @@ export function run(scene) {
     checkRetakes(world, scene, happened);
     // The world is solid, as the scene checks it (outdoors world/solids.mjs,
     // indoors world/solids_indoors.mjs).
-    const hit = scene.collision?.(world) ?? null;
+    const hit = playback ? null : scene.collision?.(world) ?? null;
     if (hit) throw new Error(`[sim] ${scene.name} at ${world.t} s: ${hit}`);
     frames.push(copy(world));
     if (!scene.settled(world)) cutAt = undefined;

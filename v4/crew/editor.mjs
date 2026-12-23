@@ -7,8 +7,9 @@
 //
 //   CUT            the card's scenes, by name, in the order they play
 //   FADE           seconds of each fade, to black and from it
-//   movie(scene)   -> { take, first, frames, dt, seconds }: the scene run (world/sim.mjs) and its
-//                  movie, the frames from the first its camera rolls (scene.rolling)
+//   movie(scene, opts?) -> { take, first, frames, dt, seconds }: the scene run (world/sim.mjs,
+//                  opts its run's: { playback }) and its movie, the frames from the first its
+//                  camera rolls (scene.rolling)
 //   reel(clips)    -> { clips, seconds }: clips ({ name, frames, dt, seconds, ... }) end to end,
 //                  each given its start, the reel second it begins
 //   at(reel, m)    -> { clip, frame, black }: what shows at reel second m; black is how far
@@ -21,8 +22,8 @@ import { project } from "./projection.mjs";
 export const CUT = ["truck-arrival", "entering-house", "decorating"];
 export const FADE = 0.75;
 
-export function movie(scene) {
-  const take = run(scene);
+export function movie(scene, opts) {
+  const take = run(scene, opts);
   const first = take.frames.findIndex((f) => scene.rolling(f, project(lens(f.camera), 1600, 900)));
   if (first < 0) throw new Error(`[editor] ${scene.name}: the camera never rolls`);
   const frames = take.frames.slice(first);

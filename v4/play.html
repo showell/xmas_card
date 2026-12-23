@@ -51,7 +51,7 @@ const params = new URLSearchParams(location.search), still = params.has("still")
 const named = params.get("scene"), names = named === null ? CUT : [named], fades = named === null;
 for (const n of names) if (!SCENES[n]) throw new Error(`no scene "${n}" (scenes: ${Object.keys(SCENES).join(", ")})`);
 if (still) document.body.classList.add("still");
-const r = reel(names.map((n) => ({ name: n, draw: SCENES[n].draw ?? drawFrame, ...movie(SCENES[n]) })));
+const r = reel(names.map((n) => ({ name: n, draw: SCENES[n].draw ?? drawFrame, ...movie(SCENES[n], { playback: true }) })));
 const seconds = r.seconds;
 
 const canvas = document.getElementById("picture"), ctx = canvas.getContext("2d");
