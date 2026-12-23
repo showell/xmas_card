@@ -7,7 +7,9 @@
 //
 //   SIZE                         the gaps from the house to the hedges
 //   place(house) -> { kerb, lotMid, hedges, driveway, walkway, neighbours, firs }
-//   draw(prims, cam, exterior)   everything outside the house
+//   draw(prims, cam, exterior, { firs = true })   everything outside the house (indoors
+//                                without the firs: through the back window the yard is
+//                                in shadow, its snow falling, draw/snow.mjs backyardThrough)
 
 import * as yard from "./yard.mjs";
 import * as road from "./road.mjs";
@@ -37,7 +39,7 @@ export function place(house) {
   };
 }
 
-export function draw(prims, cam, x) {
+export function draw(prims, cam, x, { firs: withFirs = true } = {}) {
   yard.draw(prims, cam);
   road.draw(prims, cam);
   sidewalk.draw(prims, cam);
@@ -45,5 +47,5 @@ export function draw(prims, cam, x) {
   walkway.draw(prims, cam, x.walkway);
   neighbours.draw(prims, cam, x.neighbours);
   hedges.draw(prims, cam, x.hedges);
-  firs.draw(prims, cam, x.firs);
+  if (withFirs) firs.draw(prims, cam, x.firs);
 }
