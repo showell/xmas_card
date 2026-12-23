@@ -9,6 +9,10 @@
 
 import * as windows from "./windows.mjs";
 import { furnish } from "./furnishings.mjs";
+import { TALLEST as CAT_TALLEST } from "../actors/cat/size.mjs";
+
+// How far the shade's edge clears the cat, metres.
+const SMIDGE = 0.04;
 
 // 6.0 m wide (Steve 12-22: the 4.1 m room "feels very narrow"; v2's was 6.4); a window in the back
 // (north) wall too, behind the tree's corner, `backWindowFromEast` from the east wall.
@@ -18,10 +22,12 @@ export const SIZE = { width: 6.0, windowWidth: 1.6, sillDepth: 0.45, arch: [0.0,
 // arch is.
 export function place(box) {
   const F = box.z0;
-  // Its shade is half down: below it we see the cat on the sill, and the
-  // room behind him.
-  // Centred in its front wall (Steve 12-23: "keep the window centered").
-  const window = windows.place((box.x0 + box.x1 - SIZE.windowWidth) / 2, SIZE.windowWidth, 0.5);
+  // Centred in its front wall (Steve 12-23: "keep the window centered"). Its
+  // shade comes down to clear the cat on the sill by a smidge (Steve 12-23: "The
+  // shade basically needs to clear the max height of the cat by just a smidge"):
+  // below it we see him, and a little of the room behind him.
+  const shadeAt = windows.SIZE.sill + CAT_TALLEST + SMIDGE;
+  const window = windows.place((box.x0 + box.x1 - SIZE.windowWidth) / 2, SIZE.windowWidth, (windows.SIZE.height - (shadeAt - windows.SIZE.sill)) / windows.SIZE.height);
   const sill = { x0: window.x0, x1: window.x1, z0: F, z1: F + SIZE.sillDepth, y: windows.SIZE.sill };
   const furniture = furnish(box);
   const backWindow = { ...windows.place(box.x1 - SIZE.backWindowFromEast - SIZE.windowWidth, SIZE.windowWidth, 0), z: box.z1 };

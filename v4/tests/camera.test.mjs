@@ -17,6 +17,9 @@ import { project } from "../crew/projection.mjs";
 import * as scene from "../scenes/arrival.mjs";
 import { isOutdoors } from "../world/places.mjs";
 import { ends } from "../props/tree.mjs";
+import { catHull } from "../draw/hulls.mjs";
+import { TALLEST } from "../actors/cat/size.mjs";
+import { shadeBottom } from "../house/windows.mjs";
 
 const take = run(scene), ALL = take.frames;
 const W = 1600, H = 900, RAD = Math.PI / 180;
@@ -160,4 +163,15 @@ test("down on the floor, the cat is hidden by the wall below the window", () => 
     const k = (PLAN.F - eye[2]) / (top[2] - eye[2]), y = eye[1] + k * (top[1] - eye[1]);
     assert.ok(y < PLAN.sill.y, `the cat shows over the sill at ${f.t} s`);
   }
+});
+
+// Steve 12-23: "The shade basically needs to clear the max height of the cat by just a smidge."
+// The cat's height (actors/cat/size.mjs) is what his hull reaches on the sill, within 2 cm; the
+// shade's edge is above it, by no more than a smidge.
+test("the shade just clears the cat on his sill, and his height is what his hull reaches", () => {
+  let top = 0;
+  for (const f of ALL) { const c = f.actors.cat; if (Math.abs((c.y ?? 0) - PLAN.sill.y) > 0.01) continue; top = Math.max(top, ...catHull(c, f.t, true).pts.map((p) => p[1])); }
+  const reach = top - PLAN.sill.y, edge = shadeBottom(PLAN.windows[1]);
+  assert.ok(reach <= TALLEST && reach >= TALLEST - 0.02, `his hull reaches ${reach.toFixed(3)} m above the sill; TALLEST is ${TALLEST}`);
+  assert.ok(edge > top && edge - top <= 0.08, `the shade's edge is ${(edge - top).toFixed(3)} m above the cat`);
 });

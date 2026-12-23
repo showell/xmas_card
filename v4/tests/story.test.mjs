@@ -14,7 +14,6 @@ import { PLAN } from "../world/plan.mjs";
 import { roomAt, walkBetween } from "../world/places.mjs";
 import { dist } from "../world/ground.mjs";
 import * as house from "../house/house.mjs";
-import { shadeBottom } from "../house/windows.mjs";
 import * as truck from "../props/truck.mjs";
 import { LENGTH, TREE_HALF, CG_FROM_BASE } from "../props/tree.mjs";
 import { HEIGHT as HUSBAND_HEIGHT } from "../actors/husband.mjs";
@@ -23,14 +22,11 @@ import { project } from "../crew/projection.mjs";
 
 const door = PLAN.door, ceiling = house.SIZE.ceiling;
 
-test("the shades: the bedroom's is shut; the cat's is half down, and he shows below it, sitting or standing", () => {
+test("the shades: the bedroom's is shut; the cat's sill is in the living room's window (its shade clears him: camera.test.mjs)", () => {
   const [bed, living] = PLAN.windows;
   assert.ok(bed.x1 < door.a && living.x0 > door.b, "the bedroom window is west of the door, the cat's east of it");
   assert.equal(bed.shade, 1);
-  assert.equal(living.shade, 0.5);
-  assert.ok(living.x0 <= PLAN.spots.sill[0] && PLAN.spots.sill[0] <= living.x1, "the cat's sill is in the half-shaded window");
-  // Standing, he is about 0.45 m tall; his leap off the sill rises under 0.1 m.
-  assert.ok(PLAN.sill.y + 0.45 + 0.1 < shadeBottom(living), `the cat's head reaches ${(PLAN.sill.y + 0.55).toFixed(2)} m, the shade ${shadeBottom(living).toFixed(2)} m`);
+  assert.ok(living.x0 <= PLAN.spots.sill[0] && PLAN.spots.sill[0] <= living.x1, "the cat's sill is in the living room's window");
 });
 
 test("the tree is taller than the front door and shorter than the ceiling", () => {
