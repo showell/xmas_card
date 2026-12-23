@@ -20,6 +20,8 @@
 //                 time constant (default 0: at once, the head's own easing the whole move,
 //                 tripod.mjs LIMITS)
 //       until     done when until(view) holds
+//       aspect    the frame's height over its width from now on (a split screen's half, 9/8: the
+//                 editor's), which he frames for (tripod.mjs takes it at once)
 //   me.want    the frame he wants; between directions he holds it (operator.mjs standing)
 //   me.framed  every subject he keeps is in the picture, and every one he leaves out is out of
 //              it, as the lens is now (margins aside; a scene's cut can wait on it)
@@ -39,7 +41,8 @@ const STYLE = { side: 0.1, top: 0.1, bottom: 0.1 };
 const inPicture = (P, p) => { const q = P.project(p); return q !== null && q.x >= 0 && q.x <= P.W && q.y >= 0 && q.y <= P.H; };
 
 export function frames(me, view, s, mem) {
-  const world = view.world, cam = world.camera, style = view.scene.crew?.operator?.style ?? STYLE, P = project(lens(cam), ...pane(cam));
+  // (Told the frame's new shape, `aspect`, he frames for it from now on: the tripod takes it.)
+  const world = view.world, cam = s.aspect ? { ...world.camera, aspect: s.aspect } : world.camera, style = view.scene.crew?.operator?.style ?? STYLE, P = project(lens(cam), ...pane(cam));
   // The pets: held from the moment each is in the picture on his side of the walls, while there.
   const also = s.also ?? [], held = new Set(me.held ?? []);
   for (const n of also) if (!withCamera(world, n)) held.delete(n); else if (held.has(n) || pointsOf(world, n).some((p) => inPicture(P, p))) held.add(n);
@@ -56,7 +59,7 @@ export function frames(me, view, s, mem) {
   const t = (me.want = me.want ?? { yaw: cam.yaw, tilt: cam.tilt, fov: cam.fov }), k = s.ease ? Math.min(1, DT / s.ease) : 1;
   for (const a of ["yaw", "tilt", "fov"]) t[a] += (want[a] - t[a]) * k;
   me.framed = keep.every((p) => inPicture(P, p)) && [...leave, ...upTo].flat().every((p) => !inPicture(P, p));
-  return { frame: { ...t }, done: s.until ? s.until(view) : false };
+  return { frame: { ...t, ...(s.aspect ? { aspect: s.aspect } : {}) }, done: s.until ? s.until(view) : false };
 }
 
 // Bearings from the camera (radians, 0 north), and a turn between two, wrapped to (-pi, pi].

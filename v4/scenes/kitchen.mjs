@@ -43,11 +43,12 @@ import { step as stepSteam } from "../props/steam.mjs";
 import { step as stepFood } from "../props/food.mjs";
 import { firstCollisionIndoors } from "../world/solids_indoors.mjs";
 import { drawIndoors } from "../draw/indoors.mjs";
-import { leftHalf } from "../draw/split.mjs";
 import { tin, lid, plop, oven, says } from "../world/effects.mjs";
 
 export const name = "kitchen";
-export const draw = leftHalf(drawIndoors);
+export const draw = drawIndoors;
+// The split screen's left half, alone or beside scene decorating (draw/split.mjs).
+export const half = "left";
 export const free = [stepOven, stepSteam, stepFood];
 export const effects = { tin, lid, plop, oven, says };
 export const collision = firstCollisionIndoors;

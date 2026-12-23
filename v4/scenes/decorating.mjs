@@ -1,5 +1,10 @@
-// Scene decorating, the first ornaments: from him at the ornament box,
-// reaching down for the first ball, to three hung on the tree. A fade in
+// Scene decorating, the ornaments: from him at the ornament box, reaching
+// down for the first ball, to all twelve hung on the tree (Steve 12-23: "he
+// puts 12 ornaments on the tree"). After the second, as he steps back for
+// the third, the editor splits the screen, scene kitchen in its left half
+// (`split`), and the camera reframes for its right half, easing the cat out
+// of the picture: "We actually want the viewer to focus on the kitchen a bit
+// when it is first introduced." A fade in
 // from scene entering-house: the tree already up in its stand (Steve 12-23).
 // One take, one set-up. The call sheet: what the director told each actor
 // before the camera rolled. No times: each direction ends when it is true
@@ -8,9 +13,9 @@
 // marks are decorating_marks.mjs.
 //
 //   Husband: you're at the box, at the rug's far end from the tree (it never
-//            occurs to you to bring it closer: the joke to come). Hang three
-//            balls on the tree's west side: down into the box for one, over to
-//            the tree, hang it, back for the next. You're coordinated and quick,
+//            occurs to you to bring it closer: the joke to come). Hang all
+//            twelve balls, round the tree's west and south-west: down into the
+//            box for one, over to the tree, hang it, back for the next. You're coordinated and quick,
 //            the steps and the bends your body's own; never more than 4 s from
 //            one ornament to the next (Steve 12-23).
 //   Dog:     you've scooted off your bed toward the bookcase. Lie there and
@@ -21,9 +26,16 @@
 //            tail at a rustle; don't draw attention.
 //
 //   Camera:  fairly steady; keep the ornaments (the box and the tree), the
-//            tree and all three in frame. The pets' eyes frame the scene.
+//            tree and all three in frame. The pets' eyes frame the scene. When
+//            he steps back for the third, the picture is half as wide (the
+//            split screen): reframe for it, him, the tree, the box and the dog,
+//            and let the cat go out of it, unhurried (Steve 12-23: "he can
+//            exclude the cat from the picture gradually").
 //
-// It ends with three balls on the tree, him stood back from his work, the
+//   Editor:  when he steps back for the third, split the screen: scene kitchen
+//            in the left half, this in the right (`split`).
+//
+// It ends with twelve balls on the tree, him stood back from his work, the
 // dog and the cat where they were.
 
 import * as husband from "../actors/husband.mjs";
@@ -34,6 +46,7 @@ import { DECORATING, THE_TREE } from "./decorating_marks.mjs";
 import { firstCollisionIndoors } from "../world/solids_indoors.mjs";
 import { drawIndoors } from "../draw/indoors.mjs";
 import { ornaments } from "../world/effects.mjs";
+import { saw } from "../world/cues.mjs";
 
 export const name = "decorating";
 export const draw = drawIndoors;
@@ -47,9 +60,14 @@ export const cast = {
   cat: { ...cat, steps: [{ do: "keeps an eye on", subject: "husband", coy: true }] },
 };
 
+// The cue for the split screen: his first step back for the third ball.
+export const SPLIT = "he steps back for ornament 3";
+export const split = { cue: SPLIT, left: "kitchen" };
+
 export const crew = {
   operator: { ...operator, steps: [
-    { do: "frames", keep: ["husband", THE_TREE, "the ornament box", "dog", "cat"], fov: 62, ease: 0.6 },
+    { do: "frames", keep: ["husband", THE_TREE, "the ornament box", "dog", "cat"], fov: 62, ease: 0.6, until: saw(SPLIT) },
+    { do: "frames", keep: ["husband", THE_TREE, "the ornament box", "dog"], leave: ["cat"], aspect: 9 / 8, fov: 44, ease: 1.0, cue: saw(SPLIT) },
   ] },
 };
 

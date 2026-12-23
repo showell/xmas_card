@@ -12,7 +12,8 @@
 //      point on the tree's side of it, and plants a pivot to face it.
 //   3. He reaches to the branch, starting a step before he gets there, and lets go:
 //      it hangs ("the ornament is hung"; the branch rustles).
-//   4. He straightens as he turns back for the next, to stand nearest it in the box.
+//   4. He straightens as he turns back for the next, to stand nearest it in the box ("he steps back
+//      for ornament <n>" as his first step back lands: <n> the next ball's count, from 1).
 //
 // After the last, he stands back from his work a moment. The marks are the scene's
 // (where the box is, which balls, where each goes, where he may stand); the director's
@@ -87,7 +88,12 @@ export function decorates(marks) {
     // 4. Up, and back for the next.
     const away = on + GRIP;
     bend(away, UPRIGHT, hangRight, stance);
-    if (k + 1 < takes.length) { const w2 = walk(stance, atBox(k + 1, stance.hips), away); stance = w2.stance; t = w2.at - S.step; }
+    if (k + 1 < takes.length) {
+      const w2 = walk(stance, atBox(k + 1, stance.hips), away);
+      // (His first step back toward the box lands: what the editor and the camera can take a cue from.)
+      marksT.push({ t: away + S.step, events: [{ name: `he steps back for ornament ${k + 2}` }] });
+      stance = w2.stance; t = w2.at - S.step;
+    }
     else t = Math.max(away, bent()) + LOOKS;
   }
   const seconds = Math.max(t, bent());

@@ -17,13 +17,17 @@ import { robotPose } from "../world/robot_pose.mjs";
 import { SCALE } from "../actors/husband/size.mjs";
 import { hungFrom } from "../props/ornament.mjs";
 import { paintOrderIndoors } from "../draw/indoors.mjs";
-import { lens } from "../crew/tripod.mjs";
+import { lens, pane } from "../crew/tripod.mjs";
+import { project } from "../crew/projection.mjs";
+import { pointsOf } from "../crew/operator/subjects.mjs";
+import { SPLIT } from "../scenes/decorating.mjs";
 
 const take = run(scene), F = take.frames;
 const firsts = (name) => F.flatMap((f, i) => (i > 0 && (f.events ?? []).some((e) => e.name === name) ? [f.t] : []));
 const held = (f) => (f.ornaments ?? []).find((o) => o.held);
 
-test("Steve: \"let's get three ornaments on to the tree\": three taken from the box and hung, each where the director marked it", () => {
+test("Steve: \"he puts 12 ornaments on the tree\": twelve taken from the box and hung, each where the director marked it", () => {
+  assert.equal(DECORATING.takes.length, 12);
   const takes = firsts("he takes an ornament"), hung = firsts("the ornament is hung");
   assert.equal(hung.length, DECORATING.takes.length);
   takes.forEach((t, k) => assert.ok(t < hung[k] && (k === 0 || hung[k - 1] < t), `ornament ${k + 1} isn't taken, then hung, in turn`));
@@ -67,12 +71,33 @@ test("the pets stay put, their eyes doing the work: the dog lying, the cat on th
   }
 });
 
-test("Steve: \"keep the ornaments, tree, and three actors in frame\", once the camera has settled", () => {
+const split = F.findIndex((f) => (f.events ?? []).some((e) => e.name === SPLIT));
+const hungAt = F.flatMap((f, i) => (i > 0 && (f.events ?? []).some((e) => e.name === "the ornament is hung") ? [i] : []));
+
+test("Steve: \"keep the ornaments, tree, and three actors in frame\", once the camera has settled, till the split screen", () => {
   const settled = F.findIndex((f) => f.crew.operator.framed);
   assert.ok(settled >= 0 && settled * take.dt < 1, "the camera hasn't framed them within the fade in");
-  for (const f of F.slice(settled)) assert.ok(f.crew.operator.framed, `something he keeps is out of frame at ${f.t} s`);
+  for (const f of F.slice(settled, split + 1)) assert.ok(f.crew.operator.framed, `something he keeps is out of frame at ${f.t} s`);
 });
 
-test("every frame is painted in the cover order", () => {
-  for (const f of F) paintOrderIndoors(f, lens(f.camera), 1600, 900);
+test("Steve: the split screen comes \"after the second ornament is placed and he has stepped back toward the ornament box\", and the camera reframes for its half", () => {
+  assert.ok(split > hungAt[1] && split < hungAt[2], "the split's cue isn't between the second ornament and the third");
+  const h = (i) => F[i].actors.husband, box = DECORATING.box.at;
+  assert.ok(Math.hypot(h(split).x - box[0], h(split).z - box[1]) < Math.hypot(h(hungAt[1]).x - box[0], h(hungAt[1]).z - box[1]), "he hasn't stepped back toward the box");
+  assert.equal(F[split].camera.aspect ?? 9 / 16, 9 / 16);
+  for (const f of F.slice(split + 2)) assert.equal(f.camera.aspect, 9 / 8, `the camera isn't framed for the half at ${f.t} s`);
+});
+
+// Steve 12-23: "Add an assertion that when the third ornament gets placed on the tree, we must see our
+// guy and the dog, but not the cat. We actually want the viewer to focus on the kitchen a bit when it
+// is first introduced."
+test("Steve: \"when the third ornament gets placed on the tree, we must see our guy and the dog, but not the cat\"", () => {
+  const f = F[hungAt[2]], P = project(lens(f.camera), ...pane(f.camera));
+  const seen = (p) => { const q = P.project(p); return q !== null && q.x >= 0 && q.x <= P.W && q.y >= 0 && q.y <= P.H; };
+  for (const n of ["husband", "dog"]) assert.ok(pointsOf(f, n).every(seen), `we don't see all of the ${n}`);
+  assert.ok(!pointsOf(f, "cat").some(seen), "we see the cat");
+});
+
+test("every frame is painted in the cover order, through its camera's frame (a half, once split)", () => {
+  for (const f of F) paintOrderIndoors(f, lens(f.camera), ...pane(f.camera));
 });

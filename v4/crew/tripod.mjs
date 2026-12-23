@@ -27,7 +27,9 @@
 //   halfHeight(fov, aspect?) -> radians, half the frame's height at fov (degrees across)
 //   step(camera, want)    one frame: moves by its rates, then eases them
 //                         toward want { yaw, tilt, fov } (or holds them, if
-//                         want is null)
+//                         want is null); want's `aspect`, if given, is the
+//                         frame's from now on, at once (the editor's split
+//                         screen: a new shape of frame, not a move of the head)
 
 import { DT } from "../world/clock.mjs";
 import { easedRate } from "../pace/eased_axis.mjs";
@@ -68,6 +70,7 @@ export const halfHeight = (fov, aspect = ASPECT) => Math.atan(Math.tan((fov * RA
 // what would reach the targets { yaw, tilt, fov } smoothly, within the
 // limits: three eased axes (pace/eased_axis.mjs).
 export function step(cam, want) {
+  if (want?.aspect) cam.aspect = want.aspect;
   cam.yaw += cam.yawRate * DT;
   cam.tilt += cam.tiltRate * DT;
   cam.fov += cam.fovRate * DT;

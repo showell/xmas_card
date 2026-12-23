@@ -15,8 +15,16 @@
 //   movie(scene, opts?) -> clip   the rushes shot whole (the tools)
 //   reel(clips)    -> { clips, seconds() }: clips ({ name, frames, dt, seconds, ... }, or
 //                  rushes) end to end; seconds() its length once every clip is cut
-//   at(reel, m)    -> { clip, frame, black }: what shows at reel second m, shooting on to it if
-//                  need be; black is how far faded (0 clear, 1 black)
+//   at(reel, m)    -> { clip, frame, black, left? }: what shows at reel second m, shooting on to it
+//                  if need be; black is how far faded (0 clear, 1 black); left, once a clip with a
+//                  split partner has split, the partner's { clip, frame } for the picture's left
+//                  half, the clip in the right (draw/split.mjs)
+//
+// A split screen is the director's note to the editor in a scene's call sheet (its `split`:
+// { cue, left }, scene decorating's): from the frame after the cue is made (as anyone on the set
+// perceives it, its camera too), the scene named `left` plays from its start in the left half,
+// and holds its last frame once it is cut. The player gives a clip its partner's rushes as
+// `clip.split`: { cue, clip }.
 
 import { shoot } from "../world/sim.mjs";
 import { lens } from "./tripod.mjs";
@@ -52,6 +60,13 @@ export function reel(clips) {
   return { clips, seconds };
 }
 
+// The index in a clip's frames of the first that makes `cue` (frames shot so far), or undefined.
+function cuedAt(clip, cue) {
+  const s = clip.split;
+  for (s.scanned = s.scanned ?? 0; s.at === undefined && s.scanned < clip.frames.length; s.scanned++) if ((clip.frames[s.scanned].events ?? []).some((e) => e.name === cue)) s.at = s.scanned;
+  return s.at;
+}
+
 export function at(r, m) {
   let start = 0;
   for (let i = 0; ; i++) {
@@ -62,6 +77,10 @@ export function at(r, m) {
     const frame = clip.frames[Math.min(clip.frames.length - 1, Math.round(u / clip.dt))];
     const ends = clip.ends ?? clip.seconds, fadesIn = i > 0, fadesOut = !last && ends !== undefined;
     const black = Math.max(0, fadesIn ? 1 - u / FADE : 0, fadesOut ? 1 - (ends - u) / FADE : 0);
-    return { clip, frame, black };
+    const k = Math.min(clip.frames.length - 1, Math.round(u / clip.dt)), s = clip.split, cue = s ? cuedAt(clip, s.cue) : undefined;
+    if (cue === undefined || k <= cue) return { clip, frame, black };
+    const p = s.clip, v = (k - cue - 1) * p.dt;
+    p.shootTo(v);
+    return { clip, frame, black, left: { clip: p, frame: p.frames[Math.min(p.frames.length - 1, Math.round(v / p.dt))] } };
   }
 }

@@ -36,6 +36,6 @@ export const calls = () => ({
     }
     const f = mem.frames[mem.k++], last = mem.k >= mem.frames.length;
     const { hands, bend, headTilt, events, sounds, ...things } = f;
-    return { walk: { speed: 0, heading: me.heading }, pose: { ...(last ? { hands: 0 } : handsPose(me, hands)), ...bend, headTilt }, poseRates: PLANNED, ...things, events: events ?? [], sounds: sounds ?? [], done: last };
+    return { walk: { speed: 0, heading: me.heading }, pose: { ...(last ? { hands: 0 } : handsPose(me, hands)), ...bend, headTilt }, poseRates: PLANNED, ...things, events: events ?? [], sounds: sounds ?? [], done: last, keep: last };
   },
 });

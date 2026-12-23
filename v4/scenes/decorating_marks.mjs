@@ -29,13 +29,17 @@ export const TREE = inStand(stand, CUP);
 // The action: halfway between the box and the tree.
 const box = SPOTS["the ornament box"], ACTION = [(box[0] + stand[0]) / 2, (box[1] + stand[1]) / 2];
 
-// Where each ball goes: on the tree's west side, the side he can get to that the camera sees
-// him from in profile (Steve 12-23), at a bearing from its trunk (degrees) and a height (metres),
-// a little in from its rim, among its tips.
+// Where each ball goes, at a bearing from its trunk (degrees) and a height (metres), a little in
+// from its rim, among its tips: the first three on the tree's west side, the side the camera sees
+// him from in profile (Steve 12-23); the rest round its south-west face, toward the box, every one
+// within the director's 4 s of the last (worked out on the napkin: each the quickest to get to of
+// the places a hand's breadth clear of those already hung, spread over the face).
 const DEG = Math.PI / 180, INSET = 0.02, KNEES = 0.3;
-const PLACES = [[268, 1.45], [278, 1.15], [262, 1.6]];
-// The first three balls in the box (the pink one comes later).
-const TAKES = [0, 1, 2];
+// (Two moved off the napkin's first pick after a take: at 192 degrees 1.6 m up he carried it past
+// the dog quicker than the dog's neck turns; at 252 degrees 1 m up his forearm went into the tiers.)
+const PLACES = [[268, 1.45], [278, 1.15], [262, 1.6], [192, 1.0], [192, 0.7], [216, 0.85], [192, 1.3], [204, 1.55], [264, 1.0], [228, 1.15], [240, 0.7], [228, 1.45]];
+// Every ball in the box (Steve 12-23: "he puts 12 ornaments on the tree"), in the box's order.
+const TAKES = PLACES.map((_, i) => i);
 export const DECORATING = {
   tree: TREE, box: piece("ornament box"), takes: TAKES,
   hangs: PLACES.map(([b, y]) => rimAt(TREE, b * DEG, y, INSET)),

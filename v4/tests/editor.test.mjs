@@ -29,3 +29,17 @@ test("black only at the join: clear at the reel's start and end, black where one
   assert.equal(at(r, 5 - FADE).black, 0);
   assert.equal(at(r, 5 + FADE).black, 0);
 });
+
+// A clip with a split partner (a scene's `split`): the partner from the frame after the cue, in
+// the left half, from its own start; holding its last frame once it is cut.
+test("a split: the partner plays in the left half from the frame after the cue, and holds its last frame", () => {
+  const partner = { ...clip("p", 1), shootTo() {} };
+  const a = { ...clip("a", 5), split: { cue: "now", clip: partner } };
+  a.frames[12] = { ...a.frames[12], events: [{ name: "now" }] };
+  const s = reel([a]);
+  assert.equal(at(s, 1.2).left, undefined);
+  assert.deepEqual(at(s, 1.3).left.frame, { name: "p", k: 0 });
+  assert.deepEqual(at(s, 1.8).left.frame, { name: "p", k: 5 });
+  assert.deepEqual(at(s, 4).left.frame, { name: "p", k: 10 });
+  assert.deepEqual(at(s, 4).frame, { name: "a", k: 40 });
+});
