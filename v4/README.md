@@ -408,9 +408,9 @@ The tree pull taught it (Steve, 12-13 and 12-14).
 From the repo's root:
 
     node --test v4/tests/*.test.mjs
-    node v4/tools/run.mjs 1                       # the scene as text, a line a second
+    node v4/tools/run.mjs 1 [scene]               # a scene as text, a line a second (truck-arrival if none)
     node v4/tools/frames.mjs <out> 0 47 1 [scene] # PNGs and contact sheets (reel seconds), of the cut or one scene by name
-    node v4/tools/closeup.mjs dog <out.png> 24.4 27.6 0.1   # one actor close up, frame by frame (sim seconds)
+    node v4/tools/closeup.mjs dog <out.png> 24.4 27.6 0.1 [scene]   # one actor close up, frame by frame (sim seconds)
     node v4/tools/dog_sheet.mjs <out.png>         # the dog's turnaround
     node v4/tools/robot_sheet.mjs <out.png>       # the robots' turnaround
     node v4/tools/record.mjs <out file> [scene] [pixels]  # every frame hashed, for refactors (truck-arrival if none); pixels: the picture at every cue

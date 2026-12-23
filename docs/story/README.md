@@ -9,7 +9,7 @@ camera may pan, tilt and zoom, but a cut starts a new scene. An *act* is a
 stretch of the story made of scenes. There are two so far: **Act 1,
 getting the tree into the house** (everything before we go inside), and
 **Act 2, trying to decorate the tree**; the indoors isn't split into
-smaller acts yet. v4 films scene by scene; its first, 1a, is the
+smaller acts yet. v4 films scene by scene; its first, `truck-arrival`, is the
 establishing wide, from the arrival to the tree set down on the lawn. The
 earlier tellings below use "scene" more loosely, for a whole stretch of
 the story.

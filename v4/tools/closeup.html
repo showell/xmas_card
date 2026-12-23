@@ -1,7 +1,8 @@
 <!doctype html>
 <!-- One actor close up, frame by frame, as the scene has him or her: the
      actor's figure (draw/figures.mjs) at the sim
-     seconds in the query (?actor=dog&from=25.4&to=27.6&step=0.1), each
+     seconds in the query (?actor=dog&from=25.4&to=27.6&step=0.1, and
+     &scene=<name>, truck-arrival if none: scenes/index.mjs), each
      cell the stored frame nearest that second, in a grid filling a 1600 by
      900 canvas. Each cell has its own camera, a few metres from the actor
      on the line to the scene's camera and a little above, so we see them
@@ -13,10 +14,11 @@
 <canvas id="c" width="1600" height="900"></canvas>
 <script type="module">
 import { run } from "../world/sim.mjs";
-import * as scene from "../scenes/truck_arrival.mjs";
+import { SCENES } from "../scenes/index.mjs";
 import { figure } from "../draw/figures.mjs";
 import { project } from "../crew/projection.mjs";
-const q = new URLSearchParams(location.search), who = q.get("actor") ?? "dog";
+const q = new URLSearchParams(location.search), who = q.get("actor") ?? "dog", scene = SCENES[q.get("scene") ?? "truck-arrival"];
+if (!scene) throw new Error(`no scene "${q.get("scene")}"`);
 const from = Number(q.get("from") ?? 25.4), to = Number(q.get("to") ?? 27.6), step = Number(q.get("step") ?? 0.1);
 // How far off the camera stands, and how high it aims, for each (metres).
 const FRAMING = { dog: [3, 0.3], cat: [1.6, 0.15], wife: [5, 0.9], husband: [6, 1.1] }[who];
