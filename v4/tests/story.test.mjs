@@ -34,7 +34,7 @@ test("the tree is taller than the front door and shorter than the ceiling", () =
   assert.ok(LENGTH < ceiling, `tree ${LENGTH} m, ceiling ${ceiling} m`);
 });
 
-test("the husband is big, and still fits through the front door", () => {
+test("the husband is big (to his antenna's tip, actors/husband/size.mjs), and still fits through the front door", () => {
   assert.ok(HUSBAND_HEIGHT >= 2.0, `he is ${HUSBAND_HEIGHT} m`);
   assert.ok(HUSBAND_HEIGHT < door.height, `he is ${HUSBAND_HEIGHT} m, the door ${door.height} m`);
 });

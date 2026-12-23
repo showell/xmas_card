@@ -189,9 +189,10 @@ Each rule holds for every scene after it.
 ### The world
 
 - **Size things to the story first.** Every dimension serves a constraint
-  the story sets: the tree is taller than the front door (2.1 m) and
+  the story sets: the tree is taller than the front door (2.2 m) and
   shorter than the ceiling (2.6 to 3.0 m); the husband is big (about
-  2.1 m); the walk from the parked truck to the doorstep is about 7 m (6 to 8).
+  2.1 m to his antenna's tip, his head about 1.8 m; Steve 12-23: keep him
+  as drawn); the walk from the parked truck to the doorstep is about 7 m (6 to 8).
   Each is a test in `tests/story.test.mjs`.
 - **Plan the yard as carefully as the house.** The action is on the lawn
   and the driveway: where the truck parks, where the tree is set down,
