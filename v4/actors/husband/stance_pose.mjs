@@ -13,12 +13,11 @@
 //     his(p): a world point in his own frame, his units
 
 import { inFrame } from "../../world/body_frame.mjs";
-import { PHYSIQUE, STANDING_HIP, M, LEG } from "./lifting_body.mjs";
+import { PHYSIQUE, STANDING_HIP, M, legRoom } from "./lifting_body.mjs";
 
 export function stancePose({ me, hips, feet, hip, lean, lift, walked, speed, headTilt, toWorld }) {
   const his = (p) => inFrame(me, p).map((v) => v / M);
-  const spread = Math.max(...feet.map((f) => Math.hypot(f[0] - hips[0], f[1] - hips[1])));
-  const legs = (Math.sqrt(Math.max(0, LEG * LEG - spread * spread)) / M) * 0.99;
+  const legs = legRoom(hips, feet) / M;
   const pose = { hip: Math.min(hip === null ? STANDING_HIP : hip / M, legs), lean, twist: 0, brace: 1, droop: 0, headTurn: 0, headTilt, hands: 0 };
   pose.feet = feet.map((f, i) => { const q = his(toWorld(f)); return { dx: q[0], ds: q[2] - (i === 0 ? -1 : 1) * (PHYSIQUE.hipSpread + 1), lift: lift[i] / M }; });
   const body = { ...me, speed, yaw: 0, odometer: walked, physique: PHYSIQUE };

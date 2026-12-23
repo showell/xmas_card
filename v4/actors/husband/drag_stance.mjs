@@ -16,7 +16,7 @@
 
 import { radiusOf } from "../../props/tree.mjs";
 import { add, sub, mul, len } from "../../world/vectors.mjs";
-import { U, F, SH, W, M, HIP, LEG, TOLERANCE, bodyAt } from "./lifting_body.mjs";
+import { U, F, SH, W, M, HIP, TOLERANCE, bodyAt, legRoom } from "./lifting_body.mjs";
 
 // Dragging, his hand is behind his right shoulder (BEHIND), at the height of his hips (CARRY_Y), metres,
 // and out to his right far enough that the butt, below it, swings clear of his right leg as it strides:
@@ -34,11 +34,8 @@ export function carryHand(hips, h, lean, hip) {
   if (len(sub(H, S)) > 0.95 * (U + F)) throw new Error("[drag plan] dragging, his hand is past his arm's reach");
   return H;
 }
-// (Each leg reaching its foot, a hair short.)
-export function hipFor(hips, feet) {
-  const spread = Math.max(...feet.map((f) => Math.hypot(f[0] - hips[0], f[1] - hips[1])));
-  return Math.min(HIP, 0.99 * Math.sqrt(Math.max(0, LEG * LEG - spread * spread)));
-}
+// (Standing tall, unless his feet's spread needs him lower: lifting_body.mjs legRoom.)
+export const hipFor = (hips, feet) => Math.min(HIP, legRoom(hips, feet));
 export function leanTo(hand, hips, h, hip) {
   for (let lean = 0; lean < 1.2; lean += 0.01) if (len(sub(hand, bodyAt(hips, h, lean, hip).shoulders[1])) <= 0.93 * (U + F)) return lean;
   throw new Error("[drag plan] the butt is past his reach, however he leans");

@@ -15,6 +15,8 @@
 //   bodyAt(hips [x, z], heading, lean, hip?) -> { hips, shoulders: [l, r], head, forward, right }
 //   leanFor(d, y, q, when, hip?) -> lean  the least lean that puts his right shoulder an
 //                             upper arm from an elbow (below)
+//   legRoom(hips [x, z], feet [[x, z], [x, z]]) -> metres   the highest his hips go over his feet
+//                             where they are, each leg reaching its foot a hair short of straight
 
 import { SIZE } from "../../world/robot_body.mjs";
 import { add, mul } from "../../world/vectors.mjs";
@@ -51,6 +53,12 @@ export function leanFor(d, y, q, when, hip = HIP) {
   return Math.max(0, Math.atan2(d, e) - Math.acos(K / rho));
 }
 
+
+// The highest his hips go over his feet: each leg reaching its foot, a hair short of straight.
+export function legRoom(hips, feet) {
+  const spread = Math.max(...feet.map((f) => Math.hypot(f[0] - hips[0], f[1] - hips[1])));
+  return 0.99 * Math.sqrt(Math.max(0, LEG * LEG - spread * spread));
+}
 
 // The body standing at `hips` ([x, z], its height `hip`) facing `heading`, leaned `lean`.
 export function bodyAt(hips, heading, lean, hip = HIP) {
