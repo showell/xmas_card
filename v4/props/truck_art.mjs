@@ -7,7 +7,7 @@
 //
 //   truckArt(prims, cam, wheel, heading, size = SIZE)   wheel [x, z] in metres; heading radians
 //   partsOf(size) -> [{ name, b, color, top?, window? }]   its boxes for its sizes (truck_size.mjs)
-//   PARTS, WHEELS, WHEEL, WHEEL_AHEAD       SIZE's boxes, and its wheels, its own frame
+//   WHEELS, WHEEL, WHEEL_AHEAD              its wheels, its own frame
 //                                           (draw/hulls.mjs reads them)
 //   WHEEL_NAMES                             the wheels' names, in WHEELS's order
 
@@ -39,7 +39,6 @@ export function partsOf(size) {
     { name: "bed's front", b: { x0: -0.78, x1: 0.78, z0: -0.12, z1: 0, y0: FLOOR, y1: WALLS }, color: "#a83024", top: "#d04a3c" },
   ];
 }
-export const PARTS = partsOf(SIZE);
 // The wheels by name, in WHEELS's order.
 export const WHEEL_NAMES = ["left rear wheel", "right rear wheel", "left front wheel", "right front wheel"];
 // The parts are solids that only touch (draw/hulls.mjs orders them as

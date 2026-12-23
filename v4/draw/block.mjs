@@ -11,8 +11,6 @@
 //   paintBlock(ctx, cam, b, colour, edge?)   its faces turned to the camera, far to near
 //   paintBlocks(ctx, cam, blocks, colourOf)   several blocks of one thing, touching, in the
 //                                     cover order among themselves; colourOf(name) -> hex
-//   blockObject(name, blocks, paint) -> { name, pieces, draw(ctx) }   for the cover order: its
-//                                     blocks' solids, painted by paint(ctx)
 
 import { box } from "../world/boxes.mjs";
 import { screenPoly, fillPoly, faces, centre } from "./polygons.mjs";
@@ -48,5 +46,3 @@ export function paintBlocks(ctx, cam, blocks, colourOf) {
   const order = coverOrder(cam, blocks.map((b) => ({ name: b.name, owner: "one thing", pieces: [b.solid], b })));
   for (const o of order) paintBlock(ctx, cam, o.b, colourOf(o.name));
 }
-
-export const blockObject = (name, blocks, paint) => ({ name, pieces: blocks.map((b) => b.solid), draw: paint });
