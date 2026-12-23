@@ -83,7 +83,7 @@ export function paintDoor(ctx, cam, p, angle) {
   }
   // Its window and its handle, on its outer face.
   const { f } = axes(p.heading), out = [f[0] * Math.cos(angle), -Math.sin(angle), f[2] * Math.cos(angle)];
-  const outer = door(p, angle).faces.find((fc) => Math.abs(fc.normal[0] - out[0]) + Math.abs(fc.normal[1] - out[1]) + Math.abs(fc.normal[2] - out[2]) < 1e-6);
+  const outer = b.faces.find((fc) => Math.abs(fc.normal[0] - out[0]) + Math.abs(fc.normal[1] - out[1]) + Math.abs(fc.normal[2] - out[2]) < 1e-6);
   const oc = outer.pts.reduce((a, q) => a.map((v, i) => v + q[i] / 4), [0, 0, 0]);
   if ((cam.C[0] - oc[0]) * out[0] + (cam.C[1] - oc[1]) * out[1] + (cam.C[2] - oc[2]) * out[2] > 0) {
     const g = screenPoly(cam, outer.pts.map((q) => q.map((v, i) => oc[i] + (v - oc[i]) * 0.62)));

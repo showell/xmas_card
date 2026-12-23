@@ -141,7 +141,7 @@ stand to the box of ornaments, the camera widened to hold them all.
 A fade from the tree coming in: the tree up in its stand, the pets shifted
 a little (the cat perched on the armchair's arm to face the action better,
 the dog scooted off his bed toward the bookcase), the tripod moved toward the
-room's west side to frame the action better. He hangs three ornaments,
+room's west side to frame the action better. He hangs all twelve ornaments,
 to and fro between the box and the tree: he never thought to bring the box
 closer (a joke to come), but he is coordinated and quick, never more than
 4 s from one ornament to the next. The camera is fairly steady, keeping the
@@ -149,6 +149,15 @@ ornaments, the tree and all three actors in frame; the pets' eyes frame the
 scene: the dog's follow each ornament from his hand to the tree, then his
 face on the way back; the cat, alert but coy, follows him, an ear or his
 tail now and then.
+
+*The split screen (Steve 12-23; filmed: scenes decorating and kitchen):* as he
+steps back from the second, the editor splits the screen, the kitchen in the
+left half, and the living room's camera reframes for its half, letting the cat
+go out of the picture ("we actually want the viewer to focus on the kitchen a
+bit when it is first introduced"). His wife feeds the cat, waits on the
+turkey, opens the oven carefully, half way, to its burst of steam, and closes
+it; a moment after he hangs the twelfth she calls him, her bubble across both
+halves, and he turns toward the arch by the front door.
 
 ### The re-hang and the kitchen
 

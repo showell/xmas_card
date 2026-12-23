@@ -26,7 +26,7 @@ export function start() {
     door: { angle: 0, omega: 0, push: 0 },
     oven: shut(TIMER),
     steam: [],
-    bowls: structuredCopy(BOWLS),
+    bowls: JSON.parse(JSON.stringify(BOWLS)),
     tin: { at: inHand(hand), tilt: 0, toward: 0, open: false },
     lid: null,
     food: null,
@@ -36,8 +36,6 @@ export function start() {
     actors: { wife: me },
   };
 }
-
-const structuredCopy = (o) => JSON.parse(JSON.stringify(o));
 
 export function end(world) {
   const w = world.actors.wife;
