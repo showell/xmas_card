@@ -7,7 +7,8 @@
 //
 //   hisParts(cam, h, t) -> [{ name, owner, pieces, draw(ctx) }]   h his stored numbers, t the frame's time
 
-import { figure, robotPose } from "./figures.mjs";
+import { figure } from "./figures.mjs";
+import { robotPose } from "../world/robot_pose.mjs";
 import { robotHull } from "./hulls.mjs";
 import { SCALE } from "../actors/husband/size.mjs";
 

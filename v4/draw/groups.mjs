@@ -9,7 +9,8 @@
 
 import { isOutdoors } from "../world/places.mjs";
 import { groupFigure } from "./group.mjs";
-import { figure, robotPose } from "./figures.mjs";
+import { figure } from "./figures.mjs";
+import { robotPose } from "../world/robot_pose.mjs";
 import { dogHull, robotHull } from "./hulls.mjs";
 import { coverOrder } from "./cover_order.mjs";
 

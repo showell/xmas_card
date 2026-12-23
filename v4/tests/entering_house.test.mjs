@@ -20,8 +20,8 @@ import { apart } from "../world/boxes.mjs";
 import { lens } from "../crew/tripod.mjs";
 import { project } from "../crew/projection.mjs";
 import { roomAt } from "../world/places.mjs";
-import { robotPose } from "../draw/figures.mjs";
-import { rig } from "../draw/robot/rig.mjs";
+import { robotPose } from "../world/robot_pose.mjs";
+import { rig } from "../world/robot_rig.mjs";
 import { paintOrderIndoors } from "../draw/indoors.mjs";
 
 const take = run(scene), F = take.frames;
@@ -61,7 +61,7 @@ test("the cat waits till the tree is through the arch, and is up on the armchair
   for (const f of F.slice(0, cue)) assert.ok(dist(cat(f), cat(F[0])) < 0.01, `the cat moves before the tree is all in, at ${f.t} s`);
 });
 
-// Her right hand, where it is drawn (draw/figures.mjs, draw/robot/rig.mjs).
+// Her right hand, where it is drawn (world/robot_pose.mjs, world/robot_rig.mjs).
 const herHand = (f) => { const o = f.actors.wife; return rig(o, robotPose("wife", o, 1), 1).arms[1].hand; };
 test("Steve: \"when her hand touches the doorknob, she must still be in frame (including her actual hand)\": in frame, and seen through the arch", () => {
   const touch = when("she touches the knob");

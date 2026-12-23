@@ -16,7 +16,7 @@
 
 import { towardCamera } from "../faces_camera.mjs";
 import { SIZE } from "../../world/robot_body.mjs";
-import { rig } from "./rig.mjs";
+import { rig } from "../../world/robot_rig.mjs";
 import { pen } from "./pen.mjs";
 import { limbParts } from "./limbs.mjs";
 import { torsoPart } from "./torso.mjs";

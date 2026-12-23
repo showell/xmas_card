@@ -18,7 +18,7 @@
 // pose }. His tasks write nothing on `me` but his glances (glances.mjs);
 // the sim moves him, and clears `riding` when a decision says `dismount`.
 // His pose numbers, which draw/figures.mjs gives his robot rig
-// (draw/robot/rig.mjs):
+// (world/robot_rig.mjs):
 //
 //   hip        his hips' height, art units (100 to the metre, before his scale)
 //   lean       his upper body bent forward at the hip, radians

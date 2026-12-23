@@ -1,7 +1,7 @@
 // A limb of two bones, any body's (an arm: upper arm and forearm; a leg:
 // thigh and shin), from its root to its end, the joint between solved so
 // each bone keeps its length. The robots' rig draws with it
-// (draw/robot/rig.mjs), and the husband's plans place his elbows with it
+// (robot_rig.mjs), and the husband's plans place his elbows with it
 // (husband/pull_plan.mjs, slide_off_plan.mjs, routine_arms.mjs). Lengths and
 // points are in the caller's units (the rig's art units, the plans' metres).
 //

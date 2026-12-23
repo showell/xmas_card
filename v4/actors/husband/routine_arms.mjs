@@ -14,8 +14,8 @@
 //           poses either side and the eased share between), reach (0 hanging .. 1 in the
 //           poses), lifting(i) (0 .. 1: arm i lifted up and over, ARC at most) }
 
-import { rig } from "../../draw/robot/rig.mjs";
-import { robotPose } from "../../draw/figures.mjs";
+import { armsOf } from "../../world/robot_rig.mjs";
+import { robotPose } from "../../world/robot_pose.mjs";
 import { lerp } from "../../world/milestones.mjs";
 import { add, sub, mid } from "../../world/vectors.mjs";
 import { PHYSIQUE, U, F } from "./lifting_body.mjs";
@@ -29,7 +29,7 @@ const MOST = (((PHYSIQUE.upper + PHYSIQUE.fore) * SCALE) / 100) * 0.999;
 const arm = (S, hand, hint) => twoBone(S, hand, U, F, hint, MOST);
 
 export function armsInto(pose, body, { t, parked, his, df, A, B, u, reach, lifting }) {
-  const still = { ...body, speed: 0, pose: { ...pose } }, hung = rig(still, robotPose("husband", still, SCALE), SCALE).arms;
+  const still = { ...body, speed: 0, pose: { ...pose } }, hung = armsOf(still, robotPose("husband", still, SCALE), SCALE);
   pose.hands = 1;
   for (const i of [0, 1]) {
     if (df) {

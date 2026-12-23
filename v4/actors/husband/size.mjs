@@ -2,7 +2,7 @@
 // on what he holds) and his drawing (draw/figures.mjs).
 //
 //   SCALE    his robot drawing's scale against v1's robot: his art units are
-//            100 to the metre times SCALE (draw/robot/rig.mjs)
+//            100 to the metre times SCALE (world/robot_rig.mjs)
 //   HEIGHT   how tall he stands as drawn, metres: to his antenna's tip, with a
 //            little room (2.03 m standing, 2.07 m in his lifting physique,
 //            husband/lifting_body.mjs; his head's top about 1.83 m). The

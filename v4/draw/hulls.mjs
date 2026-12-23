@@ -3,7 +3,7 @@
 // drawn, built from the very points it is drawn from, so a hull can't
 // drift from its drawing. Metres.
 //
-//   robotHull(o, pose, k) -> [box]   a robot round his rig (robot/rig.mjs): his
+//   robotHull(o, pose, k) -> [box]   a robot round his rig (world/robot_rig.mjs): his
 //                                    legs, torso, head (and antenna), each arm; limbs their thickness more
 //   dogHull(o, t) -> box             the dog round his rig (dog/rig.mjs)
 //   catHull(o, t, tail = true) -> box   the cat round his rig (cat/rig.mjs); as solid (world/solids_indoors.mjs),
@@ -18,10 +18,10 @@
 //     the tree when no one holds it (in the bed or on the ground)
 
 import { box, boxAround, frustum, CONTACT } from "../world/boxes.mjs";
-import { rig as robotRig } from "./robot/rig.mjs";
+import { rig as robotRig } from "../world/robot_rig.mjs";
 import { rig as dogRig } from "./dog/rig.mjs";
 import { rig as catRig } from "./cat/rig.mjs";
-import { robotPose } from "./figures.mjs";
+import { robotPose } from "../world/robot_pose.mjs";
 import { SIZE as BASE_BODY } from "../world/robot_body.mjs";
 import { SCALE as HUSBAND_SCALE } from "../actors/husband/size.mjs";
 import { partsOf, WHEELS, WHEEL, WHEEL_AHEAD, WHEEL_NAMES } from "../props/truck_art.mjs";

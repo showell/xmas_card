@@ -10,7 +10,7 @@ import { paintOrder } from "../draw/draw.mjs";
 import { groupFigure } from "../draw/group.mjs";
 import { onPane } from "../draw/cover_order.mjs";
 import { truckHulls, truckPartNames, robotHull } from "../draw/hulls.mjs";
-import { robotPose } from "../draw/figures.mjs";
+import { robotPose } from "../world/robot_pose.mjs";
 import { SCALE } from "../actors/husband/size.mjs";
 import { project } from "../crew/projection.mjs";
 import { lens } from "../crew/tripod.mjs";

@@ -9,7 +9,7 @@
 //   bodiesIndoors(world) -> [{ name, pieces }]   the husband, the wife, the dog, the cat: those in the scene
 
 import { robotHull, dogHull, catHull } from "../draw/hulls.mjs";
-import { robotPose } from "../draw/figures.mjs";
+import { robotPose } from "./robot_pose.mjs";
 import { SCALE } from "../actors/husband/size.mjs";
 
 const named = (piece, name) => Object.assign(piece, { name });

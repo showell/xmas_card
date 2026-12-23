@@ -1,7 +1,8 @@
 // A robot's rig in the world: where every part of him is, from his place
 // and heading (`o`: { x, z, heading }) and his pose, his knees and elbows
-// worked out as v1's art works out its joints (world/limb.mjs), in three
-// dimensions.
+// worked out as v1's art works out its joints (limb.mjs), in three
+// dimensions. The drawing (draw/robot/) and the bodies' solids (bodies_indoors.mjs,
+// draw/hulls.mjs) are built on it; his plans read his arms from it.
 //
 // His own frame: [forward, up, side] in his units (100 to the metre, times
 // `k`, his scale), side positive to his right, origin between his feet.
@@ -20,6 +21,8 @@
 //           where the elbow is, [forward, up negative, side]) }, lengths in his units
 //
 //   rig(o, pose, k) -> { at, upper, headAt, head, torso, legs, arms, neck }
+//   armsOf(o, pose, k) -> arms   his arms alone (as rig's), for a plan that needs only them
+//                                (husband/routine_arms.mjs)
 //   FOREARM_REACH   how far a forearm extends, at most, times its length (a robot's liberty)
 //   at(f, u, s), upper(f, u, s), headAt(f, u, s) -> [x, y, z] metres: a point
 //     of his own frame with his hips, of his upper body, of his head (below);
@@ -28,24 +31,32 @@
 //   torso { base, height, up, fore }, head { neck, up, fore, droop }, neck:
 //     in his own [forward, up] (f, u), his units.
 
-import { planar, twoBone } from "../../world/limb.mjs";
-import { SIZE, hipOf, shoulderOf } from "../../world/robot_body.mjs";
-import { bodyPoint } from "../../world/spine.mjs";
+import { planar, twoBone } from "./limb.mjs";
+import { SIZE, hipOf, shoulderOf } from "./robot_body.mjs";
+import { bodyPoint } from "./spine.mjs";
 
 // How far his forearm extends at most, times its length.
 export const FOREARM_REACH = 1.3;
 
-export function rig(o, pose, k) {
+// His own frame in the world: his sizes and scale, his lean, his hips, and a point of his
+// own frame in the world [x, y, z], with his hips (`at`) or with his upper body, turned on
+// them at the waist (`upper`).
+function frameOf(o, pose, k) {
   const S = pose.physique ?? SIZE, m = k / 100;
   const lean = pose.lean ?? 0, hip = hipOf(pose);
-  // A point of his own frame, in the world [x, y, z]: with his hips (`at`),
-  // or with his upper body, turned on them at the waist (`upper`).
   const body = { x: o.x, z: o.z, heading: o.heading, bend: pose.twist ?? 0 };
   const at = (f, u, s) => bodyPoint(body, f * m, u * m, s * m, "hind", hip.f * m);
   const upper = (f, u, s) => bodyPoint(body, f * m, u * m, s * m, "front", hip.f * m);
+  return { S, lean, hip, at, upper };
+}
+
+export const armsOf = (o, pose, k) => armsIn(frameOf(o, pose, k), pose);
+
+export function rig(o, pose, k) {
+  const F = frameOf(o, pose, k), { S, lean, hip, at, upper } = F;
   const up = { f: Math.sin(lean), u: Math.cos(lean) }, fore = { f: Math.cos(lean), u: -Math.sin(lean) };
   const along = (base, d) => ({ f: base.f + up.f * d, u: base.u + up.u * d });
-  const shoulder = shoulderOf(pose), neck = along(hip, S.torso + S.neck);
+  const neck = along(hip, S.torso + S.neck);
   // The torso: a rounded box from just below the hip to its top.
   const torso = { base: along(hip, -4), height: S.torso + 4, up, fore };
   // The head: on the neck, tipped forward with half his lean and its own tilt.
@@ -65,9 +76,14 @@ export function rig(o, pose, k) {
     const r = planar({ x: hip.f, y: -hip.u }, foot, S.thigh, S.shin, -1);
     return { side, hip: at(hip.f, hip.u, side * S.hipSpread), knee: at(r.joint.x, -r.joint.y, side * S.hipSpread * 1.1 + (f.ds ?? 0) / 2), foot: at(foot.x, -foot.y, fs), heel: at(foot.x - S.footLength / 2, -foot.y, fs), toe: at(foot.x + S.footLength / 2, -foot.y, fs) };
   });
-  // The arms: shoulder to hand, in three dimensions; a hand hangs, swinging
-  // with the stride, or goes where his pose puts it.
-  const arms = [-1, 1].map((side, i) => {
+  return { at, upper, headAt, head, torso, legs, arms: armsIn(F, pose), neck };
+}
+
+// The arms: shoulder to hand, in three dimensions; a hand hangs, swinging
+// with the stride, or goes where his pose puts it.
+function armsIn({ S, upper }, pose) {
+  const shoulder = shoulderOf(pose);
+  return [-1, 1].map((side, i) => {
     const hand = (pose.hands ?? [])[i];
     const swing = pose.armSwing ? pose.armSwing * (i === 0 ? 1 : -1) : 0;
     // Hanging: nearly straight down, its hand 4 units short of the arm's length below the shoulder.
@@ -92,5 +108,4 @@ export function rig(o, pose, k) {
     const r = twoBone([shoulder.f, shoulder.u, side * S.shoulder], [target.x, -target.y, s], S.upper, fore, way, S.upper + fore - 0.5);
     return { side, shoulder: upper(shoulder.f, shoulder.u, side * S.shoulder), elbow: upper(...r.joint), hand: upper(...r.end) };
   });
-  return { at, upper, headAt, head, torso, legs, arms, neck };
 }
