@@ -385,7 +385,7 @@ camera, and when neither eye faces us the near one peeks over his crown.
 - **Refactors are byte-identical.** `tools/record.mjs` hashes every frame's
   world and drawing, for any scene by its name; a refactor writes the same
   file. Scene truck-arrival is the final cut (Steve, 12-13), so its record guards it,
-  and scene entering-house's guards its refactors the same way.
+  and each later scene's record guards its refactors the same way.
 - **Tiny modules.** Each module solves one problem or models one thing,
   so it can be read alone, and shared code makes the rest (one spine, one
   quadruped), never a second copy.
