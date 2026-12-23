@@ -17,9 +17,9 @@ import { SPOTS } from "../world/places.mjs";
 import { PLAN } from "../world/plan.mjs";
 import { headingTo } from "../world/ground.mjs";
 import { ends } from "../props/tree.mjs";
-import * as tripod from "../crew/tripod.mjs";
 import * as operator from "../crew/operator.mjs";
 import { LIFTED_TRUCK } from "../actors/husband/tree_routine.mjs";
+import { CAMERA } from "./truck_arrival_marks.mjs";
 
 // Before "action": the truck coming along the north lane with him at the
 // wheel and the tree in its bed; the door shut, her inside beside it,
@@ -30,7 +30,7 @@ import { LIFTED_TRUCK } from "../actors/husband/tree_routine.mjs";
 // placeholder: in the bed, it is placed with the truck in the first frame's
 // step 6 (props/tree_in_bed.mjs carryTree), and the husband with his seat.
 export function start() {
-  const camera = tripod.start();
+  const camera = CAMERA();
   return {
     truck: { x: 34, z: NORTH_LANE, heading: -Math.PI / 2, speed: TOP_SPEED, curvature: 0, size: LIFTED_TRUCK },
     tree: { x: 0, y: 0.75, z: 0, heading: 0, inBed: true, bed: null, resting: false },

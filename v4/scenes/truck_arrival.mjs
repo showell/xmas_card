@@ -64,7 +64,7 @@
 //   primary(world) -> name        who chooses first this frame
 //   over(world) -> bool           the director calls cut
 //   endState(world)               the continuity at "cut"
-//   camera                        the establishing wide, as a lens (crew/tripod.mjs WIDE)
+//   camera                        the establishing wide, as a lens (truck_arrival_marks.mjs WIDE)
 //   rolling(frame, cam) -> bool   whether the movie has started (truck_arrival_marks.mjs)
 //   retakes                       at each event, what should already have happened
 //   free, effects, vehicle        its free object (the door), what decisions do to the truck, door
@@ -85,9 +85,8 @@ import { heard, saw } from "../world/cues.mjs";
 import { roomToGo } from "../actors/dog/darts_out.mjs";
 import { reachesKnob } from "../actors/wife.mjs";
 import { TWO_FEET, fromDriveway, OUT_TOWARD, allOnTheLawn, turnsIn, RIGHT_EDGE } from "./truck_arrival_marks.mjs";
+export { WIDE as camera, rolling } from "./truck_arrival_marks.mjs";
 import { DOOR_OPEN, FLICK } from "./truck_arrival_door.mjs";
-export { WIDE as camera } from "../crew/tripod.mjs";
-export { rolling } from "./truck_arrival_marks.mjs";
 import { stepDoor } from "../house/door_opening.mjs";
 import { drive, door, tree } from "../world/effects.mjs";
 import { firstCollision, outOfTheCab } from "../world/solids.mjs";

@@ -13,9 +13,15 @@
 //                              "the door" (just past its right jamb), "short of the door" (just left
 //                              of it and its trim, to leave it out: `leaves`, its outermost trim)
 //   rolling(frame, cam) -> bool   whether the movie has started rolling at this stored frame (below)
+//   TRIPOD                     where the tripod stands, [x, y, z] metres: the neighbour's upstairs
+//                              window across the street
+//   CAMERA() -> camera         the set-up (crew/tripod.mjs setUp): at rest on the establishing wide,
+//                              aimed at the middle of the lot, the whole house
+//   WIDE                       the establishing wide, as a lens (crew/tripod.mjs lens)
 
 import { ROOMS } from "../world/places.mjs";
 import { PLAN } from "../world/plan.mjs";
+import { setUp, lens } from "../crew/tripod.mjs";
 import { LENGTH, pointAt, radiusOf } from "../props/tree.mjs";
 
 export const TWO_FEET = 0.61;
@@ -51,3 +57,10 @@ export function rolling(frame, cam) {
   const p = cam.project(mid);
   return p !== null && p.x <= cam.W / 2;
 }
+
+// (Steve 12-23: a fifth higher than it was, 5.6 m: more an establishing shot, and less of the room
+// to see past the cat through the window.)
+const lotMid = PLAN.exterior.lotMid;
+export const TRIPOD = [lotMid - 1.5, 6.72, -15.8];
+export const CAMERA = () => setUp(TRIPOD, [lotMid, 1.9, PLAN.F - 2], 48);
+export const WIDE = lens(CAMERA());

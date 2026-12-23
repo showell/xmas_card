@@ -8,11 +8,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { rig } from "../draw/dog/rig.mjs";
 import { eyesSeen, eyesShown } from "../draw/dog/eyes.mjs";
-import { lens, start, POSITION } from "../crew/tripod.mjs";
+import { lens } from "../crew/tripod.mjs";
+import { CAMERA, TRIPOD } from "../scenes/truck_arrival_marks.mjs";
 import { project } from "../crew/projection.mjs";
 
-const cam = project(lens(start()), 1600, 900);
-const at = [POSITION[0], POSITION[2] + 25];
+const cam = project(lens(CAMERA()), 1600, 900);
+const at = [TRIPOD[0], TRIPOD[2] + 25];
 const dog = (heading, posture = "lying") => ({ x: at[0], z: at[1], heading, speed: 0, odometer: 0, posture, pose: { wag: 0, down: posture === "lying" ? 1 : 0 }, look: null });
 // The camera is due south of him: heading pi faces it.
 const VIEWS = { "south-west": -0.75 * Math.PI, west: -0.5 * Math.PI, "north-west": -0.25 * Math.PI, north: 0, "north-east": 0.25 * Math.PI };

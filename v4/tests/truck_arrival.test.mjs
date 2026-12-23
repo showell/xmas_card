@@ -25,7 +25,8 @@ import { roomToGo } from "../actors/dog/darts_out.mjs";
 import { clearance } from "../world/obstacles.mjs";
 import { footprint } from "../props/truck.mjs";
 import { TOP_SPEED } from "../props/truck_turn.mjs";
-import { lens, POSITION } from "../crew/tripod.mjs";
+import { lens } from "../crew/tripod.mjs";
+import { TRIPOD } from "../scenes/truck_arrival_marks.mjs";
 import { NECK, aimAt, gazeAt, awayFromCamera, AWAY } from "../actors/dog/neck.mjs";
 import { BEND_MAX } from "../actors/dog/steps_round.mjs";
 import { TROT, TROTTING } from "../actors/dog/gaits.mjs";
@@ -268,7 +269,7 @@ test("THE INVARIANT: from three feet out the door to the end, the dog looks at h
 test("the dog never faces the camera", () => {
   const out = F.findIndex((f) => isOutdoors([f.actors.dog.x, f.actors.dog.z]));
   for (const f of F.slice(out)) {
-    const d = f.actors.dog, toCamera = Math.atan2(POSITION[0] - d.x, POSITION[2] - d.z);
+    const d = f.actors.dog, toCamera = Math.atan2(TRIPOD[0] - d.x, TRIPOD[2] - d.z);
     assert.ok(Math.abs(wrap(d.heading - toCamera)) > 0.45, `the dog faces the camera at ${f.t} s`);
   }
 });

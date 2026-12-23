@@ -17,7 +17,7 @@ import * as house from "../house/house.mjs";
 import * as truck from "../props/truck.mjs";
 import { LENGTH, TREE_HALF, CG_FROM_BASE } from "../props/tree.mjs";
 import { HEIGHT as HUSBAND_HEIGHT } from "../actors/husband.mjs";
-import { WIDE as camera } from "../crew/tripod.mjs";
+import { WIDE as camera } from "../scenes/truck_arrival_marks.mjs";
 import { project } from "../crew/projection.mjs";
 
 const door = PLAN.door, ceiling = house.SIZE.ceiling;

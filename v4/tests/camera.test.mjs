@@ -12,10 +12,10 @@ import assert from "node:assert/strict";
 import { run } from "../world/sim.mjs";
 import { DT } from "../world/clock.mjs";
 import { PLAN } from "../world/plan.mjs";
-import { lens, LIMITS, start } from "../crew/tripod.mjs";
+import { lens, LIMITS } from "../crew/tripod.mjs";
 import { project } from "../crew/projection.mjs";
 import * as scene from "../scenes/truck_arrival.mjs";
-import { turnsIn } from "../scenes/truck_arrival_marks.mjs";
+import { turnsIn, CAMERA } from "../scenes/truck_arrival_marks.mjs";
 import { isOutdoors } from "../world/places.mjs";
 import { ends } from "../props/tree.mjs";
 import { catHull } from "../draw/hulls.mjs";
@@ -45,7 +45,7 @@ test("every move is smooth: pan, tilt and zoom change no faster than the head al
 
 // Steve 12-23: "start narrowing when the truck turns in".
 test("he holds the whole house in the wide until the truck turns in", () => {
-  const wide = start(), turned = ALL.findIndex((f) => turnsIn({ world: f }));
+  const wide = CAMERA(), turned = ALL.findIndex((f) => turnsIn({ world: f }));
   assert.ok(turned > 0);
   for (const f of ALL.slice(0, turned)) assert.deepEqual([f.camera.yaw, f.camera.tilt, f.camera.fov], [wide.yaw, wide.tilt, wide.fov], `the camera moves early at ${f.t} s`);
   const cam = camOf(ALL[0]), h = PLAN.house;

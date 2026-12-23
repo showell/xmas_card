@@ -10,7 +10,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { run } from "../world/sim.mjs";
 import * as dog from "../actors/dog.mjs";
-import * as tripod from "../crew/tripod.mjs";
+import { CAMERA } from "../scenes/truck_arrival_marks.mjs";
 import { followPath } from "../pace/follow_path.mjs";
 import { SPOTS } from "../world/places.mjs";
 import { dist } from "../world/ground.mjs";
@@ -23,7 +23,7 @@ const walker = { name: "husband", gait, poseRates: {}, standing: (me) => ({ walk
 const [hx, hz] = SPOTS.halfway;
 const scene = {
   name: "the dog keeps by his owner",
-  start: () => ({ camera: tripod.start(), crew: {}, actors: {
+  start: () => ({ camera: CAMERA(), crew: {}, actors: {
     husband: { x: hx - 1.5, z: hz, heading: Math.PI / 2, speed: 0, yaw: 0, odometer: 0, pose: {} },
     dog: { ...dog.start("halfway", Math.PI / 2, "stand", "husband"), x: hx - 1.8, z: hz + 1.3 },
   } }),
