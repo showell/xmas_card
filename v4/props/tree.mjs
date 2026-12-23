@@ -77,10 +77,22 @@ export function rimAt(tr, bearing, y, inset) {
   return [tr.x + Math.sin(bearing) * r, y, tr.z + Math.cos(bearing) * r];
 }
 
-// Its underside's height above its supports, the least along its length.
+// Netted (not sprung), its radius at each station is fixed: worked out once.
+const NETTED = STATIONS.map((st) => radiusOf(st));
+
+// Its underside's height above its supports, the least along its length. (Its hottest question:
+// the sim asks it hundreds of times a frame as the tree settles, and the drag's plan as it trails;
+// so its turn and tilt are worked out once a call, and netted, its radii come from NETTED. The
+// numbers are pointAt's and radiusOf's, to the bit.)
 export function lowest(tr, supportAt) {
-  const p = tr.pitch ?? 0;
-  return Math.min(...STATIONS.map((st) => { const q = pointAt(tr, st); return q[1] - radiusOf(st, tr) * Math.cos(p) - supportAt(q[0], q[2]); }));
+  const p = tr.pitch ?? 0, [dx, dz] = dirOf(tr.heading), cp = Math.cos(p), sp = Math.sin(p), netted = tr.sprungFor === undefined;
+  let least = Infinity;
+  for (let i = 0; i < STATIONS.length; i++) {
+    const k = TREE_HALF - STATIONS[i], h = k * cp, x = tr.x + dx * h, y = tr.y + k * sp, z = tr.z + dz * h;
+    const v = y - (netted ? NETTED[i] : radiusOf(STATIONS[i], tr)) * cp - supportAt(x, z);
+    if (v < least) least = v;
+  }
+  return least;
 }
 
 // The height its middle must be at, tipped by `pitch`, to lie on its supports.

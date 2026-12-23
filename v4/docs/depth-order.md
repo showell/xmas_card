@@ -89,6 +89,8 @@ Sort the graph so every object comes after everything it covers. With about ten 
 
 The answer for two boxes depends only on the boxes and where the eye is, so it is remembered for boxes kept from frame to frame (the house's slabs, the furniture, a tree that stands still): a set that doesn't move is worked out once for its camera's eye, and each frame only what moves is worked out afresh. And a box's twelve edges run only three ways, so each solid keeps its distinct ways (`world/boxes.mjs`), and the planes between two boxes are tried once each, not sixteen times. Both are exact: the records of the scenes before them are byte for byte the same (12-23), and an indoor frame is ordered in about 13 to 21 ms where it took 60 to 240.
 
+Two objects a plane parts whole are decided whole, before their pieces (12-23, after missed frames in scene decorating: each wall behind him was tested piece by piece against each of his parts, about 240 piece pairs a frame). If a plane square to the line between their middles has a gap of more than a touch between them, with the eye on one's side, the far one can't cover the near one anywhere; so the first two of their pieces whose outlines meet on the pane are the near one's covering the far one's, and that decides the pair. A piece behind the lens has no outline, and goes to the piece test. The piece test still decides everything a plane can't part whole: the arm reaching into the tree, his own joints.
+
 A cycle (A covers B covers C covers A) means some hull is too coarse. The fix is to split that object into more convex pieces, never to nudge a number, so a cycle stops the frame with an error naming the objects.
 
 Him carrying the tree past the truck's tail comes out as a two-edge graph:

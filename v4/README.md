@@ -390,6 +390,21 @@ camera, and when neither eye faces us the near one peeks over his crown.
   world and drawing, for any scene by its name; a refactor writes the same
   file. Scene truck-arrival is the final cut (Steve, 12-13), so its record guards it,
   and each later scene's record guards its refactors the same way.
+- **Every frame in its thirtieth of a second.** The card shoots each frame as it
+  plays (Steve 12-23: "rendering frames in real time with no head start"), so
+  the sim and the painter share 33 ms a frame, and the player names on the dev
+  console every frame it had to skip. At playback the costly checks are off
+  (the world's solidity: the tests and tools run them); the cheap ones stay. A
+  missed frame is chased to its cause by measuring (the frame's sim and paint
+  times, then a profile), and fixed in general and exactly, the records
+  byte-identical: what doesn't change is worked out once (the cover order's
+  answer for boxes kept from frame to frame, the netted tree's radii along its
+  length), a question is asked of the cheapest thing that knows its answer (a
+  routine's phase, of its plans' state, not of a whole pose), and whole things
+  are decided before their pieces (the cover order's objects parted by a
+  plane: docs/depth-order.md). A plan made mid-scene, once what it needs is
+  known (his tree routine, once the truck has parked), must be quick: it holds
+  up the frame it is made in.
 - **Tiny modules.** Each module solves one problem or models one thing,
   so it can be read alone, and shared code makes the rest (one spine, one
   quadruped), never a second copy.

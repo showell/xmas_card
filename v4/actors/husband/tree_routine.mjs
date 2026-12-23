@@ -115,6 +115,7 @@ export function routine(park, toward, till) {
     if (reach > 0) armsInto(pose, body, { t, parked, his, df, A, B, u, reach, lifting });
     return { body, pose, tree, sounds, phase: step };
   }
-  const phases = phasesOf(PHASES, (t) => at(t).phase, seconds);
+  // (The phase is the plans' state's own: no pose needs building to know it.)
+  const phases = phasesOf(PHASES, (t) => state(t).step, seconds);
   return { seconds, phases, falls: [letGo, letGo + dropSeconds], at };
 }
