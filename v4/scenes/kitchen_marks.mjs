@@ -15,8 +15,9 @@
 //   CALLING     the way she faces to call him: toward him, by the tree, through the wall
 //   TIMER       the oven's timer at "action", seconds (it was set before the scene)
 //   BIN, AT_BIN, CLOTH, WIPING, MITTS, AT_MITTS, READY   her chores' marks (below)
-//   CAMERA      the one set-up: a tripod on the east wall by the doorway, aimed along the
-//               north wall's work, framed for the split screen's left half (aspect 9/8)
+//   CAMERA      the one set-up: a tripod by the south wall toward its west end, facing about
+//               north-north-east as the living room's does, framed for the split screen's left half
+//               (aspect 9/8)
 //   THE_BOWLS, THE_OVEN   the operator's marks (crew/operator/subjects.mjs): the bowls; the oven
 //               and the air over it, where the steam goes
 
@@ -89,11 +90,13 @@ export const AT_MITTS = { stance: [mittsX, front - 0.42], facing: 0 };
 // Holding the mitts, a step toward the doorway, facing it: ready for him.
 export const READY = { stance: [AT_OVEN.stance[0] + 0.35, AT_OVEN.stance[1] - 0.35] };
 
-// On the east wall just north of the doorway (v3's "in the kitchen's corner by the hall door, looking
-// at the oven and the counter"), at her eyes' height: her in profile at the counter, her hands at
-// work; the oven near, and the steam; turned to call through the doorway, she turns our way.
-const TRIPOD = [K.x1 - 0.3, 1.45, DOORWAY_B + 0.35];
-export const CAMERA = () => setUp(TRIPOD, [WORK_X - 0.2, 0.8, front - 0.2], 58, INDOORS, 9 / 8);
+// South of her work, toward the kitchen's south-west corner, a little above her head, facing about
+// north-north-east, as the living room's camera does in its room (Steve 12-23: "the camera should be
+// more directly south of her ... facing more or less the same direction as the living camera"): the
+// house's geometry reads the same in both halves of the split screen, east to the right, so she calls
+// toward his half.
+const TRIPOD = [K.x0 + 0.6, 1.9, K.z0 + 0.45];
+export const CAMERA = () => setUp(TRIPOD, [WORK_X + 0.3, 0.8, front - 0.1], 58, INDOORS, 9 / 8);
 
 export const THE_BOWLS = { name: "the bowls", pts: Object.values(BOWLS).flatMap((b) => [[b.at[0] - b.radius, top, b.at[2]], [b.at[0] + b.radius, top + 0.05, b.at[2]]]) };
 export const THE_OVEN = { name: "the oven", pts: [[OVEN.at[0] - 0.38, 0, ovenFront], [OVEN.at[0] + 0.38, 0, ovenFront], [OVEN.at[0], 1.5, ovenFront - 0.2]] };

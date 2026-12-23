@@ -15,7 +15,10 @@ import * as counter from "../furniture/counter.mjs";
 import * as oven from "../furniture/oven.mjs";
 import * as bin from "../furniture/bin.mjs";
 
-export const SIZE = { depth: 5.0, doorwayFrom: 1.6, doorwayTo: 2.6 };
+// (Its doorway at the north end of its east wall, by the back wall of the house, beside the corner
+// counter: Steve 12-23, "we should probably also see the opening from the kitchen into the hall near
+// the north/back wall of the house", from the kitchen's camera, which faces about north-north-east.)
+export const SIZE = { depth: 5.0, doorwayFrom: 3.2, doorwayTo: 4.2 };
 // Half a wall's thickness (slabs.mjs THICK), and a hair: what stands against a wall stands clear of it.
 const WALL_HALF = 0.07, HAIR = 0.01;
 // The fridge's west side from the west wall's face, and the oven's from the fridge's east side, metres.
