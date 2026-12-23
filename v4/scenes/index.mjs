@@ -6,7 +6,7 @@
 //
 //   SCENES   name -> scene module
 
-import * as arrival from "./arrival.mjs";
-import * as bringIn from "./bring_in.mjs";
+import * as truckArrival from "./truck_arrival.mjs";
+import * as enteringHouse from "./entering_house.mjs";
 
-export const SCENES = Object.fromEntries([arrival, bringIn].map((s) => [s.name, s]));
+export const SCENES = Object.fromEntries([truckArrival, enteringHouse].map((s) => [s.name, s]));

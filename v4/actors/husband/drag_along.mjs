@@ -4,7 +4,7 @@
 // right side, then for the spot `toward`, where the tree's middle,
 // trailing, would come to lie (his hand a tree's half and his reach behind
 // it short of his hips); the tree trailing behind him with its tip on the
-// ground. In the scene the dog lies further back (scenes/arrival.mjs), and
+// ground. In the scene the dog lies further back (scenes/truck_arrival.mjs), and
 // this keeps the way clear of him. He sets off for that line on the slant,
 // reaching it SLANT east of where he turned. Given `enough(tree)`, he stops
 // at the first whole step where it holds. In the truck's frame, metres.

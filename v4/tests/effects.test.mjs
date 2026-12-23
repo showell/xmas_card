@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { run } from "../world/sim.mjs";
-import * as scene from "../scenes/arrival.mjs";
+import * as scene from "../scenes/truck_arrival.mjs";
 
 test("truck-arrival without the truck's `drive`: his first decision stops the take", () => {
   const { drive, ...rest } = scene.effects;

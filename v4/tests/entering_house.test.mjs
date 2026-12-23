@@ -1,4 +1,4 @@
-// Scene entering-house, the tree comes in (scenes/bring_in.mjs): its
+// Scene entering-house, the tree comes in (scenes/entering_house.mjs): its
 // invariants. Each traces to the director (Steve 12-22, his notes and
 // the console) or to a rule of the card (v4/README.md).
 // The scene runs once; the sim itself stops the take on any collision
@@ -8,8 +8,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { run } from "../world/sim.mjs";
-import * as scene from "../scenes/bring_in.mjs";
-import { throughTheArch, MARKS } from "../scenes/bring_in_marks.mjs";
+import * as scene from "../scenes/entering_house.mjs";
+import { throughTheArch, MARKS } from "../scenes/entering_house_marks.mjs";
 import { PLAN } from "../world/plan.mjs";
 import { SPOTS } from "../world/places.mjs";
 import { dist } from "../world/ground.mjs";
@@ -87,7 +87,7 @@ test("only after the bow is pulled does the tree spring open, and it ends open b
   for (const f of F.slice(0, bow)) assert.equal(f.tree.sprungFor, undefined, `the tree is open before the bow is pulled, at ${f.t} s`);
   const last = F[F.length - 1], b = pointAt(last.tree, 0);
   assert.ok(last.tree.sprungFor > 0 && last.bag, "the tree hasn't sprung open at cut");
-  // By the stand (his own stop: bring_in_marks.mjs byTheStand), and not quite up to it (Steve:
+  // By the stand (his own stop: entering_house_marks.mjs byTheStand), and not quite up to it (Steve:
   // "he doesn't carry the tree quite so close to the stand").
   const off = dist([b[0], b[2]], SPOTS["the stand"]);
   assert.ok(MARKS.byTheStand(last.tree) && off > 1.25, `the tree's butt is ${off.toFixed(2)} m from the stand at cut`);

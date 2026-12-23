@@ -14,7 +14,7 @@ import { robotPose } from "../draw/figures.mjs";
 import { SCALE } from "../actors/husband/size.mjs";
 import { project } from "../crew/projection.mjs";
 import { lens } from "../crew/tripod.mjs";
-import * as arrival from "../scenes/arrival.mjs";
+import * as arrival from "../scenes/truck_arrival.mjs";
 
 const W = 1600, H = 900;
 const F = run(arrival).frames;

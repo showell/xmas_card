@@ -6,7 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { run } from "../world/sim.mjs";
-import * as scene from "../scenes/arrival.mjs";
+import * as scene from "../scenes/truck_arrival.mjs";
 
 test("the dog held back eight seconds: he isn't on his mark when the tree is off the truck, and the director calls a retake", () => {
   const [out, ...rest] = scene.cast.dog.steps;

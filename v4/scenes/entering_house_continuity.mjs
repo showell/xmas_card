@@ -24,7 +24,7 @@ import { SPOTS } from "../world/places.mjs";
 import { ends } from "../props/tree.mjs";
 import { headingTo } from "../world/ground.mjs";
 import { bringInFor } from "../actors/husband/bring_in/plays.mjs";
-import { CAMERA, CAT_WAY, WIFE_START } from "./bring_in_marks.mjs";
+import { CAMERA, CAT_WAY, WIFE_START } from "./entering_house_marks.mjs";
 import * as wife from "../actors/wife.mjs";
 import { LIFTED as LIFTED_TRUCK } from "../props/truck_size.mjs";
 

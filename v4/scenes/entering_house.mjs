@@ -7,8 +7,8 @@
 // the room to the stand. The call sheet: what the director told each actor
 // before the camera rolled. No times: each direction ends when it is true
 // in the world, and the scene takes its natural length. Where things stand
-// at "action" and at "cut" is its continuity (bring_in_continuity.mjs);
-// its marks are bring_in_marks.mjs.
+// at "action" and at "cut" is its continuity (entering_house_continuity.mjs);
+// its marks are entering_house_marks.mjs.
 //
 //   Husband: you're just inside the door, the bagged tree trailing behind you
 //            by its butt, your eyes on the stand you're making for. Drag it in,
@@ -51,8 +51,8 @@ import * as dog from "../actors/dog.mjs";
 import * as cat from "../actors/cat.mjs";
 import * as wife from "../actors/wife.mjs";
 import * as operator from "../crew/indoor_operator.mjs";
-import * as continuity from "./bring_in_continuity.mjs";
-import { CAT_WAY, CAT_FACING, throughTheArch, WIFE_STANCE, WIFE_BACK } from "./bring_in_marks.mjs";
+import * as continuity from "./entering_house_continuity.mjs";
+import { CAT_WAY, CAT_FACING, throughTheArch, WIFE_STANCE, WIFE_BACK } from "./entering_house_marks.mjs";
 import { SPOTS } from "../world/places.mjs";
 import { saw } from "../world/cues.mjs";
 import { dist } from "../world/ground.mjs";

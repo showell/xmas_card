@@ -6,7 +6,7 @@
 //
 //   node v4/tools/run.mjs [every]
 import { run } from "../world/sim.mjs";
-import * as scene from "../scenes/arrival.mjs";
+import * as scene from "../scenes/truck_arrival.mjs";
 
 const every = Number(process.argv[2] ?? 0.5);
 const out = run(scene);

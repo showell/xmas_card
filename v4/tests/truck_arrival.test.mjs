@@ -34,7 +34,7 @@ import { rig } from "../draw/dog/rig.mjs";
 import { eyesShown } from "../draw/dog/eyes.mjs";
 import { project } from "../crew/projection.mjs";
 import { lowest, ends } from "../props/tree.mjs";
-import * as scene from "../scenes/arrival.mjs";
+import * as scene from "../scenes/truck_arrival.mjs";
 import { quickness } from "../actors/husband/limits.mjs";
 
 const take = run(scene), F = take.frames;

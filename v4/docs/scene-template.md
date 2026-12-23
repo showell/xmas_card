@@ -43,7 +43,7 @@ The rule that came out of this, and that the next scenes must keep, is **one geo
 
 ## Layer two: the premise and the call sheet
 
-A scene's premise is small, and it's worth stating in a sentence before any code: *he brings the tree home; the household reacts; he gets it off the truck and partway to the house, and it's heavier than he thought.* Everything else in the call sheet (`scenes/arrival.mjs`) serves that sentence.
+A scene's premise is small, and it's worth stating in a sentence before any code: *he brings the tree home; the household reacts; he gets it off the truck and partway to the house, and it's heavier than he thought.* Everything else in the call sheet (`scenes/truck_arrival.mjs`) serves that sentence.
 
 The call sheet is written the way a director talks. For each actor it lists directions in order, each one a task, perhaps waiting on a cue:
 
@@ -56,7 +56,7 @@ The call sheet is written the way a director talks. For each actor it lists dire
 
 **Retakes say what must already be true when an event happens.** When the tree is off the truck, the dog must already be lying on his mark, and she must already have shut the door. If not, the director calls "Cut! Re-take!", and the sim stops with the event, the time and the expectation. This is the right home for story constraints that are *causal* but not *cues*. A retake states what the story needs, never a coincidence. The early mistake worth remembering: a call-sheet rule said the dog must be on all fours when the tree goes down. Your correction: *"the only rule that I ever made was that the dog was supposed to follow the owner with eyes in a natural way. This should have always been independent physics."* A retake that pins down an actor's nature, rather than the story's need, is a bug in the call sheet.
 
-**Continuity closes the scene.** `arrival_continuity.mjs` says where everything is at "action" and where it is at "cut". The next scene starts from the cut, exactly, as a set does between takes.
+**Continuity closes the scene.** `truck_arrival_continuity.mjs` says where everything is at "action" and where it is at "cut". The next scene starts from the cut, exactly, as a set does between takes.
 
 ## Layer three: actors with decision models
 

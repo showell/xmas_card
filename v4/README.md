@@ -6,9 +6,9 @@ and move, one frame at a time, following a call sheet. The scene runs
 once, every frame is stored, and the player only reads the stored frames.
 Every scene has a little name, a slug it gives itself (its `name`), and
 scenes are shot out of order; the editor's cut (`crew/editor.mjs`) puts
-them in sequence. The first, `truck-arrival` (`scenes/arrival.mjs`): from
+them in sequence. The first, `truck-arrival` (`scenes/truck_arrival.mjs`): from
 the truck on the street to the tree set down halfway across the lawn.
-Then `entering-house` (`scenes/bring_in.mjs`), the first indoors: he drags
+Then `entering-house` (`scenes/entering_house.mjs`), the first indoors: he drags
 the tree in, sets it by the stand and pulls his bow, and it springs open.
 
 To add a scene to the card: export its `name` from its call sheet, list
@@ -78,7 +78,7 @@ problem or modelling one thing.
 
 ## The call sheet
 
-A scene (`scenes/arrival.mjs`) is a call sheet: for each actor, a list of
+A scene (`scenes/truck_arrival.mjs`) is a call sheet: for each actor, a list of
 directions `{ do, cue, react, ... }`, each a task, perhaps waiting on a
 cue the actor must perceive (the wife waits for the engine to cut). Cues
 are sounds and events in the world ("the truck stops", "the dog darts",
@@ -100,7 +100,7 @@ down, on his mark, the door shut), never a time, an exact position or a
 coincidence: if the director wouldn't call a retake over it, it isn't one.
 Tests keep the invariants that hold every frame.
 
-Its continuity (`scenes/arrival_continuity.mjs`) is where everything is at
+Its continuity (`scenes/truck_arrival_continuity.mjs`) is where everything is at
 "action" and at "cut", for the next scene.
 
 ## The crew
@@ -176,9 +176,9 @@ of the thing that has it.
 | `furniture/` | each piece of the living room's furniture: its sizes and look, built of blocks (`draw/block.mjs`: its hull and its paint, one geometry), placed by `house/furnishings`: the tree `stand`, the `bookshelf`, the `armchair`, the `side_table`, the `ornament_box`; and what lies flat on the floor, painted with it, no hull: the `rug`, the `dog_bed` |
 | `outside/` | the exterior (`exterior`): `yard`, `road`, `sidewalk`, `driveway`, `walkway`, `hedges`, `neighbours`, `firs` |
 | `crew/` | camera 1: the `tripod`, its `operator` (what he keeps in frame: `kept`; the right edge's `marks`; tall enough: `fits_height`), and the lens (`projection`); indoors, the `indoor_operator` (keeps what he is told in frame, and the pets once they are in it) on a tripod set up anywhere (`tripod` `setUp`); the `editor`, whose cut plays the scenes in order, by name |
-| `scenes/` | each scene's call sheet and its continuity; scene truck-arrival's marks on the lot (`arrival_marks`) and how far she opens the door (`arrival_door`); scene entering-house, the tree comes in (`bring_in`, its `bring_in_continuity` and `bring_in_marks`); the scenes by name, for the player, the tools and the editor (`index`) |
+| `scenes/` | each scene's call sheet and its continuity; scene truck-arrival's marks on the lot (`truck_arrival_marks`) and how far she opens the door (`truck_arrival_door`); scene entering-house, the tree comes in (`entering_house`, its `entering_house_continuity` and `entering_house_marks`); the scenes by name, for the player, the tools and the editor (`index`) |
 | `draw/` | a frame through a camera (`draw`); the actors' figures (`figures`, all four; the house asks for the cat's, seen through his window): `robot/` (`build`, `rig` with `reach`, `figure` drawn with its `pen` from its `limbs`, `torso` and `head`, `walk`), `quadruped/`, `dog/` and `cat/`; helpers (`polygons`, `wall_tiles`, `colour`, `shapes`, `faces_camera`); depth order by construction: `hulls`, `cover_order`, `group` (the husband, truck and tree), `groups` (the frame's groups outdoors); the falling `snow`; indoors (`indoors`): the outdoors through the doorway and windows (`outdoors_through`), the floors and ceilings (`room_surfaces`), then every slab, piece of furniture, body and the tree in the cover order; a block, one geometry for a hull and its paint (`block`); the husband part by part for the cover order (`his_parts`) |
-| `tests/` | invariants: the story's sizes (`story`), the scene's continuity, cues and physics (`arrival`), the camera (`camera`), each model's art (`dog_art`, `robot_art`, `cat_art`), every frame in the cover order and a body beside the truck (`painting`), the cover order (`cover_order`), the dog's nature in a scene of its own, with no truck, tree or door (`dog_anywhere`), scene entering-house (`bring_in`), the editor's cut (`editor`), a decision's effect the scene doesn't list (`effects`) |
+| `tests/` | invariants: the story's sizes (`story`), the scene's continuity, cues and physics (`truck_arrival`), the camera (`camera`), each model's art (`dog_art`, `robot_art`, `cat_art`), every frame in the cover order and a body beside the truck (`painting`), the cover order (`cover_order`), the dog's nature in a scene of its own, with no truck, tree or door (`dog_anywhere`), scene entering-house (`entering_house`), the editor's cut (`editor`), a decision's effect the scene doesn't list (`effects`) |
 | `tools/` | looking and checking (below); `shoot` and `chromium` take the browser tools' pictures, `server` serves v4 to them |
 
 ## The rules

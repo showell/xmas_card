@@ -1,5 +1,5 @@
 // The husband: his body (gait and pose limits) and what he knows how to do.
-// The call sheet (scenes/arrival.mjs) says what to do and when; this says
+// The call sheet (scenes/truck_arrival.mjs) says what to do and when; this says
 // how his body does it, frame by frame. He reads the world as it is and
 // chooses, every frame. How he drives in is the truck's
 // (props/truck_turn.mjs); his routine for the tree is planned

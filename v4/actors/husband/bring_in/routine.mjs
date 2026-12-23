@@ -14,7 +14,7 @@
 //                            head is his own: the call sheet's glances)
 //
 // The marks (where he goes, what is enough) are the scene's
-// (scenes/bring_in_marks.mjs). Metres, in the world.
+// (scenes/entering_house_marks.mjs). Metres, in the world.
 //
 //   PHASES                       the phases, in order
 //   bringIn(marks) -> { seconds, phases: { [name]: [from, to] seconds }, at(t), frames }

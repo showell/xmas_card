@@ -1,6 +1,6 @@
 // The husband's glances, as he works with the tree: his head turns (pose
 // `headTurn`, `headTilt`) to what he would look at, holds a moment, and
-// comes back. He glances when his directions say (scenes/arrival.mjs: at
+// comes back. He glances when his directions say (scenes/truck_arrival.mjs: at
 // the dog, and a look a bit toward the sidewalk, as he drags the tree),
 // and at the dog the first time it gets up (it moved; he notices).
 // He never looks at the camera: the road he looks down is the street to

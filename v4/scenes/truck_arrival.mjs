@@ -3,7 +3,7 @@
 // actor before the camera rolled. No times: each direction ends when it is
 // true in the world, and the scene takes its natural length. Where things
 // stand at "action" and at "cut" is the scene's continuity
-// (arrival_continuity.mjs).
+// (truck_arrival_continuity.mjs).
 //
 //   Husband: on "action", drive in and park; get out; pull the tree off
 //            the bed, take it by the butt and drag it round the truck's
@@ -60,7 +60,7 @@
 // The scene, as the sim reads it (world/sim.mjs):
 //   name                          "truck-arrival"
 //   cast, crew                    each actor's module and its `steps`, the call sheet
-//   start() -> world              the world at "action" (arrival_continuity.mjs)
+//   start() -> world              the world at "action" (truck_arrival_continuity.mjs)
 //   primary(world) -> name        who chooses first this frame
 //   over(world) -> bool           the director calls cut
 //   endState(world)               the continuity at "cut"
@@ -79,13 +79,13 @@ import * as wife from "../actors/wife.mjs";
 import * as dog from "../actors/dog.mjs";
 import * as cat from "../actors/cat.mjs";
 import * as operator from "../crew/operator.mjs";
-import * as continuity from "./arrival_continuity.mjs";
+import * as continuity from "./truck_arrival_continuity.mjs";
 import { SPOTS } from "../world/places.mjs";
 import { heard, saw } from "../world/cues.mjs";
 import { roomToGo } from "../actors/dog/darts_out.mjs";
 import { reachesKnob } from "../actors/wife.mjs";
-import { TWO_FEET, fromDriveway, OUT_TOWARD, allOnTheLawn, turnsIn } from "./arrival_marks.mjs";
-import { DOOR_OPEN, FLICK } from "./arrival_door.mjs";
+import { TWO_FEET, fromDriveway, OUT_TOWARD, allOnTheLawn, turnsIn } from "./truck_arrival_marks.mjs";
+import { DOOR_OPEN, FLICK } from "./truck_arrival_door.mjs";
 export { WIDE as camera } from "../crew/tripod.mjs";
 export { rolling } from "../crew/operator.mjs";
 import { stepDoor } from "../house/door_opening.mjs";
