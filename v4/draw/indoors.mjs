@@ -30,6 +30,7 @@ import { paint as paintBall, hull as ballHull } from "../props/ornament.mjs";
 import { apart } from "../world/boxes.mjs";
 import { ORNAMENTS } from "../furniture/ornament_box.mjs";
 import { roomSurfaces } from "./room_surfaces.mjs";
+import { sky } from "./sky.mjs";
 
 const INSIDE_WALL = "#efe0c0", DOOR = "#6e3524", SHADE = "#f3dca0";
 
@@ -44,9 +45,7 @@ const treeHullOf = (tr) => { const key = JSON.stringify(tr); if (treeKept.key !=
 const shadeBlock = (w) => block("shade", { c: [(w.x0 + w.x1) / 2, (w.y1 + shadeBottom(w)) / 2, PLAN.F + 0.08], u: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], h: [(w.x1 - w.x0) / 2, (w.y1 - shadeBottom(w)) / 2, 0.005] });
 
 export function drawIndoors(f, camera, ctx, W, H) {
-  const sky = ctx.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, "#8fa9c4"); sky.addColorStop(1, "#dfe7ef");
-  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  sky(ctx, W, H);
   for (const p of paintOrderIndoors(f, camera, W, H)) p.draw(ctx);
 }
 

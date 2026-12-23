@@ -26,6 +26,7 @@ import * as house from "../house/house.mjs";
 import { figure } from "./figures.mjs";
 import { outdoorGroups } from "./groups.mjs";
 import { snow } from "./snow.mjs";
+import { sky } from "./sky.mjs";
 
 // The figures of whoever stands just inside the front doorway (indoors,
 // within the hall's width, less than 4 m behind the door), for the house to
@@ -37,9 +38,7 @@ function insideDoorway(cam, f) {
 }
 
 export function drawFrame(f, camera, ctx, W, H) {
-  const sky = ctx.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, "#8fa9c4"); sky.addColorStop(1, "#dfe7ef");
-  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  sky(ctx, W, H);
   for (const p of paintOrder(f, camera, W, H)) p.draw(ctx);
   snow(ctx, W, H, f.t);
 }

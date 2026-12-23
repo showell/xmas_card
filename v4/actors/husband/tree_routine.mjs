@@ -36,6 +36,7 @@ import { dragFrameAt } from "./drag_frame_at.mjs";
 import { armsInto } from "./routine_arms.mjs";
 import { stancePose } from "./stance_pose.mjs";
 import { SCALE } from "./size.mjs";
+import { phasesOf } from "./phases.mjs";
 import { DT } from "../../world/clock.mjs";
 import { EASE, lerp } from "../../world/milestones.mjs";
 import { inTurn, bothStepping } from "../../world/footing.mjs";
@@ -114,9 +115,6 @@ export function routine(park, toward, till) {
     if (reach > 0) armsInto(pose, body, { t, parked, his, df, A, B, u, reach, lifting });
     return { body, pose, tree, sounds, phase: step };
   }
-  // Each phase's seconds, from its first frame to the first frame of the next.
-  const firsts = [];
-  for (let n = 0, t = 0; t <= seconds + 1e-9; n++, t = n * DT) { const p = at(t).phase; if (firsts[p] === undefined) firsts[p] = t; }
-  const phases = Object.fromEntries(PHASES.map((name, i) => [name, [firsts[i], firsts[i + 1] ?? seconds + DT]]));
+  const phases = phasesOf(PHASES, (t) => at(t).phase, seconds);
   return { seconds, phases, falls: [letGo, letGo + dropSeconds], at };
 }

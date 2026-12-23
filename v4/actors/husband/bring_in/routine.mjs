@@ -32,6 +32,7 @@ import { inTheWay } from "./in_the_way.mjs";
 import { pullsBow } from "./pulls_bow.mjs";
 import { poseFrom, speedOf } from "../pose_from.mjs";
 import { dragFrameAt } from "../drag_frame_at.mjs";
+import { phasesOf } from "../phases.mjs";
 
 export const PHASES = ["drags it in", "sets it by the stand", "goes to the bow", "pulls the bow", "looks over the job"];
 const P = Object.fromEntries(PHASES.map((n, i) => [n, i]));
@@ -56,9 +57,7 @@ export function bringIn(marks) {
   add_(walksRound(standing(last()), [bow.at], P["goes to the bow"], bow.heading, inTheWay(lying)));
   add_(pullsBow(last(), bow.back, P["pulls the bow"]));
   for (let s = DT; s <= LOOKS + 1e-9; s += DT) frames.push({ ...standing(last()), step: P["looks over the job"], sounds: [], events: [], springs: false });
-  const seconds = (frames.length - 1) * DT, firsts = [];
-  frames.forEach((f, i) => { if (firsts[f.step] === undefined) firsts[f.step] = i * DT; });
-  const phases = Object.fromEntries(PHASES.map((name, i) => [name, [firsts[i], firsts[i + 1] ?? seconds + DT]]));
+  const seconds = (frames.length - 1) * DT, phases = phasesOf(PHASES, (t, n) => frames[n].step, seconds);
   // (Played quicker, between two frames: the two blended, drag_frame_at.mjs; what a frame does to
   // the world, the bow, its sounds and events, only on the frame itself.)
   const at = (t) => {

@@ -15,12 +15,12 @@
 import { DT } from "../../../world/clock.mjs";
 import { EASE, lerp } from "../../../world/milestones.mjs";
 import { rightOf, turnTo } from "../../../world/ground.mjs";
-import { add, mul, sub, len } from "../../../world/vectors.mjs";
+import { add, mul } from "../../../world/vectors.mjs";
 import { HIP, FOOT, bodyAt } from "../lifting_body.mjs";
-import { LIFT, STRIDE } from "../footwork.mjs";
-import { swinging, inTurn, bothStepping } from "../../../world/footing.mjs";
+import { LIFT } from "../footwork.mjs";
+import { inTurn, bothStepping } from "../../../world/footing.mjs";
 import { hipFor, hang, hangRight, elbowBack } from "../drag_stance.mjs";
-import { walkAlong } from "../walk_along.mjs";
+import { walkAlong, played } from "../walk_along.mjs";
 import { findWay } from "../../../world/ways.mjs";
 
 // A step, walking briskly (he is hasty), seconds; a step of the turn, and the most it turns him, radians.
@@ -34,15 +34,8 @@ function upright(step, hips, heading, feet, lift, walked, tree) {
 export const standing = (f) => upright(f.step, f.hips, f.heading, f.feet, [0, 0], f.walked, f.tree);
 
 export function walksTo(from, way, step, face) {
-  const out = [], walk = walkAlong([from.hips, ...way], { hips: from.hips, heading: from.heading, feet: from.feet }, 1, WALK_STEP), S = walk.states;
-  let walked = from.walked, was = from.hips;
-  for (let s = DT; s <= walk.seconds + 1e-9; s += DT) {
-    const i = Math.min(S.length - 2, Math.floor(s / WALK_STEP - 1e-9)), u = Math.min(1, s / WALK_STEP - i), a = S[i], b = S[i + 1], e = EASE(u);
-    const { feet, lift } = swinging(a.feet, b.feet, b.foot, e, LIFT);
-    const hips = lerp(a.hips, b.hips, u);
-    walked += len(sub(hips, was)); was = hips;
-    out.push(upright(step, hips, lerp(a.heading, b.heading, e), feet, lift, walked, from.tree));
-  }
+  const walk = walkAlong([from.hips, ...way], { hips: from.hips, heading: from.heading, feet: from.feet }, 1, WALK_STEP);
+  const out = played(walk, WALK_STEP, from.walked, from.hips).map((p) => upright(step, p.hips, p.heading, p.feet, p.lift, p.walked, from.tree));
   const last = out[out.length - 1] ?? standing({ ...from, step });
   return face === undefined ? out : [...out, ...turnsTo(last, face, step)];
 }

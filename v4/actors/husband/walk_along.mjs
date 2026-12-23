@@ -11,12 +11,17 @@
 //   NEAR_REVERSAL   radians
 //     states: [stand, ...{ hips, heading, feet, foot }] after each step
 //   cut(way, s) -> way   cut short at `s` metres along it
+//   played(walk, stepTime, walked, was) -> [{ hips, heading, feet, lift, walked }]   a walk
+//     (walkAlong's) frame by frame, from DT on: `walked` the metres his hips had come, `was`
+//     where they were the frame before
 
-import { lerp } from "../../world/milestones.mjs";
-import { headingOf, turnTo, rightOf } from "../../world/ground.mjs";
+import { DT } from "../../world/clock.mjs";
+import { EASE, lerp } from "../../world/milestones.mjs";
+import { swinging } from "../../world/footing.mjs";
+import { headingOf, turnTo, rightOf, legsOf } from "../../world/ground.mjs";
 import { add, sub, mul, len } from "../../world/vectors.mjs";
 import { FOOT } from "./lifting_body.mjs";
-import { STRIDE, PIVOT } from "./footwork.mjs";
+import { STRIDE, PIVOT, LIFT } from "./footwork.mjs";
 
 export function cut(way, s) {
   const out = [way[0]];
@@ -28,11 +33,23 @@ export function cut(way, s) {
   return out;
 }
 
+export function played(walk, stepTime, walked, was) {
+  const S = walk.states, out = [];
+  for (let s = DT; s <= walk.seconds + 1e-9; s += DT) {
+    const i = Math.min(S.length - 2, Math.floor(s / stepTime - 1e-9)), u = Math.min(1, s / stepTime - i), a = S[i], b = S[i + 1], e = EASE(u);
+    const { feet, lift } = swinging(a.feet, b.feet, b.foot, e, LIFT);
+    const hips = lerp(a.hips, b.hips, u);
+    walked += len(sub(hips, was)); was = hips;
+    out.push({ hips, heading: lerp(a.heading, b.heading, e), feet, lift, walked });
+  }
+  return out;
+}
+
 // A turn this close to a full about-turn has no short way round, radians (30 degrees).
 export const NEAR_REVERSAL = Math.PI / 6;
 
 export function walkAlong(way, stand, first, stepTime, stride = STRIDE, turning) {
-  const legs = way.slice(1).map((p, i) => len(sub(p, way[i]))), total = legs.reduce((a, b) => a + b, 0);
+  const { legs, total } = legsOf(way);
   const along = (s) => { for (let i = 0; i < legs.length; i++) { if (s <= legs[i] + 1e-9 || i === legs.length - 1) return lerp(way[i], way[i + 1], Math.min(1, s / legs[i])); s -= legs[i]; } };
   const n = Math.ceil(total / stride - 1e-9), states = [stand];
   let h = stand.heading;

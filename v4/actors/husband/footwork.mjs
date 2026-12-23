@@ -27,7 +27,7 @@
 import { SIZE as TRUCK } from "../../props/truck_size.mjs";
 import { HALF_WIDTH } from "../../props/truck_art.mjs";
 import { lerp } from "../../world/milestones.mjs";
-import { headingOf, turnTo, rightOf } from "../../world/ground.mjs";
+import { headingOf, turnTo, rightOf, legsOf } from "../../world/ground.mjs";
 import { add, sub, mul, len } from "../../world/vectors.mjs";
 import { FOOT, feetBeside } from "./lifting_body.mjs";
 import { swinging } from "../../world/footing.mjs";
@@ -52,7 +52,7 @@ export function planSteps(stance) {
   // wheel, then in to the corner, his hips beside that footprint as he comes in.
   const P = [-0.9 - CORNER_CLEAR, END - CORNER_CLEAR], lineX = DOOR[0], turnIn = [lineX, END + 0.05];
   const inward = headingOf(sub(P, turnIn)), hipsP = add(P, mul(rightOf(inward), FOOT)), way = [DOOR, turnIn, hipsP];
-  const legs = way.slice(1).map((p, i) => len(sub(p, way[i]))), total = legs.reduce((a, b) => a + b, 0);
+  const { legs, total } = legsOf(way);
   const along = (s) => { for (let i = 0; i < legs.length; i++) { if (s <= legs[i] || i === legs.length - 1) return { p: lerp(way[i], way[i + 1], Math.min(1, s / legs[i])), h: headingOf(sub(way[i + 1], way[i])) }; s -= legs[i]; } };
   // Whole steps, rounded up, his left foot last: the first foot is whichever makes it so.
   const n = Math.ceil(total / STRIDE - 1e-9), first = n % 2 === 1 ? 0 : 1;
