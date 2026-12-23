@@ -31,7 +31,7 @@ const STANDING = 52, LOWEST = 40, LEAN_MOST = 0.7;
 // level and a little back, working over a counter (lower, a forearm reaching over a worktop would
 // dip into it).
 export const ELBOWS = { down: [-0.3, -1, 0.25], out: [-0.3, 0, 1] };
-export const PLANNED = Object.fromEntries(["hands", "lean", "hip", "headTilt", ...[0, 1].flatMap((i) => ["x", "y", "s", "ex", "ey", "es"].map((k) => `h${i}${k}`))].map((k) => [k, Infinity]));
+export const PLANNED = Object.fromEntries(["hands", "lean", "hip", "headTilt", "mouth", ...[0, 1].flatMap((i) => ["x", "y", "s", "ex", "ey", "es"].map((k) => `h${i}${k}`))].map((k) => [k, Infinity]));
 
 export const toWorld = (me, [f, u, s]) => { const dx = Math.sin(me.heading), dz = Math.cos(me.heading); return [me.x + f * dx + s * dz, u, me.z + f * dz - s * dx]; };
 

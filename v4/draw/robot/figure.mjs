@@ -39,7 +39,7 @@ export function robotFigure(cam, o, pose, look) {
   const far = (side) => towardCamera(torsoMid, normal(torsoAt, 0, 0, side), cam.C) < 0;
   limbParts(parts, P, R, S, look, far);
   torsoPart(parts, P, S, T, torsoAt, look, normal, shows);
-  headPart(parts, P, S, H, headAt, look, normal, shows, cam);
+  headPart(parts, P, S, H, headAt, look, normal, shows, cam, pose.mouth ?? 0);
   return { parts, d: cam.depth([o.x, 0.7, o.z]), draw: (ctx) => {
     if (!P.scr(middle)) return;
     parts.sort((a, b) => b.d - a.d);

@@ -3,7 +3,8 @@
 // on the faces turned to us, the eyes (they stand a little proud of the
 // face), his mouth (her glasses and smile), the back of the head.
 //
-//   headPart(parts, P, S, H, headAt, look, normal, shows, cam)   pushes { name: "head", d, draw(ctx) }
+//   headPart(parts, P, S, H, headAt, look, normal, shows, cam, mouth)   pushes { name: "head", d, draw(ctx) }
+//     mouth: 0 shut (his line, her smile) .. 1 wide open (speaking: an open mouth, dark, as tall as it is open)
 
 import { limb } from "../shapes.mjs";
 import { towardCamera } from "../faces_camera.mjs";
@@ -11,7 +12,7 @@ import { towardCamera } from "../faces_camera.mjs";
 // His head's corners rounded this much, his units; his eyes look this far out to either side of his face, radians.
 const HIS_HEAD_ROUND = 10, EYE_OUT = 0.5;
 
-export function headPart(parts, P, S, H, headAt, look, normal, shows, cam) {
+export function headPart(parts, P, S, H, headAt, look, normal, shows, cam, mouth = 0) {
   const { scr, depth, px, lw, poly, dot, ring, roundedBox } = P;
   const hD = S.headDepth / 2, hW = S.headW / 2, hH = S.headH, headMid = headAt(0, S.neck + hH / 2, 0);
   parts.push({ name: "head", d: depth(headMid), draw: (ctx) => {
@@ -47,7 +48,11 @@ export function headPart(parts, P, S, H, headAt, look, normal, shows, cam) {
       const s = 7 * side;
       if (look.wife) poly(ctx, ring(box, hD + 2.5, 15, s, 8), null, "#2b2b2b");
     }
-    if (faceOn > 0.1) {
+    if (faceOn > 0.1 && mouth > 0.05) {
+      // Speaking: an open mouth where the smile (or his line) is, as tall as it is open.
+      const m = Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * 2 * Math.PI; return box(hD + 0.5, (look.wife ? 7.5 : 6) + Math.sin(a) * (0.8 + 3.2 * mouth), Math.cos(a) * 3.5); });
+      poly(ctx, m, "#3a1414", "#2b2b2b");
+    } else if (faceOn > 0.1) {
       if (look.wife) {
         poly(ctx, [box(hD + 2.5, 15, -1), box(hD + 2.5, 15, 1)], null, "#2b2b2b");
         const smile = Array.from({ length: 9 }, (_, i) => { const t = 0.2 + ((Math.PI - 0.4) * i) / 8; return box(hD + 0.5, 9 - 4 * Math.sin(t), 4 * Math.cos(t)); });

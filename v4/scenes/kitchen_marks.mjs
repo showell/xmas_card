@@ -12,7 +12,7 @@
 //   AT_OVEN     her place beside the oven's door (west of it, clear of its swing and of the
 //               steam that rises in front of it), facing a little east of north toward it
 //               (actors/wife/sees_to_oven.mjs)
-//   CALLING     the way she faces to call him: toward the doorway into the hall
+//   CALLING     the way she faces to call him: toward him, by the tree, through the wall
 //   TIMER       the oven's timer at "action", seconds (it was set before the scene)
 //   BIN, AT_BIN, CLOTH, WIPING, MITTS, AT_MITTS, READY   her chores' marks (below)
 //   CAMERA      the one set-up: a tripod on the east wall by the doorway, aimed along the
@@ -27,6 +27,7 @@ import { OVEN } from "../house/oven_works.mjs";
 import { HEIGHT as TIN } from "../props/tin.mjs";
 import { setUp, INDOORS } from "../crew/tripod.mjs";
 import { headingTo } from "../world/ground.mjs";
+import { SPOTS } from "../world/places.mjs";
 
 const K = PLAN.kitchen, counter = PLAN.fixtures.find((p) => p.name === "counter"), fridge = PLAN.fixtures.find((p) => p.kind === "fridge");
 const top = COUNTER.tall, front = counter.at[1] - COUNTER.deep / 2;
@@ -60,7 +61,10 @@ const ovenFront = OVEN.at[1] - OVEN_SIZE.deep / 2;
 // (She comes up to it from behind, straight in, and stops a few centimetres short.)
 export const AT_OVEN = { stance: [OVEN.at[0] - OVEN_SIZE.door.across / 2 - 0.35, ovenFront - 0.4], facing: 0.3 };
 const DOORWAY = PLAN.openings.kitchen, DOORWAY_B = DOORWAY.b;
-export const CALLING = headingTo(AT_OVEN.stance, [DOORWAY.x, (DOORWAY.a + DOORWAY.b) / 2]);
+// Toward him, through the wall: he is by the tree, in the living room's north-east corner, almost
+// due east of her (Steve 12-23: calling toward the doorway, "she's technically facing the wrong
+// way"); on the split screen, toward his half.
+export const CALLING = headingTo(AT_OVEN.stance, SPOTS["the stand"]);
 
 // (So that she calls him a moment after he has hung the twelfth ball, beside her in the split screen,
 // and stepped back from his work: the story's "only then does the turkey call come"
