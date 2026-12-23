@@ -16,14 +16,17 @@
 //   Wife:    you've just taken the cat's food out of the fridge, and you're on
 //            your way to the counter with it, where the cat's bowl is (the dog's
 //            is there too, filled). Open the tin and plop it into the cat's bowl,
-//            and set it down. You don't rush, but you're efficient. When the
+//            and set it down. You don't rush, but you're efficient. Then clear
+//            up (the tin and its lid in the bin), and wipe the counter till the
+//            timer buzzes. When the
 //            oven's timer buzzes, see to it: shut it off, and open the oven
 //            carefully, only part way, standing to its side, not leaning into
 //            the steam; take a look; close it gently. Then call him: "Honey, please help me with
 //            the oven!"
 //
-//   Camera:  steady, on the east wall just north of the doorway: keep her, the
-//            bowls and the oven in frame, the steam over it too.
+//   Camera:  steady, on the east wall just north of the doorway: keep her and
+//            the bowls in frame while she does her chores; when the timer buzzes,
+//            her and the oven, the steam over it too.
 //
 // Why (Steve 12-23): the pets' food, ready on the counter, sets up a later
 // scene; the steam foreshadows the comedy to come; and her call takes him out
@@ -37,46 +40,59 @@
 
 import * as wife from "../actors/wife.mjs";
 import * as operator from "../crew/operator.mjs";
-import { FEEDING, AT_OVEN, CALLING, THE_BOWLS, THE_OVEN } from "./kitchen_marks.mjs";
+import { FEEDING, AT_OVEN, CALLING, THE_BOWLS, THE_OVEN, BIN, AT_BIN, WIPING, AT_MITTS, READY } from "./kitchen_marks.mjs";
 import { heard } from "../world/cues.mjs";
 import { step as stepOven } from "../house/oven_works.mjs";
 import { step as stepSteam } from "../props/steam.mjs";
 import { step as stepFood } from "../props/food.mjs";
+import { step as stepTin } from "../props/tin.mjs";
 import { firstCollisionIndoors } from "../world/solids_indoors.mjs";
 import { drawIndoors } from "../draw/indoors.mjs";
-import { tin, lid, plop, oven, says } from "../world/effects.mjs";
+import { tin, lid, plop, oven, mitts, cloth, says } from "../world/effects.mjs";
 
 export const name = "kitchen";
 export const draw = drawIndoors;
 // The split screen's left half, alone or beside scene decorating (draw/split.mjs).
 export const half = "left";
-export const free = [stepOven, stepSteam, stepFood];
-export const effects = { tin, lid, plop, oven, says };
+export const free = [stepOven, stepSteam, stepFood, stepTin];
+export const effects = { tin, lid, plop, oven, mitts, cloth, says };
 export const collision = firstCollisionIndoors;
 export const rolling = () => true;
 
 export const WORDS = "Honey, please help me with the oven!";
 // Her call, heard all through the house (in the living room too: scene decorating, world/next_room.mjs).
 export const CALL = "she calls him";
+const BUZZ = "the oven timer buzzes";
 
 export const cast = {
   wife: { ...wife, steps: [
     { do: "feeds the cat", marks: FEEDING },
-    { do: "sees to the oven", marks: AT_OVEN, cue: heard("the oven timer buzzes"), react: 0.3 },
+    // Her chores while the turkey finishes (Steve 12-23: never "completely frozen in time").
+    { do: "picks up", what: ["tin", "lid"], stance: FEEDING.stance, facing: FEEDING.facing, edge: FEEDING.edge },
+    { do: "throws away", what: ["tin", "lid"], ...AT_BIN, into: BIN },
+    { do: "wipes the counter", ...WIPING, until: BUZZ },
+    { do: "sees to the oven", marks: AT_OVEN, cue: heard(BUZZ), react: 0.3 },
     { do: "calls", words: WORDS, facing: CALLING, sound: CALL },
+    // The mitts to hand, ready for him.
+    { do: "picks up", what: ["left mitt", "right mitt"], ...AT_MITTS, edge: FEEDING.edge },
+    { do: "carries to", what: ["left mitt", "right mitt"], stance: READY.stance, facing: CALLING },
   ] },
 };
 
 export const crew = {
   operator: { ...operator, steps: [
-    { do: "frames", keep: ["wife", THE_BOWLS, THE_OVEN], fov: 50, ease: 0.6 },
+    // Her chores (the bowls, the bin, the counter): her and the bowls; the oven, by the lens, would
+    // keep the frame wide and her small in it.
+    { do: "frames", keep: ["wife", THE_BOWLS], fov: 50, ease: 0.8, until: heard(BUZZ) },
+    // The timer: her and the oven, the steam over it.
+    { do: "frames", keep: ["wife", THE_OVEN], fov: 50, ease: 0.8, cue: heard(BUZZ) },
   ] },
 };
 
 export const retakes = {
   "the oven timer buzzes": [
     { expect: "the cat's food is in its bowl", holds: (w) => w.bowls.cat.food === "cat food" },
-    { expect: "the tin is set down", holds: (w) => Math.abs(w.tin.at[1] - FEEDING.tinAt[1]) < 1e-6 },
+    { expect: "the empty tin and its lid are in the bin", holds: (w) => w.tin === null && w.lid === null },
   ],
   "she calls him": [
     { expect: "the oven is shut", holds: (w) => w.oven.door === 0 },

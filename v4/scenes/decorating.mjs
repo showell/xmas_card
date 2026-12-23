@@ -22,7 +22,9 @@
 //            arch by the front door: not rushed, but you heard her.
 //   Dog:     you've scooted off your bed toward the bookcase. Lie there and
 //            follow each ornament with your eyes from his hand to the tree,
-//            like a ball, and then his face on the way back for the next.
+//            like a ball, and then his face on the way back for the next. When
+//            she calls from the kitchen, look the way it came, then at him as
+//            he turns to go.
 //   Cat:     you're perched on the armchair's arm, facing the action. Alert but
 //            coy: follow him with your eyes; an ear twitch now and then, your
 //            tail at a rustle; don't draw attention.
@@ -68,7 +70,12 @@ export const cast = {
     // quickly but not rushed").
     { do: "turns toward", to: "arch, front end", cue: heard(CALL), react: 0.5, interrupts: true },
   ] },
-  dog: { ...dog, steps: [{ do: "watches", what: "what his owner holds" }] },
+  dog: { ...dog, steps: [
+    { do: "watches", what: "what his owner holds" },
+    // Her call: his eyes go the way it came, through the arch, and then to his owner as he turns to go.
+    { do: "watches", what: "arch, front end", cue: heard(CALL), react: 0.3, interrupts: true },
+    { do: "watches", what: "husband", cue: saw("he turns to go"), react: 0.3 },
+  ] },
   cat: { ...cat, steps: [{ do: "keeps an eye on", subject: "husband", coy: true }] },
 };
 

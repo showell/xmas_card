@@ -44,14 +44,16 @@ test("Steve: \"The scene starts with the dog's food bowl already on the counter 
   assert.ok(!f.tin.open && f.tin.at[1] > BOWLS.cat.at[1] + 0.05, "the tin isn't in her hand, shut");
 });
 
-test("Steve: \"She efficiently opens the cat food tin and plops it into the cat bowl\": open first, then the food in the cat's bowl; the tin and its lid set down", () => {
+test("Steve: \"She efficiently opens the cat food tin and plops it into the cat bowl\": open first, then the food in the cat's bowl; the tin and its lid set down, and later in the bin", () => {
   const opens = when("she opens the tin"), plops = when("the cat's food plops into its bowl");
   assert.ok(opens > 0 && plops > opens, "the food plops before the tin is open");
   for (const f of F.slice(0, plops)) assert.equal(f.bowls.cat.food, null, `the cat's bowl has food before it plops, at ${f.t} s`);
   const last = F[F.length - 1];
   assert.equal(last.bowls.cat.food, "cat food");
   assert.equal(last.bowls.dog.food, "kibble");
-  assert.ok(last.tin.open && last.lid?.flat, "the tin and its lid aren't set down");
+  // Set down open, then cleared up: in the bin.
+  assert.ok(F.some((f) => f.tin?.open && !f.tin.flight && f.lid?.flat), "the tin and its lid are never set down");
+  assert.ok(last.tin === null && last.lid === null, "the tin and its lid aren't in the bin");
 });
 
 test("Steve: \"She does not rush\": never faster than her walk", () => {

@@ -33,12 +33,13 @@ import * as dogBed from "../furniture/dog_bed.mjs";
 import * as fridge from "../furniture/fridge.mjs";
 import * as counter from "../furniture/counter.mjs";
 import * as oven from "../furniture/oven.mjs";
+import * as bin from "../furniture/bin.mjs";
 
 // Half a wall's thickness (house/slabs.mjs THICK), and a hair: what stands against a wall stands clear of it.
 const WALL_HALF = 0.07;
 
 // (Every kind of piece indoors, the kitchen's fixtures too: house/kitchen.mjs places them.)
-export const KINDS = { stand, bookshelf, armchair, "side table": sideTable, rug, "ornament box": ornamentBox, "dog's bed": dogBed, fridge, counter, oven };
+export const KINDS = { stand, bookshelf, armchair, "side table": sideTable, rug, "ornament box": ornamentBox, "dog's bed": dogBed, fridge, counter, oven, bin };
 
 export function furnish({ x0, x1, z0, z1 }) {
   const pieces = [

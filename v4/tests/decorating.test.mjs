@@ -55,9 +55,10 @@ test("a ball in his hand is at his hand, by its hook, every frame he holds it", 
 // His neck turns at most so fast (neck.mjs NECK.rate): after his eyes are given somewhere new, this long to get there, seconds.
 // He looks where he perceives it: where it was in the frame before (README, The frame).
 const CATCH_UP = 0.5;
-test("Steve: the dog's eyes \"follow the ornaments from hand to tree\", then his owner's face on the way back", () => {
+test("Steve: the dog's eyes \"follow the ornaments from hand to tree\", then his owner's face on the way back, till her call", () => {
   let since = 0, was = null;
-  for (let i = 1; i < F.length; i++) {
+  const called = F.findIndex((f) => (f.actors.dog.heardSoFar ?? []).includes(CALL));
+  for (let i = 1; i < (called < 0 ? F.length : called); i++) {
     const f = F[i], seen = F[i - 1], d = f.actors.dog, o = held(seen), lingering = (seen.ornaments ?? []).find((x) => !x.held && f.t - x.hungAt < 0.4);
     const what = o ? `ball ${o.i}` : lingering ? `ball ${lingering.i}` : "his owner";
     if (what !== was) { was = what; since = f.t; }

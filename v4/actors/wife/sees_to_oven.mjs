@@ -32,8 +32,9 @@ export const seesToOven = (gait) => ({
   "sees to the oven"(me, view, s, mem) {
     const m = s.marks, free = { pose: { hands: 0, lean: 0, hip: 52, headTilt: 0 }, poseRates: PLANNED };
     if (!mem.there) {
-      // (Off from where she stands first, a step back the way she came at it, then to her place.)
-      mem.points = mem.points ?? [[(me.x + m.stance[0]) / 2 - Math.sin(me.heading) * 0.15, (me.z + m.stance[1]) / 2 - Math.cos(me.heading) * 0.15], m.stance];
+      // (Up to her place from behind it, straight in: walking along the counter to it, her arm on its
+      // side would catch its edge.)
+      mem.points = mem.points ?? [[m.stance[0] - Math.sin(m.facing) * 0.35, m.stance[1] - Math.cos(m.facing) * 0.35], m.stance];
       const out = followPath(me, mem.points, mem, WALK, gait);
       if (out.done) mem.there = true;
       else return { walk: out, ...free };

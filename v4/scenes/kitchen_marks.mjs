@@ -14,6 +14,7 @@
 //               (actors/wife/sees_to_oven.mjs)
 //   CALLING     the way she faces to call him: toward the doorway into the hall
 //   TIMER       the oven's timer at "action", seconds (it was set before the scene)
+//   BIN, AT_BIN, CLOTH, WIPING, MITTS, AT_MITTS, READY   her chores' marks (below)
 //   CAMERA      the one set-up: a tripod on the east wall by the doorway, aimed along the
 //               north wall's work, framed for the split screen's left half (aspect 9/8)
 //   THE_BOWLS, THE_OVEN   the operator's marks (crew/operator/subjects.mjs): the bowls; the oven
@@ -56,7 +57,8 @@ export const FEEDING = {
 const ovenFront = OVEN.at[1] - OVEN_SIZE.deep / 2;
 // (Worked out on the napkin: from here the least bends that reach the button and the handle, shut and
 // open, are all within hers, and her head, bent deepest, stays a hand west of the steam's edge.)
-export const AT_OVEN = { stance: [OVEN.at[0] - OVEN_SIZE.door.across / 2 - 0.35, ovenFront - 0.43], facing: 0.3 };
+// (She comes up to it from behind, straight in, and stops a few centimetres short.)
+export const AT_OVEN = { stance: [OVEN.at[0] - OVEN_SIZE.door.across / 2 - 0.35, ovenFront - 0.4], facing: 0.3 };
 const DOORWAY = PLAN.openings.kitchen, DOORWAY_B = DOORWAY.b;
 export const CALLING = headingTo(AT_OVEN.stance, [DOORWAY.x, (DOORWAY.a + DOORWAY.b) / 2]);
 
@@ -64,7 +66,24 @@ export const CALLING = headingTo(AT_OVEN.stance, [DOORWAY.x, (DOORWAY.a + DOORWA
 // and stepped back from his work: the story's "only then does the turkey call come"
 // (docs/story/characters.md); tests/decorating.test.mjs holds the order. She has the cat's food
 // down at about 7.4 s, and waits on the turkey.)
-export const TIMER = 18.8;
+export const TIMER = 19.5;
+
+// Her chores while the turkey finishes: the tin and its lid into the bin (from her place at it, south-
+// east of it, facing it); the counter wiped where she worked, round and round till the timer buzzes;
+// and once she has called him, the mitts, lying at the counter's end by the oven, to hand.
+export const BIN = PLAN.fixtures.find((p) => p.kind === "bin");
+// (South-east of it, facing it: her right arm clear of the fridge's handles beside it.)
+const binStance = [BIN.at[0] + 0.4, BIN.at[1] - 0.32];
+export const AT_BIN = { stance: binStance, facing: headingTo(binStance, BIN.at) };
+export const CLOTH = { at: [WORK_X + 0.45, top + 0.003, front + 0.1], heading: 0.25 };
+// (A little further back than she works at the bowls: she arrives a few centimetres short of her
+// place, and turning away after, her hanging arms must clear the edge.)
+export const WIPING = { stance: [WORK_X + 0.35, front - 0.48], facing: 0, around: [WORK_X + 0.25, top, front + 0.1], edge: { y: top, z: front } };
+const mittsX = OVEN.at[0] - OVEN_SIZE.across / 2 - 0.15;
+export const MITTS = [-0.08, 0.08].map((dx) => ({ at: [mittsX + dx, top + 0.016, front + 0.12], heading: 0.1, held: false }));
+export const AT_MITTS = { stance: [mittsX, front - 0.42], facing: 0 };
+// Holding the mitts, a step toward the doorway, facing it: ready for him.
+export const READY = { stance: [AT_OVEN.stance[0] + 0.35, AT_OVEN.stance[1] - 0.35] };
 
 // On the east wall just north of the doorway (v3's "in the kitchen's corner by the hall door, looking
 // at the oven and the counter"), at her eyes' height: her in profile at the counter, her hands at

@@ -4,8 +4,10 @@
 // thin disk; set down, it lies flat. Metres and radians.
 //
 //   tin: { at [x, y, z] (its middle), tilt (radians from upright, toward `toward`), toward (a
-//          heading), open }
-//   lid: { at [x, y, z] (its middle), flat (lying on what it is set on) } or null, on the tin
+//          heading), open, flight? (falling: world/flight.mjs, `onto` where it comes to rest) } or
+//          null, thrown away (fallen into the bin)
+//   lid: { at [x, y, z] (its middle), flat (lying on what it is set on), flight? } or null, the same
+//   step(world)                 one frame of the tin's and the lid's fall: into the bin, gone
 //   RADIUS, HEIGHT              the tin's
 //   inHand(hand) -> [x, y, z]   the tin's middle, held upright by its rim in a hand at `hand`
 //                               (her hand just over its top, so it sets down with her forearm clear)
@@ -16,6 +18,7 @@
 //   hull(tin) -> box, lidHull(lid) -> box
 
 import { box } from "../world/boxes.mjs";
+import { stepFlight } from "../world/flight.mjs";
 import { screenPoly, fillPoly, convexHull } from "../draw/polygons.mjs";
 
 export const RADIUS = 0.042, HEIGHT = 0.04;
@@ -62,3 +65,14 @@ export function hull(t) {
   return box(t.at, [s, a, w], [RADIUS, HEIGHT / 2, RADIUS]);
 }
 export const lidHull = (l) => box(l.at, AXES, [RADIUS, 0.003, RADIUS]);
+
+// Falling, each goes on its own momentum and gravity; once at rest, in the bin, it is gone.
+export function step(world) {
+  for (const k of ["tin", "lid"]) {
+    const t = world[k];
+    if (!t?.flight) continue;
+    const w = { x: t.at[0], y: t.at[1], z: t.at[2], flight: { ...t.flight } };
+    stepFlight(w);
+    world[k] = w.flight ? { ...t, at: [w.x, w.y, w.z], flight: w.flight } : null;
+  }
+}

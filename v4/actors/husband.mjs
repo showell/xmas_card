@@ -54,6 +54,7 @@
 //   decorating (scene decorating; husband/decorate/routine.mjs): "decorates", its `marks` the box,
 //     the balls, where each goes and where he may stand
 //   "turns toward"      `to` (a spot's name): straightens up and turns on his feet to face it
+//                       ("he turns to go" as he starts)
 //   A routine direction's `quick` plays it that many times as quick;
 //   its `looking` ("tree": his eyes on it) and `glances` ({ dog, sidewalk, road, tree }: the
 //   share of the way through it he looks) are the director's: his body
@@ -120,10 +121,11 @@ export const tasks = {
   decorates,
   // Called away: he straightens, and turns on his feet to face `to` (a spot's name), at his own pace;
   // a ball in his hand, called away mid-ornament, stays in it.
-  "turns toward"(me, view, s) {
+  "turns toward"(me, view, s, mem) {
+    const started = mem.started ? [] : ((mem.started = true), [{ name: "he turns to go" }]);
     const [x, z] = SPOTS[s.to], heading = headingTo([me.x, me.z], [x, z]), balls = view.world.ornaments ?? [];
     const held = balls.some((o) => o.held) ? { ornaments: balls.map((o) => (o.held ? { ...o, at: hungFrom(armsOf(me, robotPose("husband", me, SCALE), SCALE)[1].hand) } : o)) } : {};
-    return { walk: { speed: 0, heading }, pose: { ...UPRIGHT, feet: null, headTurn: 0, headTilt: 0 }, ...held, done: turnedTo(me, heading, 0.03, 0.05) && Math.abs(me.pose.lean) < 0.01 };
+    return { walk: { speed: 0, heading }, pose: { ...UPRIGHT, feet: null, headTurn: 0, headTilt: 0 }, ...held, events: started, done: turnedTo(me, heading, 0.03, 0.05) && Math.abs(me.pose.lean) < 0.01 };
   },
 };
 

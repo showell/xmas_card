@@ -1,18 +1,19 @@
 // The kitchen, at the back of the wing west of the hall: its doorway into
 // the hall (no door), and along its north wall, west to east, the fridge,
 // a run of counter (where the pets' bowls are), the oven and a short run of
-// counter to the east wall (Steve 12-23: "The kitchen is on the west side of
+// counter to the east wall; the bin on the floor by the fridge (Steve 12-23: "The kitchen is on the west side of
 // the house. The fridge, oven, and counter are on the north wall"). Its
 // fixtures' fronts line up, the oven's door flush with the counters'
 // worktops. Metres; x east, z north.
 //
 //   SIZE                               its depth, and its doorway's span from its south wall
 //   place(wing, B) -> { box, doorway, spots, fixtures }
-//     fixtures: [{ name, kind, at [x, z], heading, across? }] (furniture/fridge.mjs, counter.mjs, oven.mjs)
+//     fixtures: [{ name, kind, at [x, z], heading, across? }] (furniture/fridge.mjs, counter.mjs, oven.mjs, bin.mjs)
 
 import * as fridge from "../furniture/fridge.mjs";
 import * as counter from "../furniture/counter.mjs";
 import * as oven from "../furniture/oven.mjs";
+import * as bin from "../furniture/bin.mjs";
 
 export const SIZE = { depth: 5.0, doorwayFrom: 1.6, doorwayTo: 2.6 };
 // Half a wall's thickness (slabs.mjs THICK), and a hair: what stands against a wall stands clear of it.
@@ -38,6 +39,8 @@ export function place(wing, B) {
     { name: "counter", kind: "counter", at: [(fx1 + HAIR + ox0 - HAIR) / 2, off(counter.SIZE.deep)], heading: south, across: ox0 - fx1 - 2 * HAIR },
     { kind: "oven", at: [(ox0 + ox1) / 2, off(oven.SIZE.deep)], heading: south },
     { name: "corner counter", kind: "counter", at: [(ox1 + HAIR + east) / 2, off(counter.SIZE.deep)], heading: south, across: east - ox1 - HAIR },
+    // The bin, on the floor against the west wall, just south of the fridge.
+    { kind: "bin", at: [fx0 + bin.SIZE.across / 2, wall - fridge.SIZE.deep - 0.05 - bin.SIZE.deep / 2], heading: Math.PI / 2 },
   ].map((p) => ({ name: p.kind, ...p }));
   return { box, doorway, spots, fixtures };
 }

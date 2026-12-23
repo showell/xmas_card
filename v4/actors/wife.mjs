@@ -9,7 +9,9 @@
 //                                  door tasks (wife/door_tasks.mjs; indoors,
 //                                  wife/shuts_inside.mjs), and her kitchen work: "feeds
 //                                  the cat" (wife/feeds_cat.mjs), "sees to the oven"
-//                                  (wife/sees_to_oven.mjs), "calls" (wife/calls.mjs)
+//                                  (wife/sees_to_oven.mjs), "calls" (wife/calls.mjs),
+//                                  "picks up", "puts down", "throws away", "carries to"
+//                                  (wife/handles.mjs), "wipes the counter" (wife/wipes.mjs)
 //   standing(me, view)             still, watching the dog at the door
 //   reachesKnob(me, angle) -> bool  can her hand reach the knob, the door
 //                                  open `angle` radians
@@ -30,7 +32,9 @@
 // Her parts, each its own module under wife/: what she does at the front
 // door (door_tasks.mjs, shuts_inside.mjs), her eyes on the dog
 // (watches_dog.mjs), and her kitchen work: her hands (hands.mjs, planned by
-// hand_plan.mjs), feeding the cat, seeing to the oven, calling him.
+// hand_plan.mjs), a job at one place (job.mjs), the things she handles
+// (things.mjs) and how (handles.mjs), feeding the cat, clearing up, wiping
+// the counter, seeing to the oven, calling him.
 
 import { dist } from "../world/ground.mjs";
 import { walkBetween, SPOTS } from "../world/places.mjs";
@@ -43,6 +47,8 @@ import { watchesDog } from "./wife/watches_dog.mjs";
 import { feedsCat } from "./wife/feeds_cat.mjs";
 import { seesToOven } from "./wife/sees_to_oven.mjs";
 import { calls } from "./wife/calls.mjs";
+import { handles } from "./wife/handles.mjs";
+import { wipes } from "./wife/wipes.mjs";
 
 export const name = "wife";
 // m/s/s, and radians a second (and a second squared) for turning.
@@ -77,6 +83,8 @@ export const tasks = {
   ...feedsCat(gait),
   ...seesToOven(gait),
   ...calls(gait),
+  ...handles(gait),
+  ...wipes(gait),
 };
 
 // Standing: still, her hand on the knob if she has it; at the door with her

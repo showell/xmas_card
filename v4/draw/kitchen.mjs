@@ -1,8 +1,9 @@
 // What the kitchen's work puts in the indoor painter's cover order
 // (draw/indoors.mjs), as it stands in the frame: the oven's door, open as
 // far as it is (its dark mouth behind it); the pets' bowls and what is in
-// them; the cat's food tin, its lid, the food falling; and the steam. The
-// tin, its lid and the falling food are hers (`owner` "wife": in her hand
+// them; the cat's food tin, its lid, the food falling; the oven mitts and
+// the dishcloth; and the steam. The tin, its lid, the falling food, the
+// mitts and the cloth are hers (`owner` "wife": in her hand
 // they take no order against her, as the husband's ball takes none against
 // him); food landing in a bowl is painted with the bowl. And over the
 // picture, what is heard, as a cartoon shows it: the timer's buzz. (What is
@@ -18,6 +19,8 @@ import { paint as paintTin, paintLid, hull as tinHull, lidHull } from "../props/
 import { paint as paintFood, hull as foodHull } from "../props/food.mjs";
 import { paint as paintSteam, hull as puffHull } from "../props/steam.mjs";
 import { apart } from "../world/boxes.mjs";
+import { paint as paintMitt, hull as mittHull } from "../props/mitts.mjs";
+import { paint as paintCloth, hull as clothHull } from "../props/cloth.mjs";
 
 export function kitchenObjects(f, cam) {
   const out = [];
@@ -30,6 +33,9 @@ export function kitchenObjects(f, cam) {
   if (f.tin) out.push({ name: "tin", owner: "wife", pieces: [tinHull(f.tin)], draw: (ctx) => paintTin(ctx, cam, f.tin) });
   if (f.lid) out.push({ name: "lid", owner: "wife", pieces: [lidHull(f.lid)], draw: (ctx) => paintLid(ctx, cam, f.lid) });
   if (food && !out.some((o) => o.name === `${food.into}'s bowl` && !apart(foodHull(food), o.pieces[0]))) out.push({ name: "the cat's food", owner: "wife", pieces: [foodHull(food)], draw: (ctx) => paintFood(ctx, cam, food) });
+  // (The mitts and the cloth are hers too: in her hand, or under it.)
+  (f.mitts ?? []).forEach((m, i) => out.push({ name: `${i ? "right" : "left"} mitt`, owner: "wife", pieces: [mittHull(m)], draw: (ctx) => paintMitt(ctx, cam, m) }));
+  if (f.cloth) out.push({ name: "cloth", owner: "wife", pieces: [clothHull(f.cloth)], draw: (ctx) => paintCloth(ctx, cam, f.cloth) });
   if (f.steam?.length) out.push({ name: "steam", soft: true, pieces: f.steam.map(puffHull), draw: (ctx) => paintSteam(ctx, cam, f.steam) });
   return out;
 }
