@@ -25,7 +25,12 @@
 // no object: the scene gives its free objects, their effects, its
 // collision check and the events its world makes of its own.
 //
-//   run(scene, { playback }?) -> { frames, dt, seconds, end }
+//   run(scene, { playback }?) -> { frames, dt, seconds, end }   the whole take
+//   shoot(scene, { playback }?) -> take: { frames, dt, next(), done, cutFrame, seconds, end }
+//     the take a frame at a time, as the card plays: next() runs one frame more and returns
+//     it (frames' last), or null once cut; cutFrame is the frame the director will call cut
+//     on, once the scene has settled (undefined before, or if it stirs again); seconds and
+//     end once done
 //     playback: the card playing for its audience (play.html): the costly check, the world's
 //     solidity (`collision`), is skipped (Steve 12-23: it runs in the tests and tools, which
 //     check every take before it deploys); the cheap ones, the retakes, still stop a bad take
@@ -55,29 +60,47 @@ const HOLD = 1.0;
 
 const copy = (o) => JSON.parse(JSON.stringify(o));
 
-export function run(scene, { playback = false } = {}) {
+export function run(scene, opts) {
+  const take = shoot(scene, opts);
+  while (take.next());
+  return { frames: take.frames, dt: DT, seconds: take.seconds, end: take.end };
+}
+
+export function shoot(scene, { playback = false } = {}) {
   const world = scene.continuity.start();
   world.t = 0; world.sounds = []; world.events = [];
   for (const a of [...Object.values(world.actors), ...Object.values(world.crew)]) Object.assign(a, { step: 0, mem: {}, cuedAt: null });
   // Carried things start where their carrier has them.
   carry(world, scene);
   const frames = [copy(world)], happened = new Set();
-  let cutAt;
-  for (let n = 1; ; n++) {
+  let cutAt, n = 0;
+  const take = { frames, dt: DT, done: false, cutFrame: undefined, seconds: undefined, end: undefined };
+  take.next = () => {
+    if (take.done) return null;
+    n += 1;
     stepWorld(world, scene, n);
     checkRetakes(world, scene, happened);
     // The world is solid, as the scene checks it (outdoors world/solids.mjs,
     // indoors world/solids_indoors.mjs).
     const hit = playback ? null : scene.collision?.(world) ?? null;
     if (hit) throw new Error(`[sim] ${scene.name} at ${world.t} s: ${hit}`);
-    frames.push(copy(world));
-    if (!scene.settled(world)) cutAt = undefined;
-    else if (cutAt === undefined) cutAt = world.t + HOLD;
-    if (cutAt !== undefined && world.t >= cutAt) break;
-    if (world.t > MAX_SECONDS) throw new Error(`[sim] ${scene.name} still running at ${MAX_SECONDS} s: ${JSON.stringify(Object.fromEntries(Object.entries(world.actors).map(([k, a]) => [k, a.step])))}`);
-  }
-  checkAllHappened(scene, happened);
-  return { frames, dt: DT, seconds: world.t, end: { scene: scene.name, ...scene.continuity.end(world) } };
+    const frame = copy(world);
+    frames.push(frame);
+    if (!scene.settled(world)) { cutAt = undefined; take.cutFrame = undefined; }
+    else if (cutAt === undefined) { cutAt = world.t + HOLD; take.cutFrame = frameAt(n, cutAt); }
+    if (cutAt !== undefined && world.t >= cutAt) {
+      checkAllHappened(scene, happened);
+      Object.assign(take, { done: true, seconds: world.t, end: { scene: scene.name, ...scene.continuity.end(world) } });
+    } else if (world.t > MAX_SECONDS) throw new Error(`[sim] ${scene.name} still running at ${MAX_SECONDS} s: ${JSON.stringify(Object.fromEntries(Object.entries(world.actors).map(([k, a]) => [k, a.step])))}`);
+    return frame;
+  };
+  return take;
+}
+
+// The first frame from the n-th whose second (as the loop counts them) reaches t.
+function frameAt(n, t) {
+  while (Number((n * DT).toFixed(6)) < t) n++;
+  return n;
 }
 
 // One frame, the n-th, steps 1 to 6.

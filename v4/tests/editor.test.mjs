@@ -14,7 +14,7 @@ const clip = (name, seconds) => ({ name, dt: 0.1, seconds, frames: Array.from({ 
 const r = reel([clip("a", 5), clip("b", 3)]);
 
 test("the clips play end to end, each from its own first frame", () => {
-  assert.equal(r.seconds, 8);
+  assert.equal(r.seconds(), 8);
   assert.deepEqual(at(r, 2).frame, { name: "a", k: 20 });
   assert.deepEqual(at(r, 5).frame, { name: "b", k: 0 });
   assert.deepEqual(at(r, 8).frame, { name: "b", k: 30 });

@@ -1,8 +1,12 @@
 <!-- The v4 card's player. It plays the editor's cut (crew/editor.mjs): its
      scenes in order, each fading in from black and out to it; or, named, one
-     scene alone, with no fades (the dailies). Each scene is simulated once,
-     frame by frame, when the page loads (world/sim.mjs); playing only reads
-     the stored frames. A scene plays from the first frame its camera rolls
+     scene alone, with no fades (the dailies). Each scene is simulated as it
+     plays, a frame at a time, no frame ahead of the one shown (the editor's
+     rushes, world/sim.mjs shoot; Steve 12-23: "rendering frames in real time
+     with no head start"), and its frames are kept, so going back costs
+     nothing and going ahead shoots on to there. Frames the player had to skip,
+     shot too late to show, are missed: every MISSED_LOG of them, it says so on
+     the dev console. A scene plays from the first frame its camera rolls
      (scene.rolling); the seconds are reel seconds, counted from there. The
      picture is 16:9, fitted to the window. Served over http (ES modules):
      see v4/README.md.
@@ -10,12 +14,12 @@
      play.html                       the cut
      play.html?scene=entering-house  one scene, by its name (scenes/index.mjs)
      play.html?t=12.8                opens paused at second 12.8
-     play.html?still                 the picture alone (the frames tool's mode)
+     play.html?still                 the picture alone, the whole reel shot first (the frames tool's mode)
 
      Keys: space plays and pauses; left and right step a frame (1/30 s),
      with shift a second; home goes to the start.
 
-     For tools/frames.mjs it sets window.movieSeconds (the reel's length),
+     With ?still, for tools/frames.mjs, it sets window.movieSeconds (the reel's length),
      window.showAt(seconds) (pause and show that second) and window.ready. -->
 <html lang="en">
 <head>
@@ -42,7 +46,7 @@
 </div>
 <script type="module">
 import { SCENES } from "./scenes/index.mjs";
-import { CUT, movie, reel, at as onReel } from "./crew/editor.mjs";
+import { CUT, rushes, reel, at as onReel } from "./crew/editor.mjs";
 import { drawFrame } from "./draw/draw.mjs";
 import { lens as lensOf } from "./crew/tripod.mjs";
 
@@ -51,12 +55,12 @@ const params = new URLSearchParams(location.search), still = params.has("still")
 const named = params.get("scene"), names = named === null ? CUT : [named], fades = named === null;
 for (const n of names) if (!SCENES[n]) throw new Error(`no scene "${n}" (scenes: ${Object.keys(SCENES).join(", ")})`);
 if (still) document.body.classList.add("still");
-const r = reel(names.map((n) => ({ name: n, draw: SCENES[n].draw ?? drawFrame, ...movie(SCENES[n], { playback: true }) })));
-const seconds = r.seconds;
+const r = reel(names.map((n) => Object.assign(rushes(SCENES[n], { playback: true }), { draw: SCENES[n].draw ?? drawFrame })));
+if (still) for (const c of r.clips) c.shootTo(Infinity);
+const DT = r.clips[0].dt;
 
 const canvas = document.getElementById("picture"), ctx = canvas.getContext("2d");
 const playButton = document.getElementById("play"), scrub = document.getElementById("scrub"), clock = document.getElementById("clock");
-scrub.max = String(seconds);
 
 function fit() {
   const roomW = window.innerWidth, roomH = still ? window.innerHeight : window.innerHeight - 40;
@@ -65,24 +69,45 @@ function fit() {
   canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
 }
 
-let m = Math.max(0, Math.min(seconds, Number(params.get("t") ?? 0) || 0));
+// The reel's length once every scene is cut; till then, as far as it is shot.
+const length = () => r.seconds() ?? r.shot();
+let m = Math.max(0, Number(params.get("t") ?? 0) || 0);
 let playing = false, startedAt = 0, startedFrom = 0;
 function show(at) {
-  m = Math.max(0, Math.min(seconds, at));
-  const { clip, frame, black } = onReel(r, m);
+  const { clip, frame, black } = onReel(r, Math.max(0, at));
+  m = Math.max(0, Math.min(length(), at));
   clip.draw(frame, lensOf(frame.camera), ctx, canvas.width, canvas.height);
   if (fades && black > 0) { ctx.save(); ctx.globalAlpha = black; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.restore(); }
-  scrub.value = String(m);
-  clock.textContent = `${m.toFixed(2)} / ${seconds.toFixed(2)} s`;
+  const total = r.seconds();
+  scrub.max = String(length()); scrub.value = String(m);
+  clock.textContent = `${m.toFixed(2)} / ${total === undefined ? "…" : total.toFixed(2)} s`;
 }
+
+// Missed frames: a reel frame due while playing that was never shown (the one before it took too
+// long to shoot or paint). Kept as a count and the ones since the last word; every MISSED_LOG, a
+// line on the console, the missed ones as runs of reel seconds.
+const MISSED_LOG = 10;
+const missed = { all: 0, since: [] };
+let lastShown;
+function shown(k) {
+  if (lastShown !== undefined) for (let j = lastShown + 1; j < k; j++) { missed.all++; missed.since.push(j); }
+  lastShown = k;
+  if (missed.since.length < MISSED_LOG) return;
+  const runs = [];
+  for (const j of missed.since) { const run = runs[runs.length - 1]; if (run && j === run[1] + 1) run[1] = j; else runs.push([j, j]); }
+  console.log(`[player] ${missed.all} frames missed in all; the last ${missed.since.length} at ${runs.map(([a, b]) => (a === b ? (a * DT).toFixed(2) : `${(a * DT).toFixed(2)}-${(b * DT).toFixed(2)}`) + " s").join(", ")}`);
+  missed.since = [];
+}
+
 function tick(now) {
   if (!playing) return;
-  const at = startedFrom + (now - startedAt) / 1000;
-  if (at >= seconds) { show(seconds); pause(); return; }
+  const at = startedFrom + (now - startedAt) / 1000, total = r.seconds();
+  if (total !== undefined && at >= total) { show(total); pause(); return; }
   show(at);
+  shown(Math.round(at / DT));
   requestAnimationFrame(tick);
 }
-function play() { if (m >= seconds) m = 0; playing = true; startedAt = performance.now(); startedFrom = m; playButton.textContent = "Pause"; requestAnimationFrame(tick); }
+function play() { const total = r.seconds(); if (total !== undefined && m >= total) m = 0; playing = true; startedAt = performance.now(); startedFrom = m; lastShown = undefined; playButton.textContent = "Pause"; requestAnimationFrame(tick); }
 function pause() { playing = false; playButton.textContent = "Play"; }
 const toggle = () => (playing ? pause() : play());
 playButton.addEventListener("click", toggle);
@@ -95,7 +120,7 @@ window.addEventListener("keydown", (e) => {
 });
 fit();
 show(m);
-window.movieSeconds = seconds;
+if (still) window.movieSeconds = r.seconds();
 window.showAt = (at) => { pause(); show(at); };
 window.ready = true;
 </script>

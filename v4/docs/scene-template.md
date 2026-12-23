@@ -4,7 +4,7 @@
 
 ## The one idea under everything
 
-The card isn't animated; it's simulated. There are no keyframes and no timeline. A scene is a world (a lot, a house, a truck, a tree, four actors and a cameraman) plus a call sheet: what the director told each actor before the camera rolled. Then the world runs, one frame at a time, a thirtieth of a second each. Each actor perceives, chooses and moves, and the scene takes whatever length it naturally takes. The player only reads the stored frames.
+The card isn't animated; it's simulated. There are no keyframes and no timeline. A scene is a world (a lot, a house, a truck, a tree, four actors and a cameraman) plus a call sheet: what the director told each actor before the camera rolled. Then the world runs, one frame at a time, a thirtieth of a second each. Each actor perceives, chooses and moves, and the scene takes whatever length it naturally takes. The card shoots each frame as it plays it, and keeps them all.
 
 That one idea is why the scene can be refactored, tested and reasoned about at all. Nothing in it says "at 14.4 seconds the tree is off the truck." The tree comes off when the husband's routine gets it off. The dog stands up when his own physics says a dog would. The camera stops easing in when it reaches its mark. Times are outcomes, never inputs. When you changed the husband to go 40% quicker, nobody re-timed anything: every later cue moved with him, because each was waiting on an event, not a clock.
 
