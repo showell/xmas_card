@@ -45,7 +45,7 @@
 //            past the cat, to just right of the door. Once the door is shut,
 //            slowly bring it in past the door too, just enough to leave the
 //            door out. Once the tree is off the truck, keep him and the
-//            dog in frame. (operator.mjs: how he does it.) Never take
+//            dog in frame. (crew/operator.mjs: how he does it.) Never take
 //            her out of frame before she has shut the door (Steve's one
 //            timing assertion: tests/camera.test.mjs).
 //
@@ -65,7 +65,7 @@
 //   over(world) -> bool           the director calls cut
 //   endState(world)               the continuity at "cut"
 //   camera                        the establishing wide, as a lens (crew/tripod.mjs WIDE)
-//   rolling(frame, cam) -> bool   whether the movie has started (crew/operator.mjs)
+//   rolling(frame, cam) -> bool   whether the movie has started (truck_arrival_marks.mjs)
 //   retakes                       at each event, what should already have happened
 //   free, effects, vehicle        its free object (the door), what decisions do to the truck, door
 //                                 and tree (world/effects.mjs), and the truck as the cab he gets out of
@@ -84,10 +84,10 @@ import { SPOTS } from "../world/places.mjs";
 import { heard, saw } from "../world/cues.mjs";
 import { roomToGo } from "../actors/dog/darts_out.mjs";
 import { reachesKnob } from "../actors/wife.mjs";
-import { TWO_FEET, fromDriveway, OUT_TOWARD, allOnTheLawn, turnsIn } from "./truck_arrival_marks.mjs";
+import { TWO_FEET, fromDriveway, OUT_TOWARD, allOnTheLawn, turnsIn, RIGHT_EDGE } from "./truck_arrival_marks.mjs";
 import { DOOR_OPEN, FLICK } from "./truck_arrival_door.mjs";
 export { WIDE as camera } from "../crew/tripod.mjs";
-export { rolling } from "../crew/operator.mjs";
+export { rolling } from "./truck_arrival_marks.mjs";
 import { stepDoor } from "../house/door_opening.mjs";
 import { drive, door, tree } from "../world/effects.mjs";
 import { firstCollision, outOfTheCab } from "../world/solids.mjs";
@@ -151,11 +151,11 @@ export const cast = {
 
 export const crew = {
   operator: { ...operator, steps: [
-    { do: "frames", right: "the cat", ease: 0, cue: turnsIn, until: saw("the dog is out the door") },
-    { do: "frames", right: "the door", until: (v) => v.world.door.angle === 0 },
-    { do: "frames", right: "short of the door", ease: 3.0, until: saw("the tree is off the truck") },
+    { do: "frames", right: RIGHT_EDGE["the cat"], ease: 0, cue: turnsIn, until: saw("the dog is out the door") },
+    { do: "frames", right: RIGHT_EDGE["the door"], until: (v) => v.world.door.angle === 0 },
+    { do: "frames", right: RIGHT_EDGE["short of the door"], ease: 3.0, until: saw("the tree is off the truck") },
     // Once the tree is off the truck, the dog's a star too: keep him in.
-    { do: "frames", right: "short of the door", ease: 3.0, keep: ["dog"] },
+    { do: "frames", right: RIGHT_EDGE["short of the door"], ease: 3.0, keep: ["dog"] },
   ] },
 };
 

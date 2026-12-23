@@ -18,7 +18,7 @@
 import * as husband from "../actors/husband.mjs";
 import * as dog from "../actors/dog.mjs";
 import * as cat from "../actors/cat.mjs";
-import * as operator from "../crew/indoor_operator.mjs";
+import * as operator from "../crew/operator.mjs";
 import { PLAN } from "../world/plan.mjs";
 import { SPOTS } from "../world/places.mjs";
 import { ends } from "../props/tree.mjs";
@@ -29,13 +29,13 @@ import * as wife from "../actors/wife.mjs";
 import { LIFTED as LIFTED_TRUCK } from "../props/truck_size.mjs";
 
 export function start() {
-  const first = bringInFor(MARKS).at(0);
+  const first = bringInFor(MARKS).at(0), camera = CAMERA();
   return {
     truck: { x: PLAN.park[0], z: PLAN.park[1], heading: 0, speed: 0, curvature: 0, size: LIFTED_TRUCK },
     tree: first.tree,
     door: { angle: PLAN.door.stopRadians, omega: 0, push: 0 },
-    camera: CAMERA(),
-    crew: { operator: operator.start() },
+    camera,
+    crew: { operator: operator.start(camera) },
     actors: {
       husband: { ...husband.start([first.body.x, first.body.z, first.body.heading]), riding: false, ...first.body, pose: first.pose },
       // (At attention, as on the lawn: lying, he turns to keep his owner in view, as a dog does.)

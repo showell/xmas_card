@@ -1,14 +1,14 @@
-// What the operator keeps in frame (operator.mjs), as points [x, z]: the
+// What the operator keeps in frame as he frames (frames.mjs), as points [x, z]: the
 // husband's left side (and the tree's ends, once it is out of the bed),
 // and the actors a direction's `keep` names, when outside (`others`:
 // theirs alone); and which of them is furthest left in the frame, and right.
 //
 //   kept(world, keep?) -> { pts, others }
-//   leftmost(pts), rightmost(pts) -> [x, z]   by bearing from the camera
+//   leftmost(cam, pts), rightmost(cam, pts) -> [x, z]   by bearing from the camera
 
-import { bearing } from "./tripod.mjs";
-import { isOutdoors } from "../world/places.mjs";
-import { ends } from "../props/tree.mjs";
+import { bearing } from "../tripod.mjs";
+import { isOutdoors } from "../../world/places.mjs";
+import { ends } from "../../props/tree.mjs";
 
 // His body's half width; half the width he leaves for any other actor he keeps, metres.
 const HUSBAND_HALF_WIDTH = 0.5, KEPT_HALF_WIDTH = 0.5;
@@ -20,5 +20,5 @@ export function kept(world, keep = []) {
   if (!tr.inBed) { const { base, tip } = ends(tr); pts.push([base[0], base[2]], [tip[0], tip[2]]); }
   return { pts, others };
 }
-export const leftmost = (pts) => pts.reduce((a, p) => (bearing(p) < bearing(a) ? p : a));
-export const rightmost = (pts) => pts.reduce((a, p) => (bearing(p) > bearing(a) ? p : a));
+export const leftmost = (cam, pts) => pts.reduce((a, p) => (bearing(cam, p) < bearing(cam, a) ? p : a));
+export const rightmost = (cam, pts) => pts.reduce((a, p) => (bearing(cam, p) > bearing(cam, a) ? p : a));

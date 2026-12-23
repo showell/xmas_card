@@ -18,8 +18,8 @@
 //   lens(camera) -> { position, aim, fovDegrees }   for crew/projection.mjs, from where it stands
 //   setUp(position, at, fov, limits?) -> camera   a tripod standing elsewhere, at rest, aimed at the
 //                         point `at`; its head's own `limits` (as LIMITS), if it is to be quicker
-//   bearing([x, z]) -> heading (radians) of a ground point from the camera
-//   below([x, z], y = 0) -> radians below the horizon of a point y metres up
+//   bearing(camera, [x, z]) -> heading (radians) of a ground point from the camera
+//   below(camera, [x, z], y = 0) -> radians below the horizon of a point y metres up
 //   halfHeight(fov) -> radians, half the frame's height at fov (degrees across)
 //   step(camera, want)    one frame: moves by its rates, then eases them
 //                         toward want { yaw, tilt, fov } (or holds them, if
@@ -63,8 +63,8 @@ export function setUp(position, at, fov, limits) {
 
 // The bearing (radians) of a point on the ground from the camera, and how
 // far below the horizon it is seen (a point `y` up from the ground there).
-export const bearing = ([x, z]) => headingTo([POSITION[0], POSITION[2]], [x, z]);
-export const below = ([x, z], y = 0) => Math.atan2(POSITION[1] - y, Math.hypot(x - POSITION[0], z - POSITION[2]));
+export const bearing = (cam, [x, z]) => headingTo([cam.position[0], cam.position[2]], [x, z]);
+export const below = (cam, [x, z], y = 0) => Math.atan2(cam.position[1] - y, Math.hypot(x - cam.position[0], z - cam.position[2]));
 // Half the frame's height, as an angle, at a field of view (degrees across).
 export const halfHeight = (fov) => Math.atan(Math.tan((fov * RAD) / 2) * ASPECT);
 

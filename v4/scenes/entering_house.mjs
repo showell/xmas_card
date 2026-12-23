@@ -50,7 +50,7 @@ import * as husband from "../actors/husband.mjs";
 import * as dog from "../actors/dog.mjs";
 import * as cat from "../actors/cat.mjs";
 import * as wife from "../actors/wife.mjs";
-import * as operator from "../crew/indoor_operator.mjs";
+import * as operator from "../crew/operator.mjs";
 import * as continuity from "./entering_house_continuity.mjs";
 import { MARKS, CAT_WAY, CAT_FACING, throughTheArch, WIFE_STANCE, WIFE_BACK } from "./entering_house_marks.mjs";
 import { SPOTS } from "../world/places.mjs";
