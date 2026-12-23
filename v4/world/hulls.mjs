@@ -25,7 +25,7 @@ import { rig as catRig } from "../actors/cat/rig.mjs";
 import { robotPose } from "./robot_pose.mjs";
 import { SIZE as BASE_BODY } from "./robot_body.mjs";
 import { SCALE as HUSBAND_SCALE } from "../actors/husband/size.mjs";
-import { partsOf, WHEELS, WHEEL, WHEEL_AHEAD, WHEEL_NAMES } from "../props/truck_art.mjs";
+import { partsOf, WHEELS, WHEEL, WHEEL_NAMES, truckFrame } from "../props/truck_art.mjs";
 import { sizeOf } from "../props/truck_size.mjs";
 import { LENGTH, radiusOf, pointAt } from "../props/tree.mjs";
 import { isOutdoors } from "./places.mjs";
@@ -45,7 +45,7 @@ const HAND = 0.15;
 const shortOf = (elbow, hand, pad) => { const l = Math.hypot(...hand.map((v, i) => v - elbow[i])) || 1, k = Math.max(0, 1 - HAND - pad / l); return elbow.map((v, i) => v + (hand[i] - v) * k); };
 export function robotHull(o, pose, k, hands = true) {
   const R = robotRig(o, pose, k), T = R.torso, m = k / 100, pad = (LIMB / 2) * m, BODY = pose.physique ?? BASE_BODY;
-  const torsoAt = (f, u, s) => R.upper(T.base.f + T.fore.f * f + T.up.f * u, T.base.u + T.fore.u * f + T.up.u * u, s);
+  const torsoAt = R.torsoAt;
   // The frame a point function turns its own [forward, up, side] into, in the world.
   const frameOf = (fn) => [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map((e) => { const p = fn(...e), q = fn(0, 0, 0), v = p.map((x, i) => x - q[i]), n = Math.hypot(...v); return v.map((x) => x / n); });
   const torso = [], head = [];
@@ -116,9 +116,8 @@ export function treeHull(tree) {
 }
 
 export function truckHulls(t) {
-  const c = Math.cos(t.heading), s = Math.sin(t.heading), mx = t.x - s * WHEEL_AHEAD, mz = t.z - c * WHEEL_AHEAD;
   // Its own frame (right, up, forward) in the world, about its middle.
-  const P = (lx, y, lz) => [mx + lx * c + lz * s, y, mz - lx * s + lz * c], u = [[c, 0, -s], [0, 1, 0], [s, 0, c]];
+  const { P, c, s } = truckFrame([t.x, t.z], t.heading), u = [[c, 0, -s], [0, 1, 0], [s, 0, c]];
   const at = (x0, x1, y0, y1, z0, z1) => box(P((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), u, [(x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2]);
   return [
     ...partsOf(sizeOf(t)).map(({ b }) => at(b.x0, b.x1, b.y0, b.y1, b.z0, b.z1)),

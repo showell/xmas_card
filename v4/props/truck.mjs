@@ -24,7 +24,7 @@
 import { DT } from "../world/clock.mjs";
 import { dirOf, wrap } from "../world/ground.mjs";
 import { clamp, approach } from "../world/numbers.mjs";
-import { HALF_WIDTH } from "./truck_art.mjs";
+import { HALF_WIDTH, WHEEL_AHEAD } from "./truck_art.mjs";
 import { SIZE } from "./truck_size.mjs";
 
 export { SIZE };
@@ -78,8 +78,8 @@ export const EDGES = [["seat", "cab door"], ["cab door", "truck west corner"], [
 // (truck_art.mjs HALF_WIDTH, its wheels' outer faces).
 export function footprint(t) {
   const ax = [Math.sin(t.heading), Math.cos(t.heading)];
-  return { c: [t.x - ax[0] * 1.0, t.z - ax[1] * 1.0], ax, hl: (SIZE.wheelToBumper + SIZE.wheelToTailgate) / 2, hw: HALF_WIDTH };
+  return { c: [t.x - ax[0] * WHEEL_AHEAD, t.z - ax[1] * WHEEL_AHEAD], ax, hl: (SIZE.wheelToBumper + SIZE.wheelToTailgate) / 2, hw: HALF_WIDTH };
 }
 
-// The truck's middle, a metre behind its wheel, at bed height.
-export const middle = (t) => [t.x - Math.sin(t.heading) * 1.0, 0.9, t.z - Math.cos(t.heading) * 1.0];
+// The truck's middle, behind its wheel (truck_art.mjs WHEEL_AHEAD), at bed height.
+export const middle = (t) => [t.x - Math.sin(t.heading) * WHEEL_AHEAD, 0.9, t.z - Math.cos(t.heading) * WHEEL_AHEAD];

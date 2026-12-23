@@ -24,7 +24,7 @@ import { truckHulls, treeHull, truckPartNames } from "../world/hulls.mjs";
 import { sizeOf } from "../props/truck_size.mjs";
 import { coverOrder } from "./cover_order.mjs";
 import { hisParts } from "./his_parts.mjs";
-import { WHEEL_AHEAD } from "../props/truck_art.mjs";
+import { truckFrame } from "../props/truck_art.mjs";
 import { isOutdoors } from "../world/places.mjs";
 
 // The cab's door side: its left face, metres right of the truck's middle line (truck_art.mjs, the cab's x0).
@@ -32,9 +32,7 @@ const CAB_LEFT = -0.9;
 
 // Is the eye on the cab door's side of the truck (left of its left face)?
 function seesTheDoor(eye, t) {
-  const c = Math.cos(t.heading), s = Math.sin(t.heading), mx = t.x - s * WHEEL_AHEAD, mz = t.z - c * WHEEL_AHEAD;
-  const dx = eye[0] - mx, dz = eye[2] - mz;
-  return dx * c - dz * s < CAB_LEFT;
+  return truckFrame([t.x, t.z], t.heading).local(eye[0], eye[2])[0] < CAB_LEFT;
 }
 
 export function groupFigure(cam, f) {

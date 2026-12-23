@@ -20,12 +20,13 @@
 //           the way the elbow goes, [forward, up, side]; elbowAt, if given,
 //           where the elbow is, [forward, up negative, side]) }, lengths in his units
 //
-//   rig(o, pose, k) -> { at, upper, headAt, head, torso, legs, arms, neck }
+//   rig(o, pose, k) -> { at, upper, torsoAt, headAt, head, torso, legs, arms, neck }
 //   armsOf(o, pose, k) -> arms   his arms alone (as rig's), for a plan that needs only them
 //                                (husband/routine_arms.mjs)
 //   FOREARM_REACH   how far a forearm extends, at most, times its length (a robot's liberty)
-//   at(f, u, s), upper(f, u, s), headAt(f, u, s) -> [x, y, z] metres: a point
-//     of his own frame with his hips, of his upper body, of his head (below);
+//   at(f, u, s), upper(f, u, s), torsoAt(f, u, s), headAt(f, u, s) -> [x, y, z] metres: a point
+//     of his own frame with his hips, of his upper body, of his torso ([forward from its
+//     middle, up from its base, side]), of his head (below);
 //   legs [{ side, hip, knee, foot, heel, toe }], arms [{ side, shoulder,
 //     elbow, hand }]: world points, left (side -1) first;
 //   torso { base, height, up, fore }, head { neck, up, fore, droop }, neck:
@@ -59,6 +60,7 @@ export function rig(o, pose, k) {
   const neck = along(hip, S.torso + S.neck);
   // The torso: a rounded box from just below the hip to its top.
   const torso = { base: along(hip, -4), height: S.torso + 4, up, fore };
+  const torsoAt = (f, u, s) => upper(torso.base.f + torso.fore.f * f + torso.up.f * u, torso.base.u + torso.fore.u * f + torso.up.u * u, s);
   // The head: on the neck, tipped forward with half his lean and its own tilt.
   const tip = lean * 0.5 + (pose.headTilt ?? 0);
   const head = { neck, up: { f: Math.sin(tip), u: Math.cos(tip) }, fore: { f: Math.cos(tip), u: -Math.sin(tip) }, droop: pose.droop ?? 0 };
@@ -76,7 +78,7 @@ export function rig(o, pose, k) {
     const r = planar({ x: hip.f, y: -hip.u }, foot, S.thigh, S.shin, -1);
     return { side, hip: at(hip.f, hip.u, side * S.hipSpread), knee: at(r.joint.x, -r.joint.y, side * S.hipSpread * 1.1 + (f.ds ?? 0) / 2), foot: at(foot.x, -foot.y, fs), heel: at(foot.x - S.footLength / 2, -foot.y, fs), toe: at(foot.x + S.footLength / 2, -foot.y, fs) };
   });
-  return { at, upper, headAt, head, torso, legs, arms: armsIn(F, pose), neck };
+  return { at, upper, torsoAt, headAt, head, torso, legs, arms: armsIn(F, pose), neck };
 }
 
 // The arms: shoulder to hand, in three dimensions; a hand hangs, swinging

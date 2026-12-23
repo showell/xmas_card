@@ -8,8 +8,12 @@
 //   truckArt(prims, cam, wheel, heading, size = SIZE)   wheel [x, z] in metres; heading radians
 //   partsOf(size) -> [{ name, b, color, top?, window? }]   its boxes for its sizes (truck_size.mjs)
 //   WHEELS, WHEEL, WHEEL_AHEAD              its wheels, its own frame
-//                                           (world/hulls.mjs reads them)
+//                                           (world/hulls.mjs reads the wheels, truck.mjs
+//                                           WHEEL_AHEAD)
 //   WHEEL_NAMES                             the wheels' names, in WHEELS's order
+//   truckFrame(wheel [x, z], heading) -> { P(lx, y, lz), local(x, z), c, s }
+//                                           its own frame: P a point of it in the world;
+//                                           local a world point's [right, forward] of its middle
 
 import { face } from "../draw/polygons.mjs";
 import { shade } from "../draw/colour.mjs";
@@ -52,6 +56,13 @@ export const WHEELS = [[-OUT, REAR_AXLE], [OUT, REAR_AXLE], [-OUT, 1.3], [OUT, 1
 export const HALF_WIDTH = OUT + WHEEL.width / 2;
 export const WHEEL_AHEAD = 1.0;
 
+export function truckFrame(wheel, heading) {
+  const c = Math.cos(heading), s = Math.sin(heading), mx = wheel[0] - s * WHEEL_AHEAD, mz = wheel[1] - c * WHEEL_AHEAD;
+  const P = (lx, y, lz) => [mx + lx * c + lz * s, y, mz - lx * s + lz * c];
+  const local = (x, z) => { const dx = x - mx, dz = z - mz; return [dx * c - dz * s, dx * s + dz * c]; };
+  return { P, local, c, s };
+}
+
 // A box's faces, as one figure; `P` maps a point of the box's own frame to
 // the world. `extra.window`: the cab's windscreen and side windows.
 function boxFigure(cam, b, color, top, P, extra = {}) {
@@ -74,9 +85,7 @@ function boxFigure(cam, b, color, top, P, extra = {}) {
 }
 
 export function truckArt(prims, cam, wheel, heading, size = SIZE) {
-  const c = Math.cos(heading), s = Math.sin(heading);
-  const mx = wheel[0] - s * WHEEL_AHEAD, mz = wheel[1] - c * WHEEL_AHEAD;
-  const P = (lx, y, lz) => [mx + lx * c + lz * s, y, mz - lx * s + lz * c];
+  const { P, c, s } = truckFrame(wheel, heading);
   for (const p of partsOf(size)) prims.push(boxFigure(cam, p.b, p.color, p.top, P, { window: p.window }));
   for (const [lx, lz] of WHEELS) {
     const ctr = P(lx, 0.4, lz), out = P(lx + (lx < 0 ? -0.3 : 0.3), 0.4, lz);

@@ -26,11 +26,8 @@ import { sub } from "../../world/vectors.mjs";
 
 export function robotFigure(cam, o, pose, look) {
   const S = pose.physique ?? SIZE, k = look.k, R = rig(o, pose, k), T = R.torso, H = R.head;
-  // Points on the torso ([forward from its middle, up from its base, side])
-  // and on the head ([forward, up from the neck, side]), in his units, as
-  // world points.
-  const torsoAt = (f, u, s) => R.upper(T.base.f + T.fore.f * f + T.up.f * u, T.base.u + T.fore.u * f + T.up.u * u, s);
-  const headAt = R.headAt;
+  // Points on the torso and on the head, in his units, as world points (world/robot_rig.mjs).
+  const { torsoAt, headAt } = R;
   // Which way a face of the torso or head points, in the world, and is it turned to us?
   const normal = (fn, f, u, s) => { const v = sub(fn(f, u, s), fn(0, 0, 0)), n = Math.hypot(...v) || 1; return v.map((x) => x / n); };
   const shows = (fn, n, p, least = 0.05) => towardCamera(p, n, cam.C) > least;
