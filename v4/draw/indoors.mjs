@@ -1,14 +1,11 @@
-// Draws one stored frame through a camera standing indoors. The camera is
-// in a room, so everything outdoors lies beyond the front wall: it is
-// painted first, as draw.mjs paints it (the ground, then far to near, the
-// parked truck among it), and shows only through the doorway and the
-// windows, where no slab covers it. Then the rooms' floors, with what lies
-// flat on them (the rug, the dog's bed), and their ceilings: from inside,
-// neither ever covers anything. Then every object in the cover order
+// Draws one stored frame through a camera standing indoors. First what is
+// outdoors (outdoors_through.mjs: it shows only where no slab covers it),
+// then the rooms' floors, what lies flat on them and their ceilings
+// (room_surfaces.mjs: from inside, none covers anything). Then every object in the cover order
 // (docs/depth-order.md), by geometry: the house's slabs and the front
 // door's panel (house/slabs.mjs), the furniture (house/furnishings.mjs,
 // furniture/), each part of the husband (his_parts.mjs), the tree, the
-// bag, the wife, the dog and the cat. A frame that can't be ordered stops, naming
+// bag, and the actors' bodies (world/bodies_indoors.mjs). A frame that can't be ordered stops, naming
 // the pieces.
 //
 //   drawIndoors(f, camera, ctx, W, H)   as draw.mjs drawFrame
@@ -16,27 +13,21 @@
 
 import { project } from "../crew/projection.mjs";
 import { PLAN } from "../world/plan.mjs";
-import * as exterior from "../outside/exterior.mjs";
-import { truckArt } from "../props/truck_art.mjs";
-import { sizeOf } from "../props/truck_size.mjs";
 import { draw as drawTree } from "../props/tree.mjs";
 import { slabs, doorPanel } from "../house/slabs.mjs";
 import { KINDS } from "../house/furnishings.mjs";
-import { SIZE as HOUSE } from "../house/house.mjs";
 import { shadeBottom } from "../house/windows.mjs";
 import { block, paintBlock } from "./block.mjs";
 import { blocks as bagBlocks, paint as paintBag } from "../props/bag.mjs";
-import { screenPoly, fillPoly } from "./polygons.mjs";
 import { coverOrder } from "./cover_order.mjs";
 import { figure } from "./figures.mjs";
 import { hisParts } from "./his_parts.mjs";
 import { treeHull } from "./hulls.mjs";
 import { bodiesIndoors } from "../world/bodies_indoors.mjs";
-import { snowThrough } from "./snow.mjs";
+import { outdoorsThrough } from "./outdoors_through.mjs";
+import { roomSurfaces } from "./room_surfaces.mjs";
 
 const INSIDE_WALL = "#efe0c0", DOOR = "#6e3524", SHADE = "#f3dca0";
-const FLOORS = { hall: "#b0855a", "living room": "#a87a4e", kitchen: "#c9c2b4", bedroom: "#a87a4e", bathroom: "#d8dde2" };
-const CEILING = "#f6efe0";
 
 // The house's slabs never move: made once.
 const SLABS = slabs(PLAN);
@@ -52,19 +43,8 @@ export function drawIndoors(f, camera, ctx, W, H) {
 
 export function paintOrderIndoors(f, camera, W, H) {
   const cam = project(camera, W, H), t = f.t, out = [];
-  // Outdoors, beyond the front wall.
-  const prims = [];
-  exterior.draw(prims, cam, PLAN.exterior);
-  if (f.truck) truckArt(prims, cam, [f.truck.x, f.truck.z], f.truck.heading, sizeOf(f.truck));
-  out.push(...prims.filter((p) => p.d === Infinity), ...prims.filter((p) => p.d !== Infinity).sort((p, q) => q.d - p.d));
-  out.push({ name: "snow", draw: (ctx) => snowThrough(ctx, cam, PLAN, t) });
-  // The floors, what lies flat on them, and the ceilings.
-  for (const [name, r] of Object.entries(PLAN.rooms)) {
-    if (!FLOORS[name]) continue;
-    out.push({ name: `${name} floor`, draw: (ctx) => { const sp = screenPoly(cam, [[r.x0, 0, r.z0], [r.x1, 0, r.z0], [r.x1, 0, r.z1], [r.x0, 0, r.z1]]); if (sp) fillPoly(ctx, sp, FLOORS[name]); } });
-    out.push({ name: `${name} ceiling`, draw: (ctx) => { const y = HOUSE.ceiling, sp = screenPoly(cam, [[r.x0, y, r.z0], [r.x1, y, r.z0], [r.x1, y, r.z1], [r.x0, y, r.z1]]); if (sp) fillPoly(ctx, sp, CEILING); } });
-  }
-  for (const p of PLAN.furniture) if (KINDS[p.kind].floor) out.push({ name: p.name, draw: (ctx) => KINDS[p.kind].floor(ctx, cam, p) });
+  // Outdoors, beyond the walls (outdoors_through.mjs); the floors, what lies flat on them, and the ceilings (room_surfaces.mjs).
+  out.push(...outdoorsThrough(f, cam), ...roomSurfaces(cam));
   // Every object, in the cover order.
   const objects = SLABS.map((b) => ({ name: b.name, pieces: [b.solid], draw: (ctx) => paintBlock(ctx, cam, b, INSIDE_WALL, "rgba(0,0,0,0.12)") }));
   const panel = doorPanel(PLAN, f.door.angle);
