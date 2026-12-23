@@ -33,11 +33,13 @@ export function armsInto(pose, body, { t, parked, his, df, A, B, u, reach, lifti
   pose.hands = 1;
   for (const i of [0, 1]) {
     if (df) {
-      // Dragging: his hand where the plan puts it (a hanging hand from his shoulder as it is now), his
-      // elbow the way the plan bends it. The tree was placed from that hand, so it must be in reach.
+      // Played from a plan: his hand where the plan puts it (a hanging hand from his shoulder as it is
+      // now), his elbow the way the plan bends it. His right hand on something (`holds`: the tree,
+      // placed from that hand; `grips`: the bow he takes) must be in reach: a plan past his reach
+      // stops the take. (A hand on its way between two marks may fall a hair short: reached toward.)
       const S = hung[i].shoulder, toHand = df.hangs[i] ? add(S, sub(parked(df.hands[i]), parked(df.shoulders[i]))) : parked(df.hands[i]);
       const { end: hand, joint: elbow } = arm(S, toHand, sub(parked(df.bends[i]), parked([0, 0, 0])));
-      if (df.holds && i === 1 && Math.hypot(...sub(hand, toHand)) > 0.01) throw new Error(`[tree routine] at ${t.toFixed(2)} s his hand is ${Math.hypot(...sub(hand, toHand)).toFixed(2)} m short of the tree it holds`);
+      if ((df.holds || df.grips) && i === 1 && Math.hypot(...sub(hand, toHand)) > 0.01) throw new Error(`[routine] at ${t.toFixed(2)} s his hand is ${Math.hypot(...sub(hand, toHand)).toFixed(2)} m short of the ${df.holds ? "tree it holds" : "bow it takes"}`);
       const [hf, hu, hs] = his(hand), [ef, eu, es] = his(elbow);
       Object.assign(pose, { [`h${i}x`]: hf, [`h${i}y`]: -hu, [`h${i}s`]: hs, [`h${i}w`]: 0, [`h${i}free`]: 0, [`h${i}ex`]: null, [`h${i}elbow`]: [ef, -eu, es] });
       continue;

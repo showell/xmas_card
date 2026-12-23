@@ -14,6 +14,8 @@ import { PLAN } from "../world/plan.mjs";
 import { SPOTS } from "../world/places.mjs";
 import { dist } from "../world/ground.mjs";
 import { pointAt, tipAt } from "../props/tree.mjs";
+import { hull as bowHull } from "../props/bow.mjs";
+import { treeHull } from "../world/hulls.mjs";
 import { slabs } from "../house/slabs.mjs";
 import { KINDS } from "../house/furnishings.mjs";
 import { apart } from "../world/boxes.mjs";
@@ -91,6 +93,22 @@ test("only after the bow is pulled does the tree spring open, and it ends open b
   // "he doesn't carry the tree quite so close to the stand").
   const off = dist([b[0], b[2]], SPOTS["the stand"]);
   assert.ok(MARKS.byTheStand(last.tree) && off > 1.25, `the tree's butt is ${off.toFixed(2)} m from the stand at cut`);
+});
+
+// Steve 12-23: "he actually needs to pull the bow from the tree (and lean down a bit to grab it)";
+// "He tosses it aside onto the floor". (His hand on the bow as he takes it is in his reach, or the
+// take stops: husband/routine_arms.mjs.)
+test("Steve: \"he actually needs to pull the bow from the tree\": it comes off in his hand, and tossed aside it lies on the floor, clear of the tree", () => {
+  const undone = when("the bow comes undone"), h = (f) => f.actors.husband;
+  assert.ok(F.slice(0, undone).every((f) => !f.bow || f.bow.tied), "the bow is off the tree before it comes undone");
+  assert.ok(F[undone].bow && !F[undone].bow.tied && F[undone].bow.flight === undefined, "the bow isn't off the tree in his hand as it comes undone");
+  const flies = F.findIndex((f) => f.bow?.flight), last = F[F.length - 1], b = last.bow;
+  assert.ok(flies > undone, "he never lets the bow go");
+  assert.ok(b.flight === null && b.y === 0, "the bow isn't lying on the floor at cut");
+  assert.ok(roomAt([b.x, b.z]) === "living room", "the bow isn't on the living room floor");
+  const off = dist([b.x, b.z], [h(last).x, h(last).z]);
+  assert.ok(off > 0.6 && off < 1.6, `the bow lies ${off.toFixed(2)} m from him: not tossed aside beside him`);
+  assert.ok(treeHull(last.tree).every((p) => apart(p, bowHull(b))), "the bow lies on the open tree");
 });
 
 test("the dog flinches at the spring but never runs", () => {

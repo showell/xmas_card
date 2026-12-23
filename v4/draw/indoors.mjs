@@ -6,7 +6,7 @@
 // door's panel (house/slabs.mjs), the furniture (house/furnishings.mjs,
 // furniture/; the ornament box without the balls taken out of it), each part of the husband
 // (his_parts.mjs), the tree (with the ornaments hung on it, among its tiers by
-// depth), the ornament in his hand, the bag, and the actors' bodies (world/bodies_indoors.mjs). A frame that can't be ordered stops, naming
+// depth), the ornament in his hand, the bag, the bow off the tree, and the actors' bodies (world/bodies_indoors.mjs). A frame that can't be ordered stops, naming
 // the pieces.
 //
 //   drawIndoors(f, camera, ctx, W, H)   as draw.mjs drawFrame
@@ -20,6 +20,7 @@ import { KINDS } from "../house/furnishings.mjs";
 import { shadeBottom } from "../house/windows.mjs";
 import { block, paintBlock } from "./block.mjs";
 import { blocks as bagBlocks, paint as paintBag } from "../props/bag.mjs";
+import { paint as paintBow, hull as bowHull, knotOf } from "../props/bow.mjs";
 import { coverOrder } from "./cover_order.mjs";
 import { figure } from "./figures.mjs";
 import { hisParts } from "./his_parts.mjs";
@@ -79,7 +80,9 @@ export function paintOrderIndoors(f, camera, W, H) {
     tree.sort((p, q) => q.d - p.d);
     // (The bag, while it is still sliding off the tip, comes off with the tree: painted over it.)
     const sliding = f.bag && f.bag.off < 1;
-    objects.push({ name: "tree", pieces: treePieces, draw: (ctx) => { for (const p of tree) p.draw(ctx); if (sliding) paintBag(ctx, cam, f.bag); } });
+    // (The bow's rope, drawn out from its knot to his hand, with the tree too.)
+    const rope = f.bow?.tied;
+    objects.push({ name: "tree", pieces: treePieces, draw: (ctx) => { for (const p of tree) p.draw(ctx); if (sliding) paintBag(ctx, cam, f.bag); if (rope) paintBow(ctx, cam, f.bow, knotOf(f.tree)); } });
   }
   // (A ball in his hand, hanging from it by its hook, is his: it takes no order against his parts, as
   // two of his limbs meeting at a joint take none: his_parts.mjs.)
@@ -88,6 +91,12 @@ export function paintOrderIndoors(f, camera, W, H) {
   // The actors' bodies, as the sim's solids have them (world/bodies_indoors.mjs): the husband
   // painted part by part for the cover order (his_parts.mjs), the rest whole.
   for (const b of bodiesIndoors(f)) objects.push(...(b.name === "husband" ? hisParts(cam, f.actors.husband, t) : [{ ...figure(cam, b.name, f.actors[b.name], t), name: b.name, pieces: b.pieces }]));
+  // The bow off the tree: in his hand, flying, or on the floor. While it touches him (in his hand,
+  // or just let go) it is his, as the ball he holds is.
+  if (f.bow && !f.bow.tied) {
+    const piece = bowHull(f.bow), his = objects.some((o) => o.owner === "husband" && o.pieces.some((p) => !apart(p, piece)));
+    objects.push({ name: "bow", ...(his ? { owner: "husband" } : {}), pieces: [piece], draw: (ctx) => paintBow(ctx, cam, f.bow) });
+  }
   out.push(...coverOrder(cam, objects));
   return out;
 }

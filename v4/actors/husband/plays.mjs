@@ -12,7 +12,7 @@
 //     let go, at its physics' pace): his body, pose and the tree as the routine has them, his
 //     head his own (the direction's `glances`, and `looking`: what his eyes are on between
 //     them: glances.mjs); `event`, made the moment it starts. What the routine's frame does to
-//     the world comes with it: a push on the door, the tree let spring, its events.
+//     the world comes with it: a push on the door, the tree let spring, the bow, its events.
 
 import { DT } from "../../world/clock.mjs";
 import { looks, eyesOn } from "./glances.mjs";
@@ -41,6 +41,6 @@ export function playsFrom(routineOf) {
     const head = s.looking && !why && !(me.glance && view.t < me.glance.until && me.glance.at !== s.looking) ? eyesOn(me, view, s.looking) : looks(me, view, why, false);
     const started = event && !mem.started ? ((mem.started = true), [{ name: event }]) : [];
     return { placed: { body: { ...f.body, speed: f.body.speed * q }, pose: f.pose }, tree: f.tree, sounds: f.sounds, pose: { headTurn: head.headTurn ?? 0, headTilt: head.headTilt ?? f.pose.headTilt },
-      events: f.events?.length ? [...started, ...f.events] : started, springs: f.springs };
+      events: f.events?.length ? [...started, ...f.events] : started, springs: f.springs, bow: f.bow };
   };
 }

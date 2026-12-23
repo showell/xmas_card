@@ -18,6 +18,7 @@
 // how far the tiers spread when netted, where fully sprung (`open`) is 1.
 
 import { fillPoly, centre, convexHull } from "../draw/polygons.mjs";
+import { paintTied } from "./bow_art.mjs";
 
 export const Tree = {
   width: 75, wrapped: 0.26,
@@ -112,14 +113,7 @@ export function treeFigures(prims, cam, base, tip, { net = 0, loose = 0, open = 
   if (bow) {
     // The shorter rope tied in a bow round the bundle's middle, on top.
     const m = rims[6], top = [m.c[0], m.c[1] + m.r + 0.02, m.c[2]];
-    outside.push({ d: cam.depth(top) - 0.3, draw: (ctx) => {
-      const p = cam.project(top); if (!p) return;
-      const r = Math.max(4, (cam.F * 0.09) / cam.view(top)[2]);
-      ctx.strokeStyle = "#c9a45a"; ctx.fillStyle = "#d8b56a"; ctx.lineWidth = Math.max(1.5, r * 0.25);
-      for (const sgn of [-1, 1]) { ctx.beginPath(); ctx.ellipse(p.x + sgn * r * 0.8, p.y - r * 0.2, r * 0.8, r * 0.45, sgn * 0.4, 0, 7); ctx.stroke(); }
-      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - r * 0.5, p.y + r * 1.1); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x + r * 0.6, p.y + r * 1.0); ctx.stroke();
-      ctx.beginPath(); ctx.arc(p.x, p.y, r * 0.25, 0, 7); ctx.fill();
-    } });
+    outside.push({ d: cam.depth(top) - 0.3, draw: (ctx) => paintTied(ctx, cam, top) });
   }
   const mid = [(base[0] + tip[0]) / 2, (base[1] + tip[1]) / 2, (base[2] + tip[2]) / 2];
   outside.sort((p, q) => q.d - p.d);

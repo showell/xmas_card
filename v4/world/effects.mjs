@@ -8,6 +8,8 @@
 //   door(world, push)        a hand on the front door pushes it (house/door_opening.mjs)
 //   tree(world, tree)        a tree a plan moves is where the plan has it (`placed`: its own physics wait)
 //   springs(world)           the bow pulled, the tree springs open, a free object again (props/tree_springs.mjs)
+//   bow(world, bow)          the bow where his plan has it: its rope's end in his hand, off the tree in
+//                            it, or let go, flying (props/bow.mjs)
 //   ornaments(world, list)   the balls out of the box where his plan has them ([{ i, at, held }]); one
 //                            let go from his hand is hung from then (`hungAt`, seconds)
 //   EFFECTS                  every effect's key
@@ -23,4 +25,5 @@ export const ornaments = (world, list) => {
   const was = new Map((world.ornaments ?? []).map((o) => [o.i, o]));
   world.ornaments = list.map((o) => { const p = was.get(o.i); return { ...o, hungAt: o.held ? undefined : p && !p.held ? p.hungAt : world.t }; });
 };
-export const EFFECTS = ["drive", "door", "tree", "springs", "ornaments"];
+export const bow = (world, b) => { world.bow = { ...b }; };
+export const EFFECTS = ["drive", "door", "tree", "springs", "bow", "ornaments"];

@@ -19,7 +19,7 @@
 //   PHASES                       the phases, in order
 //   bringIn(marks) -> { seconds, phases: { [name]: [from, to] seconds }, at(t), frames }
 //     at(t) -> { body, pose, tree (where the plan has the tree, or null: it lies as it is),
-//                springs, sounds, events, phase }
+//                springs, bow (where the plan has the bow, or null: as it is), sounds, events, phase }
 
 import { DT } from "../../../world/clock.mjs";
 import { held } from "../trailing_tree.mjs";
@@ -59,11 +59,12 @@ export function bringIn(marks) {
   for (let s = DT; s <= LOOKS + 1e-9; s += DT) frames.push({ ...standing(last()), step: P["looks over the job"], sounds: [], events: [], springs: false });
   const seconds = (frames.length - 1) * DT, phases = phasesOf(PHASES, (t, n) => frames[n].step, seconds);
   // (Played quicker, between two frames: the two blended, drag_frame_at.mjs; what a frame does to
-  // the world, the bow, its sounds and events, only on the frame itself.)
+  // the world, the bow coming undone, its sounds and events, only on the frame itself; the bow
+  // off the tree, as the frame before has it.)
   const at = (t) => {
     const k = Math.max(0, Math.min(frames.length - 1, t / DT)), i = Math.floor(k + 1e-6), f = dragFrameAt(frames, k), p = frames[Math.max(0, i - 1)];
     const own = k - i < 1e-6 ? frames[i] : {};
-    return { ...poseFrom({ ...f, speed: speedOf(f, p) }, t), tree: f.holds || f.moves ? f.tree : null, springs: !!own.springs, sounds: own.sounds ?? [], events: own.events ?? [], phase: f.step };
+    return { ...poseFrom({ ...f, speed: speedOf(f, p) }, t), tree: f.holds || f.moves ? f.tree : null, springs: !!own.springs, bow: (own.bow ?? frames[i].bow) ?? null, sounds: own.sounds ?? [], events: own.events ?? [], phase: f.step };
   };
   return { seconds, phases, at, frames };
 }

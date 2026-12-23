@@ -14,8 +14,9 @@
 //            by its butt, your eyes on the stand you're making for. Drag it in,
 //            through the arch and across the room to the stand in its corner,
 //            and set it down there. (Leave the door; it doesn't matter.) Round
-//            to its far side, by its middle, and pull your bow: stand clear
-//            (you've learned), and step back as it springs. Then look over the
+//            to its far side, by its middle, and pull your bow off it (bend
+//            down to it): stand clear (you've learned), step back as it
+//            springs, and toss the bow aside on the floor. Then look over the
 //            job: the stand, then the box. No ham: neutral and capable. Face the
 //            way you go; never play to the lens (if your look happens to meet
 //            it, fine: Steve 12-22, "a happy coincidence").
@@ -43,7 +44,7 @@
 // armchair and the dog lies on his bed.
 //
 // It ends with the tree open on the floor by the stand (not quite up to it), the front door shut, the bag in a heap
-// past its tip, him standing beside it, the dog on his bed and the cat on
+// past its tip, the bow on the floor beside him, him standing beside it, the dog on his bed and the cat on
 // the armchair.
 
 import * as husband from "../actors/husband.mjs";
@@ -58,15 +59,16 @@ import { dist } from "../world/ground.mjs";
 import { SEAT } from "../furniture/armchair.mjs";
 import { stepDoor } from "../house/door_opening.mjs";
 import { step as stepSprings } from "../props/tree_springs.mjs";
+import { step as stepBow } from "../props/bow.mjs";
 import { SETTLED } from "../props/tree_spread.mjs";
 import { firstCollisionIndoors } from "../world/solids_indoors.mjs";
 import { drawIndoors } from "../draw/indoors.mjs";
-import { door, tree, springs } from "../world/effects.mjs";
+import { door, tree, springs, bow } from "../world/effects.mjs";
 
 export const name = "entering-house";
 export const draw = drawIndoors;
-export const free = [stepDoor, stepSprings];
-export const effects = { door, tree, springs };
+export const free = [stepDoor, stepSprings, stepBow];
+export const effects = { door, tree, springs, bow };
 export const collision = firstCollisionIndoors;
 // We fade in on him in the doorway: the camera rolls from the first frame.
 export const rolling = () => true;

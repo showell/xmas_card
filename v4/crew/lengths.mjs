@@ -3,6 +3,6 @@
 // tests/lengths.test.mjs.
 export const FRAMES = {
   "truck-arrival": 742,
-  "entering-house": 510,
+  "entering-house": 531,
   "decorating": 398,
 };
