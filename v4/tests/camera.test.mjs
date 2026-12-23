@@ -15,6 +15,7 @@ import { PLAN } from "../world/plan.mjs";
 import { lens, LIMITS, start } from "../crew/tripod.mjs";
 import { project } from "../crew/projection.mjs";
 import * as scene from "../scenes/arrival.mjs";
+import { turnsIn } from "../scenes/arrival_marks.mjs";
 import { isOutdoors } from "../world/places.mjs";
 import { ends } from "../props/tree.mjs";
 import { catHull } from "../draw/hulls.mjs";
@@ -42,12 +43,24 @@ test("every move is smooth: pan, tilt and zoom change no faster than the head al
   }
 });
 
-test("he holds the whole house in the wide until the truck stops", () => {
-  const wide = start();
-  assert.ok(stopped > 0);
-  for (const f of ALL.slice(0, stopped)) assert.deepEqual([f.camera.yaw, f.camera.tilt, f.camera.fov], [wide.yaw, wide.tilt, wide.fov], `the camera moves early at ${f.t} s`);
+// Steve 12-23: "start narrowing when the truck turns in".
+test("he holds the whole house in the wide until the truck turns in", () => {
+  const wide = start(), turned = ALL.findIndex((f) => turnsIn({ world: f }));
+  assert.ok(turned > 0);
+  for (const f of ALL.slice(0, turned)) assert.deepEqual([f.camera.yaw, f.camera.tilt, f.camera.fov], [wide.yaw, wide.tilt, wide.fov], `the camera moves early at ${f.t} s`);
   const cam = camOf(ALL[0]), h = PLAN.house;
   for (const p of [[h.x0, 0, PLAN.F], [h.x1, 0, PLAN.F], [h.x0, PLAN.eaves, PLAN.F], [h.x1, PLAN.eaves, PLAN.F]]) assert.ok(inFrame(cam, p));
+});
+
+// The close-in from the wide is done, at the head's own pace, before the cat notices the dog
+// (Steve 12-23: "not too quickly ... not too sluggishly either").
+test("the close-in from the wide has settled before the cat notices the dog", () => {
+  const n = ALL.findIndex((f) => f.actors.cat.watching === "dog");
+  assert.ok(n > 0);
+  // The close-in is the zoom from the wide; settled: zooming no faster than a fifth of the head's top
+  // rate (the pan follows him as he climbs out of the cab, as it always does).
+  const c = ALL[n - 1].camera;
+  assert.ok(Math.abs(c.fovRate) < LIMITS.fovRate / 5, `the zoom moves ${c.fovRate.toFixed(2)} degrees a second as the cat notices`);
 });
 
 test("the husband is always in frame, head to foot", () => {

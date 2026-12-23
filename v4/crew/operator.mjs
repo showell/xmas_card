@@ -23,7 +23,9 @@
 //                           right jamb), or "short of the door" (just
 //                           left of it and its trim, to leave it out);
 //                           `ease`, if given, is how unhurried the right
-//                           edge is (its time constant, seconds); `keep`,
+//                           edge is (its time constant, seconds; 0: on the
+//                           mark at once, the head's own easing the whole
+//                           move, tripod.mjs LIMITS); `keep`,
 //                           if given, names actors (["dog"]) he keeps in
 //                           frame too, when they are outside: the left
 //                           edge left of them, the right edge right of them,
@@ -82,7 +84,7 @@ export const tasks = {
     me.left = bearing([p[0] - PADDING_PER_METRE * progress, p[1]]) - margin;
     const m = MARKS[s.right], mark = bearing(m.at) + edgeShift(cam, m.at) + (m.keep ? margin : 0);
     me.right = me.right ?? cam.yaw + fov / 2;
-    me.right += (mark - me.right) * (DT / (s.ease ?? EASE));
+    me.right = s.ease === 0 ? mark : me.right + (mark - me.right) * (DT / (s.ease ?? EASE));
     // (The others he keeps stay in, past the mark if need be.)
     if (others.length) me.right = Math.max(me.right, bearing(rightmost(others)) + margin);
     // On its mark, as he sees it through the viewfinder (the head lags what

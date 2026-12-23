@@ -37,9 +37,11 @@
 //            the door, notice the dog: get up, look, and leap down off the
 //            sill into the room (out of sight behind the wall).
 //
-//   Camera 1: open on the whole house. When the truck stops, keep him on
-//            the left edge and bring the right edge in, briskly, toward
-//            the cat. When the dog is out the door, bring the right edge in
+//   Camera 1: open on the whole house. When the truck turns in, keep him on
+//            the left edge and bring the right edge in to the cat, at the
+//            head's own pace, so the frame has settled on him before the
+//            dog darts (Steve 12-23: not jarring, not sluggish: the move
+//            takes 2.99 s and is done 0.76 s before the cat notices). When the dog is out the door, bring the right edge in
 //            past the cat, to just right of the door. Once the door is shut,
 //            slowly bring it in past the door too, just enough to leave the
 //            door out. Once the tree is off the truck, keep him and the
@@ -78,7 +80,7 @@ import { SPOTS } from "../world/places.mjs";
 import { heard, saw } from "../world/cues.mjs";
 import { roomToGo } from "../actors/dog/darts_out.mjs";
 import { reachesKnob } from "../actors/wife.mjs";
-import { TWO_FEET, fromDriveway, OUT_TOWARD, allOnTheLawn } from "./arrival_marks.mjs";
+import { TWO_FEET, fromDriveway, OUT_TOWARD, allOnTheLawn, turnsIn } from "./arrival_marks.mjs";
 import { DOOR_OPEN, FLICK } from "./arrival_door.mjs";
 export { WIDE as camera } from "../crew/tripod.mjs";
 export { rolling } from "../crew/operator.mjs";
@@ -136,7 +138,7 @@ export const cast = {
 
 export const crew = {
   operator: { ...operator, steps: [
-    { do: "frames", right: "the cat", ease: 1.0, cue: heard("the truck stops"), until: saw("the dog is out the door") },
+    { do: "frames", right: "the cat", ease: 0, cue: turnsIn, until: saw("the dog is out the door") },
     { do: "frames", right: "the door", until: (v) => v.world.door.angle === 0 },
     { do: "frames", right: "short of the door", ease: 3.0, until: saw("the tree is off the truck") },
     // Once the tree is off the truck, the dog's a star too: keep him in.

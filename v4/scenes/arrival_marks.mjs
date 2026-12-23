@@ -7,11 +7,16 @@
 //                              three metres in from its street end, [x, z]
 //   allOnTheLawn(tree) -> bool all of the tree is on the lawn, past its edge with the
 //                              driveway (its bundle's girth too)
+//   turnsIn(view) -> bool      the truck has turned in, its middle over the kerb
 
 import { ROOMS } from "../world/places.mjs";
 import { LENGTH, pointAt, radiusOf } from "../props/tree.mjs";
 
 export const TWO_FEET = 0.61;
+
+// The truck turns in: its middle (a metre behind its place, as the operator judges it: crew/operator.mjs
+// rolling) over the kerb, onto the driveway. The operator's cue to close in from the wide (Steve 12-23).
+export const turnsIn = (v) => { const t = v.world.truck; return t.z - Math.cos(t.heading) > ROOMS.driveway.z0; };
 
 export function fromDriveway([x, z]) {
   const d = ROOMS.driveway;
