@@ -12,6 +12,11 @@
 //     where they are; throws if none does
 //   clearOf(solids, margin) -> clear(hips, heading)   he may stand there: his legs (each a post from
 //     his foot to his hips, his hips' too) apart from every one of `solids` (world/boxes.mjs) by `margin`
+//   unwinds(side) -> +1 | -1   the way he turns on out of a reach with hand `side` (0 left, 1 right): a
+//     reach brings that shoulder forward, twisting him the other way, and rising out of it he carries
+//     on round that way (+1 to his right, -1 his left), unwinding into the turn (Steve 12-23: "We plan
+//     our movements efficiently and use our momentum when leaning to carry us through a fairly graceful
+//     rotation"); for walk_along.mjs `turning`
 //   bendTime(a, b, handWay) -> seconds   from bend a to bend b ({ hip, lean }), his hand going
 //     `handWay` metres, at his hurrying limits (limits.mjs HURRYING), eased (its peak 1.5 times its mean)
 
@@ -46,5 +51,7 @@ export function clearOf(solids, margin) {
   const post = ([x, z]) => box([x, HIP / 2, z], [[1, 0, 0], [0, 1, 0], [0, 0, 1]], [LEG_HALF + margin, HIP / 2, LEG_HALF + margin]);
   return (hips, heading) => [hips, add(hips, mul(rightOf(heading), -FOOT)), add(hips, mul(rightOf(heading), FOOT))].every((p) => solids.every((s) => apart(post(p), s)));
 }
+
+export const unwinds = (side) => (side === 1 ? -1 : 1);
 
 export const bendTime = (a, b, handWay) => 1.5 * Math.max(Math.abs(b.lean - a.lean) / HURRYING.lean, Math.abs(b.hip - a.hip) / HURRYING.hip, handWay / HURRYING.hand);

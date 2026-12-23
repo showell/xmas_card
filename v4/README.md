@@ -247,7 +247,13 @@ Each rule holds for every scene after it.
   up, his front foot goes first; the last step lands straight into the
   task ("we step and almost fall into a task"). Steve: "less shuffling of
   the feet and more twisting": from the tailgate to the drop he twists and
-  leans instead (no turn on the spot over 0.3 radians).
+  leans instead (no turn on the spot over 0.3 radians). A turn takes the
+  short way, but out of a reach he turns the way the reach twisted him
+  (a right-handed reach brings his right shoulder forward, so he carries
+  on round to his left), where a turn is near a full about-turn
+  (`walk_along` NEAR_REVERSAL; `reach` unwinds). Steve: "We plan our
+  movements efficiently and use our momentum when leaning to carry us
+  through a fairly graceful rotation."
 - **He is strong, and the tree is heavy.** Both are true (the story's
   characters.md). He gets it off the truck and drags it, and about halfway
   across the lawn he drops it to take a break. A tree's centre of gravity

@@ -7,7 +7,7 @@
 //   1. He bends into the box (a ball's place in it: furniture/ornament_box.mjs
 //      ballAt), as little as reaches it (../reach.mjs), starting as his last step
 //      lands, and takes the ball by its hook ("he takes an ornament").
-//   2. He straightens as he turns and walks to the tree, the ball before his chest:
+//   2. He straightens as he turns (the way his reach twisted him: ../reach.mjs unwinds) and walks to the tree, the ball before his chest:
 //      whole steps (../walk_along.mjs), to where he may stand nearest its hang
 //      point on the tree's side of it, and plants a pivot to face it.
 //   3. He reaches to the branch, starting a step before he gets there, and lets go:
@@ -40,7 +40,7 @@ import { hang, hangRight, elbowBack } from "../drag_stance.mjs";
 import { walkAlong } from "../walk_along.mjs";
 import { LIFT, PIVOT } from "../footwork.mjs";
 import { HURRYING } from "../limits.mjs";
-import { standFor, bendFor, bendTime } from "../reach.mjs";
+import { standFor, bendFor, bendTime, unwinds } from "../reach.mjs";
 import { poseFrom } from "../bring_in/pose_from.mjs";
 import { armsOf } from "../../../world/robot_rig.mjs";
 import { robotPose } from "../../../world/robot_pose.mjs";
@@ -88,7 +88,8 @@ export function decorates(marks) {
   // ../footwork.mjs PIVOT) and the trailing foot closes beside it, his stance square to the task; past a
   // pivot, a pivot after it: the foot that didn't land last swings round, then the other.
   const walk = (a, to, t0) => {
-    const w = walkAlong([a.hips, to.hips], { hips: a.hips, heading: a.heading, feet: a.feet }, 1, S.step, S.stride), states = strides(w.states), last = states[states.length - 1];
+    // (Out of a reach with his right hand, as every walk here starts, he turns the way it twisted him.)
+    const w = walkAlong([a.hips, to.hips], { hips: a.hips, heading: a.heading, feet: a.feet }, 1, S.step, S.stride, unwinds(1)), states = strides(w.states), last = states[states.length - 1];
     const h = turnTo(last.heading, to.heading), before = states[states.length - 2];
     if (Math.abs(h - before.heading) <= PIVOT) {
       if (Math.abs(h - last.heading) > 0.05) {
