@@ -10,6 +10,8 @@
 //   fillPoly(ctx, sp, fill, stroke?)    fills (and outlines) a screen polygon
 //   poly(cam, pts, fill, stroke?) -> draw(ctx)   a world polygon's painter
 //   centre(pts) -> [x, y, z]            the average of the points
+//   convexHull(pts) -> [{ x, y }]       the convex hull of screen points, in
+//                                       order round it (monotone chain)
 //   faces(cam, n, p) -> boolean         a face at p with normal n is turned
 //                                       toward the camera
 //   face(prims, cam, pts, normal, fill, stroke, bias = 0)   pushes a polygon,
@@ -52,4 +54,13 @@ export function clipTo(ctx, cam, pts) {
   const sp = screenPoly(cam, pts); if (!sp) return false;
   ctx.beginPath(); sp.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.closePath(); ctx.clip();
   return true;
+}
+
+// The convex hull of screen points, in order round it (monotone chain).
+export function convexHull(pts) {
+  const s = [...pts].sort((a, b) => a.x - b.x || a.y - b.y), cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const lo = [], hi = [];
+  for (const p of s) { while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
+  for (const p of s.reverse()) { while (hi.length >= 2 && cross(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop(); hi.push(p); }
+  return [...lo.slice(0, -1), ...hi.slice(0, -1)];
 }

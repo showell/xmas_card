@@ -25,6 +25,7 @@
 //     distance that breaks ties (furthest first); throws on a circle
 
 import { separations, corners } from "../world/boxes.mjs";
+import { convexHull } from "./polygons.mjs";
 
 const dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
 
@@ -60,15 +61,6 @@ function separates(a, b) {
   }
   return false;
 }
-// The convex hull of points on the pane, in order round it.
-function convexHull(pts) {
-  const s = [...pts].sort((a, b) => a.x - b.x || a.y - b.y), cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
-  const lo = [], hi = [];
-  for (const p of s) { while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); }
-  for (const p of s.reverse()) { while (hi.length >= 2 && cross(hi[hi.length - 2], hi[hi.length - 1], p) <= 0) hi.pop(); hi.push(p); }
-  return [...lo.slice(0, -1), ...hi.slice(0, -1)];
-}
-
 export function coverOrder(cam, objects, stated) {
   const eye = cam.C, panes = objects.map((o) => o.pieces.map((b) => onPane(cam, b))), edges = [];
   for (let i = 0; i < objects.length; i++) for (let j = i + 1; j < objects.length; j++) {

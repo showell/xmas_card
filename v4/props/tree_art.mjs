@@ -17,7 +17,7 @@
 // Its drawn length is the distance from `base` to `tip`. `width` scales the cone's half width (art units); `wrapped` is
 // how far the tiers spread when netted, where fully sprung (`open`) is 1.
 
-import { fillPoly, centre } from "../draw/polygons.mjs";
+import { fillPoly, centre, convexHull } from "../draw/polygons.mjs";
 
 export const Tree = {
   width: 75, wrapped: 0.26,
@@ -35,16 +35,6 @@ export const radiusAt = (f, spread = Tree.wrapped) => (Tree.halfWidth(Math.min(f
 // Its outer envelope there, the tiers' rims, smooth along it: what it
 // lies on and what hands hold, in metres.
 export const envelopeAt = (f, spread = Tree.wrapped) => (Tree.cone(Math.min(f, 0.999)) / 100) * 1.35 * spread;
-
-// The convex hull of screen points (monotone chain).
-function hull(pts) {
-  const p = pts.slice().sort((a, b) => a.x - b.x || a.y - b.y);
-  const cross = (o, a, b) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
-  const lower = [], upper = [];
-  for (const q of p) { while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], q) <= 0) lower.pop(); lower.push(q); }
-  for (let i = p.length - 1; i >= 0; i--) { const q = p[i]; while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], q) <= 0) upper.pop(); upper.push(q); }
-  return lower.slice(0, -1).concat(upper.slice(0, -1));
-}
 
 export function treeFigures(prims, cam, base, tip, { net = 0, loose = 0, open = 1, door = null, floorAt = () => 0.02, bands = false, bow = false, squeeze = 0 } = {}) {
   const ax = [tip[0] - base[0], tip[1] - base[1], tip[2] - base[2]], len = Math.hypot(...ax);
@@ -94,7 +84,7 @@ export function treeFigures(prims, cam, base, tip, { net = 0, loose = 0, open = 
     (through ? inside : outside).push({ d: cam.depth(c), c, draw: (ctx) => {
       const sp = A.pts.concat(B.pts).map(cam.project);
       if (sp.some((p) => !p)) return;
-      fillPoly(ctx, hull(sp), i % 2 ? "#2f7a3a" : "#2b7035", "#1d5226");
+      fillPoly(ctx, convexHull(sp), i % 2 ? "#2f7a3a" : "#2b7035", "#1d5226");
       if (!netted) {
         const R = A.r >= B.r ? 0 : K, cx = sp.slice(R, R + K).reduce((s, p) => s + p.x, 0) / K, cy = sp.slice(R, R + K).reduce((s, p) => s + p.y, 0) / K;
         ctx.fillStyle = "#26662f";
