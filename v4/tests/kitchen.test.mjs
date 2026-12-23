@@ -25,9 +25,11 @@ const her = (f) => f.actors.wife;
 const headOf = (f) => rig(her(f), robotPose("wife", her(f), 1), 1).headAt(0, 13, 0);
 const HEAD = 0.15;
 
+// (Her setup: from "action" till the oven is shut again. She then waits on the turkey, and calls
+// him once he is done: tests/decorating.test.mjs.)
 test("Steve: \"the kitchen setup has to be shorter than the amount of time that it takes him to put all ~10 ornaments on the tree\"", () => {
-  const hung = decoratingFor(DECORATING).hung, each = (hung[hung.length - 1] - hung[0]) / (hung.length - 1);
-  assert.ok(take.seconds < 10 * each, `the kitchen takes ${take.seconds.toFixed(1)} s; ten ornaments, ${(10 * each).toFixed(1)} s`);
+  const hung = decoratingFor(DECORATING).hung, each = (hung[hung.length - 1] - hung[0]) / (hung.length - 1), setup = F[when("she closes the oven")].t;
+  assert.ok(setup < 10 * each, `her setup takes ${setup.toFixed(1)} s; ten ornaments, ${(10 * each).toFixed(1)} s`);
 });
 
 test("Steve: \"The scene starts with the dog's food bowl already on the counter ... she is in the process of walking from the fridge to the counter with cat food in her hand. The cat food bowl should already be on the counter\"", () => {

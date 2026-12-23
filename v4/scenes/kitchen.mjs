@@ -1,12 +1,13 @@
 // Scene kitchen, the turkey's call: from her walking from the fridge to the
 // counter with the cat's food, to her calling him in to help with the oven.
 // The left half of a split screen (Steve 12-23: "This will happen in a split
-// screen. Don't worry about the living room half of the split-screen yet"):
-// at the same time, in the living room, he hangs the ornaments (scene
-// decorating), and this half must be done before he has hung them all
-// ("the kitchen setup has to be shorter than the amount of time that it takes
-// him to put all ~10 ornaments on the tree"; tests/kitchen.test.mjs holds it
-// to that). One take, one set-up. The call sheet: what the director told her
+// screen"), from the moment scene decorating splits it (its `split`): at the
+// same time, in the living room, he hangs the ornaments, and her setup must be
+// done before he has hung them all ("the kitchen setup has to be shorter than
+// the amount of time that it takes him to put all ~10 ornaments on the tree";
+// tests/kitchen.test.mjs holds it to that); she calls him once he is done (her
+// timer is set for it: tests/decorating.test.mjs holds the order), and he hears
+// her (world/next_room.mjs). One take, one set-up. The call sheet: what the director told her
 // before the camera rolled. No times: each direction ends when it is true in
 // the world; her timer, set before the scene, is the oven's own. Where things
 // stand at "action" and at "cut" is its continuity (kitchen_continuity.mjs);
@@ -17,8 +18,8 @@
 //            is there too, filled). Open the tin and plop it into the cat's bowl,
 //            and set it down. You don't rush, but you're efficient. When the
 //            oven's timer buzzes, see to it: shut it off, and open the oven
-//            carefully, standing to its side, not leaning into the steam; take a
-//            look; close it gently. Then call him: "Honey, please help me with
+//            carefully, only part way, standing to its side, not leaning into
+//            the steam; take a look; close it gently. Then call him: "Honey, please help me with
 //            the oven!"
 //
 //   Camera:  steady, from the corner by the window wall: keep her, the bowls and
@@ -55,12 +56,14 @@ export const collision = firstCollisionIndoors;
 export const rolling = () => true;
 
 export const WORDS = "Honey, please help me with the oven!";
+// Her call, heard all through the house (in the living room too: scene decorating, world/next_room.mjs).
+export const CALL = "she calls him";
 
 export const cast = {
   wife: { ...wife, steps: [
     { do: "feeds the cat", marks: FEEDING },
     { do: "sees to the oven", marks: AT_OVEN, cue: heard("the oven timer buzzes"), react: 0.3 },
-    { do: "calls", words: WORDS, facing: CALLING, sound: "she calls him" },
+    { do: "calls", words: WORDS, facing: CALLING, sound: CALL },
   ] },
 };
 

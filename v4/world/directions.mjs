@@ -9,12 +9,15 @@
 //     (perceive.mjs)
 //
 // Its current step runs if its cue has come (and its `react` seconds have
-// passed since), else its standing orders do. A step that reports `done`
+// passed since), else its standing orders do. A later step that `interrupts`
+// takes over from the current one the moment its cue comes (a call from the
+// next room cuts short a man standing back from his work). A step that reports `done`
 // ends, and the next step is tried in the same frame; if the finished step
 // also says `keep`, its own decision is this frame's instead.
 
 export function choose(cast, me, view) {
   const steps = cast.steps;
+  for (let j = me.step + 1; j < steps.length; j++) if (steps[j].interrupts && steps[j].cue(view, me)) { me.step = j; me.mem = {}; me.cuedAt = view.t; break; }
   while (me.step < steps.length) {
     const s = steps[me.step];
     if (s.cue && me.cuedAt === null) {

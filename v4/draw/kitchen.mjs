@@ -5,8 +5,8 @@
 // tin, its lid and the falling food are hers (`owner` "wife": in her hand
 // they take no order against her, as the husband's ball takes none against
 // him); food landing in a bowl is painted with the bowl. And over the
-// picture, what is heard, as a cartoon shows it: the timer's buzz, and
-// what is said (draw/speech.mjs).
+// picture, what is heard, as a cartoon shows it: the timer's buzz. (What is
+// said is painted over the whole split screen: draw/split.mjs.)
 //
 //   kitchenObjects(f, cam) -> [{ name, owner?, pieces, draw(ctx) }]
 //   kitchenOverlays(f, cam) -> [{ draw(ctx) }]
@@ -18,7 +18,6 @@ import { paint as paintTin, paintLid, hull as tinHull, lidHull } from "../props/
 import { paint as paintFood, hull as foodHull } from "../props/food.mjs";
 import { paint as paintSteam, hull as puffHull } from "../props/steam.mjs";
 import { apart } from "../world/boxes.mjs";
-import { paintSpeech } from "./speech.mjs";
 
 export function kitchenObjects(f, cam) {
   const out = [];
@@ -38,7 +37,6 @@ export function kitchenObjects(f, cam) {
 export function kitchenOverlays(f, cam) {
   const out = [];
   if (f.oven?.buzzing) out.push({ draw: (ctx) => paintBuzz(ctx, cam, f.oven.buzzedFor) });
-  if (f.speech) out.push({ draw: (ctx) => paintSpeech(ctx, cam, f) });
   return out;
 }
 

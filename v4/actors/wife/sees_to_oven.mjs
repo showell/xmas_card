@@ -21,8 +21,9 @@ import { handsPose, restOf, STANDING_BEND, PLANNED } from "./hands.mjs";
 import { handPlan } from "./hand_plan.mjs";
 
 const WALK = 1.1;
-// How far she opens it (radians), and how long it takes her, opening and shutting: careful, and gentle.
-const OPEN = 0.8, OPENING = 1.3, SHUTTING = 1.0;
+// How far she opens it (radians), and how long it takes her, opening and shutting: careful, and gentle
+// (Steve 12-23: "she opens it carefully, so only about half the angle as the current draft": 0.8 then).
+const OPEN = 0.4, OPENING = 1.0, SHUTTING = 0.8;
 // She looks in this long, standing back; where on the handle her hand takes it (metres right of its
 // middle as the oven faces: its near end, the west, her side).
 const LOOKS = 0.9, GRIP = 0.28;

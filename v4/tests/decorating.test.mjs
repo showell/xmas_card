@@ -1,4 +1,4 @@
-// Scene decorating, the first ornaments (scenes/decorating.mjs): its
+// Scene decorating, the twelve ornaments and the split screen (scenes/decorating.mjs): its
 // invariants. Each traces to the director (Steve 12-23) or to a rule of
 // the card (v4/README.md). The scene runs once; the sim itself stops the
 // take on any collision indoors (world/solids_indoors.mjs) and on the dog's
@@ -21,6 +21,9 @@ import { lens, pane } from "../crew/tripod.mjs";
 import { project } from "../crew/projection.mjs";
 import { pointsOf } from "../crew/operator/subjects.mjs";
 import { SPLIT } from "../scenes/decorating.mjs";
+import { CALL } from "../scenes/kitchen.mjs";
+import { SPOTS } from "../world/places.mjs";
+import { headingTo, wrap as wrapTurn } from "../world/ground.mjs";
 
 const take = run(scene), F = take.frames;
 const firsts = (name) => F.flatMap((f, i) => (i > 0 && (f.events ?? []).some((e) => e.name === name) ? [f.t] : []));
@@ -100,4 +103,19 @@ test("Steve: \"when the third ornament gets placed on the tree, we must see our 
 
 test("every frame is painted in the cover order, through its camera's frame (a half, once split)", () => {
   for (const f of F) paintOrderIndoors(f, lens(f.camera), ...pane(f.camera));
+});
+
+// The story (docs/story/characters.md): "he hangs the eleventh, steps back satisfied, and only then
+// does the turkey call come"; Steve 12-23: "Her annoucement is a cue for the husband actor to start
+// turning toward the living room entrance near the front door. He should react relatively quickly
+// but not rushed."
+test("her call from the kitchen comes after he has hung the twelfth, and he turns toward the arch by the front door, quickly but not rushed", () => {
+  const heardAt = F.findIndex((f) => (f.actors.husband.heardSoFar ?? []).includes(CALL));
+  assert.ok(heardAt > hungAt[11], "he hears her call before the twelfth ornament is hung");
+  const h0 = F[heardAt].actors.husband.heading, turning = F.findIndex((f, i) => i > heardAt && Math.abs(wrapTurn(f.actors.husband.heading - h0)) > 0.02);
+  const react = (turning - heardAt) * take.dt;
+  assert.ok(react >= 0.3 && react <= 1.0, `he starts turning ${react.toFixed(2)} s after he hears her`);
+  const end = F[F.length - 1].actors.husband, want = headingTo([end.x, end.z], SPOTS["arch, front end"]);
+  assert.ok(Math.abs(wrapTurn(end.heading - want)) < 0.06, "he doesn't end facing the arch");
+  for (const f of F.slice(heardAt)) assert.ok(Math.abs(f.actors.husband.speed) < 0.05, `he hurries off at ${f.t} s`);
 });

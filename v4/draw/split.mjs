@@ -3,11 +3,14 @@
 // through its own camera, framed for a half (crew/tripod.mjs `aspect` 9/8),
 // a thin line between them; a half with nothing in it is black. A scene that
 // is a half alone (its `half`: scene kitchen, "left") plays so on its own.
+// What is said is painted last, over the whole picture (draw/speech.mjs).
 //
 //   halves(ctx, W, H, { left?, right? })   each [draw, frame]: a scene's draw (as draw/draw.mjs's
 //                                         drawFrame) and its frame
 
 import { lens } from "../crew/tripod.mjs";
+import { project } from "../crew/projection.mjs";
+import { paintSpeech } from "./speech.mjs";
 
 export function halves(ctx, W, H, sides) {
   const half = Math.round(W / 2);
@@ -22,4 +25,9 @@ export function halves(ctx, W, H, sides) {
     ctx.restore();
   }
   ctx.fillStyle = "#111"; ctx.fillRect(half - 1, 0, 2, H);
+  // What is said, over the whole picture: centred over the line when both halves show.
+  for (const [side, x] of [["left", 0], ["right", half]]) {
+    const s = sides[side];
+    if (s?.[1].speech) paintSpeech(ctx, project(lens(s[1].camera), W - half, H), s[1], { x0: x, W, centred: !!(sides.left && sides.right) });
+  }
 }

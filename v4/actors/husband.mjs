@@ -53,6 +53,7 @@
 //     "looks over the job"
 //   decorating (scene decorating; husband/decorate/routine.mjs): "decorates", its `marks` the box,
 //     the balls, where each goes and where he may stand
+//   "turns toward"      `to` (a spot's name): straightens up and turns on his feet to face it
 //   A routine direction's `quick` plays it that many times as quick;
 //   its `looking` ("tree": his eyes on it) and `glances` ({ dog, sidewalk, road, tree }: the
 //   share of the way through it he looks) are the director's: his body
@@ -67,6 +68,8 @@ import { limitsAt, quickness } from "./husband/limits.mjs";
 import { PHYSIQUE, STANDING_HIP } from "./husband/lifting_body.mjs";
 import { bringInTasks } from "./husband/bring_in/plays.mjs";
 import { decorates } from "./husband/decorate/plays.mjs";
+import { SPOTS } from "../world/places.mjs";
+import { headingTo } from "../world/ground.mjs";
 
 export const name = "husband";
 export { HEIGHT } from "./husband/size.mjs";
@@ -111,6 +114,11 @@ export const tasks = {
   ...bringInTasks,
   // Scene decorating: ornament after ornament from the box to the tree (husband/decorate/).
   decorates,
+  // Called away: he straightens, and turns on his feet to face `to` (a spot's name), at his own pace.
+  "turns toward"(me, view, s) {
+    const [x, z] = SPOTS[s.to], heading = headingTo([me.x, me.z], [x, z]);
+    return { walk: { speed: 0, heading }, pose: { ...UPRIGHT, feet: null, headTurn: 0, headTilt: 0 }, done: turnedTo(me, heading, 0.03, 0.05) && Math.abs(me.pose.lean) < 0.01 };
+  },
 };
 
 // His eyes on the tree, but for a glance (`why` starts one).

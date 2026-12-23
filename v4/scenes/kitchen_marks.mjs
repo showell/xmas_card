@@ -60,8 +60,11 @@ export const AT_OVEN = { stance: [OVEN.at[0] - OVEN_SIZE.door.across / 2 - 0.35,
 const DOORWAY = PLAN.openings.kitchen, DOORWAY_B = DOORWAY.b;
 export const CALLING = headingTo(AT_OVEN.stance, [DOORWAY.x, (DOORWAY.a + DOORWAY.b) / 2]);
 
-// (She has the cat's food down at about 7.4 s: it buzzes a moment after; the retake holds the order.)
-export const TIMER = 8.0;
+// (So that she calls him a moment after he has hung the twelfth ball, beside her in the split screen,
+// and stepped back from his work: the story's "only then does the turkey call come"
+// (docs/story/characters.md); tests/decorating.test.mjs holds the order. She has the cat's food
+// down at about 7.4 s, and waits on the turkey.)
+export const TIMER = 18.8;
 
 // On the east wall just north of the doorway (v3's "in the kitchen's corner by the hall door, looking
 // at the oven and the counter"), at her eyes' height: her in profile at the counter, her hands at

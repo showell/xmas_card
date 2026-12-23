@@ -18,6 +18,8 @@
 //            box for one, over to the tree, hang it, back for the next. You're coordinated and quick,
 //            the steps and the bends your body's own; never more than 4 s from
 //            one ornament to the next (Steve 12-23).
+//            When she calls from the kitchen, turn toward the way out, the
+//            arch by the front door: not rushed, but you heard her.
 //   Dog:     you've scooted off your bed toward the bookcase. Lie there and
 //            follow each ornament with your eyes from his hand to the tree,
 //            like a ball, and then his face on the way back for the next.
@@ -46,23 +48,37 @@ import { DECORATING, THE_TREE } from "./decorating_marks.mjs";
 import { firstCollisionIndoors } from "../world/solids_indoors.mjs";
 import { drawIndoors } from "../draw/indoors.mjs";
 import { ornaments } from "../world/effects.mjs";
-import { saw } from "../world/cues.mjs";
+import { saw, heard } from "../world/cues.mjs";
+import { nextRoom } from "../world/next_room.mjs";
+import * as kitchen from "./kitchen.mjs";
 
 export const name = "decorating";
+// Her call, heard from the kitchen.
+const CALL = kitchen.CALL;
 export const draw = drawIndoors;
 export const effects = { ornaments };
 export const collision = firstCollisionIndoors;
 export const rolling = () => true;
 
 export const cast = {
-  husband: { ...husband, steps: [{ do: "decorates", marks: DECORATING }] },
+  husband: { ...husband, steps: [
+    { do: "decorates", marks: DECORATING },
+    // Her call from the kitchen (Steve 12-23: "Her announcement is a cue for the husband actor to
+    // start turning toward the living room entrance near the front door. He should react relatively
+    // quickly but not rushed").
+    { do: "turns toward", to: "arch, front end", cue: heard(CALL), react: 0.5, interrupts: true },
+  ] },
   dog: { ...dog, steps: [{ do: "watches", what: "what his owner holds" }] },
   cat: { ...cat, steps: [{ do: "keeps an eye on", subject: "husband", coy: true }] },
 };
 
 // The cue for the split screen: his first step back for the third ball.
 export const SPLIT = "he steps back for ornament 3";
-export const split = { cue: SPLIT, left: "kitchen" };
+export const split = { cue: SPLIT, left: kitchen.name };
+// The kitchen, playing beside it from the split: her call is heard here.
+const nextDoor = nextRoom(kitchen, SPLIT);
+export const free = [nextDoor.step];
+export const events = nextDoor.events;
 
 export const crew = {
   operator: { ...operator, steps: [
