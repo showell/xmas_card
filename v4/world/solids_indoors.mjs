@@ -17,22 +17,16 @@ import { giveOf } from "./solids.mjs";
 import { PLAN } from "./plan.mjs";
 import { slabs, doorPanel } from "../house/slabs.mjs";
 import { KINDS } from "../house/furnishings.mjs";
-import { robotHull, treeHull, dogHull, catHull } from "../draw/hulls.mjs";
-import { robotPose } from "../draw/figures.mjs";
-import { SCALE } from "../actors/husband/size.mjs";
+import { treeHull } from "../draw/hulls.mjs";
+import { bodiesIndoors } from "./bodies_indoors.mjs";
 
 const SLABS = slabs(PLAN).map((b) => ({ name: b.name, pieces: [b.solid] }));
 const FURNITURE = PLAN.furniture.filter((p) => KINDS[p.kind].blocks).map((p) => ({ name: p.name, pieces: KINDS[p.kind].blocks(p).map((b) => b.solid) }));
 const DOOR = (angle) => ({ name: "front door", pieces: [doorPanel(PLAN, angle).solid] });
 
 export function firstCollisionIndoors(world) {
-  const a = world.actors, movers = [];
-  if (a.husband) movers.push({ name: "husband", pieces: robotHull(a.husband, robotPose("husband", a.husband, SCALE), SCALE, false) });
-  if (a.wife) movers.push({ name: "wife", pieces: robotHull(a.wife, robotPose("wife", a.wife, 1), 1, false) });
-  if (world.tree) movers.push({ name: "tree", pieces: treeHull(world.tree) });
-  if (a.dog) movers.push({ name: "dog", pieces: [Object.assign(dogHull(a.dog, world.t), { name: "body" })] });
-  // (His tail bends round what it meets: draw/hulls.mjs catHull.)
-  if (a.cat) movers.push({ name: "cat", pieces: [Object.assign(catHull(a.cat, world.t, false), { name: "body" })] });
+  // The actors' bodies (bodies_indoors.mjs) and the tree; the netted bundle gives under an arm.
+  const movers = [...bodiesIndoors(world), ...(world.tree ? [{ name: "tree", pieces: treeHull(world.tree) }] : [])];
   const fixed = [...SLABS, DOOR(world.door.angle), ...FURNITURE];
   const check = (A, B) => { for (const p of A.pieces) for (const q of B.pieces) if (!apart(p, q, giveOf(p, q))) return `${A.name}'s ${p.name ?? "body"} passes into ${B.name}'s ${q.name ?? "body"}`; return null; };
   for (let i = 0; i < movers.length; i++) {
