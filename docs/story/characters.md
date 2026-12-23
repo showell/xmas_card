@@ -2,8 +2,9 @@
 
 This is the agreed cast. Where story-plan.md says otherwise, this doc
 wins, and the next lane brings story-plan.md into line with it. The
-first version of the card (script.js at the repo's root) staged many of
-these beats well; where this doc is silent on staging, start from v1's.
+first version of the card staged many of these beats well; its code is
+gone, but its beat sheet (beats-v1.md) keeps them, so where this doc is
+silent on staging, start from there.
 
 There are four characters: the robot (the husband), his wife, the dog
 and the cat. The story is about how they interact, so they share the

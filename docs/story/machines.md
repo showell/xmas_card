@@ -28,7 +28,7 @@ machines; `stateAt`; door crossings), with the checks in
 | D1 to D6, D-look | the dog's beats 1 to 6, and "What he looks at" |
 | C-who, C1 to C6 | the cat's "Who he is", and his beats 1 to 6 |
 | F | "The final image" |
-| v1 ~N | v1's script (script.js at the repo root), the beat at about line N; characters.md makes v1's staging the base wherever it is silent |
+| v1 ~N | v1's script (script.js, removed from the repo; in git history), the beat at about line N; its beats are printed in beats-v1.md, and characters.md makes them the base wherever it is silent |
 
 Anything characters.md doesn't settle is marked **proposal** (a rule
 this doc chooses, smallest first) or sent to the questions at the end,

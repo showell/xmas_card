@@ -39,7 +39,7 @@ test("the husband is big, and still fits through the front door", () => {
   assert.ok(HUSBAND_HEIGHT < door.height, `he is ${HUSBAND_HEIGHT} m, the door ${door.height} m`);
 });
 
-test("the tree's centre of gravity is toward its butt (tests/tree_hoist.test.mjs: he carries it there)", () => {
+test("the tree's centre of gravity is toward its butt (how it rides the bed, slides off it and drops: props/tree_in_bed, husband/slide_off_plan, props/tree_drops)", () => {
   assert.ok(CG_FROM_BASE > 0.25 * LENGTH && CG_FROM_BASE < TREE_HALF, `${CG_FROM_BASE} m from its base`);
 });
 
