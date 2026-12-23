@@ -7,8 +7,8 @@
 //     P his pen (pen.mjs); R his rig; S his sizes; far(side) -> is that side turned from us
 
 import { limb } from "../shapes.mjs";
+import { mid } from "../../world/vectors.mjs";
 
-const mid = (a, b) => a.map((v, i) => (v + b[i]) / 2);
 
 export function limbParts(parts, P, R, S, look, far) {
   const { scr, depth, px, lw, dot } = P;

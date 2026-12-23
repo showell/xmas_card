@@ -21,8 +21,8 @@ import { pen } from "./pen.mjs";
 import { limbParts } from "./limbs.mjs";
 import { torsoPart } from "./torso.mjs";
 import { headPart } from "./head.mjs";
+import { sub } from "../../world/vectors.mjs";
 
-const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 
 export function robotFigure(cam, o, pose, look) {
   const S = pose.physique ?? SIZE, k = look.k, R = rig(o, pose, k), T = R.torso, H = R.head;

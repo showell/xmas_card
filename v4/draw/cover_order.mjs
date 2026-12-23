@@ -26,8 +26,8 @@
 
 import { separations, corners } from "../world/boxes.mjs";
 import { convexHull } from "./polygons.mjs";
+import { dot3 } from "../world/vectors.mjs";
 
-const dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
 
 export function covers(eye, a, b) {
   const planes = separations(a, b);
@@ -36,7 +36,7 @@ export function covers(eye, a, b) {
   // b's when e > aMax. A plane with the eye on a's side means b can't cover
   // a; so with planes on both sides, no line from the eye meets both.
   let aSide = false, bSide = false;
-  for (const s of planes) { const e = dot(eye, s.axis); if (e < s.bMin) aSide = true; if (e > s.aMax) bSide = true; }
+  for (const s of planes) { const e = dot3(eye, s.axis); if (e < s.bMin) aSide = true; if (e > s.aMax) bSide = true; }
   return aSide && bSide ? null : aSide ? "a" : "b";
 }
 

@@ -12,7 +12,9 @@
 //   lerp(a, b, u)   numbers or lists of numbers, straight from a to b
 //   EASE(u)          0 to 1, slow at both ends (smoothstep)
 
-export const EASE = (u) => u * u * (3 - 2 * u);
+import { smoothstep } from "./numbers.mjs";
+
+export const EASE = smoothstep;
 
 export function lerp(a, b, u) {
   if (typeof a === "number") return a + (b - a) * u;

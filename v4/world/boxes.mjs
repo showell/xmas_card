@@ -25,10 +25,10 @@
 //     -1 cm counts as apart (the sim places a resting thing on its support
 //     to about that)
 
+import { dot3, sub3 } from "./vectors.mjs";
+
 export const CONTACT = 0.01;
-const dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2];
 const cross = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
-const sub = (p, q) => [p[0] - q[0], p[1] - q[1], p[2] - q[2]];
 const unit = (p) => { const l = Math.hypot(...p); return l > 1e-12 ? p.map((v) => v / l) : null; };
 
 // The corners in this order: corner n has signs i, j, k = bits of n (-1 or 1).
@@ -43,24 +43,24 @@ for (let a = 0; a < 8; a++) for (let b = a + 1; b < 8; b++) if (SIGNS[a].filter(
 function solid(pts) {
   const c = [0, 1, 2].map((i) => pts.reduce((s, p) => s + p[i], 0) / 8);
   const normals = FACES.map((f) => {
-    const [a, b, d] = f, n = unit(cross(sub(pts[b], pts[a]), sub(pts[d], pts[a])));
+    const [a, b, d] = f, n = unit(cross(sub3(pts[b], pts[a]), sub3(pts[d], pts[a])));
     // Outward: away from the middle.
-    return n && dot(n, sub(pts[a], c)) < 0 ? n.map((v) => -v) : n;
+    return n && dot3(n, sub3(pts[a], c)) < 0 ? n.map((v) => -v) : n;
   }).filter(Boolean);
-  const edges = EDGES.map(([a, b]) => unit(sub(pts[b], pts[a]))).filter(Boolean);
-  return { pts, normals, edges, c, r: Math.max(...pts.map((p) => Math.hypot(...sub(p, c)))) };
+  const edges = EDGES.map(([a, b]) => unit(sub3(pts[b], pts[a]))).filter(Boolean);
+  return { pts, normals, edges, c, r: Math.max(...pts.map((p) => Math.hypot(...sub3(p, c)))) };
 }
 
 export const box = (c, u, h) => solid(SIGNS.map(([i, j, k]) => [0, 1, 2].map((n) => c[n] + u[0][n] * h[0] * i + u[1][n] * h[1] * j + u[2][n] * h[2] * k)));
 
 export function boxAround(points, u, pad = 0) {
-  const lo = [0, 1, 2].map((i) => Math.min(...points.map((p) => dot(p, u[i])))), hi = [0, 1, 2].map((i) => Math.max(...points.map((p) => dot(p, u[i]))));
+  const lo = [0, 1, 2].map((i) => Math.min(...points.map((p) => dot3(p, u[i])))), hi = [0, 1, 2].map((i) => Math.max(...points.map((p) => dot3(p, u[i]))));
   const mid = [0, 1, 2].map((i) => (lo[i] + hi[i]) / 2);
   return box([0, 1, 2].map((j) => u[0][j] * mid[0] + u[1][j] * mid[1] + u[2][j] * mid[2]), u, [0, 1, 2].map((i) => (hi[i] - lo[i]) / 2 + pad));
 }
 
 export function frustum(p, q, rp, rq, across) {
-  const a = unit(sub(q, p)), b = unit(cross(cross(a, across), a)) ?? unit(cross(a, [0, 1, 0])) ?? [1, 0, 0], d = cross(a, b);
+  const a = unit(sub3(q, p)), b = unit(cross(cross(a, across), a)) ?? unit(cross(a, [0, 1, 0])) ?? [1, 0, 0], d = cross(a, b);
   // Signs i: the end (p or q); j, k: across it.
   return solid(SIGNS.map(([i, j, k]) => { const o = i < 0 ? p : q, r = i < 0 ? rp : rq; return [0, 1, 2].map((n) => o[n] + b[n] * r * j + d[n] * r * k); }));
 }
@@ -72,7 +72,7 @@ export const moved = (s, fn) => Object.assign(solid(s.pts.map(fn)), s.name ? { n
 // How far a solid reaches along an axis, lowest and highest.
 function span(s, axis) {
   let lo = Infinity, hi = -Infinity;
-  for (const p of s.pts) { const v = dot(p, axis); if (v < lo) lo = v; if (v > hi) hi = v; }
+  for (const p of s.pts) { const v = dot3(p, axis); if (v < lo) lo = v; if (v > hi) hi = v; }
   return [lo, hi];
 }
 
@@ -81,12 +81,12 @@ function span(s, axis) {
 // axis theorem). The widest gap's axis is returned. Solids further apart
 // than their reaches are apart along the line between their middles.
 export function apart(a, b, give = CONTACT) {
-  const between = sub(b.c, a.c), d = Math.hypot(...between);
+  const between = sub3(b.c, a.c), d = Math.hypot(...between);
   if (d > a.r + b.r + give) { const axis = between.map((v) => v / d); return { axis, aMax: span(a, axis)[1], bMin: span(b, axis)[0] }; }
   const axes = candidates(a, b);
   let best = null;
   for (const n of axes) {
-    const axis = dot(between, n) >= 0 ? n : n.map((v) => -v), aMax = span(a, axis)[1], bMin = span(b, axis)[0];
+    const axis = dot3(between, n) >= 0 ? n : n.map((v) => -v), aMax = span(a, axis)[1], bMin = span(b, axis)[0];
     if (bMin - aMax > -give && (!best || bMin - aMax > best.bMin - best.aMax)) best = { axis, aMax, bMin };
   }
   return best;
@@ -101,10 +101,10 @@ function candidates(a, b) {
 }
 
 export function separations(a, b, give = CONTACT) {
-  const between = sub(b.c, a.c), d = Math.hypot(...between), out = [];
+  const between = sub3(b.c, a.c), d = Math.hypot(...between), out = [];
   const axes = d > 1e-12 ? [between.map((v) => v / d), ...candidates(a, b)] : candidates(a, b);
   for (const n of axes) {
-    const axis = dot(between, n) >= 0 ? n : n.map((v) => -v), aMax = span(a, axis)[1], bMin = span(b, axis)[0];
+    const axis = dot3(between, n) >= 0 ? n : n.map((v) => -v), aMax = span(a, axis)[1], bMin = span(b, axis)[0];
     if (bMin - aMax > -give) out.push({ axis, aMax, bMin });
   }
   return out;
