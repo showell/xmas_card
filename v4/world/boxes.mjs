@@ -30,7 +30,7 @@ import { dot3, sub3 } from "./vectors.mjs";
 
 export const CONTACT = 0.01;
 const cross = (p, q) => [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]];
-const unit = (p) => { const l = Math.hypot(...p); return l > 1e-12 ? p.map((v) => v / l) : null; };
+const unit = (p) => { const l = Math.hypot(p[0], p[1], p[2]); return l > 1e-12 ? [p[0] / l, p[1] / l, p[2] / l] : null; };
 
 // The corners in this order: corner n has signs i, j, k = bits of n (-1 or 1).
 const SIGNS = [];
@@ -76,11 +76,16 @@ export const corners = (s) => s.pts;
 // The solid with each corner moved by `fn` (a rigid move keeps it the same shape), its name kept.
 export const moved = (s, fn) => Object.assign(solid(s.pts.map(fn)), s.name ? { name: s.name } : {});
 
-// How far a solid reaches along an axis, lowest and highest.
-function span(s, axis) {
-  let lo = Infinity, hi = -Infinity;
-  for (const p of s.pts) { const v = dot3(p, axis); if (v < lo) lo = v; if (v > hi) hi = v; }
-  return [lo, hi];
+// How far a solid reaches along an axis: lowest, highest.
+function lowest(s, axis) {
+  let lo = Infinity;
+  for (const p of s.pts) { const v = dot3(p, axis); if (v < lo) lo = v; }
+  return lo;
+}
+function highest(s, axis) {
+  let hi = -Infinity;
+  for (const p of s.pts) { const v = dot3(p, axis); if (v > hi) hi = v; }
+  return hi;
 }
 
 // Two convex solids are apart exactly when one of their faces' ways, or
@@ -89,11 +94,11 @@ function span(s, axis) {
 // than their reaches are apart along the line between their middles.
 export function apart(a, b, give = CONTACT) {
   const between = sub3(b.c, a.c), d = Math.hypot(...between);
-  if (d > a.r + b.r + give) { const axis = between.map((v) => v / d); return { axis, aMax: span(a, axis)[1], bMin: span(b, axis)[0] }; }
+  if (d > a.r + b.r + give) { const axis = between.map((v) => v / d); return { axis, aMax: highest(a, axis), bMin: lowest(b, axis) }; }
   const axes = candidates(a, b);
   let best = null;
   for (const n of axes) {
-    const axis = dot3(between, n) >= 0 ? n : n.map((v) => -v), aMax = span(a, axis)[1], bMin = span(b, axis)[0];
+    const axis = dot3(between, n) >= 0 ? n : [-n[0], -n[1], -n[2]], aMax = highest(a, axis), bMin = lowest(b, axis);
     if (bMin - aMax > -give && (!best || bMin - aMax > best.bMin - best.aMax)) best = { axis, aMax, bMin };
   }
   return best;
@@ -107,12 +112,16 @@ function candidates(a, b) {
   return axes;
 }
 
+// (The axes in candidates' order, the line between the middles first; none built twice.)
 export function separations(a, b, give = CONTACT) {
-  const between = sub3(b.c, a.c), d = Math.hypot(...between), out = [];
-  const axes = d > 1e-12 ? [between.map((v) => v / d), ...candidates(a, b)] : candidates(a, b);
-  for (const n of axes) {
-    const axis = dot3(between, n) >= 0 ? n : n.map((v) => -v), aMax = span(a, axis)[1], bMin = span(b, axis)[0];
+  const between = sub3(b.c, a.c), d = Math.hypot(between[0], between[1], between[2]), out = [];
+  const tryAxis = (n) => {
+    const axis = dot3(between, n) >= 0 ? n : [-n[0], -n[1], -n[2]], aMax = highest(a, axis), bMin = lowest(b, axis);
     if (bMin - aMax > -give) out.push({ axis, aMax, bMin });
-  }
+  };
+  if (d > 1e-12) tryAxis([between[0] / d, between[1] / d, between[2] / d]);
+  for (const n of a.normals) tryAxis(n);
+  for (const n of b.normals) tryAxis(n);
+  for (const p of a.edges) for (const q of b.edges) { const n = unit(cross(p, q)); if (n) tryAxis(n); }
   return out;
 }
