@@ -1,8 +1,9 @@
 // Steam from the hot oven: while its door is open, puffs come out of its
 // mouth, the more the wider it is open and the hotter the oven still is
 // (`heat`, which the steam carries off); and a door yanked open quicker than a
-// careful hand draws it (CAREFUL) pulls a gush out with it, big puffs thrown
-// out into the room (scene the-oven: "a bunch of steam will come out"). A puff starts small at the top of
+// careful hand draws it (CAREFUL) pulls a gush out with it, big puffs jetting
+// up and out of the gap, the faster the narrower it is (scene the-oven: "With a
+// narrower opening angle, the steam should come out even more aggressively"). A puff starts small at the top of
 // the mouth, rises on its warmth, drifts out into the room, grows and thins
 // till it is gone. A free object: the sim steps it (step 1). Its scatter is
 // seeded (world/random.mjs): the same every run. Metres and seconds.
@@ -31,9 +32,10 @@ const R0 = 0.05, R1 = 0.18, RISE = 0.7, OUT = 0.3, DRAG = 1.2;
 const AHEAD = 0.1;
 
 // The gush: puffs for each radian the door swings past a careful hand's pace, each this many times
-// as big and thrown out this many times as fast, carrying off this share of a puff's heat. (Her
+// as big, jetting this many times as fast as a puff rises and drifts (more, the narrower the gap:
+// over the gap's sine, at most NARROWEST times), carrying off this share of a puff's heat. (Her
 // careful 0.4 rad a second makes none: scene kitchen.)
-const CAREFUL = 0.6, GUSH = 70, BIG = 1.8, THROWN = 3, GUSH_CARRIES = 0.25;
+const CAREFUL = 0.6, GUSH = 120, BIG = 1.8, JET = 1.6, NARROWEST = 3, GUSH_CARRIES = 0.25;
 
 export const alphaOf = (p) => Math.max(0, 0.55 * (1 - p.age / LIFE));
 
@@ -67,8 +69,9 @@ export function step(world) {
   while (o.gush >= 1 && o.heat > 0) {
     o.gush -= 1;
     const n = (o.made = (o.made ?? 0) + 1), s = random(7, n), w = random(11, n);
-    const k = 0.1 + 0.8 * s, at = [d[0] + (c[0] - d[0]) * k + f[0] * AHEAD, d[1] - 0.03 - 0.25 * w, d[2] + (c[2] - d[2]) * k + f[1] * AHEAD];
-    out.push({ x: at[0], y: at[1], z: at[2], r: R0 * BIG, big: BIG, age: 0, vx: f[0] * OUT * THROWN * (0.6 + 0.4 * w), vy: RISE * (0.6 + 0.4 * s), vz: f[1] * OUT * THROWN * (0.6 + 0.4 * w), seed: n });
+    const k = 0.1 + 0.8 * s, at = [d[0] + (c[0] - d[0]) * k + f[0] * AHEAD, d[1] - 0.03 - 0.1 * w, d[2] + (c[2] - d[2]) * k + f[1] * AHEAD];
+    const jet = JET * Math.min(NARROWEST, 1 / Math.max(open, 1 / NARROWEST));
+    out.push({ x: at[0], y: at[1], z: at[2], r: R0 * BIG, big: BIG, age: 0, vx: f[0] * OUT * jet * (0.6 + 0.4 * w), vy: RISE * jet * (0.7 + 0.3 * s), vz: f[1] * OUT * jet * (0.6 + 0.4 * w), seed: n });
     o.heat = Math.max(0, o.heat - CARRIES * GUSH_CARRIES);
   }
   world.steam = out;

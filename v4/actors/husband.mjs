@@ -55,9 +55,10 @@
 //     the balls, where each goes and where he may stand
 //   "turns toward"      `to` (a spot's name): straightens up and turns on his feet to face it
 //                       ("he turns to go" as he starts)
-//   "opens the oven"    scene the-oven (husband/opens_oven.mjs): `marks` (its opening's); in, the door
-//                       yanked open wide, peering in till the steam is at his face (`steam`, the
-//                       world's), then the recoil, turning to `away` (an actor's name: to face her)
+//   "opens the oven"    scene the-oven (husband/opens_oven.mjs): `marks` (its opening's); the door
+//                       yanked open, peering in over it till the steam is in his face (`steam`, the
+//                       world's) a startled beat, then the recoil, twisting away toward the camera,
+//                       his eyes on `eyes` (an actor's name: her)
 //   "hurries to"        along `way` ([x, z] points) to its last, upright, his hands swinging, at
 //                       his direction's quickness, slowing for each corner (pace/corners.mjs);
 //                       there, he stops, facing as he came
@@ -76,7 +77,7 @@ import { limitsAt, quickness } from "./husband/limits.mjs";
 import { PHYSIQUE, STANDING_HIP } from "./husband/lifting_body.mjs";
 import { bringInTasks } from "./husband/bring_in/plays.mjs";
 import { decorates } from "./husband/decorate/plays.mjs";
-import { opening, recoil, steamAt } from "./husband/opens_oven.mjs";
+import { opening, recoil, steamAt, STARTLE } from "./husband/opens_oven.mjs";
 import { DT } from "../world/clock.mjs";
 import { SPOTS } from "../world/places.mjs";
 import { headingTo } from "../world/ground.mjs";
@@ -138,9 +139,11 @@ export const tasks = {
   "opens the oven"(me, view, s, mem) {
     const w = view.world;
     if (!mem.plan) { mem.plan = openingOf(s.marks); mem.t = 0; } else mem.t += DT;
-    if (!mem.recoiling && mem.t > mem.plan.seconds && steamAt(mem.plan.frames[mem.plan.frames.length - 1].head, w.steam ?? [])) {
-      const a = w.actors[s.away];
-      mem.recoiling = true; mem.t = 0; mem.plan = recoil(mem.plan.frames[mem.plan.frames.length - 1], [a.x, 1.6, a.z], s.marks);
+    const peering = mem.plan.frames[mem.plan.frames.length - 1];
+    if (!mem.recoiling && mem.hit === undefined && mem.t > mem.plan.seconds && steamAt(peering.head, w.steam ?? [])) mem.hit = mem.t;
+    if (!mem.recoiling && mem.hit !== undefined && mem.t >= mem.hit + STARTLE) {
+      const a = w.actors[s.eyes], C = w.camera.position;
+      mem.recoiling = true; mem.t = 0; mem.plan = recoil(peering, [C[0], C[2]], [a.x, 1.6, a.z], s.marks);
     }
     if (mem.recoiling && mem.t > mem.plan.seconds + 1e-9) return { done: true };
     const p = mem.plan.at(Math.min(mem.t, mem.plan.seconds)), f = p.frame, head = eyesOn(me, view, f.eyes);

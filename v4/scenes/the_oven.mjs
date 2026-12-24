@@ -1,18 +1,18 @@
 // Scene the-oven, his haste at the oven (Steve 12-24): a fade from scene to-the-kitchen, he and she
-// about where it left them, the camera in the kitchen's south-west corner as in the split screen. He
-// comes in, impatient, ready to open the oven; she sees it and backs away to give him room; he
-// opens it wider than she did, leaning further down to it, and the steam billows out; he recoils,
-// which turns his face to us. For most of it we see him from behind ("seeing him from the back helps
+// about where it left them (he at the oven, never back in time), the camera in the kitchen's
+// south-west corner as in the split screen. He goes for the oven, impatient; she sees it and backs
+// away to give him room; he yanks it open a little wider than she did and leans right over the gap,
+// not foreseeing the steam, which jets up into his face; a startled beat, and he recoils, twisting
+// well away from it, which turns his face to us. For most of it we see him from behind ("seeing him from the back helps
 // the viewer to feel his (false) sense of urgency"), her face mostly in profile. The call sheet: what
 // the director told each actor before the camera rolled. No times: each direction ends when it is
 // true in the world. Where things stand at "action" and at "cut" is its continuity
 // (the_oven_continuity.mjs); its marks are the_oven_marks.mjs.
 //
-//   Husband: in you come, in haste, straight to the oven, and open it with your bare hand, wide,
-//            leaning well down to it; peer in, till the steam is in your face; recoil, and turn
-//            to her.
-//   Wife:    the mitts in your hands, ready: when you see him coming, back away a few steps, out
-//            of his way, and keep your eyes on him.
+//   Husband: at the oven, open it with your bare hand, impatient, and lean right over it to peer
+//            in; the steam in your face, recoil: back, twisting away, your eyes on her.
+//   Wife:    the mitts in your hands, ready: when you see him go for the oven, back away a few
+//            steps, out of his way, and keep your eyes on him.
 //
 //   Camera:  on the tripod in the corner: keep the two of them and the oven, the steam over it.
 //
@@ -36,9 +36,9 @@ export const collision = firstCollisionIndoors;
 export const rolling = () => true;
 
 export const cast = {
-  husband: { ...husband, steps: [{ do: "opens the oven", marks: OPENING, away: "wife" }] },
+  husband: { ...husband, steps: [{ do: "opens the oven", marks: OPENING, eyes: "wife" }] },
   wife: { ...wife, steps: [
-    { do: "backs to", what: ["left mitt", "right mitt"], ...ASIDE, cue: saw("he comes in"), react: 0.2 },
+    { do: "backs to", what: ["left mitt", "right mitt"], ...ASIDE, cue: saw("he goes for the oven"), react: 0.2 },
     { do: "watches", what: ["left mitt", "right mitt"], who: "husband" },
   ] },
 };

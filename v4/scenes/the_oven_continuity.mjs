@@ -1,7 +1,7 @@
 // Scene the-oven's continuity: where everything is when the camera rolls, and at "cut". A fade from
 // scene to-the-kitchen (Steve 12-24: "We will do a fade cut, so that we don't need to save the exact
-// posture of the husband and wife, but they should be in roughly the same place"): he is in the hall
-// a step short of the kitchen doorway, coming in; she stands ready with the mitts, as scene kitchen
+// posture of the husband and wife, but they should be in roughly the same place"; and never back in
+// time): he stands squared up to the oven, a step on from where it left him; she stands ready with the mitts, as scene kitchen
 // left her, a little to the west (its marks' SHIFT: off the camera's line); the kitchen as it left it (the pets' food in their bowls, the oven shut), but for the
 // oven's heat, built up again in the time cut (she had let some out looking in).
 //
