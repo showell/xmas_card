@@ -20,6 +20,7 @@ import { handleAt } from "../furniture/fridge.mjs";
 import { FRIDGE } from "../house/fridge_door.mjs";
 import { inHand } from "../props/tin.mjs";
 import { inside } from "../props/bowl.mjs";
+import { sayingTime } from "../actors/wife/calls.mjs";
 import { DECORATING } from "../scenes/decorating_marks.mjs";
 
 const take = run(scene), F = take.frames;
@@ -102,12 +103,26 @@ test("she never puts her face in the steam", () => {
   }
 });
 
-test("Steve: she \"says 'Honey, please help me with the oven!'\", the oven shut, heard all through the house", () => {
+test("Steve: she calls \"Honey, please come help me take the turkey out of the oven!\", the oven shut, heard all through the house", () => {
   const calls = when("she calls him");
   assert.ok(calls > when("she closes the oven"), "she calls before the oven is shut");
   assert.equal(F[calls].oven.door, 0);
-  assert.equal(F[calls].speech.words, "Honey, please help me with the oven!");
+  assert.equal(F[calls].speech.words, "Honey, please come help me take the turkey out of the oven!");
   assert.equal(F[calls].speech.by, "wife");
+});
+
+test("Steve: she calls through her hands, a megaphone: all the while she says it, both hands cupped round her mouth, one to each side of it", () => {
+  const calls = when("she calls him"), done = calls + Math.floor(sayingTime(scene.WORDS) / take.dt);
+  for (const f of F.slice(calls, done + 1)) {
+    const R = rig(her(f), robotPose("wife", her(f), SCALE), SCALE);
+    // (Her mouth: where draw/robot/head.mjs draws it, on the front of her face.)
+    const mouth = R.headAt(12.5, 12.5, 0), right = [Math.cos(her(f).heading), -Math.sin(her(f).heading)];
+    for (const [i, arm] of R.arms.entries()) {
+      const h = arm.hand, side = (h[0] - mouth[0]) * right[0] + (h[2] - mouth[2]) * right[1];
+      assert.ok(Math.abs(h[1] - mouth[1]) < 0.05, `her ${i ? "right" : "left"} hand is ${(h[1] - mouth[1]).toFixed(2)} m off her mouth's height at ${f.t} s`);
+      assert.ok(Math.hypot(h[0] - mouth[0], h[2] - mouth[2]) < 0.12 && Math.sign(side) === (i ? 1 : -1), `her ${i ? "right" : "left"} hand isn't round her mouth at ${f.t} s`);
+    }
+  }
 });
 
 // Every frame paints, her among what it paints, through the camera it was shot with (the left half's).

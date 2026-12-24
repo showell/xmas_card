@@ -1,7 +1,7 @@
-// She calls someone from where she stands (Steve 12-23: she "says 'Honey,
-// please help me with the oven!'"): she turns to face the way she calls
-// (`facing`: toward him, through the wall), both hands up cupped round her
-// mouth, and says it, her mouth working (`mouth`, open and shut SYLLABLES
+// She calls someone from where she stands (Steve 12-24: "Honey, please come
+// help me take the turkey out of the oven!"): she turns to face the way she
+// calls (`facing`: toward him, through the wall), raises both hands all the
+// way up and cups them round her mouth, a megaphone (Steve 12-24), and says it, her mouth working (`mouth`, open and shut SYLLABLES
 // times a second): her words in a speech bubble (draw/speech.mjs) as long as
 // they take to say (a beat, and PER_WORD a word), heard all through the house
 // ("she calls him", loud). Then her hands come down. Seconds.
@@ -14,9 +14,10 @@ import { toWorld, STANDING_BEND } from "./hands.mjs";
 import { job } from "./job.mjs";
 
 const BEAT = 0.5, PER_WORD = 0.3;
-// Her hands cupped round her mouth, each a little to its side and forward: [forward, up, right] of
+// Her hands cupped round her mouth, each just to its side and forward of her face (her mouth is
+// 1.39 m up and 0.15 m forward of her: draw/robot/head.mjs, at her scale): [forward, up, right] of
 // her, metres; her mouth opening and shutting this often a second, saying it.
-const CUPPED = [[0.15, 1.12, -0.07], [0.15, 1.12, 0.07]], SYLLABLES = 4;
+const CUPPED = [[0.18, 1.37, -0.075], [0.18, 1.37, 0.075]], SYLLABLES = 4;
 
 export const sayingTime = (words) => BEAT + PER_WORD * words.split(/\s+/).length;
 

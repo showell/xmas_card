@@ -23,8 +23,9 @@
 //            timer buzzes. When the
 //            oven's timer buzzes, see to it: shut it off, and open the oven
 //            carefully, only part way, standing to its side, not leaning into
-//            the steam; take a look; close it gently. Then call him: "Honey, please help me with
-//            the oven!"
+//            the steam; take a look; close it gently. Then call him, your hands
+//            cupped round your mouth: "Honey, please come help me take the turkey
+//            out of the oven!" (Steve 12-24)
 //
 //   Camera:  steady, by the south wall toward its west end, facing as the
 //            living room's camera does: keep her and the bowls in frame while she
@@ -62,7 +63,7 @@ export const effects = { tin, lid, plop, oven, mitts, cloth, fridge, says };
 export const collision = firstCollisionIndoors;
 export const rolling = () => true;
 
-export const WORDS = "Honey, please help me with the oven!";
+export const WORDS = "Honey, please come help me take the turkey out of the oven!";
 // Her call, heard all through the house (in the living room too: scene decorating, world/next_room.mjs).
 export const CALL = "she calls him";
 const BUZZ = "the oven timer buzzes";
