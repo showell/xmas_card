@@ -22,6 +22,8 @@ import { catHull } from "../world/hulls.mjs";
 import { TALLEST } from "../actors/cat/size.mjs";
 import { HEIGHT as WIFE_HEIGHT } from "../actors/wife/size.mjs";
 import { shadeBottom } from "../house/windows.mjs";
+import { easedRate } from "../pace/eased_axis.mjs";
+import { HANDHELD } from "../crew/tripod.mjs";
 
 const take = run(scene), ALL = take.frames;
 const W = 1600, H = 900, RAD = Math.PI / 180;
@@ -194,4 +196,12 @@ test("the shade just clears the cat on his sill, and his height is what his hull
   const reach = top - PLAN.sill.y, edge = shadeBottom(PLAN.windows[1]);
   assert.ok(reach <= TALLEST && reach >= TALLEST - 0.02, `his hull reaches ${reach.toFixed(3)} m above the sill; TALLEST is ${TALLEST}`);
   assert.ok(edge > top && edge - top <= 0.08, `the shade's edge is ${(edge - top).toFixed(3)} m above the cat`);
+});
+
+test("a head never passes its target within a frame, however quick, from a rate it can brake from in one (the handheld camera chattered across it: scene mischief, Steve 12-24)", () => {
+  const top = HANDHELD.yawRate * RAD, accel = HANDHELD.yawAccel * RAD, brakes = accel * DT;
+  for (const gap of [1e-4, 1e-3, 0.01, 0.1, 1].flatMap((g) => [g, -g])) for (const rate of [0, 0.25, -0.25, 1, -1].map((k) => k * brakes)) {
+    const r = easedRate(rate, gap, top, accel);
+    assert.ok(Math.sign(r) !== Math.sign(gap) || Math.abs(r * DT) <= Math.abs(gap) + 1e-12, `from rate ${rate}, ${gap} short, it moves ${(r * DT).toFixed(5)}`);
+  }
 });
