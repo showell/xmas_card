@@ -17,8 +17,10 @@ import { job } from "./job.mjs";
 import { toWorld, STANDING_BEND } from "./hands.mjs";
 import { THINGS, SET, sayAll, overEdge } from "./things.mjs";
 import { mouthAt } from "../../furniture/bin.mjs";
+import { SCALE } from "./size.mjs";
 
-export const CARRY = [[0.16, 0.8, -0.12], [0.16, 0.8, 0.12]];
+// (For v1's figure, at her scale.)
+export const CARRY = [[0.16, 0.8, -0.12], [0.16, 0.8, 0.12]].map((p) => p.map((v) => v * SCALE));
 const carried = (me) => CARRY.map((p) => toWorld(me, p));
 // What her hands hold, where they have it: each thing in its hand, as a decision.
 const holding = (world, what, hands) => sayAll(what.flatMap((n, i) => (n ? [THINGS[n].says(THINGS[n].inHand(hands[i], THINGS[n].get(world)))] : [])));
@@ -58,7 +60,8 @@ export const handles = (gait) => ({
     return {
       stance: s.stance, facing: s.facing, carry: (me2) => c(me2, view),
       moves: () => {
-        const over = [add(mouth, [0, 0.16, 0.04]), add(mouth, [0, 0.16, -0.04])];
+        // (A little over the bin's mouth, for her height: actors/wife/size.mjs.)
+        const over = [add(mouth, [0, 0.16 * SCALE, 0.04]), add(mouth, [0, 0.16 * SCALE, -0.04])];
         const drop = (h) => sayAll(s.what.flatMap((n, i) => (n ? [THINGS[n].says(THINGS[n].dropped(h[i], mouth[1] + 0.05, THINGS[n].get(w)))] : [])));
         return [
           { left: s.what[0] ? over[0] : "rest", right: s.what[1] ? over[1] : "rest", headTilt: 0.4, during: (u, h) => holding(w, s.what, h), at: drop },

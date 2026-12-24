@@ -65,7 +65,7 @@ const near = (view) => { const h = view.world.actors.husband, P = view.world.cam
 export const crew = {
   operator: { ...operator, steps: [
     { do: "frames", keep: [HIM], leave: ["cat", "dog"], fov: 34, ease: 0.35, until: near },
-    { do: "follows on foot", after: "husband", aside: ASIDE, behind: 1.9, pace: 2.2, height: 1.6, aim: HIM_AND_HER, fov: 45 },
+    { do: "follows on foot", after: "husband", aside: ASIDE, behind: 1.6, pace: 2.2, height: 1.6, aim: HIM_AND_HER, fov: 45 },
   ] },
 };
 

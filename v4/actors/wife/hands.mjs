@@ -1,6 +1,6 @@
 // Her hands where she puts them, as her rig takes them (world/robot_pose.mjs:
 // her pose's `hands` 1, each hand a point of her own frame, her units, 100 to
-// the metre), and the least bend that brings them there: her back first, as
+// the metre times her scale: size.mjs), and the least bend that brings them there: her back first, as
 // far as LEAN_MOST, then her knees too, her hips down to LOWEST. A hand is a
 // world point [x, y, z], metres, or null, hanging. She reaches no further
 // than ARM from her shoulder, a hair short of straight (her rig would draw a
@@ -22,8 +22,12 @@ import { armsOf } from "../../world/robot_rig.mjs";
 import { inFrame } from "../../world/body_frame.mjs";
 import { SIZE } from "../../world/robot_body.mjs";
 import { len, sub } from "../../world/vectors.mjs";
+import { SCALE } from "./size.mjs";
 
-export const ARM = ((SIZE.upper + SIZE.fore) / 100) * 0.97;
+// Her units to the metre.
+const UNITS = 100 / SCALE;
+
+export const ARM = ((SIZE.upper + SIZE.fore) / UNITS) * 0.97;
 // Her hips' height standing (her rig's), and as low as she bends them, her units; her back's most lean, radians.
 const STANDING = 52, LOWEST = 40, LEAN_MOST = 0.7;
 // Which way her elbows go, [forward, up, out]: down by her sides and a little back, carrying
@@ -35,7 +39,7 @@ export const PLANNED = Object.fromEntries(["hands", "lean", "hip", "headTilt", "
 
 export const toWorld = (me, [f, u, s]) => { const dx = Math.sin(me.heading), dz = Math.cos(me.heading); return [me.x + f * dx + s * dz, u, me.z + f * dz - s * dx]; };
 
-const armsAt = (me, { lean, hip }) => { const o = { x: me.x, z: me.z, heading: me.heading, speed: 0, odometer: 0, pose: { lean, hip, hands: 0 } }; return armsOf(o, robotPose("wife", o, 1), 1); };
+const armsAt = (me, { lean, hip }) => { const o = { x: me.x, z: me.z, heading: me.heading, speed: 0, odometer: 0, pose: { lean, hip, hands: 0 } }; return armsOf(o, robotPose("wife", o, SCALE), SCALE); };
 
 export function handsPose(me, hands, elbow = ELBOWS.out) {
   const pose = { hands: 1 };
@@ -43,7 +47,7 @@ export function handsPose(me, hands, elbow = ELBOWS.out) {
     if (!h) { Object.assign(pose, { [`h${i}free`]: 1 }); return; }
     const [f, u, s] = inFrame(me, h);
     const [ef, eu, es] = elbow, side = i === 0 ? -1 : 1;
-    Object.assign(pose, { [`h${i}x`]: f * 100, [`h${i}y`]: -u * 100, [`h${i}s`]: s * 100, [`h${i}w`]: 0, [`h${i}free`]: 0, [`h${i}ex`]: ef, [`h${i}ey`]: eu, [`h${i}es`]: es * side, [`h${i}elbow`]: null });
+    Object.assign(pose, { [`h${i}x`]: f * UNITS, [`h${i}y`]: -u * UNITS, [`h${i}s`]: s * UNITS, [`h${i}w`]: 0, [`h${i}free`]: 0, [`h${i}ex`]: ef, [`h${i}ey`]: eu, [`h${i}es`]: es * side, [`h${i}elbow`]: null });
   });
   return pose;
 }

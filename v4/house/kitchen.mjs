@@ -24,6 +24,8 @@ export const SIZE = { depth: 5.0, doorwayMiddle: 3.7, doorwayWidth: 1.2 };
 const WALL_HALF = 0.07, HAIR = 0.01;
 // The fridge's west side from the west wall's face, and the oven's from the fridge's east side, metres.
 const OVEN_FROM_FRIDGE = 1.88;
+// The bin's gap south of the fridge, metres.
+const BIN_GAP = 0.35;
 
 // The kitchen across the wing (x0..x1), its back wall at B; its east wall
 // is the hall's west wall, and the doorway lies in it from z = a to z = b, its middle at `mid`.
@@ -43,8 +45,9 @@ export function place(wing, B) {
     { name: "counter", kind: "counter", at: [(fx1 + HAIR + ox0 - HAIR) / 2, off(counter.SIZE.deep)], heading: south, across: ox0 - fx1 - 2 * HAIR },
     { kind: "oven", at: [(ox0 + ox1) / 2, off(oven.SIZE.deep)], heading: south },
     { name: "corner counter", kind: "counter", at: [(ox1 + HAIR + east) / 2, off(counter.SIZE.deep)], heading: south, across: east - ox1 - HAIR },
-    // The bin, on the floor against the west wall, just south of the fridge.
-    { kind: "bin", at: [fx0 + bin.SIZE.across / 2, wall - fridge.SIZE.deep - 0.05 - bin.SIZE.deep / 2], heading: Math.PI / 2 },
+    // The bin, on the floor against the west wall, south of the fridge, with room beside it for her to
+    // lean over it (she is tall: actors/wife/size.mjs).
+    { kind: "bin", at: [fx0 + bin.SIZE.across / 2, wall - fridge.SIZE.deep - BIN_GAP - bin.SIZE.deep / 2], heading: Math.PI / 2 },
   ].map((p) => ({ name: p.kind, ...p }));
   return { box, doorway, spots, fixtures };
 }

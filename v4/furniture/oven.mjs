@@ -20,8 +20,12 @@
 
 import { block, upright, paintBlocks } from "../draw/block.mjs";
 import { screenPoly, fillPoly } from "../draw/polygons.mjs";
+import { SIZE as COUNTER } from "./counter.mjs";
 
-export const SIZE = { across: 0.76, tall: 0.66, deep: 0.6, door: { across: 0.7, tall: 0.44, thick: 0.04, hinge: 0.07 }, fascia: 0.585 };
+// (Its heights go with the counter's, built for her: its door, its hinge and its fascia as they were
+// for a 0.66 m counter, scaled.)
+const UP = COUNTER.tall / 0.66;
+export const SIZE = { across: 0.76, tall: COUNTER.tall, deep: 0.6, door: { across: 0.7, tall: 0.44 * UP, thick: 0.04, hinge: 0.07 * UP }, fascia: 0.585 * UP };
 const COLOURS = { body: "#f2f2ee", cooktop: "#2b2b2b" };
 const DOOR = "#e8e8e2", GLASS = "#3b3a38", HANDLE = "#8e959c";
 

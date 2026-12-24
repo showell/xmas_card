@@ -11,13 +11,14 @@
 import { robotHull, dogHull, catHull } from "./hulls.mjs";
 import { robotPose } from "./robot_pose.mjs";
 import { SCALE } from "../actors/husband/size.mjs";
+import { SCALE as WIFE } from "../actors/wife/size.mjs";
 
 const named = (piece, name) => Object.assign(piece, { name });
 
 export function bodiesIndoors(world) {
   const a = world.actors, out = [];
   if (a.husband) out.push({ name: "husband", pieces: robotHull(a.husband, robotPose("husband", a.husband, SCALE), SCALE, false) });
-  if (a.wife) out.push({ name: "wife", pieces: robotHull(a.wife, robotPose("wife", a.wife, 1), 1, false) });
+  if (a.wife) out.push({ name: "wife", pieces: robotHull(a.wife, robotPose("wife", a.wife, WIFE), WIFE, false) });
   if (a.dog) out.push({ name: "dog", pieces: [named(dogHull(a.dog, world.t), "body")] });
   if (a.cat) out.push({ name: "cat", pieces: [named(catHull(a.cat, world.t, false), "body")] });
   return out;

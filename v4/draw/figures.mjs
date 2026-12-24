@@ -16,12 +16,12 @@ import { dogFigure } from "./dog/figure.mjs";
 import { catFigure } from "./cat/figure.mjs";
 import { robotFigure } from "./robot/figure.mjs";
 import { COLOURS, WIFE, canDraw } from "./robot/build.mjs";
-import { SCALE as HUSBAND_SCALE } from "../actors/husband/size.mjs";
+import { scaleOf } from "../world/robot_scale.mjs";
 
 export function figure(cam, name, o, t) {
   if (name === "dog") return { ...dogFigure(cam, o, t), name };
   if (name === "cat") return { ...catFigure(cam, o, t), name };
-  const k = name === "husband" ? HUSBAND_SCALE : 1, pose = robotPose(name, o, k);
+  const k = scaleOf(name), pose = robotPose(name, o, k);
   canDraw(name, pose);
   const look = { k, ...(name === "wife" ? { ...WIFE, wife: true } : COLOURS) };
   return { ...robotFigure(cam, o, pose, look), name };

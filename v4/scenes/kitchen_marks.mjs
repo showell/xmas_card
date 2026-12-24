@@ -29,13 +29,16 @@ import { HEIGHT as TIN } from "../props/tin.mjs";
 import { setUp, INDOORS } from "../crew/tripod.mjs";
 import { headingTo } from "../world/ground.mjs";
 import { SPOTS } from "../world/places.mjs";
+import { SCALE } from "../actors/wife/size.mjs";
 
 const K = PLAN.kitchen, counter = PLAN.fixtures.find((p) => p.name === "counter"), fridge = PLAN.fixtures.find((p) => p.kind === "fridge");
 const top = COUNTER.tall, front = counter.at[1] - COUNTER.deep / 2;
 // Where she works at the counter: her hips this far back from its front.
 // (Far enough back that, turning away from it, her arms, hanging splayed a little from her sides,
 // clear its edge.)
-const BACK = 0.42, WORK_X = counter.at[0] - 0.12;
+// (Her distances from what she works at, worked out for v1's figure, go with her scale: actors/wife/size.mjs.)
+const her = (m) => m * SCALE;
+const BACK = her(0.42), WORK_X = counter.at[0] - 0.12;
 
 export const BOWLS = {
   dog: { at: [WORK_X - 0.45, top, front + 0.16], radius: 0.095, food: "kibble", whose: "dog" },
@@ -60,7 +63,9 @@ const ovenFront = OVEN.at[1] - OVEN_SIZE.deep / 2;
 // (Worked out on the napkin: from here the least bends that reach the button and the handle, shut and
 // open, are all within hers, and her head, bent deepest, stays a hand west of the steam's edge.)
 // (She comes up to it from behind, straight in, and stops a few centimetres short.)
-export const AT_OVEN = { stance: [OVEN.at[0] - OVEN_SIZE.door.across / 2 - 0.35, ovenFront - 0.4], facing: 0.3 };
+// (At her height, searched again over a grid by a run of the scene each: a few centimetres nearer, her
+// upper arm went into the worktop as she bent to the button; further, the handle was past her reach.)
+export const AT_OVEN = { stance: [OVEN.at[0] - OVEN_SIZE.door.across / 2 - 0.37, ovenFront - 0.53], facing: 0.3 };
 // Toward him, through the wall: he is by the tree, in the living room's north-east corner, almost
 // due east of her (Steve 12-23: calling toward the doorway, "she's technically facing the wrong
 // way"); on the split screen, toward his half.
@@ -77,15 +82,17 @@ export const TIMER = 19.5;
 // and once she has called him, the mitts, lying at the counter's end by the oven, to hand.
 export const BIN = PLAN.fixtures.find((p) => p.kind === "bin");
 // (South-east of it, facing it: her right arm clear of the fridge's handles beside it.)
-const binStance = [BIN.at[0] + 0.4, BIN.at[1] - 0.32];
+// (Searched over a grid of stances by a run of the scene each: from nearer, her head or arm went into the
+// wall or the fridge as she leaned; from further, the bin was past her reach.)
+const binStance = [BIN.at[0] + her(0.46), BIN.at[1] - her(0.17)];
 export const AT_BIN = { stance: binStance, facing: headingTo(binStance, BIN.at) };
 export const CLOTH = { at: [WORK_X + 0.45, top + 0.003, front + 0.1], heading: 0.25 };
 // (A little further back than she works at the bowls: she arrives a few centimetres short of her
 // place, and turning away after, her hanging arms must clear the edge.)
-export const WIPING = { stance: [WORK_X + 0.35, front - 0.48], facing: 0, around: [WORK_X + 0.25, top, front + 0.1], edge: { y: top, z: front } };
+export const WIPING = { stance: [WORK_X + 0.35, front - her(0.48)], facing: 0, around: [WORK_X + 0.25, top, front + 0.1], edge: { y: top, z: front } };
 const mittsX = OVEN.at[0] - OVEN_SIZE.across / 2 - 0.15;
 export const MITTS = [-0.08, 0.08].map((dx) => ({ at: [mittsX + dx, top + 0.016, front + 0.12], heading: 0.1, held: false }));
-export const AT_MITTS = { stance: [mittsX, front - 0.42], facing: 0 };
+export const AT_MITTS = { stance: [mittsX, front - her(0.42)], facing: 0 };
 // Holding the mitts, out of his way to the oven, facing the doorway he will come in by: ready for him.
 // (South of the line from the doorway to the oven, so that, coming in, he doesn't hide her from the
 // camera following him in: scene to-the-kitchen.)

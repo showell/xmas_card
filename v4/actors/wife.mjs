@@ -37,6 +37,7 @@
 // the counter, seeing to the oven, calling him.
 
 import { dist } from "../world/ground.mjs";
+import { SCALE } from "./wife/size.mjs";
 import { walkBetween, SPOTS } from "../world/places.mjs";
 import { followPath } from "../pace/follow_path.mjs";
 import { turnedTo } from "../pace/turning.mjs";
@@ -55,8 +56,8 @@ export const name = "wife";
 export const gait = { accel: 1.4, decel: 2.0, yawRate: 2.4, yawAccel: 8 };
 // Her walking speed, m/s.
 const WALK = 1.1;
-// How far her hand reaches from where she stands.
-export const ARM_REACH = 0.95;
+// How far her hand reaches from where she stands (0.95 m for v1's figure; she is drawn at her scale).
+export const ARM_REACH = 0.95 * SCALE;
 export const poseRates = { reach: 3, headTilt: 2.5, lean: 1.2 };
 
 // She starts on SPOTS[spot] facing `heading` (radians), which is also her

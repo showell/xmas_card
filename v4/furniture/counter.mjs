@@ -1,17 +1,18 @@
 // A run of kitchen counter: a cabinet under a worktop that overhangs its
 // front a little, both blocks; as wide as its run (`across`). Its height
-// is the wife's: she works at it, and she is small (her shoulders 0.9 m
-// up, her elbows about 0.65 m: world/robot_body.mjs), so it stands about
-// level with her elbows, as a kitchen is built for its cook. Metres; it
-// faces `heading`.
+// is the wife's: she works at it, so it stands about level with her elbows,
+// as a kitchen is built for its cook (0.66 m for v1's figure, its elbows about
+// 0.65 m up: world/robot_body.mjs; at her scale, actors/wife/size.mjs). Metres;
+// it faces `heading`.
 //
 //   SIZE                   its height (the worktop's top), its depth (the worktop's), the cabinet's
 //   blocks(p) -> [block]   p { at [x, z], heading, across }
 //   colourOf(name) -> hex  a block's colour, by its name
 
 import { block, upright } from "../draw/block.mjs";
+import { SCALE as COOK } from "../actors/wife/size.mjs";
 
-export const SIZE = { tall: 0.66, deep: 0.64, top: 0.04, cabinet: 0.6 };
+export const SIZE = { tall: 0.66 * COOK, deep: 0.64, top: 0.04, cabinet: 0.6 };
 const COLOURS = { cabinet: "#b5885a", worktop: "#dcd6c8" };
 
 export function blocks({ at, heading, across }) {

@@ -22,13 +22,15 @@ import { followPath } from "../../pace/follow_path.mjs";
 import { turnedTo } from "../../pace/turning.mjs";
 import { HINGE } from "../../house/door_opening.mjs";
 import { speedToShut } from "../../house/door_coast.mjs";
+import { SCALE } from "./size.mjs";
 
 // Her walking speed, m/s; a little over the least shutting speed, so it latches firmly.
 const WALK = 1.1, FIRM = 1.15;
 // Her elbow down as she reaches (the door stands just to her right: an elbow out would go into it).
 const ELBOW = [0, -1, 0];
-// (draw/figures.mjs: her right hand at reach 1, 36 units ahead and 22 to her right, 100 to the metre.)
-export const HAND = [0.36, 0.22];
+// (draw/figures.mjs: her right hand at reach 1, 36 units ahead and 22 to her right, her units 100 to
+// the metre times her scale.)
+export const HAND = [0.36 * SCALE, 0.22 * SCALE];
 export const standsFor = (knob, facing) => [knob[0] - Math.sin(facing) * HAND[0] - Math.cos(facing) * HAND[1], knob[1] - Math.cos(facing) * HAND[0] + Math.sin(facing) * HAND[1]];
 
 export const shutsInside = (gait) => ({

@@ -24,7 +24,7 @@ import { rig as dogRig } from "../actors/dog/rig.mjs";
 import { rig as catRig } from "../actors/cat/rig.mjs";
 import { robotPose } from "./robot_pose.mjs";
 import { SIZE as BASE_BODY } from "./robot_body.mjs";
-import { SCALE as HUSBAND_SCALE } from "../actors/husband/size.mjs";
+import { scaleOf } from "./robot_scale.mjs";
 import { partsOf, WHEELS, WHEEL, WHEEL_NAMES, truckFrame } from "../props/truck_art.mjs";
 import { sizeOf } from "../props/truck_size.mjs";
 import { LENGTH, radiusOf, pointAt } from "../props/tree.mjs";
@@ -133,7 +133,7 @@ export function objectsOutdoors(f, hands = true) {
   for (const [n, o] of Object.entries(f.actors)) {
     if (o.riding || !isOutdoors([o.x, o.z])) continue;
     if (n === "dog") out.push({ name: n, pieces: [named(dogHull(o, f.t), "dog")] });
-    else if (n === "husband" || n === "wife") { const k = n === "husband" ? HUSBAND_SCALE : 1; out.push({ name: n, pieces: robotHull(o, robotPose(n, o, k), k, hands) }); }
+    else if (n === "husband" || n === "wife") { const k = scaleOf(n); out.push({ name: n, pieces: robotHull(o, robotPose(n, o, k), k, hands) }); }
   }
   if (tree) out.push({ name: "tree", pieces: treeHull(tree) });
   return out;
