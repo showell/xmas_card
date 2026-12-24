@@ -11,7 +11,9 @@
 //   place(x0, F) -> house        every room's box, the door, windows, sill, walls, openings, inner doors,
 //                                walks (`edges`), named spots, the living room's furniture and the
 //                                kitchen's fixtures; world/plan.mjs calls it
-//   draw(prims, cam, house, { doorAngle, inside, throughWindow })   the house seen from outside
+//   draw(prims, cam, house, { doorAngle, inside, throughWindow }) -> doorway   the house seen
+//                                from outside; its doorway comes back as an object for the
+//                                cover order (front_door.mjs draw)
 
 import * as garage from "./garage.mjs";
 import * as bedroom from "./bedroom.mjs";
@@ -87,7 +89,8 @@ export function place(x0, F) {
 // `doorAngle` is the front door's swing in radians (0 shut); `inside` is the
 // painter's items for the figures just inside the doorway;
 // `throughWindow(ctx)` draws whoever is seen through the living room's
-// window, below its shade.
+// window, below its shade. It returns the doorway, an object for the cover
+// order with whoever is outdoors.
 export function draw(prims, cam, h, { doorAngle, inside, throughWindow }) {
   const d = h.door;
   const holes = [{ x0: d.a, x1: d.b, y0: 0, y1: d.height }, ...h.windows];
@@ -97,6 +100,7 @@ export function draw(prims, cam, h, { doorAngle, inside, throughWindow }) {
   // Through the living room's window, below its shade: the room, its furniture (as scene entering-house has it), and the cat.
   windows.draw(prims, cam, h.windows[1], h.F - 0.02, { room: { ...h.living, ceiling: SIZE.ceiling }, inside: (ctx) => { paintSeenFrom(ctx, cam, h.furniture); throughWindow?.(ctx); } });
   garage.draw(prims, cam, h.garage);
-  frontDoor.draw(prims, cam, d, doorAngle, inside);
+  const doorway = frontDoor.draw(prims, cam, d, doorAngle, inside);
   lights.draw(prims, cam, h.box, h.eaves, h.F);
+  return doorway;
 }

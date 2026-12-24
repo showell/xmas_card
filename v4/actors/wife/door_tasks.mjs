@@ -7,7 +7,8 @@
 // left foot then right, squares up to face straight out, leans out for a
 // quick look round, turns back onto her line and steps back in,
 // and pulls the door shut by its outer knob, facing it as it comes to her.
-// All the while she watches the dog (watches_dog.mjs).
+// All the while she watches the dog (watches_dog.mjs), her eyes following
+// him, till she takes the knob to shut it.
 //
 //   doorTasks(gait) -> tasks   "flicks the door open", "steps", "squares up",
 //                              "leans out", "shuts the door"; `gait` is hers
@@ -42,11 +43,11 @@ export const doorTasks = (gait) => ({
     const d = view.world.door, look = watchesDog(me, view.world);
     if (d.angle >= s.release) {
       me.holdingKnob = false;
-      return { walk: { speed: 0, heading: look.heading }, pose: { reach: 0, lean: 0, headTilt: look.headTilt }, door: 0, done: true, keep: true };
+      return { walk: { speed: 0, heading: look.heading }, pose: { reach: 0, lean: 0, headTurn: look.headTurn, headTilt: look.headTilt }, door: 0, done: true, keep: true };
     }
     const want = speedToCoast(d.angle, s.angle);
     const push = me.pose.reach >= 0.95 ? clamp((want - d.omega) / DT + HINGE, 0, s.most) : 0;
-    return { walk: { speed: 0, heading: look.heading }, pose: { reach: 1, lean: 0, headTilt: look.headTilt }, door: push };
+    return { walk: { speed: 0, heading: look.heading }, pose: { reach: 1, lean: 0, headTurn: look.headTurn, headTilt: look.headTilt }, door: push };
   },
   // A step or two straight ahead or straight back, facing out (never
   // turning), to where the spot `to` lies along her line; `reach`, her hand
@@ -59,25 +60,25 @@ export const doorTasks = (gait) => ({
     const speed = Math.abs(left) > 0.02 ? Math.sign(left) * Math.min(STEP, brakingSpeed(gait.decel, Math.abs(left))) : 0;
     const done = Math.abs(left) <= 0.02 && Math.abs(me.speed) < 0.02 && Math.abs(wrap(me.heading - me.doorHeading)) < 0.08;
     if (done) me.at = s.to;
-    return { walk: { speed, heading: me.doorHeading }, pose: { reach: s.reach ?? 0, lean: 0, headTilt: look.headTilt }, done };
+    return { walk: { speed, heading: me.doorHeading }, pose: { reach: s.reach ?? 0, lean: 0, headTurn: look.headTurn, headTilt: look.headTilt }, done };
   },
   // She squares up on the spot to face `heading` (radians; her line out
   // through the doorway if none), a small turn, watching the dog.
   "squares up"(me, view, s) {
     const heading = s.heading ?? me.doorHeading, look = watchesDog(me, view.world);
-    return { walk: { speed: 0, heading }, pose: { reach: 0, lean: 0, headTilt: look.headTilt }, done: turnedTo(me, heading, 0.05, 0.2) };
+    return { walk: { speed: 0, heading }, pose: { reach: 0, lean: 0, headTurn: look.headTurn, headTilt: look.headTilt }, done: turnedTo(me, heading, 0.05, 0.2) };
   },
   // She leans out, facing `heading` (as she faces, if none), and looks
   // round, watching the dog, for `seconds` (radians for `heading`).
   "leans out"(me, view, s, mem) {
     mem.since = mem.since ?? view.t;
     const look = watchesDog(me, view.world);
-    return { walk: { speed: 0, heading: s.heading ?? me.heading }, pose: { reach: 0, lean: LEAN, headTilt: look.headTilt }, done: view.t - mem.since >= s.seconds };
+    return { walk: { speed: 0, heading: s.heading ?? me.heading }, pose: { reach: 0, lean: LEAN, headTurn: look.headTurn, headTilt: look.headTilt }, done: view.t - mem.since >= s.seconds };
   },
   // She takes the knob, swings it shut at her pace, and lets go once it latches.
   "shuts the door"(me, view) {
     const d = view.world.door, shut = d.angle === 0 && d.omega === 0, onKnob = me.pose.reach >= 0.95;
     me.holdingKnob = !shut;
-    return { walk: { speed: 0, heading: me.doorHeading }, pose: { reach: shut ? 0 : 1, lean: 0, headTilt: 0 }, door: !shut && onKnob ? guide(d, SHUT.target, SHUT.gains) : 0, done: shut };
+    return { walk: { speed: 0, heading: me.doorHeading }, pose: { reach: shut ? 0 : 1, lean: 0, headTurn: 0, headTilt: 0 }, door: !shut && onKnob ? guide(d, SHUT.target, SHUT.gains) : 0, done: shut };
   },
 });

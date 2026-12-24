@@ -6,6 +6,7 @@
 // - cues: each reaction follows its cue within a stated number of frames
 //   (the engine cuts, she opens; there is room, the dog darts; the dog is
 //   out, the cat notices; the tree is off the truck, the dog rises);
+// - her eyes on the dog at the door and out on the step, never into the lens;
 // - the dog as watcher: from three feet out the door he looks at his owner
 //   (or the falling tree) every frame, within his neck's reach, an eye
 //   showing, never facing the camera; down, he turns only as a paw steps;
@@ -20,7 +21,13 @@ import { wrap, dist } from "../world/ground.mjs";
 import { crossesWall, roomAt, isOutdoors } from "../world/places.mjs";
 import { PLAN } from "../world/plan.mjs";
 import { FRONT_DOOR, fromPanel } from "../house/door_opening.mjs";
-import { reachesKnob } from "../actors/wife.mjs";
+import * as wife from "../actors/wife.mjs";
+import { EYES, DOG, NECK_TURN } from "../actors/wife/watches_dog.mjs";
+import { rig as robotRig } from "../world/robot_rig.mjs";
+import { robotPose } from "../world/robot_pose.mjs";
+import { scaleOf } from "../world/robot_scale.mjs";
+import { SIZE } from "../world/robot_body.mjs";
+const { reachesKnob } = wife;
 import { roomToGo } from "../actors/dog/darts_out.mjs";
 import { clearance } from "../world/obstacles.mjs";
 import { footprint } from "../props/truck.mjs";
@@ -160,15 +167,32 @@ test("she flicks the door ten degrees and lets it go; as the dog darts she steps
   assert.ok(F.some((f) => f.actors.wife.pose.lean > 0.25 && f.actors.wife.z < PLAN.F && Math.abs(wrap(f.actors.wife.heading - Math.PI)) < 0.03), "she never faces directly out as she leans out");
 });
 
-test("at the door she watches the dog, frame by frame, her head tilted down to him", () => {
-  const atDoor = ["flicks the door open", "steps", "squares up", "leans out"], stop = soundAt("the truck stops");
-  const watching = F.slice(stop).filter((f) => atDoor.includes(scene.cast.wife.steps[f.actors.wife.step]?.do));
-  assert.ok(watching.length > 60);
-  const off = watching.filter((f) => {
-    const w = f.actors.wife, d = f.actors.dog, want = Math.min(0.7, Math.atan2(1.25, Math.max(0.5, dist([w.x, w.z], [d.x, d.z]))));
-    return Math.abs(w.pose.headTilt - want) > 0.15;
-  });
-  assert.ok(off.length / watching.length < 0.1, `her head is off the dog in ${off.length} of ${watching.length} frames`);
+// Her eyes on the dog: where her head would aim to look at his back (as
+// actors/wife/watches_dog.mjs: as far round as her neck turns, as far down as it tips).
+const eyesOnDog = (w, d) => ({ turn: Math.max(-NECK_TURN, Math.min(NECK_TURN, wrap(Math.atan2(d.x - w.x, d.z - w.z) - w.heading))), tilt: Math.min(0.7, Math.atan2(EYES - DOG, Math.max(0.5, dist([w.x, w.z], [d.x, d.z])))) - (w.pose.lean ?? 0) / 2 });
+// Her head's way in the world, and its angle to a point (radians).
+function headAim(w) {
+  const k = scaleOf("wife"), R = robotRig(w, robotPose("wife", w, k), k), o = R.headAt(0, SIZE.headH / 2, 0), p = R.headAt(1, SIZE.headH / 2, 0);
+  return { o, way: p.map((v, i) => v - o[i]) };
+}
+const angleTo = ({ o, way }, q) => { const v = q.map((x, i) => x - o[i]); return Math.acos(Math.max(-1, Math.min(1, (v[0] * way[0] + v[1] * way[1] + v[2] * way[2]) / Math.hypot(...v) / Math.hypot(...way)))); };
+
+test("Steve: \"When she steps out, we want her eyes to follow the dog, because it's her job to make sure the dog gets out ok\": at the door and out on the step, every frame, her head is on the dog, or turning to him as fast as it turns, and never into the lens", () => {
+  const stop = soundAt("the truck stops"), shuts = scene.cast.wife.steps.findIndex((s) => s.do === "shuts the door");
+  const watching = [];
+  for (let i = stop + 1; i < F.length && F[i].actors.wife.step < shuts; i++) watching.push(i);
+  assert.ok(watching.some((i) => F[i].actors.wife.z < PLAN.F), "she never steps out");
+  // (She decides on what she saw the frame before; her head then eases at its rates, actors/wife.mjs poseRates.)
+  const rate = { turn: wife.poseRates.headTurn * DT, tilt: wife.poseRates.headTilt * DT }, ON = 0.01;
+  for (const i of watching) {
+    const w = F[i].actors.wife, was = F[i - 1].actors.wife, want = eyesOnDog(was, F[i - 1].actors.dog);
+    for (const [n, key] of [["turn", "headTurn"], ["tilt", "headTilt"]]) {
+      const now = w.pose[key], before = was.pose[key] ?? 0, catching = Math.abs(Math.abs(now - before) - rate[n]) < 1e-9 && Math.sign(now - before) === Math.sign(want[n] - before);
+      assert.ok(Math.abs(now - want[n]) <= ON || catching, `her head's ${n} is off the dog at ${F[i].t.toFixed(3)} s: ${now.toFixed(3)}, the dog at ${want[n].toFixed(3)}`);
+    }
+    const lensAt = lens(F[i].camera).position;
+    assert.ok(angleTo(headAim(w), lensAt) > (20 * Math.PI) / 180, `she looks into the lens at ${F[i].t.toFixed(3)} s`);
+  }
 });
 
 // How far a point is from the driveway (0 on it).

@@ -5,7 +5,8 @@
 // exterior (outside/exterior.mjs) and the house (house/house.mjs, which also
 // draws the cat on his sill and whoever stands just inside the doorway).
 // What is outdoors comes in groups, in the cover order (groups.mjs: the
-// husband, his truck and the tree; the dog; the wife). This module paints
+// husband, his truck and the tree; the dog; the wife; and the house's
+// doorway, which whoever steps out through it is ordered against). This module paints
 // the ground patches first (d = Infinity, in the order pushed), then the
 // rest far to near, the groups taking their places in that order among
 // themselves by the cover order, then the falling snow on top (snow.mjs).
@@ -47,8 +48,8 @@ export function paintOrder(f, camera, W, H) {
   const cam = project(camera, W, H), t = f.t;
   const prims = [];
   exterior.draw(prims, cam, PLAN.exterior);
-  house.draw(prims, cam, PLAN, { doorAngle: f.door.angle, inside: insideDoorway(cam, f), throughWindow: (c) => { if (f.actors.cat) figure(cam, "cat", f.actors.cat, t).draw(c); } });
-  const groups = outdoorGroups(cam, f);
+  const doorway = house.draw(prims, cam, PLAN, { doorAngle: f.door.angle, inside: insideDoorway(cam, f), throughWindow: (c) => { if (f.actors.cat) figure(cam, "cat", f.actors.cat, t).draw(c); } });
+  const groups = outdoorGroups(cam, f, [doorway]);
   const grounds = prims.filter((p) => p.d === Infinity), rest = [...prims.filter((p) => p.d !== Infinity), ...groups].sort((p, q) => q.d - p.d);
   // The groups' places in the far-to-near order, filled in their cover order.
   const slots = rest.map((p, i) => (groups.includes(p) ? i : -1)).filter((i) => i >= 0);

@@ -2,7 +2,8 @@
 // every frame can be painted in the cover order (no two hulls pass into
 // each other, no circle, no two groups interleave: each would stop the
 // frame), and a body beside the truck is painted over it or under it as
-// geometry says: over it from its near side, under it from its far side.
+// geometry says: over it from its near side, under it from its far side;
+// and at the front door she is painted every frame, the step under her feet.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { run } from "../world/sim.mjs";
@@ -15,12 +16,36 @@ import { SCALE } from "../actors/husband/size.mjs";
 import { project } from "../crew/projection.mjs";
 import { lens } from "../crew/tripod.mjs";
 import * as arrival from "../scenes/truck_arrival.mjs";
+import { isOutdoors } from "../world/places.mjs";
 
 const W = 1600, H = 900;
 const F = run(arrival).frames;
 
 test("scene truck-arrival: every frame is painted in the cover order", () => {
   for (const f of F) assert.doesNotThrow(() => paintOrder(f, lens(f.camera), W, H), `at ${f.t} s`);
+});
+
+// From the engine cut till she has shut the door, she stands by it, steps out through it and back.
+const stop = F.findIndex((f) => f.sounds.some((s) => s.name === "the truck stops"));
+const shuts = arrival.cast.wife.steps.findIndex((s) => s.do === "shuts the door");
+const atTheDoor = F.filter((f, i) => i >= stop && f.actors.wife.step <= shuts);
+
+test("Steve: \"At frame 180, she completely disappears for a frame\": at the door, she is painted every frame, inside the doorway or, out on the step, over it", () => {
+  assert.ok(atTheDoor.some((f) => isOutdoors([f.actors.wife.x, f.actors.wife.z])), "she never steps out");
+  for (const f of atTheDoor) {
+    const order = paintOrder(f, lens(f.camera), W, H), at = (n) => order.findIndex((p) => p.name === n), doorway = order[at("front doorway")];
+    assert.ok(doorway, `no doorway painted at ${f.t.toFixed(3)} s`);
+    if (isOutdoors([f.actors.wife.x, f.actors.wife.z])) assert.ok(at("wife") > at("front doorway"), `the doorway is painted over her at ${f.t.toFixed(3)} s`);
+    else assert.ok(doorway.inside.includes("wife"), `she isn't painted in the doorway at ${f.t.toFixed(3)} s`);
+  }
+});
+
+test("Steve: \"there are depth errors with her foot and the step\": out on the step, the step is under her feet every frame", () => {
+  for (const f of atTheDoor) {
+    if (!isOutdoors([f.actors.wife.x, f.actors.wife.z])) continue;
+    const order = paintOrder(f, lens(f.camera), W, H), at = (n) => order.findIndex((p) => p.name === n);
+    assert.ok(at("front step") >= 0 && at("front step") < at("wife"), `the step is painted over her at ${f.t.toFixed(3)} s`);
+  }
 });
 
 // Him standing beside the parked truck's cab, `right` metres to its right (the camera's side) or its
