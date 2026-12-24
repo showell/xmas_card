@@ -1,4 +1,4 @@
-// The cat's head on his focus (look/focus.mjs): it turns across to it
+// The cat's head on his focus (look/focus.mjs, or a point): it turns across to it
 // (`turn`, radians from his body's heading, as far as a cat's neck goes)
 // and nods down to it or up (`nod`, chin down positive), as it truly lies
 // from him, down at the dog just below the window or level at the husband
@@ -25,8 +25,9 @@ function heightOn(world, who) {
   return who === "dog" ? 0.4 : 1.4;
 }
 
+// (What he watches may be a point [x, y, z]: the top ball on the tree, the arch.)
 export function headAim(me, world, t) {
-  const at = whereIs(world, me.watching), y = heightOn(world, me.watching), here = [me.x, me.z];
+  const p = Array.isArray(me.watching) ? me.watching : null, at = p ? [p[0], p[2]] : whereIs(world, me.watching), y = p ? p[1] : heightOn(world, me.watching), here = [me.x, me.z];
   const off = wrap(headingTo(here, at) - me.heading);
   const elevation = steepness(y - (me.y + 0.15), dist(here, at));
   const nod = clamp(-elevation + 0.05 * Math.sin(t * 0.9), -0.4, 1.0);

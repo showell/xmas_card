@@ -16,7 +16,8 @@ import { inPicture } from "../crew/in_picture.mjs";
 import { pointsOf } from "../crew/operator/subjects.mjs";
 import { PLAN } from "../world/plan.mjs";
 import { SIZE as CHAIR } from "../furniture/armchair.mjs";
-import { AT_TREE } from "../scenes/mischief_marks.mjs";
+import { AT_TREE, ARCH, TOP_BALL } from "../scenes/mischief_marks.mjs";
+import { shapeOf } from "../actors/cat/skeleton.mjs";
 import { dist } from "../world/ground.mjs";
 
 const F = run(scene).frames, T = run(toTheKitchen).frames;
@@ -79,4 +80,23 @@ test("Steve: \"it will be the tightest that we have ever focused on the cat\"", 
 
 test("Steve: \"The dog is not on-screen here\"", () => {
   assert.ok(F.every((f) => !inPicture(f.camera, pointsOf(f, "dog"))), "the dog is in the picture");
+});
+
+test("Steve: \"The cat is kind of scanning between the opening, the dog, and the tree at first\"", () => {
+  const up = F.findIndex((f) => f.actors.cat.pose.rise > 0.05), seen = F.slice(0, up).map((f) => JSON.stringify(f.actors.cat.watching));
+  for (const w of [ARCH, "dog", "the stand"]) assert.ok(seen.includes(JSON.stringify(w)), `he doesn't look at ${JSON.stringify(w)} before he gets up`);
+});
+
+test("Steve: \"mostly focused on the 'hunt' (i.e. the top ornament) with just one check of the door and dog when it's about halfway across\"", () => {
+  const floor = F.findIndex((f) => f.actors.cat.y === 0 && !f.actors.cat.flight), hunt = F.slice(floor).filter((f) => f.actors.cat.speed > 0.01);
+  const looks = hunt.map((f) => JSON.stringify(f.actors.cat.watching)), runs = looks.filter((w, i) => w !== looks[i - 1]);
+  assert.deepEqual(runs, [TOP_BALL, ARCH, "dog", TOP_BALL].map((w) => JSON.stringify(w)), "his eyes aren't on the top ball but for one check of the arch and the dog");
+});
+
+test("Steve: \"have it stretch out its body more. It should be even lower to the ground\": hunting, longer and lower than up on his feet", () => {
+  const f = F.find((x) => x.actors.cat.pose.prowl > 0.99);
+  assert.ok(f, "he never prowls");
+  const P = shapeOf(f.actors.cat), U = shapeOf({ pose: { rise: 1, leap: 0 } });
+  assert.ok(P.mid[1] < 0.7 * U.mid[1], "he isn't low to the ground");
+  assert.ok(P.chest[0] - P.hip[0] > U.chest[0] - U.hip[0], "he isn't stretched out");
 });

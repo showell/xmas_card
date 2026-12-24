@@ -1,10 +1,10 @@
-// The cat, lying, senses his moment (scene mischief, Steve 12-24): his ears prick up, and his head
-// sweeps slowly side to side, scanning, as he lies; nothing else of him moves. Then, very gently, he
-// gets up onto all fours where he is ("gets up").
+// The cat, lying, senses his moment (scene mischief, Steve 12-24): his ears prick up, and his eyes go
+// from one thing to the next, his head turning to each, as he lies ("scanning between the opening, the
+// dog, and the tree"); nothing else of him moves. Then, very gently, he gets up onto all fours where he
+// is ("gets up").
 //
-//   "scans"    { subject }: his ears up, his head sweeping SWEEP either side of `subject` (a spot or an
-//              actor), SWEEPS times, at his neck's leisurely pace (SWEEP_RATE); done when the last
-//              sweep is back on it
+//   "scans"    { looks }: his ears up, he looks at each of `looks` in turn (subjects: an actor's or a
+//              spot's name, or a point [x, y, z]) for GLANCE seconds; done after the last
 //   "gets up"  very gently up onto his feet where he is (RISE_RATE), his eyes on what he watches; done
 //              when he is up
 //
@@ -15,18 +15,16 @@ import { DT } from "../../world/clock.mjs";
 import { watches } from "./watches.mjs";
 import { poseRates } from "./poses.mjs";
 
-// How far either side his head sweeps (radians), how many times across and back, and how quickly
-// (radians of a sweep's phase a second: a sweep across and back takes 2 pi over this).
-const SWEEP = 0.55, SWEEPS = 1, SWEEP_RATE = 2.8;
+// How long each glance holds, seconds (his head turns to it quickly: poses.mjs `turn`).
+export const GLANCE = 0.8;
 // Getting up, how quickly he rises (poses.mjs `rise`, a second): very gently.
 const RISE_RATE = 0.6;
 
 export function scans(me, view, s, mem) {
-  me.watching = s.subject;
-  mem.phase = (mem.phase ?? 0) + SWEEP_RATE * DT;
-  const look = watches(me, view), done = mem.phase >= 2 * Math.PI * SWEEPS;
-  const turn = look.turn + (done ? 0 : SWEEP * Math.sin(mem.phase));
-  return { walk: { speed: 0, heading: me.heading }, pose: { ...look, flick: 1, turn, rise: 0, leap: 0 }, done, keep: done };
+  mem.t = (mem.t ?? 0) + DT;
+  const k = Math.min(s.looks.length - 1, Math.floor(mem.t / GLANCE)), done = mem.t >= s.looks.length * GLANCE;
+  me.watching = s.looks[k];
+  return { walk: { speed: 0, heading: me.heading }, pose: { ...watches(me, view), flick: 1, rise: 0, leap: 0 }, done, keep: done };
 }
 
 export function getsUp(me, view, s, mem) {

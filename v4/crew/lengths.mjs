@@ -8,5 +8,5 @@ export const FRAMES = {
   "kitchen": 1342,
   "to-the-kitchen": 410,
   "the-oven": 531,
-  "mischief": 767,
+  "mischief": 844,
 };

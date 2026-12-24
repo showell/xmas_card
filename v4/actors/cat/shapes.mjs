@@ -8,10 +8,13 @@
 //   arch     up on his feet, his back a little arched, tail up
 //   crouch   gathered to spring (and landed): low, hind legs coiled
 //   stretch  in the air: front legs reaching ahead, hind legs trailing
+//   prowl    hunting (Steve 12-24: "a little sleeker ... stretch out its body more ... even lower to
+//            the ground ... like a lion in the savannah"): long and low, his head forward and low, his
+//            front elbows bent, his hind legs coiled, his tail low and straight back
 //
 // How they blend is his skeleton's (skeleton.mjs).
 //
-//   SHAPES: { lie, arch, crouch, stretch }, each
+//   SHAPES: { lie, arch, crouch, stretch, prowl }, each
 //     { hip, mid, chest, pivot, front, frontApart, hind, hindApart, tail }
 
 export const SHAPES = {
@@ -38,5 +41,11 @@ export const SHAPES = {
     front: [[0.11, 0.12], [0.2, 0.07], [0.27, 0.04]], frontApart: 0.035,
     hind: [[-0.13, 0.12], [-0.2, 0.08], [-0.28, 0.06], [-0.34, 0.05]], hindApart: 0.04,
     tail: [[-0.2, 0.13, 0], [-0.28, 0.13, 0], [-0.36, 0.14, 0], [-0.43, 0.16, 0]],
+  },
+  prowl: {
+    hip: [-0.15, 0.095, 0.066], mid: [-0.02, 0.09, 0.07], chest: [0.12, 0.095, 0.068], pivot: [0.18, 0.12],
+    front: [[0.12, 0.085], [0.08, 0.045], [0.15, 0.012]], frontApart: 0.045,
+    hind: [[-0.15, 0.09], [-0.08, 0.055], [-0.16, 0.03], [-0.12, 0.012]], hindApart: 0.05,
+    tail: [[-0.21, 0.09, 0], [-0.29, 0.075, 0], [-0.37, 0.065, 0], [-0.45, 0.065, 0]],
   },
 };

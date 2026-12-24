@@ -9,9 +9,10 @@
 // in the world. Where things stand at "action" and at "cut" is its continuity
 // (mischief_continuity.mjs); its marks are mischief_marks.mjs.
 //
-//   Cat:     your moment, slowly: lying on the arm, ears up, scan the room; very gently up on all
-//            fours; down onto the seat, along it, down to the floor, stealthily; then hunt your way
-//            to the tree, low, your eyes on it.
+//   Cat:     your moment, slowly: lying on the arm, ears up, your eyes between the tree, the way
+//            out (the arch: where you'd be caught) and the dog; very gently up on all fours; down onto
+//            the seat, along it, down to the floor, stealthily; then hunt your way to the tree, long
+//            and low, your eyes on the top ball, but for one check of the arch and the dog halfway.
 //   Dog:     lie where you are, your eyes on the tree.
 //
 //   Camera:  in your hands, in the exact middle of the living room. The cat in the middle of the
@@ -25,7 +26,7 @@ import * as cat from "../actors/cat.mjs";
 import * as dog from "../actors/dog.mjs";
 import * as operator from "../crew/operator.mjs";
 import { SEAT } from "../furniture/armchair.mjs";
-import { ON_SEAT, SEAT_FRONT, FLOOR, AT_TREE, ROUND_CAT } from "./mischief_marks.mjs";
+import { ON_SEAT, SEAT_FRONT, FLOOR, AT_TREE, ROUND_CAT, ARCH, TOP_BALL } from "./mischief_marks.mjs";
 import { firstCollisionIndoors } from "../world/solids_indoors.mjs";
 import { drawIndoors } from "../draw/indoors.mjs";
 
@@ -38,13 +39,14 @@ export const rolling = () => true;
 
 export const cast = {
   cat: { ...cat, steps: [
-    { do: "scans", subject: "the stand" },
+    // (The tree, the way out, the dog, and round again: "that's where he would get caught".)
+    { do: "scans", looks: ["the stand", ARCH, "dog", "the stand", ARCH, "the stand"] },
     { do: "gets up" },
     { do: "hops down", to: ON_SEAT, onto: SEAT },
     { do: "stalks", way: [SEAT_FRONT] },
     { do: "hops down", to: FLOOR },
-    { do: "stalks", way: [AT_TREE], hunting: true },
-    { do: "eyes", subject: "the stand" },
+    { do: "stalks", way: [AT_TREE], hunting: true, eyes: TOP_BALL, check: { at: 0.5, looks: [ARCH, "dog"] } },
+    { do: "eyes", subject: TOP_BALL },
   ] },
   dog: { ...dog, steps: [{ do: "watches", what: "tree" }] },
 };
