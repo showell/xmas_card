@@ -13,13 +13,15 @@
 //   name                    "operator"
 //   start(camera) -> me     his state at "action": he stands at his tripod (what he hears
 //                           is heard there: world/perceive.mjs)
-//   tasks                   frames (operator/frames.mjs)
+//   tasks                   frames (operator/frames.mjs); "follows on foot" (operator/on_foot.mjs:
+//                           off the tripod, after his subject by hand)
 //   standing(me) -> { frame }   no direction: he holds the frame he last wanted (none yet:
 //                           the set-up, the head at rest)
 
 import { frames } from "./operator/frames.mjs";
+import { onFoot } from "./operator/on_foot.mjs";
 
 export const name = "operator";
 export const start = (camera) => ({ x: camera.position[0], z: camera.position[2], step: 0, mem: {}, cuedAt: null });
-export const tasks = { frames };
+export const tasks = { frames, "follows on foot": onFoot };
 export const standing = (me) => ({ frame: me.want ? { ...me.want } : null });

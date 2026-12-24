@@ -16,8 +16,9 @@ export function place(box, door, kitchenDoorway) {
   const spots = {
     // Her way to the door keeps to the hall's east side.
     "hall south": [door.b + 0.2, F + 2.2],
-    "hall north": [door.mid, kitchenDoorway.a - 1.0],
-    "kitchen doorway, hall side": [box.x0 + 0.6, (kitchenDoorway.a + kitchenDoorway.b) / 2],
+    // (A metre and a half short of the kitchen doorway's middle.)
+    "hall north": [door.mid, kitchenDoorway.mid - 1.5],
+    "kitchen doorway, hall side": [box.x0 + 0.6, kitchenDoorway.mid],
   };
   return { box, spots };
 }

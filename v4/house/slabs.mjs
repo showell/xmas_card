@@ -23,7 +23,8 @@ import { SIZE as DOOR } from "./front_door.mjs";
 
 export const THICK = 0.12;
 // The arch is a generous cased opening, taller than the front door (he is a big robot, 2.1 m to his antenna's tip).
-export const OPENING_HEIGHT = { "front doorway": DOOR.height, arch: 2.3, "kitchen doorway": HOUSE.innerDoor.height };
+// The kitchen's doorway, which he hurries through (scene to-the-kitchen), as tall as the front door.
+export const OPENING_HEIGHT = { "front doorway": DOOR.height, arch: 2.3, "kitchen doorway": DOOR.height };
 // Short of a corner by half a wall and a hair.
 const SHORT = THICK / 2 + 0.012;
 

@@ -1,15 +1,17 @@
 // The camera's body: on a tripod, set up where a scene says (scene truck-arrival's
 // in the neighbour's upstairs window across the street: its marks' CAMERA).
-// It stays where it is; the operator pans it (yaw), tilts it
+// It stays where it is, unless the operator lifts it off and carries it
+// (scene to-the-kitchen: operator/on_foot.mjs); the operator pans it (yaw), tilts it
 // (tilt, below the horizon negative) and zooms it (its field of view,
 // degrees across the frame). Each moves like a body: it has a rate that
 // changes at a bounded rate up to a bounded top speed, so every move eases
 // in and out and nothing jumps.
 //
-//   camera: { yaw, tilt, fov, yawRate, tiltRate, fovRate, position }
+//   camera: { yaw, tilt, fov, yawRate, tiltRate, fovRate, position, shake? }
 //     yaw a heading (radians, 0 north, +pi/2 east); tilt radians; fov
 //     degrees across the frame; each rate per second; position [x, y, z]
-//     (metres), where it stands, for whoever needs to know
+//     (metres), where it stands, for whoever needs to know; shake, in his hands, how far it
+//     is off the head's smooth move this frame: { yaw, tilt (radians), y (metres) }
 //
 //   ASPECT                the frame's height over its width (9/16): a camera's own, unless its
 //                         set-up says another (`aspect`: a split screen's half, 9/8)
@@ -18,7 +20,9 @@
 //   LIMITS                the head's top rates (degrees a second) and
 //                         accelerations (degrees a second, each second)
 //   INDOORS               the same, quicker, for a camera close to the action indoors
-//   lens(camera) -> { position, aim, fovDegrees }   for crew/projection.mjs, from where it stands
+//   HANDHELD              the same, in his hands, quicker still: he swings it
+//   lens(camera) -> { position, aim, fovDegrees }   for crew/projection.mjs, from where it stands,
+//                         shaken as it is
 //   setUp(position, at, fov, limits?, aspect?) -> camera   a tripod standing at `position`, at rest,
 //                         aimed at the point `at`; its head's own `limits` (as LIMITS), if it is to be
 //                         quicker; its frame's own `aspect`, if not ASPECT
@@ -29,7 +33,9 @@
 //                         toward want { yaw, tilt, fov } (or holds them, if
 //                         want is null); want's `aspect`, if given, is the
 //                         frame's from now on, at once (the editor's split
-//                         screen: a new shape of frame, not a move of the head)
+//                         screen: a new shape of frame, not a move of the head); in his
+//                         hands, want's position (where he has carried it), shake and
+//                         limits are its own from now on, at once
 
 import { DT } from "../world/clock.mjs";
 import { easedRate } from "../pace/eased_axis.mjs";
@@ -45,11 +51,14 @@ export const LIMITS = { yawRate: 5, yawAccel: 4, tiltRate: 3, tiltAccel: 2.5, fo
 // Indoors, close to the action, the operator works the head quicker than across the street
 // (degrees a second, and a second each second): every indoor scene's set-up.
 export const INDOORS = { yawRate: 18, yawAccel: 24, tiltRate: 10, tiltAccel: 14, fovRate: 14, fovAccel: 14 };
+// In his hands, walking after the action, he swings it as quickly as he turns his head.
+export const HANDHELD = { yawRate: 150, yawAccel: 400, tiltRate: 60, tiltAccel: 200, fovRate: 30, fovAccel: 60 };
 const RAD = Math.PI / 180;
 
 // The camera as the lens sees it: { position, aim, fovDegrees }.
 export function lens(cam) {
-  return { position: cam.position, aim: pointAlong(cam.position, { heading: cam.yaw, pitch: cam.tilt }), fovDegrees: cam.fov };
+  const s = cam.shake, position = s ? [cam.position[0], cam.position[1] + s.y, cam.position[2]] : cam.position;
+  return { position, aim: pointAlong(position, { heading: cam.yaw + (s?.yaw ?? 0), pitch: cam.tilt + (s?.tilt ?? 0) }), fovDegrees: cam.fov };
 }
 
 // A tripod set up for a scene: standing at `position`, at rest, aimed at
@@ -71,6 +80,9 @@ export const halfHeight = (fov, aspect = ASPECT) => Math.atan(Math.tan((fov * RA
 // limits: three eased axes (pace/eased_axis.mjs).
 export function step(cam, want) {
   if (want?.aspect) cam.aspect = want.aspect;
+  if (want?.limits) cam.limits = want.limits;
+  if (want?.position) cam.position = [...want.position];
+  if (want?.shake) cam.shake = want.shake;
   cam.yaw += cam.yawRate * DT;
   cam.tilt += cam.tiltRate * DT;
   cam.fov += cam.fovRate * DT;

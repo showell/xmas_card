@@ -1,5 +1,6 @@
 // The editor's cut (crew/editor.mjs): every scene in it is one the card
-// has, by its name, and the reel fades through black between scenes only.
+// has, by its name, and the reel fades through black between scenes only, but
+// where a scene is cut straight in.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { SCENES } from "../scenes/index.mjs";
@@ -28,6 +29,12 @@ test("black only at the join: clear at the reel's start and end, black where one
   assert.equal(at(r, 5).black, 1);
   assert.equal(at(r, 5 - FADE).black, 0);
   assert.equal(at(r, 5 + FADE).black, 0);
+});
+
+test("a straight cut: no black either side of the join into a clip that doesn't fade in", () => {
+  const s = reel([clip("a", 5), { ...clip("b", 3), fade: false }]);
+  for (const m of [5 - FADE / 2, 5 - 1e-9, 5, 5 + FADE / 2]) assert.equal(at(s, m).black, 0, `at ${m} s`);
+  assert.deepEqual(at(s, 5).frame, { name: "b", k: 0 });
 });
 
 // A clip with a split partner (a scene's `split`): the partner from the frame after the cue, in

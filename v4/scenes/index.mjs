@@ -10,5 +10,6 @@ import * as truckArrival from "./truck_arrival.mjs";
 import * as enteringHouse from "./entering_house.mjs";
 import * as decorating from "./decorating.mjs";
 import * as kitchen from "./kitchen.mjs";
+import * as toTheKitchen from "./to_the_kitchen.mjs";
 
-export const SCENES = Object.fromEntries([truckArrival, enteringHouse, decorating, kitchen].map((s) => [s.name, s]));
+export const SCENES = Object.fromEntries([truckArrival, enteringHouse, decorating, kitchen, toTheKitchen].map((s) => [s.name, s]));

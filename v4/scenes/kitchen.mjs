@@ -76,7 +76,7 @@ export const cast = {
     { do: "calls", words: WORDS, facing: CALLING, sound: CALL },
     // The mitts to hand, ready for him.
     { do: "picks up", what: ["left mitt", "right mitt"], ...AT_MITTS, edge: FEEDING.edge },
-    { do: "carries to", what: ["left mitt", "right mitt"], stance: READY.stance, facing: CALLING },
+    { do: "carries to", what: ["left mitt", "right mitt"], stance: READY.stance, facing: READY.facing },
   ] },
 };
 

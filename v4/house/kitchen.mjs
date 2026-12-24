@@ -6,7 +6,7 @@
 // fixtures' fronts line up, the oven's door flush with the counters'
 // worktops. Metres; x east, z north.
 //
-//   SIZE                               its depth, and its doorway's span from its south wall
+//   SIZE                               its depth, and its doorway's middle from its south wall, and width
 //   place(wing, B) -> { box, doorway, spots, fixtures }
 //     fixtures: [{ name, kind, at [x, z], heading, across? }] (furniture/fridge.mjs, counter.mjs, oven.mjs, bin.mjs)
 
@@ -17,20 +17,21 @@ import * as bin from "../furniture/bin.mjs";
 
 // (Its doorway at the north end of its east wall, by the back wall of the house, beside the corner
 // counter: Steve 12-23, "we should probably also see the opening from the kitchen into the hall near
-// the north/back wall of the house", from the kitchen's camera, which faces about north-north-east.)
-export const SIZE = { depth: 5.0, doorwayFrom: 3.2, doorwayTo: 4.2 };
+// the north/back wall of the house", from the kitchen's camera, which faces about north-north-east.
+// 1.2 m wide: he comes through it in a hurry, his elbows swinging a metre apart: scene to-the-kitchen.)
+export const SIZE = { depth: 5.0, doorwayMiddle: 3.7, doorwayWidth: 1.2 };
 // Half a wall's thickness (slabs.mjs THICK), and a hair: what stands against a wall stands clear of it.
 const WALL_HALF = 0.07, HAIR = 0.01;
 // The fridge's west side from the west wall's face, and the oven's from the fridge's east side, metres.
 const OVEN_FROM_FRIDGE = 1.88;
 
 // The kitchen across the wing (x0..x1), its back wall at B; its east wall
-// is the hall's west wall, and the doorway lies in it from z = a to z = b.
+// is the hall's west wall, and the doorway lies in it from z = a to z = b, its middle at `mid`.
 export function place(wing, B) {
   const box = { x0: wing.x0, x1: wing.x1, z0: B - SIZE.depth, z1: B };
-  const doorway = { name: "kitchen doorway", x: box.x1, a: box.z0 + SIZE.doorwayFrom, b: box.z0 + SIZE.doorwayTo };
+  const mid = box.z0 + SIZE.doorwayMiddle, doorway = { name: "kitchen doorway", x: box.x1, a: mid - SIZE.doorwayWidth / 2, b: mid + SIZE.doorwayWidth / 2, mid };
   const spots = {
-    "kitchen doorway, kitchen side": [box.x1 - 0.5, (doorway.a + doorway.b) / 2],
+    "kitchen doorway, kitchen side": [box.x1 - 0.5, doorway.mid],
     "by the oven": [box.x0 + 2.4, box.z1 - 1.7],
   };
   // Along the north wall, facing south (heading pi), each piece's middle `deep` / 2 off the wall's face.

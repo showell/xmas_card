@@ -86,8 +86,11 @@ export const WIPING = { stance: [WORK_X + 0.35, front - 0.48], facing: 0, around
 const mittsX = OVEN.at[0] - OVEN_SIZE.across / 2 - 0.15;
 export const MITTS = [-0.08, 0.08].map((dx) => ({ at: [mittsX + dx, top + 0.016, front + 0.12], heading: 0.1, held: false }));
 export const AT_MITTS = { stance: [mittsX, front - 0.42], facing: 0 };
-// Holding the mitts, a step toward the doorway, facing it: ready for him.
-export const READY = { stance: [AT_OVEN.stance[0] + 0.35, AT_OVEN.stance[1] - 0.35] };
+// Holding the mitts, out of his way to the oven, facing the doorway he will come in by: ready for him.
+// (South of the line from the doorway to the oven, so that, coming in, he doesn't hide her from the
+// camera following him in: scene to-the-kitchen.)
+const READY_AT = [AT_OVEN.stance[0] + 0.25, AT_OVEN.stance[1] - 0.9];
+export const READY = { stance: READY_AT, facing: headingTo(READY_AT, SPOTS["kitchen doorway, hall side"]) };
 
 // South of her work, toward the kitchen's south-west corner, a little above her head, facing about
 // north-north-east, as the living room's camera does in its room (Steve 12-23: "the camera should be

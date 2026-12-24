@@ -25,7 +25,8 @@
 // no object: the scene gives its free objects, their effects, its
 // collision check and the events its world makes of its own.
 //
-//   run(scene, { playback }?) -> { frames, dt, seconds, end }   the whole take
+//   run(scene, { playback }?) -> { frames, dt, seconds, end }   the whole take (its world's clock
+//     starts at its continuity's `t`, 0 if none: seconds is the take's length either way)
 //   shoot(scene, { playback }?) -> take: { frames, dt, next(), done, cutFrame, seconds, end }
 //     the take a frame at a time, as the card plays: next() runs one frame more and returns
 //     it (frames' last), or null once cut; cutFrame is the frame the director will call cut
@@ -68,8 +69,11 @@ export function run(scene, opts) {
 
 export function shoot(scene, { playback = false } = {}) {
   const world = scene.continuity.start();
-  world.t = 0; world.sounds = []; world.events = [];
-  for (const a of [...Object.values(world.actors), ...Object.values(world.crew)]) Object.assign(a, { step: 0, mem: {}, cuedAt: null });
+  // (A scene cut straight in from a scene playing beside another keeps that other's clock, and an
+  // actor carried over from it keeps her directions where they were: continuity's `t`, her step.)
+  const t0 = world.t ?? 0;
+  world.t = t0; world.sounds = []; world.events = [];
+  for (const a of [...Object.values(world.actors), ...Object.values(world.crew)]) Object.assign(a, { step: a.step ?? 0, mem: a.mem ?? {}, cuedAt: a.cuedAt ?? null });
   // Carried things start where their carrier has them.
   carry(world, scene);
   const frames = [copy(world)], happened = new Set();
@@ -78,7 +82,7 @@ export function shoot(scene, { playback = false } = {}) {
   take.next = () => {
     if (take.done) return null;
     n += 1;
-    stepWorld(world, scene, n);
+    stepWorld(world, scene, n, t0);
     checkRetakes(world, scene, happened);
     // The world is solid, as the scene checks it (outdoors world/solids.mjs,
     // indoors world/solids_indoors.mjs).
@@ -87,24 +91,24 @@ export function shoot(scene, { playback = false } = {}) {
     const frame = copy(world);
     frames.push(frame);
     if (!scene.settled(world)) { cutAt = undefined; take.cutFrame = undefined; }
-    else if (cutAt === undefined) { cutAt = world.t + HOLD; take.cutFrame = frameAt(n, cutAt); }
+    else if (cutAt === undefined) { cutAt = world.t + HOLD; take.cutFrame = frameAt(n, cutAt, t0); }
     if (cutAt !== undefined && world.t >= cutAt) {
       checkAllHappened(scene, happened);
-      Object.assign(take, { done: true, seconds: world.t, end: { scene: scene.name, ...scene.continuity.end(world) } });
-    } else if (world.t > MAX_SECONDS) throw new Error(`[sim] ${scene.name} still running at ${MAX_SECONDS} s: ${JSON.stringify(Object.fromEntries(Object.entries(world.actors).map(([k, a]) => [k, a.step])))}`);
+      Object.assign(take, { done: true, seconds: Number((world.t - t0).toFixed(6)), end: { scene: scene.name, ...scene.continuity.end(world) } });
+    } else if (world.t - t0 > MAX_SECONDS) throw new Error(`[sim] ${scene.name} still running at ${MAX_SECONDS} s: ${JSON.stringify(Object.fromEntries(Object.entries(world.actors).map(([k, a]) => [k, a.step])))}`);
     return frame;
   };
   return take;
 }
 
 // The first frame from the n-th whose second (as the loop counts them) reaches t.
-function frameAt(n, t) {
-  while (Number((n * DT).toFixed(6)) < t) n++;
+function frameAt(n, t, t0) {
+  while (Number((t0 + n * DT).toFixed(6)) < t) n++;
   return n;
 }
 
 // One frame, the n-th, steps 1 to 6.
-function stepWorld(world, scene, n) {
+function stepWorld(world, scene, n, t0) {
   const heard = world.sounds, seen = world.events; world.sounds = []; world.events = [];
   // 1. Free objects.
   for (const step of scene.free ?? []) step(world);
@@ -128,5 +132,5 @@ function stepWorld(world, scene, n) {
   // 6. Carried things follow.
   carry(world, scene);
   for (const e of scene.events?.(world) ?? []) world.events.push(e);
-  world.t = Number((n * DT).toFixed(6));
+  world.t = Number((t0 + n * DT).toFixed(6));
 }

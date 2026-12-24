@@ -163,6 +163,20 @@ dog's eyes going the way her voice came; she gets the mitts ready. Both
 halves are shot facing about north-north-east, east to the right, her doorway
 into the hall at the back of the kitchen.
 
+*The call answered (Steve 12-24; filmed: scene to-the-kitchen):* the first cut
+with no fade. The editor goes back to the living room's camera, full screen, so
+the cat and the armchair are back in the picture, the cat where he was ("the
+cat's con is that it's just watching harmlessly"). He hurries out ("this is
+the action part of the movie", before the chaos the cat unleashes next): across
+the room toward the arch by the front door, through it, up the hall, which has
+little in it but walls, and into the kitchen. The cameraman heard her too; he
+pretty quickly tightens on just him, the pets out of the picture, and keeps on
+his face as he comes; as he goes past, the cameraman takes the camera off its
+tripod and follows him by hand through the hall into the kitchen, from behind,
+the picture suddenly a little shaky and urgent: tense, as he is "slightly
+rattled by the oven request". It cuts as he is in, and we see her, out of his
+way, holding out the mitts.
+
 ### The re-hang and the kitchen
 
 *Not filmed yet.*
@@ -181,14 +195,10 @@ into the hall at the back of the kitchen.
   dividing line into his pane: the sound crossing rooms, made visible. A
   reaction beat later he looks up in his pane, and he pauses a beat,
   switching gears, before he walks to the kitchen.
-- **His walk to the kitchen, from above.** After his pause, the split
-  fades into v1's roofless aerial view: the two rooms become one house,
-  with him walking down the hall, her in the kitchen, the cat on the
-  armchair and the dog by the tree. It re-establishes the geography
-  before the later southward tracking shot. As he reaches the kitchen,
-  the aerial fades back into the split, kitchen left and living room
-  right, which holds through his hasty oven opening, the strike and the
-  clings, until the walk back.
+- **The split after his walk.** (His walk itself is filmed above, by
+  hand, not from the aerial view once planned.) Once he is in the kitchen,
+  the split screen, kitchen left and living room right, holds through his
+  hasty oven opening, the strike and the clings, until the walk back.
 
 ## The ending (open)
 

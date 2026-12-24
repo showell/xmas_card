@@ -14,6 +14,7 @@ import { PLAN } from "../world/plan.mjs";
 import { roomAt, walkBetween } from "../world/places.mjs";
 import { dist } from "../world/ground.mjs";
 import * as house from "../house/house.mjs";
+import { OPENING_HEIGHT } from "../house/slabs.mjs";
 import * as truck from "../props/truck.mjs";
 import { LENGTH, TREE_HALF, CG_FROM_BASE } from "../props/tree.mjs";
 import { HEIGHT as HUSBAND_HEIGHT } from "../actors/husband.mjs";
@@ -34,9 +35,10 @@ test("the tree is taller than the front door and shorter than the ceiling", () =
   assert.ok(LENGTH < ceiling, `tree ${LENGTH} m, ceiling ${ceiling} m`);
 });
 
-test("the husband is big (to his antenna's tip, actors/husband/size.mjs), and still fits through the front door", () => {
+test("the husband is big (to his antenna's tip, actors/husband/size.mjs), and still fits through the front door, the arch and the kitchen doorway (scene to-the-kitchen)", () => {
   assert.ok(HUSBAND_HEIGHT >= 2.0, `he is ${HUSBAND_HEIGHT} m`);
   assert.ok(HUSBAND_HEIGHT < door.height, `he is ${HUSBAND_HEIGHT} m, the door ${door.height} m`);
+  for (const [way, h] of Object.entries(OPENING_HEIGHT)) assert.ok(HUSBAND_HEIGHT < h, `he is ${HUSBAND_HEIGHT} m, the ${way} ${h} m`);
 });
 
 test("the tree's centre of gravity is toward its butt (how it rides the bed, slides off it and drops: props/tree_in_bed, husband/slide_off_plan, props/tree_drops)", () => {

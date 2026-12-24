@@ -3,12 +3,14 @@
 // be able to quickly assemble videos by putting scenes in sequence"), so
 // the order the card plays them in lives here, once, by their names
 // (scenes/index.mjs). Each scene plays from the frame its camera rolls;
-// between two scenes, the first fades to black and the next fades in.
+// between two scenes, the first fades to black and the next fades in, unless
+// the next is cut straight in (its `fade` false: scene to-the-kitchen, Steve
+// 12-24, "the first scene where we don't have a fade").
 //
 //   CUT            the card's scenes, by name, in the order they play
 //   FADE           seconds of each fade, to black and from it
 //   rushes(scene, opts?) -> clip, shot as it plays (world/sim.mjs shoot, opts its: { playback }):
-//                  { name, dt, take, first, frames, shootTo(u), seconds, ends }: the frames from the
+//                  { name, dt, take, fade, first, frames, shootTo(u), seconds, ends }: the frames from the
 //                  first its camera rolls (scene.rolling), as far as shot; shootTo(u) shoots on till
 //                  clip second u is shot, or the scene is cut; seconds once cut; ends, the second
 //                  it will be cut at, once the director has it (a second ahead, as he holds it)
@@ -30,11 +32,11 @@ import { shoot } from "../world/sim.mjs";
 import { lens } from "./tripod.mjs";
 import { project } from "./projection.mjs";
 
-export const CUT = ["truck-arrival", "entering-house", "decorating"];
+export const CUT = ["truck-arrival", "entering-house", "decorating", "to-the-kitchen"];
 export const FADE = 0.75;
 
 export function rushes(scene, opts) {
-  const take = shoot(scene, opts), clip = { name: scene.name, dt: take.dt, take, first: undefined, frames: [], seconds: undefined, ends: undefined };
+  const take = shoot(scene, opts), clip = { name: scene.name, dt: take.dt, take, fade: scene.fade !== false, first: undefined, frames: [], seconds: undefined, ends: undefined };
   const roll = (f) => {
     if (clip.first === undefined && scene.rolling(f, project(lens(f.camera), 1600, 900))) clip.first = take.frames.length - 1;
     if (clip.first !== undefined) clip.frames.push(f);
@@ -75,7 +77,7 @@ export function at(r, m) {
     if (!last && clip.seconds !== undefined && m >= start + clip.seconds) { start += clip.seconds; continue; }
     const u = Math.max(0, clip.seconds === undefined ? m - start : Math.min(clip.seconds, m - start));
     const frame = clip.frames[Math.min(clip.frames.length - 1, Math.round(u / clip.dt))];
-    const ends = clip.ends ?? clip.seconds, fadesIn = i > 0, fadesOut = !last && ends !== undefined;
+    const ends = clip.ends ?? clip.seconds, fadesIn = i > 0 && clip.fade !== false, fadesOut = !last && ends !== undefined && r.clips[i + 1].fade !== false;
     const black = Math.max(0, fadesIn ? 1 - u / FADE : 0, fadesOut ? 1 - (ends - u) / FADE : 0);
     const k = Math.min(clip.frames.length - 1, Math.round(u / clip.dt)), s = clip.split, cue = s ? cuedAt(clip, s.cue) : undefined;
     if (cue === undefined || k <= cue) return { clip, frame, black };

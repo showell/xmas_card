@@ -55,12 +55,16 @@
 //     the balls, where each goes and where he may stand
 //   "turns toward"      `to` (a spot's name): straightens up and turns on his feet to face it
 //                       ("he turns to go" as he starts)
+//   "hurries to"        along `way` ([x, z] points) to its last, upright, his hands swinging, at
+//                       his direction's quickness, slowing for each corner (pace/corners.mjs);
+//                       there, he stops, facing as he came
 //   A routine direction's `quick` plays it that many times as quick;
 //   its `looking` ("tree": his eyes on it) and `glances` ({ dog, sidewalk, road, tree }: the
 //   share of the way through it he looks) are the director's: his body
 //   faces the way he goes, his head turns (glances.mjs), never to the camera.
 
 import { followPath } from "../pace/follow_path.mjs";
+import { cornering } from "../pace/corners.mjs";
 import { turnedTo } from "../pace/turning.mjs";
 import { steer } from "../props/truck_turn.mjs";
 import { looks, eyesOn } from "./husband/glances.mjs";
@@ -86,6 +90,10 @@ const UPRIGHT = { hip: STANDING_HIP, lean: 0, twist: 0, droop: 0, headTurn: 0, h
 export function start(at) {
   return { x: at[0], z: at[1], heading: at[2], speed: 0, yaw: 0, odometer: 0, riding: true, physique: PHYSIQUE, pose: { ...UPRIGHT } };
 }
+
+// Hurrying along a way, he leans into each corner this many seconds before it (pace/follow_path.mjs):
+// little, so he comes square through a doorway.
+const LEAD = 0.15;
 
 export const tasks = {
   // He drives in and parks; the engine cuts, and it's heard in the house.
@@ -119,6 +127,11 @@ export const tasks = {
   ...bringInTasks,
   // Scene decorating: ornament after ornament from the box to the tree (husband/decorate/).
   decorates,
+  // Called away, he goes: along the way the director marked, upright, his arms swinging.
+  "hurries to"(me, view, s, mem, L) {
+    const out = followPath(me, s.way, mem, L.walk, L.gait, LEAD), top = cornering(me, s.way, mem.leg, L.walk, L.gait.decel);
+    return { walk: { ...out, speed: Math.min(out.speed, top) }, pose: { ...UPRIGHT, feet: null }, done: out.done, keep: true };
+  },
   // Called away: he straightens, and turns on his feet to face `to` (a spot's name), at his own pace;
   // a ball in his hand, called away mid-ornament, stays in it.
   "turns toward"(me, view, s, mem) {
