@@ -25,8 +25,10 @@ cut straight in, no fade: the living room full screen again, he hurries out
 through the arch, up the hall and into the kitchen, and the operator, off his
 tripod, follows him by hand; it ends on her holding out the mitts. Then `the-oven`
 (`scenes/the_oven.mjs`), after a fade, from the kitchen's south-west corner: at
-the oven, he yanks it open bare-handed and leans over it; she backs out of his
-way; the steam jets into his face and he recoils, twisting away toward us.
+the oven, he steps back, yanks it open bare-handed and leans over it; she backs
+out of his way; the steam jets into his face and he recoils into a near
+stumble, twisting away toward us, while she steps the way he stumbles to catch
+him; he catches himself.
 
 To add a scene to the card: export its `name` from its call sheet, list
 its module in `scenes/index.mjs`, and give the name its place in the

@@ -17,7 +17,7 @@
 //   CARRY          where her hands carry things walking: [forward, up, right] of her, each hand
 
 import { add } from "../../world/vectors.mjs";
-import { dist, headingTo } from "../../world/ground.mjs";
+import { dist, headingTo, wrap } from "../../world/ground.mjs";
 import { turnedTo } from "../../pace/turning.mjs";
 import { brakingSpeed } from "../../pace/braking.mjs";
 import { job } from "./job.mjs";
@@ -37,8 +37,9 @@ const holds = (me, view, what) => {
   const { hands, ...things } = carrying(what)(me, view);
   return { pose: { ...handsPose(me, hands, ELBOWS.down), lean: 0, hip: 52, headTilt: 0.1 }, poseRates: PLANNED, ...things };
 };
-// Backing, her pace, m/s: a few careful steps.
-const BACKING = 0.6;
+// Backing, her pace, m/s: a few careful steps; facing within NEARLY (radians) of straight away from
+// where she backs to, she sets off at once.
+const BACKING = 0.6, NEARLY = 0.35;
 
 export const handles = (gait) => ({
   "picks up": job(gait, (me, view, s) => ({
@@ -92,8 +93,9 @@ export const handles = (gait) => ({
   "backs to"(me, view, s, mem) {
     const hold = holds(me, view, s.what);
     mem.away = mem.away ?? headingTo(s.stance, [me.x, me.z]);
+    // (Already nearly facing away from it, she backs off at once, squaring up as she goes.)
     if (!mem.turned) {
-      if (!turnedTo(me, mem.away, 0.05, 0.15)) return { walk: { speed: 0, heading: mem.away }, ...hold };
+      if (Math.abs(wrap(mem.away - me.heading)) > NEARLY && !turnedTo(me, mem.away, 0.05, 0.15)) return { walk: { speed: 0, heading: mem.away }, ...hold };
       mem.turned = true;
     }
     const left = dist([me.x, me.z], s.stance);

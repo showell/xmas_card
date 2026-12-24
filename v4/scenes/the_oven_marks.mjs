@@ -10,6 +10,8 @@
 //   SHIFT      where she is at "action": scene kitchen's last frame, all of it, this far west (and
 //              a little north): about where it left her, but off the camera's line to the oven,
 //              so that she doesn't hide him as he comes in and opens it
+//   CATCH      where she steps to as the steam comes out, away from the oven the way he stumbles,
+//              to catch him
 //   ASIDE      where she backs away to, out of his way: west of him, by the counter, facing him (so that
 //              the camera, in the south-west corner, sees her face in profile)
 //   CAMERA     the set-up: scene kitchen's tripod, in the kitchen's south-west corner (Steve 12-24:
@@ -30,16 +32,26 @@ export const SHIFT = [-0.85, 0.45];
 // A little wider than her careful 0.4 (actors/wife/sees_to_oven.mjs) (Steve 12-24: "I forgot how tall
 // he is relative to the oven ... you can make the angle he opens the oven a little less severe").
 export const OPEN = 0.55;
-// (His right shoulder over the handle's middle; as far back from the oven's front as scene
-// to-the-kitchen leaves him (its WAY's end), no further: the door open OPEN reaches about 0.3 m out,
-// and bent, his head is over the gap.)
-const STANCE = { hips: [OVEN.at[0] - SH, WAY[WAY.length - 1][1]], heading: 0 };
-export const OPENING = { stance: STANCE, oven: OVEN, open: OPEN, grip: 0 };
+// (His right shoulder over the handle's middle. At first as far back from the oven's front as scene
+// to-the-kitchen leaves him (its WAY's end), no further; then he steps back to 0.85 m from it, to lean
+// to it naturally (Steve 12-24: "He is tall and knows his own height"): bent, his head is over the
+// gap.)
+const START = { hips: [OVEN.at[0] - SH, WAY[WAY.length - 1][1]], heading: 0 };
+const STANCE = { hips: [START.hips[0], ovenFront - 0.85], heading: 0 };
+// Where his near stumble carries him: a metre back from his stance, toward the camera.
+const STUMBLE = [STANCE.hips[0] - 0.6, STANCE.hips[1] - 0.85];
+export const OPENING = { start: START, stance: STANCE, oven: OVEN, open: OPEN, grip: 0, stumble: STUMBLE };
 
 // (Straight back from where she stands, facing the doorway he comes in by, so she backs off the
 // moment she sees him: scene kitchen's READY, moved by SHIFT.)
 const BACK = 0.6, ASIDE_AT = [READY.stance[0] + SHIFT[0] - Math.sin(READY.facing) * BACK, READY.stance[1] + SHIFT[1] - Math.cos(READY.facing) * BACK];
 export const ASIDE = { stance: ASIDE_AT, facing: headingTo(ASIDE_AT, STANCE.hips) };
+// Where she steps to as the steam comes out, gently, away from the oven the way he stumbles, to catch
+// him (Steve 12-24; he catches himself): from where she backed to, this far along his stumble's way,
+// then facing where it carries him.
+const STEP = 0.45, way = [STUMBLE[0] - STANCE.hips[0], STUMBLE[1] - STANCE.hips[1]], wayLen = Math.hypot(...way);
+const CATCH_AT = [ASIDE_AT[0] + (way[0] / wayLen) * STEP, ASIDE_AT[1] + (way[1] / wayLen) * STEP];
+export const CATCH = { stance: CATCH_AT, facing: headingTo(CATCH_AT, STUMBLE) };
 
 // (Aimed between her and the oven, the two of them whole, as the operator will keep them.)
 export const CAMERA = () => setUp(TRIPOD, [OVEN.at[0] - 0.7, 1.1, ovenFront - 0.8], 58, INDOORS);

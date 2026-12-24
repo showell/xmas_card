@@ -1,21 +1,23 @@
-// He opens the oven (scene the-oven, Steve 12-24): standing at it, impatient, he yanks its door open
-// with his bare hand, a little wider than she did, and leans right over the gap, not foreseeing the
-// steam; it jets up into his face, a startled beat (STARTLE), and he recoils: a big step back,
-// straightening and twisting well away from the oven (toward the camera), his hand up before his face.
+// He opens the oven (scene the-oven, Steve 12-24): standing at it, he steps back to give himself room,
+// and, impatient, yanks its door open with his bare hand, a little wider than she did, and leans right over the gap, not foreseeing the
+// steam; it jets up into his face, a startled beat (STARTLE), and he recoils: straightening and
+// twisting away from the oven (toward the camera) into a near stumble, which he catches himself.
 // Planned whole, as his decorating is (decorate/routine.mjs), in two parts: the opening, played
 // straight from its plan; then, from however he stands peering when the steam reaches him, the
 // recoil. Nothing in it is timed but by his body's limits (limits.mjs HURRYING), save the recoil's
 // jerk, which is quicker than any reach (RECOIL). Metres and radians, in the world.
 //
 //   opening(marks) -> { seconds, frames, at(t) }
-//     marks: { stance: { hips [x, z], heading }, oven (its piece), open (radians), grip (metres right
-//              of the handle's middle, as the oven faces) }
+//     marks: { start, stance: { hips [x, z], heading } (where he stands at first, and where he steps
+//              back to, to open it), oven (its piece), open (radians), grip (metres right of the handle's
+//              middle, as the oven faces), stumble [x, z] (where his recoil carries his hips) }
 //     frames as decorate/routine.mjs lists them, each with `head` [x, y, z], `eyes`, `door` (the oven
 //     door's angle while his hand has it, else null) and `events`: "he goes for the oven" (at once),
 //     "he opens the oven" (as the door starts to come)
 //   recoil(f, toward, eyes, marks) -> { seconds, frames, at(t) }   from frame f (as he stands peering,
-//     the door open as the marks say), back from the steam, twisting most of the way round toward
-//     `toward` [x, z]; his eyes on `eyes` [x, y, z]; events: "he recoils"
+//     the door open as the marks say), back from the steam into a near stumble, twisting most of the
+//     way round toward `toward` [x, z], to the marks' `stumble`; his eyes on `eyes` [x, y, z];
+//     events: "he recoils", "he catches himself"
 //   steamAt(head, steam) -> bool   a puff is at his face
 //   STARTLE                        seconds from the steam at his face to his recoil
 
@@ -40,8 +42,15 @@ const GRIP = 0.1, PEER = 0.25, LEAN_MOST = 0.9;
 const BAR = 0.05;
 // The recoil: each of its two steps back, and his straightening, seconds (a jerk, not a reach); how
 // far back he steps, metres; how long his hand stays up, and the beat after it comes down.
-// How far round toward `toward` he twists, a share of the way.
-const RECOIL = { step: 0.2, straighten: 0.3, back: 0.6, twist: 0.85, lean: -0.12, handUp: 0.7, handDown: 0.4, beat: 1.0 };
+// The recoil: each stumbling step, seconds; how far round toward `toward` he twists, a share of the
+// way; his jerk back and his lean into the catch, radians; the catching step's width, times his
+// stance's; his hips at the catch, at most this share of standing; how long till he steadies, and
+// straightens, seconds; and the beat after.
+const RECOIL = { step: 0.22, twist: 0.85, straighten: 0.25, lean: -0.15, catching: 0.25, wide: 2.2, low: 0.9, steady: 0.35, recover: 0.6, beat: 0.8 };
+// His right hand up before his chest, startled; his left out to his side for balance.
+const guard = (b) => add(b.shoulders[1], add(mul(b.forward, 0.3), add(mul(b.right, -0.12), [0, -0.2, 0])));
+const balance = (b) => add(b.shoulders[0], add(mul(b.right, -0.4), add(mul(b.forward, 0.1), [0, -0.6, 0])));
+const elbowOut = (b) => add(mul(b.right, -0.6), [0, -0.2, 0]);
 // The steam in his face before he jerks back: long enough to see it hit him.
 export const STARTLE = 0.3;
 // Squared up to the oven, a moment before he goes for it (the fade in).
@@ -72,9 +81,11 @@ function framesOf(walkAt, bends, seconds, eyesOf, marksT, elbowAt, angle0 = 0) {
     const lean = B.path ? to.lean : lerp(B.from.lean, to.lean, u), hip = Math.min(B.path ? to.hip : lerp(B.from.hip, to.hip, u), legRoom(at.hips, at.feet));
     const b = bodyAt(at.hips, at.heading, lean, hip);
     const hand = B.path ? to.hand : lerp(handOf(B.from.hand, b), handOf(to.hand, b), u);
+    // (His left hangs, unless a bend takes it out: `left`.)
+    const left = B.path || (!B.from.left && !to.left) ? hang(b) : lerp(handOf(B.from.left ?? hang, b), handOf(to.left ?? hang, b), u), out = !B.path && (B.from.left || to.left);
     const own = marksT.filter((m) => Math.abs(m.t - s) < DT / 2), door = B.path && s >= B.t0 ? to.door : null;
     if (door !== null) angle = door;
-    frames.push({ step: 0, hips: at.hips, hip, heading: at.heading, lean, feet: at.feet, lift: at.lift ?? [0, 0], walked, shoulders: b.shoulders, hands: [hang(b), hand], bends: [elbowBack(b), elbowAt(b, hand, angle)], hangs: [true, false], holds: false, tree: null,
+    frames.push({ step: 0, hips: at.hips, hip, heading: at.heading, lean, feet: at.feet, lift: at.lift ?? [0, 0], walked, shoulders: b.shoulders, hands: [left, hand], bends: [out ? elbowOut(b) : elbowBack(b), elbowAt(b, hand, angle)], hangs: [true, false], holds: false, tree: null,
       head: b.head, eyes: eyesOf(s), door, events: own.map((m) => ({ name: m.name })) });
   }
   const at = (t) => {
@@ -85,11 +96,17 @@ function framesOf(walkAt, bends, seconds, eyesOf, marksT, elbowAt, angle0 = 0) {
 }
 
 export function opening(marks) {
-  const { stance, oven, open } = marks, st = { ...stance, feet: feetBeside(stance.hips, stance.heading) };
+  const { start, stance, oven, open } = marks, st = { ...stance, feet: feetBeside(stance.hips, stance.heading) };
+  // First, two steps back from the oven, the left then the right: he knows his height, and gives
+  // himself room to lean to it (Steve 12-24).
+  const from = { hips: start.hips, heading: start.heading, feet: feetBeside(start.hips, start.heading) };
+  const half = add(from.hips, mul(sub(st.hips, from.hips), 0.5));
+  const back = [{ ...from, foot: 1 }, { hips: half, heading: st.heading, feet: [st.feet[0], from.feet[1]], foot: 0 }, { ...st, foot: 1 }];
+  const walks = [{ t0: READY, states: back }], stepped = READY + 2 * HURRYING.step;
   const handle = handleOf(marks);
   // Down to the handle, as little as reaches it (reach.mjs).
   const UP = { hip: HIP, lean: 0, hand: hangRight }, grab = { ...bendFor(st.hips, st.heading, st.feet, handle(0), 1), hand: handle(0) };
-  const t0 = READY, t1 = t0 + bendTime(UP, grab, 0.5);
+  const t0 = stepped, t1 = t0 + bendTime(UP, grab, 0.5);
   // The door, yanked open wide: his hand with its handle all the way, bent as little as keeps it.
   const low = { ...bendFor(st.hips, st.heading, st.feet, handle(open), 1), hand: handle(open) };
   const p0 = t1 + GRIP, p1 = p0 + bendTime(grab, low, len(sub(handle(open), handle(0))));
@@ -106,8 +123,8 @@ export function opening(marks) {
   ];
   const mouth = add(handleAt(oven, 0, 0), [0, -0.25, 0.3]);
   const eyesOf = (s) => (s < p0 ? handle(0) : mouth);
-  const still = { hips: st.hips, heading: st.heading, feet: st.feet, lift: [0, 0] };
-  return framesOf(() => still, bends, q1, eyesOf, [{ t: 0, name: "he goes for the oven" }, { t: p0, name: "he opens the oven" }], elbowFor(oven, handle));
+  const first = { ...from, lift: [0, 0] };
+  return framesOf((s) => walkingAt(walks, s, HURRYING.step) ?? first, bends, q1, eyesOf, [{ t: 0, name: "he goes for the oven" }, { t: p0, name: "he opens the oven" }], elbowFor(oven, handle));
 }
 
 // Where his hand takes the handle, the door open `angle`: round the bar's outside (his forearm,
@@ -115,19 +132,28 @@ export function opening(marks) {
 const handleOf = ({ oven, grip }) => (angle) => add(handleAt(oven, angle, grip), mul(outOf(oven, angle), BAR));
 
 export function recoil(f, toward, eyes, marks) {
-  const h0 = f.heading, back = mul([Math.sin(h0), Math.cos(h0)], -RECOIL.back), end = add(f.hips, back);
-  // He twists away from the steam, most of the way round toward `toward`, as he steps back: left
-  // foot, then right.
-  const h1 = h0 + RECOIL.twist * wrap(headingTo(end, toward) - h0), feet = feetBeside(end, h1), mid = add(f.hips, mul(back, 0.6));
-  const states = [{ hips: f.hips, heading: h0, feet: f.feet, foot: 1 }, { hips: mid, heading: lerp(h0, h1, 0.6), feet: [feet[0], f.feet[1]], foot: 0 }, { hips: end, heading: h1, feet, foot: 1 }];
-  const walks = [{ t0: 0, states, seconds: 2 * HURRYING.step }];
-  // Straight up, a little back, his hand up before his face; it comes down; a beat.
-  const bent = { hip: f.hip, lean: f.lean, hand: f.hands[1] }, guard = (b) => add(b.head, add(mul(b.forward, 0.3), add(mul(b.right, 0.08), [0, -0.12, 0])));
-  const up = { hip: HIP, lean: RECOIL.lean, hand: guard }, down = { hip: HIP, lean: 0, hand: hangRight };
-  const u1 = RECOIL.straighten, d0 = u1 + RECOIL.handUp, d1 = d0 + RECOIL.handDown;
-  const bends = [{ t0: 0, t1: u1, from: bent, to: up }, { t0: d0, t1: d1, from: up, to: down }];
-  // (His steps at the recoil's own pace, quicker than his hurry's.)
-  return framesOf((s) => walkingAt(walks, Math.min(s, 2 * RECOIL.step) * (HURRYING.step / RECOIL.step), HURRYING.step), bends, d1 + RECOIL.beat, () => eyes, [{ t: 0, name: "he recoils" }], elbowFor(marks.oven, handleOf(marks)), marks.open);
+  const R = RECOIL, h0 = f.heading, to = marks.stumble, d = [to[0] - f.hips[0], to[1] - f.hips[1]];
+  // He twists away from the steam, most of the way round toward `toward` (Steve 12-24: "he should
+  // twist away into a near stumble"), his hips carried along to `marks.stumble`: the left foot back,
+  // the right across, and the left wide, catching him, his knees giving with it (lifting_body.mjs
+  // legRoom: the wider his feet, the lower his hips); then he steadies, the left foot in under him,
+  // and the right squared beside it.
+  const dh = R.twist * wrap(headingTo(to, toward) - h0), at = (k) => add(f.hips, mul(d, k)), turn = (k) => h0 + dh * k;
+  const wide = (hips, h, w) => feetBeside(hips, h).map((p) => add(hips, mul(sub(p, hips), w)));
+  const s1 = { hips: at(0.35), heading: turn(0.45), foot: 0 }, s2 = { hips: at(0.7), heading: turn(0.85), foot: 1 }, s3 = { hips: at(1), heading: turn(1), foot: 0 };
+  s1.feet = [feetBeside(s1.hips, s1.heading)[0], f.feet[1]];
+  s2.feet = [s1.feet[0], feetBeside(s2.hips, s2.heading)[1]];
+  s3.feet = [wide(s3.hips, s3.heading, R.wide)[0], s2.feet[1]];
+  const square = feetBeside(s3.hips, s3.heading);
+  const s4 = { hips: s3.hips, heading: s3.heading, feet: [square[0], s3.feet[1]], foot: 0 }, s5 = { ...s4, feet: square, foot: 1 };
+  const caught = 3 * R.step, steady = caught + R.steady;
+  const walks = [{ t0: 0, states: [{ hips: f.hips, heading: h0, feet: f.feet, foot: 1 }, s1, s2, s3] }, { t0: steady, states: [s3, s4, s5] }];
+  // His bends: jerked straight up and back, his right hand up before his chest (not his face) and his
+  // left swinging out for balance; caught, leaning into it, low; then upright, his arms down; a beat.
+  const bent = { hip: f.hip, lean: f.lean, hand: f.hands[1] };
+  const jerk = { hip: HIP, lean: R.lean, hand: guard, left: balance }, catching = { hip: HIP * R.low, lean: R.catching, hand: guard, left: balance }, up = { hip: HIP, lean: 0, hand: hangRight };
+  const bends = [{ t0: 0, t1: R.straighten, from: bent, to: jerk }, { t0: 2 * R.step, t1: caught + 0.1, from: jerk, to: catching }, { t0: steady, t1: steady + R.recover, from: catching, to: up }];
+  return framesOf((s) => walkingAt(walks, s, R.step), bends, steady + R.recover + R.beat, () => eyes, [{ t: 0, name: "he recoils" }, { t: caught, name: "he catches himself" }], elbowFor(marks.oven, handleOf(marks)), marks.open);
 }
 
 export const steamAt = (head, steam) => steam.some((p) => len(sub([p.x, p.y, p.z], head)) < p.r + FACE);

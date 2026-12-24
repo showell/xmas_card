@@ -183,13 +183,17 @@ read as sitting).
 call answered, forward in time, never back: he stands squared up to the oven,
 where it left him, she about where it left her; the camera back in the
 kitchen's south-west corner, as in the split screen, full screen now. We see
-him from behind, which carries his (false) sense of urgency; she sees his
-impatience and backs away to give him room, watching him. He yanks the door
-open bare-handed, a little wider than she did (he is tall for the oven), and
-leans right over the gap, not foreseeing the steam, which jets up out of it
-the more aggressively for the narrow opening; it hits his face, a startled
-beat, and he recoils: back, twisting well away from the oven toward us, his
-hand up, his eyes on her, whom we now see in profile. *(The scene goes on from
+him from behind, which carries his (false) sense of urgency. He steps back to
+give himself room (he knows his height, not the steam); she sees his
+impatience and backs away to give him room: she knows what is coming, has no
+time to stop it, and maybe he will learn. He yanks the door open bare-handed,
+a little wider than she did (he is tall for the oven), and leans right over
+the gap, not foreseeing the steam, which jets up out of it the more
+aggressively for the narrow opening. As it comes out she gently backs away
+from the oven the way he will stumble, to catch him; it hits his face, a
+startled beat, and he recoils, twisting away from the oven toward us into a
+near stumble, his free arm out, which he catches himself; his eyes on her,
+whom we now see in profile. *(The scene goes on from
 there; not yet decided. Later the split screen comes back, the cat at the tree
 in the living room's half: so the camera's set-up is a few lines of its own,
 the_oven_marks.mjs, to retune.)*

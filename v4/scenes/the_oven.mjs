@@ -3,16 +3,20 @@
 // south-west corner as in the split screen. He goes for the oven, impatient; she sees it and backs
 // away to give him room; he yanks it open a little wider than she did and leans right over the gap,
 // not foreseeing the steam, which jets up into his face; a startled beat, and he recoils, twisting
-// well away from it, which turns his face to us. For most of it we see him from behind ("seeing him from the back helps
+// away into a near stumble, which turns his face to us; she steps in to catch him, but he catches
+// himself. For most of it we see him from behind ("seeing him from the back helps
 // the viewer to feel his (false) sense of urgency"), her face mostly in profile. The call sheet: what
 // the director told each actor before the camera rolled. No times: each direction ends when it is
 // true in the world. Where things stand at "action" and at "cut" is its continuity
 // (the_oven_continuity.mjs); its marks are the_oven_marks.mjs.
 //
-//   Husband: at the oven, open it with your bare hand, impatient, and lean right over it to peer
-//            in; the steam in your face, recoil: back, twisting away, your eyes on her.
+//   Husband: at the oven, step back to give yourself room, and open it with your bare hand,
+//            impatient, and lean right over it to peer in; the steam in your face, recoil: twisting
+//            away into a near stumble, which you catch yourself, your eyes on her.
 //   Wife:    the mitts in your hands, ready: when you see him go for the oven, back away a few
-//            steps, out of his way, and keep your eyes on him.
+//            steps, out of his way (you know what's coming, but there's no time to stop him, and
+//            maybe he'll learn); when the steam comes out, gently back away from the oven the way
+//            he stumbles, to catch him; keep your eyes on him.
 //
 //   Camera:  on the tripod in the corner: keep the two of them and the oven, the steam over it.
 //
@@ -23,7 +27,7 @@ import * as husband from "../actors/husband.mjs";
 import * as wife from "../actors/wife.mjs";
 import * as operator from "../crew/operator.mjs";
 import * as kitchen from "./kitchen.mjs";
-import { OPENING, ASIDE, KEEP } from "./the_oven_marks.mjs";
+import { OPENING, ASIDE, CATCH, KEEP } from "./the_oven_marks.mjs";
 import { saw } from "../world/cues.mjs";
 import { firstCollisionIndoors } from "../world/solids_indoors.mjs";
 import { drawIndoors } from "../draw/indoors.mjs";
@@ -39,6 +43,7 @@ export const cast = {
   husband: { ...husband, steps: [{ do: "opens the oven", marks: OPENING, eyes: "wife" }] },
   wife: { ...wife, steps: [
     { do: "backs to", what: ["left mitt", "right mitt"], ...ASIDE, cue: saw("he goes for the oven"), react: 0.2 },
+    { do: "backs to", what: ["left mitt", "right mitt"], ...CATCH, cue: saw("he opens the oven"), react: 0.25, interrupts: true },
     { do: "watches", what: ["left mitt", "right mitt"], who: "husband" },
   ] },
 };

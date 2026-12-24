@@ -62,6 +62,17 @@ test("he opens it with his bare hands; \"we need just enough time for the steam 
   assert.ok(hit > 0 && (recoils - hit) * DT >= STARTLE - DT, `the steam is at his face ${((recoils - hit) * DT).toFixed(2)} s before he recoils`);
 });
 
+test("Steve: \"He is tall and knows his own height, so he does know to step back from the oven to have a natural lean to open the oven\"", () => {
+  const away = (f) => OVEN.at[1] - f.actors.husband.z;
+  assert.ok(away(F[opens]) > away(F[0]) + 0.2, `he opens it ${away(F[opens]).toFixed(2)} m from the oven, having started ${away(F[0]).toFixed(2)} m from it`);
+});
+
+test("Steve: \"he should twist away into a near stumble ... He catches himself\"", () => {
+  const caught = when("he catches himself");
+  assert.ok(caught > recoils, "he doesn't catch himself after his recoil");
+  assert.ok(F[caught].actors.husband.pose.hip < F[0].actors.husband.pose.hip, "his knees don't give as he catches himself");
+});
+
 test("Steve: \"he should recoil enough that he actually twists further away from the oven\"", () => {
   const h = F[F.length - 1].actors.husband, from = Math.abs(wrap(h.heading - headingTo([h.x, h.z], OVEN.at)));
   assert.ok(from > 100 * RAD, `he ends turned only ${(from / RAD).toFixed(0)} degrees from the oven`);
@@ -74,6 +85,19 @@ test("Steve: \"For most of the scene we don't really need to see his face ... se
   for (const i of [opens, recoils, F.length - 1]) assert.ok(shows(F[i], "husband"), `he is out of the picture at ${F[i].t.toFixed(2)} s`);
 });
 
+test("Steve: \"When the steam comes out, she gently steps away from the oven in the general direction of his stumble to catch him\"; \"She knows not to lean toward the oven\"", () => {
+  const caught = when("he catches himself"), at = (f) => [f.actors.wife.x, f.actors.wife.z], him = (f) => [f.actors.husband.x, f.actors.husband.z];
+  const stepping = F.findIndex((f, i) => i > opens && f.actors.wife.step === 1), moving = F.findIndex((f, i) => i > stepping && Math.abs(f.actors.wife.speed) > 0.05);
+  assert.ok(stepping > opens && moving < recoils, "she doesn't set off between the steam and his recoil");
+  const last = F[F.length - 1];
+  // (The way he stumbles: from where he stood to open it to where it carries him.)
+  const way = [him(last)[0] - him(F[opens])[0], him(last)[1] - him(F[opens])[1]], went = [at(last)[0] - at(F[stepping])[0], at(last)[1] - at(F[stepping])[1]];
+  assert.ok(Math.hypot(...went) > 0.2 && (way[0] * went[0] + way[1] * went[1]) / Math.hypot(...way) / Math.hypot(...went) > 0.7, "she doesn't step the way he stumbles");
+  assert.ok(dist(at(last), [OVEN.at[0], OVEN.at[1]]) > dist(at(F[stepping]), [OVEN.at[0], OVEN.at[1]]), "she steps toward the oven");
+  assert.ok(dist(at(F[caught]), him(F[caught])) > 0.8, "she is at him as he catches himself: he catches himself");
+  assert.ok(Math.max(...F.map((f) => f.actors.wife.pose.lean ?? 0)) < 0.05, "she leans");
+});
+
 test("Steve: \"She will see his impatience and back away slightly\"; \"We will see the wife's face mostly in profile\"", () => {
   const start = F[0].actors.wife, moved = F.findIndex((f) => dist([f.actors.wife.x, f.actors.wife.z], [start.x, start.z]) > 0.05);
   assert.ok(moved > when("he goes for the oven"), "she moves before he goes for the oven");
@@ -83,8 +107,9 @@ test("Steve: \"She will see his impatience and back away slightly\"; \"We will s
   assert.ok(moved < opens, "she is still where she was as he opens it");
   // (Watching him at the oven from out of his way, we see her three-quarters from behind; as he
   // recoils toward her and she follows him, in profile.)
-  const done = recoils + Math.round(0.5 / DT);
-  assert.ok(F[done].actors.wife.step >= 1, "she is still backing off half a second after his recoil");
+  // (... and once she has stepped the way he stumbles, watching him.)
+  const done = F.findIndex((f) => f.actors.wife.step >= 2);
+  assert.ok(done > 0, "she never watches him");
   for (const f of F.slice(done)) { const a = turned(f, "wife"); assert.ok(a > 60 * RAD && a < 120 * RAD, `she isn't in profile at ${f.t.toFixed(2)} s (${(a / RAD).toFixed(0)} degrees)`); }
   for (const f of F.slice(done)) assert.ok(shows(f, "wife"), `she is out of the picture at ${f.t.toFixed(2)} s`);
 });
