@@ -46,7 +46,6 @@ export function kitchenObjects(f, cam) {
     const inIt = within ? (ctx) => paintTurkey(ctx, cam, turkey) : null, onIt = within && f.oven.door > ON_IT ? inIt : null;
     out.push({ name: "oven door", ...((f.mitts ?? []).some(his) ? { owner: "husband" } : {}), pieces: [solid], draw: (ctx) => paintDoor(ctx, cam, OVEN, f.oven.door, inIt, onIt) });
   }
-  if (turkey && !within) out.push({ name: "turkey", ...(turkey.held ? { owner: "husband" } : {}), pieces: [turkeyHull(turkey)], draw: (ctx) => paintTurkey(ctx, cam, turkey) });
   const food = f.food ?? null;
   for (const [name, b] of Object.entries(f.bowls ?? {})) {
     const hull = bowlHull(b), landing = food && food.into === name && !apart(foodHull(food), hull);
@@ -59,6 +58,8 @@ export function kitchenObjects(f, cam) {
   (f.mitts ?? []).forEach((m, i) => out.push({ name: `${i ? "right" : "left"} mitt`, owner: m.owner ?? "wife", pieces: [mittHull(m)], draw: (ctx) => paintMitt(ctx, cam, m) }));
   // (A worn mitt of his on it, setting the turkey down over it, it is his too while they touch.)
   const mitted = (hull) => (f.mitts ?? []).some((m) => [m.owner].flat().includes("husband") && !apart(mittHull(m), hull));
+  // (The turkey, out of the oven, is his in his hands, and while a mitt of his still touches it, set down.)
+  if (turkey && !within) out.push({ name: "turkey", ...(turkey.held || mitted(turkeyHull(turkey)) ? { owner: "husband" } : {}), pieces: [turkeyHull(turkey)], draw: (ctx) => paintTurkey(ctx, cam, turkey) });
   if (f.cloth) out.push({ name: "cloth", owner: mitted(clothHull(f.cloth)) ? ["wife", "husband"] : "wife", pieces: [clothHull(f.cloth)], draw: (ctx) => paintCloth(ctx, cam, f.cloth) });
   if (f.steam?.length) out.push({ name: "steam", soft: true, pieces: f.steam.map(puffHull), draw: (ctx) => paintSteam(ctx, cam, f.steam) });
   return out;

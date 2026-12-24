@@ -16,6 +16,8 @@ import * as toTheKitchen from "../scenes/to_the_kitchen.mjs";
 import { openingOf } from "../actors/husband.mjs";
 import { OPENING, MITTS_KEEP, ON_THE_COUNTER, SIDE } from "../scenes/the_oven_marks.mjs";
 import { kitchenObjects } from "../draw/kitchen.mjs";
+import { paintOrderIndoors } from "../draw/indoors.mjs";
+import { lens, pane } from "../crew/tripod.mjs";
 import { inOven } from "../props/turkey.mjs";
 import { SIZE as COUNTER } from "../furniture/counter.mjs";
 import { STARTLE, JERK, lungeOf } from "../actors/husband/opens_oven.mjs";
@@ -241,4 +243,8 @@ test("Steve: \"We can make him struggle a bit with the turkey\"; \"The counter b
 
 test("the turkey on the counter beside the oven is painted, out of the oven (props/turkey.mjs inside: between the oven's sides)", () => {
   for (const f of F.slice(when("the turkey is on the counter"))) assert.ok(kitchenObjects(f, null).some((o) => o.name === "turkey"), `the turkey isn't painted at ${f.t} s`);
+});
+
+test("every frame paints in the cover order, through the camera it was shot with (the turkey set down, his mitt still on it, included)", () => {
+  for (const f of F) assert.doesNotThrow(() => paintOrderIndoors(f, lens(f.camera), ...pane(f.camera)), `at ${f.t} s`);
 });
