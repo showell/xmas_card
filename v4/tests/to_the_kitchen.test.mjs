@@ -8,9 +8,10 @@ import * as scene from "../scenes/to_the_kitchen.mjs";
 import * as kitchen from "../scenes/kitchen.mjs";
 import { atTheCut } from "../scenes/to_the_kitchen_continuity.mjs";
 import { HER } from "../scenes/to_the_kitchen_marks.mjs";
-import { CUT, reel, at } from "../crew/editor.mjs";
+import { CUT } from "../crew/editor.mjs";
 import { ASPECT, aspectOf, lens, pane } from "../crew/tripod.mjs";
 import { project } from "../crew/projection.mjs";
+import { inPicture } from "../crew/in_picture.mjs";
 import { pointsOf, withCamera } from "../crew/operator/subjects.mjs";
 import { roomAt, crossesWall } from "../world/places.mjs";
 import { PLAN } from "../world/plan.mjs";
@@ -20,22 +21,22 @@ const take = run(scene), F = take.frames, cut = atTheCut();
 const secs = (f) => f.t - F[0].t;
 const RAD = Math.PI / 180;
 // Is a subject in the picture, some of it (on the camera's side of the walls, for an actor)?
-const inPicture = (f, n) => { const P = project(lens(f.camera), ...pane(f.camera)); return pointsOf(f, n).some((p) => { const q = P.project(p); return q && q.x >= 0 && q.x <= P.W && q.y >= 0 && q.y <= P.H; }); };
-const pet = (f, n) => withCamera(f, n) && inPicture(f, n);
+const shows = (f, n) => inPicture(f.camera, pointsOf(f, n));
+const pet = (f, n) => withCamera(f, n) && shows(f, n);
 
-test("Steve: \"the first scene where we don't have a fade\": the editor cuts straight from decorating, no black either side", () => {
-  const i = CUT.indexOf(scene.name);
-  assert.equal(CUT[i - 1], "decorating");
+// (No black at a join into a clip that doesn't fade in: tests/editor.test.mjs.)
+test("Steve: \"the first scene where we don't have a fade\": the editor cuts straight from decorating", () => {
+  assert.equal(CUT[CUT.indexOf(scene.name) - 1], "decorating");
   assert.equal(scene.fade, false);
-  const clip = (name, fade) => ({ name, dt: 0.1, seconds: 2, fade, frames: Array.from({ length: 21 }, (_, k) => ({ k })) });
-  const r = reel([clip("decorating", true), clip(scene.name, scene.fade !== false)]);
-  for (const m of [1.5, 2 - 1e-9, 2, 2.5]) assert.equal(at(r, m).black, 0, `black at ${m} s`);
 });
 
-test("it picks up exactly where decorating is cut: him, the pets, the balls on the tree, the camera's aim", () => {
+test("it picks up exactly where decorating is cut, on its clock: him, the pets as they were (their directions too), the balls on the tree, the camera's aim", () => {
   const a = F[0], b = cut.room;
-  for (const n of ["husband", "dog", "cat"]) for (const k of ["x", "z", "heading", "y"]) assert.equal(a.actors[n][k], b.actors[n][k], `${n}'s ${k}`);
+  assert.equal(a.t, b.t, "the clock jumps at the cut");
+  for (const k of ["x", "z", "heading"]) assert.equal(a.actors.husband[k], b.actors.husband[k], `his ${k}`);
   assert.deepEqual(a.actors.husband.pose, b.actors.husband.pose);
+  for (const n of ["dog", "cat"]) assert.deepEqual(a.actors[n], b.actors[n], n);
+  assert.deepEqual(a.door, b.door);
   assert.deepEqual(a.ornaments, b.ornaments);
   assert.equal(a.camera.yaw, b.camera.yaw);
   assert.equal(a.camera.tilt, b.camera.tilt);
@@ -56,9 +57,11 @@ test("Steve: \"the cat will be in the same place as before ... just watching har
 });
 
 test("her directions go on from the split screen's frame, exactly as scene kitchen has them", () => {
-  const K = run(kitchen, { playback: true }).frames, n = K.findIndex((f) => f.t === F[0].t);
-  assert.ok(n > 0, "no kitchen frame at the cut");
-  for (let j = 0; j < F.length && n + j < K.length; j++) assert.deepEqual(F[j].actors.wife, K[n + j].actors.wife, `she isn't as scene kitchen has her at ${secs(F[j]).toFixed(2)} s`);
+  // (Scene kitchen shot on its own clock: her, frame for frame, from where she is at the cut.)
+  const K = run(kitchen, { playback: true }).frames, her = (w) => ({ x: w.x, z: w.z, heading: w.heading, step: w.step, pose: w.pose });
+  const n = K.findIndex((f) => JSON.stringify(her(f.actors.wife)) === JSON.stringify(her(F[0].actors.wife)));
+  assert.ok(n > 0, "scene kitchen never has her as she is at the cut");
+  for (let j = 0; j < F.length && n + j < K.length; j++) assert.deepEqual(her(F[j].actors.wife), her(K[n + j].actors.wife), `she isn't as scene kitchen has her at ${secs(F[j]).toFixed(2)} s`);
 });
 
 // "Pretty quickly": by this many seconds.
@@ -68,7 +71,7 @@ test("Steve: \"the cameraman pretty quickly tightens the focus on just our guy, 
   for (const f of F.slice(0, passing)) if (secs(f) >= QUICKLY) for (const n of ["cat", "dog"]) assert.ok(!pet(f, n), `the ${n} is in the picture at ${secs(f).toFixed(2)} s`);
   // (Him: some of his corners, or his head, which is what shows when he is right by the lens.)
   const middle = (f) => ({ name: "his head", pts: [[f.actors.husband.x, 1.8, f.actors.husband.z]] });
-  for (const f of F) if (secs(f) >= QUICKLY) assert.ok(inPicture(f, "husband") || inPicture(f, middle(f)), `he is out of the picture at ${secs(f).toFixed(2)} s`);
+  for (const f of F) if (secs(f) >= QUICKLY) assert.ok(shows(f, "husband") || shows(f, middle(f)), `he is out of the picture at ${secs(f).toFixed(2)} s`);
 });
 
 // Seeing his face: he faces the lens within this, radians.
@@ -132,7 +135,7 @@ test("Steve: \"you can cut as soon as he crosses into the kitchen and we see her
   const f = F[F.length - 1], h = f.actors.husband;
   assert.equal(roomAt([h.x, h.z]), "kitchen");
   assert.ok(f.mitts.every((m) => m.held), "the mitts aren't in her hands");
-  assert.ok(scene.seen(f, HER), "she isn't in the picture, waist up");
+  assert.ok(scene.seen(f, HER), "she isn't in the picture, shins up");
   const P = project(lens(f.camera), ...pane(f.camera)), box = (pts) => { const q = pts.map((p) => P.project(p)); return [Math.min(...q.map((v) => v.x)), Math.max(...q.map((v) => v.x))]; };
   const her = box(HER.pts(f)), him = box(pointsOf(f, "husband")), over = Math.max(0, Math.min(her[1], him[1]) - Math.max(her[0], him[0]));
   assert.ok(over < 0.25 * (her[1] - her[0]), `he hides ${((100 * over) / (her[1] - her[0])).toFixed(0)}% of her`);

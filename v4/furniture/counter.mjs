@@ -1,8 +1,8 @@
 // A run of kitchen counter: a cabinet under a worktop that overhangs its
 // front a little, both blocks; as wide as its run (`across`). Its height
 // is the wife's: she works at it, so it stands about level with her elbows,
-// as a kitchen is built for its cook (0.66 m for v1's figure, its elbows about
-// 0.65 m up: world/robot_body.mjs; at her scale, actors/wife/size.mjs). Metres;
+// as a kitchen is built for its cook (0.66 m for v1's figure, whose elbows are
+// about 0.65 m up: world/robot_body.mjs; at her scale, actors/wife/size.mjs). Metres;
 // it faces `heading`.
 //
 //   SIZE                   its height (the worktop's top), its depth (the worktop's), the cabinet's

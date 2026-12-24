@@ -64,7 +64,8 @@ const ovenFront = OVEN.at[1] - OVEN_SIZE.deep / 2;
 // open, are all within hers, and her head, bent deepest, stays a hand west of the steam's edge.)
 // (She comes up to it from behind, straight in, and stops a few centimetres short.)
 // (At her height, searched again over a grid by a run of the scene each: a few centimetres nearer, her
-// upper arm went into the worktop as she bent to the button; further, the handle was past her reach.)
+// upper arm went into the worktop as she bent to the button; further, the handle was past her reach.
+// Found for her SCALE 1.2, not worked out from it: a change of her size searches again.)
 export const AT_OVEN = { stance: [OVEN.at[0] - OVEN_SIZE.door.across / 2 - 0.37, ovenFront - 0.53], facing: 0.3 };
 // Toward him, through the wall: he is by the tree, in the living room's north-east corner, almost
 // due east of her (Steve 12-23: calling toward the doorway, "she's technically facing the wrong

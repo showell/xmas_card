@@ -12,6 +12,7 @@ import { PLAN } from "../world/plan.mjs";
 import { roomAt } from "../world/places.mjs";
 import { rig } from "../world/robot_rig.mjs";
 import { robotPose } from "../world/robot_pose.mjs";
+import { SCALE, HEIGHT } from "../actors/wife/size.mjs";
 import { lens, pane } from "../crew/tripod.mjs";
 import { project } from "../crew/projection.mjs";
 import { paintOrderIndoors } from "../draw/indoors.mjs";
@@ -22,7 +23,7 @@ const take = run(scene), F = take.frames;
 const when = (name) => F.findIndex((f) => (f.events ?? []).some((e) => e.name === name));
 const her = (f) => f.actors.wife;
 // Her head's middle, as her rig draws it, and how big it is (her head's half breadth, metres).
-const headOf = (f) => rig(her(f), robotPose("wife", her(f), 1), 1).headAt(0, 13, 0);
+const headOf = (f) => rig(her(f), robotPose("wife", her(f), SCALE), SCALE).headAt(0, 13, 0);
 const HEAD = 0.15;
 
 // (Her setup: from "action" till the oven is shut again. She then turns toward him, and calls
@@ -95,6 +96,6 @@ test("every frame paints in the cover order, her whole in the picture", () => {
     // (The steam, coming out of the oven's mouth in front of its door, is painted over the door.)
     if (f.steam.length) { const at = (n) => order.findIndex((o) => o.name === n); assert.ok(at("steam") > at("oven door"), `the oven's door covers the steam at ${f.t} s`); }
     const P = project(lens(f.camera), W, H), w = her(f);
-    for (const y of [0.05, 1.5]) { const q = P.project([w.x, y, w.z]); assert.ok(q && q.x >= 0 && q.x <= W && q.y >= 0 && q.y <= H, `she isn't whole in the picture at ${f.t} s`); }
+    for (const y of [0.05, HEIGHT]) { const q = P.project([w.x, y, w.z]); assert.ok(q && q.x >= 0 && q.x <= W && q.y >= 0 && q.y <= H, `she isn't whole in the picture at ${f.t} s`); }
   }
 });

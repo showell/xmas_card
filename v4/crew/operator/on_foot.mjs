@@ -59,7 +59,6 @@ export function onFoot(me, view, s, mem) {
   const gone = dist(mem.from, here), going = mem.gone !== undefined && gone > mem.gone;
   mem.gone = gone;
   if (mem.join === undefined && going && gone > s.behind) {
-    mem.v = 0;
     // (Where he joins it: as far along it as he can, for the least walk to it, not through a wall.)
     let j = 0, best = -Infinity, along = 0;
     trail.forEach((p, i) => {

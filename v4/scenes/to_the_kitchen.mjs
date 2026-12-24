@@ -11,8 +11,8 @@
 //            end of the room, through the arch, up the hall, and into the kitchen, to the oven.
 //   Wife:    go on as you were (scene kitchen's call sheet): the mitts to hand, and ready for him,
 //            out of his way, facing the doorway.
-//   Dog:     your eyes on him as he goes.
-//   Cat:     stay where you are, coy, watching him go.
+//   Dog:     go on as you were (scene decorating's): your eyes on him as he goes.
+//   Cat:     go on as you were: stay where you are, coy, watching him go.
 //
 //   Camera:  you heard her as he did. Pretty quickly, tighten on just him, the pets out of the
 //            picture; keep on his face as he comes toward you; step back east out of his way, so he
@@ -30,14 +30,14 @@ import * as dog from "../actors/dog.mjs";
 import * as cat from "../actors/cat.mjs";
 import * as operator from "../crew/operator.mjs";
 import * as kitchen from "./kitchen.mjs";
+import * as decorating from "./decorating.mjs";
 import { ornaments } from "../world/effects.mjs";
 import { WAY, HIM, HIM_AND_HER, HER, ASIDE } from "./to_the_kitchen_marks.mjs";
 import { firstCollisionIndoors } from "../world/solids_indoors.mjs";
 import { drawIndoors } from "../draw/indoors.mjs";
 import { roomAt } from "../world/places.mjs";
 import { dist } from "../world/ground.mjs";
-import { lens, pane } from "../crew/tripod.mjs";
-import { project } from "../crew/projection.mjs";
+import { inPicture } from "../crew/in_picture.mjs";
 import { pointsOf } from "../crew/operator/subjects.mjs";
 
 export const name = "to-the-kitchen";
@@ -57,8 +57,10 @@ const NEAR = 3.4;
 export const cast = {
   husband: { ...husband, steps: [{ do: "hurries to", way: WAY, quick: HASTE }] },
   wife: { ...wife, steps: kitchen.cast.wife.steps },
-  dog: { ...dog, steps: [{ do: "watches", what: "husband" }] },
-  cat: { ...cat, steps: [{ do: "keeps an eye on", subject: "husband", coy: true }] },
+  // (The pets go on with decorating's directions, where they were: his eyes on him as he goes; the
+  // cat coy, watching.)
+  dog: { ...dog, steps: decorating.cast.dog.steps },
+  cat: { ...cat, steps: decorating.cast.cat.steps },
 };
 
 const near = (view) => { const h = view.world.actors.husband, P = view.world.camera.position; return dist([h.x, h.z], [P[0], P[2]]) < NEAR; };
@@ -73,10 +75,7 @@ export * as continuity from "./to_the_kitchen_continuity.mjs";
 export const primary = () => "husband";
 
 // Whom the lens sees whole, in the picture (a subject: subjects.mjs).
-export function seen(world, n) {
-  const P = project(lens(world.camera), ...pane(world.camera));
-  return pointsOf(world, n).every((p) => { const q = P.project(p); return q && q.x >= 0 && q.x <= P.W && q.y >= 0 && q.y <= P.H; });
-}
+export const seen = (world, n) => inPicture(world.camera, pointsOf(world, n), true);
 // Settled when he is in the kitchen, there, and she is ready with the mitts, in the picture (the mitts
 // in her hands and up).
 export const settled = (world) => {

@@ -25,13 +25,15 @@
 // no object: the scene gives its free objects, their effects, its
 // collision check and the events its world makes of its own.
 //
-//   run(scene, { playback }?) -> { frames, dt, seconds, end }   the whole take (its world's clock
-//     starts at its continuity's `t`, 0 if none: seconds is the take's length either way)
-//   shoot(scene, { playback }?) -> take: { frames, dt, next(), done, cutFrame, seconds, end }
+//   run(scene, { playback, t0 }?) -> { frames, dt, seconds, end }   the whole take (its world's clock
+//     starts at t0, else its continuity's `t`, else 0: seconds is the take's length either way)
+//   shoot(scene, { playback, t0 }?) -> take: { frames, dt, next(), done, cutFrame, seconds, end }
 //     the take a frame at a time, as the card plays: next() runs one frame more and returns
 //     it (frames' last), or null once cut; cutFrame is the frame the director will call cut
 //     on, once the scene has settled (undefined before, or if it stirs again); seconds and
 //     end once done
+//     t0: the clock at "action", if not the continuity's (a scene shot to stand beside another, on
+//     its clock: scene to-the-kitchen's continuity)
 //     playback: the card playing for its audience (play.html): the costly check, the world's
 //     solidity (`collision`), is skipped (Steve 12-23: it runs in the tests and tools, which
 //     check every take before it deploys); the cheap ones, the retakes, still stop a bad take
@@ -67,11 +69,11 @@ export function run(scene, opts) {
   return { frames: take.frames, dt: DT, seconds: take.seconds, end: take.end };
 }
 
-export function shoot(scene, { playback = false } = {}) {
+export function shoot(scene, { playback = false, t0: clock } = {}) {
   const world = scene.continuity.start();
   // (A scene cut straight in from a scene playing beside another keeps that other's clock, and an
   // actor carried over from it keeps her directions where they were: continuity's `t`, her step.)
-  const t0 = world.t ?? 0;
+  const t0 = clock ?? world.t ?? 0;
   world.t = t0; world.sounds = []; world.events = [];
   for (const a of [...Object.values(world.actors), ...Object.values(world.crew)]) Object.assign(a, { step: a.step ?? 0, mem: a.mem ?? {}, cuedAt: a.cuedAt ?? null });
   // Carried things start where their carrier has them.

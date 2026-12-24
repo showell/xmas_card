@@ -10,10 +10,11 @@ import { steepness } from "../../look/aim.mjs";
 import { whereIs } from "../../look/focus.mjs";
 import { SIZE } from "../../world/robot_body.mjs";
 import { SCALE } from "./size.mjs";
+import { STANDING_BEND } from "./hands.mjs";
 
 // Her eyes' height, and the dog's back's.
 // (Her eyes: her hips standing, her torso, neck and half her head up, in her units: robot_body.mjs.)
-const EYES = ((52 + SIZE.torso + SIZE.neck + SIZE.headH / 2) * SCALE) / 100, DOG = 0.3;
+const EYES = ((STANDING_BEND.hip + SIZE.torso + SIZE.neck + SIZE.headH / 2) * SCALE) / 100, DOG = 0.3;
 
 export function watchesDog(me, world) {
   const tilt = clamp(steepness(EYES - DOG, dist([me.x, me.z], whereIs(world, "dog"))), 0, 0.7);

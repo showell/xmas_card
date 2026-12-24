@@ -16,8 +16,10 @@ import { FRONT_DOOR, doorEdge } from "../house/door_opening.mjs";
 import { segmentsApart } from "../world/segments.mjs";
 import { roomToGo } from "../actors/dog/darts_out.mjs";
 import { OUT_TOWARD } from "./truck_arrival_marks.mjs";
+import { BODY } from "../crew/operator/subjects.mjs";
 
-const CLEAR_OF_HER = 0.35;
+// (Her half breadth, crew/operator/subjects.mjs BODY, and a little.)
+const CLEAR_OF_HER = BODY.wife[0] + 0.05;
 function openEnough() {
   const at = SPOTS["at the door"], out = SPOTS["out on the step"], [hx, hz] = FRONT_DOOR.hinge;
   for (let a = 0; a <= FRONT_DOOR.stopRadians; a += 0.01) {

@@ -8,8 +8,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { run } from "../world/sim.mjs";
 import { SCENES } from "../scenes/index.mjs";
-import { lens, pane } from "../crew/tripod.mjs";
-import { project } from "../crew/projection.mjs";
+import { inPicture } from "../crew/in_picture.mjs";
 
 const STILL = 1.5;
 // How much an actor moved between two frames: every number of his, nested ones too (his place,
@@ -23,7 +22,7 @@ function moved(a, b) {
   return d;
 }
 // Is an actor in his half's picture (some of him, as the camera frames it)?
-const inPicture = (f, n) => { const a = f.actors[n], P = project(lens(f.camera), ...pane(f.camera)); return [0.05, 0.8].some((y) => { const q = P.project([a.x, (a.y ?? 0) + y, a.z]); return q && q.x >= 0 && q.x <= P.W && q.y >= 0 && q.y <= P.H; }); };
+const shows = (f, n) => { const a = f.actors[n]; return inPicture(f.camera, [0.05, 0.8].map((y) => [a.x, (a.y ?? 0) + y, a.z])); };
 // The longest stretch (seconds) any of `names` is still, over frames F, speech excepted, and where.
 function stillest(F, names, dt) {
   let worst = { s: 0, at: null, who: null };
@@ -33,7 +32,7 @@ function stillest(F, names, dt) {
       const speaking = F[i].speech?.by === n;
       // (A wagging tail swings with the time, its numbers still: actors/dog/rig.mjs tailSide.)
       const wagging = (F[i].actors[n].pose?.wag ?? 0) > 0.05;
-      if (speaking || wagging || !inPicture(F[i], n) || moved(F[i].actors[n], F[i - 1].actors[n]) > 1e-4) { run0 = 0; continue; }
+      if (speaking || wagging || !shows(F[i], n) || moved(F[i].actors[n], F[i - 1].actors[n]) > 1e-4) { run0 = 0; continue; }
       run0 += dt;
       if (run0 > worst.s) worst = { s: run0, at: F[i].t, who: n };
     }

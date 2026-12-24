@@ -17,6 +17,7 @@ import { roomAt } from "../world/places.mjs";
 import { HEIGHT as HUSBAND } from "../actors/husband/size.mjs";
 import { HEIGHT as WIFE } from "../actors/wife/size.mjs";
 import { CAMERA } from "./decorating_marks.mjs";
+import { squareTo, BODY } from "../crew/operator/subjects.mjs";
 import { OVEN } from "../house/oven_works.mjs";
 import { SIZE as OVEN_SIZE } from "../furniture/oven.mjs";
 
@@ -41,18 +42,13 @@ export const WAY = [
 // A step back and to the east, the better part of a metre clear of his way to the arch.
 export const ASIDE = [C[0] + 1.3, C[2] - 0.3];
 
-// His head and shoulders, square to the lens, as subjects.mjs squares a body: his breadth, from his
+// His head and shoulders, square to the lens (crew/operator/subjects.mjs): his breadth, from his
 // shoulders to the top of his head.
 const SHOULDERS = 1.45;
-const square = (world, a, r, y0, y1) => {
-  const P = world.camera.position, dx = a.x - P[0], dz = a.z - P[2], d = Math.hypot(dx, dz) || 1, across = [dz / d, -dx / d], out = [];
-  for (const s of [-r, r]) for (const y of [y0, y1]) out.push([a.x + across[0] * s, y, a.z + across[1] * s]);
-  return out;
-};
-export const HIM = { name: "his head and shoulders", pts: (world) => square(world, world.actors.husband, 0.3, SHOULDERS, HUSBAND) };
+export const HIM = { name: "his head and shoulders", pts: (world) => squareTo(world, world.actors.husband, BODY.husband[0], SHOULDERS, HUSBAND) };
 // Her, her shins up, her legs in the picture: cut off at the waist, she read as sitting (Steve 12-24).
 const SHINS = 0.3;
-export const HER = { name: "her, shins up", pts: (world) => square(world, world.actors.wife, 0.25, SHINS, WIFE) };
+export const HER = { name: "her, shins up", pts: (world) => squareTo(world, world.actors.wife, BODY.wife[0], SHINS, WIFE) };
 export const HIM_AND_HER = { name: "him, and her once he is in with her", pts: (world) => {
   const h = world.actors.husband, w = world.actors.wife, both = roomAt([h.x, h.z]) === roomAt([w.x, w.z]);
   return [...HIM.pts(world), ...(both ? HER.pts(world) : [])];

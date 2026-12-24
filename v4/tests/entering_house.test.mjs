@@ -23,6 +23,7 @@ import { lens } from "../crew/tripod.mjs";
 import { project } from "../crew/projection.mjs";
 import { roomAt } from "../world/places.mjs";
 import { robotPose } from "../world/robot_pose.mjs";
+import { SCALE } from "../actors/wife/size.mjs";
 import { rig } from "../world/robot_rig.mjs";
 import { paintOrderIndoors } from "../draw/indoors.mjs";
 
@@ -64,7 +65,7 @@ test("the cat waits till the tree is through the arch, and is up on the armchair
 });
 
 // Her right hand, where it is drawn (world/robot_pose.mjs, world/robot_rig.mjs).
-const herHand = (f) => { const o = f.actors.wife; return rig(o, robotPose("wife", o, 1), 1).arms[1].hand; };
+const herHand = (f) => { const o = f.actors.wife; return rig(o, robotPose("wife", o, SCALE), SCALE).arms[1].hand; };
 test("Steve: \"when her hand touches the doorknob, she must still be in frame (including her actual hand)\": in frame, and seen through the arch", () => {
   const touch = when("she touches the knob");
   assert.ok(touch > 0, "her hand never touches the knob");

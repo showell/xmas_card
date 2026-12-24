@@ -20,6 +20,7 @@ import { isOutdoors } from "../world/places.mjs";
 import { ends } from "../props/tree.mjs";
 import { catHull } from "../world/hulls.mjs";
 import { TALLEST } from "../actors/cat/size.mjs";
+import { HEIGHT as WIFE_HEIGHT } from "../actors/wife/size.mjs";
 import { shadeBottom } from "../house/windows.mjs";
 
 const take = run(scene), ALL = take.frames;
@@ -86,7 +87,7 @@ test("the wife is in frame, head to foot, until she has shut the front door", ()
   assert.ok(shut > first);
   for (const f of ALL.slice(first, shut + 1)) {
     const w = f.actors.wife, cam = camOf(f);
-    assert.ok(inFrame(cam, [w.x, 0, w.z]) && inFrame(cam, [w.x, 1.7, w.z]), `she is out of frame at ${f.t} s`);
+    assert.ok(inFrame(cam, [w.x, 0, w.z]) && inFrame(cam, [w.x, WIFE_HEIGHT, w.z]), `she is out of frame at ${f.t} s`);
   }
 });
 

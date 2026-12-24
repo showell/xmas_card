@@ -1,17 +1,20 @@
 // Scene to-the-kitchen's continuity: where everything is when the camera rolls, and at "cut". A
 // straight cut from scene decorating (Steve 12-24: "the first scene where we don't have a fade"): it
-// starts exactly where decorating is cut, and the kitchen as it is in the split screen's left half
-// at that frame. The living room's camera, the split over, shows its whole frame again: as wide,
-// the same up and down, so the cat on the armchair's arm and the chair come back into the picture.
+// starts exactly where decorating is cut, on its clock, and the kitchen as it is in the split
+// screen's left half at that frame. The living room's camera, the split over, shows its whole frame
+// again: as wide, the same up and down, so the cat on the armchair's arm and the chair come back
+// into the picture.
 //
+//   atTheCut() -> { room, kitchen }   decorating's last frame, and the kitchen's beside it, on the
+//                                     same clock (shot once)
 //   start() -> world   the world at "action"
 //   end(world) -> { husband, wife, mitts }   at "cut"
 //
 // At "action": twelve balls on the tree; he stands back from his work, turned toward the arch,
 // having heard her call; the dog lying by his bed, his eyes on him; the cat on the armchair's arm.
 // In the kitchen she has just called him, by the oven; the mitts lie at the counter's end, and the
-// pets' food is ready in their bowls. She goes on with her directions (scene kitchen's) from there,
-// on the kitchen's clock.
+// pets' food is ready in their bowls. She, the dog and the cat go on with their directions where
+// they were (their scenes' call sheets: to_the_kitchen.mjs); he has new ones.
 
 import * as operator from "../crew/operator.mjs";
 import { run, shoot } from "../world/sim.mjs";
@@ -25,14 +28,16 @@ const fresh = ({ step, mem, cuedAt, heardSoFar, saw, ...a }) => a;
 const copy = (o) => JSON.parse(JSON.stringify(o));
 
 // Scene decorating's last frame, and the kitchen's beside it (world/next_room.mjs: from the frame
-// after the split's cue, a kitchen frame for each), shot once.
+// after the split's cue, a kitchen frame for each), the kitchen shot on decorating's clock so the
+// two rooms keep one time across the cut.
 let cut;
 export function atTheCut() {
   if (cut) return cut;
   const D = run(decorating, { playback: true }).frames, cue = D.findIndex((f) => (f.events ?? []).some((e) => e.name === decorating.SPLIT));
-  const n = D.length - 1 - cue - 1, K = shoot(kitchen, { playback: true });
+  const room = D[D.length - 1], n = D.length - 1 - cue - 1, K = shoot(kitchen, { playback: true, t0: D[cue + 1].t });
   while (K.frames.length <= n) if (!K.next()) throw new Error("[to-the-kitchen] the kitchen is cut before decorating is");
-  return (cut = { room: D[D.length - 1], kitchen: K.frames[n] });
+  if (K.frames[n].t !== room.t) throw new Error(`[to-the-kitchen] the kitchen's clock is ${K.frames[n].t}, decorating's ${room.t}`);
+  return (cut = { room, kitchen: K.frames[n] });
 }
 
 export function start() {
@@ -42,12 +47,12 @@ export function start() {
   // (He heard her too, and works the head as quickly as he will in his hands: tripod.mjs HANDHELD.)
   const camera = { ...head, fov: (2 * Math.atan(tall / ASPECT)) / RAD, fovRate: 0, limits: HANDHELD };
   return {
-    t: k.t,
+    t: room.t,
     tree: room.tree, ornaments: room.ornaments, door: room.door,
     oven: k.oven, steam: k.steam, bowls: k.bowls, tin: k.tin, lid: k.lid, mitts: k.mitts, cloth: k.cloth, food: k.food, speech: k.speech,
     camera,
     crew: { operator: operator.start(camera) },
-    actors: { husband: fresh(room.actors.husband), dog: fresh(room.actors.dog), cat: fresh(room.actors.cat), wife: k.actors.wife },
+    actors: { husband: fresh(room.actors.husband), dog: room.actors.dog, cat: room.actors.cat, wife: k.actors.wife },
   };
 }
 
