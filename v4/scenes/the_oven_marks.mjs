@@ -19,7 +19,8 @@
 //              "the camera in the same SW corner as the earlier split-screen shot"), full screen
 //   KEEP       what the operator keeps in frame: him, her, and the oven with the air over it
 //   MITTS_KEEP   then, as he puts the mitts on: the two of them from the waist up
-//   TURKEY_KEEP  then, once the turkey shows: him whole and the turkey
+//   SIDE       where the camera eases round to as he opens the oven wide: the south wall's east end
+//   TURKEY_KEEP  then, there: the two of them from the waist up, and the turkey
 //   ON_THE_COUNTER   where on the counter beside the oven he sets the turkey down, its pan's middle, [x, z]
 //              (Steve 12-24: "The counter beside the oven is perfect"): on the counter west of it, the
 //              one wide enough, just clear of the oven and over the cloth's edge
@@ -72,9 +73,15 @@ export const CAMERA = () => setUp(TRIPOD, [OVEN.at[0] - 0.7, 1.1, ovenFront - 0.
 export const KEEP = ["husband", "wife", THE_OVEN];
 // Then, the mitts: the two of them from the waist up (their hands, the mitts, their faces).
 const WAIST = 0.85;
-// Then, the turkey: him whole, crouching to it, and the turkey wherever it is (props/turkey.mjs).
-export const TURKEY_KEEP = ["husband", { name: "the turkey", pts: (world) => corners(turkeyHull(world.turkey ?? inOven(OVEN))) }];
 export const MITTS_KEEP = [
   { name: "him, waist up", pts: (world) => squareTo(world, world.actors.husband, BODY.husband[0], WAIST, HUSBAND) },
   { name: "her, waist up", pts: (world) => squareTo(world, world.actors.wife, BODY.wife[0], WAIST, WIFE) },
 ];
+// As he opens the oven wide, the camera eases round to his side (Steve 12-24: "queue the camera
+// change ... We don't necessarily need to see the entire turkey"): along the south wall to its east
+// end, clear of them both, where it sees him from his right, her facing him, and the turkey come out
+// past his shoulder onto the counter, some of it.
+export const SIDE = [9.8, 2.1, 21.4];
+// There: the two of them from the waist up (too close for him whole), and the turkey wherever it is
+// (props/turkey.mjs).
+export const TURKEY_KEEP = [...MITTS_KEEP, { name: "the turkey", pts: (world) => corners(turkeyHull(world.turkey ?? inOven(OVEN))) }];

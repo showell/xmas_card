@@ -14,7 +14,8 @@ import { roomAt } from "../world/places.mjs";
 import { TRIPOD } from "../scenes/kitchen_marks.mjs";
 import * as toTheKitchen from "../scenes/to_the_kitchen.mjs";
 import { openingOf } from "../actors/husband.mjs";
-import { OPENING, MITTS_KEEP, ON_THE_COUNTER } from "../scenes/the_oven_marks.mjs";
+import { OPENING, MITTS_KEEP, ON_THE_COUNTER, SIDE } from "../scenes/the_oven_marks.mjs";
+import { kitchenObjects } from "../draw/kitchen.mjs";
 import { inOven } from "../props/turkey.mjs";
 import { SIZE as COUNTER } from "../furniture/counter.mjs";
 import { STARTLE, JERK, lungeOf } from "../actors/husband/opens_oven.mjs";
@@ -49,8 +50,11 @@ test("Steve: \"You can skip forward in time, but you don't want to go back in ti
   assert.ok(F[0].mitts.every((m) => m.held), "the mitts aren't in her hands");
 });
 
-test("Steve: \"We want the camera in the same SW corner as the earlier split-screen shot\"", () => {
-  for (const f of F) assert.deepEqual(f.camera.position, TRIPOD);
+test("Steve: \"We want the camera in the same SW corner as the earlier split-screen shot\", till his mitts are on; then (Steve 12-24) it eases round to his side, and stays there", () => {
+  const on = when("his mitts are on"), last = F[F.length - 1].camera.position;
+  for (const f of F.slice(0, on + 1)) assert.deepEqual(f.camera.position, TRIPOD);
+  assert.deepEqual(last, SIDE);
+  for (let i = on + 1; i < F.length; i++) assert.ok(dist([F[i].camera.position[0], F[i].camera.position[2]], [F[i - 1].camera.position[0], F[i - 1].camera.position[2]]) <= 0.45 * DT + 1e-9, `the camera jumps at ${F[i].t} s`);
 });
 
 test("Steve: \"He opens at a slightly wider angle than she does\", \"with a greater lean down toward the oven\"", () => {
@@ -233,4 +237,8 @@ test("Steve: \"We can make him struggle a bit with the turkey\"; \"The counter b
   assert.ok(moved(F[took + Math.round(0.9 / DT)]) < 0.03, "the turkey comes out at the first tug: no struggle");
   const end = F.at(-1).turkey;
   assert.ok(dist([end.at[0], end.at[2]], ON_THE_COUNTER) < 0.01 && Math.abs(end.at[1] - COUNTER.tall) < 0.01 && !end.held, "the turkey isn't left on the counter beside the oven");
+});
+
+test("the turkey on the counter beside the oven is painted, out of the oven (props/turkey.mjs inside: between the oven's sides)", () => {
+  for (const f of F.slice(when("the turkey is on the counter"))) assert.ok(kitchenObjects(f, null).some((o) => o.name === "turkey"), `the turkey isn't painted at ${f.t} s`);
 });

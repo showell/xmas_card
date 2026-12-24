@@ -24,6 +24,9 @@
 //                 (tremble.mjs), on the lens, never on the head's smooth move
 //       aspect    the frame's height over its width from now on (a split screen's half, 9/8: the
 //                 editor's), which he frames for (tripod.mjs takes it at once)
+//       to        [x, y, z]: he eases the tripod round to stand here (metres), framing as he goes:
+//                 it sets off, carries at PACE and settles there, each eased (CARRY m/s each
+//                 second)
 //   me.want    the frame he wants; between directions he holds it (operator.mjs standing)
 //   me.framed  every subject he keeps is in the picture, and every one he leaves out is out of
 //              it, as the lens is now (margins aside; a scene's cut can wait on it)
@@ -40,6 +43,9 @@ import { fit } from "./fit.mjs";
 import { tremble } from "./tremble.mjs";
 
 const RAD = Math.PI / 180;
+// Easing the tripod round: his pace, m/s (slow enough for the head to keep what he frames in it as
+// the bearings swing: scene the-oven), and how hard he starts and stops it, m/s each second.
+const PACE = 0.45, CARRY = 0.6;
 
 // His style if the scene gives none: a tenth of the frame's room at each edge.
 const STYLE = { side: 0.1, top: 0.1, bottom: 0.1 };
@@ -47,7 +53,8 @@ const inPicture = (P, p) => { const q = P.project(p); return q !== null && q.x >
 
 export function frames(me, view, s, mem) {
   // (Told the frame's new shape, `aspect`, he frames for it from now on: the tripod takes it.)
-  const world = view.world, cam = s.aspect ? { ...world.camera, aspect: s.aspect } : world.camera, style = view.scene.crew?.operator?.style ?? STYLE, P = project(lens(cam), ...pane(cam));
+  const world = view.world, carried = s.to ? carry(me, world.camera.position, s, mem) : null;
+  const cam = s.aspect || carried ? { ...world.camera, ...(s.aspect ? { aspect: s.aspect } : {}), ...(carried ? { position: carried } : {}) } : world.camera, style = view.scene.crew?.operator?.style ?? STYLE, P = project(lens(cam), ...pane(cam));
   // The pets: held from the moment each is in the picture on his side of the walls, while there.
   const also = s.also ?? [], held = new Set(me.held ?? []);
   for (const n of also) if (!withCamera(world, n)) held.delete(n); else if (held.has(n) || pointsOf(world, n).some((p) => inPicture(P, p))) held.add(n);
@@ -65,7 +72,17 @@ export function frames(me, view, s, mem) {
   for (const a of ["yaw", "tilt", "fov"]) t[a] += (want[a] - t[a]) * k;
   me.framed = keep.every((p) => inPicture(P, p)) && [...leave, ...upTo].flat().every((p) => !inPicture(P, p));
   const shake = s.hands ? { yaw: s.hands * tremble(view.t, 0) * RAD, tilt: s.hands * tremble(view.t, 1.3) * RAD, y: 0 } : undefined;
-  return { frame: { ...t, ...(s.aspect ? { aspect: s.aspect } : {}), ...(shake ? { shake } : {}) }, done: s.until ? s.until(view) : false };
+  return { frame: { ...t, ...(s.aspect ? { aspect: s.aspect } : {}), ...(carried ? { position: carried } : {}), ...(shake ? { shake } : {}) }, done: s.until ? s.until(view) : false };
+}
+
+// The tripod eased along the straight way from where it stands to `s.to`, a frame on: its speed
+// (mem.v) up by CARRY to `pace`, and down by it to stop there. He stands at it (me.x, me.z).
+function carry(me, from, s, mem) {
+  const d = s.to.map((v, j) => v - from[j]), left = Math.hypot(...d);
+  mem.v = Math.min(PACE, (mem.v ?? 0) + CARRY * DT, Math.sqrt(2 * CARRY * left));
+  const k = left > 1e-9 ? Math.min(1, (mem.v * DT) / left) : 0, at = from.map((v, j) => v + d[j] * k);
+  me.x = at[0]; me.z = at[2];
+  return at;
 }
 
 // Bearings from the camera (radians, 0 north), and a turn between two, wrapped to (-pi, pi].

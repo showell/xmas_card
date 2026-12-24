@@ -25,7 +25,8 @@
 //            then the turkey, as you wait for him to take it out.
 //
 //   Camera:  on the tripod in the corner: keep the two of them and the oven, the steam over it; once
-//            he has the mitts, just the two of them, closer; once the turkey shows, him and the turkey.
+//            he has the mitts, just the two of them, closer; once they're on, as he opens the oven,
+//            ease the tripod round to his side, and keep the two of them and the turkey.
 //
 //   Editor:  when his hands hit the floor, scene mischief in a box in the top right (`split`).
 //
@@ -36,7 +37,7 @@ import * as husband from "../actors/husband.mjs";
 import * as wife from "../actors/wife.mjs";
 import * as operator from "../crew/operator.mjs";
 import * as kitchen from "./kitchen.mjs";
-import { OPENING, ASIDE, CATCH, KEEP, MITTS_KEEP, TURKEY_KEEP, ON_THE_COUNTER } from "./the_oven_marks.mjs";
+import { OPENING, ASIDE, CATCH, KEEP, MITTS_KEEP, TURKEY_KEEP, ON_THE_COUNTER, SIDE } from "./the_oven_marks.mjs";
 import { saw } from "../world/cues.mjs";
 import { OVEN } from "../house/oven_works.mjs";
 import { inOven, pointOf } from "../props/turkey.mjs";
@@ -74,9 +75,10 @@ export const crew = {
   operator: { ...operator, steps: [
     { do: "frames", keep: KEEP, fov: 50, ease: 0.8, until: saw("he takes the mitts") },
     // The mitts: closer, on the two of them, the oven let go.
-    { do: "frames", keep: MITTS_KEEP, fov: 50, ease: 0.8, until: saw("the turkey shows") },
-    // The turkey: him whole and the turkey, as he takes it out.
-    { do: "frames", keep: TURKEY_KEEP, fov: 50, ease: 0.8 },
+    { do: "frames", keep: MITTS_KEEP, fov: 50, ease: 0.8, until: saw("his mitts are on") },
+    // As he goes to open it wide, round to his side (SIDE): the two of them and the turkey, as he takes
+    // it out and sets it on the counter, past his shoulder (Steve 12-24).
+    { do: "frames", keep: TURKEY_KEEP, fov: 50, ease: 0.3, to: SIDE },
   ] },
 };
 

@@ -10,7 +10,8 @@
 //   pointOf(t, side, up, fwd) -> [x, y, z]   a point of it: `side` right of its middle, `up`, `fwd` ahead
 //   lipOf(t, side) / endOf(t, side) -> [x, y, z]   where a hand takes it: its front lip, `side` metres
 //                                right of the middle; its handle at that end (side -1 left, +1 right)
-//   inside(t, oven) -> bool      any of it behind the oven's front
+//   inside(t, oven) -> bool      any of it behind the oven's front, between its sides (the counter
+//                                beside it is behind the same line)
 //   hull(t) -> box               for the painter's order
 //   paint(ctx, cam, t)
 
@@ -32,8 +33,8 @@ export function pointOf(t, side, up, fwd) {
 export const lipOf = (t, side) => pointOf(t, side, SIZE.h + 0.02, SIZE.d + 0.08);
 export const endOf = (t, side) => pointOf(t, side * (SIZE.w + 0.04), SIZE.h + 0.04, 0);
 export function inside(t, oven) {
-  const back = pointOf(t, 0, 0, -SIZE.d), { f } = axes(oven.heading), front = ovenInside(oven, 0, 0, 0);
-  return (back[0] - front[0]) * f[0] + (back[2] - front[2]) * f[2] < 0;
+  const back = pointOf(t, 0, 0, -SIZE.d), { f, r } = axes(oven.heading), front = ovenInside(oven, 0, 0, 0), d = [back[0] - front[0], back[2] - front[2]];
+  return d[0] * f[0] + d[1] * f[2] < 0 && Math.abs(d[0] * r[0] + d[1] * r[2]) < OVEN.across / 2;
 }
 export const hull = (t) => { const { f, r } = axes(t.heading); return box(pointOf(t, 0, (SIZE.h + SIZE.bird.h) / 2, 0), [r, [0, 1, 0], f], [SIZE.w + 0.04, (SIZE.h + SIZE.bird.h) / 2, SIZE.d]); };
 
