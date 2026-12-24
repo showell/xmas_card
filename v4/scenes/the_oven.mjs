@@ -2,9 +2,10 @@
 // about where it left them (he at the oven, never back in time), the camera in the kitchen's
 // south-west corner as in the split screen. He goes for the oven, impatient; she sees it and backs
 // away to give him room; he yanks it open a little wider than she did and leans right over the gap,
-// not foreseeing the steam, which jets up into his face; a startled beat, and he recoils, twisting
-// away into a near stumble, which turns his face to us; she steps in to catch him, but he catches
-// himself. For most of it we see him from behind ("seeing him from the back helps
+// not foreseeing the steam, which jets up into his face; a startled beat, and he recoils, his head
+// first, twisting away into a stumble down onto his hands, which turns his face to us; she steps in to
+// catch him, but he catches himself; he catches his breath, and only then takes the mitts from her and
+// puts them on. For most of it we see him from behind ("seeing him from the back helps
 // the viewer to feel his (false) sense of urgency"), her face mostly in profile. The call sheet: what
 // the director told each actor before the camera rolled. No times: each direction ends when it is
 // true in the world. Where things stand at "action" and at "cut" is its continuity
@@ -23,7 +24,7 @@
 //   Camera:  on the tripod in the corner: keep the two of them and the oven, the steam over it; once
 //            he has the mitts, just the two of them, closer.
 //
-// It ends a beat after his recoil. (Not yet shot: what comes after, and the split screen back to the
+// It ends a beat after his mitts are on. (Not yet shot: what comes after, and the split screen back to the
 // living room, where the cat knocks the ornaments off: Steve 12-24.)
 
 import * as husband from "../actors/husband.mjs";

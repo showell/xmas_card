@@ -189,15 +189,17 @@ impatience and backs away to give him room: she knows what is coming, has no
 time to stop it, and maybe he will learn. He yanks the door open bare-handed,
 a little wider than she did (he is tall for the oven), and leans right over
 the gap, not foreseeing the steam, which jets up out of it the more
-aggressively for the narrow opening. As it comes out she gently backs away
-from the oven the way he will stumble, to catch him; it hits his face, a
-startled beat, and he recoils: he yaws away from it, twisting toward us, and
-lunges forward, his right foot out due south of his left, his full face to us,
-his mouth popped open, his free arm out; he catches himself, put out, his
-antenna a little down; his eyes on her, whom we now see in profile. He bends,
-his hands on his knees, and catches his breath, a full 0.7 s, breathing; she
-lets him, turning to him and holding the mitts out. He turns square to her,
-a step in, and takes both at once; the camera closes in on the two of them,
+aggressively for the narrow opening. As it comes out she takes a gentle step
+away from the oven the way he will stumble, to catch him; it hits his face, a
+startled beat, and he recoils: his head jerks away first, then all of him,
+twisting toward us, and he lunges forward, his right foot out due south of his
+left, his full face to us, his mouth popped open, his free arm out, and on
+down onto his hands on the floor; he catches himself, put out, his antenna a
+little down. Up to his hands on his knees, his eyes on the ground, he catches
+his breath, about 2.8 s: a held crouch, heaving, then slowly up straight, his
+eyes coming up. She watches him all the while, in profile, and a little into
+his breath holds the mitts out to him. Only then does he look her way: he
+turns square to her, a step in, and takes both at once; the camera closes in on the two of them,
 waist up. He tucks one under his left arm and holds the other out in his
 left hand, and works his right hand in, missing the cuff the first time; then
 pulls the tucked one out in his mitted hand and works his left in; mitts on,

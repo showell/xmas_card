@@ -26,9 +26,10 @@ through the arch, up the hall and into the kitchen, and the operator, off his
 tripod, follows him by hand; it ends on her holding out the mitts. Then `the-oven`
 (`scenes/the_oven.mjs`), after a fade, from the kitchen's south-west corner: at
 the oven, he steps back, yanks it open bare-handed and leans over it; she backs
-out of his way; the steam jets into his face and he lunges away from it,
-twisting toward us, while she steps the way he goes to catch him; he catches
-himself, hands on his knees, and catches his breath; she holds out the mitts,
+out of his way; the steam jets into his face and he lunges away from it, his
+head first, twisting toward us, down onto his hands, while she steps the way
+he goes to catch him; up to his hands on his knees, he catches his breath and
+slowly straightens; she holds out the mitts,
 and he takes both and puts them on, clumsily, one tucked under his arm.
 
 To add a scene to the card: export its `name` from its call sheet, list

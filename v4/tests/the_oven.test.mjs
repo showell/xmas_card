@@ -15,12 +15,14 @@ import { TRIPOD } from "../scenes/kitchen_marks.mjs";
 import * as toTheKitchen from "../scenes/to_the_kitchen.mjs";
 import { openingOf } from "../actors/husband.mjs";
 import { OPENING, MITTS_KEEP } from "../scenes/the_oven_marks.mjs";
-import { STARTLE, lungeOf } from "../actors/husband/opens_oven.mjs";
+import { STARTLE, JERK, lungeOf } from "../actors/husband/opens_oven.mjs";
 import { OVEN } from "../house/oven_works.mjs";
 import { DT } from "../world/clock.mjs";
 import { rig } from "../world/robot_rig.mjs";
 import { robotPose } from "../world/robot_pose.mjs";
 import { SCALE } from "../actors/husband/size.mjs";
+import { STANDING_HIP, PHYSIQUE, M, PALM } from "../actors/husband/lifting_body.mjs";
+import { SIZE as MITT } from "../props/mitts.mjs";
 
 const F = run(scene).frames, K = run(kitchen).frames, T = run(toTheKitchen).frames;
 const when = (name) => F.findIndex((f) => (f.events ?? []).some((e) => e.name === name));
@@ -92,6 +94,22 @@ test("Steve: \"he should recoil enough that he actually twists further away from
   assert.ok(from > 100 * RAD, `he ends turned only ${(from / RAD).toFixed(0)} degrees from the oven`);
 });
 
+test("Steve: \"his head actually kind of turns before his body\"; \"his eyes should be turning away from the steam and then eventually looking at the ground\"; \"catch himself on the ground with his hands\"", () => {
+  // (His head turned well round while his body has yet to: in the jerk away.)
+  const h0 = F[recoils].actors.husband.heading, jerk = Math.round(JERK / DT);
+  assert.ok(F.slice(recoils, recoils + jerk).some((f) => Math.abs(f.actors.husband.pose.headTurn ?? 0) > 0.5 && Math.abs(wrap(f.actors.husband.heading - h0)) < 0.1), "his head doesn't turn before his body");
+  // (Down on his hands as he catches himself, a palm's thickness or so off the floor, his eyes down.)
+  const caught = when("he catches himself"), h = F[caught].actors.husband, R = rig(h, robotPose("husband", h, SCALE), SCALE);
+  assert.ok(R.arms.every((a) => a.hand[1] < 2 * PALM), "his hands aren't on the floor as he catches himself");
+  assert.ok(h.pose.headTilt > 0.3, "his eyes aren't on the ground as he catches himself");
+  // (Never her way, from the jerk away till his breath is caught: his head's yaw well off the line to her.)
+  const caughtBreath = when("he catches his breath") + Math.round(2.8 / DT);
+  for (const f of F.slice(recoils + jerk, caughtBreath + 1)) {
+    const a = f.actors.husband, w = f.actors.wife, off = Math.abs(wrap(a.heading + (a.pose.headTurn ?? 0) - headingTo([a.x, a.z], [w.x, w.z])));
+    assert.ok(off > 60 * RAD, `he looks her way at ${f.t.toFixed(2)} s (${(off / RAD).toFixed(0)} degrees off her)`);
+  }
+});
+
 test("Steve: \"For most of the scene we don't really need to see his face ... seeing him from the back\"; the recoil \"allows us to see his face\"", () => {
   for (const f of F.slice(opens, recoils)) assert.ok(turned(f, "husband") < 90 * RAD, `his face to us at ${f.t.toFixed(2)} s`);
   // (His face to us as he recoils, till he is down on his hands.)
@@ -140,22 +158,25 @@ test("Steve: \"he leans down a bit and puts both of his hands on his knees to ca
   // The crouch: bent over, his back heaving (not stiff), his eyes on the ground.
   assert.ok(crouch.every((f) => P(f).lean > 0.8 && P(f).headTilt > 0.3), "he isn't bent over, his eyes on the ground, as he catches his breath");
   const leans = crouch.map((f) => P(f).lean);
+  // (A heave you can see: his back rising and falling more than a hair, a couple of degrees.)
   assert.ok(Math.max(...leans) - Math.min(...leans) > 0.03, "he is stiff as he catches his breath");
   // (Both hands on his knees as they are drawn, a palm's width off the joint at most; and balanced
-  // (Steve 12-24): his shoulders over his feet, his hips back behind them.)
+  // (Steve 12-24): his shoulders over his feet, within half a foot's length of their middle, his hips
+  // back behind them.)
   for (const f of crouch) {
     const h = f.actors.husband, R = rig(h, robotPose("husband", h, SCALE), SCALE), fw = [Math.sin(h.heading), 0, Math.cos(h.heading)];
     const feet = [0, 2].map((k) => (R.legs[0].foot[k] + R.legs[1].foot[k]) / 2), ahead = (p) => (p[0] - feet[0]) * fw[0] + (p[2] - feet[1]) * fw[2];
     for (const s of [0, 1]) assert.ok(dist([R.arms[s].hand[0], R.arms[s].hand[2]], [R.legs[s].knee[0], R.legs[s].knee[2]]) < 0.1 && Math.abs(R.arms[s].hand[1] - R.legs[s].knee[1] - 0.06) < 0.05, `his ${s ? "right" : "left"} hand isn't on his knee at ${f.t.toFixed(2)} s`);
-    assert.ok(Math.abs(ahead(R.arms[0].shoulder)) < 0.12 && ahead(R.legs[0].hip) < 0, `his weight isn't over his feet at ${f.t.toFixed(2)} s`);
+    assert.ok(Math.abs(ahead(R.arms[0].shoulder)) < (PHYSIQUE.footLength * M) / 2 && ahead(R.legs[0].hip) < 0, `his weight isn't over his feet at ${f.t.toFixed(2)} s`);
   }
-  // Then up, steadily, never bending again, to standing straight by the 0.7 s, his gaze level ahead.
+  // Then up, steadily, never bending again, to standing straight (STANDING_HIP) by the end of his
+  // breath, his gaze level ahead.
   for (let i = 1; i < rise.length; i++) assert.ok(P(rise[i]).lean <= P(rise[i - 1]).lean + 1e-9, `he bends again as he straightens, at ${rise[i].t.toFixed(2)} s`);
   const up = F[down + breath];
-  assert.ok(P(up).lean < 0.05 && P(up).hip > 78 && Math.abs(P(up).headTilt) < 0.1 && Math.abs(P(up).headTurn) < 0.1, "he isn't standing straight, looking ahead, at the end of his breath");
+  assert.ok(P(up).lean < 0.05 && P(up).hip > STANDING_HIP - 1 && Math.abs(P(up).headTilt) < 0.1 && Math.abs(P(up).headTurn) < 0.1, "he isn't standing straight, looking ahead, at the end of his breath");
   // Not a look her way, or a turn, from the crouch till his breath is caught.
   const h0 = crouch[0].actors.husband.heading;
-  for (const f of F.slice(down, down + breath + 1)) assert.ok(Math.abs(wrap(f.actors.husband.heading - h0)) < 0.02 && P(f).headTurn < 0.15, `he turns to her before his breath is caught, at ${f.t.toFixed(2)} s`);
+  for (const f of F.slice(down, down + breath + 1)) assert.ok(Math.abs(wrap(f.actors.husband.heading - h0)) < 0.02 && Math.abs(P(f).headTurn) < 0.15, `he turns to her before his breath is caught, at ${f.t.toFixed(2)} s`);
 });
 
 test("Steve: \"She lets him catch his breath but starts extending her arms out to him with the mitts\"; he then \"turns his body to be pretty much square up to her to grab both mitts ... simultaneously\"", () => {
@@ -164,12 +185,13 @@ test("Steve: \"She lets him catch his breath but starts extending her arms out t
   const reach = (f) => f.actors.wife.pose.h1x ?? 0, starts = F.findIndex((f, i) => i > down && reach(f) > reach(F[i - 1]) + 0.1);
   assert.ok(out > 0 && starts > down && starts < down + Math.round(2.8 / DT), "she doesn't start holding them out while he catches his breath");
   assert.ok(took >= down + Math.round(2.8 / DT), "he takes them before his breath is caught");
+  // (Held out before his breath is caught: else he would stand frozen, waiting on her.)
+  assert.ok(out < down + Math.round(2.8 / DT), "she holds them out only after his breath is caught");
   const h = F[took].actors.husband, w = F[took].actors.wife, off = Math.abs(wrap(h.heading - headingTo([h.x, h.z], [w.x, w.z])));
   assert.ok(off < 20 * RAD, `he isn't square to her as he takes them (${(off / RAD).toFixed(0)} degrees)`);
-  // (Both at once: both his from the same frame.)
-  const his = (f) => f.mitts.filter((m) => [m.owner].flat().includes("husband") && ![m.owner].flat().includes("wife")).length;
-  const first = F.findIndex((f) => his(f) > 0);
-  assert.equal(his(F[first]), 2, "he doesn't take both at once");
+  // (Both at once: as he takes them, each of his hands is on a mitt, within half its length.)
+  const R = rig(h, robotPose("husband", h, SCALE), SCALE), mitts = F[took].mitts;
+  assert.ok(R.arms.every((a) => mitts.some((m) => Math.hypot(...[0, 1, 2].map((k) => a.hand[k] - m.at[k])) < MITT.long / 2)) && R.arms[0].hand !== R.arms[1].hand, "he doesn't take both at once");
 });
 
 test("Steve: \"he will tuck one under his shoulder, so that he can put the other one on ... Then he grabs the other mitt from under his shoulder to get it on\"", () => {

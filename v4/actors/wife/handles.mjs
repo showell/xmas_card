@@ -21,7 +21,6 @@
 //   "watches"      { what?, who, until?, after? }   holding them (or her hands empty), turns to face `who`
 //                  (an actor's name), as he moves; done `after` seconds past her seeing `until`, else never
 //                  (the scene's last direction for her)
-//   HOLD_OUT       where her hands hold things out: [forward, up, right] of her, each hand
 //   CARRY          where her hands carry things walking: [forward, up, right] of her, each hand
 
 import { add } from "../../world/vectors.mjs";
@@ -41,7 +40,7 @@ const carried = (me) => CARRY.map((p) => toWorld(me, p));
 const holding = (world, what, hands) => sayAll(what.flatMap((n, i) => (n ? [THINGS[n].says(THINGS[n].inHand(hands[i], THINGS[n].get(world)))] : [])));
 const carrying = (what) => (me, view) => ({ hands: carried(me), ...holding(view.world, what, carried(me)) });
 // Holding things out to someone, before her chest, a little apart (for v1's figure, at her scale).
-export const HOLD_OUT = [[0.45, 0.95, -0.13], [0.45, 0.95, 0.13]].map((p) => p.map((v) => v * SCALE));
+const HOLD_OUT = [[0.45, 0.95, -0.13], [0.45, 0.95, 0.13]].map((p) => p.map((v) => v * SCALE));
 const heldOut = (me) => HOLD_OUT.map((p) => toWorld(me, p));
 // Carrying them to where she holds them out, and holding them out.
 const holdingOut = (gait) => job(gait, (me1, view1, s) => ({

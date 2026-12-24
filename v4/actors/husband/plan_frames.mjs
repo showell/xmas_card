@@ -43,9 +43,11 @@ export function planFrames({ walkAt, bends, seconds, eyesOf, marks, elbowAt = el
     const left = !from.left && !to.left ? hang(b) : lerp(handOf(from.left ?? hang, b), handOf(to.left ?? hang, b), k);
     const door = P && s >= B.t0 && P.door !== undefined ? P.door : null;
     if (door !== null) angle = door;
-    const mine = to.elbows?.(b) ?? [null, null];
-    const elbows = [mine[0] ?? (to.left ? elbowOut(b) : elbowBack(b)), mine[1] ?? elbowAt(b, hand, angle)];
-    const own = marks.filter((m) => Math.abs(m.t - s) < DT / 2);
+    // (Each elbow's way blended from pose to pose, as the hands are: its pose's, else the usual.)
+    const elbowsOf = (Q) => { const e = Q.elbows?.(b) ?? [null, null]; return [e[0] ?? (Q.left ? elbowOut(b) : elbowBack(b)), e[1] ?? elbowAt(b, hand, angle)]; };
+    const ef = elbowsOf(from), et = elbowsOf(to), elbows = [lerp(ef[0], et[0], k), lerp(ef[1], et[1], k)];
+    // (Each event on the one frame nearest its time.)
+    const own = marks.filter((m) => Math.round(m.t / DT) === n);
     frames.push({ step: 0, hips, hip, heading: at.heading, lean, feet: at.feet, lift: at.lift ?? [0, 0], walked, shoulders: b.shoulders, hands: [left, hand], bends: elbows, hangs: [!to.left && !from.left, false], holds: false, tree: null,
       head: b.head, eyes: eyesOf(s, b, [left, hand]), door, face: faceOf(s), mitts: mittsOf(s, b, [left, hand]), events: own.map((m) => ({ name: m.name })) });
   }

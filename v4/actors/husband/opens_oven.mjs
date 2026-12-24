@@ -1,11 +1,12 @@
 // He opens the oven (scene the-oven, Steve 12-24): standing at it, he steps back to give himself room,
 // and, impatient, yanks its door open with his bare hand, a little wider than she did, and leans right over the gap, not foreseeing the
-// steam; it jets up into his face, a startled beat (STARTLE), and he recoils: he yaws away from it,
-// twisting toward the camera, and lunges forward, startled and a little put out, and catches himself.
-// Planned whole, as his decorating is (decorate/routine.mjs), in two parts: the opening, played
-// straight from its plan; then, from however he stands peering when the steam reaches him, the
-// recoil. Nothing in it is timed but by his body's limits (limits.mjs HURRYING), save the recoil's
-// jerk, which is quicker than any reach (RECOIL). Metres and radians, in the world.
+// steam; it jets up into his face, a startled beat (STARTLE), and he recoils: his head jerks away
+// from it, his body after, twisting toward the camera, and lunges forward, startled and a little put
+// out, down onto his hands on the floor; up to his hands on his knees, he catches his breath, and
+// slowly straightens. Planned whole, as his decorating is (decorate/routine.mjs), in two parts: the
+// opening, played straight from its plan; then, from however he stands peering when the steam
+// reaches him, the recoil. Nothing in it is timed but by his body's limits (limits.mjs HURRYING), save
+// the recoil's jerk (JERK), which is quicker than any reach. Metres and radians, in the world.
 //
 //   opening(marks) -> { seconds, frames, at(t) }
 //     marks: { start, stance: { hips [x, z], heading } (where he stands at first, and where he steps
@@ -24,6 +25,8 @@
 //     events: "he recoils", "he catches himself", "he catches his breath"
 //   steamAt(head, steam) -> bool   a puff is at his face
 //   STARTLE                        seconds from the steam at his face to his recoil
+//   JERK                           seconds of the recoil his head and body jerk away (his head quicker
+//                                  than at leisure, then: husband.mjs)
 
 import { lerp, EASE } from "../../world/milestones.mjs";
 import { sub, len, add, mul } from "../../world/vectors.mjs";
@@ -61,6 +64,7 @@ const LUNGE = { lead: 0.1, reach: 0.8, step: 0.3, lean: 0.6, toFloor: 0.25, floo
 // his eyes, metres. Down, his hands on the floor this far ahead of his
 // hips and to either side, metres. Crouched, his eyes on the ground this far ahead of his hips;
 // straightened, straight ahead this far, metres.
+export const JERK = LUNGE.lead + LUNGE.step;
 const AWAY = { round: 1.4, off: 3, down: 0.6 }, HANDS = { ahead: 0.7, side: 0.2 }, FLOOR = 0.8, AHEAD = 4;
 // His right hand up before his chest, startled; his left out to his side for balance.
 const guard = (b) => add(b.shoulders[1], add(mul(b.forward, 0.3), add(mul(b.right, -0.12), [0, -0.2, 0])));
@@ -147,7 +151,8 @@ export function recoil(f, marks) {
   // the right up beside it.
   const h1 = f.heading + wrap(to.heading - f.heading - 2 * Math.PI * (wrap(to.heading - f.heading) > 0 ? 1 : 0));
   const s0 = { hips: f.hips, heading: f.heading, feet: f.feet, foot: 1 }, s1 = { hips: to.hips, heading: h1, feet: to.feet, foot: 1 };
-  const on = add(to.feet[1], mul([Math.sin(h1), Math.cos(h1)], L.kneesBack)), square = feetBeside(on, h1);
+  // (Bent, his hips go back by kneesBack, to restOf: his feet are that far on.)
+  const on = add(restOf(marks.stance), mul([Math.sin(h1), Math.cos(h1)], L.kneesBack)), square = feetBeside(on, h1);
   const s2 = { hips: on, heading: h1, feet: [square[0], to.feet[1]], foot: 0 }, s3 = { hips: on, heading: h1, feet: square, foot: 1 };
   const landed = L.lead + L.step, floored = landed + L.toFloor, pushed = floored + L.floorHold, down = pushed + 2 * L.step;
   const walks = [{ t0: L.lead, states: [s0, s1] }, { t0: pushed, states: [s1, s2, s3] }], first = { ...s0, lift: [0, 0] };

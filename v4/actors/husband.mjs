@@ -80,7 +80,7 @@ import { limitsAt, quickness } from "./husband/limits.mjs";
 import { PHYSIQUE, STANDING_HIP } from "./husband/lifting_body.mjs";
 import { bringInTasks } from "./husband/bring_in/plays.mjs";
 import { decorates } from "./husband/decorate/plays.mjs";
-import { opening, recoil, steamAt, STARTLE } from "./husband/opens_oven.mjs";
+import { opening, recoil, steamAt, STARTLE, JERK } from "./husband/opens_oven.mjs";
 import { takesMitts } from "./husband/mitts_on.mjs";
 import { DT } from "../world/clock.mjs";
 import { SPOTS } from "../world/places.mjs";
@@ -158,7 +158,7 @@ export const tasks = {
     const P = mem.plan, u = Math.min(mem.t, P.seconds);
     const p = P.at(u), f = p.frame, head = eyesOn(me, view, f.eyes);
     // (Startled, his head jerks away from the steam quicker than it ever turns at leisure.)
-    const startled = mem.recoiling && !mem.taking ? { poseRates: STARTLED } : {};
+    const startled = mem.recoiling && !mem.taking && mem.t < JERK ? { poseRates: STARTLED } : {};
     return { placed: { body: p.body, pose: p.pose }, pose: { headTurn: head.headTurn ?? 0, headTilt: head.headTilt ?? p.pose.headTilt }, ...startled, ...(f.door === null ? {} : { oven: { door: f.door } }), ...(f.mitts ? { mitts: f.mitts } : {}), events: mem.t <= mem.plan.seconds + 1e-9 ? f.events : [] };
   },
   // Called away, he goes: along the way the director marked, upright, his arms swinging.

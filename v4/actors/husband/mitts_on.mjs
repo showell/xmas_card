@@ -1,5 +1,5 @@
-// He takes the mitts and puts them on (scene the-oven, Steve 12-24): from however he stands catching
-// his breath, he straightens, turning square to her (a step in, if she is further than his reach), and
+// He takes the mitts and puts them on (scene the-oven, Steve 12-24): from where he stands, his breath
+// caught, he turns square to her, stepping in on the line from her through the mitts, and
 // takes both at once from her hands; he tucks the one in his right hand under his left arm, holds the
 // other out before him by its fingers in his left, and works his right hand into it, missing the cuff
 // the first time ("somewhat clumsy, because it's not something that he regularly does"); then, the
@@ -88,7 +88,7 @@ export function takesMitts(f, mitts, her, eyes) {
   // His hands' moves: { t0, t1, from, to } with both hands, his bend upright but for a little lean to
   // reach.
   const pose = (left, hand, lean = 0.08, elbows) => ({ hip: HIP, lean, left, hand, elbows });
-  const breath = { hip: f.hip, lean: f.lean, hand: f.hands[1], left: f.hands[0] };
+  const standing = { hip: f.hip, lean: f.lean, hand: f.hands[1], left: f.hands[0] };
   // The cuff of the mitt held out for hand `side`, and how far in that hand goes.
   const cuffOf = (side) => (b) => add(before(1 - side)(b), mul(b.right, side ? 0.2 : -0.2));
   const into = (side) => (b) => add(before(1 - side)(b), mul(b.right, side ? 0.06 : -0.06));
@@ -98,7 +98,7 @@ export function takesMitts(f, mitts, her, eyes) {
   // (His left hand low out of the way, its elbow out and down.)
   const low = (b) => [add(mul(b.right, -0.5), [0, -0.5, 0]), null];
   const bends = [
-    { t0: r0, t1: r1, from: breath, to: pose(grip(mitts[L]), grip(mitts[R]), 0.12) },
+    { t0: r0, t1: r1, from: standing, to: pose(grip(mitts[L]), grip(mitts[R]), 0.12) },
     { t0: c0, t1: c1, from: pose(grip(mitts[L]), grip(mitts[R]), 0.12), to: pose(before(0), before(1)) },
     { t0: k0, t1: k1, from: pose(before(0), before(1)), to: pose(before(0), under, 0.08, pin) },
     { t0: m0, t1: m1, from: pose(before(0), under, 0.08, pin), to: pose(before(0), missed, 0.08, pin) },
