@@ -18,6 +18,7 @@
 //   mitts(world, list)       the oven mitts her hands move: [{ i, ...mitt }] (props/mitts.mjs)
 //   turkey(world, t)         the turkey in its pan where his hands have it (props/turkey.mjs)
 //   cloth(world, c)          the dishcloth where her hand wipes it (props/cloth.mjs)
+//   fridge(world, f)         a hand on the fridge: its door where the hand has it (house/fridge_door.mjs)
 //   says(world, s)           what someone says, a speech bubble (draw/speech.mjs): { words, by }, or
 //                            { off: true } when they have said it
 //   ornaments(world, list)   the balls out of the box where his plan has them ([{ i, at, held }]); one
@@ -42,6 +43,7 @@ export const plop = (world, f) => { world.food = { ...f, flight: { ...f.flight }
 export const oven = (world, o) => { world.oven = { ...world.oven, ...o }; };
 export const mitts = (world, list) => { world.mitts = world.mitts.map((m, i) => { const n = list.find((x) => x.i === i); if (!n) return m; const { i: _, ...rest } = n; return rest; }); };
 export const cloth = (world, c) => { world.cloth = { ...c }; };
+export const fridge = (world, f) => { world.fridge = { ...world.fridge, ...f }; };
 export const says = (world, s) => { world.speech = s.off ? null : { ...s, since: world.t }; };
 export const turkey = (world, t) => { world.turkey = t; };
-export const EFFECTS = ["drive", "door", "tree", "springs", "bow", "tin", "lid", "plop", "oven", "mitts", "turkey", "cloth", "says", "ornaments"];
+export const EFFECTS = ["drive", "door", "tree", "springs", "bow", "tin", "lid", "plop", "oven", "mitts", "turkey", "cloth", "fridge", "says", "ornaments"];

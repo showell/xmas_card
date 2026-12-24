@@ -4,8 +4,9 @@
 // decorating, the wife is dealing with the turkey"): the turkey in the hot
 // oven, its timer running; the pets' bowls on the counter, the dog's food in
 // his already; the oven mitts lying at the counter's end by the oven, a cloth
-// by them; she has just taken the cat's food out of the fridge and is
-// walking to the counter with the tin in her left hand.
+// by them; she has just taken the cat's food out of the fridge: she stands
+// by it at the counter, her left hand on its door's handle, the door ajar,
+// the tin in her right hand.
 //
 //   start() -> world   the world at "action"
 //   end(world) -> { bowls, mitts, oven, wife }   at "cut": the pets' food ready on the
@@ -15,21 +16,21 @@
 import * as wife from "../actors/wife.mjs";
 import * as operator from "../crew/operator.mjs";
 import { shut } from "../house/oven_works.mjs";
-import { inHand } from "../props/tin.mjs";
-import { toWorld, handsPose, restOf, STANDING_BEND, ELBOWS } from "../actors/wife/hands.mjs";
-import { CARRY } from "../actors/wife/handles.mjs";
-import { BOWLS, START, TIMER, CAMERA, CLOTH, MITTS } from "./kitchen_marks.mjs";
+import { handsPose } from "../actors/wife/hands.mjs";
+import { atTheFridge } from "../actors/wife/feeds_cat.mjs";
+import { BOWLS, FEEDING, TIMER, CAMERA, CLOTH, MITTS } from "./kitchen_marks.mjs";
 
 export function start() {
-  const camera = CAMERA(), me = { ...wife.start("by the oven", START.heading), x: START.at[0], z: START.at[1], speed: START.speed, at: null };
-  const hand = toWorld(me, CARRY[0]);
-  me.pose = { ...me.pose, lean: 0, hip: 52, headTilt: 0.15, ...handsPose(me, [hand, restOf(me, STANDING_BEND)[1]], ELBOWS.down) };
+  const camera = CAMERA(), me = { ...wife.start("by the oven", FEEDING.facing), x: FEEDING.stance[0], z: FEEDING.stance[1], speed: 0, at: null };
+  const hold = atTheFridge(me, FEEDING);
+  me.pose = { ...me.pose, ...hold.bend, headTilt: 0.1, ...handsPose(me, hold.hands, hold.elbows) };
   return {
     door: { angle: 0, omega: 0, push: 0 },
     oven: shut(TIMER),
     steam: [],
     bowls: JSON.parse(JSON.stringify(BOWLS)),
-    tin: { at: inHand(hand), tilt: 0, toward: 0, open: false },
+    tin: hold.tin,
+    fridge: { door: FEEDING.door.ajar },
     lid: null,
     mitts: MITTS.map((m) => ({ ...m, at: [...m.at] })),
     cloth: { ...CLOTH, at: [...CLOTH.at] },

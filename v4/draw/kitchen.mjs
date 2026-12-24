@@ -1,5 +1,6 @@
 // What the kitchen's work puts in the indoor painter's cover order
-// (draw/indoors.mjs), as it stands in the frame: the oven's door, open as
+// (draw/indoors.mjs), as it stands in the frame: the fridge's door, shut or
+// ajar (the light inside in its gap); the oven's door, open as
 // far as it is (its dark mouth behind it, the turkey in it; out of it, the turkey on its own, his in
 // his hands); the pets' bowls and what is in
 // them; the cat's food tin, its lid, the food falling; the oven mitts and
@@ -12,6 +13,7 @@
 //
 //   kitchenObjects(f, cam) -> [{ name, owner?, pieces, draw(ctx) }]
 //   kitchenOverlays(f, cam) -> [{ draw(ctx) }]
+//   kitchenFloor(f, cam) -> [{ draw(ctx) }]   what lies on its floor: the fridge's light, ajar
 
 import { door as ovenDoor, paintDoor, displayAt } from "../furniture/oven.mjs";
 import { OVEN } from "../house/oven_works.mjs";
@@ -23,12 +25,17 @@ import { apart } from "../world/boxes.mjs";
 import { paint as paintMitt, hull as mittHull } from "../props/mitts.mjs";
 import { paint as paintCloth, hull as clothHull } from "../props/cloth.mjs";
 import { paint as paintTurkey, hull as turkeyHull, inOven, inside } from "../props/turkey.mjs";
+import { door as fridgeDoor, paintDoor as paintFridgeDoor, paintLight } from "../furniture/fridge.mjs";
+import { FRIDGE, doorOf } from "../house/fridge_door.mjs";
 
 // The door this far open (radians) or more lies flat enough to carry the turkey slid out onto it.
 const ON_IT = 1.2;
 
 export function kitchenObjects(f, cam) {
   const out = [];
+  // The fridge's door, as it stands (shut, in a world that says nothing of it).
+  const fridge = doorOf(f);
+  out.push({ name: "fridge door", pieces: fridgeDoor(FRIDGE, fridge).map((b) => b.solid), draw: (ctx) => paintFridgeDoor(ctx, cam, FRIDGE, fridge) });
   // (A mitted hand on the door, his: the door is his too while a mitt of his touches it, as what two
   // hold has two owners, draw/cover_order.mjs.)
   // The turkey: in the oven, any of it behind its front, painted with the door, through its mouth
@@ -56,6 +63,8 @@ export function kitchenObjects(f, cam) {
   if (f.steam?.length) out.push({ name: "steam", soft: true, pieces: f.steam.map(puffHull), draw: (ctx) => paintSteam(ctx, cam, f.steam) });
   return out;
 }
+
+export const kitchenFloor = (f, cam) => (doorOf(f) > 0 ? [{ draw: (ctx) => paintLight(ctx, cam, FRIDGE, doorOf(f)) }] : []);
 
 export function kitchenOverlays(f, cam) {
   const out = [];

@@ -1,7 +1,8 @@
 // Draws one stored frame through a camera standing indoors. First what is
 // outdoors (outdoors_through.mjs: it shows only where no slab covers it),
 // then the rooms' floors, what lies flat on them and their ceilings
-// (room_surfaces.mjs: from inside, none covers anything). Then every object in the cover order
+// (room_surfaces.mjs: from inside, none covers anything), and the fridge's light on the kitchen's
+// floor (draw/kitchen.mjs). Then every object in the cover order
 // (docs/depth-order.md), by geometry: the house's slabs and the front
 // door's panel (house/slabs.mjs), the furniture and what hangs on the walls (house/furnishings.mjs,
 // furniture/; the ornament box without the balls taken out of it), each part of the husband
@@ -33,7 +34,7 @@ import { apart } from "../world/boxes.mjs";
 import { ORNAMENTS } from "../furniture/ornament_box.mjs";
 import { roomSurfaces } from "./room_surfaces.mjs";
 import { sky } from "./sky.mjs";
-import { kitchenObjects, kitchenOverlays } from "./kitchen.mjs";
+import { kitchenObjects, kitchenOverlays, kitchenFloor } from "./kitchen.mjs";
 import { hull as mittHull } from "../props/mitts.mjs";
 
 const INSIDE_WALL = "#efe0c0", DOOR = "#6e3524", SHADE = "#f3dca0";
@@ -60,7 +61,7 @@ export function drawIndoors(f, camera, ctx, W, H) {
 export function paintOrderIndoors(f, camera, W, H) {
   const cam = project(camera, W, H), t = f.t, out = [];
   // Outdoors, beyond the walls (outdoors_through.mjs); the floors, what lies flat on them, and the ceilings (room_surfaces.mjs).
-  out.push(...outdoorsThrough(f, cam), ...roomSurfaces(cam));
+  out.push(...outdoorsThrough(f, cam), ...roomSurfaces(cam), ...kitchenFloor(f, cam));
   // Every object, in the cover order.
   const objects = SLABS.map((b) => ({ name: b.name, pieces: [b.solid], draw: (ctx) => paintBlock(ctx, cam, b, INSIDE_WALL, "rgba(0,0,0,0.12)") }));
   const panel = doorPanel(PLAN, f.door.angle);

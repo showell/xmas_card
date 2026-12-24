@@ -18,6 +18,7 @@
 
 import * as operator from "../crew/operator.mjs";
 import { run, shoot } from "../world/sim.mjs";
+import { DT } from "../world/clock.mjs";
 import { ASPECT, aspectOf, HANDHELD } from "../crew/tripod.mjs";
 import * as decorating from "./decorating.mjs";
 import * as kitchen from "./kitchen.mjs";
@@ -34,7 +35,9 @@ let cut;
 export function atTheCut() {
   if (cut) return cut;
   const D = run(decorating, { playback: true }).frames, cue = D.findIndex((f) => (f.events ?? []).some((e) => e.name === decorating.SPLIT));
-  const room = D[D.length - 1], n = D.length - 1 - cue - 1, K = shoot(kitchen, { playback: true, t0: D[cue + 1].t });
+  // (Its clock at action is decorating's there, as decorating's own clock has it, unrounded: started at
+  // the frame's rounded time, the two clocks' rounding to the microsecond could part.)
+  const room = D[D.length - 1], n = D.length - 1 - cue - 1, K = shoot(kitchen, { playback: true, t0: D[0].t + (cue + 1) * DT });
   while (K.frames.length <= n) if (!K.next()) throw new Error("[to-the-kitchen] the kitchen is cut before decorating is");
   if (K.frames[n].t !== room.t) throw new Error(`[to-the-kitchen] the kitchen's clock is ${K.frames[n].t}, decorating's ${room.t}`);
   return (cut = { room, kitchen: K.frames[n] });
