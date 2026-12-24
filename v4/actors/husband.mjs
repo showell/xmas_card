@@ -58,7 +58,8 @@
 //   "opens the oven"    scene the-oven (husband/opens_oven.mjs): `marks` (its opening's); the door
 //                       yanked open, peering in over it till the steam is in his face (`steam`, the
 //                       world's) a startled beat, then the recoil, a lunge twisting away toward the
-//                       camera; his hands on his knees, catching his breath; once he sees `offered`
+//                       camera; his hands on his knees, his eyes on the ground, catching his breath,
+//                       then slowly up straight, his eyes ahead; only then, once he sees `offered`
 //                       (her holding out the mitts), he takes them and puts them on (husband/
 //                       mitts_on.mjs); his eyes on `eyes` (an actor's name: her)
 //   "hurries to"        along `way` ([x, z] points) to its last, upright, his hands swinging, at
@@ -154,8 +155,8 @@ export const tasks = {
       mem.taking = true; mem.t = 0; mem.plan = takesMitts(last, w.mitts, [a.x, a.z], [a.x, 1.6, a.z]);
     }
     if (mem.taking && mem.t > mem.plan.seconds + 1e-9) return { done: true };
-    // (Past its end, a plan with a `loop` plays its last stretch again: he breathes on, waiting.)
-    const P = mem.plan, u = mem.t <= P.seconds || !P.loop ? Math.min(mem.t, P.seconds) : P.seconds - P.loop + ((mem.t - P.seconds) % P.loop);
+    // (Past its end, he holds its last frame, waiting.)
+    const P = mem.plan, u = Math.min(mem.t, P.seconds);
     const p = P.at(u), f = p.frame, head = eyesOn(me, view, f.eyes);
     return { placed: { body: p.body, pose: p.pose }, pose: { headTurn: head.headTurn ?? 0, headTilt: head.headTilt ?? p.pose.headTilt }, ...(f.door === null ? {} : { oven: { door: f.door } }), ...(f.mitts ? { mitts: f.mitts } : {}), events: mem.t <= mem.plan.seconds + 1e-9 ? f.events : [] };
   },

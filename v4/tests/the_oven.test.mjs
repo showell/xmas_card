@@ -87,7 +87,8 @@ test("Steve: \"He needs to appear startled and slightly irritated by the steam\"
 });
 
 test("Steve: \"he should recoil enough that he actually twists further away from the oven\"", () => {
-  const h = F[F.length - 1].actors.husband, from = Math.abs(wrap(h.heading - headingTo([h.x, h.z], OVEN.at)));
+  // (As his recoil leaves him, catching his breath: after it, he turns to her for the mitts.)
+  const h = F[when("he catches his breath")].actors.husband, from = Math.abs(wrap(h.heading - headingTo([h.x, h.z], OVEN.at)));
   assert.ok(from > 100 * RAD, `he ends turned only ${(from / RAD).toFixed(0)} degrees from the oven`);
 });
 
@@ -131,20 +132,29 @@ test("Steve: \"She will see his impatience and back away slightly\"; \"We will s
   for (const f of F.slice(done + Math.round(1 / DT))) assert.ok(inPicture(f.camera, MITTS_KEEP[1].pts(f), true), `she is out of the picture at ${f.t.toFixed(2)} s`);
 });
 
-test("Steve: \"he leans down a bit and puts both of his hands on his knees to catch his breath ... a full 700ms pause ... but don't make it completely stiff\"", () => {
-  const down = when("he catches his breath"), still = F.slice(down, down + Math.round(0.7 / DT));
+test("Steve: \"he leans down a bit and puts both of his hands on his knees to catch his breath\"; \"His head should be looking to the ground, not her\"; \"hold the crouch and then slowly straighten his legs and raise his arms and turn his gaze forward during the 700ms\"; \"then and only then does he start looking west again to his wife\"", () => {
+  const down = when("he catches his breath"), breath = Math.round(0.7 / DT), crouch = F.slice(down, down + Math.round(0.2 / DT)), rise = F.slice(down + crouch.length, down + breath + 1);
+  const P = (f) => f.actors.husband.pose;
   assert.ok(down > when("he catches himself"), "he doesn't catch his breath after catching himself");
-  assert.ok(still.length === Math.round(0.7 / DT) && still.every((f) => f.actors.husband.pose.lean > 0.3), "he isn't bent over for the full 0.7 s");
-  const leans = still.map((f) => f.actors.husband.pose.lean);
+  // The crouch: bent over, his back heaving (not stiff), his eyes on the ground.
+  assert.ok(crouch.every((f) => P(f).lean > 0.8 && P(f).headTilt > 0.3), "he isn't bent over, his eyes on the ground, as he catches his breath");
+  const leans = crouch.map((f) => P(f).lean);
   assert.ok(Math.max(...leans) - Math.min(...leans) > 0.03, "he is stiff as he catches his breath");
   // (Both hands on his knees as they are drawn, a palm's width off the joint at most; and balanced
   // (Steve 12-24): his shoulders over his feet, his hips back behind them.)
-  for (const f of still) {
+  for (const f of crouch) {
     const h = f.actors.husband, R = rig(h, robotPose("husband", h, SCALE), SCALE), fw = [Math.sin(h.heading), 0, Math.cos(h.heading)];
     const feet = [0, 2].map((k) => (R.legs[0].foot[k] + R.legs[1].foot[k]) / 2), ahead = (p) => (p[0] - feet[0]) * fw[0] + (p[2] - feet[1]) * fw[2];
     for (const s of [0, 1]) assert.ok(dist([R.arms[s].hand[0], R.arms[s].hand[2]], [R.legs[s].knee[0], R.legs[s].knee[2]]) < 0.1 && Math.abs(R.arms[s].hand[1] - R.legs[s].knee[1] - 0.06) < 0.05, `his ${s ? "right" : "left"} hand isn't on his knee at ${f.t.toFixed(2)} s`);
     assert.ok(Math.abs(ahead(R.arms[0].shoulder)) < 0.12 && ahead(R.legs[0].hip) < 0, `his weight isn't over his feet at ${f.t.toFixed(2)} s`);
   }
+  // Then up, steadily, never bending again, to standing straight by the 0.7 s, his gaze level ahead.
+  for (let i = 1; i < rise.length; i++) assert.ok(P(rise[i]).lean <= P(rise[i - 1]).lean + 1e-9, `he bends again as he straightens, at ${rise[i].t.toFixed(2)} s`);
+  const up = F[down + breath];
+  assert.ok(P(up).lean < 0.05 && P(up).hip > 78 && Math.abs(P(up).headTilt) < 0.1 && Math.abs(P(up).headTurn) < 0.1, "he isn't standing straight, looking ahead, at the end of his breath");
+  // Not a look her way, or a turn, from the crouch till his breath is caught.
+  const h0 = crouch[0].actors.husband.heading;
+  for (const f of F.slice(down, down + breath + 1)) assert.ok(Math.abs(wrap(f.actors.husband.heading - h0)) < 0.02 && P(f).headTurn < 0.15, `he turns to her before his breath is caught, at ${f.t.toFixed(2)} s`);
 });
 
 test("Steve: \"She lets him catch his breath but starts extending her arms out to him with the mitts\"; he then \"turns his body to be pretty much square up to her to grab both mitts ... simultaneously\"", () => {
