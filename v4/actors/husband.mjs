@@ -146,8 +146,7 @@ export const tasks = {
     const peering = mem.plan.frames[mem.plan.frames.length - 1];
     if (!mem.recoiling && mem.hit === undefined && mem.t > mem.plan.seconds && steamAt(peering.head, w.steam ?? [])) mem.hit = mem.t;
     if (!mem.recoiling && mem.hit !== undefined && mem.t >= mem.hit + STARTLE) {
-      const a = w.actors[s.eyes];
-      mem.recoiling = true; mem.t = 0; mem.plan = recoil(peering, [a.x, 1.6, a.z], s.marks);
+      mem.recoiling = true; mem.t = 0; mem.plan = recoil(peering, s.marks);
     }
     // His breath caught and the mitts held out to him, he takes them and puts them on.
     if (mem.recoiling && !mem.taking && mem.t > mem.plan.seconds && view.saw.includes(s.offered)) {
@@ -158,7 +157,9 @@ export const tasks = {
     // (Past its end, he holds its last frame, waiting.)
     const P = mem.plan, u = Math.min(mem.t, P.seconds);
     const p = P.at(u), f = p.frame, head = eyesOn(me, view, f.eyes);
-    return { placed: { body: p.body, pose: p.pose }, pose: { headTurn: head.headTurn ?? 0, headTilt: head.headTilt ?? p.pose.headTilt }, ...(f.door === null ? {} : { oven: { door: f.door } }), ...(f.mitts ? { mitts: f.mitts } : {}), events: mem.t <= mem.plan.seconds + 1e-9 ? f.events : [] };
+    // (Startled, his head jerks away from the steam quicker than it ever turns at leisure.)
+    const startled = mem.recoiling && !mem.taking ? { poseRates: STARTLED } : {};
+    return { placed: { body: p.body, pose: p.pose }, pose: { headTurn: head.headTurn ?? 0, headTilt: head.headTilt ?? p.pose.headTilt }, ...startled, ...(f.door === null ? {} : { oven: { door: f.door } }), ...(f.mitts ? { mitts: f.mitts } : {}), events: mem.t <= mem.plan.seconds + 1e-9 ? f.events : [] };
   },
   // Called away, he goes: along the way the director marked, upright, his arms swinging.
   "hurries to"(me, view, s, mem, L) {
@@ -174,6 +175,9 @@ export const tasks = {
     return { walk: { speed: 0, heading }, pose: { ...UPRIGHT, feet: null, headTurn: 0, headTilt: 0 }, ...held, events: started, done: turnedTo(me, heading, 0.03, 0.05) && Math.abs(me.pose.lean) < 0.01 };
   },
 };
+
+// Startled (the steam in his face), how fast his head may turn and tip, radians a second.
+const STARTLED = { headTurn: 15, headTilt: 10 };
 
 // His opening of the oven, planned once for its marks.
 const OPENINGS = new Map();
@@ -194,7 +198,8 @@ function watching(me, view, why) {
 for (const [step, task] of Object.entries(tasks)) {
   tasks[step] = (me, view, s, mem) => {
     const L = limitsAt(quickness(s));
-    return { gait: L.gait, ...task(me, view, s, mem, L), poseRates: L.poseRates };
+    const out = task(me, view, s, mem, L);
+    return { gait: L.gait, ...out, poseRates: { ...L.poseRates, ...out.poseRates } };
   };
 }
 

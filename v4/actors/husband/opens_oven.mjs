@@ -16,10 +16,11 @@
 //     "he opens the oven" (as the door starts to come)
 //   lungeOf(stance) -> { hips, heading, feet }   where his lunge out of the steam lands him
 //   restOf(stance) -> [x, z]   where his hips are as he catches his breath after it, bent over
-//   recoil(f, eyes, marks) -> { seconds, frames, at(t) }   from frame f (as he stands peering, the door
+//   recoil(f, marks) -> { seconds, frames, at(t) }   from frame f (as he stands peering, the door
 //     open as the marks say), a lunge away from the steam, twisting round toward the camera, leaning
-//     forward, startled, then put out, his eyes on `eyes` [x, y, z]; steadied, his hands on his knees,
-//     his eyes on the ground, catching his breath; then slowly up straight, his eyes straight ahead;
+//     forward, his head leading, his eyes away from the steam, startled, then put out; down onto his
+//     hands on the floor, his eyes on the ground; up to his hands on his knees, catching his breath;
+//     then slowly up straight, his eyes straight ahead;
 //     events: "he recoils", "he catches himself", "he catches his breath"
 //   steamAt(head, steam) -> bool   a puff is at his face
 //   STARTLE                        seconds from the steam at his face to his recoil
@@ -28,7 +29,7 @@ import { lerp, EASE } from "../../world/milestones.mjs";
 import { sub, len, add, mul } from "../../world/vectors.mjs";
 import { headingTo, wrap } from "../../world/ground.mjs";
 import { handleAt } from "../../furniture/oven.mjs";
-import { HIP, feetBeside, PHYSIQUE, M } from "./lifting_body.mjs";
+import { HIP, feetBeside, PHYSIQUE, M, PALM } from "./lifting_body.mjs";
 import { kneeOf as rigKnee } from "../../world/robot_rig.mjs";
 import { hangRight, hang, elbowBack } from "./drag_stance.mjs";
 import { walkingAt } from "./walk_to.mjs";
@@ -42,19 +43,25 @@ import { elbowOf } from "./decorate/arm.mjs";
 const GRIP = 0.1, PEER = 0.25, LEAN_MOST = 0.9;
 // How far out from the handle's middle his hand's middle is, metres.
 const BAR = 0.05;
-// The lunge: how far south of his left foot his right lands, metres; the lunge's time, and how long he
-// holds it before he steadies, and straightens, seconds; his lean into it, radians; his startled
-// mouth (0 shut .. 1 wide) and how long it stays open, seconds; his antenna's droop after, put out;
-// and the beat after.
-// Then his hands to his knees (seconds), how low his hips, how far forward he leans there, and how far
-// back his hips go, metres, to keep his weight over his feet (Steve 12-24: balanced); and his breath:
-// how long (Steve: "a full 700ms"), how much of it he holds the crouch, how many breaths he heaves
-// there and how far his back heaves with each, radians (a whole number of breaths: it ends at the
-// bend it starts at); the rest of it, he slowly straightens.
-const LUNGE = { reach: 0.8, step: 0.3, hold: 0.35, recover: 0.6, lean: 0.35, mouth: 0.7, startled: 0.45, putOut: 0.35, toKnees: 0.35, kneesHip: 0.78, kneesLean: 1.0, kneesBack: 0.24, breath: 0.7, crouch: 0.2, breaths: 1, heave: 0.05 };
-// Crouched, his eyes on the ground this far ahead of his hips; straightened, straight ahead this far,
-// metres.
-const FLOOR = 0.8, AHEAD = 4;
+// The recoil (Steve 12-24: "his head actually kind of turns before his body"): how long his head leads
+// his body away from the steam, seconds; how far south of his left foot his right lands, metres, and
+// the lunge's time; his lean into it, radians; then down onto his hands on the floor (seconds), his
+// hips' share of standing there and his lean, radians, and how long he stays down; then up to his
+// hands on his knees as his feet come under him, a step each; his startled mouth (0 shut .. 1 wide)
+// and how long it stays open, seconds; his antenna's droop after, put out.
+// On his knees: how low his hips, how far forward he leans, and how far back his hips go, metres, to
+// keep his weight over his feet (Steve 12-24: balanced); and his breath: how long (Steve: "more like
+// 2800ms"), how much of it he holds the crouch, how many breaths he heaves there and how far his back
+// heaves with each, radians (a whole number of breaths: it ends at the bend it starts at); the rest
+// of it, he slowly straightens.
+const LUNGE = { lead: 0.1, reach: 0.8, step: 0.3, lean: 0.6, toFloor: 0.25, floorHip: 0.7, floorLean: 1.35, floorHold: 0.4, mouth: 0.7, startled: 0.65, putOut: 0.35,
+  kneesHip: 0.78, kneesLean: 1.0, kneesBack: 0.24, breath: 2.8, crouch: 1.0, breaths: 2, heave: 0.05 };
+// His eyes leave the steam at once, round to his left as far as his head turns (radians, from where
+// he faced), and come on round ahead of his body to the way he lunges, this far off and this far below
+// his eyes, metres. Down, his hands on the floor this far ahead of his
+// hips and to either side, metres. Crouched, his eyes on the ground this far ahead of his hips;
+// straightened, straight ahead this far, metres.
+const AWAY = { round: 1.4, off: 3, down: 0.6 }, HANDS = { ahead: 0.7, side: 0.2 }, FLOOR = 0.8, AHEAD = 4;
 // His right hand up before his chest, startled; his left out to his side for balance.
 const guard = (b) => add(b.shoulders[1], add(mul(b.forward, 0.3), add(mul(b.right, -0.12), [0, -0.2, 0])));
 const balance = (b) => add(b.shoulders[0], add(mul(b.right, -0.4), add(mul(b.forward, 0.1), [0, -0.6, 0])));
@@ -130,42 +137,45 @@ export function lungeOf(stance) {
 // bent, his hips are over where it landed.)
 export const restOf = (stance) => lungeOf(stance).feet[1];
 
-export function recoil(f, eyes, marks) {
+export function recoil(f, marks) {
   const L = LUNGE, to = lungeOf(marks.stance);
-  // He yaws away from the steam, twisting round to his left toward the camera, and lunges: the right
-  // foot out ahead, the left planted, leaning well forward into it (his knees giving with the spread:
-  // lifting_body.mjs legRoom); then he catches himself, a step and a half on: the left foot past the
-  // right, and the right up beside it.
+  // The steam in his face, his head jerks away first; a moment on, his body follows: he yaws away,
+  // twisting round to his left toward the camera, and lunges, the right foot out ahead, the left
+  // planted, pitching forward, his right hand up before his chest, his left out for balance; and on
+  // down, to catch himself on his hands on the floor. A moment there; then he pushes up to his hands
+  // on his knees, his feet coming under him, a step and a half on: the left foot past the right, and
+  // the right up beside it.
   const h1 = f.heading + wrap(to.heading - f.heading - 2 * Math.PI * (wrap(to.heading - f.heading) > 0 ? 1 : 0));
   const s0 = { hips: f.hips, heading: f.heading, feet: f.feet, foot: 1 }, s1 = { hips: to.hips, heading: h1, feet: to.feet, foot: 1 };
   const on = add(to.feet[1], mul([Math.sin(h1), Math.cos(h1)], L.kneesBack)), square = feetBeside(on, h1);
   const s2 = { hips: on, heading: h1, feet: [square[0], to.feet[1]], foot: 0 }, s3 = { hips: on, heading: h1, feet: square, foot: 1 };
-  const lunged = L.step, steady = lunged + L.hold;
-  const walks = [{ t0: 0, states: [s0, s1] }, { t0: steady, states: [s1, s2, s3] }];
-  // His bends: up out of his peer and forward into the lunge, his right hand startled up before his
-  // chest and his left out for balance; then upright, his arms down; a beat.
+  const landed = L.lead + L.step, floored = landed + L.toFloor, pushed = floored + L.floorHold, down = pushed + 2 * L.step;
+  const walks = [{ t0: L.lead, states: [s0, s1] }, { t0: pushed, states: [s1, s2, s3] }], first = { ...s0, lift: [0, 0] };
   const bent = { hip: f.hip, lean: f.lean, hand: f.hands[1] };
-  const lunging = { hip: HIP, lean: L.lean, hand: guard, left: balance }, up = { hip: HIP, lean: 0, hand: hangRight };
-  // Then he bends, his hands on his knees, his eyes going to the ground, and catches his breath (Steve
-  // 12-24: "hold the crouch and then slowly straighten his legs and raise his arms and turn his gaze
-  // forward during the 700ms"): his back heaving, then up, slowly, his hands off his knees and down at
-  // his sides, his eyes coming up to straight ahead. (Only then is he back to business: mitts_on.mjs.)
-  const upright = steady + L.recover, down = upright + L.toKnees, held = down + L.crouch, breathed = down + L.breath;
+  const lunging = { hip: HIP, lean: L.lean, hand: guard, left: balance };
+  const onFloor = (side) => (b) => add([b.hips[0], PALM, b.hips[2]], add(mul(b.forward, HANDS.ahead), mul(b.right, (side ? 1 : -1) * HANDS.side)));
+  const floor_ = { hip: HIP * L.floorHip, lean: L.floorLean, hand: onFloor(1), left: onFloor(0), elbows: (b) => [add(mul(b.right, -0.6), mul(b.forward, -0.3)), add(mul(b.right, 0.6), mul(b.forward, -0.3))] };
+  // Then he catches his breath, his hands on his knees, his eyes on the ground (Steve 12-24: "hold the
+  // crouch and then slowly straighten his legs and raise his arms and turn his gaze forward"): his back
+  // heaving, then up, slowly, his hands off his knees and down at his sides, his eyes coming up to
+  // straight ahead. (Only then is he back to business: mitts_on.mjs.)
+  const held = down + L.crouch, breathed = down + L.breath;
   // (His elbows splayed out to his sides, his arms longer than the way down to his knees.)
   const knees = { hip: HIP * L.kneesHip, lean: L.kneesLean, back: L.kneesBack, hand: onKnee, left: onLeftKnee, elbows: (b) => [add(mul(b.right, -0.6), [0, 0.15, 0]), add(mul(b.right, 0.6), [0, 0.15, 0])] };
   const breathing = (u) => ({ ...knees, lean: knees.lean + L.heave * Math.sin(2 * Math.PI * L.breaths * u) });
   // (Straightening: each hand from his knee to hanging, each elbow from splayed to its usual way.)
   const rising = (u) => ({ hip: lerp(knees.hip, HIP, u), lean: lerp(knees.lean, 0, u), back: lerp(knees.back, 0, u), hand: (b) => lerp(onKnee(b), hangRight(b), u), left: (b) => lerp(onLeftKnee(b), hang(b), u),
     elbows: (b) => { const k = knees.elbows(b), e = elbowBack(b); return [lerp(k[0], e, u), lerp(k[1], e, u)]; } });
-  const bends = [{ t0: 0, t1: lunged, from: bent, to: lunging }, { t0: steady, t1: upright, from: lunging, to: up }, { t0: upright, t1: down, from: up, to: knees }, { t0: down, t1: held, path: breathing }, { t0: held, t1: breathed, path: rising }];
-  // His eyes: on her as he lunges; to the ground from when he has caught his balance till he is bent;
-  // held there; up to straight ahead as he straightens.
+  const bends = [{ t0: L.lead, t1: landed, from: bent, to: lunging }, { t0: landed, t1: floored, from: lunging, to: floor_ }, { t0: pushed, t1: down, from: floor_, to: knees }, { t0: down, t1: held, path: breathing }, { t0: held, t1: breathed, path: rising }];
+  // His eyes: away from the steam, round to his left and down, his head leading his body; to the
+  // ground as he goes down onto his hands; there till he straightens, then up to straight ahead.
+  const away = (s, b) => { const a = lerp(f.heading - AWAY.round, h1, share(s, 0, landed)); return add(b.head, [Math.sin(a) * AWAY.off, -AWAY.down, Math.cos(a) * AWAY.off]); };
   const floor = (b) => [b.hips[0] + b.forward[0] * FLOOR, 0, b.hips[2] + b.forward[2] * FLOOR], ahead = (b) => add(b.head, mul(b.forward, AHEAD));
-  const share = (s, a, z) => EASE(Math.min(1, Math.max(0, (s - a) / (z - a))));
-  const eyesOf = (s, b) => (s < steady ? eyes : s < held ? lerp(eyes, floor(b), share(s, steady, down)) : lerp(floor(b), ahead(b), share(s, held, breathed)));
+  const share = (s, a0, z) => EASE(Math.min(1, Math.max(0, (s - a0) / (z - a0))));
+  const eyesOf = (s, b) => (s < held ? lerp(away(s, b), floor(b), share(s, landed, floored)) : lerp(floor(b), ahead(b), share(s, held, breathed)));
   // His face: startled, his mouth pops open; then shut, and his antenna drops a little, put out.
   const face = (s) => ({ mouth: s < L.startled ? Math.min(1, s / 0.08) * L.mouth : Math.max(0, 1 - (s - L.startled) / 0.2) * L.mouth, droop: s < L.startled ? 0 : Math.min(1, (s - L.startled) / 0.4) * L.putOut });
-  return planFrames({ walkAt: (s) => walkingAt(walks, s, L.step), bends, seconds: breathed, eyesOf, marks: [{ t: 0, name: "he recoils" }, { t: lunged, name: "he catches himself" }, { t: down, name: "he catches his breath" }], elbowAt: elbowFor(marks.oven, handleOf(marks)), angle0: marks.open, faceOf: face });
+  return planFrames({ walkAt: (s) => walkingAt(walks, s, L.step) ?? first, bends, seconds: breathed, eyesOf, marks: [{ t: 0, name: "he recoils" }, { t: floored, name: "he catches himself" }, { t: down, name: "he catches his breath" }], elbowAt: elbowFor(marks.oven, handleOf(marks)), angle0: marks.open, faceOf: face });
 }
 
 export const steamAt = (head, steam) => steam.some((p) => len(sub([p.x, p.y, p.z], head)) < p.r + FACE);

@@ -11,8 +11,10 @@
 // (the_oven_continuity.mjs); its marks are the_oven_marks.mjs.
 //
 //   Husband: at the oven, step back to give yourself room, and open it with your bare hand,
-//            impatient, and lean right over it to peer in; the steam in your face, recoil: twisting
-//            away into a near stumble, which you catch yourself, your eyes on her.
+//            impatient, and lean right over it to peer in; the steam in your face, recoil: your head
+//            first, then all of you, twisting away and stumbling down onto your hands; up to your
+//            hands on your knees to catch your breath, your eyes on the ground; slowly straighten;
+//            only then, to her for the mitts.
 //   Wife:    the mitts in your hands, ready: when you see him go for the oven, back away a few
 //            steps, out of his way (you know what's coming, but there's no time to stop him, and
 //            maybe he'll learn); when the steam comes out, a gentle step away from the oven the
@@ -45,8 +47,10 @@ export const cast = {
   wife: { ...wife, steps: [
     { do: "backs to", what: ["left mitt", "right mitt"], ...ASIDE, cue: saw("he goes for the oven"), react: 0.2 },
     { do: "carries to", what: ["left mitt", "right mitt"], stance: CATCH.stance, cue: saw("he opens the oven"), react: 0.25, interrupts: true },
-    // (She lets him catch his breath, holding the mitts out to him where she is.)
-    { do: "holds out", what: ["left mitt", "right mitt"], facing: CATCH.facing, to: "husband", until: "he takes the mitts", cue: saw("he catches himself"), react: 0.2 },
+    // (She watches him go down and catch his breath, the mitts held to her; a little into his breath,
+    // she holds them out to him where she is.)
+    { do: "watches", what: ["left mitt", "right mitt"], who: "husband", until: "he catches his breath", after: 0.8 },
+    { do: "holds out", what: ["left mitt", "right mitt"], to: "husband", until: "he takes the mitts" },
     { do: "lets go" },
     { do: "watches", who: "husband" },
   ] },

@@ -13,12 +13,14 @@
 //                  `facing`, done as she gets there: the next direction turns her)
 //   "backs to"     { what, stance, facing? }   holding them, backs away to there, a few steps, facing
 //                  away from it (scene the-oven: out of his way, he coming at her), then faces that way
-//   "holds out"    { what, stance?, facing, to, until }   carries them there (if it says), faces that way, and holds
+//   "holds out"    { what, stance?, facing?, to, until }   carries them there (if it says), faces that way (else as she
+//                  faces `to`), and holds
 //                  them out before her (HOLD_OUT), to `to` (an actor's name: "she holds out the mitts"),
 //                  till she sees `until` (his taking them); then her hands are empty
 //   "lets go"      her empty hands down to her sides, where she stands
-//   "watches"      { what?, who }   holding them (or her hands empty), turns to face `who` (an actor's
-//                  name), as he moves; never done (the scene's last direction for her)
+//   "watches"      { what?, who, until?, after? }   holding them (or her hands empty), turns to face `who`
+//                  (an actor's name), as he moves; done `after` seconds past her seeing `until`, else never
+//                  (the scene's last direction for her)
 //   HOLD_OUT       where her hands hold things out: [forward, up, right] of her, each hand
 //   CARRY          where her hands carry things walking: [forward, up, right] of her, each hand
 
@@ -44,7 +46,7 @@ const heldOut = (me) => HOLD_OUT.map((p) => toWorld(me, p));
 // Carrying them to where she holds them out, and holding them out.
 const holdingOut = (gait) => job(gait, (me1, view1, s) => ({
   // (With nowhere to go, her hands come out as she comes round to face that way.)
-  stance: s.stance, facing: s.facing, carry: (me2) => carrying(s.what)(me2, view1), holds: true, turns: s.stance ? undefined : 0.8,
+  stance: s.stance, facing: s.facing ?? headingTo([me1.x, me1.z], [view1.world.actors[s.to].x, view1.world.actors[s.to].z]), carry: (me2) => carrying(s.what)(me2, view1), holds: true, turns: s.stance ? undefined : 0.8,
   moves: (me2) => [{ left: heldOut(me2)[0], right: heldOut(me2)[1], headTilt: 0.05, during: (u, h) => holding(view1.world, s.what, h) }],
 }));
 // Standing, holding them before her: her pose and where they are.
@@ -102,7 +104,7 @@ export const handles = (gait) => ({
   }),
   "carries to": job(gait, (me, view, s) => {
     const c = carrying(s.what);
-    return { stance: s.stance, facing: s.facing, turns: s.facing === undefined, carry: (me2) => c(me2, view), holds: true, moves: (me2) => [{ left: carried(me2)[0], right: carried(me2)[1], seconds: 0.2, during: (u, h) => holding(view.world, s.what, h) }] };
+    return { stance: s.stance, facing: s.facing, turns: s.facing === undefined, carry: (me2) => c(me2, view), holds: true, elbows: ELBOWS.down, moves: (me2) => [{ left: carried(me2)[0], right: carried(me2)[1], seconds: 0.2, during: (u, h) => holding(view.world, s.what, h) }] };
   }),
   // She turns to face away from where she backs to, backs there, and turns to face `facing`.
   "backs to"(me, view, s, mem) {
@@ -132,11 +134,14 @@ export const handles = (gait) => ({
     // (Held out to him, they are his as much as hers, for the painter's order (draw/cover_order.mjs):
     // his hands come to them.)
     const held = holding(view.world, s.what, hands), offered = held.mitts ? { mitts: held.mitts.map((m) => ({ ...m, owner: ["wife", s.to] })) } : {};
-    return { walk: { speed: 0, heading: s.facing }, pose: { ...handsPose(me, hands), lean: 0, hip: 52, headTilt: 0.05 }, poseRates: PLANNED, ...held, ...offered, events: first ? [{ name: "she holds out the mitts" }] : [] };
+    return { walk: { speed: 0, heading: mem.job.spec.facing }, pose: { ...handsPose(me, hands), lean: 0, hip: 52, headTilt: 0.05 }, poseRates: PLANNED, ...held, ...offered, events: first ? [{ name: "she holds out the mitts" }] : [] };
   },
   "lets go": job(gait, (me) => ({ facing: me.heading, carry: () => ({ hands: heldOut(me) }), moves: () => [{ left: "rest", right: "rest", bend: STANDING_BEND, headTilt: 0 }] })),
-  "watches"(me, view, s) {
+  "watches"(me, view, s, mem) {
     const a = view.world.actors[s.who], walk = { speed: 0, heading: headingTo([me.x, me.z], [a.x, a.z]) };
-    return s.what ? { walk, ...holds(me, view, s.what) } : { walk };
+    // (Till `after` seconds past her seeing `until`, if it says.)
+    if (s.until && mem.since === undefined && view.saw.includes(s.until)) mem.since = view.t;
+    const done = mem.since !== undefined && view.t - mem.since >= (s.after ?? 0);
+    return { ...(s.what ? { walk, ...holds(me, view, s.what) } : { walk }), ...(done ? { done: true, keep: true } : {}) };
   },
 });

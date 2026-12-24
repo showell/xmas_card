@@ -94,8 +94,9 @@ test("Steve: \"he should recoil enough that he actually twists further away from
 
 test("Steve: \"For most of the scene we don't really need to see his face ... seeing him from the back\"; the recoil \"allows us to see his face\"", () => {
   for (const f of F.slice(opens, recoils)) assert.ok(turned(f, "husband") < 90 * RAD, `his face to us at ${f.t.toFixed(2)} s`);
-  const last = F[F.length - 1];
-  assert.ok(turned(last, "husband") > 110 * RAD, `his face isn't to us after the recoil (${(turned(last, "husband") / RAD).toFixed(0)} degrees)`);
+  // (His face to us as he recoils, till he is down on his hands.)
+  const most = Math.max(...F.slice(recoils, when("he catches himself")).map((f) => turned(f, "husband")));
+  assert.ok(most > 150 * RAD, `his face isn't to us in the recoil (${(most / RAD).toFixed(0)} degrees at most)`);
   for (const i of [opens, recoils]) assert.ok(shows(F[i], "husband"), `he is out of the picture at ${F[i].t.toFixed(2)} s`);
   // (At the mitts, the two of them from the waist up.)
   for (const f of F.slice(when("he takes the mitts") + Math.round(1 / DT))) for (const m of MITTS_KEEP) assert.ok(inPicture(f.camera, m.pts(f), true), `${m.name} is out of the picture at ${f.t.toFixed(2)} s`);
@@ -132,8 +133,8 @@ test("Steve: \"She will see his impatience and back away slightly\"; \"We will s
   for (const f of F.slice(done + Math.round(1 / DT))) assert.ok(inPicture(f.camera, MITTS_KEEP[1].pts(f), true), `she is out of the picture at ${f.t.toFixed(2)} s`);
 });
 
-test("Steve: \"he leans down a bit and puts both of his hands on his knees to catch his breath\"; \"His head should be looking to the ground, not her\"; \"hold the crouch and then slowly straighten his legs and raise his arms and turn his gaze forward during the 700ms\"; \"then and only then does he start looking west again to his wife\"", () => {
-  const down = when("he catches his breath"), breath = Math.round(0.7 / DT), crouch = F.slice(down, down + Math.round(0.2 / DT)), rise = F.slice(down + crouch.length, down + breath + 1);
+test("Steve: \"he leans down a bit and puts both of his hands on his knees to catch his breath\"; \"His head should be looking to the ground, not her\"; \"hold the crouch and then slowly straighten his legs and raise his arms and turn his gaze forward\" (\"more like 2800ms\"); \"then and only then does he start looking west again to his wife\"", () => {
+  const down = when("he catches his breath"), breath = Math.round(2.8 / DT), crouch = F.slice(down, down + Math.round(1 / DT)), rise = F.slice(down + crouch.length + 1, down + breath + 1);
   const P = (f) => f.actors.husband.pose;
   assert.ok(down > when("he catches himself"), "he doesn't catch his breath after catching himself");
   // The crouch: bent over, his back heaving (not stiff), his eyes on the ground.
@@ -161,8 +162,8 @@ test("Steve: \"She lets him catch his breath but starts extending her arms out t
   const out = when("she holds out the mitts"), took = when("he takes the mitts"), down = when("he catches his breath");
   // (Her arms start out toward him while he catches his breath: her right hand going forward.)
   const reach = (f) => f.actors.wife.pose.h1x ?? 0, starts = F.findIndex((f, i) => i > down && reach(f) > reach(F[i - 1]) + 0.1);
-  assert.ok(out > 0 && starts > down && starts < down + Math.round(0.7 / DT), "she doesn't start holding them out while he catches his breath");
-  assert.ok(took >= down + Math.round(0.7 / DT), "he takes them before his breath is caught");
+  assert.ok(out > 0 && starts > down && starts < down + Math.round(2.8 / DT), "she doesn't start holding them out while he catches his breath");
+  assert.ok(took >= down + Math.round(2.8 / DT), "he takes them before his breath is caught");
   const h = F[took].actors.husband, w = F[took].actors.wife, off = Math.abs(wrap(h.heading - headingTo([h.x, h.z], [w.x, w.z])));
   assert.ok(off < 20 * RAD, `he isn't square to her as he takes them (${(off / RAD).toFixed(0)} degrees)`);
   // (Both at once: both his from the same frame.)

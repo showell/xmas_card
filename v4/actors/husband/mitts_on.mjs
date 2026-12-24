@@ -41,8 +41,9 @@ const UP = [0, 1, 0];
 const crossUp = (v) => unit([v[2], 0, -v[0]]);
 
 export function takesMitts(f, mitts, her, eyes) {
-  // Square to her, near enough the mitts' middle; the mitt on his right to his right hand.
-  const M = mul(add(mitts[0].at, mitts[1].at), 0.5), back = unit([f.hips[0] - M[0], 0, f.hips[1] - M[2]]);
+  // Square to her, near enough the mitts' middle, on the line from her through them; the mitt on his
+  // right to his right hand.
+  const M = mul(add(mitts[0].at, mitts[1].at), 0.5), back = unit([M[0] - her[0], 0, M[2] - her[1]]);
   const hips = [M[0] + back[0] * NEAR, M[2] + back[2] * NEAR], h1 = f.heading + wrap(headingTo(hips, her) - f.heading);
   const r = right3(h1), onRight = mitts.map((m) => (m.at[0] - hips[0]) * r[0] + (m.at[2] - hips[1]) * r[2]);
   const R = onRight[0] > onRight[1] ? 0 : 1, L = 1 - R, grip = (m) => add(m.at, [0, 0.05, 0]);

@@ -11,8 +11,9 @@
 //       hanging), free? (her left hand hangs free all through, at her side as she bends), holds?
 //       (true: her hands stay where the last move leaves them, what they hold still in them), turns? (true:
 //       her handwork starts as she turns to face its way, not after; with no `facing`, she stays as she
-//       is; a number: as she comes round within that many radians of it) }
-//   play(me, mem, holds) -> decision   the planned handwork's next frame (`mem.frames`, `mem.k`): her
+//       is; a number: as she comes round within that many radians of it), elbows? (her elbows' way as
+//       her hands work: hands.mjs ELBOWS, out unless it says) }
+//   play(me, mem, holds, heading?, elbow?) -> decision   the planned handwork's next frame (`mem.frames`, `mem.k`): her
 //                            hands, bend, head and mouth, and what the frame carries
 //   WALK                     her walking speed, m/s
 
@@ -24,10 +25,10 @@ import { handPlan } from "./hand_plan.mjs";
 
 export const WALK = 1.1;
 
-export function play(me, mem, holds = false, heading = me.heading) {
+export function play(me, mem, holds = false, heading = me.heading, elbow) {
   const f = mem.frames[mem.k++], last = mem.k >= mem.frames.length;
   const { hands, bend, headTilt, events, sounds, mouth, ...things } = f;
-  return { walk: { speed: 0, heading }, pose: { ...(last && !holds ? { hands: 0 } : handsPose(me, hands)), ...bend, headTilt, mouth: mouth ?? 0 }, poseRates: PLANNED, ...things, events: events ?? [], sounds: sounds ?? [], done: last, keep: last };
+  return { walk: { speed: 0, heading }, pose: { ...(last && !holds ? { hands: 0 } : handsPose(me, hands, elbow)), ...bend, headTilt, mouth: mouth ?? 0 }, poseRates: PLANNED, ...things, events: events ?? [], sounds: sounds ?? [], done: last, keep: last };
 }
 
 export const job = (gait, spec) => (me, view, s, mem) => {
@@ -56,5 +57,5 @@ export const job = (gait, spec) => (me, view, s, mem) => {
     mem.frames = handPlan(me, { hands: c ? c.hands : j.free ? [null, rest[1]] : rest, bend: STANDING_BEND, headTilt: c ? 0.1 : 0 }, j.moves(me, view));
     mem.k = 0;
   }
-  return play(me, mem, j.holds, j.turns ? (j.facing ?? me.heading) : me.heading);
+  return play(me, mem, j.holds, j.turns ? (j.facing ?? me.heading) : me.heading, j.elbows);
 };

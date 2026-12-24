@@ -11,7 +11,7 @@
 //              a little north): about where it left her, but off the camera's line to the oven,
 //              so that she doesn't hide him as he comes in and opens it
 //   CATCH      where she steps to as the steam comes out, a gentle step away from the oven the way
-//              he stumbles, to catch him, then facing where it leaves him; where she holds the mitts out to him, after (he
+//              he stumbles, to catch him; where she holds the mitts out to him, after (he
 //              steps in to take them)
 //   ASIDE      where she backs away to, out of his way: west of him, by the counter, facing him (so that
 //              the camera, in the south-west corner, sees her face in profile)
@@ -54,11 +54,11 @@ const BACK = 0.6, ASIDE_AT = [READY.stance[0] + SHIFT[0] - Math.sin(READY.facing
 export const ASIDE = { stance: ASIDE_AT, facing: headingTo(ASIDE_AT, STANCE.hips) };
 // Where she steps to as the steam comes out, gently, away from the oven the way he stumbles, to catch
 // him (Steve 12-24; he catches himself): from where she backed to, this far along his stumble's way,
-// turned this much toward him (radians: less of a turn for her, there and back), then facing where it
-// leaves him (a little south of her: her face in profile to the camera).
+// turned this much toward him (radians: less of a turn for her, there and back). Where it leaves him is
+// a little south of her: watching him there, her face is in profile to the camera.
 const STEP = 0.28, TOWARD = 0.5, way = headingTo(STANCE.hips, REST) - TOWARD;
 const CATCH_AT = [ASIDE_AT[0] + Math.sin(way) * STEP, ASIDE_AT[1] + Math.cos(way) * STEP];
-export const CATCH = { stance: CATCH_AT, facing: headingTo(CATCH_AT, REST) };
+export const CATCH = { stance: CATCH_AT };
 
 // (Aimed between her and the oven, the two of them whole, as the operator will keep them.)
 export const CAMERA = () => setUp(TRIPOD, [OVEN.at[0] - 0.7, 1.1, ovenFront - 0.8], 58, INDOORS);
