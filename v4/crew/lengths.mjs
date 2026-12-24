@@ -6,5 +6,5 @@ export const FRAMES = {
   "entering-house": 531,
   "decorating": 1233,
   "kitchen": 1313,
-  "to-the-kitchen": 406,
+  "to-the-kitchen": 412,
 };

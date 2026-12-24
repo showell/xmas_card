@@ -5,8 +5,11 @@
 //   WAY        his way: from where he stands by his work, across the living room past the
 //              cameraman (who stands by the arch, decorating_marks.mjs CAMERA), through the arch at
 //              the hall's front end, up the hall, and in through the kitchen doorway, to the oven
+//   ASIDE      where the cameraman steps back to, east of his way, to let him cut the corner on the
+//              inside (Steve 12-24: "the camera man stays east of him as he leaves the room, even if
+//              that requires a brief step back")
 //   HIM        the operator's mark: his head and shoulders, square to the lens
-//   HER        her from the waist up (the mitts in her hands), square to the lens
+//   HER        her, from her shins up, square to the lens
 //   HIM_AND_HER   his head and shoulders, and her too once he is in the kitchen with her
 
 import { PLAN } from "../world/plan.mjs";
@@ -21,10 +24,11 @@ const arch = PLAN.openings.arch, kitchen = PLAN.openings.kitchen, hall = PLAN.ha
 const hallMiddle = (hall.x0 + hall.x1) / 2, doorway = kitchen.mid;
 // (Napkin: about 18 m, some 11 s at his hurried 1.7 m/s.)
 export const WAY = [
-  // Past the cameraman on his south-east, nearer the arch, 0.8 m off.
-  [C[0] + 0.65, C[2] - 0.45],
-  // Through the arch at its middle, and round into the hall, up its middle.
-  [arch.x, (arch.a + arch.b) / 2],
+  // For the arch, on the inside of the cameraman (who steps back out of his way: ASIDE), turning west
+  // short of it to go through square (his elbows a metre apart: at a slant the arch is too narrow for
+  // him), and round into the hall, up its middle.
+  [arch.x + 0.8, arch.a + 0.9],
+  [arch.x, arch.a + 0.75],
   [hallMiddle, arch.b],
   [hallMiddle, doorway - 0.8],
   // Round, and square through the doorway's middle (it is a metre wide, his swinging arms nearly
@@ -33,6 +37,9 @@ export const WAY = [
   [kitchen.x - 0.3, doorway],
   [OVEN.at[0] + 0.06, OVEN.at[1] - OVEN_SIZE.deep / 2 - 0.55],
 ];
+
+// A step back and to the east, the better part of a metre clear of his way to the arch.
+export const ASIDE = [C[0] + 1.3, C[2] - 0.3];
 
 // His head and shoulders, square to the lens, as subjects.mjs squares a body: his breadth, from his
 // shoulders to the top of his head.
@@ -43,9 +50,9 @@ const square = (world, a, r, y0, y1) => {
   return out;
 };
 export const HIM = { name: "his head and shoulders", pts: (world) => square(world, world.actors.husband, 0.3, SHOULDERS, HUSBAND) };
-// Her, from her waist (the mitts in her hands) up.
-const WAIST = 0.6;
-export const HER = { name: "her, waist up", pts: (world) => square(world, world.actors.wife, 0.25, WAIST, WIFE) };
+// Her, her shins up, her legs in the picture: cut off at the waist, she read as sitting (Steve 12-24).
+const SHINS = 0.3;
+export const HER = { name: "her, shins up", pts: (world) => square(world, world.actors.wife, 0.25, SHINS, WIFE) };
 export const HIM_AND_HER = { name: "him, and her once he is in with her", pts: (world) => {
   const h = world.actors.husband, w = world.actors.wife, both = roomAt([h.x, h.z]) === roomAt([w.x, w.z]);
   return [...HIM.pts(world), ...(both ? HER.pts(world) : [])];

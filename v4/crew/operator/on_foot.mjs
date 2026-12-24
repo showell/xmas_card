@@ -7,6 +7,7 @@
 //   onFoot(me, view, s, mem) -> { frame: { yaw, tilt, fov, position, shake, limits }, done }
 //     s, the direction:
 //       after     an actor's name: whom he goes after
+//       aside     [x, z], if given: where he steps to first, out of his subject's way, as he comes
 //       behind    metres he keeps back, along the way his subject went
 //       pace      his top speed, m/s
 //       height    the camera's height in his hands, metres (it comes down to it off the tripod)
@@ -28,6 +29,8 @@ const RAD = Math.PI / 180;
 const ACCEL = 3, DECEL = 4, CLOSING = 1.5;
 // Joining the way his subject went: each metre to walk to it is worth this many along it.
 const SHORTCUT = 2;
+// Stepping aside, his top speed, m/s.
+const STEP_ASIDE = 1.2;
 // The camera comes off the tripod and down to his hands in this long, seconds.
 const LIFT = 0.6;
 // The widest lens he'll take, degrees; the margin round what he keeps (a share of its span).
@@ -40,6 +43,14 @@ const STEP = 0.7, SWAY = 0.55, NOD = 0.4, BOB = 0.02, TREMBLE = 0.3, HZ = [1.7, 
 export function onFoot(me, view, s, mem) {
   const world = view.world, cam = world.camera, a = world.actors[s.after], here = [a.x, a.z];
   if (!mem.from) Object.assign(mem, { from: [cam.position[0], cam.position[2]], y0: cam.position[1], trail: [here], along: 0, v: 0, odometer: 0, t: 0 });
+  // Out of his way first, if told where: a step or two, at a walk.
+  if (s.aside && mem.join === undefined) {
+    const d = dist(mem.from, s.aside), want = Math.min(STEP_ASIDE, Math.sqrt(2 * DECEL * d));
+    mem.v = want > mem.v ? Math.min(want, mem.v + ACCEL * DT) : Math.max(want, mem.v - DECEL * DT);
+    const k = d > 1e-9 ? Math.min(1, (mem.v * DT) / d) : 0;
+    mem.from = [mem.from[0] + (s.aside[0] - mem.from[0]) * k, mem.from[1] + (s.aside[1] - mem.from[1]) * k];
+    mem.odometer += mem.v * DT;
+  }
   mem.t += DT;
   const trail = mem.trail;
   if (dist(trail[trail.length - 1], here) > 0.05) trail.push(here);
@@ -48,6 +59,7 @@ export function onFoot(me, view, s, mem) {
   const gone = dist(mem.from, here), going = mem.gone !== undefined && gone > mem.gone;
   mem.gone = gone;
   if (mem.join === undefined && going && gone > s.behind) {
+    mem.v = 0;
     // (Where he joins it: as far along it as he can, for the least walk to it, not through a wall.)
     let j = 0, best = -Infinity, along = 0;
     trail.forEach((p, i) => {

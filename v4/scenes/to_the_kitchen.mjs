@@ -15,7 +15,8 @@
 //   Cat:     stay where you are, coy, watching him go.
 //
 //   Camera:  you heard her as he did. Pretty quickly, tighten on just him, the pets out of the
-//            picture; keep on his face as he comes toward you; as he goes past you, he gets ahead:
+//            picture; keep on his face as he comes toward you; step back east out of his way, so he
+//            cuts the corner on the inside of you; as he goes past you, he gets ahead:
 //            off the tripod and after him, through the hall into the kitchen, seen from behind,
 //            the camera in your hands: "a little more shaky and urgent ... supposed to make us feel
 //            tense" (Steve 12-24).
@@ -30,7 +31,7 @@ import * as cat from "../actors/cat.mjs";
 import * as operator from "../crew/operator.mjs";
 import * as kitchen from "./kitchen.mjs";
 import { ornaments } from "../world/effects.mjs";
-import { WAY, HIM, HIM_AND_HER, HER } from "./to_the_kitchen_marks.mjs";
+import { WAY, HIM, HIM_AND_HER, HER, ASIDE } from "./to_the_kitchen_marks.mjs";
 import { firstCollisionIndoors } from "../world/solids_indoors.mjs";
 import { drawIndoors } from "../draw/indoors.mjs";
 import { roomAt } from "../world/places.mjs";
@@ -64,7 +65,7 @@ const near = (view) => { const h = view.world.actors.husband, P = view.world.cam
 export const crew = {
   operator: { ...operator, steps: [
     { do: "frames", keep: [HIM], leave: ["cat", "dog"], fov: 34, ease: 0.35, until: near },
-    { do: "follows on foot", after: "husband", behind: 1.5, pace: 2.2, height: 1.75, aim: HIM_AND_HER, fov: 45 },
+    { do: "follows on foot", after: "husband", aside: ASIDE, behind: 1.9, pace: 2.2, height: 1.6, aim: HIM_AND_HER, fov: 45 },
   ] },
 };
 

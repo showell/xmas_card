@@ -171,11 +171,13 @@ the action part of the movie", before the chaos the cat unleashes next): across
 the room toward the arch by the front door, through it, up the hall, which has
 little in it but walls, and into the kitchen. The cameraman heard her too; he
 pretty quickly tightens on just him, the pets out of the picture, and keeps on
-his face as he comes; as he goes past, the cameraman takes the camera off its
-tripod and follows him by hand through the hall into the kitchen, from behind,
+his face as he comes; he steps back east out of his way, so that he cuts the
+corner on the inside of him ("even if that requires a brief step back"), and as
+he goes past, the cameraman takes the camera off its tripod and follows him by hand through the hall into the kitchen, from behind,
 the picture suddenly a little shaky and urgent: tense, as he is "slightly
 rattled by the oven request". It cuts as he is in, and we see her, out of his
-way, holding out the mitts.
+way, holding out the mitts, her legs in the picture (cut off at the waist, she
+read as sitting).
 
 ### The re-hang and the kitchen
 

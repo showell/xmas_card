@@ -90,6 +90,14 @@ test("Steve: \"the cameraman kind of follows him through the hall into the kitch
   }
 });
 
+test("Steve: \"the camera man stays east of him as he leaves the room, even if that requires a brief step back\": he cuts the corner on the inside", () => {
+  const room = F.filter((f) => roomAt([f.actors.husband.x, f.actors.husband.z]) === "living room");
+  const near = room.reduce((a, f) => { const C = f.camera.position, h = f.actors.husband, d = dist([C[0], C[2]], [h.x, h.z]); return d < a.d ? { d, f } : a; }, { d: Infinity });
+  assert.ok(near.f.camera.position[0] > near.f.actors.husband.x, "the camera is west of him as he goes by");
+  assert.ok(near.d > 0.7, `he passes ${near.d.toFixed(2)} m from the lens`);
+  for (const f of room) if (f.actors.husband.z < near.f.actors.husband.z + 1) assert.ok(f.camera.position[0] > f.actors.husband.x, `the camera crosses his way at ${secs(f).toFixed(2)} s`);
+});
+
 test("the camera in his hands goes only where a man can: through the openings, never into a wall or into him", () => {
   for (let i = 1; i < F.length; i++) {
     const p = F[i - 1].camera.position, q = F[i].camera.position, h = F[i].actors.husband;
@@ -108,9 +116,10 @@ test("Steve: \"the camera work will all of a sudden seem a little more shaky and
     const s = f.camera.shake;
     assert.ok(Math.abs(s.yaw) <= MOST.yaw * RAD && Math.abs(s.tilt) <= MOST.tilt * RAD && Math.abs(s.y) <= MOST.y, `too much at ${secs(f).toFixed(2)} s`);
   }
-  // Across each second: how far it shook, standing (as he lifts it) and walking up the hall.
+  // How far it shook: standing still with it in his hands, and walking up the hall.
   const spread = (fs) => Math.max(...fs.map((f) => f.camera.shake.yaw)) - Math.min(...fs.map((f) => f.camera.shake.yaw));
-  const lifted = shook.slice(0, 30), walking = shook.filter((f) => f.actors.husband.z > 19 && f.actors.husband.z < 22);
+  const still = (f) => { const i = F.indexOf(f), p = F[i - 1].camera.position; return p.every((v, j) => Math.abs(v - f.camera.position[j]) < 1e-9); };
+  const lifted = shook.filter(still), walking = shook.filter((f) => f.actors.husband.z > 19 && f.actors.husband.z < 22);
   assert.ok(spread(walking) > 2 * spread(lifted), "it shakes no more walking than standing");
 });
 
