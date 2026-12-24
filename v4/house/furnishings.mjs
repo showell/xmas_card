@@ -17,8 +17,9 @@
 //
 //   KINDS                       kind -> its module (blocks, paint; or floor, for what lies flat): the
 //                               living room's and the kitchen's
-//   furnish(box) -> { pieces: [{ name, kind, at [x, z], heading }], spots }
-//     box: the room { x0, x1, z0, z1 }; spots: each piece's named spots (the stand, the dog's bed, ...)
+//   furnish(box) -> { pieces: [{ name, kind, at [x, z], heading }], hangings, spots }
+//     box: the room { x0, x1, z0, z1 }; spots: each piece's named spots (the stand, the dog's bed, ...);
+//     hangings: what hangs on its walls, off the floor, as pieces with their middle's height `y` (the photo)
 //   paintSeenFrom(ctx, cam, pieces)   the pieces as seen from outside, through a window (house.mjs):
 //     what lies flat first, then the rest far to near (cam projected; nothing indoors covers them
 //     but each other)
@@ -34,12 +35,16 @@ import * as fridge from "../furniture/fridge.mjs";
 import * as counter from "../furniture/counter.mjs";
 import * as oven from "../furniture/oven.mjs";
 import * as bin from "../furniture/bin.mjs";
+import * as photo from "../furniture/photo.mjs";
 
 // Half a wall's thickness (house/slabs.mjs THICK), and a hair: what stands against a wall stands clear of it.
 const WALL_HALF = 0.07;
+// Where a picture's middle hangs: about a standing person's eye height, metres (the usual height to hang one).
+const EYE_HEIGHT = 1.5;
 
-// (Every kind of piece indoors, the kitchen's fixtures too: house/kitchen.mjs places them.)
-export const KINDS = { stand, bookshelf, armchair, "side table": sideTable, rug, "ornament box": ornamentBox, "dog's bed": dogBed, fridge, counter, oven, bin };
+// (Every kind of piece indoors, the kitchen's fixtures and what hangs on a wall too: house/kitchen.mjs places
+// the fixtures.)
+export const KINDS = { stand, bookshelf, armchair, "side table": sideTable, rug, "ornament box": ornamentBox, "dog's bed": dogBed, fridge, counter, oven, bin, photo };
 
 export function furnish({ x0, x1, z0, z1 }) {
   const pieces = [
@@ -56,8 +61,13 @@ export function furnish({ x0, x1, z0, z1 }) {
     { kind: "ornament box", at: [x1 - 2.2, z1 - 5.1], heading: 0 },
     { kind: "dog's bed", at: [x1 - 0.95, z1 - 5.4], heading: 0 },
   ].map((p) => ({ name: p.kind, ...p }));
+  // What hangs on the walls, off the floor (so in no one's way on foot): the holiday photo on the
+  // west wall (Steve 12-24: "The photo will be on the west wall of the living room"), over the side
+  // table, its middle at about a standing person's eye height.
+  const table = pieces.find((p) => p.kind === "side table");
+  const hangings = [{ kind: "photo", at: [x0 + WALL_HALF + photo.SIZE.depth / 2, table.at[1]], heading: Math.PI / 2, y: EYE_HEIGHT }].map((p) => ({ name: p.kind, ...p }));
   const spots = Object.assign({}, ...pieces.map((p) => KINDS[p.kind].spots?.(p) ?? {}));
-  return { pieces, spots };
+  return { pieces, hangings, spots };
 }
 
 export function paintSeenFrom(ctx, cam, pieces) {

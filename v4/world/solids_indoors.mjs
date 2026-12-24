@@ -2,7 +2,7 @@
 // frame the sim asks for the first collision among what moves indoors (the
 // husband, the wife, the tree, the dog, the cat) and everything they could pass into
 // (the house's slabs and the front door's panel, house/slabs.mjs; the
-// furniture, house/furnishings.mjs, and the kitchen's fixtures, the oven's door as it stands;
+// furniture and what hangs on the walls, house/furnishings.mjs, and the kitchen's fixtures, the oven's door as it stands;
 // each other), by the same hulls the
 // painter orders (hulls.mjs), and stops the scene on one, naming the
 // two pieces. Solids that touch (CONTACT) are apart; a hand on what it
@@ -24,7 +24,7 @@ import { door as ovenDoor } from "../furniture/oven.mjs";
 import { OVEN } from "../house/oven_works.mjs";
 
 const SLABS = slabs(PLAN).map((b) => ({ name: b.name, pieces: [b.solid] }));
-const FURNITURE = [...PLAN.furniture, ...PLAN.fixtures].filter((p) => KINDS[p.kind].blocks).map((p) => ({ name: p.name, pieces: KINDS[p.kind].blocks(p).map((b) => b.solid) }));
+const FURNITURE = [...PLAN.furniture, ...PLAN.hangings, ...PLAN.fixtures].filter((p) => KINDS[p.kind].blocks).map((p) => ({ name: p.name, pieces: KINDS[p.kind].blocks(p).map((b) => b.solid) }));
 const DOOR = (angle) => ({ name: "front door", pieces: [doorPanel(PLAN, angle).solid] });
 
 export function firstCollisionIndoors(world) {
