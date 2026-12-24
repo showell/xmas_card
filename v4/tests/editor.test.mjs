@@ -50,3 +50,17 @@ test("a split: the partner plays in the left half from the frame after the cue, 
   assert.deepEqual(at(s, 4).partner.frame, { name: "p", k: 10 });
   assert.deepEqual(at(s, 4).frame, { name: "a", k: 40 });
 });
+
+test("a box that grows: from the partner's frame that makes the cue, all the way over its seconds, steadily", () => {
+  const partner = { ...clip("p", 3), shootTo() {} };
+  partner.frames[10] = { ...partner.frames[10], events: [{ name: "lands" }] };
+  const a = { ...clip("a", 5), split: { cue: "now", clip: partner, place: "inset", grows: { cue: "lands", seconds: 0.5 } } };
+  a.frames[0] = { ...a.frames[0], events: [{ name: "now" }] };
+  const s = reel([a]), grow = (m) => at(s, m).partner.grow;
+  // (The partner's frame k shows at clip second 0.1 + k / 10.)
+  assert.equal(grow(1.0), 0);
+  assert.equal(grow(1.1), 0);
+  assert.ok(Math.abs(grow(1.3) - 0.4) < 1e-9);
+  assert.equal(grow(1.6), 1);
+  assert.equal(grow(3), 1);
+});

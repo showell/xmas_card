@@ -66,7 +66,7 @@ for (const n of names) if (!SCENES[n]) throw new Error(`no scene "${n}" (scenes:
 if (still) document.body.classList.add("still");
 // A scene's clip as it plays: its draw, its half if it is one (scene kitchen), and its split
 // partner's rushes (scene decorating's `split`: crew/editor.mjs).
-const clipOf = (n) => { const s = SCENES[n]; return Object.assign(rushes(s, { playback: true }), { draw: s.draw ?? drawFrame, half: s.half, split: s.split && { cue: s.split.cue, clip: clipOf(partnerOf(s.split).name), place: partnerOf(s.split).place } }); };
+const clipOf = (n) => { const s = SCENES[n]; return Object.assign(rushes(s, { playback: true }), { draw: s.draw ?? drawFrame, half: s.half, split: s.split && { cue: s.split.cue, clip: clipOf(partnerOf(s.split).name), place: partnerOf(s.split).place, grows: s.split.grows } }); };
 const r = reel(names.map(clipOf));
 if (still) for (const c of r.clips) { c.shootTo(Infinity); c.split?.clip.shootTo(Infinity); }
 // The reel's length, known before it is shot (crew/lengths.mjs): its frames, end to end, and seconds.
@@ -91,7 +91,7 @@ function show(at) {
   // Split, the partner in the left half and this in the right, or in a box in this; a half alone in
   // its half; else whole.
   if (p?.place === "left") halves(ctx, canvas.width, canvas.height, { left: [p.clip.draw, p.frame], right: [clip.draw, frame] });
-  else if (p) inset(ctx, canvas.width, canvas.height, [clip.draw, frame], [p.clip.draw, p.frame]);
+  else if (p) inset(ctx, canvas.width, canvas.height, [clip.draw, frame], [p.clip.draw, p.frame], p.grow);
   else if (clip.half) halves(ctx, canvas.width, canvas.height, { [clip.half]: [clip.draw, frame] });
   else clip.draw(frame, lensOf(frame.camera), ctx, canvas.width, canvas.height);
   if (fades && black > 0) { ctx.save(); ctx.globalAlpha = black; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.restore(); }

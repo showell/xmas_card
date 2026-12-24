@@ -22,13 +22,16 @@
 //                  split partner has split, the partner's { clip, frame, place } (draw/split.mjs)
 //   partnerOf(split) -> { name, place }   a split's partner scene, by name, and where it shows:
 //                  "left" (the picture's left half, the clip in the right) or "inset" (a box in the
-//                  clip's picture)
+//                  clip's picture); `grow`, a box's, 0 .. 1: how far it has grown (its split's `grows`)
 //
 // A split screen is the director's note to the editor in a scene's call sheet (its `split`:
 // { cue, left }, scene decorating's; or { cue, inset }, a box in the picture, scene the-oven's):
 // from the frame after the cue is made (as anyone on the set perceives it, its camera too), the
 // scene named plays from its start in the left half, or in the box, and holds its last frame once
-// it is cut. The player gives a clip its partner's rushes as `clip.split`: { cue, clip, place }.
+// it is cut. A box may grow to the split screen's right half (its `grows`: { cue, seconds }, scene
+// the-oven's): from the frame the partner makes `cue`, over `seconds`, the picture sliding left as
+// it grows (draw/split.mjs). The player gives a clip its partner's rushes as `clip.split`:
+// { cue, clip, place, grows? }.
 
 import { shoot } from "../world/sim.mjs";
 import { lens } from "./tripod.mjs";
@@ -73,6 +76,12 @@ function cuedAt(clip, cue) {
   return s.at;
 }
 
+// How far a box has grown at its partner's frame k: from the frame that makes the cue, over its seconds.
+function grownBy(p, grows, k) {
+  const g = p.frames.findIndex((f, i) => i <= k && (f.events ?? []).some((e) => e.name === grows.cue));
+  return g < 0 ? 0 : Math.min(1, ((k - g) * p.dt) / grows.seconds);
+}
+
 export function at(r, m) {
   let start = 0;
   for (let i = 0; ; i++) {
@@ -87,6 +96,7 @@ export function at(r, m) {
     if (cue === undefined || k <= cue) return { clip, frame, black };
     const p = s.clip, v = (k - cue - 1) * p.dt;
     p.shootTo(v);
-    return { clip, frame, black, partner: { clip: p, frame: p.frames[Math.min(p.frames.length - 1, Math.round(v / p.dt))], place: s.place } };
+    const pk = Math.min(p.frames.length - 1, Math.round(v / p.dt));
+    return { clip, frame, black, partner: { clip: p, frame: p.frames[pk], place: s.place, ...(s.grows ? { grow: grownBy(p, s.grows, pk) } : {}) } };
   }
 }

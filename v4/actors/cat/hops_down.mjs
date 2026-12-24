@@ -4,7 +4,8 @@
 // eyes on what he watches all the way.
 //
 // The task: "hops down", `to` [x, z], `onto` the height he lands at (metres; the floor if not
-// given). Done when he lands.
+// given). Done when he lands; on the floor, "the cat lands" (the editor's cue: scene the-oven's
+// box grows to a split screen).
 //
 //   hopsDown(me, view, s, mem) -> decision   its `leap` starts his flight (world/flight.mjs)
 // It remembers his heading to where he lands (`mem.heading`) and that he is off (`mem.hopped`).
@@ -27,7 +28,11 @@ const HOPPING = (PUSH + AIR) / 2;
 
 export function hopsDown(me, view, s, mem) {
   const here = [me.x, me.z], look = { ...watches(me, view), rise: LOW };
-  if (mem.hopped && !me.flight) return { walk: { speed: 0, heading: me.heading }, pose: { ...look, leap: 0 }, done: true, keep: true };
+  if (mem.hopped && !me.flight) {
+    const events = s.onto === undefined && !mem.landed ? [{ name: "the cat lands" }] : [];
+    mem.landed = true;
+    return { walk: { speed: 0, heading: me.heading }, pose: { ...look, leap: 0 }, done: true, keep: true, events };
+  }
   mem.heading = mem.heading ?? headingTo(here, s.to);
   const turned = { walk: { speed: 0, heading: mem.heading }, gait: TURN };
   if (me.flight) return { ...turned, pose: { ...look, leap: HOPPING } };

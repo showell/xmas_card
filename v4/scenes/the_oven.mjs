@@ -88,6 +88,8 @@ export const primary = () => "husband";
 // Settled when he has recoiled and had his beat (she watches him to the end).
 // The cat's moment: from the frame his hands hit the floor, scene mischief in a box in the picture's
 // top right, over the dead space there (Steve 12-24: "box-in-a-box").
-export const split = { cue: "he catches himself", inset: "mischief" };
+// Once the cat's feet hit the floor, the box grows to the right half over half a second, the picture
+// sliding left, his half of the kitchen in the left (Steve 12-24).
+export const split = { cue: "he catches himself", inset: "mischief", grows: { cue: "the cat lands", seconds: 0.5 } };
 
 export const settled = (world) => world.actors.husband.step >= cast.husband.steps.length;
