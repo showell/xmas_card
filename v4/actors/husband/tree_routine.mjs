@@ -1,6 +1,7 @@
-// His routine for the tree, from just out of the cab door to his break on
-// the lawn, played straight from its plans: he walks down the truck's side
-// and round its rear corner on planned footprints (footwork.mjs); as his
+// His routine for the tree, from his seat in the cab to his break on
+// the lawn, played straight from its plans: he walks out of the cab door
+// (`out`, played before the routine proper), and on in stride down the truck's
+// side and round its rear corner on planned footprints (footwork.mjs); as his
 // last foot plants he is in the reach (pose 1 of pull_plan.mjs); he pulls
 // the tree till its centre of gravity is at the bed's end (pose 2); keeping
 // his grip on the netting he backs up with it held level till most of it is
@@ -17,13 +18,15 @@
 // routine places them where the truck stands (truck_frame.mjs).
 //
 //   PHASES                         the phases, in order (names)
-//   routine(truck, toward, till?) -> { seconds, phases: { [name]: [from, to] seconds }, falls: [from, to], at(t) }
+//   routine(truck, toward, till?) -> { seconds, phases: { [name]: [from, to] seconds }, falls: [from, to], at(t), out }
 //     truck: { x, z, heading } where it stands; toward: [x, z] where he drags it toward (its middle
 //     would come to lie there); till(tree), the tree where it stands: he drops it at his first step it holds
 //     at(t) -> { body: { x, z, heading, speed, odometer, physique }, pose, tree, sounds, phase }
-//       his body and pose, the tree and the sounds made, t seconds from just out of the cab door
-//       (pose 0 of the walk); `phase` the index into PHASES
+//       his body and pose, the tree and the sounds made, t seconds from the corner out of the cab
+//       door, in stride (pose 0 of the walk down the truck's side); `phase` the index into PHASES
 //     falls: the seconds the tree tips on its own, let go (its physics' pace, not his)
+//     out: { seconds, phases: { "gets out": [0, seconds] }, at(t) }   the walk out of the cab, from his
+//       seat (where he rode) to the corner, at(t) as above; its end is the routine's start
 //   LIFTED_TRUCK                   the truck the plans are worked for (props/truck_size.mjs LIFTED)
 
 import { planPull } from "./pull_plan.mjs";
@@ -50,7 +53,7 @@ const STEP_LIFT = 0.07;
 const WALK_LEAN = 0.05, HEAD_TILT = 0.2;
 
 export function routine(park, toward, till) {
-  const plan = planPull(), [a] = plan.poses, M = SCALE / 100, steps = planSteps({ feet: a.feet, heading: a.heading });
+  const plan = planPull(), [a] = plan.poses, M = SCALE / 100, steps = planSteps({ feet: a.feet, heading: a.heading }), out = steps.out, outWalked = out.at(out.seconds).walked;
   const off = planSlideOff(plan);
   const { point: parked, flat, tree: placed, toPlans } = parkedFrame(park);
   const lying = plan.tree.start, { segments, dropSeconds } = pullSegments(plan, off, placed);
@@ -97,25 +100,34 @@ export function routine(park, toward, till) {
     }
     return { hipsXZ, heading, feetXZ, lift, walked, lean, step, reach, hipY, A, B, u, tree, sg, df, sounds };
   }
-  // His speed at second t, m/s: his hips' way since the frame before, along his heading (backing, negative).
+  // His speed at second t, m/s: his hips' way since the frame before (at the start, the walk out of the
+  // cab's), along his heading (backing, negative).
   function speedAt(t, s) {
-    if (t < DT / 2) return 0;
-    const p = state(t - DT).hipsXZ, d = [s.hipsXZ[0] - p[0], s.hipsXZ[1] - p[1]];
+    const p = t < DT / 2 ? out.at(out.seconds + t - DT).hips : state(t - DT).hipsXZ, d = [s.hipsXZ[0] - p[0], s.hipsXZ[1] - p[1]];
     return (d[0] * Math.sin(s.heading) + d[1] * Math.cos(s.heading)) / DT;
+  }
+  // Out of the cab, from his seat to the corner onto the line, at second t of it: walking, his hands hanging.
+  function outAt(t) {
+    const w = out.at(t), H = flat(w.hips), me = { x: H[0], z: H[2], heading: w.heading + park.heading }, p = t < DT / 2 ? w.hips : out.at(t - DT).hips;
+    const speed = ((w.hips[0] - p[0]) * Math.sin(w.heading) + (w.hips[1] - p[1]) * Math.cos(w.heading)) / DT;
+    const { body, pose } = stancePose({ me, hips: w.hips, feet: w.feet, hip: null, lean: WALK_LEAN, lift: w.lift, walked: w.walked, speed, headTilt: HEAD_TILT, toWorld: flat });
+    return { body, pose, tree: placed(lying), sounds: [], phase: 0 };
   }
 
   function at(t) {
     const s = state(t), { hipsXZ, heading, feetXZ, lift, walked, lean, step, reach, hipY, A, B, u, tree, sg, df, sounds } = s;
     const H = flat(hipsXZ), me = { x: H[0], z: H[2], heading: heading + park.heading };
     // His stance: hips as low as his feet's spread needs, his feet where his pose places them.
-    const { body, pose, his } = stancePose({ me, hips: hipsXZ, feet: feetXZ, hip: hipY, lean, lift, walked, speed: speedAt(t, s), headTilt: HEAD_TILT, toWorld: flat });
+    const { body, pose, his } = stancePose({ me, hips: hipsXZ, feet: feetXZ, hip: hipY, lean, lift, walked: walked + outWalked, speed: speedAt(t, s), headTilt: HEAD_TILT, toWorld: flat });
     // (On the way in, his hands up and over: lifted at the middle, over the wheel and the bed's end; and
     // his left hand off the rail as he pulls, up and back over the wall's end before it drops.)
     const lifting = (i) => (t < steps.seconds ? Math.sin(Math.PI * reach) : sg?.leftOff && i === 0 ? Math.sin(Math.PI * u) : 0);
     if (reach > 0) armsInto(pose, body, { t, parked, his, df, A, B, u, reach, lifting });
+    // (His antenna as his plan has it: drooping as he sighs, at his break.)
+    if (df?.droop) pose.droop = df.droop;
     return { body, pose, tree, sounds, phase: step };
   }
   // (The phase is the plans' state's own: no pose needs building to know it.)
   const phases = phasesOf(PHASES, (t) => state(t).step, seconds);
-  return { seconds, phases, falls: [letGo, letGo + dropSeconds], at };
+  return { seconds, phases, falls: [letGo, letGo + dropSeconds], at, out: { seconds: out.seconds, phases: { "gets out": [0, out.seconds] }, at: outAt } };
 }

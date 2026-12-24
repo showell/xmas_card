@@ -146,13 +146,19 @@ test("all of the cat is in frame until his jump is done, and the sill is out of 
 test("we see the cat get up and turn his head to the dog before he goes out of frame", () => {
   const n = ALL.findIndex((f) => f.actors.cat.watching === "dog");
   assert.ok(n > 0, "he notices the dog");
-  // The turn: his head turns and dips to the dog; its peak within a second,
-  // at least 0.3 rad (his head turns through the true angles to the dog
-  // just below the window; then it keeps tracking him as he runs off).
-  const p0 = ALL[n - 1].actors.cat.pose, moved = (p) => Math.abs(p.turn - p0.turn) + Math.abs(p.nod - p0.nod);
-  let m = n;
-  for (let i = n; i < n + Math.round(1 / DT); i++) if (moved(ALL[i].actors.cat.pose) > moved(ALL[m].actors.cat.pose)) m = i;
-  assert.ok(moved(ALL[m].actors.cat.pose) >= 0.3, `his head turns ${moved(ALL[m].actors.cat.pose).toFixed(2)} rad`);
+  // The turn: his head turns and dips to the dog, through the true angles to
+  // the dog just below the window, and is on him within a second (turn and
+  // nod within a tenth of a radian of where the dog truly is from him, his
+  // eyes at his head, the dog's middle); then it keeps tracking him as he
+  // runs off. (How far his head turns depends on where his owner happens to
+  // be as the dog darts: a coincidence, never pinned.)
+  const onDog = (f) => {
+    const c = f.actors.cat, d = f.actors.dog, away = Math.hypot(d.x - c.x, d.z - c.z);
+    const turn = Math.atan2(Math.sin(Math.atan2(d.x - c.x, d.z - c.z) - c.heading), Math.cos(Math.atan2(d.x - c.x, d.z - c.z) - c.heading)), nod = Math.atan2(c.y + 0.15 - 0.4, Math.max(0.5, away));
+    return Math.abs(c.pose.turn - turn) < 0.1 && Math.abs(c.pose.nod - nod) < 0.1;
+  };
+  let m = ALL.findIndex((f, i) => i >= n && onDog(f));
+  assert.ok(m > 0 && m < n + Math.round(1 / DT), "his head isn't on the dog within a second");
   // And he is up on his feet.
   const up = ALL.findIndex((f, i) => i >= n && f.actors.cat.pose.rise >= 0.98);
   assert.ok(up > 0, "he gets up");
