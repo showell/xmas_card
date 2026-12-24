@@ -34,10 +34,18 @@ test("Steve: \"The box for the cat view should be the same overall shape as an e
   assert.ok(F.every((f) => aspectOf(f.camera) === 9 / 8), "the cat's camera isn't framed for a half (9/8)");
 });
 
-test("Steve: \"The cat should already have perked up BEFORE the camera started rolling, but it will still be on the armchair on the arm rest\"", () => {
+test("Steve: \"When the camera starts rolling, have the cat still in a lying-down position\", on the arm rest", () => {
   const c = F[0].actors.cat, was = T.at(-1).actors.cat;
-  assert.ok(c.pose.rise > 0.99 && c.alert && !c.coy, "he isn't perked up at \"action\"");
+  assert.ok(c.pose.rise < 0.01, "he isn't lying at \"action\"");
   assert.ok(Math.abs(c.y - CHAIR.armTop) < 1e-9 && c.x === was.x && c.z === was.z, "he isn't where scene to-the-kitchen left him, on the arm");
+});
+
+test("Steve: \"We can spend a full second here before the cat moves anything other than its ears, eyes, and neck\"; then his ears perk and his head scans side to side", () => {
+  const c0 = F[0].actors.cat, second = F.filter((f) => f.t - F[0].t <= 1 + 1e-9);
+  for (const f of second) { const c = f.actors.cat; assert.ok(c.x === c0.x && c.z === c0.z && c.y === c0.y && c.heading === c0.heading && c.pose.rise === c0.pose.rise && c.pose.leap === c0.pose.leap, `he moves more than his ears, eyes and neck at ${(f.t - F[0].t).toFixed(2)} s`); }
+  const turns = second.map((f) => f.actors.cat.pose.turn);
+  assert.ok(Math.max(...turns) - Math.min(...turns) > 0.3, "his head doesn't scan");
+  assert.ok(second.at(-1).actors.cat.pose.flick > 0.9, "his ears aren't perked");
 });
 
 test("Steve: \"walk from the arm rest to the chair to the floor to the tree\"", () => {

@@ -13,7 +13,8 @@
 //   tasks                       "notices" (`subject`, an actor's name), "keeps an eye on"
 //                               (`subject`; `coy`: low and quiet about it), "jumps down" (`to`, a spot),
 //                               "runs to" (`way`: cat/walks.mjs), "jumps up" (`to`, `onto`, `facing`: cat/jumps_up.mjs),
-//                               "hops down" (`to`, `onto`: cat/hops_down.mjs), "stalks" (`way`: cat/stalks.mjs),
+//                               "scans" (`subject`), "gets up" (cat/scans.mjs),
+//                               "hops down" (`to`, `onto`: cat/hops_down.mjs), "stalks" (`way`, `hunting`: cat/stalks.mjs),
 //                               "eyes" (`subject`: low where he is, watching it; never done)
 //   standing(me, view)          at rest (cat/at_rest.mjs)
 //
@@ -32,6 +33,7 @@ import { jumpsDown } from "./cat/jumps_down.mjs";
 import { jumpsUp } from "./cat/jumps_up.mjs";
 import { runsTo } from "./cat/walks.mjs";
 import { hopsDown } from "./cat/hops_down.mjs";
+import { scans, getsUp } from "./cat/scans.mjs";
 import { stalks, LOW } from "./cat/stalks.mjs";
 import { watches } from "./cat/watches.mjs";
 
@@ -64,6 +66,8 @@ export const tasks = {
   // Scene mischief: down off the armchair, quietly, and on to the tree.
   "hops down": hopsDown,
   stalks,
+  scans,
+  "gets up": getsUp,
   // He stays low where he is, his eyes on `subject`, as long as the scene lasts.
   "eyes"(me, view, s) {
     me.watching = s.subject;

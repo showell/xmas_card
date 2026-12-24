@@ -7,7 +7,9 @@
 // his left hand in. Planned whole (plan_frames.mjs), each move at a pace for fiddly handwork, not his
 // hurry; his face as it was (put out, from the steam: opens_oven.mjs). Metres and seconds, in the world.
 //
-//   takesMitts(f, mitts, her, eyes) -> { seconds, frames, at(t) }
+//   takesMitts(f, mitts, her, eyes) -> { seconds, frames, at(t), onHands }
+//     onHands: [left, right], the mitt (its `i`) each hand wears at the end
+//   wornOn(mitt, b, hand, side) -> mitt   a mitt on hand `side` (0 left, 1 right) at `hand`, his body b
 //     f his frame as he stands; mitts the world's, in her hands; her [x, z]; eyes [x, y, z] (hers)
 //     frames' `mitts`: the two, as he has them ({ i, ...mitt }, owner "husband"), from his taking them;
 //     events: "he takes the mitts", "he puts on a mitt", "his mitts are on"
@@ -110,5 +112,7 @@ export function takesMitts(f, mitts, her, eyes) {
     { t0: j0, t1: j1, from: pose(cuffOf(0), before(1)), to: pose(into(0), before(1)) },
     { t0: e0, t1: e1, from: pose(into(0), before(1)), to: pose(ready(0), ready(1), 0, (b) => [add(mul(b.forward, -0.3), [0, -1, 0]), add(mul(b.forward, -0.3), [0, -1, 0])]) },
   ];
-  return planFrames({ walkAt: (s) => walkingAt(walks, s, STEP), bends, seconds: end, eyesOf: (s, b, hands) => (s < r1 ? M : s < e0 ? mul(add(hands[0], hands[1]), 0.5) : eyes), marks: [{ t: took, name: "he takes the mitts" }, { t: i1, name: "he puts on a mitt" }, { t: j1, name: "his mitts are on" }], mittsOf, faceOf: () => f.face ?? {} });
+  return { onHands: [R, L], ...planFrames({ walkAt: (s) => walkingAt(walks, s, STEP), bends, seconds: end, eyesOf: (s, b, hands) => (s < r1 ? M : s < e0 ? mul(add(hands[0], hands[1]), 0.5) : eyes), marks: [{ t: took, name: "he takes the mitts" }, { t: i1, name: "he puts on a mitt" }, { t: j1, name: "his mitts are on" }], mittsOf, faceOf: () => f.face ?? {} }) };
 }
+
+export const wornOn = (m, b, hand, side) => { const along = unit(sub(hand, b.shoulders[side])); return { ...m, at: add(hand, mul(along, 0.06)), held: true, owner: "husband", along, across: crossUp(along) }; };

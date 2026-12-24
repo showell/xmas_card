@@ -23,6 +23,12 @@
 //     hands on the floor, his eyes on the ground; up to his hands on his knees, catching his breath;
 //     then slowly up straight, his eyes straight ahead;
 //     events: "he recoils", "he catches himself", "he catches his breath"
+//   opensWide(f, marks, mitts, onHands) -> { seconds, frames, at(t) }   from frame f (his mitts on, as
+//     mitts_on.mjs leaves him), he turns back to the oven the shorter way, steps to his stance, takes the
+//     handle in his mitted right hand and swings the door on down, nearly flat (WIDE), no quicker than
+//     a careful hand (props/steam.mjs CAREFUL: the steam mostly gone by now, Steve 12-24), and looks
+//     in at the turkey; mitts the world's, onHands which each hand wears;
+//     events: "he opens the oven wide", "the turkey shows"
 //   steamAt(head, steam) -> bool   a puff is at his face
 //   STARTLE                        seconds from the steam at his face to his recoil
 //   JERK                           seconds of the recoil his head and body jerk away (his head quicker
@@ -31,7 +37,7 @@
 import { lerp, EASE } from "../../world/milestones.mjs";
 import { sub, len, add, mul } from "../../world/vectors.mjs";
 import { headingTo, wrap } from "../../world/ground.mjs";
-import { handleAt } from "../../furniture/oven.mjs";
+import { handleAt, onDoor } from "../../furniture/oven.mjs";
 import { HIP, feetBeside, PHYSIQUE, M, PALM } from "./lifting_body.mjs";
 import { kneeOf as rigKnee } from "../../world/robot_rig.mjs";
 import { hangRight, hang, elbowBack } from "./drag_stance.mjs";
@@ -40,6 +46,8 @@ import { HURRYING } from "./limits.mjs";
 import { bendFor, bendTime } from "./reach.mjs";
 import { planFrames } from "./plan_frames.mjs";
 import { elbowOf } from "./decorate/arm.mjs";
+import { wornOn } from "./mitts_on.mjs";
+import { CAREFUL } from "../../props/steam.mjs";
 
 // His fingers closing on the handle, opening off it, seconds; how much further down he leans to peer
 // in than the handle at its lowest took him, radians (no further than his back bends: reach.mjs).
@@ -181,6 +189,55 @@ export function recoil(f, marks) {
   // His face: startled, his mouth pops open; then shut, and his antenna drops a little, put out.
   const face = (s) => ({ mouth: s < L.startled ? Math.min(1, s / 0.08) * L.mouth : Math.max(0, 1 - (s - L.startled) / 0.2) * L.mouth, droop: s < L.startled ? 0 : Math.min(1, (s - L.startled) / 0.4) * L.putOut });
   return planFrames({ walkAt: (s) => walkingAt(walks, s, L.step) ?? first, bends, seconds: breathed, eyesOf, marks: [{ t: 0, name: "he recoils" }, { t: floored, name: "he catches himself" }, { t: down, name: "he catches his breath" }], elbowAt: elbowFor(marks.oven, handleOf(marks)), angle0: marks.open, faceOf: face });
+}
+
+// Wide open, radians; his steps back to the oven, seconds; the beat after, looking in, seconds.
+// He stands this much further back than to open it (metres): the door comes down toward his knees.
+// By its handle he takes it down this far (radians): past it, the handle turns under the door.
+const WIDE = 1.35, WIDE_STEP = 0.35, LOOK_IN = 1.0, WIDE_BACK = 0.2, HANDLED = 0.9;
+// His mitt flat on the door's inner face, this share of the way up it from the hinge, metres off it.
+const pressAt = (oven) => (angle) => onDoor(oven, angle, 0.7, -0.05);
+// Going over the door's top edge, how high his hand lifts, metres.
+const OVER = 0.25;
+
+// Taking the door on down, his hand low at it, his elbow stays up over his hand and back toward him,
+// clear of the door as it comes down flat (elbowFor's, along the door's face, would go under his hand).
+const LOW_HAND = 0.7;
+const wideElbow = (b, hand) => (hand[1] < LOW_HAND ? add(add(mul(b.forward, -0.15), mul(b.right, 0.25)), [0, 0.45, 0]) : elbowOf(b, hand));
+
+export function opensWide(f, marks, mitts, onHands) {
+  const { stance, open } = marks, h1 = f.heading + wrap(stance.heading - f.heading);
+  const hips = [stance.hips[0] - Math.sin(stance.heading) * WIDE_BACK, stance.hips[1] - Math.cos(stance.heading) * WIDE_BACK], st = { hips, heading: h1, feet: feetBeside(hips, h1) };
+  // Back to the oven, the shorter way round, two steps: the right foot, then the left beside it.
+  const mid = add(f.hips, mul(sub(st.hips, f.hips), 0.5)), feet = st.feet;
+  const walks = [{ t0: 0, states: [{ hips: f.hips, heading: f.heading, feet: f.feet, foot: 1 }, { hips: mid, heading: f.heading + (h1 - f.heading) * 0.6, feet: [f.feet[0], feet[1]], foot: 0 }, { ...st, foot: 1 }] }];
+  const stepped = 2 * WIDE_STEP, handle = handleOf(marks);
+  const standing = { hip: f.hip, lean: f.lean, hand: f.hands[1], left: f.hands[0] };
+  const grab = { ...bendFor(st.hips, st.heading, st.feet, handle(open), 1), hand: handle(open) };
+  const t0 = stepped, t1 = t0 + bendTime(standing, grab, 0.5);
+  // Down with it, carefully (no quicker than CAREFUL), by its handle till the handle turns under the
+  // door (HANDLED); then he lets go of it and presses the door on down, his mitt flat on its inner face
+  // near its top edge.
+  const along = (a0, a1, at) => (u) => { const a = a0 + (a1 - a0) * u; return { ...bendFor(st.hips, st.heading, st.feet, at(a), 1), hand: at(a), door: a }; };
+  const pull = along(open, HANDLED, handle), press = along(HANDLED, WIDE, pressAt(marks.oven));
+  const p0 = t1 + GRIP, p1 = p0 + (HANDLED - open) / (0.8 * CAREFUL), r0 = p1 + GRIP, r1 = r0 + bendTime(pull(1), press(0), 0.4), w1 = r1 + (WIDE - HANDLED) / (0.8 * CAREFUL);
+  // From the handle over the door's top edge to its inner face, his hand lifting clear of the edge.
+  const over = (u) => { const a = pull(1).hand, z = press(0).hand, hand = add(add(a, mul(sub(z, a), u)), [0, OVER * Math.sin(Math.PI * u), 0]); return { ...bendFor(st.hips, st.heading, st.feet, hand, 1), hand }; };
+  // He lets go and straightens a little, looking in.
+  const low = press(1), look = { hip: HIP, lean: Math.min(LEAN_MOST, low.lean * 0.5), hand: hangRight };
+  const q0 = w1 + GRIP, q1 = q0 + bendTime(low, look, 0.4);
+  const bends = [
+    { t0: 0, t1: 0, from: standing, to: standing },
+    { t0, t1, from: standing, to: grab },
+    { t0: p0, t1: p1, from: grab, path: pull },
+    { t0: r0, t1: r1, path: over },
+    { t0: r1, t1: w1, from: press(0), path: press },
+    { t0: q0, t1: q1, from: { ...low, door: undefined }, to: look },
+  ];
+  const inside = add(handleAt(marks.oven, 0, 0), [0, -0.25, 0.3]);
+  const base = [...mitts].sort((a, b) => a.i - b.i);
+  const mittsOf = (s, b, [lh, rh]) => [wornOn(base[onHands[0]], b, lh, 0), wornOn(base[onHands[1]], b, rh, 1)].map((m, k) => ({ ...m, i: onHands[k] })).sort((a, b) => a.i - b.i);
+  return planFrames({ walkAt: (s) => walkingAt(walks, s, WIDE_STEP), bends, seconds: q1 + LOOK_IN, eyesOf: (s) => (s < p0 ? handle(open) : inside), marks: [{ t: p0, name: "he opens the oven wide" }, { t: w1, name: "the turkey shows" }], elbowAt: wideElbow, angle0: open, faceOf: () => f.face ?? {}, mittsOf });
 }
 
 export const steamAt = (head, steam) => steam.some((p) => len(sub([p.x, p.y, p.z], head)) < p.r + FACE);

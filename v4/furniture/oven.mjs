@@ -12,9 +12,13 @@
 //   paint(ctx, cam, p, taken, frame?)   the body, its fascia, and the timer's display (the frame's
 //                                `oven`, house/oven_works.mjs: its display flashes while it buzzes)
 //   door(p, angle) -> block      the door, open `angle`
+//   onDoor(p, angle, share, off) -> [x, y, z]   a point `share` up its door from the hinge, `off` out from
+//                                its inner face (negative: before it)
 //   handleAt(p, angle, side) -> [x, y, z]   a point of its handle, `side` metres right of its middle
 //                                (as the oven faces)
 //   mouth(p) -> [[x, y, z]]      the oven's open front, behind its door: its four corners
+//   inside(p, side, y, back) -> [x, y, z]   a point inside it, `side` right of its middle, `y` up, `back`
+//                                behind its front (props/turkey.mjs: the turkey roasting in it)
 //   buttonAt(p) -> [x, y, z]     the timer's button, on the fascia
 //   displayAt(p) -> [x, y, z]    the timer's display
 
@@ -22,6 +26,7 @@ import { block, upright, paintBlocks } from "../draw/block.mjs";
 import { screenPoly, fillPoly } from "../draw/polygons.mjs";
 import { SIZE as COUNTER } from "./counter.mjs";
 import { SCALE as UP } from "../actors/wife/size.mjs";
+import { paint as paintTurkey } from "../props/turkey.mjs";
 
 // (As high as the counter, built for her: its door, its hinge and its fascia as they were for v1's
 // figure, at her scale, as the counter is.)
@@ -48,6 +53,14 @@ export function door(p, angle) {
   return block("oven door", { c, u: [r, up, out], h: [D.across / 2, D.tall / 2, D.thick / 2] });
 }
 
+// A point on its door, open `angle`: `share` of the way up it from the hinge, `off` metres out from its
+// inner face (negative: in front of the inner face, as a hand pressing it down).
+export function onDoor(p, angle, share, off) {
+  const { f } = axes(p.heading), D = SIZE.door, hinge = front(p, 0, D.hinge);
+  const up = [f[0] * Math.sin(angle), Math.cos(angle), f[2] * Math.sin(angle)], out = [f[0] * Math.cos(angle), -Math.sin(angle), f[2] * Math.cos(angle)];
+  return [0, 1, 2].map((n) => hinge[n] + up[n] * D.tall * share + out[n] * off);
+}
+
 export function handleAt(p, angle, side) {
   const { f } = axes(p.heading), D = SIZE.door, hinge = front(p, side, D.hinge);
   const up = [f[0] * Math.sin(angle), Math.cos(angle), f[2] * Math.sin(angle)], out = [f[0] * Math.cos(angle), -Math.sin(angle), f[2] * Math.cos(angle)];
@@ -56,6 +69,7 @@ export function handleAt(p, angle, side) {
   return [0, 1, 2].map((n) => hinge[n] + up[n] * D.tall + out[n] * (D.thick + 0.06));
 }
 
+export const inside = (p, side, y, back) => front(p, side, y, -back);
 export const mouth = (p) => { const D = SIZE.door, a = D.across / 2 - 0.03; return [front(p, -a, D.hinge + 0.03), front(p, a, D.hinge + 0.03), front(p, a, D.hinge + D.tall - 0.03), front(p, -a, D.hinge + D.tall - 0.03)]; };
 // (The oven faces south: its right is the west, the side its cook stands at.)
 export const buttonAt = (p) => front(p, 0.24, SIZE.fascia, 0.005);
@@ -74,10 +88,11 @@ export function paint(ctx, cam, p, taken, frame) {
   if (bs) fillPoly(ctx, bs, "#7d858c");
 }
 
-// The door, open `angle`: the oven's dark mouth behind it once it opens, then the door's outer
+// The door, open `angle`: the oven's dark mouth behind it once it opens, the turkey in it, then the door's outer
 // face (its glass, its handle) if turned to the camera, else its inner face.
 export function paintDoor(ctx, cam, p, angle) {
-  if (angle > 0.01) { const m = screenPoly(cam, mouth(p)); if (m) fillPoly(ctx, m, "#151110"); }
+  // (And the turkey, roasting in it: props/turkey.mjs.)
+  if (angle > 0.01) { const m = screenPoly(cam, mouth(p)); if (m) fillPoly(ctx, m, "#151110"); paintTurkey(ctx, cam, (side, y, back) => inside(p, side, y, back)); }
   const b = door(p, angle);
   for (const face of b.faces) {
     const n = face.normal, c = face.pts.reduce((a, q) => a.map((v, i) => v + q[i] / 4), [0, 0, 0]);

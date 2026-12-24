@@ -7,6 +7,6 @@ export const FRAMES = {
   "decorating": 1255,
   "kitchen": 1342,
   "to-the-kitchen": 410,
-  "the-oven": 382,
-  "mischief": 374,
+  "the-oven": 531,
+  "mischief": 767,
 };

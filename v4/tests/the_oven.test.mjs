@@ -53,8 +53,10 @@ test("Steve: \"We want the camera in the same SW corner as the earlier split-scr
 
 test("Steve: \"He opens at a slightly wider angle than she does\", \"with a greater lean down toward the oven\"", () => {
   const widest = (G) => Math.max(...G.map((f) => f.oven.door)), deepest = (G, n) => Math.max(...G.map((f) => f.actors[n].pose.lean ?? 0));
-  assert.ok(widest(F) > widest(K) && widest(F) < 1.5 * widest(K), `he opens it ${widest(F).toFixed(2)} rad, she ${widest(K).toFixed(2)}`);
-  assert.ok(deepest(F, "husband") > deepest(K, "wife"), `he leans ${deepest(F, "husband").toFixed(2)} rad, she ${deepest(K, "wife").toFixed(2)}`);
+  // (His first opening, bare-handed, before the recoil; later, his mitts on, he opens it wide.)
+  const first = F.slice(0, recoils);
+  assert.ok(widest(first) > widest(K) && widest(first) < 1.5 * widest(K), `he opens it ${widest(first).toFixed(2)} rad, she ${widest(K).toFixed(2)}`);
+  assert.ok(deepest(first, "husband") > deepest(K, "wife"), `he leans ${deepest(first, "husband").toFixed(2)} rad, she ${deepest(K, "wife").toFixed(2)}`);
 });
 
 test("he opens it with his bare hands; \"we need just enough time for the steam to actually hit his face and startle him\"", () => {
@@ -146,7 +148,8 @@ test("Steve: \"She will see his impatience and back away slightly\"; \"We will s
   const done = when("he takes the mitts");
   assert.ok(done > 0, "he never takes the mitts");
   // (Past 100 degrees her near eye goes round the back of her head: draw/robot/head.mjs.)
-  for (const f of F.slice(done)) { const a = turned(f, "wife"); assert.ok(a > 60 * RAD && a < 100 * RAD, `she isn't in profile at ${f.t.toFixed(2)} s (${(a / RAD).toFixed(0)} degrees)`); }
+  // (Till he is back at the oven, opening it wide: then, as at first, three-quarters from behind.)
+  for (const f of F.slice(done, when("he opens the oven wide"))) { const a = turned(f, "wife"); assert.ok(a > 60 * RAD && a < 100 * RAD, `she isn't in profile at ${f.t.toFixed(2)} s (${(a / RAD).toFixed(0)} degrees)`); }
   // (From the waist up, at the mitts: MITTS_KEEP.)
   for (const f of F.slice(done + Math.round(1 / DT))) assert.ok(inPicture(f.camera, MITTS_KEEP[1].pts(f), true), `she is out of the picture at ${f.t.toFixed(2)} s`);
 });
@@ -207,4 +210,15 @@ test("Steve: \"She should be engaged the whole time\": from holding out the mitt
     const w = f.actors.wife, h = f.actors.husband, off = Math.abs(wrap(w.heading - headingTo([w.x, w.z], [h.x, h.z])));
     assert.ok(off < 35 * RAD, `she looks away from him at ${f.t.toFixed(2)} s (${(off / RAD).toFixed(0)} degrees)`);
   }
+});
+
+test("Steve: \"having him turn in the natural direction back to the oven and then fully opening the oven ... reveal the turkey\"; \"The steam will mostly have dissipated by then\"", () => {
+  const on = when("his mitts are on"), wide = when("he opens the oven wide"), shows = when("the turkey shows");
+  assert.ok(on < wide && wide < shows, "he doesn't open it wide after his mitts are on");
+  assert.ok(F[shows].oven.door > 1.3, "the oven isn't wide open when the turkey shows");
+  // (The shorter way round: his heading never turns further than straight from her to the oven.)
+  const h0 = F[on].actors.husband.heading, h1 = F[shows].actors.husband.heading, most = Math.max(...F.slice(on, shows).map((f) => Math.abs(f.actors.husband.heading - h0)));
+  assert.ok(Math.abs(wrap(h1 - h0)) <= Math.PI && most <= Math.abs(h1 - h0) + 0.05, "he doesn't turn back the shorter way");
+  // (No gush: no puff of the wide opening's bigger than the oven's trickle.)
+  assert.ok(F.slice(wide).every((f) => f.steam.every((p) => !p.big || p.age > 0.5 + (f.t - F[wide].t))), "a gush of steam comes out as he opens it wide");
 });

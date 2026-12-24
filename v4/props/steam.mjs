@@ -10,6 +10,7 @@
 //
 //   steam: [{ x, y, z, r, age, vx, vy, vz, seed, big? }]   (big: a gush's, that many times the size)
 //   LIFE                     how long a puff lasts, seconds
+//   CAREFUL                  a careful hand's pace on the door, radians a second: no gush
 //   alphaOf(puff) -> 0 .. 1  how thick it still is
 //   step(world)              one frame: new puffs from the open mouth, every puff on
 //   hull(puff) -> box        for the painter's order
@@ -35,7 +36,8 @@ const AHEAD = 0.1;
 // as big, jetting this many times as fast as a puff rises and drifts (more, the narrower the gap:
 // over the gap's sine, at most NARROWEST times), carrying off this share of a puff's heat. (Her
 // careful 0.4 rad a second makes none: scene kitchen.)
-const CAREFUL = 0.6, GUSH = 120, BIG = 1.8, JET = 1.6, NARROWEST = 3, GUSH_CARRIES = 0.25;
+export const CAREFUL = 0.6;
+const GUSH = 120, BIG = 1.8, JET = 1.6, NARROWEST = 3, GUSH_CARRIES = 0.25;
 
 export const alphaOf = (p) => Math.max(0, 0.55 * (1 - p.age / LIFE));
 

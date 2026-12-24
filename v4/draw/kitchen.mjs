@@ -24,7 +24,12 @@ import { paint as paintCloth, hull as clothHull } from "../props/cloth.mjs";
 
 export function kitchenObjects(f, cam) {
   const out = [];
-  if (f.oven) out.push({ name: "oven door", pieces: [ovenDoor(OVEN, f.oven.door).solid], draw: (ctx) => paintDoor(ctx, cam, OVEN, f.oven.door) });
+  // (A mitted hand on the door, his: the door is his too while a mitt of his touches it, as what two
+  // hold has two owners, draw/cover_order.mjs.)
+  if (f.oven) {
+    const solid = ovenDoor(OVEN, f.oven.door).solid, his = (m) => [m.owner].flat().includes("husband") && !apart(mittHull(m), solid);
+    out.push({ name: "oven door", ...((f.mitts ?? []).some(his) ? { owner: "husband" } : {}), pieces: [solid], draw: (ctx) => paintDoor(ctx, cam, OVEN, f.oven.door) });
+  }
   const food = f.food ?? null;
   for (const [name, b] of Object.entries(f.bowls ?? {})) {
     const hull = bowlHull(b), landing = food && food.into === name && !apart(foodHull(food), hull);

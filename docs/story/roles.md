@@ -224,7 +224,7 @@ camera to reflect where his attention lies."
     wall,** looking north, the whole time it films the living room. It
     keeps the central actors and the observers in frame with subtle yaws
     and a slightly tightened lens rather than cuts. In the strike, the
-    split holds the whole way through: as the cat springs to the tree,
+    split holds the whole way through: as the cat stalks to the tree,
     the camera yaws and tightens toward the tree, then reverses to bring
     the cat back to the armchair, the armchair and the tree mostly in
     frame throughout.

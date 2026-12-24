@@ -1,14 +1,17 @@
 // Scene mischief, the cat's moment (Steve 12-24): the living room, alone but for the pets, while
 // in the kitchen he goes down on his hands. The editor shows it in a box in scene the-oven's
 // picture (its `split`), from the frame his hands hit the floor; a cameraman in the living room has
-// the same cue. The cat, suddenly the star, senses his moment: already perked up on the armchair's
-// arm, he gets down off the chair, quietly, and stalks to the tree. The call sheet: what the
+// the same cue. The cat, suddenly the star, senses his moment. Everything slow (Steve 12-24: the
+// viewer takes a second to find the new box): lying on the armchair's arm, his ears prick and his head
+// scans side to side; he gets up very gently; down to the seat and the floor, more stealthily still;
+// and on the floor he hunts his way to the tree, close to the ground, a lion in the savannah. The call sheet: what the
 // director told each actor before the camera rolled. No times: each direction ends when it is true
 // in the world. Where things stand at "action" and at "cut" is its continuity
 // (mischief_continuity.mjs); its marks are mischief_marks.mjs.
 //
-//   Cat:     your moment: down off the armchair's arm onto its seat, along it, down to the floor,
-//            and on to the tree, steadily and stealthily, your eyes on the tree.
+//   Cat:     your moment, slowly: lying on the arm, ears up, scan the room; very gently up on all
+//            fours; down onto the seat, along it, down to the floor, stealthily; then hunt your way
+//            to the tree, low, your eyes on it.
 //   Dog:     lie where you are, your eyes on the tree.
 //
 //   Camera:  in your hands, in the exact middle of the living room. The cat in the middle of the
@@ -35,10 +38,12 @@ export const rolling = () => true;
 
 export const cast = {
   cat: { ...cat, steps: [
+    { do: "scans", subject: "the stand" },
+    { do: "gets up" },
     { do: "hops down", to: ON_SEAT, onto: SEAT },
     { do: "stalks", way: [SEAT_FRONT] },
     { do: "hops down", to: FLOOR },
-    { do: "stalks", way: [AT_TREE] },
+    { do: "stalks", way: [AT_TREE], hunting: true },
     { do: "eyes", subject: "the stand" },
   ] },
   dog: { ...dog, steps: [{ do: "watches", what: "tree" }] },

@@ -14,7 +14,12 @@ establishing wide, from the arrival to the tree set down on the lawn. The
 earlier tellings below use "scene" more loosely, for a whole stretch of
 the story.
 
-**The truth**, agreed with the director; where these disagree with
+**Mostly deprecated now** (Steve 12-24): the scenes v4 has filmed, their
+call sheets and v4/docs/scene-template.md, are the truth, and the director's
+later decisions there win over anything below. (The cat, for one, goes from
+the armchair to the tree slowly and stealthily, hunting, not in haste.)
+
+**The truth before v4**, agreed with the director; where these disagree with
 anything older, they win:
 
 - [characters.md](characters.md): the cast and their beats, scene by scene.

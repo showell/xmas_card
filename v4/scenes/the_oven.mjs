@@ -15,18 +15,21 @@
 //            impatient, and lean right over it to peer in; the steam in your face, recoil: your head
 //            first, then all of you, twisting away and stumbling down onto your hands; up to your
 //            hands on your knees to catch your breath, your eyes on the ground; slowly straighten;
-//            only then, to her for the mitts.
+//            only then, to her for the mitts; on with them, then back to the oven, the shorter way
+//            round, and open it wide: the turkey.
+//   (Steve 12-24: the steam has mostly gone by then, the door open all through his recoil and the mitts.)
 //   Wife:    the mitts in your hands, ready: when you see him go for the oven, back away a few
 //            steps, out of his way (you know what's coming, but there's no time to stop him, and
 //            maybe he'll learn); when the steam comes out, a gentle step away from the oven the
-//            way he stumbles, to catch him; keep your eyes on him.
+//            way he stumbles, to catch him; keep your eyes on him: his hands at the mitts and the oven,
+//            then the turkey, as you wait for him to take it out.
 //
 //   Camera:  on the tripod in the corner: keep the two of them and the oven, the steam over it; once
 //            he has the mitts, just the two of them, closer.
 //
 //   Editor:  when his hands hit the floor, scene mischief in a box in the top right (`split`).
 //
-// It ends a beat after his mitts are on. (Not yet shot: what comes after, and the split screen back to the
+// It ends a beat after he has looked in at the turkey. (Not yet shot: what comes after, and the split screen back to the
 // living room, where the cat knocks the ornaments off: Steve 12-24.)
 
 import * as husband from "../actors/husband.mjs";
@@ -35,9 +38,12 @@ import * as operator from "../crew/operator.mjs";
 import * as kitchen from "./kitchen.mjs";
 import { OPENING, ASIDE, CATCH, KEEP, MITTS_KEEP } from "./the_oven_marks.mjs";
 import { saw } from "../world/cues.mjs";
+import { inside } from "../furniture/oven.mjs";
+import { OVEN } from "../house/oven_works.mjs";
+import { MIDDLE } from "../props/turkey.mjs";
 
-// His face's height, metres (husband/size.mjs: his head about 1.8 m).
-const FACE = 1.8;
+// The turkey, roasting in the oven (props/turkey.mjs).
+const TURKEY = inside(OVEN, 0, MIDDLE.y, MIDDLE.back);
 const midpointOf = (ps) => [0, 1, 2].map((k) => ps.reduce((s, p) => s + p[k], 0) / ps.length);
 import { firstCollisionIndoors } from "../world/solids_indoors.mjs";
 import { drawIndoors } from "../draw/indoors.mjs";
@@ -50,7 +56,7 @@ export const collision = firstCollisionIndoors;
 export const rolling = () => true;
 
 export const cast = {
-  husband: { ...husband, steps: [{ do: "opens the oven", marks: OPENING, eyes: "wife", offered: "she holds out the mitts" }] },
+  husband: { ...husband, steps: [{ do: "opens the oven", marks: OPENING, eyes: "wife", offered: "she holds out the mitts", wide: true }] },
   wife: { ...wife, steps: [
     { do: "backs to", what: ["left mitt", "right mitt"], ...ASIDE, cue: saw("he goes for the oven"), react: 0.2 },
     { do: "carries to", what: ["left mitt", "right mitt"], stance: CATCH.stance, cue: saw("he opens the oven"), react: 0.25, interrupts: true },
@@ -59,9 +65,10 @@ export const cast = {
     { do: "watches", what: ["left mitt", "right mitt"], who: "husband", until: "he catches his breath", after: 0.8 },
     { do: "holds out", what: ["left mitt", "right mitt"], to: "husband", until: "he takes the mitts" },
     { do: "lets go" },
-    // (Her eyes on his hands' work, the mitts, as he fumbles them on; once they're on, up to his face.)
-    { do: "watches", who: "husband", eyes: (world) => midpointOf(world.mitts.map((m) => m.at)), until: "his mitts are on" },
-    { do: "watches", who: "husband", eyes: (world) => [world.actors.husband.x, FACE, world.actors.husband.z] },
+    // (Her eyes on his hands' work, the mitts, as he fumbles them on and opens the oven wide; then on
+    // the turkey, as she waits for him to take it out.)
+    { do: "watches", who: "husband", eyes: (world) => midpointOf(world.mitts.map((m) => m.at)), until: "the turkey shows", after: 0.3 },
+    { do: "watches", who: "husband", eyes: () => TURKEY },
   ] },
 };
 

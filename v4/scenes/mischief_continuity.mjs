@@ -1,8 +1,8 @@
 // Scene mischief's continuity: where everything is when the camera rolls, and at "cut". The living
 // room as scene to-the-kitchen left it (twelve balls on the tree, the dog lying off his bed, the cat
-// on the armchair's arm), the time since cut: he is in the kitchen. The cat has perked up before the
-// camera rolls (Steve 12-24: "The cat should already have perked up BEFORE the camera started
-// rolling"): up on his feet on the arm, alert, no longer coy, his eyes on the tree.
+// on the armchair's arm), the time since cut: he is in the kitchen. The cat still lies on the arm
+// (Steve 12-24: "When the camera starts rolling, have the cat still in a lying-down position"), no
+// longer coy, his eyes on the tree.
 //
 //   start() -> world   the world at "action"
 //   end(world) -> { cat }   at "cut"
@@ -28,7 +28,7 @@ export function start() {
     camera,
     crew: { operator: operator.start(camera) },
     actors: {
-      cat: { ...cat, alert: true, coy: false, watching: "the stand", pose: { ...cat.pose, rise: 1, turn: 0, nod: 0 } },
+      cat: { ...cat, alert: false, coy: false, watching: "the stand" },
       dog: fresh(r.actors.dog),
     },
   };

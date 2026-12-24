@@ -61,7 +61,8 @@
 //                       camera; his hands on his knees, his eyes on the ground, catching his breath,
 //                       then slowly up straight, his eyes ahead; only then, once he sees `offered`
 //                       (her holding out the mitts), he takes them and puts them on (husband/
-//                       mitts_on.mjs); his eyes on `eyes` (an actor's name: her)
+//                       mitts_on.mjs); his eyes on `eyes` (an actor's name: her); then, if `wide`,
+//                       back to the oven, and he opens it wide (opens_oven.mjs opensWide)
 //   "hurries to"        along `way` ([x, z] points) to its last, upright, his hands swinging, at
 //                       his direction's quickness, slowing for each corner (pace/corners.mjs);
 //                       there, he stops, facing as he came
@@ -80,7 +81,7 @@ import { limitsAt, quickness } from "./husband/limits.mjs";
 import { PHYSIQUE, STANDING_HIP } from "./husband/lifting_body.mjs";
 import { bringInTasks } from "./husband/bring_in/plays.mjs";
 import { decorates } from "./husband/decorate/plays.mjs";
-import { opening, recoil, steamAt, STARTLE, JERK } from "./husband/opens_oven.mjs";
+import { opening, recoil, opensWide, steamAt, STARTLE, JERK } from "./husband/opens_oven.mjs";
 import { takesMitts } from "./husband/mitts_on.mjs";
 import { DT } from "../world/clock.mjs";
 import { SPOTS } from "../world/places.mjs";
@@ -153,7 +154,13 @@ export const tasks = {
       const a = w.actors[s.eyes], last = mem.plan.frames[mem.plan.frames.length - 1];
       mem.taking = true; mem.t = 0; mem.plan = takesMitts(last, w.mitts, [a.x, a.z], [a.x, 1.6, a.z]);
     }
-    if (mem.taking && mem.t > mem.plan.seconds + 1e-9) return { done: true };
+    // His mitts on, if told (`wide`), back to the oven to open it wide (opens_oven.mjs opensWide).
+    if (mem.taking && !mem.widening && mem.t > mem.plan.seconds + 1e-9) {
+      if (!s.wide) return { done: true };
+      const last = mem.plan.frames[mem.plan.frames.length - 1];
+      mem.widening = true; mem.t = 0; mem.plan = opensWide(last, s.marks, w.mitts, mem.plan.onHands);
+    }
+    if (mem.widening && mem.t > mem.plan.seconds + 1e-9) return { done: true };
     // (Past its end, he holds its last frame, waiting.)
     const P = mem.plan, u = Math.min(mem.t, P.seconds);
     const p = P.at(u), f = p.frame, head = eyesOn(me, view, f.eyes);
