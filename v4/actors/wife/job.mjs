@@ -5,11 +5,13 @@
 // kitchen jobs are each one of these (feeds_cat.mjs, clears_up.mjs, ...).
 //
 //   job(gait, spec) -> task(me, view, s, mem)
-//     spec(me, view, s) -> { stance [x, z], facing, via? [[x, z]] (on the way), carry?(me) -> { hands
-//       [left, right] (world points, as she walks), ...things (what they hold, where) }, moves(me, view)
-//       -> hand_plan.mjs moves (from her hands as they come: carrying, else hanging), holds? (true:
-//       her hands stay where the last move leaves them, what they hold still in them) }
-//   play(me, mem, holds) -> decision   the planned handwork's next frame (`mem.frames`, `mem.k`)
+//     spec(me, view, s) -> { stance? [x, z] (none: where she stands), facing, via? [[x, z]] (on the way),
+//       carry?(me) -> { hands [left, right] (world points, as she walks), ...things (what they hold,
+//       where) }, moves(me, view) -> hand_plan.mjs moves (from her hands as they come: carrying, else
+//       hanging), free? (her left hand hangs free all through, at her side as she bends), holds?
+//       (true: her hands stay where the last move leaves them, what they hold still in them) }
+//   play(me, mem, holds) -> decision   the planned handwork's next frame (`mem.frames`, `mem.k`): her
+//                            hands, bend, head and mouth, and what the frame carries
 //   WALK                     her walking speed, m/s
 
 import { followPath } from "../../pace/follow_path.mjs";
@@ -21,8 +23,8 @@ export const WALK = 1.1;
 
 export function play(me, mem, holds = false) {
   const f = mem.frames[mem.k++], last = mem.k >= mem.frames.length;
-  const { hands, bend, headTilt, events, sounds, ...things } = f;
-  return { walk: { speed: 0, heading: me.heading }, pose: { ...(last && !holds ? { hands: 0 } : handsPose(me, hands)), ...bend, headTilt }, poseRates: PLANNED, ...things, events: events ?? [], sounds: sounds ?? [], done: last, keep: last };
+  const { hands, bend, headTilt, events, sounds, mouth, ...things } = f;
+  return { walk: { speed: 0, heading: me.heading }, pose: { ...(last && !holds ? { hands: 0 } : handsPose(me, hands)), ...bend, headTilt, mouth: mouth ?? 0 }, poseRates: PLANNED, ...things, events: events ?? [], sounds: sounds ?? [], done: last, keep: last };
 }
 
 export const job = (gait, spec) => (me, view, s, mem) => {
@@ -32,6 +34,7 @@ export const job = (gait, spec) => (me, view, s, mem) => {
     const { hands, ...things } = j.carry(me);
     return { pose: { ...handsPose(me, hands, ELBOWS.down), lean: 0, hip: 52, headTilt: 0.1 }, poseRates: PLANNED, ...things };
   };
+  if (!mem.there && !j.stance) mem.there = true;
   if (!mem.there) {
     mem.points = mem.points ?? [...(j.via ?? []), j.stance];
     const out = followPath(me, mem.points, mem, WALK, gait);
@@ -44,7 +47,7 @@ export const job = (gait, spec) => (me, view, s, mem) => {
   }
   if (!mem.frames) {
     const rest = restOf(me, STANDING_BEND), c = j.carry?.(me);
-    mem.frames = handPlan(me, { hands: c ? c.hands : rest, bend: STANDING_BEND, headTilt: c ? 0.1 : 0 }, j.moves(me, view));
+    mem.frames = handPlan(me, { hands: c ? c.hands : j.free ? [null, rest[1]] : rest, bend: STANDING_BEND, headTilt: c ? 0.1 : 0 }, j.moves(me, view));
     mem.k = 0;
   }
   return play(me, mem, j.holds);

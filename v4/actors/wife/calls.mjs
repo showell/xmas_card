@@ -9,10 +9,9 @@
 //   calls(gait) -> tasks
 //     "calls" { words, facing, sound }   sound: the name it is heard by ("she calls him")
 
-import { turnedTo } from "../../pace/turning.mjs";
 import { DT } from "../../world/clock.mjs";
-import { toWorld, handsPose, restOf, STANDING_BEND, PLANNED } from "./hands.mjs";
-import { handPlan } from "./hand_plan.mjs";
+import { toWorld, STANDING_BEND } from "./hands.mjs";
+import { job } from "./job.mjs";
 
 const BEAT = 0.5, PER_WORD = 0.3;
 // Her hands cupped round her mouth, each a little to its side and forward: [forward, up, right] of
@@ -21,25 +20,17 @@ const CUPPED = [[0.15, 1.12, -0.07], [0.15, 1.12, 0.07]], SYLLABLES = 4;
 
 export const sayingTime = (words) => BEAT + PER_WORD * words.split(/\s+/).length;
 
-export const calls = () => ({
-  calls(me, view, s, mem) {
-    if (!mem.facing) {
-      if (!turnedTo(me, s.facing, 0.03, 0.1)) return { walk: { speed: 0, heading: s.facing }, pose: { hands: 0, lean: 0, hip: 52, headTilt: 0 }, poseRates: PLANNED };
-      mem.facing = true;
-    }
-    if (!mem.frames) {
-      const rest = restOf(me, STANDING_BEND), says = sayingTime(s.words);
-      const cupped = CUPPED.map((p) => toWorld(me, p));
+export const calls = (gait) => ({
+  calls: job(gait, (me, view, s) => ({
+    facing: s.facing,
+    moves: (me2) => {
+      const cupped = CUPPED.map((p) => toWorld(me2, p));
       let k = 0;
-      mem.frames = handPlan(me, { hands: rest, bend: STANDING_BEND, headTilt: 0 }, [
-        { left: cupped[0], right: cupped[1], headTilt: -0.1, at: () => ({ says: { words: s.words, by: "wife" }, sounds: [{ name: s.sound, at: [me.x, me.z], loud: true }], events: [{ name: s.sound }] }) },
-        { left: cupped[0], right: cupped[1], seconds: says, bend: STANDING_BEND, during: () => ({ mouth: Math.abs(Math.sin(Math.PI * SYLLABLES * DT * k++)) }) },
+      return [
+        { left: cupped[0], right: cupped[1], headTilt: -0.1, at: () => ({ says: { words: s.words, by: "wife" }, sounds: [{ name: s.sound, at: [me2.x, me2.z], loud: true }], events: [{ name: s.sound }] }) },
+        { left: cupped[0], right: cupped[1], seconds: sayingTime(s.words), bend: STANDING_BEND, during: () => ({ mouth: Math.abs(Math.sin(Math.PI * SYLLABLES * DT * k++)) }) },
         { left: "rest", right: "rest", bend: STANDING_BEND, headTilt: 0, during: () => ({ mouth: 0 }), at: () => ({ says: { off: true } }) },
-      ]);
-      mem.k = 0;
-    }
-    const f = mem.frames[mem.k++], last = mem.k >= mem.frames.length;
-    const { hands, bend, headTilt, events, sounds, mouth, ...things } = f;
-    return { walk: { speed: 0, heading: me.heading }, pose: { ...(last ? { hands: 0 } : handsPose(me, hands)), ...bend, headTilt, mouth: mouth ?? 0 }, poseRates: PLANNED, ...things, events: events ?? [], sounds: sounds ?? [], done: last, keep: last };
-  },
+      ];
+    },
+  })),
 });

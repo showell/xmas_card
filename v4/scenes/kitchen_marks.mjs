@@ -61,7 +61,6 @@ const ovenFront = OVEN.at[1] - OVEN_SIZE.deep / 2;
 // open, are all within hers, and her head, bent deepest, stays a hand west of the steam's edge.)
 // (She comes up to it from behind, straight in, and stops a few centimetres short.)
 export const AT_OVEN = { stance: [OVEN.at[0] - OVEN_SIZE.door.across / 2 - 0.35, ovenFront - 0.4], facing: 0.3 };
-const DOORWAY = PLAN.openings.kitchen, DOORWAY_B = DOORWAY.b;
 // Toward him, through the wall: he is by the tree, in the living room's north-east corner, almost
 // due east of her (Steve 12-23: calling toward the doorway, "she's technically facing the wrong
 // way"); on the split screen, toward his half.
@@ -70,7 +69,7 @@ export const CALLING = headingTo(AT_OVEN.stance, SPOTS["the stand"]);
 // (So that she calls him a moment after he has hung the twelfth ball, beside her in the split screen,
 // and stepped back from his work: the story's "only then does the turkey call come"
 // (docs/story/characters.md); tests/decorating.test.mjs holds the order. She has the cat's food
-// down at about 7.4 s, and waits on the turkey.)
+// down at about 7.7 s and the tin in the bin by 14.5 s, and wipes the counter till it buzzes.)
 export const TIMER = 19.5;
 
 // Her chores while the turkey finishes: the tin and its lid into the bin (from her place at it, south-

@@ -17,12 +17,12 @@ import * as operator from "../crew/operator.mjs";
 import { shut } from "../house/oven_works.mjs";
 import { inHand } from "../props/tin.mjs";
 import { toWorld, handsPose, restOf, STANDING_BEND, ELBOWS } from "../actors/wife/hands.mjs";
-import { CARRY } from "../actors/wife/feeds_cat.mjs";
+import { CARRY } from "../actors/wife/handles.mjs";
 import { BOWLS, START, TIMER, CAMERA, CLOTH, MITTS } from "./kitchen_marks.mjs";
 
 export function start() {
   const camera = CAMERA(), me = { ...wife.start("by the oven", START.heading), x: START.at[0], z: START.at[1], speed: START.speed, at: null };
-  const hand = toWorld(me, CARRY);
+  const hand = toWorld(me, CARRY[0]);
   me.pose = { ...me.pose, lean: 0, hip: 52, headTilt: 0.15, ...handsPose(me, [hand, restOf(me, STANDING_BEND)[1]], ELBOWS.down) };
   return {
     door: { angle: 0, omega: 0, push: 0 },
