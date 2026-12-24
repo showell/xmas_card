@@ -7,16 +7,19 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { run } from "../world/sim.mjs";
 import * as scene from "../scenes/kitchen.mjs";
-import { BOWLS, FEEDING } from "../scenes/kitchen_marks.mjs";
-import { PLAN } from "../world/plan.mjs";
+import { FEEDING } from "../scenes/kitchen_marks.mjs";
 import { roomAt } from "../world/places.mjs";
-import { rig } from "../world/robot_rig.mjs";
+import { rig, armsOf } from "../world/robot_rig.mjs";
 import { robotPose } from "../world/robot_pose.mjs";
 import { SCALE, HEIGHT } from "../actors/wife/size.mjs";
 import { lens, pane } from "../crew/tripod.mjs";
 import { project } from "../crew/projection.mjs";
 import { paintOrderIndoors } from "../draw/indoors.mjs";
 import { decoratingFor } from "../actors/husband/decorate/plays.mjs";
+import { handleAt } from "../furniture/fridge.mjs";
+import { FRIDGE } from "../house/fridge_door.mjs";
+import { inHand } from "../props/tin.mjs";
+import { inside } from "../props/bowl.mjs";
 import { DECORATING } from "../scenes/decorating_marks.mjs";
 
 const take = run(scene), F = take.frames;
@@ -33,16 +36,37 @@ test("Steve: \"the kitchen setup has to be shorter than the amount of time that 
   assert.ok(setup < 10 * each, `her setup takes ${setup.toFixed(1)} s; ten ornaments, ${(10 * each).toFixed(1)} s`);
 });
 
-test("Steve: \"The scene starts with the dog's food bowl already on the counter ... she is in the process of walking from the fridge to the counter with cat food in her hand. The cat food bowl should already be on the counter\"", () => {
-  const f = F[0], w = her(f), fridge = PLAN.fixtures.find((p) => p.kind === "fridge");
+// Her hands as her rig draws them, [left, right].
+const handsOf = (f) => armsOf(her(f), robotPose("wife", her(f), SCALE), SCALE).map((a) => a.hand);
+const near = (p, q, d) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) <= d;
+// (A hand on a thing: within 2 cm of where it holds it.)
+const ON = 0.02;
+
+test("Steve: \"have the scene start with her left hand on the fridge handle and the fridge slightly ajar (open enough so light peeks out but not open enough that we need detail for the inside). She should have the cat tin in her right hand\"", () => {
+  const f = F[0], w = her(f), [left, right] = handsOf(f);
   assert.equal(roomAt([w.x, w.z]), "kitchen");
-  assert.ok(w.speed > 0.5, "she isn't walking at action");
-  // On her way: heading for her place at the counter, the fridge behind her.
-  const ahead = [Math.sin(w.heading), Math.cos(w.heading)], to = [FEEDING.stance[0] - w.x, FEEDING.stance[1] - w.z], from = [w.x - fridge.at[0], w.z - fridge.at[1]];
-  assert.ok((ahead[0] * to[0] + ahead[1] * to[1]) / Math.hypot(...to) > 0.95 && ahead[0] * from[0] + ahead[1] * from[1] > 0, "she isn't on her way from the fridge to the counter");
+  // Slightly ajar: open, its edge out from the fridge's front by less than a hand's breadth (15 cm).
+  assert.ok(f.fridge.door > 0 && 0.75 * Math.sin(f.fridge.door) < 0.15, `the fridge isn't slightly ajar: ${f.fridge.door} rad`);
+  assert.ok(near(left, handleAt(FRIDGE, f.fridge.door, FEEDING.door.grip), ON), "her left hand isn't on the fridge's handle");
+  assert.ok(near(f.tin.at, inHand(right), ON) && !f.tin.open, "the tin, shut, isn't in her right hand");
+  // (The pets' bowls already on the counter, the dog's filled: Steve 12-23.)
   assert.equal(f.bowls.dog.food, "kibble");
   assert.equal(f.bowls.cat.food, null);
-  assert.ok(!f.tin.open && f.tin.at[1] > BOWLS.cat.at[1] + 0.05, "the tin isn't in her hand, shut");
+});
+
+test("Steve: \"Somewhat fluidly she should shut the fridge with her left hand while she swings her right hand so that the tin is above the bowl\": one move, where she stands, the door shut by her hand on its handle, the tin over the bowl as it shuts", () => {
+  const shut = when("she shuts the fridge"), bowl = inside(F[0].bowls.cat), from = (f) => Math.hypot(f.tin.at[0] - bowl[0], f.tin.at[2] - bowl[2]);
+  assert.ok(shut > 0, "she never shuts the fridge");
+  for (let i = 1; i <= shut; i++) {
+    const f = F[i], was = F[i - 1];
+    assert.ok(f.fridge.door < was.fridge.door || f.fridge.door === 0, `the door stops short at ${f.t} s`);
+    assert.ok(from(f) < from(was), `the tin stops short of the bowl at ${f.t} s`);
+    assert.ok(near(handsOf(f)[0], handleAt(FRIDGE, f.fridge.door, FEEDING.door.grip), ON), `her left hand is off the handle at ${f.t} s`);
+    assert.ok(Math.hypot(her(f).x - her(F[0]).x, her(f).z - her(F[0]).z) < 0.01, `she steps at ${f.t} s`);
+  }
+  assert.equal(F[shut].fridge.door, 0);
+  assert.ok(from(F[shut]) < F[0].bowls.cat.radius && F[shut].tin.at[1] > bowl[1], "the tin isn't over the bowl as the door shuts");
+  for (const f of F.slice(shut)) assert.equal(f.fridge.door, 0, `the fridge opens again at ${f.t} s`);
 });
 
 test("Steve: \"She efficiently opens the cat food tin and plops it into the cat bowl\": open first, then the food in the cat's bowl; the tin and its lid set down, and later in the bin", () => {

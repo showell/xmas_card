@@ -1,5 +1,5 @@
-// Scene kitchen, the turkey's call: from her walking from the fridge to the
-// counter with the cat's food, to her calling him in to help with the oven.
+// Scene kitchen, the turkey's call: from her shutting the fridge, the cat's
+// food in her hand, to her calling him in to help with the oven.
 // The left half of a split screen (Steve 12-23: "This will happen in a split
 // screen"), from the moment scene decorating splits it (its `split`): at the
 // same time, in the living room, he hangs the ornaments, and her setup must be
@@ -13,10 +13,12 @@
 // stand at "action" and at "cut" is its continuity (kitchen_continuity.mjs);
 // its marks are kitchen_marks.mjs.
 //
-//   Wife:    you've just taken the cat's food out of the fridge, and you're on
-//            your way to the counter with it, where the cat's bowl is (the dog's
-//            is there too, filled). Open the tin and plop it into the cat's bowl,
-//            and set it down. You don't rush, but you're efficient. Then clear
+//   Wife:    you've just taken the cat's food out of the fridge: you're at the
+//            counter beside it, where the cat's bowl is (the dog's is there too,
+//            filled), your left hand on the fridge's handle, its door still
+//            ajar, the tin in your right hand. Shut the fridge as you swing the
+//            tin over the cat's bowl, all one move; open the tin and plop it into
+//            the bowl, and set it down. You don't rush, but you're efficient. Then clear
 //            up (the tin and its lid in the bin), and wipe the counter till the
 //            timer buzzes. When the
 //            oven's timer buzzes, see to it: shut it off, and open the oven
@@ -49,14 +51,14 @@ import { step as stepFood } from "../props/food.mjs";
 import { step as stepTin } from "../props/tin.mjs";
 import { firstCollisionIndoors } from "../world/solids_indoors.mjs";
 import { drawIndoors } from "../draw/indoors.mjs";
-import { tin, lid, plop, oven, mitts, cloth, says } from "../world/effects.mjs";
+import { tin, lid, plop, oven, mitts, cloth, fridge, says } from "../world/effects.mjs";
 
 export const name = "kitchen";
 export const draw = drawIndoors;
 // The split screen's left half, alone or beside scene decorating (draw/split.mjs).
 export const half = "left";
 export const free = [stepOven, stepSteam, stepFood, stepTin];
-export const effects = { tin, lid, plop, oven, mitts, cloth, says };
+export const effects = { tin, lid, plop, oven, mitts, cloth, fridge, says };
 export const collision = firstCollisionIndoors;
 export const rolling = () => true;
 
@@ -69,8 +71,8 @@ export const cast = {
   wife: { ...wife, steps: [
     { do: "feeds the cat", marks: FEEDING },
     // Her chores while the turkey finishes (Steve 12-23: never "completely frozen in time").
-    { do: "picks up", what: ["tin", "lid"], stance: FEEDING.stance, facing: FEEDING.facing, edge: FEEDING.edge },
-    { do: "throws away", what: ["tin", "lid"], ...AT_BIN, into: BIN },
+    { do: "picks up", what: ["lid", "tin"], stance: FEEDING.stance, facing: FEEDING.facing, edge: FEEDING.edge },
+    { do: "throws away", what: ["lid", "tin"], ...AT_BIN, into: BIN },
     { do: "wipes the counter", ...WIPING, until: BUZZ },
     { do: "sees to the oven", marks: AT_OVEN, cue: heard(BUZZ), react: 0.3 },
     { do: "calls", words: WORDS, facing: CALLING, sound: CALL },

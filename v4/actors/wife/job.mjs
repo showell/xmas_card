@@ -6,8 +6,10 @@
 //
 //   job(gait, spec) -> task(me, view, s, mem)
 //     spec(me, view, s) -> { stance? [x, z] (none: where she stands), facing, via? [[x, z]] (on the way),
-//       carry?(me) -> { hands [left, right] (world points, as she walks), ...things (what they hold,
-//       where) }, moves(me, view) -> hand_plan.mjs moves (from her hands as they come: carrying, else
+//       carry?(me) -> { hands [left, right] (world points, as she walks), bend? (her bend with them
+//       there: standing, if it doesn't say), elbows? (her elbows' ways with them there, [left, right],
+//       where her handwork starts), ...things (what they hold, where) }, moves(me, view) ->
+//       hand_plan.mjs moves (from her hands as they come: carrying, else
 //       hanging), free? (her left hand hangs free all through, at her side as she bends), holds?
 //       (true: her hands stay where the last move leaves them, what they hold still in them), turns? (true:
 //       her handwork starts as she turns to face its way, not after; with no `facing`, she stays as she
@@ -27,16 +29,16 @@ export const WALK = 1.1;
 
 export function play(me, mem, holds = false, heading = me.heading, elbow) {
   const f = mem.frames[mem.k++], last = mem.k >= mem.frames.length;
-  const { hands, bend, headTilt, events, sounds, mouth, ...things } = f;
-  return { walk: { speed: 0, heading }, pose: { ...(last && !holds ? { hands: 0 } : handsPose(me, hands, elbow)), ...bend, headTilt, mouth: mouth ?? 0 }, poseRates: PLANNED, ...things, events: events ?? [], sounds: sounds ?? [], done: last, keep: last };
+  const { hands, bend, headTilt, events, sounds, mouth, elbows, ...things } = f;
+  return { walk: { speed: 0, heading }, pose: { ...(last && !holds ? { hands: 0 } : handsPose(me, hands, elbows ?? elbow)), ...bend, headTilt, mouth: mouth ?? 0 }, poseRates: PLANNED, ...things, events: events ?? [], sounds: sounds ?? [], done: last, keep: last };
 }
 
 export const job = (gait, spec) => (me, view, s, mem) => {
   const j = (mem.spec = mem.spec ?? spec(me, view, s));
   const holding = () => {
     if (!j.carry) return { pose: { hands: 0, lean: 0, hip: 52, headTilt: 0 }, poseRates: PLANNED };
-    const { hands, ...things } = j.carry(me);
-    return { pose: { ...handsPose(me, hands, ELBOWS.down), lean: 0, hip: 52, headTilt: 0.1 }, poseRates: PLANNED, ...things };
+    const { hands, bend = STANDING_BEND, elbows, ...things } = j.carry(me);
+    return { pose: { ...handsPose(me, hands, ELBOWS.down), ...bend, headTilt: 0.1 }, poseRates: PLANNED, ...things };
   };
   if (!mem.there && !j.stance) mem.there = true;
   if (!mem.there) {
@@ -54,7 +56,7 @@ export const job = (gait, spec) => (me, view, s, mem) => {
   }
   if (!mem.frames) {
     const rest = restOf(me, STANDING_BEND), c = j.carry?.(me);
-    mem.frames = handPlan(me, { hands: c ? c.hands : j.free ? [null, rest[1]] : rest, bend: STANDING_BEND, headTilt: c ? 0.1 : 0 }, j.moves(me, view));
+    mem.frames = handPlan(me, { hands: c ? c.hands : j.free ? [null, rest[1]] : rest, bend: c?.bend ?? STANDING_BEND, headTilt: c ? 0.1 : 0, elbows: c?.elbows }, j.moves(me, view));
     mem.k = 0;
   }
   return play(me, mem, j.holds, j.turns ? (j.facing ?? me.heading) : me.heading, j.elbows);

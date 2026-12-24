@@ -10,7 +10,8 @@
 //   ARM                                   her reach, metres
 //   toWorld(me, [f, u, s]) -> [x, y, z]   a point of her own frame (forward, up, right) in the world
 //   handsPose(me, [left, right], elbow?) -> pose numbers   her hands at those points (null: hanging),
-//                                         her elbows the way `elbow` says (ELBOWS; out if not given)
+//                                         her elbows the way `elbow` says (ELBOWS; out if not given; a
+//                                         pair [left, right], each its own way)
 //   ELBOWS                                { down, out }
 //   bendFor(me, [left, right]) -> { lean, hip }   the least bend that reaches them; throws if none does
 //   restOf(me, bend) -> [left, right]     where her hands hang, bent so (where a plan ends, so her rig's
@@ -46,7 +47,7 @@ export function handsPose(me, hands, elbow = ELBOWS.out) {
   hands.forEach((h, i) => {
     if (!h) { Object.assign(pose, { [`h${i}free`]: 1 }); return; }
     const [f, u, s] = inFrame(me, h);
-    const [ef, eu, es] = elbow, side = i === 0 ? -1 : 1;
+    const [ef, eu, es] = Array.isArray(elbow[0]) ? elbow[i] : elbow, side = i === 0 ? -1 : 1;
     Object.assign(pose, { [`h${i}x`]: f * UNITS, [`h${i}y`]: -u * UNITS, [`h${i}s`]: s * UNITS, [`h${i}w`]: 0, [`h${i}free`]: 0, [`h${i}ex`]: ef, [`h${i}ey`]: eu, [`h${i}es`]: es * side, [`h${i}elbow`]: null });
   });
   return pose;
