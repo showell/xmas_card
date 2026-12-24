@@ -18,7 +18,8 @@
 //           or { x, y, s, w, elbow } (forward, up negative, side; w 0 to 1, the
 //           elbow wrapped out and over what the hand holds; elbow, if given,
 //           the way the elbow goes, [forward, up, side]; elbowAt, if given,
-//           where the elbow is, [forward, up negative, side]) }, lengths in his units
+//           where the elbow is, [forward, up negative, side]),
+//           tuck: [left, right] 0 .. 1, a hanging hand tucked in (TUCKED) }, lengths in his units
 //
 //   rig(o, pose, k) -> { at, upper, torsoAt, headAt, head, torso, legs, arms, neck }
 //   armsOf(o, pose, k) -> arms   his arms alone (as rig's), for a plan that needs only them
@@ -90,23 +91,28 @@ export function rig(o, pose, k) {
   return { at, upper, torsoAt, headAt, head, torso, legs, arms: armsIn(F, pose), neck };
 }
 
+// A hanging hand tucked in (pose.tuck, 0 .. 1 a hand, left first), as a person passing a doorway
+// tucks in an arm: before the waist, a little to its own side, its elbow down at the side.
+const TUCKED = { x: 18, y: -62, s: 2, elbow: [0, -1, -0.3] };
+
 // The arms: shoulder to hand, in three dimensions; a hand hangs, swinging
-// with the stride, or goes where his pose puts it.
+// with the stride (tucked in by `pose.tuck`), or goes where his pose puts it.
 function armsIn({ S, upper }, pose) {
   const shoulder = shoulderOf(pose);
   return [-1, 1].map((side, i) => {
-    const hand = (pose.hands ?? [])[i];
-    const swing = pose.armSwing ? pose.armSwing * (i === 0 ? 1 : -1) : 0;
+    const hand = (pose.hands ?? [])[i], tuck = hand ? 0 : pose.tuck?.[i] ?? 0, mix = (a, b) => a + (b - a) * tuck;
+    const swing = pose.armSwing ? pose.armSwing * (i === 0 ? 1 : -1) * (1 - tuck) : 0;
     // Hanging: nearly straight down, its hand 4 units short of the arm's length below the shoulder.
-    const target = hand ? { x: hand.x, y: hand.y } : { x: shoulder.f + swing * 14, y: -shoulder.u + S.upper + S.fore - 4 };
-    const s = hand?.s ?? side * (S.shoulder + 4);
+    const target = hand ? { x: hand.x, y: hand.y } : { x: mix(shoulder.f + swing * 14, TUCKED.x), y: mix(-shoulder.u + S.upper + S.fore - 4, TUCKED.y) };
+    const s = hand?.s ?? side * mix(S.shoulder + 4, TUCKED.s);
     // The elbow goes out to his side and behind; wrapped (w), out and down round what the hand
     // holds; reaching across his middle, forward and down, clear of his chest.
     const w = hand?.w ?? 0, across = Math.max(0, Math.min(1, (-s * side) / S.shoulder));
     const back = [-0.5 + 0.5 * w, -0.2 - 0.8 * w, side * (1 + 0.1 * w)], hint = back.map((v, j) => v + ([0.8, -0.2, side * 1.2][j] - v) * across);
     // Told the way round what it holds, unless it reaches across his middle.
     const round = hand?.elbow ?? null;
-    const way = round ? round.map((v, j) => v + (hint[j] - v) * across) : hint;
+    const tucked = [TUCKED.elbow[0], TUCKED.elbow[1], side * TUCKED.elbow[2]];
+    const way = round ? round.map((v, j) => v + (hint[j] - v) * across) : tuck ? hint.map((v, j) => v + (tucked[j] - v) * tuck) : hint;
     // A robot's forearm extends (Steve: "industrial robots often have
     // extendible arms"): a hold past his arm draws it longer, up to
     // FOREARM_REACH times its length.

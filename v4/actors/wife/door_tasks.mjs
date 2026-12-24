@@ -20,6 +20,7 @@ import { wrap, dirOf } from "../../world/ground.mjs";
 import { clamp } from "../../world/numbers.mjs";
 import { DT } from "../../world/clock.mjs";
 import { SPOTS } from "../../world/places.mjs";
+import { PLAN } from "../../world/plan.mjs";
 import { brakingSpeed } from "../../pace/braking.mjs";
 import { turnedTo } from "../../pace/turning.mjs";
 import { guide, HINGE } from "../../house/door_opening.mjs";
@@ -33,6 +34,10 @@ const STEP = 0.9;
 const SHUT = { target: -0.15, gains: { stiffness: 5, damping: 3.5, most: 4 } };
 // How far forward she leans to look out, radians.
 const LEAN = 0.3;
+// Her left arm tucked in (world/robot_rig.mjs) within TUCK metres of the doorway's plane, and
+// hanging free from TUCK + EASE_IN on ("at the door" is 0.88 m in: free there).
+const TUCK = 0.6, EASE_IN = 0.25;
+const tuckAt = (me) => clamp((TUCK + EASE_IN - Math.abs(me.z - PLAN.door.z)) / EASE_IN, 0, 1);
 
 export const doorTasks = (gait) => ({
   // Her hand on the knob, she pulls the door open to `release` (radians,
@@ -52,7 +57,8 @@ export const doorTasks = (gait) => ({
   // A step or two straight ahead or straight back, facing out (never
   // turning), to where the spot `to` lies along her line; `reach`, her hand
   // out as she goes (0 .. 1). She lets go of the knob to step (the door, at
-  // rest, stays).
+  // rest, stays). Near the doorway she tucks her left arm in, clear of its
+  // east jamb (Steve 12-24: keep her path, tuck the arm in).
   "steps"(me, view, s) {
     me.holdingKnob = false;
     const [dx, dz] = dirOf(me.doorHeading), to = SPOTS[s.to], look = watchesDog(me, view.world);
@@ -60,7 +66,7 @@ export const doorTasks = (gait) => ({
     const speed = Math.abs(left) > 0.02 ? Math.sign(left) * Math.min(STEP, brakingSpeed(gait.decel, Math.abs(left))) : 0;
     const done = Math.abs(left) <= 0.02 && Math.abs(me.speed) < 0.02 && Math.abs(wrap(me.heading - me.doorHeading)) < 0.08;
     if (done) me.at = s.to;
-    return { walk: { speed, heading: me.doorHeading }, pose: { reach: s.reach ?? 0, lean: 0, headTurn: look.headTurn, headTilt: look.headTilt }, done };
+    return { walk: { speed, heading: me.doorHeading }, pose: { reach: s.reach ?? 0, lean: 0, tuck: tuckAt(me), headTurn: look.headTurn, headTilt: look.headTilt }, done };
   },
   // She squares up on the spot to face `heading` (radians; her line out
   // through the doorway if none), a small turn, watching the dog.

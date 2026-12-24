@@ -56,16 +56,18 @@
 // event): when the engine cuts, her hand is on the knob; when the tree is
 // off the truck, the dog lies on his mark, and she has shut the door.
 //
-// It ends with the truck parked, the tree on the ground, him standing by
-// it, taking his break, the dog by the driveway, his eyes on the tree, the
-// door shut, the cat on the living room floor and her back in the kitchen.
+// The cut is on his sigh (Steve 12-24: "Once the sigh is complete, you can
+// indeed wait a very small beat before the cut"): it ends with the truck
+// parked, the tree on the ground, him standing by it, the dog by the
+// driveway, his eyes on the tree, the door shut, the cat on the living room
+// floor and her inside, off camera, on her way back to the kitchen.
 //
 // The scene, as the sim reads it (world/sim.mjs):
 //   name                          "truck-arrival"
 //   cast, crew                    each actor's module and its `steps`, the call sheet
 //   continuity                    the world at "action" and at "cut" (truck_arrival_continuity.mjs)
 //   primary(world) -> name        who chooses first this frame
-//   settled(world) -> bool        all done and still: the director calls cut a second on
+//   settled(world) -> bool        his sigh is done: the director calls cut `hold` seconds on
 //   camera                        the establishing wide, as a lens (truck_arrival_marks.mjs WIDE)
 //   rolling(frame, cam) -> bool   whether the movie has started (truck_arrival_marks.mjs)
 //   retakes                       at each event, what should already have happened
@@ -161,8 +163,9 @@ export const crew = {
     // The door shut: slowly leave it out, and only just.
     { do: "frames", keep: ["husband", "tree"], also: ["dog"], upTo: [DOOR], ease: 3.0, until: saw("the tree is off the truck") },
     // Once the tree is off the truck, the dog's a star too: keep him in. He drags it toward the door,
-    // into the middle of the frame, the truck sliding out of it.
-    { do: "frames", keep: ["husband", "tree", "dog"], upTo: [DOOR], follows: 0.5, ease: 3.0 },
+    // into the middle of the frame, the truck sliding out of it; the door's last sliver is gone by the
+    // cut on his sigh (a quicker ease than the door's own: tests/camera.test.mjs).
+    { do: "frames", keep: ["husband", "tree", "dog"], upTo: [DOOR], follows: 0.5, ease: 2.0 },
   ] },
 };
 
@@ -185,11 +188,9 @@ export function primary(world) {
   return world.actors.wife.step > 0 && world.actors.wife.step < cast.wife.steps.length ? "wife" : "husband";
 }
 
-// Settled when every direction is done, everyone has come to rest and the
-// camera has framed its last mark.
+// Settled the moment his sigh is done (his last direction), whatever else is still moving;
+// the director's beat after it, seconds (Steve 12-24: "a very small beat").
 export function settled(world) {
-  const a = world.actors, done = (n) => a[n].step >= cast[n].steps.length;
-  const still = Object.values(a).every((x) => Math.abs(x.speed) < 0.02);
-  const framed = world.crew.operator.step === crew.operator.steps.length - 1 && world.crew.operator.framed;
-  return done("husband") && done("wife") && done("dog") && done("cat") && world.door.angle === 0 && world.tree.resting && still && framed;
+  return world.actors.husband.step >= cast.husband.steps.length;
 }
+export const hold = 0.4;

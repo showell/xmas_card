@@ -29,8 +29,8 @@ const LET_GO = 0.2, STRAIGHTEN = 0.6;
 // At his break his eyes go to the dog (his direction's `looking`), a beat for them to find him (LOOK,
 // seconds; his head turns at most poseRates' 3 radians a second: limits.mjs); then his sigh: his
 // shoulders slump this far forward, radians, and his antenna droops this far (0 up .. 1 down), over
-// SIGH seconds; then he holds it a beat (HOLD), seconds.
-const LOOK = 0.4, DROOP = 0.6, SIGH = 1.0, HOLD = 0.4;
+// SIGH seconds, and his break is done (the director's beat before the cut is the scene's `hold`).
+const LOOK = 0.4, DROOP = 0.6, SIGH = 1.0;
 export const SLUMP = 0.1;
 
 // Square to the tree, facing it: the heading across its length toward it, from hips [x, z].
@@ -51,7 +51,7 @@ export function letsGo(last, tree, walked, emit) {
   const turned = LET_GO + 2 * TURN_STEP;
   let landed = false, sighFrom = null;
   const openHand = add(last.hands[1], [0, 0.1, 0]);
-  for (let s = DT; !landed || sighFrom === null || s <= sighFrom + LOOK + SIGH + HOLD; s += DT) {
+  for (let s = DT; !landed || sighFrom === null || s <= sighFrom + LOOK + SIGH; s += DT) {
     if (!landed && s > LET_GO) drop.step();
     const sounds = [];
     if (!landed && drop.landed()) { landed = true; sounds.push({ name: "the tree thumps down", at: drop.pivot, loud: false }); }

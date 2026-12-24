@@ -45,6 +45,7 @@ import { lowest, ends, pointAt, stationNearest, LENGTH } from "../props/tree.mjs
 import * as scene from "../scenes/truck_arrival.mjs";
 import { quickness, limitsAt } from "../actors/husband/limits.mjs";
 import { SLUMP } from "../actors/husband/drag_let_go.mjs";
+import { THICK } from "../house/slabs.mjs";
 
 const take = run(scene), F = take.frames;
 // Top speeds and turn rates, a little over each body's limits.
@@ -445,7 +446,23 @@ test("the cat never spins round on the sill: he lies facing along it, and twists
   assert.ok(Math.abs(wrap(c.heading - Math.atan2(c.x - from[0], c.z - from[1]))) < 0.2, "he lands facing the way he leapt");
 });
 
-test("it ends as the next scene starts: parked, the tree dropped, him taking his break by it, the dog by the driveway, his eyes on the tree, the door shut, the cat on the living room floor, her in the kitchen", () => {
+test("Steve: her arms never pass into the front doorway's jambs: stepping out and back in, she tucks her left arm in (her path as it was)", () => {
+  // (An arm is drawn 8 of her units across, draw/robot/limbs.mjs: its surface, by the wall's thickness;
+  // from the middle of her upper arm on, what the tuck moves. Her shoulder is where her path puts it,
+  // Steve's B: it grazes the jamb's corner, 2.4 cm at most, for a few frames each way.)
+  const d = PLAN.door, k = scaleOf("wife"), r = (4 * k) / 100, along = (p, q, u) => p.map((v, j) => v + (q[j] - v) * u);
+  for (const f of F) {
+    const w = f.actors.wife;
+    for (const arm of robotRig(w, robotPose("wife", w, k), k).arms)
+      for (const [p, q, u0] of [[arm.shoulder, arm.elbow, 0.5], [arm.elbow, arm.hand, 0]])
+        for (let u = u0; u <= 1; u += 0.1) {
+          const x = along(p, q, u);
+          if (Math.abs(x[2] - d.z) < THICK / 2 + r) assert.ok(x[0] - r >= d.a && x[0] + r <= d.b, `her ${arm.side < 0 ? "left" : "right"} arm is in a jamb at ${f.t} s`);
+        }
+  }
+});
+
+test("it ends as the next scene starts: parked, the tree dropped, him taking his break by it, the dog by the driveway, his eyes on the tree, the door shut, the cat on the living room floor, her inside", () => {
   const last = F[F.length - 1], a = last.actors;
   assert.equal(last.truck.speed, 0);
   assert.ok(dist([last.truck.x, last.truck.z], PLAN.park) < 0.2, "the truck is parked in the driveway");
@@ -466,6 +483,6 @@ test("it ends as the next scene starts: parked, the tree dropped, him taking his
   assert.equal(last.door.angle, 0);
   assert.ok(a.cat.y === 0 && roomAt([a.cat.x, a.cat.z]) === "living room", "the cat is on the floor");
   assert.equal(a.cat.step, scene.cast.cat.steps.length);
-  assert.equal(roomAt([a.wife.x, a.wife.z]), "kitchen");
+  assert.ok(!isOutdoors([a.wife.x, a.wife.z]), "she is inside");
   assert.deepEqual(take.end.tree.y, last.tree.y);
 });

@@ -18,8 +18,8 @@
 //   6. Carried objects move with their actor (carry.mjs).
 //
 // Nothing here knows a story time: the scene runs until the director
-// calls cut, when the scene has stayed settled (its `settled`) for HOLD
-// seconds (a settled scene that stirs again starts the count over), and
+// calls cut, when the scene has stayed settled (its `settled`) for its
+// `hold` seconds, else HOLD (a settled scene that stirs again starts the count over), and
 // throws past MAX_SECONDS, or when the world stops being solid
 // (the scene's `collision`), or at a retake (retakes.mjs). The loop names
 // no object: the scene gives its free objects, their effects, its
@@ -38,7 +38,8 @@
 //     solidity (`collision`), is skipped (Steve 12-23: it runs in the tests and tools, which
 //     check every take before it deploys); the cheap ones, the retakes, still stop a bad take
 //     scene: { name, continuity: { start(), end(world) }, primary(world), cast, crew,
-//              settled(world), retakes?, free?, collision? }
+//              settled(world), hold?, retakes?, free?, collision? }
+//     hold: seconds the director lets a settled scene run before he calls cut, if not HOLD
 //     end: { scene: its name, ...its continuity's end at "cut" }
 //     free: the scene's free objects' steps (step 1), each step(world); none if not given
 //     effects, vehicle: what decisions do to its objects (apply.mjs)
@@ -93,7 +94,7 @@ export function shoot(scene, { playback = false, t0: clock } = {}) {
     const frame = copy(world);
     frames.push(frame);
     if (!scene.settled(world)) { cutAt = undefined; take.cutFrame = undefined; }
-    else if (cutAt === undefined) { cutAt = world.t + HOLD; take.cutFrame = frameAt(n, cutAt, t0); }
+    else if (cutAt === undefined) { cutAt = world.t + (scene.hold ?? HOLD); take.cutFrame = frameAt(n, cutAt, t0); }
     if (cutAt !== undefined && world.t >= cutAt) {
       checkAllHappened(scene, happened);
       Object.assign(take, { done: true, seconds: Number((world.t - t0).toFixed(6)), end: { scene: scene.name, ...scene.continuity.end(world) } });

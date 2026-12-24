@@ -2,7 +2,7 @@
 // (the editor's movie): written by tools/lengths.mjs, never by hand; checked by
 // tests/lengths.test.mjs.
 export const FRAMES = {
-  "truck-arrival": 769,
+  "truck-arrival": 618,
   "entering-house": 531,
   "decorating": 1302,
   "kitchen": 1387,

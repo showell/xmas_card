@@ -55,7 +55,7 @@ export function end(world) {
     door: { angle: world.door.angle },
     camera: { yaw: world.camera.yaw, fov: world.camera.fov },
     husband: { ...pick(a.husband), pose: a.husband.pose },
-    wife: { ...pick(a.wife), room: "kitchen" },
+    wife: pick(a.wife),
     dog: { ...pick(a.dog), posture: a.dog.posture, bend: a.dog.bend, rise: a.dog.pose.rise },
     cat: { ...pick(a.cat), y: a.cat.y, room: "living room" },
   };

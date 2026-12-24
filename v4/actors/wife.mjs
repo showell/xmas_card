@@ -60,7 +60,7 @@ const WALK = 1.1;
 // How far her hand reaches from where she stands (0.95 m for v1's figure; she is drawn at her scale).
 export const ARM_REACH = 0.95 * SCALE;
 // (Her head turns as quickly as his: husband/limits.mjs.)
-export const poseRates = { reach: 3, headTurn: 3, headTilt: 2.5, lean: 1.2 };
+export const poseRates = { reach: 3, headTurn: 3, headTilt: 2.5, lean: 1.2, tuck: 4 };
 
 // She starts on SPOTS[spot] facing `heading` (radians), which is also her
 // line through the doorway; `holdingKnob`: her hand on the front door's knob.

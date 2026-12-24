@@ -301,8 +301,9 @@ Each rule holds for every scene after it.
   carry `quick` (so many times his usual quickness: speeds times it,
   accelerations times its square, so every move keeps its shape); his
   routine for the tree goes at its plans' pace. The physics of a thing (the yank's strength, from the tree's
-  friction) is never his pace. The director calls cut only once the camera
-  has framed its last mark too.
+  friction) is never his pace. The director calls cut a beat (the scene's
+  `hold`) after the scene settles, as the scene says what settled is:
+  truck-arrival's on his sigh, the camera still easing (Steve 12-24).
 
 ### The acting
 
