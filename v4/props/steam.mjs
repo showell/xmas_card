@@ -1,11 +1,13 @@
 // Steam from the hot oven: while its door is open, puffs come out of its
 // mouth, the more the wider it is open and the hotter the oven still is
-// (`heat`, which the steam carries off). A puff starts small at the top of
+// (`heat`, which the steam carries off); and a door yanked open quicker than a
+// careful hand draws it (CAREFUL) pulls a gush out with it, big puffs thrown
+// out into the room (scene the-oven: "a bunch of steam will come out"). A puff starts small at the top of
 // the mouth, rises on its warmth, drifts out into the room, grows and thins
 // till it is gone. A free object: the sim steps it (step 1). Its scatter is
 // seeded (world/random.mjs): the same every run. Metres and seconds.
 //
-//   steam: [{ x, y, z, r, age, vx, vy, vz, seed }]
+//   steam: [{ x, y, z, r, age, vx, vy, vz, seed, big? }]   (big: a gush's, that many times the size)
 //   LIFE                     how long a puff lasts, seconds
 //   alphaOf(puff) -> 0 .. 1  how thick it still is
 //   step(world)              one frame: new puffs from the open mouth, every puff on
@@ -28,6 +30,11 @@ const R0 = 0.05, R1 = 0.18, RISE = 0.7, OUT = 0.3, DRAG = 1.2;
 // A puff starts this far out in front of the oven's face, clear of it and of the worktops beside it.
 const AHEAD = 0.1;
 
+// The gush: puffs for each radian the door swings past a careful hand's pace, each this many times
+// as big and thrown out this many times as fast, carrying off this share of a puff's heat. (Her
+// careful 0.4 rad a second makes none: scene kitchen.)
+const CAREFUL = 0.6, GUSH = 70, BIG = 1.8, THROWN = 3, GUSH_CARRIES = 0.25;
+
 export const alphaOf = (p) => Math.max(0, 0.55 * (1 - p.age / LIFE));
 
 export function step(world) {
@@ -38,7 +45,7 @@ export function step(world) {
     const age = Number((p.age + DT).toFixed(6));
     if (age >= LIFE) continue;
     const k = Math.exp(-DRAG * DT);
-    out.push({ ...p, age, x: p.x + p.vx * DT, y: p.y + p.vy * DT, z: p.z + p.vz * DT, vx: p.vx * k, vy: p.vy * k + 0.25 * DT, vz: p.vz * k, r: R0 + (R1 - R0) * Math.sqrt(age / LIFE) });
+    out.push({ ...p, age, x: p.x + p.vx * DT, y: p.y + p.vy * DT, z: p.z + p.vz * DT, vx: p.vx * k, vy: p.vy * k + 0.25 * DT, vz: p.vz * k, r: (R0 + (R1 - R0) * Math.sqrt(age / LIFE)) * (p.big ?? 1) });
   }
   // New puffs: as many this frame as the opening and the heat give (a running share, so a slow
   // trickle still comes out whole puffs).
@@ -52,6 +59,17 @@ export function step(world) {
     const k = 0.1 + 0.8 * s, at = [d[0] + (c[0] - d[0]) * k + f[0] * AHEAD, d[1] - 0.03, d[2] + (c[2] - d[2]) * k + f[1] * AHEAD];
     out.push({ x: at[0], y: at[1], z: at[2], r: R0, age: 0, vx: f[0] * OUT * open * (0.6 + 0.4 * w), vy: RISE * (0.8 + 0.4 * w), vz: f[1] * OUT * open * (0.6 + 0.4 * w), seed: n });
     o.heat = Math.max(0, o.heat - CARRIES);
+  }
+  // The gush, as the door swings open past a careful pace.
+  const swing = o.door - (o.was ?? o.door);
+  o.was = o.door;
+  o.gush = (o.gush ?? 0) + GUSH * Math.max(0, swing - CAREFUL * DT) * o.heat;
+  while (o.gush >= 1 && o.heat > 0) {
+    o.gush -= 1;
+    const n = (o.made = (o.made ?? 0) + 1), s = random(7, n), w = random(11, n);
+    const k = 0.1 + 0.8 * s, at = [d[0] + (c[0] - d[0]) * k + f[0] * AHEAD, d[1] - 0.03 - 0.25 * w, d[2] + (c[2] - d[2]) * k + f[1] * AHEAD];
+    out.push({ x: at[0], y: at[1], z: at[2], r: R0 * BIG, big: BIG, age: 0, vx: f[0] * OUT * THROWN * (0.6 + 0.4 * w), vy: RISE * (0.6 + 0.4 * s), vz: f[1] * OUT * THROWN * (0.6 + 0.4 * w), seed: n });
+    o.heat = Math.max(0, o.heat - CARRIES * GUSH_CARRIES);
   }
   world.steam = out;
 }

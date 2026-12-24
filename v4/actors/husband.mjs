@@ -55,6 +55,9 @@
 //     the balls, where each goes and where he may stand
 //   "turns toward"      `to` (a spot's name): straightens up and turns on his feet to face it
 //                       ("he turns to go" as he starts)
+//   "opens the oven"    scene the-oven (husband/opens_oven.mjs): `marks` (its opening's); in, the door
+//                       yanked open wide, peering in till the steam is at his face (`steam`, the
+//                       world's), then the recoil, turning to `away` (an actor's name: to face her)
 //   "hurries to"        along `way` ([x, z] points) to its last, upright, his hands swinging, at
 //                       his direction's quickness, slowing for each corner (pace/corners.mjs);
 //                       there, he stops, facing as he came
@@ -73,6 +76,8 @@ import { limitsAt, quickness } from "./husband/limits.mjs";
 import { PHYSIQUE, STANDING_HIP } from "./husband/lifting_body.mjs";
 import { bringInTasks } from "./husband/bring_in/plays.mjs";
 import { decorates } from "./husband/decorate/plays.mjs";
+import { opening, recoil, steamAt } from "./husband/opens_oven.mjs";
+import { DT } from "../world/clock.mjs";
 import { SPOTS } from "../world/places.mjs";
 import { headingTo } from "../world/ground.mjs";
 import { armsOf } from "../world/robot_rig.mjs";
@@ -127,6 +132,20 @@ export const tasks = {
   ...bringInTasks,
   // Scene decorating: ornament after ornament from the box to the tree (husband/decorate/).
   decorates,
+  // Scene the-oven: in, the door open wide, a peer in, and the steam in his face. The opening is planned
+  // once for its marks; he holds its last frame, peering, till the steam is at his face, then recoils
+  // from however he stands then.
+  "opens the oven"(me, view, s, mem) {
+    const w = view.world;
+    if (!mem.plan) { mem.plan = openingOf(s.marks); mem.t = 0; } else mem.t += DT;
+    if (!mem.recoiling && mem.t > mem.plan.seconds && steamAt(mem.plan.frames[mem.plan.frames.length - 1].head, w.steam ?? [])) {
+      const a = w.actors[s.away];
+      mem.recoiling = true; mem.t = 0; mem.plan = recoil(mem.plan.frames[mem.plan.frames.length - 1], [a.x, 1.6, a.z], s.marks);
+    }
+    if (mem.recoiling && mem.t > mem.plan.seconds + 1e-9) return { done: true };
+    const p = mem.plan.at(Math.min(mem.t, mem.plan.seconds)), f = p.frame, head = eyesOn(me, view, f.eyes);
+    return { placed: { body: p.body, pose: p.pose }, pose: { headTurn: head.headTurn ?? 0, headTilt: head.headTilt ?? p.pose.headTilt }, ...(f.door === null ? {} : { oven: { door: f.door } }), events: mem.t <= mem.plan.seconds + 1e-9 ? f.events : [] };
+  },
   // Called away, he goes: along the way the director marked, upright, his arms swinging.
   "hurries to"(me, view, s, mem, L) {
     const out = followPath(me, s.way, mem, L.walk, L.gait, LEAD), top = cornering(me, s.way, mem.leg, L.walk, L.gait.decel);
@@ -142,10 +161,18 @@ export const tasks = {
   },
 };
 
+// His opening of the oven, planned once for its marks.
+const OPENINGS = new Map();
+export function openingOf(marks) {
+  if (!OPENINGS.has(marks)) OPENINGS.set(marks, opening(marks));
+  return OPENINGS.get(marks);
+}
+
 // His eyes on the tree, but for a glance (`why` starts one).
 function watching(me, view, why) {
   const glance = looks(me, view, why);
-  return Object.keys(glance).length ? glance : eyesOn(me, view, "tree");
+  // (No tree where he is, the kitchen: his head stays as it is.)
+  return Object.keys(glance).length ? glance : view.world.tree ? eyesOn(me, view, "tree") : {};
 }
 // Every task goes at its direction's quickness: it is given his limits
 // there (`L`), and they hold for his bending and turning (poseRates) and
@@ -158,7 +185,7 @@ for (const [step, task] of Object.entries(tasks)) {
 }
 
 // With nothing to do: in the cab, he sits; on foot, he stands as he is,
-// his eyes on the tree (but for a glance).
+// his eyes on the tree, if there is one (but for a glance).
 export function standing(me, view) {
   if (me.riding) return { drive: { speed: 0, curvature: 0 } };
   return { walk: { speed: 0, heading: me.heading }, pose: watching(me, view) };

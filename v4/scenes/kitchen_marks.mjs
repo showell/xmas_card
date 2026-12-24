@@ -15,7 +15,7 @@
 //   CALLING     the way she faces to call him: toward him, by the tree, through the wall
 //   TIMER       the oven's timer at "action", seconds (it was set before the scene)
 //   BIN, AT_BIN, CLOTH, WIPING, MITTS, AT_MITTS, READY   her chores' marks (below)
-//   CAMERA      the one set-up: a tripod by the south wall toward its west end, facing about
+//   TRIPOD, CAMERA   the one set-up: a tripod by the south wall toward its west end, facing about
 //               north-north-east as the living room's does, framed for the split screen's left half
 //               (aspect 9/8)
 //   THE_BOWLS, THE_OVEN   the operator's marks (crew/operator/subjects.mjs): the bowls; the oven
@@ -105,7 +105,8 @@ export const READY = { stance: READY_AT, facing: headingTo(READY_AT, SPOTS["kitc
 // more directly south of her ... facing more or less the same direction as the living camera"): the
 // house's geometry reads the same in both halves of the split screen, east to the right, so she calls
 // toward his half.
-const TRIPOD = [K.x0 + 0.6, 1.9, K.z0 + 0.45];
+// (Scene the-oven shoots from this corner too, full screen: the-oven_marks.mjs.)
+export const TRIPOD = [K.x0 + 0.6, 1.9, K.z0 + 0.45];
 export const CAMERA = () => setUp(TRIPOD, [WORK_X + 0.3, 0.8, front - 0.1], 58, INDOORS, 9 / 8);
 
 export const THE_BOWLS = { name: "the bowls", pts: Object.values(BOWLS).flatMap((b) => [[b.at[0] - b.radius, top, b.at[2]], [b.at[0] + b.radius, top + 0.05, b.at[2]]]) };

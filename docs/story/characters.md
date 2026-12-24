@@ -224,9 +224,12 @@ couple that she simply asks for help without having to justify it.
    takes the cat's food out of the refrigerator and preps it, and grabs
    the dog's bone from a little jar on the counter. She sets both down at
    the end of the counter for later. We never see the couple's own meal.
-3. She calls him to lift the turkey, and she calmly hands him the mitts.
-   After he pulls the turkey out, she calmly closes the oven door behind
-   him.
+3. She calls him to lift the turkey, and has the mitts ready for him.
+   He opens the oven bare-handed before she can hand them over; after the
+   steam, she calmly hands him the mitts, and after he pulls the turkey
+   out, she calmly closes the oven door behind him. The mitts are for
+   timing, not comedy (Steve 12-24): putting them on buys the cat its
+   time at the tree.
 4. While the two of them are at the turkey, from his hasty opening of
    the oven until the mitts go on, she hears a tiny "cling cling cling" from the
    living room as the ornaments fall: subtle, but clearly heard in the

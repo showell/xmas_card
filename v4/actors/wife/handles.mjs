@@ -10,11 +10,18 @@
 //   "throws away"  { what, stance, facing, into }   carries them to the bin (`into`, its piece:
 //                  furniture/bin.mjs) and lets them fall in
 //   "carries to"   { what, stance, facing }   carries them there, and faces that way, holding them
+//   "backs to"     { what, stance, facing }   holding them, backs away to there, a few steps, facing
+//                  away from it (scene the-oven: out of his way, he coming at her), then faces that way
+//   "watches"      { what, who }   holding them, turns to face `who` (an actor's name), as he moves;
+//                  never done (the scene's last direction for her)
 //   CARRY          where her hands carry things walking: [forward, up, right] of her, each hand
 
 import { add } from "../../world/vectors.mjs";
+import { dist, headingTo } from "../../world/ground.mjs";
+import { turnedTo } from "../../pace/turning.mjs";
+import { brakingSpeed } from "../../pace/braking.mjs";
 import { job } from "./job.mjs";
-import { toWorld, STANDING_BEND } from "./hands.mjs";
+import { toWorld, STANDING_BEND, handsPose, ELBOWS, PLANNED } from "./hands.mjs";
 import { THINGS, SET, sayAll, overEdge } from "./things.mjs";
 import { mouthAt } from "../../furniture/bin.mjs";
 import { SCALE } from "./size.mjs";
@@ -25,6 +32,13 @@ const carried = (me) => CARRY.map((p) => toWorld(me, p));
 // What her hands hold, where they have it: each thing in its hand, as a decision.
 const holding = (world, what, hands) => sayAll(what.flatMap((n, i) => (n ? [THINGS[n].says(THINGS[n].inHand(hands[i], THINGS[n].get(world)))] : [])));
 const carrying = (what) => (me, view) => ({ hands: carried(me), ...holding(view.world, what, carried(me)) });
+// Standing, holding them before her: her pose and where they are.
+const holds = (me, view, what) => {
+  const { hands, ...things } = carrying(what)(me, view);
+  return { pose: { ...handsPose(me, hands, ELBOWS.down), lean: 0, hip: 52, headTilt: 0.1 }, poseRates: PLANNED, ...things };
+};
+// Backing, her pace, m/s: a few careful steps.
+const BACKING = 0.6;
 
 export const handles = (gait) => ({
   "picks up": job(gait, (me, view, s) => ({
@@ -74,4 +88,21 @@ export const handles = (gait) => ({
     const c = carrying(s.what);
     return { stance: s.stance, facing: s.facing, carry: (me2) => c(me2, view), holds: true, moves: (me2) => [{ left: carried(me2)[0], right: carried(me2)[1], seconds: 0.2, during: (u, h) => holding(view.world, s.what, h) }] };
   }),
+  // She turns to face away from where she backs to, backs there, and turns to face `facing`.
+  "backs to"(me, view, s, mem) {
+    const hold = holds(me, view, s.what);
+    mem.away = mem.away ?? headingTo(s.stance, [me.x, me.z]);
+    if (!mem.turned) {
+      if (!turnedTo(me, mem.away, 0.05, 0.15)) return { walk: { speed: 0, heading: mem.away }, ...hold };
+      mem.turned = true;
+    }
+    const left = dist([me.x, me.z], s.stance);
+    if (!mem.there && (left > 0.04 || Math.abs(me.speed) > 0.03)) return { walk: { speed: -Math.min(BACKING, brakingSpeed(gait.decel, Math.max(0, left - 0.02))), heading: left > 0.1 ? headingTo(s.stance, [me.x, me.z]) : me.heading }, ...hold };
+    mem.there = true;
+    return { walk: { speed: 0, heading: s.facing }, ...hold, done: turnedTo(me, s.facing, 0.03, 0.1), keep: true };
+  },
+  "watches"(me, view, s) {
+    const a = view.world.actors[s.who];
+    return { walk: { speed: 0, heading: headingTo([me.x, me.z], [a.x, a.z]) }, ...holds(me, view, s.what) };
+  },
 });

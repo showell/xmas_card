@@ -179,6 +179,19 @@ rattled by the oven request". It cuts as he is in, and we see her, out of his
 way, holding out the mitts, her legs in the picture (cut off at the waist, she
 read as sitting).
 
+*His haste at the oven (Steve 12-24; filmed: scene the-oven):* a fade from the
+call answered, the two of them about where it left them; the camera back in the
+kitchen's south-west corner, as in the split screen, full screen now. He comes
+in, impatient, ready to open the oven, and we see him mostly from behind, which
+carries his (false) sense of urgency; she sees his impatience and backs away to
+give him room, and once out of his way we see her face mostly in profile,
+watching him. He yanks the door open bare-handed, wider than she did, leaning
+further down to it; a gush of steam comes out at his face, and he recoils,
+which turns his face to us, his hand up, toward her. *(The scene goes on from
+there; not yet decided. Later the split screen comes back, the cat at the tree
+in the living room's half: so the camera's set-up is a few lines of its own,
+the_oven_marks.mjs, to retune.)*
+
 ### The re-hang and the kitchen
 
 *Not filmed yet.*
@@ -199,8 +212,9 @@ read as sitting).
   switching gears, before he walks to the kitchen.
 - **The split after his walk.** (His walk itself is filmed above, by
   hand, not from the aerial view once planned.) Once he is in the kitchen,
-  the split screen, kitchen left and living room right, holds through his
-  hasty oven opening, the strike and the clings, until the walk back.
+  the split screen, kitchen left and living room right, comes back for the
+  strike and the clings (his hasty oven opening is full screen: scene
+  the-oven), until the walk back.
 
 ## The ending (open)
 

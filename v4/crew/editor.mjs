@@ -32,7 +32,7 @@ import { shoot } from "../world/sim.mjs";
 import { lens } from "./tripod.mjs";
 import { project } from "./projection.mjs";
 
-export const CUT = ["truck-arrival", "entering-house", "decorating", "to-the-kitchen"];
+export const CUT = ["truck-arrival", "entering-house", "decorating", "to-the-kitchen", "the-oven"];
 export const FADE = 0.75;
 
 export function rushes(scene, opts) {
