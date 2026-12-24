@@ -22,7 +22,7 @@ const TORSO = [(torso.height * SCALE) / 100, (PHYSIQUE.width * SCALE) / 100];
 const FACE = L.x0 + THICK / 2;
 const grid = [0, 0.25, 0.5, 0.75, 1].flatMap((a) => [0, 0.25, 0.5, 0.75, 1].map((b) => [a, b]));
 
-test("Steve: \"The photo will be on the west wall of the living room... roughly the dimensions of the husband's torso, but landscape\": hung flat on the west wall, past the arch, as big as his torso, wider than tall, the picture in the wall's plane", () => {
+test("Steve: \"The photo will be on the west wall of the living room... roughly the dimensions of the husband's torso, but landscape\", then \"about 2.5x bigger in both dimensions ... about halfway between the door and the back wall ... roughly 1.9m above the ground\": hung flat on the west wall, halfway from the arch to the back wall, 2.5 times his torso, wider than tall, the picture in the wall's plane", () => {
   assert.ok(photo, "no photo hangs in the living room");
   // On the west wall: its back just clear of the wall's face, flat against it, between the arch and the back corner.
   const xs = pts.map((q) => q[0]), zs = pts.map((q) => q[2]);
@@ -31,13 +31,16 @@ test("Steve: \"The photo will be on the west wall of the living room... roughly 
   assert.ok(Math.min(...zs) > PLAN.openings.arch.b && Math.max(...zs) < L.z1 - THICK / 2, "it isn't on the west wall between the arch and the back corner");
   for (const s of slabs(PLAN)) assert.ok(apart(frame.solid, s.solid), `it passes into ${s.name}`);
   for (const p of PLAN.furniture.filter((q) => KINDS[q.kind].blocks)) for (const b of KINDS[p.kind].blocks(p)) assert.ok(apart(frame.solid, b.solid), `it passes into the ${p.name}`);
-  // Landscape, and roughly his torso's size: its long side about his torso's longer, its short side about its shorter (15%).
+  // (Halfway, within a tenth of a metre, from the arch's north end to the back wall.)
+  const middle = (Math.min(...zs) + Math.max(...zs)) / 2, half = (PLAN.openings.arch.b + L.z1) / 2;
+  assert.ok(Math.abs(middle - half) < 0.1, `its middle is at z ${middle.toFixed(2)}, halfway is ${half.toFixed(2)}`);
+  // Landscape, and about 2.5 times his torso: its long side 2.5 times his torso's longer, its short side its shorter (15%).
   const across = span(2), tall = span(1);
   assert.ok(across > tall, "it isn't landscape");
-  assert.ok(Math.abs(across / Math.max(...TORSO) - 1) < 0.15 && Math.abs(tall / Math.min(...TORSO) - 1) < 0.15, `${across.toFixed(2)} by ${tall.toFixed(2)} m isn't about his torso, ${TORSO.map((v) => v.toFixed(2)).join(" by ")} m`);
-  // Its middle about a standing person's eye height (1.4 to 1.7 m).
+  assert.ok(Math.abs(across / (2.5 * Math.max(...TORSO)) - 1) < 0.15 && Math.abs(tall / (2.5 * Math.min(...TORSO)) - 1) < 0.15, `${across.toFixed(2)} by ${tall.toFixed(2)} m isn't about 2.5 times his torso, ${TORSO.map((v) => v.toFixed(2)).join(" by ")} m`);
+  // Its middle roughly 1.9 m up (1.8 to 2.0 m).
   const mid = pts.reduce((s, q) => s + q[1], 0) / pts.length;
-  assert.ok(mid > 1.4 && mid < 1.7, `its middle is ${mid.toFixed(2)} m up`);
+  assert.ok(mid > 1.8 && mid < 2.0, `its middle is ${mid.toFixed(2)} m up`);
   // The picture in the wall's plane: every point of it on the frame's front face, inside the frame.
   const at = pictureAt(photo), front = Math.max(...xs);
   for (const [a, b] of grid) {

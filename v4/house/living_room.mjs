@@ -29,7 +29,7 @@ export function place(box) {
   const shadeAt = windows.SIZE.sill + CAT_TALLEST + SMIDGE;
   const window = windows.place((box.x0 + box.x1 - SIZE.windowWidth) / 2, SIZE.windowWidth, (windows.SIZE.height - (shadeAt - windows.SIZE.sill)) / windows.SIZE.height);
   const sill = { x0: window.x0, x1: window.x1, z0: F, z1: F + SIZE.sillDepth, y: windows.SIZE.sill };
-  const furniture = furnish(box);
+  const furniture = furnish(box, F + SIZE.arch[1]);
   const backWindow = { ...windows.place(box.x1 - SIZE.backWindowFromEast - SIZE.windowWidth, SIZE.windowWidth, 0), z: box.z1 };
   return {
     box, window, backWindow, sill, furniture,

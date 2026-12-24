@@ -39,14 +39,16 @@ import * as photo from "../furniture/photo.mjs";
 
 // Half a wall's thickness (house/slabs.mjs THICK), and a hair: what stands against a wall stands clear of it.
 const WALL_HALF = 0.07;
-// Where a picture's middle hangs: about a standing person's eye height, metres (the usual height to hang one).
-const EYE_HEIGHT = 1.5;
+// Where the photo's middle hangs, metres (Steve 12-24: "The center of the photo should be roughly 1.9m
+// above the ground").
+const PHOTO_HEIGHT = 1.9;
 
 // (Every kind of piece indoors, the kitchen's fixtures and what hangs on a wall too: house/kitchen.mjs places
 // the fixtures.)
 export const KINDS = { stand, bookshelf, armchair, "side table": sideTable, rug, "ornament box": ornamentBox, "dog's bed": dogBed, fridge, counter, oven, bin, photo };
 
-export function furnish({ x0, x1, z0, z1 }) {
+// archEnd: where the arch in its west wall ends, its north jamb's z.
+export function furnish({ x0, x1, z0, z1 }, archEnd) {
   const pieces = [
     { kind: "stand", at: [x1 - 1.1, z1 - 1.1], heading: 0 },
     // On the east wall, facing into the room, south of the stand (never in front of a window).
@@ -62,10 +64,9 @@ export function furnish({ x0, x1, z0, z1 }) {
     { kind: "dog's bed", at: [x1 - 0.95, z1 - 5.4], heading: 0 },
   ].map((p) => ({ name: p.kind, ...p }));
   // What hangs on the walls, off the floor (so in no one's way on foot): the holiday photo on the
-  // west wall (Steve 12-24: "The photo will be on the west wall of the living room"), over the side
-  // table, its middle at about a standing person's eye height.
-  const table = pieces.find((p) => p.kind === "side table");
-  const hangings = [{ kind: "photo", at: [x0 + WALL_HALF + photo.SIZE.depth / 2, table.at[1]], heading: Math.PI / 2, y: EYE_HEIGHT }].map((p) => ({ name: p.kind, ...p }));
+  // west wall (Steve 12-24: "The photo will be on the west wall of the living room"), halfway between
+  // the arch and the back wall ("about halfway between the door and the back wall": the arch).
+  const hangings = [{ kind: "photo", at: [x0 + WALL_HALF + photo.SIZE.depth / 2, (archEnd + z1) / 2], heading: Math.PI / 2, y: PHOTO_HEIGHT }].map((p) => ({ name: p.kind, ...p }));
   const spots = Object.assign({}, ...pieces.map((p) => KINDS[p.kind].spots?.(p) ?? {}));
   return { pieces, hangings, spots };
 }

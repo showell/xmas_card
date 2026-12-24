@@ -1,12 +1,13 @@
 // The holiday photo on the living room's west wall (Steve 12-24: "a picture of the 'family'
 // (husband, wife, and dog, but no cat) on vacation in a sunny place with palm trees"): a framed
-// print hung flat on a wall, as big as his torso, landscape ("roughly the dimensions of the
-// husband's torso, but landscape"). Its frame is a block (draw/block.mjs: its hull and its paint,
+// print hung flat on a wall, landscape, 2.5 times his torso each way ("roughly the dimensions of the
+// husband's torso, but landscape"; then "about 2.5x bigger in both dimensions. I underestimated the
+// size originally"). Its frame is a block (draw/block.mjs: its hull and its paint,
 // one geometry); the picture (photo_art.mjs) is drawn on the frame's front face, every point of
 // it a world point in that face's plane, projected through the camera, so it is true from every
 // angle. Placed by house/furnishings.mjs (hangings). Metres; it faces `heading`, into the room.
 //
-//   SIZE                    across and tall (his torso as drawn, the longer side across), its depth
+//   SIZE                    across and tall (his torso as drawn, BIGGER times, the longer side across), its depth
 //                           off the wall, the frame's border
 //   TORSO                   his torso as drawn: { wide, tall }, metres
 //   blocks(p) -> [block]    p { at [x, z], heading, y (its middle's height) }: the frame
@@ -24,7 +25,9 @@ import { paintPicture } from "./photo_art.mjs";
 // His torso as his rig draws it, standing: its height (torso.height, his units) and its width.
 const his = rig({ x: 0, z: 0, heading: 0 }, { physique: PHYSIQUE, hip: STANDING_HIP }, SCALE);
 export const TORSO = { wide: (PHYSIQUE.width * SCALE) / 100, tall: (his.torso.height * SCALE) / 100 };
-export const SIZE = { across: Math.max(TORSO.wide, TORSO.tall), tall: Math.min(TORSO.wide, TORSO.tall), depth: 0.025, border: 0.03 };
+// (Steve 12-24: "about 2.5x bigger in both dimensions".)
+const BIGGER = 2.5;
+export const SIZE = { across: BIGGER * Math.max(TORSO.wide, TORSO.tall), tall: BIGGER * Math.min(TORSO.wide, TORSO.tall), depth: 0.025, border: 0.03 };
 const FRAME = "#4a2f1c";
 
 // Its own axes: across (to the left of one facing it, as he sees it: its own right), up, and
