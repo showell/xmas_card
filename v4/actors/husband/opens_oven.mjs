@@ -15,6 +15,7 @@
 //     door's angle while his hand has it, else null) and `events`: "he goes for the oven" (at once),
 //     "he opens the oven" (as the door starts to come)
 //   lungeOf(stance) -> { hips, heading, feet }   where his lunge out of the steam lands him
+//   restOf(stance) -> [x, z]   where his hips are as he catches his breath after it, bent over
 //   recoil(f, eyes, marks) -> { seconds, frames, at(t) }   from frame f (as he stands peering, the door
 //     open as the marks say), a lunge away from the steam, twisting round toward the camera, leaning
 //     forward, startled, then put out; steadied, his hands on his knees, catching his breath; his eyes
@@ -27,7 +28,8 @@ import { lerp } from "../../world/milestones.mjs";
 import { sub, len, add, mul } from "../../world/vectors.mjs";
 import { headingTo, wrap } from "../../world/ground.mjs";
 import { handleAt } from "../../furniture/oven.mjs";
-import { HIP, feetBeside } from "./lifting_body.mjs";
+import { HIP, feetBeside, PHYSIQUE, M } from "./lifting_body.mjs";
+import { kneeOf as rigKnee } from "../../world/robot_rig.mjs";
 import { hangRight } from "./drag_stance.mjs";
 import { walkingAt } from "./walk_to.mjs";
 import { HURRYING } from "./limits.mjs";
@@ -44,11 +46,11 @@ const BAR = 0.05;
 // holds it before he steadies, and straightens, seconds; his lean into it, radians; his startled
 // mouth (0 shut .. 1 wide) and how long it stays open, seconds; his antenna's droop after, put out;
 // and the beat after.
-// Then his hands to his knees (seconds), how low his hips and how far forward he leans there, and his
-// breath: how long (Steve: "a full 700ms"), how many breaths in it, and how far his back heaves with
+// Then his hands to his knees (seconds), how low his hips, how far forward he leans there, and how far
+// back his hips go, metres, to keep his weight over his feet (Steve 12-24: balanced); and his breath: how long (Steve: "a full 700ms"), how many breaths in it, and how far his back heaves with
 // each, radians.
 // (A whole number and a half of breaths: its last breath, looped, starts and ends at the same bend.)
-const LUNGE = { reach: 0.8, step: 0.3, hold: 0.35, recover: 0.5, lean: 0.35, mouth: 0.7, startled: 0.45, putOut: 0.35, toKnees: 0.35, kneesHip: 0.88, kneesLean: 0.55, breath: 0.7, breaths: 1.5, heave: 0.05 };
+const LUNGE = { reach: 0.8, step: 0.3, hold: 0.35, recover: 0.6, lean: 0.35, mouth: 0.7, startled: 0.45, putOut: 0.35, toKnees: 0.35, kneesHip: 0.78, kneesLean: 1.0, kneesBack: 0.24, breath: 0.7, breaths: 1.5, heave: 0.05 };
 // His right hand up before his chest, startled; his left out to his side for balance.
 const guard = (b) => add(b.shoulders[1], add(mul(b.forward, 0.3), add(mul(b.right, -0.12), [0, -0.2, 0])));
 const balance = (b) => add(b.shoulders[0], add(mul(b.right, -0.4), add(mul(b.forward, 0.1), [0, -0.6, 0])));
@@ -56,9 +58,16 @@ const balance = (b) => add(b.shoulders[0], add(mul(b.right, -0.4), add(mul(b.for
 export const STARTLE = 0.3;
 // Squared up to the oven, a moment before he goes for it (the fade in).
 const READY = 0.4;
-// His right hand on his right knee, bent: forward of his hips and a little out; his left on his left.
-const onKnee = (b) => add(b.hips, add(mul(b.forward, 0.35), add(mul(b.right, 0.15), [0, 0.02, 0])));
-const onLeftKnee = (b) => add(b.hips, add(mul(b.forward, 0.35), add(mul(b.right, -0.15), [0, 0.02, 0])));
+// His knee, `side` (0 left, 1 right), as the rig draws it (world/robot_rig.mjs kneeOf), from his hips
+// and where his feet are (b's `feet`: plan_frames.mjs); his hand on it, its palm on the knee's top and
+// front. (Peering at the oven, his right hand rests on his knee too.)
+const kneeOf = (b, side) => {
+  const s = side ? 1 : -1, d = [b.feet[side][0] - b.hips[0], 0, b.feet[side][1] - b.hips[2]], dot = (u, v) => u[0] * v[0] + u[2] * v[2];
+  const [f, u, w] = rigKnee(PHYSIQUE, b.hips[1] / M, { dx: dot(d, b.forward) / M, ds: dot(d, b.right) / M - s * (PHYSIQUE.hipSpread + 1) }, s);
+  return add([b.hips[0], 0, b.hips[2]], add(mul(b.forward, f * M), add([0, u * M, 0], mul(b.right, w * M))));
+};
+const onKneeOf = (side) => (b) => add(kneeOf(b, side), add(mul(b.forward, 0.04), [0, 0.07, 0]));
+const onKnee = onKneeOf(1), onLeftKnee = onKneeOf(0);
 // The door's outer face, open `angle`: out from the oven, turning down as it opens (furniture/oven.mjs).
 const outOf = (oven, angle) => [Math.sin(oven.heading) * Math.cos(angle), -Math.sin(angle), Math.cos(oven.heading) * Math.cos(angle)];
 // His right elbow, his hand on the handle (within NEAR of it): out from the door's face, up, and to
@@ -113,16 +122,22 @@ export function lungeOf(stance) {
   return { hips: [(left[0] + right[0]) / 2, (left[1] + right[1]) / 2], heading: headingTo(left, right), feet: [left, right] };
 }
 
+// (Catching himself, his feet go on past his right foot by as much as his hips go back as he bends:
+// bent, his hips are over where it landed.)
+export const restOf = (stance) => lungeOf(stance).feet[1];
+
 export function recoil(f, eyes, marks) {
   const L = LUNGE, to = lungeOf(marks.stance);
   // He yaws away from the steam, twisting round to his left toward the camera, and lunges: the right
   // foot out ahead, the left planted, leaning well forward into it (his knees giving with the spread:
-  // lifting_body.mjs legRoom); then he catches himself, the left foot up beside the right.
+  // lifting_body.mjs legRoom); then he catches himself, a step and a half on: the left foot past the
+  // right, and the right up beside it.
   const h1 = f.heading + wrap(to.heading - f.heading - 2 * Math.PI * (wrap(to.heading - f.heading) > 0 ? 1 : 0));
   const s0 = { hips: f.hips, heading: f.heading, feet: f.feet, foot: 1 }, s1 = { hips: to.hips, heading: h1, feet: to.feet, foot: 1 };
-  const square = feetBeside(to.feet[1], h1), s2 = { hips: to.feet[1], heading: h1, feet: square, foot: 0 };
+  const on = add(to.feet[1], mul([Math.sin(h1), Math.cos(h1)], L.kneesBack)), square = feetBeside(on, h1);
+  const s2 = { hips: on, heading: h1, feet: [square[0], to.feet[1]], foot: 0 }, s3 = { hips: on, heading: h1, feet: square, foot: 1 };
   const lunged = L.step, steady = lunged + L.hold;
-  const walks = [{ t0: 0, states: [s0, s1] }, { t0: steady, states: [s1, s2] }];
+  const walks = [{ t0: 0, states: [s0, s1] }, { t0: steady, states: [s1, s2, s3] }];
   // His bends: up out of his peer and forward into the lunge, his right hand startled up before his
   // chest and his left out for balance; then upright, his arms down; a beat.
   const bent = { hip: f.hip, lean: f.lean, hand: f.hands[1] };
@@ -131,7 +146,8 @@ export function recoil(f, eyes, marks) {
   // where he stays in that position, but don't make it completely stiff"): his back rising and falling
   // with each breath, his head with it.
   const upright = steady + L.recover, down = upright + L.toKnees, breathed = down + L.breath;
-  const knees = { hip: HIP * L.kneesHip, lean: L.kneesLean, hand: onKnee, left: onLeftKnee, elbows: (b) => [add(mul(b.right, -0.6), [0, 0.1, 0]), add(mul(b.right, 0.6), [0, 0.1, 0])] };
+  // (His elbows splayed out to his sides, his arms longer than the way down to his knees.)
+  const knees = { hip: HIP * L.kneesHip, lean: L.kneesLean, back: L.kneesBack, hand: onKnee, left: onLeftKnee, elbows: (b) => [add(mul(b.right, -0.6), [0, 0.15, 0]), add(mul(b.right, 0.6), [0, 0.15, 0])] };
   const breathing = (u) => ({ ...knees, lean: knees.lean + L.heave * Math.sin(2 * Math.PI * L.breaths * u) });
   const bends = [{ t0: 0, t1: lunged, from: bent, to: lunging }, { t0: steady, t1: upright, from: lunging, to: up }, { t0: upright, t1: down, from: up, to: knees }, { t0: down, t1: breathed, path: (u) => breathing(u) }];
   // His face: startled, his mouth pops open; then shut, and his antenna drops a little, put out.

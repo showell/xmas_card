@@ -15,8 +15,8 @@
 //            away into a near stumble, which you catch yourself, your eyes on her.
 //   Wife:    the mitts in your hands, ready: when you see him go for the oven, back away a few
 //            steps, out of his way (you know what's coming, but there's no time to stop him, and
-//            maybe he'll learn); when the steam comes out, gently back away from the oven the way
-//            he stumbles, to catch him; keep your eyes on him.
+//            maybe he'll learn); when the steam comes out, a gentle step away from the oven the
+//            way he stumbles, to catch him; keep your eyes on him.
 //
 //   Camera:  on the tripod in the corner: keep the two of them and the oven, the steam over it; once
 //            he has the mitts, just the two of them, closer.
@@ -44,7 +44,7 @@ export const cast = {
   husband: { ...husband, steps: [{ do: "opens the oven", marks: OPENING, eyes: "wife", offered: "she holds out the mitts" }] },
   wife: { ...wife, steps: [
     { do: "backs to", what: ["left mitt", "right mitt"], ...ASIDE, cue: saw("he goes for the oven"), react: 0.2 },
-    { do: "backs to", what: ["left mitt", "right mitt"], stance: CATCH.stance, cue: saw("he opens the oven"), react: 0.25, interrupts: true },
+    { do: "carries to", what: ["left mitt", "right mitt"], stance: CATCH.stance, cue: saw("he opens the oven"), react: 0.25, interrupts: true },
     // (She lets him catch his breath, holding the mitts out to him where she is.)
     { do: "holds out", what: ["left mitt", "right mitt"], facing: CATCH.facing, to: "husband", until: "he takes the mitts", cue: saw("he catches himself"), react: 0.2 },
     { do: "lets go" },

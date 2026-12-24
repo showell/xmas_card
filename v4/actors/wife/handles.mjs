@@ -9,7 +9,8 @@
 //                  and down
 //   "throws away"  { what, stance, facing, into }   carries them to the bin (`into`, its piece:
 //                  furniture/bin.mjs) and lets them fall in
-//   "carries to"   { what, stance, facing }   carries them there, and faces that way, holding them
+//   "carries to"   { what, stance, facing? }   carries them there, and faces that way, holding them (with no
+//                  `facing`, done as she gets there: the next direction turns her)
 //   "backs to"     { what, stance, facing? }   holding them, backs away to there, a few steps, facing
 //                  away from it (scene the-oven: out of his way, he coming at her), then faces that way
 //   "holds out"    { what, stance?, facing, to, until }   carries them there (if it says), faces that way, and holds
@@ -42,7 +43,8 @@ export const HOLD_OUT = [[0.45, 0.95, -0.13], [0.45, 0.95, 0.13]].map((p) => p.m
 const heldOut = (me) => HOLD_OUT.map((p) => toWorld(me, p));
 // Carrying them to where she holds them out, and holding them out.
 const holdingOut = (gait) => job(gait, (me1, view1, s) => ({
-  stance: s.stance, facing: s.facing, carry: (me2) => carrying(s.what)(me2, view1), holds: true, turns: !s.stance,
+  // (With nowhere to go, her hands come out as she comes round to face that way.)
+  stance: s.stance, facing: s.facing, carry: (me2) => carrying(s.what)(me2, view1), holds: true, turns: s.stance ? undefined : 0.8,
   moves: (me2) => [{ left: heldOut(me2)[0], right: heldOut(me2)[1], headTilt: 0.05, during: (u, h) => holding(view1.world, s.what, h) }],
 }));
 // Standing, holding them before her: her pose and where they are.
@@ -100,7 +102,7 @@ export const handles = (gait) => ({
   }),
   "carries to": job(gait, (me, view, s) => {
     const c = carrying(s.what);
-    return { stance: s.stance, facing: s.facing, carry: (me2) => c(me2, view), holds: true, moves: (me2) => [{ left: carried(me2)[0], right: carried(me2)[1], seconds: 0.2, during: (u, h) => holding(view.world, s.what, h) }] };
+    return { stance: s.stance, facing: s.facing, turns: s.facing === undefined, carry: (me2) => c(me2, view), holds: true, moves: (me2) => [{ left: carried(me2)[0], right: carried(me2)[1], seconds: 0.2, during: (u, h) => holding(view.world, s.what, h) }] };
   }),
   // She turns to face away from where she backs to, backs there, and turns to face `facing`.
   "backs to"(me, view, s, mem) {

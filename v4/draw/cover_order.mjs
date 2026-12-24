@@ -125,18 +125,19 @@ export function coverOrder(cam, objects, stated) {
     // (Parted whole, the far one can't cover the near one: two of their pieces whose outlines meet on
     // the pane are the near one's covering the far one's, and the first such decides it.)
     const near = joined ? null : parted(eye, A, B);
-    let touch = false;
     pairs: for (let ia = 0; ia < A.pieces.length; ia++) for (let ib = 0; ib < B.pieces.length; ib++) {
       // (Two pieces apart on the pane can neither cover nor pass into each other.)
       if (!meet(panes[i][ia], panes[j][ib])) continue;
       // (A piece behind the lens has no outline to meet by: geometry decides it.)
       if (near && panes[i][ia] && panes[j][ib]) { found[near] = [ia, ib]; break pairs; }
       const r = coversSeen(byEye, eye, A.pieces[ia], B.pieces[ib]);
-      if (r === "overlap" && joined) { touch = true; continue; }
+      if (r === "overlap" && joined) continue;
       if (r === "overlap") throw new Error(`[cover] ${A.name} and ${B.name} overlap in space (${A.name}'s piece ${ia}, ${B.name}'s piece ${ib})`);
       if (r) found[r] = found[r] ?? [ia, ib];
     }
-    if (joined && (touch || (found.a && found.b))) continue;
+    // (Joined, the pieces that meet at the joint take no order; the rest, if they agree, order the two:
+    // a mitt in her hand is behind her back, seen from behind.)
+    if (joined && found.a && found.b) continue;
     if (found.a && found.b) throw new Error(`[cover] ${A.name} and ${B.name} can't be ordered whole: ${A.name}'s piece ${found.a[0]} covers ${B.name}'s piece ${found.a[1]}, and ${B.name}'s piece ${found.b[1]} covers ${A.name}'s piece ${found.b[0]}`);
     if (found.a) edges.push([B.name, A.name]);
     if (found.b) edges.push([A.name, B.name]);

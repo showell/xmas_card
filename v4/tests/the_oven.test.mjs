@@ -18,6 +18,9 @@ import { OPENING, MITTS_KEEP } from "../scenes/the_oven_marks.mjs";
 import { STARTLE, lungeOf } from "../actors/husband/opens_oven.mjs";
 import { OVEN } from "../house/oven_works.mjs";
 import { DT } from "../world/clock.mjs";
+import { rig } from "../world/robot_rig.mjs";
+import { robotPose } from "../world/robot_pose.mjs";
+import { SCALE } from "../actors/husband/size.mjs";
 
 const F = run(scene).frames, K = run(kitchen).frames, T = run(toTheKitchen).frames;
 const when = (name) => F.findIndex((f) => (f.events ?? []).some((e) => e.name === name));
@@ -101,9 +104,9 @@ test("Steve: \"When the steam comes out, she gently steps away from the oven in 
   const caught = when("he catches himself"), at = (f) => [f.actors.wife.x, f.actors.wife.z], him = (f) => [f.actors.husband.x, f.actors.husband.z];
   const stepping = F.findIndex((f, i) => i > opens && f.actors.wife.step === 1), moving = F.findIndex((f, i) => i > stepping && Math.abs(f.actors.wife.speed) > 0.05);
   assert.ok(stepping > opens && moving < recoils, "she doesn't set off between the steam and his recoil");
-  const last = F[F.length - 1];
-  // (The way he stumbles: from where he stood to open it to where it carries him.)
-  const way = [him(last)[0] - him(F[opens])[0], him(last)[1] - him(F[opens])[1]], went = [at(last)[0] - at(F[stepping])[0], at(last)[1] - at(F[stepping])[1]];
+  const last = F[F.length - 1], rest = him(F[when("he catches his breath")]);
+  // (The way he stumbles: from where he stood to open it to where it leaves him.)
+  const way = [rest[0] - him(F[opens])[0], rest[1] - him(F[opens])[1]], went = [at(last)[0] - at(F[stepping])[0], at(last)[1] - at(F[stepping])[1]];
   assert.ok(Math.hypot(...went) > 0.2 && (way[0] * went[0] + way[1] * went[1]) / Math.hypot(...way) / Math.hypot(...went) > 0.7, "she doesn't step the way he stumbles");
   assert.ok(dist(at(last), [OVEN.at[0], OVEN.at[1]]) > dist(at(F[stepping]), [OVEN.at[0], OVEN.at[1]]), "she steps toward the oven");
   assert.ok(dist(at(F[caught]), him(F[caught])) > 0.8, "she is at him as he catches himself: he catches himself");
@@ -122,7 +125,8 @@ test("Steve: \"She will see his impatience and back away slightly\"; \"We will s
   // (... and once she has turned to him, holding out the mitts (she turns as her arms come up), to the end.)
   const done = when("he takes the mitts");
   assert.ok(done > 0, "he never takes the mitts");
-  for (const f of F.slice(done)) { const a = turned(f, "wife"); assert.ok(a > 60 * RAD && a < 120 * RAD, `she isn't in profile at ${f.t.toFixed(2)} s (${(a / RAD).toFixed(0)} degrees)`); }
+  // (Past 100 degrees her near eye goes round the back of her head: draw/robot/head.mjs.)
+  for (const f of F.slice(done)) { const a = turned(f, "wife"); assert.ok(a > 60 * RAD && a < 100 * RAD, `she isn't in profile at ${f.t.toFixed(2)} s (${(a / RAD).toFixed(0)} degrees)`); }
   // (From the waist up, at the mitts: MITTS_KEEP.)
   for (const f of F.slice(done + Math.round(1 / DT))) assert.ok(inPicture(f.camera, MITTS_KEEP[1].pts(f), true), `she is out of the picture at ${f.t.toFixed(2)} s`);
 });
@@ -133,11 +137,21 @@ test("Steve: \"he leans down a bit and puts both of his hands on his knees to ca
   assert.ok(still.length === Math.round(0.7 / DT) && still.every((f) => f.actors.husband.pose.lean > 0.3), "he isn't bent over for the full 0.7 s");
   const leans = still.map((f) => f.actors.husband.pose.lean);
   assert.ok(Math.max(...leans) - Math.min(...leans) > 0.03, "he is stiff as he catches his breath");
+  // (Both hands on his knees as they are drawn, a palm's width off the joint at most; and balanced
+  // (Steve 12-24): his shoulders over his feet, his hips back behind them.)
+  for (const f of still) {
+    const h = f.actors.husband, R = rig(h, robotPose("husband", h, SCALE), SCALE), fw = [Math.sin(h.heading), 0, Math.cos(h.heading)];
+    const feet = [0, 2].map((k) => (R.legs[0].foot[k] + R.legs[1].foot[k]) / 2), ahead = (p) => (p[0] - feet[0]) * fw[0] + (p[2] - feet[1]) * fw[2];
+    for (const s of [0, 1]) assert.ok(dist([R.arms[s].hand[0], R.arms[s].hand[2]], [R.legs[s].knee[0], R.legs[s].knee[2]]) < 0.1 && Math.abs(R.arms[s].hand[1] - R.legs[s].knee[1] - 0.06) < 0.05, `his ${s ? "right" : "left"} hand isn't on his knee at ${f.t.toFixed(2)} s`);
+    assert.ok(Math.abs(ahead(R.arms[0].shoulder)) < 0.12 && ahead(R.legs[0].hip) < 0, `his weight isn't over his feet at ${f.t.toFixed(2)} s`);
+  }
 });
 
 test("Steve: \"She lets him catch his breath but starts extending her arms out to him with the mitts\"; he then \"turns his body to be pretty much square up to her to grab both mitts ... simultaneously\"", () => {
   const out = when("she holds out the mitts"), took = when("he takes the mitts"), down = when("he catches his breath");
-  assert.ok(out > 0 && out < down + Math.round(0.7 / DT), "she doesn't hold them out while he catches his breath");
+  // (Her arms start out toward him while he catches his breath: her right hand going forward.)
+  const reach = (f) => f.actors.wife.pose.h1x ?? 0, starts = F.findIndex((f, i) => i > down && reach(f) > reach(F[i - 1]) + 0.1);
+  assert.ok(out > 0 && starts > down && starts < down + Math.round(0.7 / DT), "she doesn't start holding them out while he catches his breath");
   assert.ok(took >= down + Math.round(0.7 / DT), "he takes them before his breath is caught");
   const h = F[took].actors.husband, w = F[took].actors.wife, off = Math.abs(wrap(h.heading - headingTo([h.x, h.z], [w.x, w.z])));
   assert.ok(off < 20 * RAD, `he isn't square to her as he takes them (${(off / RAD).toFixed(0)} degrees)`);

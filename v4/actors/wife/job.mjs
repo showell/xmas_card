@@ -10,13 +10,15 @@
 //       where) }, moves(me, view) -> hand_plan.mjs moves (from her hands as they come: carrying, else
 //       hanging), free? (her left hand hangs free all through, at her side as she bends), holds?
 //       (true: her hands stay where the last move leaves them, what they hold still in them), turns? (true:
-//       her handwork starts as she turns to face its way, not after) }
+//       her handwork starts as she turns to face its way, not after; with no `facing`, she stays as she
+//       is; a number: as she comes round within that many radians of it) }
 //   play(me, mem, holds) -> decision   the planned handwork's next frame (`mem.frames`, `mem.k`): her
 //                            hands, bend, head and mouth, and what the frame carries
 //   WALK                     her walking speed, m/s
 
 import { followPath } from "../../pace/follow_path.mjs";
 import { turnedTo } from "../../pace/turning.mjs";
+import { wrap } from "../../world/ground.mjs";
 import { handsPose, restOf, STANDING_BEND, PLANNED, ELBOWS } from "./hands.mjs";
 import { handPlan } from "./hand_plan.mjs";
 
@@ -42,9 +44,11 @@ export const job = (gait, spec) => (me, view, s, mem) => {
     if (out.done) mem.there = true;
     else return { walk: out, ...holding() };
   }
-  // (Her handwork waits till she faces its way, unless it says it `turns` as she does.)
-  if (!mem.facing && !j.turns) {
-    if (!turnedTo(me, j.facing, 0.03, 0.1)) return { walk: { speed: 0, heading: j.facing }, ...holding() };
+  // (Her handwork waits till she faces its way, unless it says it `turns` as she does, or as she comes
+  // round within that many radians of it.)
+  if (!mem.facing && j.turns !== true) {
+    const near = typeof j.turns === "number" && Math.abs(wrap(j.facing - me.heading)) < j.turns;
+    if (!near && !turnedTo(me, j.facing, 0.03, 0.1)) return { walk: { speed: 0, heading: j.facing }, ...holding() };
     mem.facing = true;
   }
   if (!mem.frames) {
@@ -52,5 +56,5 @@ export const job = (gait, spec) => (me, view, s, mem) => {
     mem.frames = handPlan(me, { hands: c ? c.hands : j.free ? [null, rest[1]] : rest, bend: STANDING_BEND, headTilt: c ? 0.1 : 0 }, j.moves(me, view));
     mem.k = 0;
   }
-  return play(me, mem, j.holds, j.turns ? j.facing : me.heading);
+  return play(me, mem, j.holds, j.turns ? (j.facing ?? me.heading) : me.heading);
 };

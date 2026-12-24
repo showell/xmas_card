@@ -108,7 +108,7 @@ digraph example {
 
 Each object still paints its own parts in its own order, as the robot and the dog do today. The tree is one of his parts while he holds it, because his arm goes over it and his hand under it.
 
-An ornament is painted with what it is in (scene decorating, `draw/indoors.mjs`): in the box, as he takes it out, with the box; in the tree's tips, hung or as he hangs it, among the tree's tiers by depth; else, held by its hook from his hand, it is his, and takes no order against his parts, as two of his limbs meeting at a joint take none. A tree stood up has a round hull: four slabs round its axis for each length of it, where a lying tree's square pieces stand level and plumb (`world/hulls.mjs` treeHull).
+An ornament is painted with what it is in (scene decorating, `draw/indoors.mjs`): in the box, as he takes it out, with the box; in the tree's tips, hung or as he hangs it, among the tree's tiers by depth; else, held by its hook from his hand, it is his: where it meets his hand it takes no order against it, as two of his limbs meeting at a joint take none, and his other parts order against it as any two objects (so the mitts in her hands are behind her, seen from her back: `draw/cover_order.mjs`). A tree stood up has a round hull: four slabs round its axis for each length of it, where a lying tree's square pieces stand level and plumb (`world/hulls.mjs` treeHull).
 
 ### 6. The house, through its openings
 

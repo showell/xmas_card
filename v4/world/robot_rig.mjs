@@ -24,6 +24,9 @@
 //   armsOf(o, pose, k) -> arms   his arms alone (as rig's), for a plan that needs only them
 //                                (husband/routine_arms.mjs)
 //   FOREARM_REACH   how far a forearm extends, at most, times its length (a robot's liberty)
+//   kneeOf(S, hipU, foot, side) -> [forward, up, side]   a leg's knee in his own frame, his units: hips
+//     at height hipU over the origin, the foot { dx, lift, ds? } as pose.feet has it, side -1 or 1
+//     (a plan that puts a hand on his knee: husband/opens_oven.mjs)
 //   at(f, u, s), upper(f, u, s), torsoAt(f, u, s), headAt(f, u, s) -> [x, y, z] metres: a point
 //     of his own frame with his hips, of his upper body, of his torso ([forward from its
 //     middle, up from its base, side]), of his head (below);
@@ -38,6 +41,13 @@ import { bodyPoint } from "./spine.mjs";
 
 // How far his forearm extends at most, times its length.
 export const FOREARM_REACH = 1.3;
+
+// A knee: hip to foot, bent forward (v1's reach, in a plane), a little out from the hip.
+const kneeAt = (S, hip, f, side) => {
+  const r = planar({ x: hip.f, y: -hip.u }, { x: f.dx, y: -(f.lift ?? 0) }, S.thigh, S.shin, -1);
+  return [r.joint.x, -r.joint.y, side * S.hipSpread * 1.1 + (f.ds ?? 0) / 2];
+};
+export const kneeOf = (S, hipU, foot, side) => kneeAt(S, { f: 0, u: hipU }, foot, side);
 
 // His own frame in the world: his sizes and scale, his lean, his hips, and a point of his
 // own frame in the world [x, y, z], with his hips (`at`) or with his upper body, turned on
@@ -75,8 +85,7 @@ export function rig(o, pose, k) {
   const legs = [-1, 1].map((side, i) => {
     // A foot `ds` further to his right than its place under his hip (a planted foot as he turns).
     const f = (pose.feet ?? [{ dx: -5, lift: 0 }, { dx: 6, lift: 0 }])[i], foot = { x: f.dx, y: -f.lift }, fs = side * (S.hipSpread + 1) + (f.ds ?? 0);
-    const r = planar({ x: hip.f, y: -hip.u }, foot, S.thigh, S.shin, -1);
-    return { side, hip: at(hip.f, hip.u, side * S.hipSpread), knee: at(r.joint.x, -r.joint.y, side * S.hipSpread * 1.1 + (f.ds ?? 0) / 2), foot: at(foot.x, -foot.y, fs), heel: at(foot.x - S.footLength / 2, -foot.y, fs), toe: at(foot.x + S.footLength / 2, -foot.y, fs) };
+    return { side, hip: at(hip.f, hip.u, side * S.hipSpread), knee: at(...kneeAt(S, hip, f, side)), foot: at(foot.x, -foot.y, fs), heel: at(foot.x - S.footLength / 2, -foot.y, fs), toe: at(foot.x + S.footLength / 2, -foot.y, fs) };
   });
   return { at, upper, torsoAt, headAt, head, torso, legs, arms: armsIn(F, pose), neck };
 }
