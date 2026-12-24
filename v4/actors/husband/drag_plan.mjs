@@ -24,7 +24,7 @@
 //     frames: [{ t, step (of tree_routine.mjs PHASES, from 6), hips [x, z], hip (its height), heading,
 //                lean, feet [[x, z], [x, z]], lift [l, r], walked, shoulders, hands [l, r],
 //                bends [l, r] (the way each elbow goes), hangs [l, r], holds (his right hand
-//                holds the tree), tree, sounds }]
+//                holds the tree), droop (his antenna, at his break), tree, sounds }]
 
 import { LIFTED as TRUCK } from "../../props/truck_size.mjs";
 import { DT } from "../../world/clock.mjs";

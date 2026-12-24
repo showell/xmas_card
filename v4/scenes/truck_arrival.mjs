@@ -9,7 +9,10 @@
 //            the bed, take it by the butt and drag it round the truck's
 //            rear, close behind it (the dog lies further back), and on
 //            toward the front door; the moment all of it is on the lawn,
-//            drop it, and take a break. Face the way you go: we should usually see
+//            drop it, your eyes following it down as you turn square to it,
+//            facing the sidewalk; then look at the dog, and sigh: your break.
+//            Out of the cab and down to the back of the truck in one quick
+//            way, the corner rounded. Face the way you go: we should usually see
 //            you at least in profile, and you never look into the lens.
 //            Once on the drag, glance at the dog, and later look a bit
 //            toward the sidewalk (people turn their heads; we see your face).
@@ -112,9 +115,11 @@ export const cast = {
     { do: "takes the butt", quick: ZIPPY },
     // Toward the halfway spot, and down the moment it's all on the lawn.
     { do: "drags it", toward: SPOTS.halfway, till: allOnTheLawn, glances: { dog: 0.25, sidewalk: 0.6 } },
-    // His eyes on it as it drops, and as he takes his break.
+    // His eyes follow it to the ground as he turns square to it; then, his break, he looks at the dog,
+    // and sighs (Steve: "his eyes should follow the tree to the ground... And then he can look
+    // directly at the dog and sigh a bit. And then that's where the director cuts.").
     { do: "drops it", looking: "tree" },
-    { do: "takes a break", looking: "tree" },
+    { do: "takes a break", looking: "dog" },
   ] },
   wife: { ...wife, steps: [
     { do: "flicks the door open", angle: DOOR_OPEN, ...FLICK, cue: heard("the truck stops") },

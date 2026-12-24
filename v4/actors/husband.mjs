@@ -15,7 +15,8 @@
 //   standing(me, view)            sitting in the cab, or standing as he is
 //
 // His state, `me`: { x, z, heading, speed, yaw, odometer, riding, physique,
-// pose }. His tasks write nothing on `me` but his glances (glances.mjs);
+// pose }. His tasks write nothing on `me` but his glances (glances.mjs) and
+// where his eyes rest (`eyes`: the last played direction's `looking`, plays.mjs);
 // the sim moves him, and clears `riding` when a decision says `dismount`.
 // His pose numbers, which draw/figures.mjs gives his robot rig
 // (world/robot_rig.mjs):
@@ -33,10 +34,11 @@
 // What he knows how to do:
 //   drive               in and park; the engine cuts ("the truck stops")
 //   "opens the cab door"  at once, and gets down (`dismount`)
-//   "gets out"          out of the cab door to where his routine for the
-//                       tree starts, and turns to face its way
+//   "gets out"          from his seat out of the cab door, turning as he comes
+//                       out onto his way down the truck's side, in stride
+//                       (tree_routine.mjs `out`)
 //   his routine for the tree, phase by phase (tree_routine.mjs PHASES):
-//     "walks to the tailgate"  down the truck's side and round its rear
+//     "walks to the tailgate"  on down the truck's side and round its rear
 //                       corner, into the reach
 //     "pulls it off the bed"   pulls it, backs up with it, lets go, and
 //                       watches it tip and come to lean on the back of the truck
@@ -78,7 +80,7 @@ import { cornering } from "../pace/corners.mjs";
 import { turnedTo } from "../pace/turning.mjs";
 import { steer } from "../props/truck_turn.mjs";
 import { looks, eyesOn } from "./husband/glances.mjs";
-import { routineFor, plays } from "./husband/plays.mjs";
+import { routineFor, plays, playsFrom } from "./husband/plays.mjs";
 import { limitsAt, quickness } from "./husband/limits.mjs";
 import { PHYSIQUE, STANDING_HIP } from "./husband/lifting_body.mjs";
 import { bringInTasks } from "./husband/bring_in/plays.mjs";
@@ -121,16 +123,7 @@ export const tasks = {
   "opens the cab door"(me) {
     return { drive: { speed: 0, curvature: 0 }, dismount: true, sounds: [{ name: "the truck door", at: [me.x, me.z], loud: true }], done: true, keep: true };
   },
-  // Out of the cab, he steps out to where his routine for the tree starts
-  // and turns to face its way.
-  "gets out"(me, view, s, mem, L) {
-    const start = routineFor(view).at(0).body;
-    mem.points = mem.points ?? [[start.x, start.z]];
-    const out = mem.there ? { done: true } : followPath(me, mem.points, mem, L.walk, L.gait);
-    if (!out.done) return { walk: out, pose: UPRIGHT };
-    mem.there = true;
-    return { walk: { speed: 0, heading: start.heading }, pose: UPRIGHT, done: turnedTo(me, start.heading, 0.01, 0.05) };
-  },
+  "gets out": playsFrom((view) => routineFor(view).out)("gets out", "gets out"),
   "walks to the tailgate": plays("walks to the tailgate", "steps into the reach"),
   "pulls it off the bed": plays("pulls", "watches it settle"),
   "takes the butt": plays("takes the butt", "lifts it off the bed"),
@@ -202,11 +195,11 @@ export function openingOf(marks) {
   return OPENINGS.get(marks);
 }
 
-// His eyes on the tree, but for a glance (`why` starts one).
+// His eyes where his last direction left them, else on the tree, but for a glance (`why` starts one).
 function watching(me, view, why) {
-  const glance = looks(me, view, why);
+  const glance = looks(me, view, why), at = me.eyes ?? (view.world.tree ? "tree" : null);
   // (No tree where he is, the kitchen: his head stays as it is.)
-  return Object.keys(glance).length ? glance : view.world.tree ? eyesOn(me, view, "tree") : {};
+  return Object.keys(glance).length ? glance : at ? eyesOn(me, view, at) : {};
 }
 // Every task goes at its direction's quickness: it is given his limits
 // there (`L`), and they hold for his bending and turning (poseRates) and
@@ -220,7 +213,8 @@ for (const [step, task] of Object.entries(tasks)) {
 }
 
 // With nothing to do: in the cab, he sits; on foot, he stands as he is,
-// his eyes on the tree, if there is one (but for a glance).
+// his eyes where his last direction left them (`me.eyes`), else on the tree, if there is one (but
+// for a glance).
 export function standing(me, view) {
   if (me.riding) return { drive: { speed: 0, curvature: 0 } };
   return { walk: { speed: 0, heading: me.heading }, pose: watching(me, view) };

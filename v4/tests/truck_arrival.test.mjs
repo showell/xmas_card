@@ -41,9 +41,10 @@ import { shouldersOf } from "../world/spine.mjs";
 import { rig } from "../actors/dog/rig.mjs";
 import { eyesShown } from "../draw/dog/eyes.mjs";
 import { project } from "../crew/projection.mjs";
-import { lowest, ends } from "../props/tree.mjs";
+import { lowest, ends, pointAt, stationNearest, LENGTH } from "../props/tree.mjs";
 import * as scene from "../scenes/truck_arrival.mjs";
-import { quickness } from "../actors/husband/limits.mjs";
+import { quickness, limitsAt } from "../actors/husband/limits.mjs";
+import { SLUMP } from "../actors/husband/drag_let_go.mjs";
 
 const take = run(scene), F = take.frames;
 // Top speeds and turn rates, a little over each body's limits.
@@ -298,6 +299,66 @@ test("the dog never faces the camera", () => {
   }
 });
 
+// His gaze, as a direction: his heading and his head's turn, tipped down by its tilt.
+const gazeOf = (h) => { const yaw = h.heading + (h.pose.headTurn ?? 0), pitch = -(h.pose.headTilt ?? 0); return [Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)]; };
+// The angle between two directions, radians.
+const between = (u, v) => Math.acos(Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / (Math.hypot(...u) * Math.hypot(...v)))));
+// How far his gaze, along the ground, is off a point [x, z].
+const offPoint = (h, [x, z]) => Math.abs(wrap(h.heading + (h.pose.headTurn ?? 0) - Math.atan2(x - h.x, z - h.z)));
+
+test("Steve: \"His motion from the truck door to the back of the truck needs to be fast and efficient. He should walk an optimal path, turn the corner efficiently, and face in the direction that he's walking\": out of the cab and down its side, he never stops, and he and his eyes face the way he goes", () => {
+  // From the frame all of him is clear of the cab till his hands go up for the tree (the step before he
+  // turns in at the truck's rear corner).
+  const out = madeAt("the husband is out of the cab"), reach = firstAfter(out, (f) => f.actors.husband.pose.hands === 1);
+  assert.ok(out > 0 && reach > out + 15, "he gets out and walks down the truck's side");
+  for (let i = out; i < reach; i++) {
+    const a = F[i - 1].actors.husband, b = F[i + 1].actors.husband, h = F[i].actors.husband;
+    // Never stopping or dawdling: at least half his usual walking pace (limits.mjs).
+    const pace = dist([a.x, a.z], [b.x, b.z]) / (2 * DT);
+    assert.ok(pace > limitsAt(1).walk / 2, `he slows to ${pace.toFixed(2)} m/s at ${F[i].t} s`);
+    // He, and his eyes, face the way his hips go (round the corner too), within a tenth of a radian.
+    const way = Math.atan2(b.x - a.x, b.z - a.z);
+    assert.ok(Math.abs(wrap(h.heading - way)) < 0.1, `he faces ${wrap(h.heading - way).toFixed(2)} rad off the way he walks at ${F[i].t} s`);
+    assert.ok(Math.abs(wrap(h.heading + (h.pose.headTurn ?? 0) - way)) < 0.1, `he looks off the way he walks at ${F[i].t} s`);
+  }
+});
+
+test("Steve: \"When he drops the tree, his eyes should follow the tree to the ground, and his body should twist so that he is square to the tree and facing the sidewalk. And then he can look directly at the dog and sigh a bit.\"", () => {
+  const at = (f) => scene.cast.husband.steps[f.actors.husband.step]?.do;
+  const drop = madeAt("the tree goes down"), brk = F.findIndex((f) => at(f) === "takes a break");
+  assert.ok(drop > 0 && brk > drop, "he drops it and takes his break");
+  // (The part of the tree nearest him, as it drops and once it lies.)
+  const nearest = (f) => { const h = f.actors.husband, p = pointAt(f.tree, Math.max(0, Math.min(LENGTH, stationNearest(f.tree, [h.x, 0, h.z])))); return [p[0], p[2]]; };
+  // His eyes follow it down: from the moment he lets go they turn toward it every frame, tipped down,
+  // till they are on it (within a tenth of a radian); and on it they stay till his break (within 0.15:
+  // his head unwinds at its own rate, limits.mjs, as his body comes round under it).
+  const on = firstAfter(drop, (f) => offPoint(f.actors.husband, nearest(f)) < 0.1);
+  assert.ok(on > drop && on < brk, "his eyes never find the tree");
+  for (let i = drop + 1; i <= on; i++) assert.ok(offPoint(F[i].actors.husband, nearest(F[i])) < offPoint(F[i - 1].actors.husband, nearest(F[i - 1])) && F[i].actors.husband.pose.headTilt > 0, `his eyes don't follow the tree down at ${F[i].t} s`);
+  for (const f of F.slice(on, brk)) assert.ok(offPoint(f.actors.husband, nearest(f)) < 0.15, `his eyes leave the tree at ${f.t} s`);
+  // Square to it, facing it and the sidewalk (south of him), as his break starts: his heading across the
+  // tree's length, the tree ahead of him.
+  const h = F[brk].actors.husband, { base, tip } = ends(F[brk].tree), along = Math.atan2(base[0] - tip[0], base[2] - tip[2]);
+  assert.ok(Math.abs(Math.cos(h.heading - along)) < 0.01, `he stands ${wrap(h.heading - along).toFixed(2)} rad to the tree's length`);
+  const ahead = [Math.sin(h.heading), Math.cos(h.heading)], toTree = [tip[0] - h.x, tip[2] - h.z];
+  assert.ok(ahead[0] * toTree[0] + ahead[1] * toTree[1] > 0, "the tree is behind him");
+  assert.ok(Math.cos(h.heading) < 0, "he faces away from the sidewalk");
+  // Then his eyes go to the dog, and stay on him (within a twentieth of a radian) to the cut; only once
+  // they are on him does he sigh: his shoulders slump forward and his antenna droops, a bit.
+  const dogAt = (f) => [f.actors.dog.x, f.actors.dog.z], seen = firstAfter(brk, (f) => offPoint(f.actors.husband, dogAt(f)) < 0.05);
+  assert.ok(seen > brk, "he never looks at the dog");
+  for (const f of F.slice(seen)) assert.ok(offPoint(f.actors.husband, dogAt(f)) < 0.05, `his eyes leave the dog at ${f.t} s`);
+  const p0 = F[brk].actors.husband.pose, sighs = firstAfter(brk, (f) => f.actors.husband.pose.lean > p0.lean + 1e-6 || (f.actors.husband.pose.droop ?? 0) > (p0.droop ?? 0) + 1e-6);
+  assert.ok(sighs >= seen, `he sighs before he looks at the dog, at ${F[sighs].t} s`);
+  const p1 = F[F.length - 1].actors.husband.pose;
+  assert.ok(p1.lean > p0.lean && p1.lean <= SLUMP + 1e-9 && p1.droop > 0 && p1.droop < 1, "he doesn't sigh, a bit");
+  // And from the drop to the cut, he never looks into the lens: his gaze at least 20 degrees off it.
+  for (const f of F.slice(drop)) {
+    const a = f.actors.husband, eye = [a.x, 1.55, a.z], toLens = [TRIPOD[0] - eye[0], TRIPOD[1] - eye[1], TRIPOD[2] - eye[2]];
+    assert.ok(between(gazeOf(a), toLens) > (20 * Math.PI) / 180, `he looks into the lens at ${f.t} s`);
+  }
+});
+
 test("the husband never steps on the dog lying down, nor drags the tree over him", () => {
   for (const f of F) {
     const d = f.actors.dog, h = f.actors.husband, tr = f.tree;
@@ -391,7 +452,8 @@ test("it ends as the next scene starts: parked, the tree dropped, him taking his
   assert.ok(last.tree.resting && Math.abs(lowest(last.tree, () => 0)) < 1e-9, "the tree lies on the ground");
   assert.equal(roomAt([last.tree.x, last.tree.z]), "lawn");
   assert.equal(a.husband.step, scene.cast.husband.steps.length, "he has taken his break");
-  assert.ok(a.husband.pose.lean < 0.05 && a.husband.speed === 0, "standing, still");
+  // (Straightened up from the drag, but for the slump of his sigh.)
+  assert.ok(a.husband.pose.lean <= SLUMP + 1e-9 && a.husband.speed === 0, "standing, still");
   assert.ok(dist([a.husband.x, a.husband.z], [last.tree.x, last.tree.z]) < 2.0, "by it");
   assert.equal(a.dog.focus, "tree");
   assert.equal(roomAt([a.dog.x, a.dog.z]), "lawn");

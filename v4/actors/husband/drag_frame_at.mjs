@@ -14,7 +14,7 @@ export function dragFrameAt(DF, k) {
   const i = Math.min(DF.length - 1, Math.max(0, Math.floor(k + 1e-6))), u = Math.max(0, k - i);
   if (i === DF.length - 1 || u < 1e-6) return DF[i];
   const a = DF[i], b = DF[i + 1], out = { ...a, sounds: [] };
-  for (const key of ["hips", "hip", "heading", "lean", "feet", "lift", "walked", "shoulders", "hands", "bends"]) out[key] = mix(a[key], b[key], u);
+  for (const key of ["hips", "hip", "heading", "lean", "feet", "lift", "walked", "shoulders", "hands", "bends", "droop"]) out[key] = mix(a[key], b[key], u);
   out.tree = { ...a.tree, ...Object.fromEntries(["x", "y", "z", "heading", "pitch"].map((n) => [n, lerp(a.tree[n], b.tree[n], u)])) };
   out.tree.y -= Math.min(0, lowest(out.tree, () => 0));
   return out;
