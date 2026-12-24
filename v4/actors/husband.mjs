@@ -62,7 +62,9 @@
 //                       then slowly up straight, his eyes ahead; only then, once he sees `offered`
 //                       (her holding out the mitts), he takes them and puts them on (husband/
 //                       mitts_on.mjs); his eyes on `eyes` (an actor's name: her); then, if `wide`,
-//                       back to the oven, and he opens it wide (opens_oven.mjs opensWide)
+//                       back to the oven, and he opens it wide (opens_oven.mjs opensWide); then, if
+//                       `turkey` ([x, z] on the counter), he takes it out and sets it there
+//                       (husband/pulls_turkey.mjs)
 //   "hurries to"        along `way` ([x, z] points) to its last, upright, his hands swinging, at
 //                       his direction's quickness, slowing for each corner (pace/corners.mjs);
 //                       there, he stops, facing as he came
@@ -83,6 +85,7 @@ import { bringInTasks } from "./husband/bring_in/plays.mjs";
 import { decorates } from "./husband/decorate/plays.mjs";
 import { opening, recoil, opensWide, steamAt, STARTLE, JERK } from "./husband/opens_oven.mjs";
 import { takesMitts } from "./husband/mitts_on.mjs";
+import { pullsTurkey } from "./husband/pulls_turkey.mjs";
 import { DT } from "../world/clock.mjs";
 import { SPOTS } from "../world/places.mjs";
 import { headingTo } from "../world/ground.mjs";
@@ -158,15 +161,21 @@ export const tasks = {
     if (mem.taking && !mem.widening && mem.t > mem.plan.seconds + 1e-9) {
       if (!s.wide) return { done: true };
       const last = mem.plan.frames[mem.plan.frames.length - 1];
-      mem.widening = true; mem.t = 0; mem.plan = opensWide(last, s.marks, w.mitts, mem.plan.onHands);
+      mem.widening = true; mem.t = 0; mem.onHands = mem.plan.onHands; mem.plan = opensWide(last, s.marks, w.mitts, mem.onHands);
     }
-    if (mem.widening && mem.t > mem.plan.seconds + 1e-9) return { done: true };
+    // The oven wide open, if told (`turkey`: where on the counter it goes), he takes the turkey out.
+    if (mem.widening && !mem.pulling && mem.t > mem.plan.seconds + 1e-9) {
+      if (!s.turkey) return { done: true };
+      const last = mem.plan.frames[mem.plan.frames.length - 1];
+      mem.pulling = true; mem.t = 0; mem.plan = pullsTurkey(last, s.marks, w.mitts, mem.onHands, s.turkey);
+    }
+    if (mem.pulling && mem.t > mem.plan.seconds + 1e-9) return { done: true };
     // (Past its end, he holds its last frame, waiting.)
     const P = mem.plan, u = Math.min(mem.t, P.seconds);
     const p = P.at(u), f = p.frame, head = eyesOn(me, view, f.eyes);
     // (Startled, his head jerks away from the steam quicker than it ever turns at leisure.)
     const startled = mem.recoiling && !mem.taking && mem.t < JERK ? { poseRates: STARTLED } : {};
-    return { placed: { body: p.body, pose: p.pose }, pose: { headTurn: head.headTurn ?? 0, headTilt: head.headTilt ?? p.pose.headTilt }, ...startled, ...(f.door === null ? {} : { oven: { door: f.door } }), ...(f.mitts ? { mitts: f.mitts } : {}), events: mem.t <= mem.plan.seconds + 1e-9 ? f.events : [] };
+    return { placed: { body: p.body, pose: p.pose }, pose: { headTurn: head.headTurn ?? 0, headTilt: head.headTilt ?? p.pose.headTilt }, ...startled, ...(f.door === null ? {} : { oven: { door: f.door } }), ...(f.mitts ? { mitts: f.mitts } : {}), ...(f.turkey ? { turkey: f.turkey } : {}), events: mem.t <= mem.plan.seconds + 1e-9 ? f.events : [] };
   },
   // Called away, he goes: along the way the director marked, upright, his arms swinging.
   "hurries to"(me, view, s, mem, L) {

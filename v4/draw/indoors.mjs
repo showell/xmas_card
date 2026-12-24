@@ -34,6 +34,7 @@ import { ORNAMENTS } from "../furniture/ornament_box.mjs";
 import { roomSurfaces } from "./room_surfaces.mjs";
 import { sky } from "./sky.mjs";
 import { kitchenObjects, kitchenOverlays } from "./kitchen.mjs";
+import { hull as mittHull } from "../props/mitts.mjs";
 
 const INSIDE_WALL = "#efe0c0", DOOR = "#6e3524", SHADE = "#f3dca0";
 
@@ -47,6 +48,9 @@ let treeKept = { key: null, pieces: null };
 const treeHullOf = (tr) => { const key = JSON.stringify(tr); if (treeKept.key !== key) treeKept = { key, pieces: treeHull(tr) }; return treeKept.pieces; };
 // The living room's shade, hanging just inside its window.
 const shadeBlock = (w) => block("shade", { c: [(w.x0 + w.x1) / 2, (w.y1 + shadeBottom(w)) / 2, PLAN.F + 0.08], u: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], h: [(w.x1 - w.x0) / 2, (w.y1 - shadeBottom(w)) / 2, 0.005] });
+
+// Is a worn mitt of his in one of these blocks?
+const mittedIn = (f, blocks) => (f.mitts ?? []).some((m) => [m.owner].flat().includes("husband") && blocks.some((b) => !apart(b.solid, mittHull(m))));
 
 export function drawIndoors(f, camera, ctx, W, H) {
   sky(ctx, W, H);
@@ -73,8 +77,9 @@ export function paintOrderIndoors(f, camera, W, H) {
   for (const p of PIECES) {
     const K = KINDS[p.kind];
     if (!K.blocks) continue;
-    if (K.colourOf) for (const b of FURNITURE.get(p)) objects.push({ name: `${p.name}'s ${b.name}`, owner: p.name, pieces: [b.solid], draw: (ctx) => paintBlock(ctx, cam, b, K.colourOf(b.name)) });
-    else objects.push({ name: p.name, pieces: FURNITURE.get(p).map((b) => b.solid), draw: (ctx) => { K.paint(ctx, cam, p, taken, f); if (p.kind === "ornament box") for (const o of balls.filter(inBox)) paintBall(ctx, cam, o.at, ORNAMENTS[o.i]); } });
+    if (K.colourOf) for (const b of FURNITURE.get(p)) objects.push({ name: `${p.name}'s ${b.name}`, owner: mittedIn(f, [b]) ? [p.name, "husband"] : p.name, pieces: [b.solid], draw: (ctx) => paintBlock(ctx, cam, b, K.colourOf(b.name)) });
+    // (A mitted hand of his in it, the oven, it is his while they touch, as what two hold has two owners.)
+    else objects.push({ name: p.name, ...(mittedIn(f, FURNITURE.get(p)) ? { owner: "husband" } : {}), pieces: FURNITURE.get(p).map((b) => b.solid), draw: (ctx) => { K.paint(ctx, cam, p, taken, f); if (p.kind === "ornament box") for (const o of balls.filter(inBox)) paintBall(ctx, cam, o.at, ORNAMENTS[o.i]); } });
   }
   if (f.tree) {
     const tree = [];

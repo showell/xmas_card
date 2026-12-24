@@ -16,6 +16,7 @@
 //   oven(world, o)           a hand on the oven: its door where the hand has it, its timer silenced
 //                            (house/oven_works.mjs)
 //   mitts(world, list)       the oven mitts her hands move: [{ i, ...mitt }] (props/mitts.mjs)
+//   turkey(world, t)         the turkey in its pan where his hands have it (props/turkey.mjs)
 //   cloth(world, c)          the dishcloth where her hand wipes it (props/cloth.mjs)
 //   says(world, s)           what someone says, a speech bubble (draw/speech.mjs): { words, by }, or
 //                            { off: true } when they have said it
@@ -42,4 +43,5 @@ export const oven = (world, o) => { world.oven = { ...world.oven, ...o }; };
 export const mitts = (world, list) => { world.mitts = world.mitts.map((m, i) => { const n = list.find((x) => x.i === i); if (!n) return m; const { i: _, ...rest } = n; return rest; }); };
 export const cloth = (world, c) => { world.cloth = { ...c }; };
 export const says = (world, s) => { world.speech = s.off ? null : { ...s, since: world.t }; };
-export const EFFECTS = ["drive", "door", "tree", "springs", "bow", "tin", "lid", "plop", "oven", "mitts", "cloth", "says", "ornaments"];
+export const turkey = (world, t) => { world.turkey = t; };
+export const EFFECTS = ["drive", "door", "tree", "springs", "bow", "tin", "lid", "plop", "oven", "mitts", "turkey", "cloth", "says", "ornaments"];

@@ -9,6 +9,8 @@
 //   SIZE                         its width, height and depth (the body's, the door's front flush with
 //                                the counter's), its door's
 //   blocks(p) -> [block]         the body and the cooktop; p { at [x, z], heading }
+//   paintDoor(ctx, cam, p, angle, within?, onIt?)   its mouth (what is in it, within(ctx), clipped to
+//                                it) and its door (what lies on it, onIt(ctx), over it)
 //   paint(ctx, cam, p, taken, frame?)   the body, its fascia, and the timer's display (the frame's
 //                                `oven`, house/oven_works.mjs: its display flashes while it buzzes)
 //   door(p, angle) -> block      the door, open `angle`
@@ -26,7 +28,6 @@ import { block, upright, paintBlocks } from "../draw/block.mjs";
 import { screenPoly, fillPoly } from "../draw/polygons.mjs";
 import { SIZE as COUNTER } from "./counter.mjs";
 import { SCALE as UP } from "../actors/wife/size.mjs";
-import { paint as paintTurkey } from "../props/turkey.mjs";
 
 // (As high as the counter, built for her: its door, its hinge and its fascia as they were for v1's
 // figure, at her scale, as the counter is.)
@@ -88,18 +89,26 @@ export function paint(ctx, cam, p, taken, frame) {
   if (bs) fillPoly(ctx, bs, "#7d858c");
 }
 
-// The door, open `angle`: the oven's dark mouth behind it once it opens, the turkey in it, then the door's outer
+// The door, open `angle`: the oven's dark mouth behind it once it opens, what is in it (`within`,
+// clipped to the mouth), then the door's outer
 // face (its glass, its handle) if turned to the camera, else its inner face.
-export function paintDoor(ctx, cam, p, angle) {
-  // (And the turkey, roasting in it: props/turkey.mjs.)
-  if (angle > 0.01) { const m = screenPoly(cam, mouth(p)); if (m) fillPoly(ctx, m, "#151110"); paintTurkey(ctx, cam, (side, y, back) => inside(p, side, y, back)); }
-  const b = door(p, angle);
+const clipped = (ctx, q, paint) => { ctx.save(); ctx.beginPath(); q.forEach((pt, i) => (i ? ctx.lineTo(pt.x, pt.y) : ctx.moveTo(pt.x, pt.y))); ctx.closePath(); ctx.clip(); paint(ctx); ctx.restore(); };
+
+export function paintDoor(ctx, cam, p, angle, within, onIt) {
+  // (What is in it, `within(ctx)`, clipped to its mouth: the turkey, draw/kitchen.mjs.)
+  if (angle > 0.01) {
+    const m = screenPoly(cam, mouth(p));
+    if (m) { fillPoly(ctx, m, "#151110"); if (within) clipped(ctx, m, within); }
+  }
+  const b = door(p, angle), shown = [];
   for (const face of b.faces) {
     const n = face.normal, c = face.pts.reduce((a, q) => a.map((v, i) => v + q[i] / 4), [0, 0, 0]);
     if ((cam.C[0] - c[0]) * n[0] + (cam.C[1] - c[1]) * n[1] + (cam.C[2] - c[2]) * n[2] <= 0) continue;
     const sp = screenPoly(cam, face.pts);
-    if (sp) fillPoly(ctx, sp, DOOR, "rgba(0,0,0,0.3)");
+    if (sp) { fillPoly(ctx, sp, DOOR, "rgba(0,0,0,0.3)"); shown.push(sp); }
   }
+  // (What lies on it, `onIt(ctx)`, over it, as far as the door shows: the turkey slid out onto it.)
+  if (onIt && shown.length) { ctx.save(); ctx.beginPath(); for (const q of shown) { q.forEach((pt, i) => (i ? ctx.lineTo(pt.x, pt.y) : ctx.moveTo(pt.x, pt.y))); ctx.closePath(); } ctx.clip(); onIt(ctx); ctx.restore(); }
   // Its window and its handle, on its outer face.
   const { f } = axes(p.heading), out = [f[0] * Math.cos(angle), -Math.sin(angle), f[2] * Math.cos(angle)];
   const outer = b.faces.find((fc) => Math.abs(fc.normal[0] - out[0]) + Math.abs(fc.normal[1] - out[1]) + Math.abs(fc.normal[2] - out[2]) < 1e-6);

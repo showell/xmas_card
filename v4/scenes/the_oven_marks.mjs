@@ -19,8 +19,14 @@
 //              "the camera in the same SW corner as the earlier split-screen shot"), full screen
 //   KEEP       what the operator keeps in frame: him, her, and the oven with the air over it
 //   MITTS_KEEP   then, as he puts the mitts on: the two of them from the waist up
+//   TURKEY_KEEP  then, once the turkey shows: him whole and the turkey
+//   ON_THE_COUNTER   where on the counter beside the oven he sets the turkey down, its pan's middle, [x, z]
+//              (Steve 12-24: "The counter beside the oven is perfect"): on the counter west of it, the
+//              one wide enough, just clear of the oven and over the cloth's edge
 
 import { OVEN } from "../house/oven_works.mjs";
+import { hull as turkeyHull, inOven } from "../props/turkey.mjs";
+import { corners } from "../world/boxes.mjs";
 import { SIZE as OVEN_SIZE } from "../furniture/oven.mjs";
 import { SH } from "../actors/husband/lifting_body.mjs";
 import { restOf } from "../actors/husband/opens_oven.mjs";
@@ -34,6 +40,7 @@ import { WAY } from "./to_the_kitchen_marks.mjs";
 
 const ovenFront = OVEN.at[1] - OVEN_SIZE.deep / 2;
 export const SHIFT = [-0.85, 0.45];
+export const ON_THE_COUNTER = [OVEN.at[0] - OVEN_SIZE.across / 2 - 0.4, OVEN.at[1] - 0.07];
 
 // A little wider than her careful 0.4 (actors/wife/sees_to_oven.mjs) (Steve 12-24: "I forgot how tall
 // he is relative to the oven ... you can make the angle he opens the oven a little less severe").
@@ -65,6 +72,8 @@ export const CAMERA = () => setUp(TRIPOD, [OVEN.at[0] - 0.7, 1.1, ovenFront - 0.
 export const KEEP = ["husband", "wife", THE_OVEN];
 // Then, the mitts: the two of them from the waist up (their hands, the mitts, their faces).
 const WAIST = 0.85;
+// Then, the turkey: him whole, crouching to it, and the turkey wherever it is (props/turkey.mjs).
+export const TURKEY_KEEP = ["husband", { name: "the turkey", pts: (world) => corners(turkeyHull(world.turkey ?? inOven(OVEN))) }];
 export const MITTS_KEEP = [
   { name: "him, waist up", pts: (world) => squareTo(world, world.actors.husband, BODY.husband[0], WAIST, HUSBAND) },
   { name: "her, waist up", pts: (world) => squareTo(world, world.actors.wife, BODY.wife[0], WAIST, WIFE) },

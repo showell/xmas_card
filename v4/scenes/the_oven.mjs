@@ -25,7 +25,7 @@
 //            then the turkey, as you wait for him to take it out.
 //
 //   Camera:  on the tripod in the corner: keep the two of them and the oven, the steam over it; once
-//            he has the mitts, just the two of them, closer.
+//            he has the mitts, just the two of them, closer; once the turkey shows, him and the turkey.
 //
 //   Editor:  when his hands hit the floor, scene mischief in a box in the top right (`split`).
 //
@@ -36,14 +36,12 @@ import * as husband from "../actors/husband.mjs";
 import * as wife from "../actors/wife.mjs";
 import * as operator from "../crew/operator.mjs";
 import * as kitchen from "./kitchen.mjs";
-import { OPENING, ASIDE, CATCH, KEEP, MITTS_KEEP } from "./the_oven_marks.mjs";
+import { OPENING, ASIDE, CATCH, KEEP, MITTS_KEEP, TURKEY_KEEP, ON_THE_COUNTER } from "./the_oven_marks.mjs";
 import { saw } from "../world/cues.mjs";
-import { inside } from "../furniture/oven.mjs";
 import { OVEN } from "../house/oven_works.mjs";
-import { MIDDLE } from "../props/turkey.mjs";
+import { inOven, pointOf } from "../props/turkey.mjs";
+import { turkey } from "../world/effects.mjs";
 
-// The turkey, roasting in the oven (props/turkey.mjs).
-const TURKEY = inside(OVEN, 0, MIDDLE.y, MIDDLE.back);
 const midpointOf = (ps) => [0, 1, 2].map((k) => ps.reduce((s, p) => s + p[k], 0) / ps.length);
 import { firstCollisionIndoors } from "../world/solids_indoors.mjs";
 import { drawIndoors } from "../draw/indoors.mjs";
@@ -51,12 +49,12 @@ import { drawIndoors } from "../draw/indoors.mjs";
 export const name = "the-oven";
 export const draw = drawIndoors;
 export const free = kitchen.free;
-export const effects = kitchen.effects;
+export const effects = { ...kitchen.effects, turkey };
 export const collision = firstCollisionIndoors;
 export const rolling = () => true;
 
 export const cast = {
-  husband: { ...husband, steps: [{ do: "opens the oven", marks: OPENING, eyes: "wife", offered: "she holds out the mitts", wide: true }] },
+  husband: { ...husband, steps: [{ do: "opens the oven", marks: OPENING, eyes: "wife", offered: "she holds out the mitts", wide: true, turkey: ON_THE_COUNTER }] },
   wife: { ...wife, steps: [
     { do: "backs to", what: ["left mitt", "right mitt"], ...ASIDE, cue: saw("he goes for the oven"), react: 0.2 },
     { do: "carries to", what: ["left mitt", "right mitt"], stance: CATCH.stance, cue: saw("he opens the oven"), react: 0.25, interrupts: true },
@@ -68,7 +66,7 @@ export const cast = {
     // (Her eyes on his hands' work, the mitts, as he fumbles them on and opens the oven wide; then on
     // the turkey, as she waits for him to take it out.)
     { do: "watches", who: "husband", eyes: (world) => midpointOf(world.mitts.map((m) => m.at)), until: "the turkey shows", after: 0.3 },
-    { do: "watches", who: "husband", eyes: () => TURKEY },
+    { do: "watches", who: "husband", eyes: (world) => pointOf(world.turkey ?? inOven(OVEN), 0, 0.15, 0) },
   ] },
 };
 
@@ -76,7 +74,9 @@ export const crew = {
   operator: { ...operator, steps: [
     { do: "frames", keep: KEEP, fov: 50, ease: 0.8, until: saw("he takes the mitts") },
     // The mitts: closer, on the two of them, the oven let go.
-    { do: "frames", keep: MITTS_KEEP, fov: 50, ease: 0.8 },
+    { do: "frames", keep: MITTS_KEEP, fov: 50, ease: 0.8, until: saw("the turkey shows") },
+    // The turkey: him whole and the turkey, as he takes it out.
+    { do: "frames", keep: TURKEY_KEEP, fov: 50, ease: 0.8 },
   ] },
 };
 

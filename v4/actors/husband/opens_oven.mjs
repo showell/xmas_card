@@ -29,6 +29,8 @@
 //     a careful hand (props/steam.mjs CAREFUL: the steam mostly gone by now, Steve 12-24), and looks
 //     in at the turkey; mitts the world's, onHands which each hand wears;
 //     events: "he opens the oven wide", "the turkey shows"
+//   WIDE                           how far he opens it, wide, radians: about flat, a shelf
+//   wideElbow(b, hand) -> his right elbow, his hand low at the oven: up over it, back toward him
 //   steamAt(head, steam) -> bool   a puff is at his face
 //   STARTLE                        seconds from the steam at his face to his recoil
 //   JERK                           seconds of the recoil his head and body jerk away (his head quicker
@@ -194,7 +196,8 @@ export function recoil(f, marks) {
 // Wide open, radians; his steps back to the oven, seconds; the beat after, looking in, seconds.
 // He stands this much further back than to open it (metres): the door comes down toward his knees.
 // By its handle he takes it down this far (radians): past it, the handle turns under the door.
-const WIDE = 1.35, WIDE_STEP = 0.35, LOOK_IN = 1.0, WIDE_BACK = 0.2, HANDLED = 0.9;
+export const WIDE = 1.5;
+const WIDE_STEP = 0.35, LOOK_IN = 1.0, WIDE_BACK = 0.2, HANDLED = 0.9;
 // His mitt flat on the door's inner face, this share of the way up it from the hinge, metres off it.
 const pressAt = (oven) => (angle) => onDoor(oven, angle, 0.7, -0.05);
 // Going over the door's top edge, how high his hand lifts, metres.
@@ -203,7 +206,7 @@ const OVER = 0.25;
 // Taking the door on down, his hand low at it, his elbow stays up over his hand and back toward him,
 // clear of the door as it comes down flat (elbowFor's, along the door's face, would go under his hand).
 const LOW_HAND = 0.7;
-const wideElbow = (b, hand) => (hand[1] < LOW_HAND ? add(add(mul(b.forward, -0.15), mul(b.right, 0.25)), [0, 0.45, 0]) : elbowOf(b, hand));
+export const wideElbow = (b, hand) => (hand[1] < LOW_HAND ? add(add(mul(b.forward, -0.15), mul(b.right, 0.25)), [0, 0.45, 0]) : elbowOf(b, hand));
 
 export function opensWide(f, marks, mitts, onHands) {
   const { stance, open } = marks, h1 = f.heading + wrap(stance.heading - f.heading);

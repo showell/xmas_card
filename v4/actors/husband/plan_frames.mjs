@@ -27,7 +27,7 @@ import { bentAt, handOf } from "./decorate/bends.mjs";
 // His left elbow, his left hand out: out to his left and a little down.
 const elbowOut = (b) => add(mul(b.right, -0.6), [0, -0.2, 0]);
 
-export function planFrames({ walkAt, bends, seconds, eyesOf, marks, elbowAt = elbowOf, angle0 = 0, faceOf = () => ({}), mittsOf = () => null }) {
+export function planFrames({ walkAt, bends, seconds, eyesOf, marks, elbowAt = elbowOf, angle0 = 0, faceOf = () => ({}), mittsOf = () => null, turkeyOf = () => null }) {
   const frames = [];
   let walked = 0, was = null, angle = angle0;
   for (let n = 0; n * DT <= seconds + 1e-9; n++) {
@@ -49,7 +49,7 @@ export function planFrames({ walkAt, bends, seconds, eyesOf, marks, elbowAt = el
     // (Each event on the one frame nearest its time.)
     const own = marks.filter((m) => Math.round(m.t / DT) === n);
     frames.push({ step: 0, hips, hip, heading: at.heading, lean, feet: at.feet, lift: at.lift ?? [0, 0], walked, shoulders: b.shoulders, hands: [left, hand], bends: elbows, hangs: [!to.left && !from.left, false], holds: false, tree: null,
-      head: b.head, eyes: eyesOf(s, b, [left, hand]), door, face: faceOf(s), mitts: mittsOf(s, b, [left, hand]), events: own.map((m) => ({ name: m.name })) });
+      head: b.head, eyes: eyesOf(s, b, [left, hand]), door, face: faceOf(s), mitts: mittsOf(s, b, [left, hand]), turkey: turkeyOf(s, b), events: own.map((m) => ({ name: m.name })) });
   }
   const at = (t) => {
     const i = Math.max(0, Math.min(frames.length - 1, Math.round(t / DT))), f = frames[i], p = frames[Math.max(0, i - 1)];

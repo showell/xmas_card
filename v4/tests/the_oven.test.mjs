@@ -14,7 +14,9 @@ import { roomAt } from "../world/places.mjs";
 import { TRIPOD } from "../scenes/kitchen_marks.mjs";
 import * as toTheKitchen from "../scenes/to_the_kitchen.mjs";
 import { openingOf } from "../actors/husband.mjs";
-import { OPENING, MITTS_KEEP } from "../scenes/the_oven_marks.mjs";
+import { OPENING, MITTS_KEEP, ON_THE_COUNTER } from "../scenes/the_oven_marks.mjs";
+import { inOven } from "../props/turkey.mjs";
+import { SIZE as COUNTER } from "../furniture/counter.mjs";
 import { STARTLE, JERK, lungeOf } from "../actors/husband/opens_oven.mjs";
 import { OVEN } from "../house/oven_works.mjs";
 import { DT } from "../world/clock.mjs";
@@ -221,4 +223,14 @@ test("Steve: \"having him turn in the natural direction back to the oven and the
   assert.ok(Math.abs(wrap(h1 - h0)) <= Math.PI && most <= Math.abs(h1 - h0) + 0.05, "he doesn't turn back the shorter way");
   // (No gush: no puff of the wide opening's bigger than the oven's trickle.)
   assert.ok(F.slice(wide).every((f) => f.steam.every((p) => !p.big || p.age > 0.5 + (f.t - F[wide].t))), "a gush of steam comes out as he opens it wide");
+});
+
+test("Steve: \"We can make him struggle a bit with the turkey\"; \"The counter beside the oven is perfect\": it barely moves at first, then slides out, and ends on the counter", () => {
+  const took = when("he takes hold of the turkey"), slid = when("the turkey slides out"), set = when("the turkey is on the counter");
+  assert.ok(when("the turkey shows") < took && took < slid && slid < set, "he doesn't take it out in order");
+  const at0 = inOven(OVEN).at, moved = (f) => dist([f.turkey.at[0], f.turkey.at[2]], [at0[0], at0[2]]);
+  // (A second after he takes hold, it has barely moved: the tug, and the strain.)
+  assert.ok(moved(F[took + Math.round(0.9 / DT)]) < 0.03, "the turkey comes out at the first tug: no struggle");
+  const end = F.at(-1).turkey;
+  assert.ok(dist([end.at[0], end.at[2]], ON_THE_COUNTER) < 0.01 && Math.abs(end.at[1] - COUNTER.tall) < 0.01 && !end.held, "the turkey isn't left on the counter beside the oven");
 });
