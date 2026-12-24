@@ -1,0 +1,74 @@
+// Scene mischief, the cat's moment (scenes/mischief.mjs): its invariants, each traced to the
+// director (Steve 12-24) or to a rule of the card (v4/README.md). The sim itself stops the take on any
+// collision indoors (world/solids_indoors.mjs); tests/split.test.mjs holds it, as scene the-oven's
+// partner, to never being frozen or held, and its box to covering no one.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { run } from "../world/sim.mjs";
+import { SCENES } from "../scenes/index.mjs";
+import * as scene from "../scenes/mischief.mjs";
+import * as theOven from "../scenes/the_oven.mjs";
+import * as toTheKitchen from "../scenes/to_the_kitchen.mjs";
+import { partnerOf } from "../crew/editor.mjs";
+import { lens, pane, aspectOf } from "../crew/tripod.mjs";
+import { project } from "../crew/projection.mjs";
+import { inPicture } from "../crew/in_picture.mjs";
+import { pointsOf } from "../crew/operator/subjects.mjs";
+import { PLAN } from "../world/plan.mjs";
+import { SIZE as CHAIR } from "../furniture/armchair.mjs";
+import { AT_TREE } from "../scenes/mischief_marks.mjs";
+import { dist } from "../world/ground.mjs";
+
+const F = run(scene).frames, T = run(toTheKitchen).frames;
+// The cat's middle in the picture, as shares of its width and height (null if behind the lens).
+const middleOf = (f) => { const P = project(lens(f.camera), ...pane(f.camera)), c = f.actors.cat, q = P.project([c.x, c.y + 0.15, c.z]); return q && { x: q.x / P.W, y: q.y / P.H }; };
+// The cat's height in the picture, a share of its height, where he is in it (else null).
+const shareOf = (f) => { const P = project(lens(f.camera), ...pane(f.camera)), c = f.actors.cat, a = P.project([c.x, c.y, c.z]), b = P.project([c.x, c.y + 0.3, c.z]); return a && b && a.x >= 0 && a.x <= P.W && a.y >= 0 && a.y <= P.H ? Math.abs(a.y - b.y) / P.H : null; };
+
+test("Steve: \"when the hands hit the floor, the cameraman in the living room knows he is filming the cat\": scene the-oven shows it in a box from \"he catches himself\"", () => {
+  assert.deepEqual(partnerOf(theOven.split), { name: scene.name, place: "inset" });
+  assert.equal(theOven.split.cue, "he catches himself");
+});
+
+test("Steve: \"The box for the cat view should be the same overall shape as an eventual split screen\": framed for a half", () => {
+  assert.ok(F.every((f) => aspectOf(f.camera) === 9 / 8), "the cat's camera isn't framed for a half (9/8)");
+});
+
+test("Steve: \"The cat should already have perked up BEFORE the camera started rolling, but it will still be on the armchair on the arm rest\"", () => {
+  const c = F[0].actors.cat, was = T.at(-1).actors.cat;
+  assert.ok(c.pose.rise > 0.99 && c.alert && !c.coy, "he isn't perked up at \"action\"");
+  assert.ok(Math.abs(c.y - CHAIR.armTop) < 1e-9 && c.x === was.x && c.z === was.z, "he isn't where scene to-the-kitchen left him, on the arm");
+});
+
+test("Steve: \"walk from the arm rest to the chair to the floor to the tree\"", () => {
+  const heights = [];
+  for (const f of F) { const c = f.actors.cat; if (!c.flight && heights.at(-1) !== c.y) heights.push(c.y); }
+  assert.deepEqual(heights, [CHAIR.armTop, CHAIR.seat, 0], "he doesn't go arm, seat, floor");
+  const c = F.at(-1).actors.cat;
+  assert.ok(dist([c.x, c.z], AT_TREE) < 0.1, "he doesn't end by the tree");
+});
+
+test("Steve: \"He will already have moved to the exact center of the living room (in both directions)\"", () => {
+  const L = PLAN.living;
+  for (const f of F) assert.ok(Math.abs(f.camera.position[0] - (L.x0 + L.x1) / 2) < 1e-9 && Math.abs(f.camera.position[2] - (L.z0 + L.z1) / 2) < 1e-9, "the camera isn't in the middle of the room");
+});
+
+test("Steve: \"The cameraman's job is to follow the cat and keep the cat in the middle of the frame\": the middle half across, and up and down but for a hop", () => {
+  const M = F.map(middleOf);
+  assert.ok(M.every((m) => m && m.x > 0.25 && m.x < 0.75), "the cat leaves the middle half across");
+  const off = M.filter((m) => m.y < 0.25 || m.y > 0.75).length * (F[1].t - F[0].t);
+  assert.ok(off < 0.5, `the cat is out of the middle half up and down for ${off.toFixed(2)} s`);
+});
+
+test("Steve: \"it will be the tightest that we have ever focused on the cat\"", () => {
+  const most = Math.min(...F.map(shareOf).filter((s) => s !== null));
+  for (const [n, s] of Object.entries(SCENES)) {
+    if (n === scene.name) continue;
+    const there = run(s, { playback: true }).frames.map((f) => f.actors.cat && shareOf(f)).filter((x) => x);
+    assert.ok(there.every((x) => x < most), `the cat is as big in scene ${n} as at his smallest here`);
+  }
+});
+
+test("Steve: \"The dog is not on-screen here\"", () => {
+  assert.ok(F.every((f) => !inPicture(f.camera, pointsOf(f, "dog"))), "the dog is in the picture");
+});

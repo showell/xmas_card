@@ -24,6 +24,8 @@
 //   Camera:  on the tripod in the corner: keep the two of them and the oven, the steam over it; once
 //            he has the mitts, just the two of them, closer.
 //
+//   Editor:  when his hands hit the floor, scene mischief in a box in the top right (`split`).
+//
 // It ends a beat after his mitts are on. (Not yet shot: what comes after, and the split screen back to the
 // living room, where the cat knocks the ornaments off: Steve 12-24.)
 
@@ -33,6 +35,10 @@ import * as operator from "../crew/operator.mjs";
 import * as kitchen from "./kitchen.mjs";
 import { OPENING, ASIDE, CATCH, KEEP, MITTS_KEEP } from "./the_oven_marks.mjs";
 import { saw } from "../world/cues.mjs";
+
+// His face's height, metres (husband/size.mjs: his head about 1.8 m).
+const FACE = 1.8;
+const midpointOf = (ps) => [0, 1, 2].map((k) => ps.reduce((s, p) => s + p[k], 0) / ps.length);
 import { firstCollisionIndoors } from "../world/solids_indoors.mjs";
 import { drawIndoors } from "../draw/indoors.mjs";
 
@@ -53,7 +59,9 @@ export const cast = {
     { do: "watches", what: ["left mitt", "right mitt"], who: "husband", until: "he catches his breath", after: 0.8 },
     { do: "holds out", what: ["left mitt", "right mitt"], to: "husband", until: "he takes the mitts" },
     { do: "lets go" },
-    { do: "watches", who: "husband" },
+    // (Her eyes on his hands' work, the mitts, as he fumbles them on; once they're on, up to his face.)
+    { do: "watches", who: "husband", eyes: (world) => midpointOf(world.mitts.map((m) => m.at)), until: "his mitts are on" },
+    { do: "watches", who: "husband", eyes: (world) => [world.actors.husband.x, FACE, world.actors.husband.z] },
   ] },
 };
 
@@ -69,4 +77,8 @@ export * as continuity from "./the_oven_continuity.mjs";
 export const primary = () => "husband";
 
 // Settled when he has recoiled and had his beat (she watches him to the end).
+// The cat's moment: from the frame his hands hit the floor, scene mischief in a box in the picture's
+// top right, over the dead space there (Steve 12-24: "box-in-a-box").
+export const split = { cue: "he catches himself", inset: "mischief" };
+
 export const settled = (world) => world.actors.husband.step >= cast.husband.steps.length;

@@ -17,8 +17,10 @@ import { whereIs } from "../../look/focus.mjs";
 const NECK = 2.0;
 
 // How high on each he looks (metres): the husband's head (his truck's cab
-// while he drives), the dog.
+// while he drives), the dog; a spot, the tree's stand, up among its balls.
+const UP_AMONG = 1.1;
 function heightOn(world, who) {
+  if (!world.actors[who]) return UP_AMONG;
   if (world.actors[who].riding) return 1.2;
   return who === "dog" ? 0.4 : 1.4;
 }

@@ -22,6 +22,7 @@ import { dist, wrap } from "../../world/ground.mjs";
 import { pointsOf } from "./subjects.mjs";
 import { crossesWall } from "../../world/places.mjs";
 import { aspectOf, HANDHELD } from "../tripod.mjs";
+import { tremble } from "./tremble.mjs";
 
 const RAD = Math.PI / 180;
 // His walking: how hard he speeds up and slows down (m/s each second), and how strongly he closes
@@ -36,9 +37,8 @@ const LIFT = 0.6;
 // The widest lens he'll take, degrees; the margin round what he keeps (a share of its span).
 const WIDEST = 85, MARGIN = 1.2;
 // The shake: a step every STEP metres he walks; the sway (once in two steps) and the bob (each step),
-// at full urgency, degrees and metres; his hands' tremble, degrees, at three frequencies (Hz) no step
-// keeps time with. Urgency is a third standing with it in his hands, all of it walking at WALK m/s.
-const STEP = 0.7, SWAY = 0.55, NOD = 0.4, BOB = 0.02, TREMBLE = 0.3, HZ = [1.7, 2.9, 4.6], STILL = 0.35, WALK = 1.5;
+// at full urgency, degrees and metres; his hands' tremble, degrees (tremble.mjs). Urgency is a third standing with it in his hands, all of it walking at WALK m/s.
+const STEP = 0.7, SWAY = 0.55, NOD = 0.4, BOB = 0.02, TREMBLE = 0.3, STILL = 0.35, WALK = 1.5;
 
 export function onFoot(me, view, s, mem) {
   const world = view.world, cam = world.camera, a = world.actors[s.after], here = [a.x, a.z];
@@ -88,8 +88,7 @@ export function onFoot(me, view, s, mem) {
   const fov = Math.min(WIDEST, Math.max(s.fov ?? 40, Math.max(across, upDown) / RAD));
   // The shake: none on the tripod; in his hands, a third of it standing, all of it walking quickly.
   const u = up * (STILL + (1 - STILL) * Math.min(1, mem.v / WALK)), phase = (mem.odometer / STEP) * Math.PI, t = mem.t;
-  const tremble = (k0) => HZ.reduce((sum, hz, i) => sum + Math.sin(2 * Math.PI * hz * t + k0 + i * 2.1), 0) / HZ.length;
-  const shake = { yaw: u * (SWAY * Math.sin(phase) + TREMBLE * tremble(0)) * RAD, tilt: u * (NOD * Math.sin(2 * phase + 0.5) + TREMBLE * tremble(1.3)) * RAD, y: -u * BOB * Math.abs(Math.sin(phase)) };
+  const shake = { yaw: u * (SWAY * Math.sin(phase) + TREMBLE * tremble(t, 0)) * RAD, tilt: u * (NOD * Math.sin(2 * phase + 0.5) + TREMBLE * tremble(t, 1.3)) * RAD, y: -u * BOB * Math.abs(Math.sin(phase)) };
   return { frame: { yaw: (y0 + y1) / 2, tilt: (p0 + p1) / 2, fov, position, shake, limits: HANDHELD }, done: s.until ? s.until(view) : false };
 }
 

@@ -2,8 +2,8 @@
      scenes in order, each fading in from black and out to it; or, named, one
      scene alone, with no fades (the dailies). A scene with a split partner
      splits the screen on its cue, the partner in the left half (scene
-     decorating, scene kitchen: crew/editor.mjs, draw/split.mjs), in the cut
-     and in its dailies. Each scene is simulated as it
+     decorating, scene kitchen) or in a box in the picture (scene the-oven,
+     scene mischief: crew/editor.mjs, draw/split.mjs), in the cut and in its dailies. Each scene is simulated as it
      plays, a frame at a time, no frame ahead of the one shown (the editor's
      rushes, world/sim.mjs shoot; Steve 12-23: "rendering frames in real time
      with no head start"), and its frames are kept, so going back costs
@@ -53,11 +53,11 @@
 </div>
 <script type="module">
 import { SCENES } from "./scenes/index.mjs";
-import { CUT, rushes, reel, at as onReel } from "./crew/editor.mjs";
+import { CUT, rushes, reel, at as onReel, partnerOf } from "./crew/editor.mjs";
 import { drawFrame } from "./draw/draw.mjs";
 import { lens as lensOf } from "./crew/tripod.mjs";
 import { FRAMES } from "./crew/lengths.mjs";
-import { halves } from "./draw/split.mjs";
+import { halves, inset } from "./draw/split.mjs";
 
 const params = new URLSearchParams(location.search), still = params.has("still");
 // The reel: one scene named by ?scene= (no fades), else the editor's cut.
@@ -66,7 +66,7 @@ for (const n of names) if (!SCENES[n]) throw new Error(`no scene "${n}" (scenes:
 if (still) document.body.classList.add("still");
 // A scene's clip as it plays: its draw, its half if it is one (scene kitchen), and its split
 // partner's rushes (scene decorating's `split`: crew/editor.mjs).
-const clipOf = (n) => { const s = SCENES[n]; return Object.assign(rushes(s, { playback: true }), { draw: s.draw ?? drawFrame, half: s.half, split: s.split && { cue: s.split.cue, clip: clipOf(s.split.left) } }); };
+const clipOf = (n) => { const s = SCENES[n]; return Object.assign(rushes(s, { playback: true }), { draw: s.draw ?? drawFrame, half: s.half, split: s.split && { cue: s.split.cue, clip: clipOf(partnerOf(s.split).name), place: partnerOf(s.split).place } }); };
 const r = reel(names.map(clipOf));
 if (still) for (const c of r.clips) { c.shootTo(Infinity); c.split?.clip.shootTo(Infinity); }
 // The reel's length, known before it is shot (crew/lengths.mjs): its frames, end to end, and seconds.
@@ -87,9 +87,11 @@ let m = Math.max(0, Math.min(seconds, Number(params.get("t") ?? 0) || 0));
 let playing = false, startedAt = 0, startedFrom = 0;
 function show(at) {
   m = Math.max(0, Math.min(seconds, at));
-  const { clip, frame, black, left } = onReel(r, m);
-  // Split, the partner in the left half and this in the right; a half alone in its half; else whole.
-  if (left) halves(ctx, canvas.width, canvas.height, { left: [left.clip.draw, left.frame], right: [clip.draw, frame] });
+  const { clip, frame, black, partner: p } = onReel(r, m);
+  // Split, the partner in the left half and this in the right, or in a box in this; a half alone in
+  // its half; else whole.
+  if (p?.place === "left") halves(ctx, canvas.width, canvas.height, { left: [p.clip.draw, p.frame], right: [clip.draw, frame] });
+  else if (p) inset(ctx, canvas.width, canvas.height, [clip.draw, frame], [p.clip.draw, p.frame]);
   else if (clip.half) halves(ctx, canvas.width, canvas.height, { [clip.half]: [clip.draw, frame] });
   else clip.draw(frame, lensOf(frame.camera), ctx, canvas.width, canvas.height);
   if (fades && black > 0) { ctx.save(); ctx.globalAlpha = black; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.restore(); }

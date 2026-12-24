@@ -18,9 +18,10 @@
 //                  them out before her (HOLD_OUT), to `to` (an actor's name: "she holds out the mitts"),
 //                  till she sees `until` (his taking them); then her hands are empty
 //   "lets go"      her empty hands down to her sides, where she stands
-//   "watches"      { what?, who, until?, after? }   holding them (or her hands empty), turns to face `who`
-//                  (an actor's name), as he moves; done `after` seconds past her seeing `until`, else never
-//                  (the scene's last direction for her)
+//   "watches"      { what?, who, eyes?, until?, after? }   holding them (or her hands empty), turns to face
+//                  `who` (an actor's name), as he moves, her eyes on `eyes(world)` if it says (a point
+//                  [x, y, z]: his hands' work), her head tilting to it; done `after` seconds past her
+//                  seeing `until`, else never (the scene's last direction for her)
 //   CARRY          where her hands carry things walking: [forward, up, right] of her, each hand
 
 import { add } from "../../world/vectors.mjs";
@@ -32,6 +33,12 @@ import { toWorld, STANDING_BEND, handsPose, ELBOWS, PLANNED } from "./hands.mjs"
 import { THINGS, SET, sayAll, overEdge } from "./things.mjs";
 import { mouthAt } from "../../furniture/bin.mjs";
 import { SCALE } from "./size.mjs";
+import { EYES } from "./watches_dog.mjs";
+
+// Her head's bob as she watches, radians.
+const BOB = 0.04;
+import { clamp } from "../../world/numbers.mjs";
+import { steepness } from "../../look/aim.mjs";
 
 // (For v1's figure, at her scale.)
 export const CARRY = [[0.16, 0.8, -0.12], [0.16, 0.8, 0.12]].map((p) => p.map((v) => v * SCALE));
@@ -141,6 +148,9 @@ export const handles = (gait) => ({
     // (Till `after` seconds past her seeing `until`, if it says.)
     if (s.until && mem.since === undefined && view.saw.includes(s.until)) mem.since = view.t;
     const done = mem.since !== undefined && view.t - mem.since >= (s.after ?? 0);
-    return { ...(s.what ? { walk, ...holds(me, view, s.what) } : { walk }), ...(done ? { done: true, keep: true } : {}) };
+    const out = s.what ? { walk, ...holds(me, view, s.what) } : { walk };
+    // (Her head never still as she watches: a slow, slight bob, as the cat's: cat/head_aim.mjs.)
+    if (s.eyes) { const p = s.eyes(view.world); out.pose = { ...out.pose, headTilt: clamp(steepness(EYES - p[1], dist([me.x, me.z], [p[0], p[2]])), -0.3, 0.7) + BOB * Math.sin(view.t * 0.9) }; }
+    return { ...out, ...(done ? { done: true, keep: true } : {}) };
   },
 });

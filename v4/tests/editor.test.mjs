@@ -44,9 +44,9 @@ test("a split: the partner plays in the left half from the frame after the cue, 
   const a = { ...clip("a", 5), split: { cue: "now", clip: partner } };
   a.frames[12] = { ...a.frames[12], events: [{ name: "now" }] };
   const s = reel([a]);
-  assert.equal(at(s, 1.2).left, undefined);
-  assert.deepEqual(at(s, 1.3).left.frame, { name: "p", k: 0 });
-  assert.deepEqual(at(s, 1.8).left.frame, { name: "p", k: 5 });
-  assert.deepEqual(at(s, 4).left.frame, { name: "p", k: 10 });
+  assert.equal(at(s, 1.2).partner, undefined);
+  assert.deepEqual(at(s, 1.3).partner.frame, { name: "p", k: 0 });
+  assert.deepEqual(at(s, 1.8).partner.frame, { name: "p", k: 5 });
+  assert.deepEqual(at(s, 4).partner.frame, { name: "p", k: 10 });
   assert.deepEqual(at(s, 4).frame, { name: "a", k: 40 });
 });

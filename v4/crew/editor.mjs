@@ -17,16 +17,18 @@
 //   movie(scene, opts?) -> clip   the rushes shot whole (the tools)
 //   reel(clips)    -> { clips, seconds() }: clips ({ name, frames, dt, seconds, ... }, or
 //                  rushes) end to end; seconds() its length once every clip is cut
-//   at(reel, m)    -> { clip, frame, black, left? }: what shows at reel second m, shooting on to it
-//                  if need be; black is how far faded (0 clear, 1 black); left, once a clip with a
-//                  split partner has split, the partner's { clip, frame } for the picture's left
-//                  half, the clip in the right (draw/split.mjs)
+//   at(reel, m)    -> { clip, frame, black, partner? }: what shows at reel second m, shooting on to
+//                  it if need be; black is how far faded (0 clear, 1 black); partner, once a clip with a
+//                  split partner has split, the partner's { clip, frame, place } (draw/split.mjs)
+//   partnerOf(split) -> { name, place }   a split's partner scene, by name, and where it shows:
+//                  "left" (the picture's left half, the clip in the right) or "inset" (a box in the
+//                  clip's picture)
 //
 // A split screen is the director's note to the editor in a scene's call sheet (its `split`:
-// { cue, left }, scene decorating's): from the frame after the cue is made (as anyone on the set
-// perceives it, its camera too), the scene named `left` plays from its start in the left half,
-// and holds its last frame once it is cut. The player gives a clip its partner's rushes as
-// `clip.split`: { cue, clip }.
+// { cue, left }, scene decorating's; or { cue, inset }, a box in the picture, scene the-oven's):
+// from the frame after the cue is made (as anyone on the set perceives it, its camera too), the
+// scene named plays from its start in the left half, or in the box, and holds its last frame once
+// it is cut. The player gives a clip its partner's rushes as `clip.split`: { cue, clip, place }.
 
 import { shoot } from "../world/sim.mjs";
 import { lens } from "./tripod.mjs";
@@ -57,6 +59,8 @@ export function rushes(scene, opts) {
 
 export const movie = (scene, opts) => rushes(scene, opts).shootTo(Infinity);
 
+export const partnerOf = (split) => (split.left ? { name: split.left, place: "left" } : { name: split.inset, place: "inset" });
+
 export function reel(clips) {
   const seconds = () => (clips.every((c) => c.seconds !== undefined) ? clips.reduce((s, c) => s + c.seconds, 0) : undefined);
   return { clips, seconds };
@@ -83,6 +87,6 @@ export function at(r, m) {
     if (cue === undefined || k <= cue) return { clip, frame, black };
     const p = s.clip, v = (k - cue - 1) * p.dt;
     p.shootTo(v);
-    return { clip, frame, black, left: { clip: p, frame: p.frames[Math.min(p.frames.length - 1, Math.round(v / p.dt))] } };
+    return { clip, frame, black, partner: { clip: p, frame: p.frames[Math.min(p.frames.length - 1, Math.round(v / p.dt))], place: s.place } };
   }
 }

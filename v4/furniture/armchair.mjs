@@ -7,6 +7,7 @@
 //   blocks(p) -> [block]         p { at [x, z], heading }: its seat, arms and back (draw/block.mjs)
 //   paint(ctx, cam, p)
 //   colourOf(name) -> hex           a block's colour, by its name (the painter orders them one by one)
+//   pointOn(p, side, fwd) -> [x, z]   a point `side` to its right and `fwd` ahead of its middle
 //   spots(p) -> { "on the armchair": [x, z], "before the armchair": [x, z] }   the front half of
 //                                its seat, and the floor just in front of it (a cat jumps up from there)
 
@@ -17,18 +18,18 @@ export const SEAT = SIZE.seat;
 const S = SIZE, COLOURS = { seat: "#8c3b3b", arm: "#7a3232", back: "#7a3232" };
 
 // A point `side` to its right and `fwd` ahead of its middle.
-const local = ({ at, heading }, side, fwd) => [at[0] + Math.cos(heading) * side + Math.sin(heading) * fwd, at[1] - Math.sin(heading) * side + Math.cos(heading) * fwd];
+export const pointOn = ({ at, heading }, side, fwd) => [at[0] + Math.cos(heading) * side + Math.sin(heading) * fwd, at[1] - Math.sin(heading) * side + Math.cos(heading) * fwd];
 
 export function blocks(p) {
   const inner = S.width - 2 * S.arm, seatDepth = S.depth - S.backDepth;
   return [
-    block("seat", upright(local(p, 0, S.backDepth / 2), 0, p.heading, [inner, S.seat, seatDepth])),
-    block("left arm", upright(local(p, -(S.width - S.arm) / 2, 0), 0, p.heading, [S.arm, S.armTop, S.depth])),
-    block("right arm", upright(local(p, (S.width - S.arm) / 2, 0), 0, p.heading, [S.arm, S.armTop, S.depth])),
-    block("back", upright(local(p, 0, -(S.depth - S.backDepth) / 2), 0, p.heading, [inner, S.back, S.backDepth])),
+    block("seat", upright(pointOn(p, 0, S.backDepth / 2), 0, p.heading, [inner, S.seat, seatDepth])),
+    block("left arm", upright(pointOn(p, -(S.width - S.arm) / 2, 0), 0, p.heading, [S.arm, S.armTop, S.depth])),
+    block("right arm", upright(pointOn(p, (S.width - S.arm) / 2, 0), 0, p.heading, [S.arm, S.armTop, S.depth])),
+    block("back", upright(pointOn(p, 0, -(S.depth - S.backDepth) / 2), 0, p.heading, [inner, S.back, S.backDepth])),
   ];
 }
 
 export const colourOf = (n) => COLOURS[n.split(" ").pop()];
 export const paint = (ctx, cam, p) => paintBlocks(ctx, cam, blocks(p), colourOf);
-export const spots = (p) => ({ "on the armchair": local(p, 0, S.backDepth / 2 + 0.1), "before the armchair": local(p, 0, S.depth / 2 + 0.4) });
+export const spots = (p) => ({ "on the armchair": pointOn(p, 0, S.backDepth / 2 + 0.1), "before the armchair": pointOn(p, 0, S.depth / 2 + 0.4) });

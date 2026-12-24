@@ -12,7 +12,9 @@
 //   start(spot, heading) -> me  lying on the sill at SPOTS[spot], 0.9 m up
 //   tasks                       "notices" (`subject`, an actor's name), "keeps an eye on"
 //                               (`subject`; `coy`: low and quiet about it), "jumps down" (`to`, a spot),
-//                               "runs to" (`way`: cat/walks.mjs), "jumps up" (`to`, `onto`, `facing`: cat/jumps_up.mjs)
+//                               "runs to" (`way`: cat/walks.mjs), "jumps up" (`to`, `onto`, `facing`: cat/jumps_up.mjs),
+//                               "hops down" (`to`, `onto`: cat/hops_down.mjs), "stalks" (`way`: cat/stalks.mjs),
+//                               "eyes" (`subject`: low where he is, watching it; never done)
 //   standing(me, view)          at rest (cat/at_rest.mjs)
 //
 // His state, `me`: { x, z, y, heading, speed, yaw, odometer, watching,
@@ -29,6 +31,9 @@ import { atRest } from "./cat/at_rest.mjs";
 import { jumpsDown } from "./cat/jumps_down.mjs";
 import { jumpsUp } from "./cat/jumps_up.mjs";
 import { runsTo } from "./cat/walks.mjs";
+import { hopsDown } from "./cat/hops_down.mjs";
+import { stalks, LOW } from "./cat/stalks.mjs";
+import { watches } from "./cat/watches.mjs";
 
 export const name = "cat";
 // On the sill his body stays as it lies; his head does the watching.
@@ -56,6 +61,14 @@ export const tasks = {
   // Indoors (scene entering-house): he dashes somewhere, and jumps up onto the armchair.
   "runs to": runsTo,
   "jumps up": jumpsUp,
+  // Scene mischief: down off the armchair, quietly, and on to the tree.
+  "hops down": hopsDown,
+  stalks,
+  // He stays low where he is, his eyes on `subject`, as long as the scene lasts.
+  "eyes"(me, view, s) {
+    me.watching = s.subject;
+    return { walk: { speed: 0, heading: me.heading }, pose: { ...watches(me, view), rise: LOW, leap: 0 } };
+  },
 };
 
 export const standing = atRest;
