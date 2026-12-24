@@ -9,7 +9,8 @@
 //       carry?(me) -> { hands [left, right] (world points, as she walks), ...things (what they hold,
 //       where) }, moves(me, view) -> hand_plan.mjs moves (from her hands as they come: carrying, else
 //       hanging), free? (her left hand hangs free all through, at her side as she bends), holds?
-//       (true: her hands stay where the last move leaves them, what they hold still in them) }
+//       (true: her hands stay where the last move leaves them, what they hold still in them), turns? (true:
+//       her handwork starts as she turns to face its way, not after) }
 //   play(me, mem, holds) -> decision   the planned handwork's next frame (`mem.frames`, `mem.k`): her
 //                            hands, bend, head and mouth, and what the frame carries
 //   WALK                     her walking speed, m/s
@@ -21,10 +22,10 @@ import { handPlan } from "./hand_plan.mjs";
 
 export const WALK = 1.1;
 
-export function play(me, mem, holds = false) {
+export function play(me, mem, holds = false, heading = me.heading) {
   const f = mem.frames[mem.k++], last = mem.k >= mem.frames.length;
   const { hands, bend, headTilt, events, sounds, mouth, ...things } = f;
-  return { walk: { speed: 0, heading: me.heading }, pose: { ...(last && !holds ? { hands: 0 } : handsPose(me, hands)), ...bend, headTilt, mouth: mouth ?? 0 }, poseRates: PLANNED, ...things, events: events ?? [], sounds: sounds ?? [], done: last, keep: last };
+  return { walk: { speed: 0, heading }, pose: { ...(last && !holds ? { hands: 0 } : handsPose(me, hands)), ...bend, headTilt, mouth: mouth ?? 0 }, poseRates: PLANNED, ...things, events: events ?? [], sounds: sounds ?? [], done: last, keep: last };
 }
 
 export const job = (gait, spec) => (me, view, s, mem) => {
@@ -41,7 +42,8 @@ export const job = (gait, spec) => (me, view, s, mem) => {
     if (out.done) mem.there = true;
     else return { walk: out, ...holding() };
   }
-  if (!mem.facing) {
+  // (Her handwork waits till she faces its way, unless it says it `turns` as she does.)
+  if (!mem.facing && !j.turns) {
     if (!turnedTo(me, j.facing, 0.03, 0.1)) return { walk: { speed: 0, heading: j.facing }, ...holding() };
     mem.facing = true;
   }
@@ -50,5 +52,5 @@ export const job = (gait, spec) => (me, view, s, mem) => {
     mem.frames = handPlan(me, { hands: c ? c.hands : j.free ? [null, rest[1]] : rest, bend: STANDING_BEND, headTilt: c ? 0.1 : 0 }, j.moves(me, view));
     mem.k = 0;
   }
-  return play(me, mem, j.holds);
+  return play(me, mem, j.holds, j.turns ? j.facing : me.heading);
 };

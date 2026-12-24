@@ -222,6 +222,17 @@ Scene the-oven (he yanks the oven open, bare-handed; the steam gets him; she bac
 - **Backing away is a walk at a negative speed.** She backs straight away from where she faces (`wife/handles.mjs` "backs to"), so her mark is straight behind her, and nearly facing away from it already, she sets off at once, without squaring up first.
 - **A witness reacts on the cause, and may cut short what she's doing.** *"She is witnessing the whole thing and should react appropriately. She kinda knows what is happening, but doesn't have time to stop it."* She backs off as he goes for the oven; the door opening (the steam) interrupts that (`interrupts`), and she backs away from the oven the way he will stumble, to catch him, stopping short of where it carries him; then her eyes stay on him ("watches"), which turns her to profile.
 
+### The mitts (12-24)
+
+*"Right after he catches his balance, he leans down a bit and puts both of his hands on his knees to catch his breath ... She lets him catch his breath but starts extending her arms out to him with the mitts ... He will grab both mitts simultaneously. Then he will tuck one under his shoulder, so that he can put the other one on ... It's ok if this is somewhat clumsy."*
+
+- **Plans share one way of making frames** (`husband/plan_frames.mjs`): his walk, his bends with both hands, his elbows where a move needs them, and what each frame carries (the oven door, his face, the mitts). The opening, the recoil and the mitts (`husband/mitts_on.mjs`) are each a few moves on it.
+- **Waiting, he doesn't freeze.** A plan may name a `loop`, its last stretch, which plays again while he waits on her (his last breath, again and again): "don't make it completely stiff".
+- **A routine planned from the world as it is.** He plans taking the mitts the moment she holds them out, from where her hands have them, as the recoil is planned from wherever he peers.
+- **What two hold has two owners.** The painter's order lets an object's `owner` be a list (`draw/cover_order.mjs`): the mitts she holds out are hers and his till her hands are clear of them, so neither's forearm and the mitts need an order. And a mitt's hull is in its own plane, round what is drawn, not a box round its longest side.
+- **Her handwork can start as she turns** (`wife/job.mjs` `turns`): turning to him and her arms coming up are one move, not two.
+- **The camera closes in for small business.** Once he has the mitts, the operator frames the two of them from the waist up (`the_oven_marks.mjs` MITTS_KEEP): the fumbling is hands' work.
+
 ## What's still open in the foundation
 
 - **One loop for every scene.** The loop names no object: a scene gives its free objects (`free`), what decisions do to them (`effects`, from `world/effects.mjs`), what a body gets out of (`vehicle`), its collision check (`collision`) and the events its world makes of its own (`events`). The actors' order (`RANK`) is the card's four, filtered to the scene's cast.

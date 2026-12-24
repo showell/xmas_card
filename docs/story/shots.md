@@ -194,7 +194,14 @@ from the oven the way he will stumble, to catch him; it hits his face, a
 startled beat, and he recoils: he yaws away from it, twisting toward us, and
 lunges forward, his right foot out due south of his left, his full face to us,
 his mouth popped open, his free arm out; he catches himself, put out, his
-antenna a little down; his eyes on her, whom we now see in profile. *(The scene goes on from
+antenna a little down; his eyes on her, whom we now see in profile. He bends,
+his hands on his knees, and catches his breath, a full 0.7 s, breathing; she
+lets him, turning to him and holding the mitts out. He turns square to her,
+a step in, and takes both at once; the camera closes in on the two of them,
+waist up. He tucks one under his left arm and holds the other out in his
+left hand, and works his right hand in, missing the cuff the first time; then
+pulls the tucked one out in his mitted hand and works his left in; mitts on,
+ready. *(The scene goes on from
 there; not yet decided. Later the split screen comes back, the cat at the tree
 in the living room's half: so the camera's set-up is a few lines of its own,
 the_oven_marks.mjs, to retune.)*

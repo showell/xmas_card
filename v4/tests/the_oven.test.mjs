@@ -14,7 +14,7 @@ import { roomAt } from "../world/places.mjs";
 import { TRIPOD } from "../scenes/kitchen_marks.mjs";
 import * as toTheKitchen from "../scenes/to_the_kitchen.mjs";
 import { openingOf } from "../actors/husband.mjs";
-import { OPENING } from "../scenes/the_oven_marks.mjs";
+import { OPENING, MITTS_KEEP } from "../scenes/the_oven_marks.mjs";
 import { STARTLE, lungeOf } from "../actors/husband/opens_oven.mjs";
 import { OVEN } from "../house/oven_works.mjs";
 import { DT } from "../world/clock.mjs";
@@ -92,7 +92,9 @@ test("Steve: \"For most of the scene we don't really need to see his face ... se
   for (const f of F.slice(opens, recoils)) assert.ok(turned(f, "husband") < 90 * RAD, `his face to us at ${f.t.toFixed(2)} s`);
   const last = F[F.length - 1];
   assert.ok(turned(last, "husband") > 110 * RAD, `his face isn't to us after the recoil (${(turned(last, "husband") / RAD).toFixed(0)} degrees)`);
-  for (const i of [opens, recoils, F.length - 1]) assert.ok(shows(F[i], "husband"), `he is out of the picture at ${F[i].t.toFixed(2)} s`);
+  for (const i of [opens, recoils]) assert.ok(shows(F[i], "husband"), `he is out of the picture at ${F[i].t.toFixed(2)} s`);
+  // (At the mitts, the two of them from the waist up.)
+  for (const f of F.slice(when("he takes the mitts") + Math.round(1 / DT))) for (const m of MITTS_KEEP) assert.ok(inPicture(f.camera, m.pts(f), true), `${m.name} is out of the picture at ${f.t.toFixed(2)} s`);
 });
 
 test("Steve: \"When the steam comes out, she gently steps away from the oven in the general direction of his stumble to catch him\"; \"She knows not to lean toward the oven\"", () => {
@@ -117,9 +119,45 @@ test("Steve: \"She will see his impatience and back away slightly\"; \"We will s
   assert.ok(moved < opens, "she is still where she was as he opens it");
   // (Watching him at the oven from out of his way, we see her three-quarters from behind; as he
   // recoils toward her and she follows him, in profile.)
-  // (... and once she has stepped the way he stumbles, watching him.)
-  const done = F.findIndex((f) => f.actors.wife.step >= 2);
-  assert.ok(done > 0, "she never watches him");
+  // (... and once she has turned to him, holding out the mitts (she turns as her arms come up), to the end.)
+  const done = when("he takes the mitts");
+  assert.ok(done > 0, "he never takes the mitts");
   for (const f of F.slice(done)) { const a = turned(f, "wife"); assert.ok(a > 60 * RAD && a < 120 * RAD, `she isn't in profile at ${f.t.toFixed(2)} s (${(a / RAD).toFixed(0)} degrees)`); }
-  for (const f of F.slice(done)) assert.ok(shows(f, "wife"), `she is out of the picture at ${f.t.toFixed(2)} s`);
+  // (From the waist up, at the mitts: MITTS_KEEP.)
+  for (const f of F.slice(done + Math.round(1 / DT))) assert.ok(inPicture(f.camera, MITTS_KEEP[1].pts(f), true), `she is out of the picture at ${f.t.toFixed(2)} s`);
+});
+
+test("Steve: \"he leans down a bit and puts both of his hands on his knees to catch his breath ... a full 700ms pause ... but don't make it completely stiff\"", () => {
+  const down = when("he catches his breath"), still = F.slice(down, down + Math.round(0.7 / DT));
+  assert.ok(down > when("he catches himself"), "he doesn't catch his breath after catching himself");
+  assert.ok(still.length === Math.round(0.7 / DT) && still.every((f) => f.actors.husband.pose.lean > 0.3), "he isn't bent over for the full 0.7 s");
+  const leans = still.map((f) => f.actors.husband.pose.lean);
+  assert.ok(Math.max(...leans) - Math.min(...leans) > 0.03, "he is stiff as he catches his breath");
+});
+
+test("Steve: \"She lets him catch his breath but starts extending her arms out to him with the mitts\"; he then \"turns his body to be pretty much square up to her to grab both mitts ... simultaneously\"", () => {
+  const out = when("she holds out the mitts"), took = when("he takes the mitts"), down = when("he catches his breath");
+  assert.ok(out > 0 && out < down + Math.round(0.7 / DT), "she doesn't hold them out while he catches his breath");
+  assert.ok(took >= down + Math.round(0.7 / DT), "he takes them before his breath is caught");
+  const h = F[took].actors.husband, w = F[took].actors.wife, off = Math.abs(wrap(h.heading - headingTo([h.x, h.z], [w.x, w.z])));
+  assert.ok(off < 20 * RAD, `he isn't square to her as he takes them (${(off / RAD).toFixed(0)} degrees)`);
+  // (Both at once: both his from the same frame.)
+  const his = (f) => f.mitts.filter((m) => [m.owner].flat().includes("husband") && ![m.owner].flat().includes("wife")).length;
+  const first = F.findIndex((f) => his(f) > 0);
+  assert.equal(his(F[first]), 2, "he doesn't take both at once");
+});
+
+test("Steve: \"he will tuck one under his shoulder, so that he can put the other one on ... Then he grabs the other mitt from under his shoulder to get it on\"", () => {
+  const took = when("he takes the mitts"), one = when("he puts on a mitt"), on = when("his mitts are on");
+  assert.ok(took < one && one < on, "not: takes them, one on, then the other");
+  const tucked = F.slice(took, one).some((f) => f.mitts.some((m) => m.along && m.along[1] < -0.99));
+  assert.ok(tucked, "no mitt is tucked under his arm while he puts the first on");
+  assert.ok(F[on + 1].mitts.every((m) => m.owner === "husband" && m.along), "his mitts aren't both on");
+});
+
+test("Steve: \"She should be engaged the whole time\": from holding out the mitts on, she faces him", () => {
+  for (const f of F.slice(when("she holds out the mitts"))) {
+    const w = f.actors.wife, h = f.actors.husband, off = Math.abs(wrap(w.heading - headingTo([w.x, w.z], [h.x, h.z])));
+    assert.ok(off < 35 * RAD, `she looks away from him at ${f.t.toFixed(2)} s (${(off / RAD).toFixed(0)} degrees)`);
+  }
 });

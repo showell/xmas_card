@@ -18,7 +18,8 @@
 //            maybe he'll learn); when the steam comes out, gently back away from the oven the way
 //            he stumbles, to catch him; keep your eyes on him.
 //
-//   Camera:  on the tripod in the corner: keep the two of them and the oven, the steam over it.
+//   Camera:  on the tripod in the corner: keep the two of them and the oven, the steam over it; once
+//            he has the mitts, just the two of them, closer.
 //
 // It ends a beat after his recoil. (Not yet shot: what comes after, and the split screen back to the
 // living room, where the cat knocks the ornaments off: Steve 12-24.)
@@ -27,7 +28,7 @@ import * as husband from "../actors/husband.mjs";
 import * as wife from "../actors/wife.mjs";
 import * as operator from "../crew/operator.mjs";
 import * as kitchen from "./kitchen.mjs";
-import { OPENING, ASIDE, CATCH, KEEP } from "./the_oven_marks.mjs";
+import { OPENING, ASIDE, CATCH, KEEP, MITTS_KEEP } from "./the_oven_marks.mjs";
 import { saw } from "../world/cues.mjs";
 import { firstCollisionIndoors } from "../world/solids_indoors.mjs";
 import { drawIndoors } from "../draw/indoors.mjs";
@@ -40,16 +41,23 @@ export const collision = firstCollisionIndoors;
 export const rolling = () => true;
 
 export const cast = {
-  husband: { ...husband, steps: [{ do: "opens the oven", marks: OPENING, eyes: "wife" }] },
+  husband: { ...husband, steps: [{ do: "opens the oven", marks: OPENING, eyes: "wife", offered: "she holds out the mitts" }] },
   wife: { ...wife, steps: [
     { do: "backs to", what: ["left mitt", "right mitt"], ...ASIDE, cue: saw("he goes for the oven"), react: 0.2 },
-    { do: "backs to", what: ["left mitt", "right mitt"], ...CATCH, cue: saw("he opens the oven"), react: 0.25, interrupts: true },
-    { do: "watches", what: ["left mitt", "right mitt"], who: "husband" },
+    { do: "backs to", what: ["left mitt", "right mitt"], stance: CATCH.stance, cue: saw("he opens the oven"), react: 0.25, interrupts: true },
+    // (She lets him catch his breath, holding the mitts out to him where she is.)
+    { do: "holds out", what: ["left mitt", "right mitt"], facing: CATCH.facing, to: "husband", until: "he takes the mitts", cue: saw("he catches himself"), react: 0.2 },
+    { do: "lets go" },
+    { do: "watches", who: "husband" },
   ] },
 };
 
 export const crew = {
-  operator: { ...operator, steps: [{ do: "frames", keep: KEEP, fov: 50, ease: 0.8 }] },
+  operator: { ...operator, steps: [
+    { do: "frames", keep: KEEP, fov: 50, ease: 0.8, until: saw("he takes the mitts") },
+    // The mitts: closer, on the two of them, the oven let go.
+    { do: "frames", keep: MITTS_KEEP, fov: 50, ease: 0.8 },
+  ] },
 };
 
 export * as continuity from "./the_oven_continuity.mjs";

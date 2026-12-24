@@ -5,7 +5,7 @@
 // the dishcloth; and the steam. The tin, its lid, the falling food, the
 // mitts and the cloth are hers (`owner` "wife": in her hand
 // they take no order against her, as the husband's ball takes none against
-// him); food landing in a bowl is painted with the bowl. And over the
+// him), the mitts his once he has them (their `owner`); food landing in a bowl is painted with the bowl. And over the
 // picture, what is heard, as a cartoon shows it: the timer's buzz. (What is
 // said is painted over the whole split screen: draw/split.mjs.)
 //
@@ -33,8 +33,8 @@ export function kitchenObjects(f, cam) {
   if (f.tin) out.push({ name: "tin", owner: "wife", pieces: [tinHull(f.tin)], draw: (ctx) => paintTin(ctx, cam, f.tin) });
   if (f.lid) out.push({ name: "lid", owner: "wife", pieces: [lidHull(f.lid)], draw: (ctx) => paintLid(ctx, cam, f.lid) });
   if (food && !out.some((o) => o.name === `${food.into}'s bowl` && !apart(foodHull(food), o.pieces[0]))) out.push({ name: "the cat's food", owner: "wife", pieces: [foodHull(food)], draw: (ctx) => paintFood(ctx, cam, food) });
-  // (The mitts and the cloth are hers too: in her hand, or under it.)
-  (f.mitts ?? []).forEach((m, i) => out.push({ name: `${i ? "right" : "left"} mitt`, owner: "wife", pieces: [mittHull(m)], draw: (ctx) => paintMitt(ctx, cam, m) }));
+  // (The mitts and the cloth are hers too: in her hand, or under it; the mitts his, once he has them.)
+  (f.mitts ?? []).forEach((m, i) => out.push({ name: `${i ? "right" : "left"} mitt`, owner: m.owner ?? "wife", pieces: [mittHull(m)], draw: (ctx) => paintMitt(ctx, cam, m) }));
   if (f.cloth) out.push({ name: "cloth", owner: "wife", pieces: [clothHull(f.cloth)], draw: (ctx) => paintCloth(ctx, cam, f.cloth) });
   if (f.steam?.length) out.push({ name: "steam", soft: true, pieces: f.steam.map(puffHull), draw: (ctx) => paintSteam(ctx, cam, f.steam) });
   return out;

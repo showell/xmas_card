@@ -11,12 +11,13 @@
 //              a little north): about where it left her, but off the camera's line to the oven,
 //              so that she doesn't hide him as he comes in and opens it
 //   CATCH      where she steps to as the steam comes out, away from the oven the way he stumbles,
-//              to catch him
+//              to catch him; where she holds the mitts out to him, after (he steps in to take them)
 //   ASIDE      where she backs away to, out of his way: west of him, by the counter, facing him (so that
 //              the camera, in the south-west corner, sees her face in profile)
 //   CAMERA     the set-up: scene kitchen's tripod, in the kitchen's south-west corner (Steve 12-24:
 //              "the camera in the same SW corner as the earlier split-screen shot"), full screen
 //   KEEP       what the operator keeps in frame: him, her, and the oven with the air over it
+//   MITTS_KEEP   then, as he puts the mitts on: the two of them from the waist up
 
 import { OVEN } from "../house/oven_works.mjs";
 import { SIZE as OVEN_SIZE } from "../furniture/oven.mjs";
@@ -24,6 +25,9 @@ import { SH } from "../actors/husband/lifting_body.mjs";
 import { lungeOf } from "../actors/husband/opens_oven.mjs";
 import { headingTo } from "../world/ground.mjs";
 import { setUp, INDOORS } from "../crew/tripod.mjs";
+import { squareTo, BODY } from "../crew/operator/subjects.mjs";
+import { HEIGHT as HUSBAND } from "../actors/husband/size.mjs";
+import { HEIGHT as WIFE } from "../actors/wife/size.mjs";
 import { TRIPOD, THE_OVEN, READY } from "./kitchen_marks.mjs";
 import { WAY } from "./to_the_kitchen_marks.mjs";
 
@@ -57,3 +61,9 @@ export const CATCH = { stance: CATCH_AT, facing: headingTo(CATCH_AT, STUMBLE) };
 // (Aimed between her and the oven, the two of them whole, as the operator will keep them.)
 export const CAMERA = () => setUp(TRIPOD, [OVEN.at[0] - 0.7, 1.1, ovenFront - 0.8], 58, INDOORS);
 export const KEEP = ["husband", "wife", THE_OVEN];
+// Then, the mitts: the two of them from the waist up (their hands, the mitts, their faces).
+const WAIST = 0.85;
+export const MITTS_KEEP = [
+  { name: "him, waist up", pts: (world) => squareTo(world, world.actors.husband, BODY.husband[0], WAIST, HUSBAND) },
+  { name: "her, waist up", pts: (world) => squareTo(world, world.actors.wife, BODY.wife[0], WAIST, WIFE) },
+];

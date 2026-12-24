@@ -1,0 +1,55 @@
+// His frames from a plan in the world (scene the-oven's routines: opens_oven.mjs, mitts_on.mjs), one
+// each DT: his hips and feet where the plan's walk has him, his bend and his hands where its bends
+// have them, and what else each frame carries (his eyes, the oven's door, his face, the mitts, events);
+// and his body and pose at any second (pose_from.mjs), as decorate/routine.mjs lists and plays them.
+//
+//   planFrames({ walkAt, bends, seconds, eyesOf, marks, elbowAt?, angle0?, faceOf?, mittsOf? })
+//     -> { seconds, frames, at(t) -> { body, pose, frame } }
+//     walkAt(s) -> { hips, heading, feet, lift? }   (walk_to.mjs walkingAt)
+//     bends [{ t0, t1, from, to } | { t0, t1, path(u) }]: from, to and path(u)'s are poses { hip, lean,
+//       hand, left?, door?, elbows? }: hands points or (body) -> point (lifting_body.mjs bodyAt), the left
+//       hanging where none is given; door, the oven door where his hand has it; elbows(body) -> [left,
+//       right], either null for the usual
+//     eyesOf(s, body, hands) -> [x, y, z]; marks [{ t, name }] (events); elbowAt(body, hand, angle) his right elbow
+//     (angle: the oven door's, as last set); faceOf(s) -> pose numbers (mouth, droop); mittsOf(s, body,
+//     hands) -> the mitts he has, [{ i, ...mitt }], or null
+
+import { DT } from "../../world/clock.mjs";
+import { EASE, lerp } from "../../world/milestones.mjs";
+import { sub, len, add, mul } from "../../world/vectors.mjs";
+import { bodyAt, legRoom } from "./lifting_body.mjs";
+import { hang, elbowBack } from "./drag_stance.mjs";
+import { poseFrom, speedOf } from "./pose_from.mjs";
+import { elbowOf } from "./decorate/arm.mjs";
+import { bentAt, handOf } from "./decorate/bends.mjs";
+
+// His left elbow, his left hand out: out to his left and a little down.
+const elbowOut = (b) => add(mul(b.right, -0.6), [0, -0.2, 0]);
+
+export function planFrames({ walkAt, bends, seconds, eyesOf, marks, elbowAt = elbowOf, angle0 = 0, faceOf = () => ({}), mittsOf = () => null }) {
+  const frames = [];
+  let walked = 0, was = null, angle = angle0;
+  for (let n = 0; n * DT <= seconds + 1e-9; n++) {
+    const s = n * DT, at = walkAt(s);
+    if (was) walked += len(sub(at.hips, was)); was = at.hips;
+    const { B, u } = bentAt(bends, s), raw = s >= B.t1 ? 1 : s <= B.t0 ? 0 : (s - B.t0) / (B.t1 - B.t0);
+    const P = B.path ? B.path(EASE(raw)) : null, to = P ?? B.to, from = P ?? B.from, k = P ? 1 : u;
+    const hip = Math.min(lerp(from.hip, to.hip, k), legRoom(at.hips, at.feet)), lean = lerp(from.lean, to.lean, k);
+    const b = bodyAt(at.hips, at.heading, lean, hip);
+    const hand = lerp(handOf(from.hand, b), handOf(to.hand, b), k);
+    const left = !from.left && !to.left ? hang(b) : lerp(handOf(from.left ?? hang, b), handOf(to.left ?? hang, b), k);
+    const door = P && s >= B.t0 && P.door !== undefined ? P.door : null;
+    if (door !== null) angle = door;
+    const mine = to.elbows?.(b) ?? [null, null];
+    const elbows = [mine[0] ?? (to.left ? elbowOut(b) : elbowBack(b)), mine[1] ?? elbowAt(b, hand, angle)];
+    const own = marks.filter((m) => Math.abs(m.t - s) < DT / 2);
+    frames.push({ step: 0, hips: at.hips, hip, heading: at.heading, lean, feet: at.feet, lift: at.lift ?? [0, 0], walked, shoulders: b.shoulders, hands: [left, hand], bends: elbows, hangs: [!to.left && !from.left, false], holds: false, tree: null,
+      head: b.head, eyes: eyesOf(s, b, [left, hand]), door, face: faceOf(s), mitts: mittsOf(s, b, [left, hand]), events: own.map((m) => ({ name: m.name })) });
+  }
+  const at = (t) => {
+    const i = Math.max(0, Math.min(frames.length - 1, Math.round(t / DT))), f = frames[i], p = frames[Math.max(0, i - 1)];
+    const { body, pose } = poseFrom({ ...f, speed: speedOf(f, p) }, t);
+    return { body, pose: { ...pose, ...f.face }, frame: f };
+  };
+  return { seconds, frames, at };
+}

@@ -15,7 +15,8 @@
 //   onPane(cam, b) -> { x0, x1, y0, y1 } or null   the box's extent on the
 //     pane (crew/projection.mjs), null if any corner is behind the lens
 //   coverOrder(cam, objects, stated?) -> objects, in the order to paint them.
-//     Objects with the same `owner` (the parts of one body) meet at its
+//     Objects with the same `owner` (the parts of one body; a list for what two hold at once, as
+//     the mitts handed over: an owner in common, then) meet at its
 //     joints: two that touch there, or whose pieces cover each other both
 //     ways across a joint, take no order between them (either is right).
 //     An object that is `soft` (steam: see-through, no solid) may be where a
@@ -97,6 +98,9 @@ function parted(eye, A, B) {
 const distance = (eye, p) => Math.hypot(p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]);
 const centreOf = (o) => { const c = [0, 0, 0]; for (const b of o.pieces) for (let n = 0; n < 3; n++) c[n] += b.c[n] / o.pieces.length; return c; };
 
+// An object's owners: its `owner`, or each of them.
+const ownersOf = (o) => (Array.isArray(o.owner) ? o.owner : o.owner ? [o.owner] : []);
+
 export function coverOrder(cam, objects, stated) {
   // (Soft ones take no part in the solids' order: each goes in after it, before the first solid nearer
   // the eye than it that meets it on the pane.)
@@ -117,7 +121,7 @@ export function coverOrder(cam, objects, stated) {
     const A = objects[i], B = objects[j], found = { a: null, b: null };
     const said = stated?.(A, B);
     if (said) { edges.push(said === "a" ? [B.name, A.name] : [A.name, B.name]); continue; }
-    const joined = !!A.owner && A.owner === B.owner;
+    const joined = ownersOf(A).some((o) => ownersOf(B).includes(o));
     // (Parted whole, the far one can't cover the near one: two of their pieces whose outlines meet on
     // the pane are the near one's covering the far one's, and the first such decides it.)
     const near = joined ? null : parted(eye, A, B);

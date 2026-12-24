@@ -17,47 +17,48 @@
 //   lungeOf(stance) -> { hips, heading, feet }   where his lunge out of the steam lands him
 //   recoil(f, eyes, marks) -> { seconds, frames, at(t) }   from frame f (as he stands peering, the door
 //     open as the marks say), a lunge away from the steam, twisting round toward the camera, leaning
-//     forward, startled, then put out; his eyes on `eyes` [x, y, z]; events: "he recoils", "he
-//     catches himself"
+//     forward, startled, then put out; steadied, his hands on his knees, catching his breath; his eyes
+//     on `eyes` [x, y, z]; events: "he recoils", "he catches himself", "he catches his breath"; `loop`:
+//     the seconds of its last breath, to play again while he waits
 //   steamAt(head, steam) -> bool   a puff is at his face
 //   STARTLE                        seconds from the steam at his face to his recoil
 
-import { DT } from "../../world/clock.mjs";
-import { EASE, lerp } from "../../world/milestones.mjs";
+import { lerp } from "../../world/milestones.mjs";
 import { sub, len, add, mul } from "../../world/vectors.mjs";
 import { headingTo, wrap } from "../../world/ground.mjs";
 import { handleAt } from "../../furniture/oven.mjs";
-import { bodyAt, HIP, feetBeside, legRoom } from "./lifting_body.mjs";
-import { hang, hangRight, elbowBack } from "./drag_stance.mjs";
+import { HIP, feetBeside } from "./lifting_body.mjs";
+import { hangRight } from "./drag_stance.mjs";
 import { walkingAt } from "./walk_to.mjs";
 import { HURRYING } from "./limits.mjs";
 import { bendFor, bendTime } from "./reach.mjs";
-import { poseFrom, speedOf } from "./pose_from.mjs";
+import { planFrames } from "./plan_frames.mjs";
 import { elbowOf } from "./decorate/arm.mjs";
-import { bentAt, handOf } from "./decorate/bends.mjs";
 
 // His fingers closing on the handle, opening off it, seconds; how much further down he leans to peer
 // in than the handle at its lowest took him, radians (no further than his back bends: reach.mjs).
 const GRIP = 0.1, PEER = 0.25, LEAN_MOST = 0.9;
 // How far out from the handle's middle his hand's middle is, metres.
 const BAR = 0.05;
-// The recoil: each of its two steps back, and his straightening, seconds (a jerk, not a reach); how
-// far back he steps, metres; how long his hand stays up, and the beat after it comes down.
 // The lunge: how far south of his left foot his right lands, metres; the lunge's time, and how long he
 // holds it before he steadies, and straightens, seconds; his lean into it, radians; his startled
 // mouth (0 shut .. 1 wide) and how long it stays open, seconds; his antenna's droop after, put out;
 // and the beat after.
-const LUNGE = { reach: 0.8, step: 0.3, hold: 0.35, recover: 0.5, lean: 0.35, mouth: 0.7, startled: 0.45, putOut: 0.35, beat: 1.0 };
+// Then his hands to his knees (seconds), how low his hips and how far forward he leans there, and his
+// breath: how long (Steve: "a full 700ms"), how many breaths in it, and how far his back heaves with
+// each, radians.
+// (A whole number and a half of breaths: its last breath, looped, starts and ends at the same bend.)
+const LUNGE = { reach: 0.8, step: 0.3, hold: 0.35, recover: 0.5, lean: 0.35, mouth: 0.7, startled: 0.45, putOut: 0.35, toKnees: 0.35, kneesHip: 0.88, kneesLean: 0.55, breath: 0.7, breaths: 1.5, heave: 0.05 };
 // His right hand up before his chest, startled; his left out to his side for balance.
 const guard = (b) => add(b.shoulders[1], add(mul(b.forward, 0.3), add(mul(b.right, -0.12), [0, -0.2, 0])));
 const balance = (b) => add(b.shoulders[0], add(mul(b.right, -0.4), add(mul(b.forward, 0.1), [0, -0.6, 0])));
-const elbowOut = (b) => add(mul(b.right, -0.6), [0, -0.2, 0]);
 // The steam in his face before he jerks back: long enough to see it hit him.
 export const STARTLE = 0.3;
 // Squared up to the oven, a moment before he goes for it (the fade in).
 const READY = 0.4;
-// His right hand on his right knee, bent: forward of his hips and a little out.
+// His right hand on his right knee, bent: forward of his hips and a little out; his left on his left.
 const onKnee = (b) => add(b.hips, add(mul(b.forward, 0.35), add(mul(b.right, 0.15), [0, 0.02, 0])));
+const onLeftKnee = (b) => add(b.hips, add(mul(b.forward, 0.35), add(mul(b.right, -0.15), [0, 0.02, 0])));
 // The door's outer face, open `angle`: out from the oven, turning down as it opens (furniture/oven.mjs).
 const outOf = (oven, angle) => [Math.sin(oven.heading) * Math.cos(angle), -Math.sin(angle), Math.cos(oven.heading) * Math.cos(angle)];
 // His right elbow, his hand on the handle (within NEAR of it): out from the door's face, up, and to
@@ -66,36 +67,6 @@ const NEAR = 0.15;
 const elbowFor = (oven, handle) => (b, hand, angle) => (len(sub(hand, handle(angle))) < NEAR ? add(mul(outOf(oven, angle), 0.6), add([0, 0.35, 0], mul(b.right, 0.3))) : elbowOf(b, hand));
 // His face's reach for a puff: a puff this much past its own radius from his head's middle is at it.
 const FACE = 0.15;
-
-// His frames, one each DT: his hips and feet where `walkAt(s)` has them (walk_to.mjs walkingAt), his
-// bend from his bends ({ t0, t1, from, to }: from and to { hip, lean, hand }; a bend's `path(u)` in
-// place of `to` where it follows something, its door too).
-function framesOf(walkAt, bends, seconds, eyesOf, marksT, elbowAt, angle0 = 0, faceOf = () => ({})) {
-  const frames = [];
-  let walked = 0, was = null, angle = angle0;
-  for (let n = 0; n * DT <= seconds + 1e-9; n++) {
-    const s = n * DT;
-    const at = walkAt(s);
-    if (was) walked += len(sub(at.hips, was)); was = at.hips;
-    const { B, u } = bentAt(bends, s), raw = s >= B.t1 ? 1 : s <= B.t0 ? 0 : (s - B.t0) / (B.t1 - B.t0);
-    const to = B.path ? B.path(EASE(raw)) : B.to;
-    const lean = B.path ? to.lean : lerp(B.from.lean, to.lean, u), hip = Math.min(B.path ? to.hip : lerp(B.from.hip, to.hip, u), legRoom(at.hips, at.feet));
-    const b = bodyAt(at.hips, at.heading, lean, hip);
-    const hand = B.path ? to.hand : lerp(handOf(B.from.hand, b), handOf(to.hand, b), u);
-    // (His left hangs, unless a bend takes it out: `left`.)
-    const left = B.path || (!B.from.left && !to.left) ? hang(b) : lerp(handOf(B.from.left ?? hang, b), handOf(to.left ?? hang, b), u), out = !B.path && (B.from.left || to.left);
-    const own = marksT.filter((m) => Math.abs(m.t - s) < DT / 2), door = B.path && s >= B.t0 ? to.door : null;
-    if (door !== null) angle = door;
-    frames.push({ step: 0, hips: at.hips, hip, heading: at.heading, lean, feet: at.feet, lift: at.lift ?? [0, 0], walked, shoulders: b.shoulders, hands: [left, hand], bends: [out ? elbowOut(b) : elbowBack(b), elbowAt(b, hand, angle)], hangs: [true, false], holds: false, tree: null,
-      head: b.head, eyes: eyesOf(s), door, face: faceOf(s), events: own.map((m) => ({ name: m.name })) });
-  }
-  const at = (t) => {
-    const i = Math.max(0, Math.min(frames.length - 1, Math.round(t / DT))), f = frames[i], p = frames[Math.max(0, i - 1)];
-    const { body, pose } = poseFrom({ ...f, speed: speedOf(f, p) }, t);
-    return { body, pose: { ...pose, ...f.face }, frame: f };
-  };
-  return { seconds, frames, at };
-}
 
 export function opening(marks) {
   const { start, stance, oven, open } = marks, st = { ...stance, feet: feetBeside(stance.hips, stance.heading) };
@@ -126,7 +97,7 @@ export function opening(marks) {
   const mouth = add(handleAt(oven, 0, 0), [0, -0.25, 0.3]);
   const eyesOf = (s) => (s < p0 ? handle(0) : mouth);
   const first = { ...from, lift: [0, 0] };
-  return framesOf((s) => walkingAt(walks, s, HURRYING.step) ?? first, bends, q1, eyesOf, [{ t: 0, name: "he goes for the oven" }, { t: p0, name: "he opens the oven" }], elbowFor(oven, handle));
+  return planFrames({ walkAt: (s) => walkingAt(walks, s, HURRYING.step) ?? first, bends, seconds: q1, eyesOf, marks: [{ t: 0, name: "he goes for the oven" }, { t: p0, name: "he opens the oven" }], elbowAt: elbowFor(oven, handle) });
 }
 
 // Where his hand takes the handle, the door open `angle`: round the bar's outside (his forearm,
@@ -156,10 +127,17 @@ export function recoil(f, eyes, marks) {
   // chest and his left out for balance; then upright, his arms down; a beat.
   const bent = { hip: f.hip, lean: f.lean, hand: f.hands[1] };
   const lunging = { hip: HIP, lean: L.lean, hand: guard, left: balance }, up = { hip: HIP, lean: 0, hand: hangRight };
-  const bends = [{ t0: 0, t1: lunged, from: bent, to: lunging }, { t0: steady, t1: steady + L.recover, from: lunging, to: up }];
+  // Then he bends, his hands on his knees, and catches his breath (Steve 12-24: "a full 700ms pause
+  // where he stays in that position, but don't make it completely stiff"): his back rising and falling
+  // with each breath, his head with it.
+  const upright = steady + L.recover, down = upright + L.toKnees, breathed = down + L.breath;
+  const knees = { hip: HIP * L.kneesHip, lean: L.kneesLean, hand: onKnee, left: onLeftKnee, elbows: (b) => [add(mul(b.right, -0.6), [0, 0.1, 0]), add(mul(b.right, 0.6), [0, 0.1, 0])] };
+  const breathing = (u) => ({ ...knees, lean: knees.lean + L.heave * Math.sin(2 * Math.PI * L.breaths * u) });
+  const bends = [{ t0: 0, t1: lunged, from: bent, to: lunging }, { t0: steady, t1: upright, from: lunging, to: up }, { t0: upright, t1: down, from: up, to: knees }, { t0: down, t1: breathed, path: (u) => breathing(u) }];
   // His face: startled, his mouth pops open; then shut, and his antenna drops a little, put out.
   const face = (s) => ({ mouth: s < L.startled ? Math.min(1, s / 0.08) * L.mouth : Math.max(0, 1 - (s - L.startled) / 0.2) * L.mouth, droop: s < L.startled ? 0 : Math.min(1, (s - L.startled) / 0.4) * L.putOut });
-  return framesOf((s) => walkingAt(walks, s, L.step), bends, steady + L.recover + L.beat, () => eyes, [{ t: 0, name: "he recoils" }, { t: lunged, name: "he catches himself" }], elbowFor(marks.oven, handleOf(marks)), marks.open, face);
+  // (Waiting on, he breathes on: its last breath, again and again: plays' `loop`.)
+  return { ...planFrames({ walkAt: (s) => walkingAt(walks, s, L.step), bends, seconds: breathed, eyesOf: () => eyes, marks: [{ t: 0, name: "he recoils" }, { t: lunged, name: "he catches himself" }, { t: down, name: "he catches his breath" }], elbowAt: elbowFor(marks.oven, handleOf(marks)), angle0: marks.open, faceOf: face }), loop: L.breath / L.breaths };
 }
 
 export const steamAt = (head, steam) => steam.some((p) => len(sub([p.x, p.y, p.z], head)) < p.r + FACE);

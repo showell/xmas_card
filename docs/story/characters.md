@@ -226,7 +226,8 @@ couple that she simply asks for help without having to justify it.
    the end of the counter for later. We never see the couple's own meal.
 3. She calls him to lift the turkey, and has the mitts ready for him.
    He opens the oven bare-handed before she can hand them over; after the
-   steam, she calmly hands him the mitts, and after he pulls the turkey
+   steam, once he has caught his breath, she calmly holds the mitts out
+   and he takes both and fumbles them on, one tucked under his arm, and after he pulls the turkey
    out, she calmly closes the oven door behind him. The mitts are for
    timing, not comedy (Steve 12-24): putting them on buys the cat its
    time at the tree.

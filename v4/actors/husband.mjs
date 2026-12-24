@@ -58,7 +58,9 @@
 //   "opens the oven"    scene the-oven (husband/opens_oven.mjs): `marks` (its opening's); the door
 //                       yanked open, peering in over it till the steam is in his face (`steam`, the
 //                       world's) a startled beat, then the recoil, a lunge twisting away toward the
-//                       camera, his eyes on `eyes` (an actor's name: her)
+//                       camera; his hands on his knees, catching his breath; once he sees `offered`
+//                       (her holding out the mitts), he takes them and puts them on (husband/
+//                       mitts_on.mjs); his eyes on `eyes` (an actor's name: her)
 //   "hurries to"        along `way` ([x, z] points) to its last, upright, his hands swinging, at
 //                       his direction's quickness, slowing for each corner (pace/corners.mjs);
 //                       there, he stops, facing as he came
@@ -78,6 +80,7 @@ import { PHYSIQUE, STANDING_HIP } from "./husband/lifting_body.mjs";
 import { bringInTasks } from "./husband/bring_in/plays.mjs";
 import { decorates } from "./husband/decorate/plays.mjs";
 import { opening, recoil, steamAt, STARTLE } from "./husband/opens_oven.mjs";
+import { takesMitts } from "./husband/mitts_on.mjs";
 import { DT } from "../world/clock.mjs";
 import { SPOTS } from "../world/places.mjs";
 import { headingTo } from "../world/ground.mjs";
@@ -145,9 +148,16 @@ export const tasks = {
       const a = w.actors[s.eyes];
       mem.recoiling = true; mem.t = 0; mem.plan = recoil(peering, [a.x, 1.6, a.z], s.marks);
     }
-    if (mem.recoiling && mem.t > mem.plan.seconds + 1e-9) return { done: true };
-    const p = mem.plan.at(Math.min(mem.t, mem.plan.seconds)), f = p.frame, head = eyesOn(me, view, f.eyes);
-    return { placed: { body: p.body, pose: p.pose }, pose: { headTurn: head.headTurn ?? 0, headTilt: head.headTilt ?? p.pose.headTilt }, ...(f.door === null ? {} : { oven: { door: f.door } }), events: mem.t <= mem.plan.seconds + 1e-9 ? f.events : [] };
+    // His breath caught and the mitts held out to him, he takes them and puts them on.
+    if (mem.recoiling && !mem.taking && mem.t > mem.plan.seconds && view.saw.includes(s.offered)) {
+      const a = w.actors[s.eyes], last = mem.plan.frames[mem.plan.frames.length - 1];
+      mem.taking = true; mem.t = 0; mem.plan = takesMitts(last, w.mitts, [a.x, a.z], [a.x, 1.6, a.z]);
+    }
+    if (mem.taking && mem.t > mem.plan.seconds + 1e-9) return { done: true };
+    // (Past its end, a plan with a `loop` plays its last stretch again: he breathes on, waiting.)
+    const P = mem.plan, u = mem.t <= P.seconds || !P.loop ? Math.min(mem.t, P.seconds) : P.seconds - P.loop + ((mem.t - P.seconds) % P.loop);
+    const p = P.at(u), f = p.frame, head = eyesOn(me, view, f.eyes);
+    return { placed: { body: p.body, pose: p.pose }, pose: { headTurn: head.headTurn ?? 0, headTilt: head.headTilt ?? p.pose.headTilt }, ...(f.door === null ? {} : { oven: { door: f.door } }), ...(f.mitts ? { mitts: f.mitts } : {}), events: mem.t <= mem.plan.seconds + 1e-9 ? f.events : [] };
   },
   // Called away, he goes: along the way the director marked, upright, his arms swinging.
   "hurries to"(me, view, s, mem, L) {
