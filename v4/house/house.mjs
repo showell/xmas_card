@@ -9,8 +9,8 @@
 //
 //   SIZE                         the house's own sizes (depth, ceiling, roof rise, wing width, inner doors)
 //   place(x0, F) -> house        every room's box, the door, windows, sill, walls, openings, inner doors,
-//                                walks (`edges`), named spots, the living room's furniture and the
-//                                kitchen's fixtures; world/plan.mjs calls it
+//                                walks (`edges`), named spots, the living room's furniture, what hangs
+//                                on its walls (`hangings`) and the kitchen's fixtures; world/plan.mjs calls it
 //   draw(prims, cam, house, { doorAngle, inside, throughWindow }) -> doorway   the house seen
 //                                from outside; its doorway comes back as an object for the
 //                                cover order (front_door.mjs draw)
@@ -77,7 +77,7 @@ export function place(x0, F) {
   return {
     F, B, eaves: SIZE.ceiling + 0.3, box, wing,
     garage: g, bedroom: bed.box, bathroom: bath.box, kitchen: kit.box, hall: hallBox, living: living.box,
-    door: fd.door, windows: [bed.window, living.window], backWindows: [living.backWindow], sill: living.sill, furniture: living.furniture.pieces, fixtures: kit.fixtures,
+    door: fd.door, windows: [bed.window, living.window], backWindows: [living.backWindow], sill: living.sill, furniture: living.furniture.pieces, hangings: living.furniture.hangings, fixtures: kit.fixtures,
     openings, doors, walls, edges,
     spots: { ...fd.spots, ...h.spots, ...kit.spots, ...living.spots },
     rooms: { garage: g.box, bedroom: bed.box, bathroom: bath.box, kitchen: kit.box, hall: hallBox, "living room": living.box },
@@ -98,7 +98,7 @@ export function draw(prims, cam, h, { doorAngle, inside, throughWindow }) {
   roof.draw(prims, cam, { x0: h.box.x0, x1: h.box.x1, z0: h.box.z0, z1: h.box.z1, eaves: h.eaves, rise: SIZE.roofRise, wall: WALL });
   windows.draw(prims, cam, h.windows[0], h.F - 0.02);
   // Through the living room's window, below its shade: the room, its furniture (as scene entering-house has it), and the cat.
-  windows.draw(prims, cam, h.windows[1], h.F - 0.02, { room: { ...h.living, ceiling: SIZE.ceiling }, inside: (ctx) => { paintSeenFrom(ctx, cam, h.furniture); throughWindow?.(ctx); } });
+  windows.draw(prims, cam, h.windows[1], h.F - 0.02, { room: { ...h.living, ceiling: SIZE.ceiling }, inside: (ctx) => { paintSeenFrom(ctx, cam, [...h.furniture, ...h.hangings]); throughWindow?.(ctx); } });
   garage.draw(prims, cam, h.garage);
   const doorway = frontDoor.draw(prims, cam, d, doorAngle, inside);
   lights.draw(prims, cam, h.box, h.eaves, h.F);

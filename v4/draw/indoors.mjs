@@ -3,7 +3,7 @@
 // then the rooms' floors, what lies flat on them and their ceilings
 // (room_surfaces.mjs: from inside, none covers anything). Then every object in the cover order
 // (docs/depth-order.md), by geometry: the house's slabs and the front
-// door's panel (house/slabs.mjs), the furniture (house/furnishings.mjs,
+// door's panel (house/slabs.mjs), the furniture and what hangs on the walls (house/furnishings.mjs,
 // furniture/; the ornament box without the balls taken out of it), each part of the husband
 // (his_parts.mjs), the tree (with the ornaments hung on it, among its tiers by
 // depth), the ornament in his hand, the bag, the bow off the tree, the kitchen's work (draw/kitchen.mjs:
@@ -41,7 +41,7 @@ const INSIDE_WALL = "#efe0c0", DOOR = "#6e3524", SHADE = "#f3dca0";
 // The house's slabs and the furniture never move: made once (and so the cover order, which remembers
 // what it has worked out for boxes it is given again, works each pair of them out once).
 const SLABS = slabs(PLAN);
-const PIECES = [...PLAN.furniture, ...PLAN.fixtures];
+const PIECES = [...PLAN.furniture, ...PLAN.hangings, ...PLAN.fixtures];
 const FURNITURE = new Map(PIECES.map((p) => [p, KINDS[p.kind].blocks?.(p) ?? null]));
 // A tree that stands still keeps its hull from frame to frame (the last one made, by where it is).
 let treeKept = { key: null, pieces: null };
