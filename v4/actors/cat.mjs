@@ -15,7 +15,8 @@
 //                               "runs to" (`way`: cat/walks.mjs), "jumps up" (`to`, `onto`, `facing`: cat/jumps_up.mjs),
 //                               "scans" (`subject`), "gets up" (cat/scans.mjs),
 //                               "hops down" (`to`, `onto`: cat/hops_down.mjs), "stalks" (`way`, `hunting`: cat/stalks.mjs),
-//                               "eyes" (`subject`: low where he is, watching it; never done)
+//                               "eyes" (`subject`: low where he is, watching it; never done; `event`, made as
+//                               he settles to it)
 //   standing(me, view)          at rest (cat/at_rest.mjs)
 //
 // His state, `me`: { x, z, y, heading, speed, yaw, odometer, watching,
@@ -68,10 +69,13 @@ export const tasks = {
   stalks,
   scans,
   "gets up": getsUp,
-  // He stays low where he is, his eyes on `subject`, as long as the scene lasts.
-  "eyes"(me, view, s) {
+  // He stays low where he is, his eyes on `subject`, as long as the scene lasts; `event`, if given,
+  // made as he settles to it (scene mischief: "the cat is set to pounce", the editor's cue).
+  "eyes"(me, view, s, mem) {
     me.watching = s.subject;
-    return { walk: { speed: 0, heading: me.heading }, pose: { ...watches(me, view), rise: LOW, leap: 0 } };
+    const events = s.event && !mem.said ? [{ name: s.event }] : [];
+    mem.said = true;
+    return { walk: { speed: 0, heading: me.heading }, pose: { ...watches(me, view), rise: LOW, leap: 0 }, events };
   },
 };
 

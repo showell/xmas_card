@@ -9,5 +9,5 @@ import { FRAMES } from "../crew/lengths.mjs";
 
 test("every scene's length in frames is the player's (else: node v4/tools/lengths.mjs)", () => {
   assert.deepEqual(Object.keys(FRAMES).sort(), Object.keys(SCENES).sort());
-  for (const n of Object.keys(SCENES)) assert.equal(movie(SCENES[n], { playback: true }).frames.length, FRAMES[n], n);
+  for (const n of Object.keys(SCENES)) assert.equal(movie(SCENES[n], { playback: true }, SCENES).frames.length, FRAMES[n], n);
 });

@@ -3,7 +3,9 @@
 // mitts over the pan's front lip just inside its mouth, and tugs: it barely moves, it's heavy; he leans
 // back, straining, and it slides out onto the open door; he takes it by its handles at its ends, and
 // heaves it up before him; a step and a half to his left, to the counter beside the oven, and he sets
-// it down there. Planned whole (plan_frames.mjs), as his opening is; the turkey moves where his hands
+// it down there; then, ready to carve, he squares it up, small slow nudges of the pan in his mitts
+// (Steve 12-24: "adjust the turkey as if he's ready to cut it ... move very minimally"), and lets go.
+// Planned whole (plan_frames.mjs), as his opening is; the turkey moves where his hands
 // have it: from one place to the next by the same eased share as his hands, so his mitts stay on it.
 // Metres and seconds, in the world.
 //
@@ -30,7 +32,10 @@ import { SIZE as COUNTER } from "../../furniture/counter.mjs";
 
 // Each move's time, seconds, where his limits don't set it: his mitts closing; the tug that barely
 // moves it, and how far (metres); the strain, leaning back; the slide out; the beat after it's down.
-const T = { grip: 0.15, tug: 0.35, strain: 0.6, slide: 1.4, regrip: 0.45, lift: 1.2, lower: 0.8, release: 0.4, beat: 0.8 };
+const T = { grip: 0.15, tug: 0.35, strain: 0.6, slide: 1.4, regrip: 0.45, lift: 1.2, lower: 0.8, nudge: 1.6, release: 0.4, beat: 0.8 };
+// Squaring it up: each nudge of the pan from where it was set, [east, north] metres and a turn,
+// radians; the last back square.
+const NUDGES = [[0.012, -0.008, 0.04], [-0.006, 0.004, -0.03], [0.004, 0, 0.015], [0, 0, 0]];
 const TUG = 0.015, STRAIN_BACK = 0.12;
 // Out on the door, how far in front of the oven's front its middle is, metres; carried, how far before
 // his hips and how high; his steps to the counter, seconds; how far back from the pan's middle he
@@ -78,13 +83,20 @@ export function pullsTurkey(f, marks, mitts, onHands, counter) {
   const walked = add_(2 * STEP, carrying, carrying, [carried, carried]);
   const down = atEnds(P4, cst);
   const set = add_(T.lower, carrying, down, [carried, fixed(P4)]);
+  let was = P4, hold = down;
+  for (const [dx, dz, turn] of NUDGES) {
+    const P = { ...P4, at: add(P4.at, [dx, 0, dz]), heading: P4.heading + turn }, to = atEnds(P, cst);
+    add_(T.nudge, hold, to, [fixed(was), fixed(P)]);
+    was = P; hold = to;
+  }
+  const squared = bends[bends.length - 1].t1;
   // He lets go, his mitts back off it, up before his chest, clear of the worktop; then down.
   const ready = (side) => (b) => add(b.shoulders[side], add(mul(b.forward, 0.38), [0, -0.45, 0]));
   const off = { hip: HIP, lean: 0, hand: ready(1), left: ready(0), elbows: elbowsOut };
-  add_(T.release, down, off, [fixed(P4), fixed(P4)]);
+  add_(T.release, hold, off, [fixed(P4), fixed(P4)]);
   const done = add_(T.release, off, { hip: HIP, lean: 0, hand: hangRight }, [fixed(P4), fixed(P4)]);
   const end = done + T.beat;
-  const turkeyOf = (s, b) => { const { B, u } = bentAt(bends, s), A = B.pan[0](b), Z = B.pan[1](b); return { ...A, at: lerp(A.at, Z.at, u), held: s >= took && s < set }; };
+  const turkeyOf = (s, b) => { const { B, u } = bentAt(bends, s), A = B.pan[0](b), Z = B.pan[1](b); return { ...A, at: lerp(A.at, Z.at, u), heading: A.heading + (Z.heading - A.heading) * u, held: s >= took && s < squared }; };
   const base = [...mitts].sort((a, b) => a.i - b.i);
   const mittsOf = (s, b, [lh, rh]) => [wornOn(base[onHands[0]], b, lh, 0), wornOn(base[onHands[1]], b, rh, 1)].map((m, k) => ({ ...m, i: onHands[k] })).sort((a, b) => a.i - b.i);
   const first = from;

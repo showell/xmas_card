@@ -64,3 +64,26 @@ test("a box that grows: from the partner's frame that makes the cue, all the way
   assert.equal(grow(1.6), 1);
   assert.equal(grow(3), 1);
 });
+
+test("a partner's cue cuts the clip: it ends on the frame the partner makes it, the next clip after it; a take done before it fails", () => {
+  const shot = (name, seconds) => ({ ...clip(name, seconds), take: { done: true }, shootTo() {} });
+  const partner = shot("p", 3);
+  partner.frames[10] = { ...partner.frames[10], events: [{ name: "pounce" }] };
+  const a = { ...shot("a", 5), split: { cue: "now", clip: partner, place: "inset", cut: "pounce" } };
+  a.frames[2] = { ...a.frames[2], events: [{ name: "now" }] };
+  const s = reel([a, clip("b", 3)]);
+  // (The partner's frame 10 shows on the clip's frame 2 + 1 + 10.)
+  assert.deepEqual(at(s, 1.28).frame, { name: "a", k: 13 });
+  assert.equal(a.seconds, 1.3);
+  assert.deepEqual(at(s, 1.3).frame, { name: "b", k: 0 });
+  assert.deepEqual(at(s, 1.4).frame, { name: "b", k: 1 });
+  const c = { ...shot("c", 2), split: { cue: "now", clip: { ...shot("q", 3) }, place: "inset", cut: "pounce" } };
+  c.frames[2] = { ...c.frames[2], events: [{ name: "now" }] };
+  assert.throws(() => at(reel([c]), 1), /cut before its partner's cue/);
+});
+
+test("the card ends on the emergency broadcast, cut straight in, running on past the reel's end", () => {
+  assert.equal(CUT[CUT.length - 1], "emergency");
+  assert.equal(SCENES.emergency.fade, false);
+  assert.equal(SCENES.emergency.perpetual, true);
+});

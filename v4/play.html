@@ -66,7 +66,7 @@ for (const n of names) if (!SCENES[n]) throw new Error(`no scene "${n}" (scenes:
 if (still) document.body.classList.add("still");
 // A scene's clip as it plays: its draw, its half if it is one (scene kitchen), and its split
 // partner's rushes (scene decorating's `split`: crew/editor.mjs).
-const clipOf = (n) => { const s = SCENES[n]; return Object.assign(rushes(s, { playback: true }), { draw: s.draw ?? drawFrame, half: s.half, split: s.split && { cue: s.split.cue, clip: clipOf(partnerOf(s.split).name), place: partnerOf(s.split).place, grows: s.split.grows } }); };
+const clipOf = (n) => { const s = SCENES[n]; return Object.assign(rushes(s, { playback: true }), { draw: s.draw ?? drawFrame, half: s.half, split: s.split && { cue: s.split.cue, clip: clipOf(partnerOf(s.split).name), place: partnerOf(s.split).place, grows: s.split.grows, cut: s.split.cut }, perpetual: s.perpetual }); };
 const r = reel(names.map(clipOf));
 if (still) for (const c of r.clips) { c.shootTo(Infinity); c.split?.clip.shootTo(Infinity); }
 // The reel's length, known before it is shot (crew/lengths.mjs): its frames, end to end, and seconds.
@@ -116,15 +116,22 @@ function shown(k) {
   missed.since = [];
 }
 
+// Past the reel's end, a last clip that is `perpetual` (scene emergency: its ticker) runs on, drawn
+// from its own clock, as long as it plays; the slider stays at the end.
+function runOn(at) {
+  const last = r.clips[r.clips.length - 1], end = last.frames[last.frames.length - 1];
+  last.draw({ ...end, t: end.t + (at - seconds) }, lensOf(end.camera), ctx, canvas.width, canvas.height);
+}
 function tick(now) {
   if (!playing) return;
   const at = startedFrom + (now - startedAt) / 1000;
+  if (at >= seconds && r.clips[r.clips.length - 1].perpetual) { if (m < seconds) show(seconds); runOn(at); requestAnimationFrame(tick); return; }
   if (at >= seconds) { show(seconds); pause(); return; }
   show(at);
   shown(Math.round(at / DT));
   requestAnimationFrame(tick);
 }
-function play() { if (m >= seconds) m = 0; playing = true; startedAt = performance.now(); startedFrom = m; lastShown = undefined; playButton.textContent = "Pause"; requestAnimationFrame(tick); }
+function play() { if (m >= seconds && !r.clips[r.clips.length - 1].perpetual) m = 0; playing = true; startedAt = performance.now(); startedFrom = m; lastShown = undefined; playButton.textContent = "Pause"; requestAnimationFrame(tick); }
 function pause() { playing = false; playButton.textContent = "Play"; }
 const toggle = () => (playing ? pause() : play());
 playButton.addEventListener("click", toggle);

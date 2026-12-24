@@ -31,6 +31,8 @@ import { firstCollisionIndoors } from "../world/solids_indoors.mjs";
 import { drawIndoors } from "../draw/indoors.mjs";
 
 export const name = "mischief";
+// By the tree, his eyes on its top ball (Steve 12-24: "the cat clearly ready to pounce").
+export const POUNCE = "the cat is set to pounce";
 export const draw = drawIndoors;
 // Alone, in its dailies, it plays in the right half: the shape of its box (draw/split.mjs).
 export const half = "right";
@@ -46,7 +48,9 @@ export const cast = {
     { do: "stalks", way: [SEAT_FRONT] },
     { do: "hops down", to: FLOOR },
     { do: "stalks", way: [AT_TREE], hunting: true, eyes: TOP_BALL, check: { at: 0.5, looks: [ARCH, "dog"] } },
-    { do: "eyes", subject: TOP_BALL },
+    // (By the tree, his eyes on the top ball: set to pounce. The editor interrupts the movie here:
+    // scene the-oven's split, scene emergency.)
+    { do: "eyes", subject: TOP_BALL, event: POUNCE },
   ] },
   dog: { ...dog, steps: [{ do: "watches", what: "tree" }] },
 };

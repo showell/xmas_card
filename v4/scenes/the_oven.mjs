@@ -42,6 +42,7 @@ import { saw } from "../world/cues.mjs";
 import { OVEN } from "../house/oven_works.mjs";
 import { inOven, pointOf } from "../props/turkey.mjs";
 import { turkey } from "../world/effects.mjs";
+import { POUNCE } from "./mischief.mjs";
 
 const midpointOf = (ps) => [0, 1, 2].map((k) => ps.reduce((s, p) => s + p[k], 0) / ps.length);
 import { firstCollisionIndoors } from "../world/solids_indoors.mjs";
@@ -90,6 +91,7 @@ export const primary = () => "husband";
 // top right, over the dead space there (Steve 12-24: "box-in-a-box").
 // Once the cat's feet hit the floor, the box grows to the right half over half a second, the picture
 // sliding left, his half of the kitchen in the left (Steve 12-24).
-export const split = { cue: "he catches himself", inset: "mischief", grows: { cue: "the cat lands", seconds: 0.5 } };
+// And once the cat is set to pounce, the editor cuts: the emergency broadcast (scene emergency).
+export const split = { cue: "he catches himself", inset: "mischief", grows: { cue: "the cat lands", seconds: 0.5 }, cut: POUNCE };
 
 export const settled = (world) => world.actors.husband.step >= cast.husband.steps.length;

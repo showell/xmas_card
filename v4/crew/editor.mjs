@@ -14,7 +14,8 @@
 //                  first its camera rolls (scene.rolling), as far as shot; shootTo(u) shoots on till
 //                  clip second u is shot, or the scene is cut; seconds once cut; ends, the second
 //                  it will be cut at, once the director has it (a second ahead, as he holds it)
-//   movie(scene, opts?) -> clip   the rushes shot whole (the tools)
+//   movie(scene, opts?, scenes?) -> clip   the rushes shot whole (the tools); with `scenes` (by name), a
+//                  clip its partner cuts is cut there
 //   reel(clips)    -> { clips, seconds() }: clips ({ name, frames, dt, seconds, ... }, or
 //                  rushes) end to end; seconds() its length once every clip is cut
 //   at(reel, m)    -> { clip, frame, black, partner? }: what shows at reel second m, shooting on to
@@ -30,14 +31,16 @@
 // scene named plays from its start in the left half, or in the box, and holds its last frame once
 // it is cut. A box may grow to the split screen's right half (its `grows`: { cue, seconds }, scene
 // the-oven's): from the frame the partner makes `cue`, over `seconds`, the picture sliding left as
-// it grows (draw/split.mjs). The player gives a clip its partner's rushes as `clip.split`:
-// { cue, clip, place, grows? }.
+// it grows (draw/split.mjs). And the partner may cut the clip (its split's `cut`, a cue: scene the-oven's,
+// the cat set to pounce): the clip ends on the frame the partner makes it, and the next clip follows,
+// however much further its own take runs; a take cut before its partner's cue fails. The player
+// gives a clip its partner's rushes as `clip.split`: { cue, clip, place, grows?, cut? }.
 
 import { shoot } from "../world/sim.mjs";
 import { lens } from "./tripod.mjs";
 import { project } from "./projection.mjs";
 
-export const CUT = ["truck-arrival", "entering-house", "decorating", "to-the-kitchen", "the-oven"];
+export const CUT = ["truck-arrival", "entering-house", "decorating", "to-the-kitchen", "the-oven", "emergency"];
 export const FADE = 0.75;
 
 export function rushes(scene, opts) {
@@ -60,7 +63,13 @@ export function rushes(scene, opts) {
   return clip;
 }
 
-export const movie = (scene, opts) => rushes(scene, opts).shootTo(Infinity);
+export function movie(scene, opts, scenes) {
+  const clip = rushes(scene, opts);
+  if (scene.split?.cut && scenes) clip.split = { ...scene.split, clip: rushes(scenes[partnerOf(scene.split).name], opts) };
+  clip.shootTo(Infinity);
+  if (clip.split) cutByPartner(clip);
+  return clip;
+}
 
 export const partnerOf = (split) => (split.left ? { name: split.left, place: "left" } : { name: split.inset, place: "inset" });
 
@@ -82,11 +91,31 @@ function grownBy(p, grows, k) {
   return g < 0 ? 0 : Math.min(1, ((k - g) * p.dt) / grows.seconds);
 }
 
+// A clip its partner cuts (its split's `cut`): once the partner, shot alongside every frame of the clip
+// shot so far, makes the cue, the clip ends on that frame. A take done before it does fails.
+function cutByPartner(clip) {
+  const s = clip.split;
+  if (!s?.cut || s.cutAt !== undefined) return;
+  const cue = cuedAt(clip, s.cue), last = clip.frames.length - 1;
+  if (cue !== undefined && last > cue) {
+    s.clip.shootTo((last - cue - 1) * s.clip.dt);
+    const k = s.clip.frames.findIndex((f, i) => i <= last - cue - 1 && (f.events ?? []).some((e) => e.name === s.cut));
+    if (k >= 0) {
+      s.cutAt = cue + 1 + k;
+      clip.frames.length = s.cutAt + 1;
+      clip.seconds = clip.ends = s.cutAt * clip.dt;
+      return;
+    }
+  }
+  if (clip.take.done) throw new Error(`[editor] ${clip.name} is cut before its partner's cue "${s.cut}"`);
+}
+
 export function at(r, m) {
   let start = 0;
   for (let i = 0; ; i++) {
     const clip = r.clips[i], last = i === r.clips.length - 1;
     clip.shootTo?.(m - start);
+    if (clip.split?.cut) cutByPartner(clip);
     if (!last && clip.seconds !== undefined && m >= start + clip.seconds) { start += clip.seconds; continue; }
     const u = Math.max(0, clip.seconds === undefined ? m - start : Math.min(clip.seconds, m - start));
     const frame = clip.frames[Math.min(clip.frames.length - 1, Math.round(u / clip.dt))];

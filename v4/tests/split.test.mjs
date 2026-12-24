@@ -11,7 +11,7 @@ import assert from "node:assert/strict";
 import { run } from "../world/sim.mjs";
 import { SCENES } from "../scenes/index.mjs";
 import { inPicture } from "../crew/in_picture.mjs";
-import { partnerOf } from "../crew/editor.mjs";
+import { partnerOf, movie } from "../crew/editor.mjs";
 import { lens, pane } from "../crew/tripod.mjs";
 import { project } from "../crew/projection.mjs";
 import { pointsOf } from "../crew/operator/subjects.mjs";
@@ -48,7 +48,8 @@ function stillest(F, names, dt) {
 }
 
 for (const scene of Object.values(SCENES).filter((s) => s.split)) {
-  const main = run(scene), M = main.frames, cue = M.findIndex((f) => (f.events ?? []).some((e) => e.name === scene.split.cue));
+  // (As the editor cuts it: where a partner cuts it, there: crew/editor.mjs.)
+  const main = movie(scene, undefined, SCENES), M = main.frames, cue = M.findIndex((f) => (f.events ?? []).some((e) => e.name === scene.split.cue));
   const { name: other, place } = partnerOf(scene.split), partner = run(SCENES[other]), P = partner.frames, shown = M.length - cue - 1;
   test(`${scene.name}'s split: ${other} lasts as long as it shows, never held on its last frame`, () => {
     assert.ok(cue > 0, "the split's cue never comes");
