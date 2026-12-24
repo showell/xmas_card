@@ -24,6 +24,7 @@
 // her robot rig:
 //
 //   reach      her right hand out to the knob, 0 hanging .. 1 on it
+//   headTurn   her head turned on her shoulders, radians, to her right positive
 //   headTilt   her head tipped down, radians
 //   lean       her upper body bent forward at the hip, radians
 //   hip        her hips' height, her units (52 standing; lower, her knees bent)
@@ -58,13 +59,14 @@ export const gait = { accel: 1.4, decel: 2.0, yawRate: 2.4, yawAccel: 8 };
 const WALK = 1.1;
 // How far her hand reaches from where she stands (0.95 m for v1's figure; she is drawn at her scale).
 export const ARM_REACH = 0.95 * SCALE;
-export const poseRates = { reach: 3, headTilt: 2.5, lean: 1.2 };
+// (Her head turns as quickly as his: husband/limits.mjs.)
+export const poseRates = { reach: 3, headTurn: 3, headTilt: 2.5, lean: 1.2 };
 
 // She starts on SPOTS[spot] facing `heading` (radians), which is also her
 // line through the doorway; `holdingKnob`: her hand on the front door's knob.
 export function start(spot, heading, { holdingKnob = false } = {}) {
   const [x, z] = SPOTS[spot];
-  return { x, z, heading, doorHeading: heading, speed: 0, yaw: 0, odometer: 0, at: spot, pose: { reach: holdingKnob ? 1 : 0, headTilt: 0, lean: 0 }, holdingKnob };
+  return { x, z, heading, doorHeading: heading, speed: 0, yaw: 0, odometer: 0, at: spot, pose: { reach: holdingKnob ? 1 : 0, headTurn: 0, headTilt: 0, lean: 0 }, holdingKnob };
 }
 
 export const tasks = {
@@ -73,11 +75,11 @@ export const tasks = {
     mem.points = mem.points ?? walkBetween(me.at, s.to);
     const out = followPath(me, mem.points, mem, WALK, gait);
     if (out.done) me.at = s.to;
-    return { walk: out, pose: { reach: 0, headTilt: 0 }, done: out.done };
+    return { walk: out, pose: { reach: 0, headTurn: 0, headTilt: 0 }, done: out.done };
   },
   // She turns on the spot to face `heading` (radians).
   "turns to"(me, view, s) {
-    return { walk: { speed: 0, heading: s.heading }, pose: { reach: 0, headTilt: 0 }, done: turnedTo(me, s.heading, 0.06, 0.15) };
+    return { walk: { speed: 0, heading: s.heading }, pose: { reach: 0, headTurn: 0, headTilt: 0 }, done: turnedTo(me, s.heading, 0.06, 0.15) };
   },
   ...doorTasks(gait),
   ...shutsInside(gait),
@@ -88,12 +90,12 @@ export const tasks = {
   ...wipes(gait),
 };
 
-// Standing: still, her hand on the knob if she has it; at the door with her
-// hand on the knob, she watches the dog.
+// Standing: still, her hand on the knob if she has it; at the door, she
+// watches the dog (as she waits for him to dart, her hand off the knob).
 export function standing(me, view) {
-  if (me.at === "at the door" && me.holdingKnob) {
+  if (me.at === "at the door") {
     const look = watchesDog(me, view.world);
-    return { walk: { speed: 0, heading: look.heading }, pose: { reach: 1, headTilt: look.headTilt } };
+    return { walk: { speed: 0, heading: look.heading }, pose: { reach: me.holdingKnob ? 1 : 0, headTurn: look.headTurn, headTilt: look.headTilt } };
   }
   return { walk: { speed: 0, heading: me.heading }, pose: { reach: me.holdingKnob ? 1 : 0, headTilt: 0 } };
 }
