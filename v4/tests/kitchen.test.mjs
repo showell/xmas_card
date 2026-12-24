@@ -25,7 +25,7 @@ const her = (f) => f.actors.wife;
 const headOf = (f) => rig(her(f), robotPose("wife", her(f), 1), 1).headAt(0, 13, 0);
 const HEAD = 0.15;
 
-// (Her setup: from "action" till the oven is shut again. She then waits on the turkey, and calls
+// (Her setup: from "action" till the oven is shut again. She then turns toward him, and calls
 // him once he is done: tests/decorating.test.mjs.)
 test("Steve: \"the kitchen setup has to be shorter than the amount of time that it takes him to put all ~10 ornaments on the tree\"", () => {
   const hung = decoratingFor(DECORATING).hung, each = (hung[hung.length - 1] - hung[0]) / (hung.length - 1), setup = F[when("she closes the oven")].t;

@@ -18,7 +18,9 @@ Then `decorating` (`scenes/decorating.mjs`), after a fade (the tree already up
 in its stand): he hangs all twelve ornaments, to and fro between the box and the
 tree, the dog's eyes following each one. After the second the screen splits:
 `kitchen` (`scenes/kitchen.mjs`) in the left half, where his wife feeds the cat,
-sees to the oven and, once he is done, calls him; he turns toward the arch.
+clears up and wipes the counter, sees to the oven and, once he is done, calls
+him; he turns toward the arch. No half of a split is ever still
+(`tests/split.test.mjs`).
 
 To add a scene to the card: export its `name` from its call sheet, list
 its module in `scenes/index.mjs`, and give the name its place in the

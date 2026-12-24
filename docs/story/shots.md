@@ -154,10 +154,14 @@ tail now and then.
 steps back from the second, the editor splits the screen, the kitchen in the
 left half, and the living room's camera reframes for its half, letting the cat
 go out of the picture ("we actually want the viewer to focus on the kitchen a
-bit when it is first introduced"). His wife feeds the cat, waits on the
-turkey, opens the oven carefully, half way, to its burst of steam, and closes
-it; a moment after he hangs the twelfth she calls him, her bubble across both
-halves, and he turns toward the arch by the front door.
+bit when it is first introduced"). His wife feeds the cat, throws
+the empty tin away and wipes the counter till the timer buzzes, opens the
+oven carefully, half way, to its burst of steam, and closes it; a moment after
+he hangs the twelfth she calls him, both hands cupped round her mouth, her
+bubble across both halves, and he turns toward the arch by the front door, the
+dog's eyes going the way her voice came; she gets the mitts ready. Both
+halves are shot facing about north-north-east, east to the right, her doorway
+into the hall at the back of the kitchen.
 
 ### The re-hang and the kitchen
 
