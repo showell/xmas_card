@@ -21,6 +21,7 @@
 import { OVEN } from "../house/oven_works.mjs";
 import { SIZE as OVEN_SIZE } from "../furniture/oven.mjs";
 import { SH } from "../actors/husband/lifting_body.mjs";
+import { lungeOf } from "../actors/husband/opens_oven.mjs";
 import { headingTo } from "../world/ground.mjs";
 import { setUp, INDOORS } from "../crew/tripod.mjs";
 import { TRIPOD, THE_OVEN, READY } from "./kitchen_marks.mjs";
@@ -38,9 +39,9 @@ export const OPEN = 0.55;
 // gap.)
 const START = { hips: [OVEN.at[0] - SH, WAY[WAY.length - 1][1]], heading: 0 };
 const STANCE = { hips: [START.hips[0], ovenFront - 0.85], heading: 0 };
-// Where his near stumble carries him: a metre back from his stance, toward the camera.
-const STUMBLE = [STANCE.hips[0] - 0.6, STANCE.hips[1] - 0.85];
-export const OPENING = { start: START, stance: STANCE, oven: OVEN, open: OPEN, grip: 0, stumble: STUMBLE };
+export const OPENING = { start: START, stance: STANCE, oven: OVEN, open: OPEN, grip: 0 };
+// Where his lunge out of the steam carries him (actors/husband/opens_oven.mjs).
+const STUMBLE = lungeOf(STANCE).feet[1];
 
 // (Straight back from where she stands, facing the doorway he comes in by, so she backs off the
 // moment she sees him: scene kitchen's READY, moved by SHIFT.)

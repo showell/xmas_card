@@ -15,7 +15,7 @@ import { TRIPOD } from "../scenes/kitchen_marks.mjs";
 import * as toTheKitchen from "../scenes/to_the_kitchen.mjs";
 import { openingOf } from "../actors/husband.mjs";
 import { OPENING } from "../scenes/the_oven_marks.mjs";
-import { STARTLE } from "../actors/husband/opens_oven.mjs";
+import { STARTLE, lungeOf } from "../actors/husband/opens_oven.mjs";
 import { OVEN } from "../house/oven_works.mjs";
 import { DT } from "../world/clock.mjs";
 
@@ -67,10 +67,20 @@ test("Steve: \"He is tall and knows his own height, so he does know to step back
   assert.ok(away(F[opens]) > away(F[0]) + 0.2, `he opens it ${away(F[opens]).toFixed(2)} m from the oven, having started ${away(F[0]).toFixed(2)} m from it`);
 });
 
-test("Steve: \"he should twist away into a near stumble ... He catches himself\"", () => {
-  const caught = when("he catches himself");
+test("Steve: \"he should be generally leaning forward, and he should lunge and twist enough that his right foot comes almost directly south of his [left] foot ... we will see his full face during the lunge\"; he catches himself", () => {
+  const lunge = lungeOf(OPENING.stance), [l, r] = lunge.feet, caught = when("he catches himself");
+  assert.ok(Math.abs(r[0] - l[0]) < 0.1 && l[1] - r[1] > 0.5, "his right foot doesn't land almost due south of his left");
   assert.ok(caught > recoils, "he doesn't catch himself after his recoil");
-  assert.ok(F[caught].actors.husband.pose.hip < F[0].actors.husband.pose.hip, "his knees don't give as he catches himself");
+  for (const f of F.slice(recoils)) assert.ok((f.actors.husband.pose.lean ?? 0) >= 0, `he leans back at ${f.t.toFixed(2)} s`);
+  assert.ok(F[caught].actors.husband.pose.lean > 0.2, "he isn't leaning forward into the lunge");
+  // (Due south, from the south-west corner: both his eyes to us.)
+  assert.ok(turned(F[caught], "husband") > 130 * RAD, `his full face isn't to us in the lunge (${(turned(F[caught], "husband") / RAD).toFixed(0)} degrees)`);
+});
+
+test("Steve: \"He needs to appear startled and slightly irritated by the steam\": his mouth pops open, then shuts, his antenna a little down", () => {
+  const caught = when("he catches himself"), last = F[F.length - 1].actors.husband.pose;
+  assert.ok(F[caught].actors.husband.pose.mouth > 0.5, "he isn't startled");
+  assert.ok((last.mouth ?? 0) < 0.05 && last.droop > 0.2, "he isn't put out after");
 });
 
 test("Steve: \"he should recoil enough that he actually twists further away from the oven\"", () => {
